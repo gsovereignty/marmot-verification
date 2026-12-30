@@ -1,0 +1,35 @@
+{
+  "adapter_ids": [
+    "mdk"
+  ],
+  "additional_before_trace_paths": [],
+  "after_trace_path": "conformance/corpus/regressions/traces/REG-M-09.after.json",
+  "before_trace_path": "conformance/corpus/regressions/traces/REG-M-09.before.json",
+  "defect_mode": "M-09",
+  "expected_behavior": "ReInit abandonment offer selection enforces leaf binding and new_extensions",
+  "expected_classification_after": "matched",
+  "expected_classification_before": "implementation_deviance",
+  "implementation_expected_after_fix": "pass",
+  "implementation_expected_before_fix": "fail",
+  "minimized_prefix_events_before": 1,
+  "model_default_property_result": "pass",
+  "model_expected_result": "pass",
+  "pinned_commits": {
+    "after": "conforming-fixture",
+    "before": "a6431708cad3"
+  },
+  "property_id": "P-REINIT-DEADLINE-01",
+  "regression_id": "REG-M-09",
+  "source_finding": "M-09",
+  "specification_obligations": [
+    "app-components/group-reinit-v1.md#groupcontext-presence-and-immutability@L68-L69/1",
+    "app-components/group-reinit-v1.md#groupcontext-presence-and-immutability@L70-L71/2",
+    "app-components/group-reinit-v1.md#groupcontext-presence-and-immutability@L72-L75/3",
+    "app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L106-L107/1",
+    "app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L108-L112/2",
+    "app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L113-L115/3",
+    "app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L116-L118/4",
+    "app-components/group-reinit-v1.md#registry@L17-L18/1"
+  ],
+  "trace_or_test_path": "conformance/corpus/regressions/traces/REG-M-09.before.json"
+}

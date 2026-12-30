@@ -1,0 +1,120 @@
+{
+  "events": [
+    {
+      "action_name": "lifecycle_proposal",
+      "nondeterminism_choices": {},
+      "observation_status": "observed",
+      "observations": {
+        "canonical_epoch": 0,
+        "canonical_state_projection_digest": "95f1dcf3a8994ca6d278454abaeb67525220b5d143b9aa59cd687aa2c1bebac8",
+        "deferred": [],
+        "delivered": [],
+        "dispositions": {
+          "proposal": "accepted"
+        },
+        "event_records": [
+          {
+            "accepted": false,
+            "reason": "inline_required_over_rejection",
+            "type": "lifecycle_proposal"
+          }
+        ],
+        "invalidated": [],
+        "membership_admin_lifecycle_projection": {
+          "admins": [],
+          "lifecycle": "Stable",
+          "members": []
+        },
+        "selected_branch_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "stale": []
+      },
+      "post_state_digest": "95f1dcf3a8994ca6d278454abaeb67525220b5d143b9aa59cd687aa2c1bebac8",
+      "pre_state_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "refusal_category": null,
+      "semantic_inputs": {
+        "proposal": {
+          "committer": "p_a0",
+          "enable_component": true,
+          "kind": "enable_disband",
+          "lifecycle_required": true,
+          "required": [
+            "0x800c"
+          ],
+          "result_admins": [
+            "p_a0"
+          ],
+          "shape": "by_reference"
+        }
+      },
+      "step_index": 0
+    }
+  ],
+  "final_state": {
+    "canonical_projection": {
+      "canonical": {
+        "admins": [],
+        "epoch": 0,
+        "lifecycle": "Stable",
+        "members": [],
+        "selected_branch": null,
+        "state_id": "lifecycle_proposal"
+      },
+      "deferred": [],
+      "delivered": [],
+      "dispositions": {
+        "proposal": "accepted"
+      },
+      "domain": "lifecycle_proposal",
+      "domain_events": [
+        {
+          "accepted": false,
+          "reason": "inline_required_over_rejection",
+          "type": "lifecycle_proposal"
+        }
+      ],
+      "events": [
+        {
+          "accepted": false,
+          "reason": "inline_required_over_rejection",
+          "type": "lifecycle_proposal"
+        }
+      ],
+      "invalidated": [],
+      "stale": []
+    },
+    "deferred": [],
+    "delivered": [],
+    "dispositions": {
+      "proposal": "accepted"
+    },
+    "invalidated": [],
+    "stale": [],
+    "state_digest": "95f1dcf3a8994ca6d278454abaeb67525220b5d143b9aa59cd687aa2c1bebac8",
+    "unobserved_fields": [],
+    "unreported": []
+  },
+  "header": {
+    "adapter_id": "mdk",
+    "adapter_version": "audit-a6431708cad3",
+    "implementation_commit": "a6431708cad3",
+    "implementation_tree_digest": "3415b30fcc6dd472d55a69e1e74cd263f0d81b3fc936b173b639065818718588",
+    "model_revision": "formal-verification-spec-v2",
+    "redaction_flags": {
+      "identities_pseudonymized": true,
+      "keys_and_signatures_redacted": true,
+      "live_ingestion": false,
+      "payload_plaintext_redacted": true,
+      "synthetic_only": true
+    },
+    "run_id": "run-2a58890eca509c98afebf19b",
+    "scenario_id": "REG-M-07-before",
+    "scenario_seed": 0,
+    "spec_commit": "2f213a42850c",
+    "supported_features": [
+      "lifecycle"
+    ],
+    "toolchain_digest": "40e348921cec1350f019e92f963cb8242faff63390e190d829593a15da93aeb7",
+    "unsupported_observations": []
+  },
+  "schema_version": "2.0"
+}

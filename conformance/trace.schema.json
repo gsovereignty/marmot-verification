@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://marmot-protocol.org/schemas/conformance/trace-2.0.json",
+  "title": "Marmot Conformance Trace Schema 2.0",
+  "description": "Semantic, redacted conformance trace carrying executable replay inputs and observable projections.",
+  "type": "object",
+  "required": ["schema_version", "header", "events", "final_state"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "2.0"},
+    "header": {
+      "type": "object",
+      "required": ["run_id", "adapter_id", "adapter_version", "implementation_commit", "implementation_tree_digest",
+                   "spec_commit", "model_revision", "toolchain_digest", "scenario_id", "scenario_seed",
+                   "redaction_flags", "supported_features", "unsupported_observations"],
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {"type": "string", "minLength": 8},
+        "adapter_id": {"type": "string", "minLength": 1},
+        "adapter_version": {"type": "string", "minLength": 1},
+        "implementation_commit": {"type": "string", "minLength": 7},
+        "implementation_tree_digest": {"type": "string", "minLength": 8},
+        "spec_commit": {"type": "string", "minLength": 7},
+        "model_revision": {"type": "string", "minLength": 1},
+        "toolchain_digest": {"type": "string", "minLength": 8},
+        "scenario_id": {"type": "string", "minLength": 1},
+        "scenario_seed": {"type": "integer"},
+        "redaction_flags": {
+          "type": "object",
+          "required": ["synthetic_only", "payload_plaintext_redacted", "keys_and_signatures_redacted",
+                       "identities_pseudonymized", "live_ingestion"],
+          "additionalProperties": false,
+          "properties": {
+            "synthetic_only": {"const": true},
+            "payload_plaintext_redacted": {"const": true},
+            "keys_and_signatures_redacted": {"const": true},
+            "identities_pseudonymized": {"const": true},
+            "live_ingestion": {"const": false}
+          }
+        },
+        "supported_features": {"type": "array", "items": {"type": "string"}},
+        "unsupported_observations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["field", "reason", "refusal_category"],
+            "additionalProperties": false,
+            "properties": {
+              "field": {"type": "string"},
+              "reason": {"type": "string"},
+              "refusal_category": {"type": "string"}
+            }
+          }
+        },
+        "variant_selection": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "fork_epoch_rule": {"enum": [null, "common_ancestor", "nested_parent"]},
+            "delivery_tip": {"enum": ["previous_tip", "selected_tip"]},
+            "losing_branch": {"enum": ["invalidate_immediately", "defer_while_eligible"]},
+            "payload_json": {"enum": ["byte_strict", "semantic_lax"]},
+            "witness_timing": {"enum": ["post_fork_permitted", "pre_fork_required"]},
+            "reinit_offer": {"enum": ["creator_private_staged", "receiver_observable"]}
+          }
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["step_index", "action_name", "semantic_inputs", "pre_state_digest", "post_state_digest",
+                     "observations", "nondeterminism_choices", "observation_status", "refusal_category"],
+        "additionalProperties": false,
+        "properties": {
+          "step_index": {"type": "integer", "minimum": 0},
+          "action_name": {"type": "string", "minLength": 1},
+          "semantic_inputs": {"type": "object"},
+          "pre_state_digest": {"type": "string"},
+          "post_state_digest": {"type": "string"},
+          "observations": {
+            "type": "object",
+            "required": ["canonical_state_projection_digest", "canonical_epoch", "selected_branch_digest",
+                         "membership_admin_lifecycle_projection", "dispositions", "delivered",
+                         "invalidated", "stale", "deferred", "event_records"],
+            "additionalProperties": true,
+            "properties": {
+              "canonical_state_projection_digest": {"type": "string"},
+              "canonical_epoch": {"type": ["integer", "null"]},
+              "selected_branch_digest": {"type": "string"},
+              "membership_admin_lifecycle_projection": {"type": "object"},
+              "dispositions": {"type": "object"},
+              "delivered": {"type": "array"},
+              "invalidated": {"type": "array"},
+              "stale": {"type": "array"},
+              "deferred": {"type": "array"},
+              "event_records": {"type": "array"}
+            }
+          },
+          "nondeterminism_choices": {"type": "object"},
+          "observation_status": {"enum": ["observed", "unsupported", "refused"]},
+          "refusal_category": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "final_state": {
+      "type": "object",
+      "required": ["canonical_projection", "state_digest", "dispositions", "delivered", "invalidated",
+                   "stale", "deferred", "unreported", "unobserved_fields"],
+      "additionalProperties": false,
+      "properties": {
+        "canonical_projection": {"type": "object"},
+        "state_digest": {"type": "string"},
+        "dispositions": {"type": "object"},
+        "delivered": {"type": "array"},
+        "invalidated": {"type": "array"},
+        "stale": {"type": "array"},
+        "deferred": {"type": "array"},
+        "unreported": {"type": "array"},
+        "unobserved_fields": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

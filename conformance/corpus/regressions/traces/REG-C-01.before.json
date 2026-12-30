@@ -1,0 +1,116 @@
+{
+  "events": [
+    {
+      "action_name": "agents_tag",
+      "nondeterminism_choices": {},
+      "observation_status": "observed",
+      "observations": {
+        "canonical_epoch": 0,
+        "canonical_state_projection_digest": "0bc8379b901cbbfe7e15e6b8fea7132a7f24b5c04679ac9ed942ec3bae61218a",
+        "deferred": [],
+        "delivered": [],
+        "dispositions": {
+          "tag": "ordinary"
+        },
+        "event_records": [
+          {
+            "outcome": "commentary",
+            "type": "agents_tag"
+          }
+        ],
+        "invalidated": [],
+        "membership_admin_lifecycle_projection": {
+          "admins": [],
+          "lifecycle": "Stable",
+          "members": []
+        },
+        "selected_branch_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "stale": []
+      },
+      "post_state_digest": "0bc8379b901cbbfe7e15e6b8fea7132a7f24b5c04679ac9ed942ec3bae61218a",
+      "pre_state_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "refusal_category": null,
+      "semantic_inputs": {
+        "tags": [
+          {
+            "has_extra": false,
+            "name": "phase",
+            "value": "commentary"
+          },
+          {
+            "has_extra": false,
+            "name": "phase",
+            "value": "commentary"
+          }
+        ]
+      },
+      "step_index": 0
+    }
+  ],
+  "final_state": {
+    "canonical_projection": {
+      "canonical": {
+        "admins": [],
+        "epoch": 0,
+        "lifecycle": "Stable",
+        "members": [],
+        "selected_branch": null,
+        "state_id": "agents_tag"
+      },
+      "deferred": [],
+      "delivered": [],
+      "dispositions": {
+        "tag": "ordinary"
+      },
+      "domain": "agents_tag",
+      "domain_events": [
+        {
+          "outcome": "commentary",
+          "type": "agents_tag"
+        }
+      ],
+      "events": [
+        {
+          "outcome": "commentary",
+          "type": "agents_tag"
+        }
+      ],
+      "invalidated": [],
+      "stale": []
+    },
+    "deferred": [],
+    "delivered": [],
+    "dispositions": {
+      "tag": "ordinary"
+    },
+    "invalidated": [],
+    "stale": [],
+    "state_digest": "0bc8379b901cbbfe7e15e6b8fea7132a7f24b5c04679ac9ed942ec3bae61218a",
+    "unobserved_fields": [],
+    "unreported": []
+  },
+  "header": {
+    "adapter_id": "whitenoise-android",
+    "adapter_version": "audit-3aec51d5395a",
+    "implementation_commit": "3aec51d5395a",
+    "implementation_tree_digest": "855c1b55f08fb7eb9c2d97425d4358da184a8f05cc595acbd6c4f13edc798847",
+    "model_revision": "formal-verification-spec-v2",
+    "redaction_flags": {
+      "identities_pseudonymized": true,
+      "keys_and_signatures_redacted": true,
+      "live_ingestion": false,
+      "payload_plaintext_redacted": true,
+      "synthetic_only": true
+    },
+    "run_id": "run-976dc6c73885cb254e3d1f2a",
+    "scenario_id": "REG-C-01-before",
+    "scenario_seed": 0,
+    "spec_commit": "2f213a42850c",
+    "supported_features": [
+      "agents"
+    ],
+    "toolchain_digest": "40e348921cec1350f019e92f963cb8242faff63390e190d829593a15da93aeb7",
+    "unsupported_observations": []
+  },
+  "schema_version": "2.0"
+}

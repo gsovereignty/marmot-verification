@@ -1,0 +1,170 @@
+/*
+  Expanded symbolic ReInit / KeyPackage authentication model (draft boundary).
+  This theory is draft-scoped: it checks creator binding, KeyPackage publication
+  authentication, offer/PSK authentication and downgrade resistance under an
+  explicit Dolev-Yao attacker with ideal signatures/hashing. It intentionally
+  makes NO PSK/key secrecy or computational claim (v1 non-claim), and does not
+  model MLS/OpenMLS crypto internals, timers, crashes or Rust refinement.
+*/
+theory reinit_keypackage_auth_v1
+begin
+
+builtins: signing, hashing
+
+restriction Equality:
+  "All x y #i. Eq(x,y) @i ==> x = y"
+
+restriction Inequality:
+  "All x y #i. Neq(x,y) @i ==> not (x = y)"
+
+rule SetupClassicalGroup:
+  [ Fr(~gid), Fr(~creator_key), Fr(~dev_key) ]
+  --[ CreatorKeyOrigin('creator', ~gid, pk(~creator_key)),
+      DeviceKeyOrigin('creator', ~gid, pk(~dev_key)) ]->
+  [ !OldGroup('creator', ~gid, ~creator_key),
+    !DeviceIdentity('creator', ~gid, ~dev_key),
+    !OldSuite(~gid, 'classical'),
+    Out(<'group', ~gid, pk(~creator_key), pk(~dev_key)>) ]
+
+rule SetupPqGroup:
+  [ Fr(~gid), Fr(~creator_key) ]
+  --[ CreatorKeyOrigin('creator', ~gid, pk(~creator_key)) ]->
+  [ !OldGroup('creator', ~gid, ~creator_key),
+    !OldSuite(~gid, 'pq'),
+    Out(<'group', ~gid, pk(~creator_key)>) ]
+
+rule PublishKeyPackage:
+  [ !DeviceIdentity('creator', ~gid, ~dev_key), Fr(~slot), Fr(~kp_init) ]
+  --[ KeyPackagePublished(~gid, ~slot, pk(~dev_key), pk(~kp_init)) ]->
+  [ Out(<'keypackage', ~gid, ~slot, pk(~dev_key), pk(~kp_init),
+         sign(<'kp', ~gid, ~slot, pk(~dev_key), pk(~kp_init)>, ~dev_key)>) ]
+
+rule AcceptKeyPackage:
+  [ !DeviceIdentity('creator', gid, ~dev_key),
+    In(<'keypackage', gid, slot, pk(~dev_key), kp_init_pk, sig>) ]
+  --[ KeyPackageAccepted(gid, slot, pk(~dev_key), kp_init_pk) ]->
+  [ ]
+
+rule CreateReInitCommitClassical:
+  [ !OldGroup('creator', ~gid_old, ~creator_key),
+    !OldSuite(~gid_old, 'classical'), Fr(~gid_new), Fr(~rid), Fr(~offer) ]
+  --[ ReInitCommitCreated('creator', ~gid_old, ~gid_new, ~rid, 'classical', 'pq', ~offer),
+      OfferCreated('creator', ~gid_old, ~gid_new, ~offer),
+      PskDerived('creator', ~gid_old, ~gid_new, ~offer,
+                 h(<'reinit-psk', ~gid_old, ~gid_new, ~offer, pk(~creator_key)>)) ]->
+  [ !ReInitInfo('creator', ~gid_old, ~gid_new, ~rid, ~offer),
+    OfferUnused('creator', ~gid_old, ~gid_new, ~offer),
+    WelcomeToken('creator', ~gid_old, ~gid_new, ~rid),
+    Out(<'reinit-commit', ~gid_old, ~gid_new, ~rid, 'classical', 'pq',
+         sign(<'reinit-commit', ~gid_old, ~gid_new, ~rid, 'classical', 'pq'>, ~creator_key)>),
+    Out(<'reinit-offer', ~gid_old, ~gid_new, ~offer,
+         sign(<'reinit-offer', ~gid_old, ~gid_new, ~offer>, ~creator_key)>) ]
+
+rule CreateReInitCommitPqToPq:
+  [ !OldGroup('creator', ~gid_old, ~creator_key),
+    !OldSuite(~gid_old, 'pq'), Fr(~gid_new), Fr(~rid), Fr(~offer) ]
+  --[ ReInitCommitCreated('creator', ~gid_old, ~gid_new, ~rid, 'pq', 'pq', ~offer),
+      OfferCreated('creator', ~gid_old, ~gid_new, ~offer),
+      PskDerived('creator', ~gid_old, ~gid_new, ~offer,
+                 h(<'reinit-psk', ~gid_old, ~gid_new, ~offer, pk(~creator_key)>)) ]->
+  [ !ReInitInfo('creator', ~gid_old, ~gid_new, ~rid, ~offer),
+    OfferUnused('creator', ~gid_old, ~gid_new, ~offer),
+    WelcomeToken('creator', ~gid_old, ~gid_new, ~rid),
+    Out(<'reinit-commit', ~gid_old, ~gid_new, ~rid, 'pq', 'pq',
+         sign(<'reinit-commit', ~gid_old, ~gid_new, ~rid, 'pq', 'pq'>, ~creator_key)>),
+    Out(<'reinit-offer', ~gid_old, ~gid_new, ~offer,
+         sign(<'reinit-offer', ~gid_old, ~gid_new, ~offer>, ~creator_key)>) ]
+
+rule AcceptReInitCommitClassicalToPQ:
+  [ !OldGroup('creator', gid_old, ~creator_key),
+    !OldSuite(gid_old, 'classical'),
+    In(<'reinit-commit', gid_old, gid_new, rid, 'classical', 'pq', sig>),
+    In(gid_new) ]
+  --[ Eq(verify(sig, <'reinit-commit', gid_old, gid_new, rid, 'classical', 'pq'>, pk(~creator_key)), true),
+      ReInitAccepted('creator', gid_old, gid_new, rid, 'classical', 'pq') ]->
+  [ ]
+
+rule AcceptReInitCommitPqToPq:
+  [ !OldGroup('creator', gid_old, ~creator_key),
+    !OldSuite(gid_old, 'pq'),
+    In(<'reinit-commit', gid_old, gid_new, rid, 'pq', 'pq', sig>),
+    In(gid_new) ]
+  --[ Eq(verify(sig, <'reinit-commit', gid_old, gid_new, rid, 'pq', 'pq'>, pk(~creator_key)), true),
+      ReInitAccepted('creator', gid_old, gid_new, rid, 'pq', 'pq') ]->
+  [ ]
+
+rule RejectDowngradeAttempt:
+  [ !OldGroup('creator', gid_old, ~creator_key),
+    !OldSuite(gid_old, 'pq'),
+    In(<'reinit-commit', gid_old, gid_new, rid, old_suite_claim, new_suite_claim, sig>),
+    In(gid_new) ]
+  --[ DowngradeRejected(gid_old, gid_new, rid, old_suite_claim, new_suite_claim) ]->
+  [ ]
+
+rule AcceptOfferAndDerivePsk:
+  [ !OldGroup('creator', gid_old, ~creator_key),
+    OfferUnused('creator', gid_old, gid_new, offer),
+    In(<'reinit-offer', gid_old, gid_new, offer, sig>) ]
+  --[ Eq(verify(sig, <'reinit-offer', gid_old, gid_new, offer>, pk(~creator_key)), true),
+      OfferAccepted(gid_old, gid_new, offer),
+      PskDerived('receiver', gid_old, gid_new, offer,
+                 h(<'reinit-psk', gid_old, gid_new, offer, pk(~creator_key)>)) ]->
+  [ ]
+
+rule AcceptReInitWelcome:
+  [ WelcomeToken('creator', gid_old, gid_new, rid) ]
+  --[ ReInitWelcomeAccepted('creator', gid_old, gid_new, rid) ]->
+  [ ]
+
+/* ---- Symbolic authentication / binding lemmas ---- */
+
+lemma keypackage_accept_requires_authentic_publication:
+  "All gid slot leaf_pk kp_init_pk #i.
+     KeyPackageAccepted(gid, slot, leaf_pk, kp_init_pk) @i ==>
+       (Ex #j. KeyPackagePublished(gid, slot, leaf_pk, kp_init_pk) @j & j < i)"
+
+lemma reinit_accept_requires_creator_commit:
+  "All gid_old gid_new rid old_suite new_suite #i.
+     ReInitAccepted('creator', gid_old, gid_new, rid, old_suite, new_suite) @i ==>
+       (Ex offer #j.
+          ReInitCommitCreated('creator', gid_old, gid_new, rid,
+                              old_suite, new_suite, offer) @j & j < i)"
+
+lemma reinit_accept_no_downgrade:
+  "All gid_old gid_new rid old_suite new_suite #i.
+     ReInitAccepted('creator', gid_old, gid_new, rid, old_suite, new_suite) @i ==>
+       not (old_suite = 'pq' & new_suite = 'classical')"
+
+lemma offer_accept_requires_creator_offer:
+  "All gid_old gid_new offer #i.
+     OfferAccepted(gid_old, gid_new, offer) @i ==>
+       (Ex #j. OfferCreated('creator', gid_old, gid_new, offer) @j & j < i)"
+
+lemma psk_accept_requires_creator_psk:
+  "All gid_old gid_new offer psk #i.
+     PskDerived('receiver', gid_old, gid_new, offer, psk) @i ==>
+       (Ex #j. PskDerived('creator', gid_old, gid_new, offer, psk) @j & j < i)"
+
+lemma reinit_welcome_accepted_at_most_once:
+  "All gid_old gid_new rid #i #j.
+     ReInitWelcomeAccepted('creator', gid_old, gid_new, rid) @i
+     & ReInitWelcomeAccepted('creator', gid_old, gid_new, rid) @j
+     ==> #i = #j"
+
+lemma reinit_offer_accepted_at_most_once:
+  "All gid_old gid_new offer #i #j.
+     OfferAccepted(gid_old, gid_new, offer) @i
+     & OfferAccepted(gid_old, gid_new, offer) @j
+     ==> #i = #j"
+
+lemma draft_reinit_executable:
+  exists-trace
+  "Ex gid_old gid_new rid offer psk kp_slot leaf_pk kp_init_pk #a #b #c #e.
+     ReInitCommitCreated('creator', gid_old, gid_new, rid, 'classical', 'pq', offer) @a
+     & ReInitAccepted('creator', gid_old, gid_new, rid, 'classical', 'pq') @b
+     & OfferAccepted(gid_old, gid_new, offer) @c
+     & PskDerived('receiver', gid_old, gid_new, offer, psk) @c
+     & KeyPackageAccepted(gid_old, kp_slot, leaf_pk, kp_init_pk) @e
+     & a < b & a < c & c < e"
+
+end

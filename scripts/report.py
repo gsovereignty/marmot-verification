@@ -1,0 +1,789 @@
+#!/usr/bin/env python3
+"""Generate the structured evaluation report and Markdown summary from
+structured check results. Read-only with respect to the source tree.
+
+Claims, evidence classes and outcomes are derived from executed check results;
+nothing in this report is hand-attested."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+import yaml
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path.insert(0, str(HERE))
+import hermetic  # noqa: E402
+
+NON_CLAIMS = [
+    "Implementation conformance is evidence that the implementation matches the specification model for the generated/specified corpus and trace subset; it is not a proof of the Rust/OpenMLS/storage/FFI implementation.",
+    "Bounded model checking explores finite abstractions; it does not prove general protocol correctness outside the documented bounds and assumptions.",
+    "Lean/Tamarin results carry explicit assumptions; computational/post-quantum security and metadata privacy remain outside scope unless separately specified and proved.",
+    "Draft features remain labeled draft; their tests and models are not counted as active normative assurance.",
+    "Obligations listed as uncovered are not counted as assurance and are reported separately.",
+    "Falsified properties are architectural/implementation findings reported as defects, not hidden assurance.",
+]
+
+
+def _safe(name: str) -> str:
+    return "".join(ch if ch.isalnum() or ch in "-_." else "_" for ch in name)
+
+
+def load_yaml(path: Path):
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+
+def load_json(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def evidence_class_for_property(p: dict) -> str:
+    checker = p.get("checker")
+    scope = (p.get("quantifiers") or {}).get("scope")
+    if checker == "ambiguity-check":
+        return "ambiguity-probe"
+    if checker == "implementation-conformance":
+        return "implementation-conformance"
+    if scope == "trace-replay":
+        return "trace-validated"
+    if scope in ("proof", "inductive"):
+        return "proved-under-assumptions"
+    return "model-checked-bounded"
+
+
+def _read_manifest_checks(bundle: Path):
+    checks_dir = bundle / "checks"
+    out = {}
+    if not checks_dir.exists():
+        return out
+    for p in sorted(checks_dir.glob("*.json")):
+        m = load_json(p)
+        cid = m.get("check_or_property_id") or p.stem
+        out[cid] = m
+    return out
+
+
+def _read_result(bundle: Path, manifest: dict):
+    art = (manifest.get("artifacts") or {}).get("result")
+    if not art:
+        return None
+    p = bundle / art["path"]
+    if not p.is_file():
+        return None
+    try:
+        return load_json(p)
+    except Exception:
+        return None
+
+
+def _model_checking_section(bundle: Path, manifests: dict):
+    section = {"tlc": None, "apalache": None, "liveness": None}
+    for cid, key in (("CHECK-TLC", "tlc"), ("CHECK-APALACHE", "apalache"), ("CHECK-LIVENESS", "liveness")):
+        m = manifests.get(cid)
+        if not m:
+            continue
+        res = _read_result(bundle, m) or {}
+        details = res.get("details") if isinstance(res.get("details"), dict) else {}
+        models = details.get("models") if isinstance(details.get("models"), dict) else {}
+        rows = {}
+        for name, md in sorted(models.items()):
+            if not isinstance(md, dict):
+                continue
+            row = {
+                "outcome": md.get("outcome"),
+                "checker": md.get("checker"),
+                "model": md.get("model"),
+                "generated_tla": md.get("generated_tla"),
+                "base_model": md.get("base_model"),
+                "protocol_model": md.get("protocol_model"),
+                "config": md.get("config") or md.get("configs"),
+                "constants": md.get("constants") or {},
+                "bounds": md.get("bounds") or {},
+                "timeout_ms": md.get("timeout_ms"),
+                "fairness": md.get("fairness"),
+                "abstraction_soundness_note": md.get("abstraction_soundness_note"),
+                "bounds_reduction": md.get("bounds_reduction"),
+                "explored_states": md.get("explored_states") or {},
+                "apalache_length": md.get("apalache_length"),
+                "universal_claim": bool(md.get("universal_claim", False)),
+                "bounded_evidence": bool(md.get("bounded_evidence", True)),
+            }
+            if key == "liveness":
+                row["expected"] = md.get("expected")
+                row["properties"] = md.get("properties") or []
+                row["fair"] = md.get("fair")
+                row["unfair"] = md.get("unfair")
+            rows[name] = row
+        section[key] = {
+            "check_id": cid,
+            "outcome": (m.get("result") or {}).get("outcome"),
+            "expected_outcome": (m.get("result") or {}).get("expected_outcome"),
+            "exit_code": (m.get("result") or {}).get("exit_code"),
+            "bounded_evidence": bool(details.get("bounded_evidence", True)),
+            "universal_claim": bool(details.get("universal_claim", False)),
+            "toolchain_digest": details.get("toolchain_digest"),
+            "tools": details.get("tools") or {},
+            "bounds": details.get("bounds") or {},
+            "bounds_reduction_policy": details.get("bounds_reduction_policy") or {},
+            "explored_states": details.get("explored_states") or {},
+            "errors": details.get("errors") or [],
+            "note": details.get("note"),
+            "models": rows,
+        }
+    return section
+
+
+def build_report(root: Path = ROOT, bundle: Path | None = None, baseline: dict | None = None, toolchain_digest: str | None = None):
+    root = Path(root)
+    bundle = Path(bundle) if bundle else root / "evaluation"
+    spec = root / "spec"
+    ob_doc = load_yaml(spec / "obligations.yaml")
+    prop_doc = load_yaml(spec / "properties.yaml")
+    claim_doc = load_yaml(spec / "claims.yaml")
+    amb_doc = load_yaml(spec / "ambiguities.yaml")
+    obligations = ob_doc.get("obligations") or []
+    properties = prop_doc.get("properties") or []
+    claims = claim_doc.get("claims") or []
+    ambiguities = amb_doc.get("ambiguities") or []
+    manifests = _read_manifest_checks(bundle)
+    bundle_manifest = load_json(bundle / "manifest.json") if (bundle / "manifest.json").exists() else {}
+    if baseline is None:
+        baseline = bundle_manifest.get("baseline") or {"spec_commit": None, "spec_tree_digest": None, "clean_tree": False}
+    if toolchain_digest is None:
+        toolchain_digest = bundle_manifest.get("toolchain_digest")
+
+    # ---- per-property outcomes derived from executed checks ----
+    prop_reports = {}
+    for p in properties:
+        pid = p["property_id"]
+        m = manifests.get(pid)
+        if m:
+            outcome = (m.get("result") or {}).get("outcome") or "uncovered"
+            expected = (m.get("result") or {}).get("expected_outcome") or p.get("expected_outcome")
+            failure_reason = (m.get("result") or {}).get("failure_reason")
+            exit_code = (m.get("result") or {}).get("exit_code")
+            ce = (m.get("artifacts") or {}).get("counterexample")
+        else:
+            outcome = "inconclusive"
+            expected = p.get("expected_outcome")
+            failure_reason = "missing check manifest"
+            exit_code = None
+            ce = None
+        status = p.get("status")
+        prop_reports[pid] = {
+            "property_id": pid,
+            "title": p.get("title"),
+            "kind": p.get("kind"),
+            "checker": p.get("checker"),
+            "status": status,
+            "evidence_class": evidence_class_for_property(p),
+            "outcome": outcome,
+            "expected_outcome": expected,
+            "expected_outcome_matched": outcome == expected,
+            "exit_code": exit_code,
+            "failure_reason": failure_reason,
+            "owning_obligation_ids": sorted(p.get("owning_obligation_ids") or []),
+            "assumptions": sorted(p.get("assumptions") or []),
+            "bounds": p.get("bounds_and_abstraction") or {},
+            "ambiguity_id": p.get("ambiguity_id"),
+            "expected_falsification": p.get("expected_falsification"),
+            "counterexample": ce,
+            "replay_command": ("scripts/verify_all.py --mode verify --baseline "
+                               + str(baseline.get("spec_commit")) + " --only " + pid + " --offline"),
+            "counts_for_assurance": status == "active" and outcome == "passed",
+        }
+
+    # ---- obligations (uncovered listed separately, never assurance) ----
+    ob_counts = {
+        "total": len(obligations),
+        "mapped": sum(1 for o in obligations if o.get("disposition") == "mapped"),
+        "uncovered": sum(1 for o in obligations if o.get("disposition") == "uncovered"),
+        "normative": sum(1 for o in obligations if o.get("status") == "normative"),
+        "draft": sum(1 for o in obligations if o.get("status") == "draft"),
+    }
+    uncovered = []
+    for o in obligations:
+        if o.get("disposition") == "uncovered":
+            unc = o.get("uncovered") or {}
+            uncovered.append({
+                "obligation_id": o.get("obligation_id"),
+                "status": o.get("status"),
+                "evidence_class": "uncovered",
+                "outcome": "uncovered",
+                "reason": unc.get("reason"),
+                "owner": unc.get("owner"),
+                "blocker": unc.get("blocker"),
+                "expiry": unc.get("expiry"),
+                "source": (o.get("source") or {}).get("path"),
+                "line_range": (o.get("source") or {}).get("line_range"),
+            })
+    uncovered.sort(key=lambda x: x["obligation_id"] or "")
+
+    # ---- claims derived from property results ----
+    claim_reports = {}
+    for c in claims:
+        cid = c["claim_id"]
+        pids = list(c.get("property_ids") or [])
+        pres = [prop_reports.get(pid) for pid in pids]
+        outcomes = {pid: (prop_reports.get(pid, {}).get("outcome") if prop_reports.get(pid) else "inconclusive") for pid in pids}
+        classes = sorted({prop_reports[pid]["evidence_class"] for pid in pids if pid in prop_reports})
+        if any(o in ("failed", "inconclusive", "unsupported", "skipped", "uncovered") for o in outcomes.values()):
+            result = "not_passed"
+        elif any(o == "falsified" for o in outcomes.values()):
+            result = "falsified"
+        elif pids and all(o == "passed" for o in outcomes.values()):
+            result = "passed"
+        else:
+            result = "not_passed"
+        # active claims also fail if they own any uncovered obligation (defense in depth)
+        cobs = set(c.get("obligation_ids") or [])
+        claim_uncovered = [o["obligation_id"] for o in uncovered if o["obligation_id"] in cobs]
+        if claim_uncovered:
+            result = "not_passed"
+        active_assurance = (c.get("status") == "active" and result == "passed"
+                            and all((prop_reports.get(pid) or {}).get("status") == "active" for pid in pids)
+                            and not claim_uncovered)
+        claim_reports[cid] = {
+            "claim_id": cid,
+            "statement": c.get("statement"),
+            "status": c.get("status"),
+            "relationship": c.get("relationship"),
+            "result_policy": c.get("result_policy"),
+            "result": result,
+            "counts_for_assurance": active_assurance,
+            "property_ids": pids,
+            "property_outcomes": outcomes,
+            "evidence_classes": classes,
+            "obligation_ids": sorted(c.get("obligation_ids") or []),
+            "assumption_ids": sorted(c.get("assumptions") or []),
+            "uncovered_obligation_ids": claim_uncovered,
+            "owner": c.get("owner"),
+            "reviewer": c.get("reviewer"),
+            "generated_result_ref": c.get("generated_result_ref"),
+        }
+
+    # ---- ambiguity probes ----
+    amb_reports = {}
+    for a in ambiguities:
+        aid = a["ambiguity_id"]
+        pid = a.get("property_id")
+        pr = prop_reports.get(pid, {})
+        m = manifests.get(pid)
+        wrapper = _read_result(bundle, m) if m else None
+        details = (wrapper or {}).get("details") if isinstance(wrapper, dict) else None
+        probe = None
+        if isinstance(details, dict):
+            probes = details.get("probes")
+            if isinstance(probes, dict):
+                probe = probes.get(aid)
+            if probe is None and "actual_comparison" in details:
+                probe = details
+        probe = probe or {}
+        amb_reports[aid] = {
+            "ambiguity_id": aid,
+            "property_id": pid,
+            "question": a.get("question"),
+            "difference_property": a.get("difference_property"),
+            "resolution_status": a.get("resolution_status"),
+            "expected_comparison": a.get("expected_comparison"),
+            "actual_comparison": probe.get("actual_comparison") or (details or {}).get("actual_comparison") if isinstance(details, dict) else None,
+            "finding_ref": a.get("finding_ref"),
+            "outcome": pr.get("outcome"),
+            "evidence_class": "ambiguity-probe",
+            "witness_digest": probe.get("witness_digest") or (details or {}).get("witness_digest") if isinstance(details, dict) else None,
+            "variants": [v.get("id") for v in (a.get("variants") or [])],
+        }
+
+    # ---- checks ----
+    check_rows = []
+    for cid in sorted(manifests):
+        m = manifests[cid]
+        r = m.get("result") or {}
+        check_rows.append({
+            "check_or_property_id": cid,
+            "outcome": r.get("outcome"),
+            "expected_outcome": r.get("expected_outcome"),
+            "exit_code": r.get("exit_code"),
+            "failure_reason": r.get("failure_reason"),
+            "replay_command": m.get("replay_command"),
+            "manifest": "checks/" + _safe(cid) + ".json",
+        })
+
+    # ---- TLC/Apalache/liveness exact state and bound reporting ----
+    model_checking = _model_checking_section(bundle, manifests)
+
+    # ---- findings and counterexamples ----
+    findings = []
+    counterexamples = []
+    for pid in sorted(prop_reports):
+        pr = prop_reports[pid]
+        if pr["outcome"] == "falsified":
+            findings.append({
+                "property_id": pid,
+                "title": pr["title"],
+                "kind": pr["kind"],
+                "evidence_class": pr["evidence_class"],
+                "outcome": "falsified",
+                "expected_outcome": pr["expected_outcome"],
+                "expected_outcome_matched": pr["expected_outcome_matched"],
+                "expected_falsification": pr["expected_falsification"],
+                "ambiguity_id": pr["ambiguity_id"],
+                "counterexample": pr["counterexample"],
+                "assumptions": pr["assumptions"],
+            })
+        if pr.get("counterexample"):
+            ce = pr["counterexample"]
+            counterexamples.append({
+                "property_id": pid,
+                "path": ce.get("path"),
+                "sha256": ce.get("sha256"),
+                "evidence_class": pr["evidence_class"],
+            })
+
+    # regression summary
+    reg_dir = root / "conformance" / "corpus" / "regressions"
+    reg_total = 0
+    trace_pairs = 0
+    if (reg_dir / "index.json").exists():
+        idx = load_json(reg_dir / "index.json")
+        reg_total = idx.get("count", 0)
+        for rid in idx.get("regression_ids", []):
+            rec = load_json(reg_dir / (rid + ".json"))
+            if rec.get("before_trace_path") and rec.get("after_trace_path"):
+                trace_pairs += 1
+    neg_doc = load_yaml(root / "conformance" / "corpus" / "negative_controls.yaml") if (root / "conformance" / "corpus" / "negative_controls.yaml").exists() else {}
+    neg_count = len(neg_doc.get("negative_controls") or [])
+
+    # summary counts
+    check_outcomes = {}
+    for row in check_rows:
+        o = row["outcome"] or "uncovered"
+        check_outcomes[o] = check_outcomes.get(o, 0) + 1
+    prop_outcomes = {}
+    for pr in prop_reports.values():
+        prop_outcomes[pr["outcome"]] = prop_outcomes.get(pr["outcome"], 0) + 1
+    active_claims = [cid for cid, c in claim_reports.items() if c["status"] == "active"]
+    claims_passed = sorted(cid for cid in active_claims if claim_reports[cid]["result"] == "passed")
+    claims_falsified = sorted(cid for cid in active_claims if claim_reports[cid]["result"] == "falsified")
+    claims_not_passed = sorted(cid for cid in active_claims if claim_reports[cid]["result"] == "not_passed")
+    expected_falsified = sorted(pid for pid, pr in prop_reports.items() if pr["expected_outcome"] == "falsified")
+    expected_falsified_not_reproduced = sorted(pid for pid in expected_falsified if prop_reports[pid]["outcome"] != "falsified")
+    unexpected_falsified = sorted(pid for pid, pr in prop_reports.items() if pr["outcome"] == "falsified" and pr["expected_outcome"] != "falsified")
+    mismatch_checks = sorted(row["check_or_property_id"] for row in check_rows if row["outcome"] != row["expected_outcome"])
+
+    adapters_doc = {}
+    adapters_path = root / "conformance" / "adapters" / "adapters.yaml"
+    if adapters_path.exists():
+        adapters_doc = load_yaml(adapters_path)
+    adapter_rows = {}
+    for a in adapters_doc.get("adapters") or []:
+        aid = a.get("adapter_id")
+        if not aid:
+            continue
+        adapter_rows[aid] = {
+            "repository": a.get("repository"),
+            "implementation_commit": a.get("implementation_commit"),
+            "adapter_version": a.get("adapter_version"),
+            "live_status": a.get("live_status"),
+            "live_unsupported_reason": a.get("live_unsupported_reason"),
+            "fixture_status": a.get("fixture_status"),
+            "supported_features": sorted(a.get("supported_features") or []),
+            "defect_modes": sorted(a.get("defect_modes") or []),
+        }
+
+    report = {
+        "schema_version": 2,
+        "generated_by": "scripts/report.py",
+        "baseline": baseline,
+        "toolchain_digest": toolchain_digest,
+        "inputs_digest": bundle_manifest.get("inputs_digest"),
+        "summary": {
+            "total_checks": len(check_rows),
+            "check_outcomes": dict(sorted(check_outcomes.items())),
+            "expected_outcome_mismatches": mismatch_checks,
+            "properties_total": len(prop_reports),
+            "property_status": {
+                "active": sum(1 for pr in prop_reports.values() if pr["status"] == "active"),
+                "draft": sum(1 for pr in prop_reports.values() if pr["status"] == "draft"),
+                "proposed": sum(1 for pr in prop_reports.values() if pr["status"] == "proposed"),
+            },
+            "property_outcomes": dict(sorted(prop_outcomes.items())),
+            "evidence_classes": sorted({pr["evidence_class"] for pr in prop_reports.values()} | {"uncovered"}),
+            "obligations": ob_counts,
+            "active_claims": len(active_claims),
+            "claims_passed": claims_passed,
+            "claims_falsified": claims_falsified,
+            "claims_not_passed": claims_not_passed,
+            "findings_count": len(findings),
+            "expected_falsified_properties": expected_falsified,
+            "expected_falsified_not_reproduced": expected_falsified_not_reproduced,
+            "unexpected_falsified_properties": unexpected_falsified,
+            "ambiguity_probes": len(amb_reports),
+            "violating_ambiguities": sorted(aid for aid, a in amb_reports.items() if a.get("actual_comparison") == "differ"),
+            "uncovered_obligations": ob_counts["uncovered"],
+            "regressions": {"total": reg_total, "trace_pairs": trace_pairs, "negative_controls": neg_count},
+            "assurance_statement": "Only active claims whose properties all passed count as assurance; falsified findings are reported defects and uncovered obligations are excluded.",
+        },
+        "properties": dict(sorted(prop_reports.items())),
+        "claims": dict(sorted(claim_reports.items())),
+        "obligations": {"counts": ob_counts, "uncovered": uncovered},
+        "findings": sorted(findings, key=lambda x: x["property_id"]),
+        "ambiguities": dict(sorted(amb_reports.items())),
+        "checks": check_rows,
+        "model_checking": model_checking,
+        "counterexamples": sorted(counterexamples, key=lambda x: (x["property_id"], x["path"])),
+        "implementation_adapters": dict(sorted(adapter_rows.items())),
+        "non_claims": NON_CLAIMS,
+    }
+    return report
+
+
+def _fmt_states(es):
+    if not isinstance(es, dict):
+        return "-"
+    return ("gen {g}, distinct {d}, depth {dp}, left {lf}").format(
+        g=es.get("states_generated", "-"), d=es.get("distinct_states", "-"),
+        dp=es.get("depth", "-"), lf=es.get("states_left_on_queue", "-"))
+
+
+def _render_model_checking(lines, report: dict):
+    mc = report.get("model_checking") or {}
+    if not any(mc.get(k) for k in ("tlc", "apalache", "liveness")):
+        return
+    lines.append("## TLC and Apalache bounded model checking")
+    lines.append("")
+    lines.append("Exact enumerated TLC states, declared bounds, bounded Apalache lengths and outcomes are reported per model. "
+                 "Bounded/exhaustive-finite results carry no universal claim, and any bound reduction records its soundness note.")
+    lines.append("")
+    tlc = mc.get("tlc")
+    if tlc:
+        lines.append(f"### TLC exhaustive-finite safety checks (CHECK-TLC outcome: `{tlc.get('outcome')}`)")
+        lines.append("")
+        tot = tlc.get("explored_states") or {}
+        lines.append(f"Aggregate exact explored states: {tot.get('states_generated')} generated, "
+                     f"{tot.get('distinct_states')} distinct, max depth {tot.get('max_depth_explored')}, "
+                     f"{tot.get('states_left_on_queue')} left on queue across {tot.get('model_count')} models.")
+        lines.append("")
+        lines.append("| Model | Outcome | States generated | Distinct states | Depth | Left on queue | Declared max depth | Declared max states |")
+        lines.append("|---|---|---|---|---|---|---|---|")
+        for name, row in sorted((tlc.get("models") or {}).items()):
+            es = row.get("explored_states") or {}
+            b = row.get("bounds") or {}
+            lines.append(f"| {name} | {row.get('outcome')} | {es.get('states_generated')} | {es.get('distinct_states')} | "
+                         f"{es.get('depth')} | {es.get('states_left_on_queue')} | {b.get('max_depth')} | {b.get('max_states')} |")
+        lines.append("")
+    apa = mc.get("apalache")
+    if apa:
+        lines.append(f"### Apalache bounded symbolic checks (CHECK-APALACHE outcome: `{apa.get('outcome')}`)")
+        lines.append("")
+        tot = apa.get("explored_states") or {}
+        lines.append(f"Symbolic exploration: bounded lengths {tot.get('bounded_length_min')}..{tot.get('bounded_length_max')}, "
+                     f"max symbolic step {tot.get('max_symbolic_step')}, exact enumerated state count not reported by Apalache "
+                     f"(bounded-evidence marker, universal_claim=false).")
+        lines.append("")
+        lines.append("| Model | Outcome | Bounded length | Max symbolic step | Faithful bounds reduction |")
+        lines.append("|---|---|---|---|---|")
+        for name, row in sorted((apa.get("models") or {}).items()):
+            es = row.get("explored_states") or {}
+            br = row.get("bounds_reduction")
+            br_txt = "-"
+            if isinstance(br, dict):
+                br_txt = (f"{br.get('original_apalache_length')} -> {br.get('reduced_apalache_length')}; "
+                          f"reason: {br.get('reason')}; soundness: {br.get('soundness_note')}")
+            lines.append(f"| {name} | {row.get('outcome')} | {row.get('apalache_length')} | "
+                         f"{es.get('max_symbolic_step')} | {br_txt} |")
+        lines.append("")
+    liv = mc.get("liveness")
+    if liv:
+        lines.append(f"### Paired fair/unfair conditional liveness (CHECK-LIVENESS outcome: `{liv.get('outcome')}`)")
+        lines.append("")
+        lines.append("| Model | Outcome | Properties | Fair outcome & states | Unfair outcome & states | Fairness premise |")
+        lines.append("|---|---|---|---|---|---|")
+        for name, row in sorted((liv.get("models") or {}).items()):
+            fair = row.get("fair") or {}
+            unfair = row.get("unfair") or {}
+            props = ", ".join(row.get("properties") or [])
+            lines.append(f"| {name} | {row.get('outcome')} | {props} | {fair.get('outcome')}: {_fmt_states(fair.get('explored_states'))} | "
+                         f"{unfair.get('outcome')}: {_fmt_states(unfair.get('explored_states'))} | {row.get('fairness')} |")
+        lines.append("")
+    lines.append("- Bound reductions and soundness notes are recorded in `tla/cfg/bounds.yaml`; "
+                 "reduced bounds cannot back universal claims or unbounded liveness/safety claims.")
+    lines.append("")
+
+
+def render_markdown(report: dict, root_bundle_prefix: str = "") -> str:
+    s = report["summary"]
+    baseline = report.get("baseline") or {}
+    lines = []
+    lines.append("# Marmot Formal Verification Evaluation Report")
+    lines.append("")
+    lines.append("Generated from structured check results by `scripts/report.py`. "
+                 "This file is not a source of truth; the authoritative machine report is `report.json`.")
+    lines.append("")
+    lines.append("## Baseline and environment")
+    lines.append("")
+    lines.append(f"- Spec commit: `{baseline.get('spec_commit')}`")
+    lines.append(f"- Spec tree digest: `{baseline.get('spec_tree_digest')}`")
+    lines.append(f"- Clean tree: `{baseline.get('clean_tree')}`")
+    lines.append(f"- Toolchain digest: `{report.get('toolchain_digest')}`")
+    lines.append(f"- Inputs digest: `{report.get('inputs_digest')}`")
+    lines.append("")
+    lines.append("## Outcome summary")
+    lines.append("")
+    lines.append(f"- Checks: {s['total_checks']} — outcomes {s['check_outcomes']}")
+    lines.append(f"- Expected-outcome mismatches: {s['expected_outcome_mismatches'] or 'none'}")
+    lines.append(f"- Properties: {s['properties_total']} ({s['property_status']}) — outcomes {s['property_outcomes']}")
+    lines.append(f"- Obligations: total {s['obligations']['total']}, mapped {s['obligations']['mapped']}, "
+                 f"uncovered {s['obligations']['uncovered']}, normative {s['obligations']['normative']}, draft {s['obligations']['draft']}")
+    lines.append(f"- Active claims: {s['active_claims']}; passed: {len(s['claims_passed'])}; "
+                 f"falsified findings: {len(s['claims_falsified'])}; not passed: {len(s['claims_not_passed'])}")
+    lines.append(f"- Ambiguity probes: {s['ambiguity_probes']}; differing findings: {s['violating_ambiguities'] or 'none'}")
+    lines.append(f"- Regressions: {s['regressions']['total']} total, {s['regressions']['trace_pairs']} trace pairs, "
+                 f"{s['regressions']['negative_controls']} negative controls")
+    lines.append("")
+    lines.append(f"> {s['assurance_statement']}")
+    lines.append("")
+    lines.append("## Evidence classes and outcomes")
+    lines.append("")
+    lines.append("- Evidence classes: proved-under-assumptions, model-checked-bounded, implementation-conformance, "
+                 "trace-validated, ambiguity-probe, uncovered.")
+    lines.append("- Outcomes: passed, falsified (reported defect), failed, inconclusive, unsupported, skipped, uncovered.")
+    lines.append("- Timeouts, skipped checks, unsupported checks, truncated exploration and missing summaries never count as passed.")
+    lines.append("")
+    _render_model_checking(lines, report)
+    lines.append("## Active claims")
+    lines.append("")
+    lines.append("| Claim | Status | Result | Assurance | Evidence classes | Property outcomes |")
+    lines.append("|---|---|---|---|---|---|")
+    for cid, c in sorted(report["claims"].items()):
+        if c["status"] != "active":
+            continue
+        outcomes = ", ".join(f"{k}:{v}" for k, v in sorted(c["property_outcomes"].items()))
+        lines.append(f"| {cid} | {c['status']} | {c['result']} | {c['counts_for_assurance']} | "
+                     f"{', '.join(c['evidence_classes']) or '-'} | {outcomes} |")
+    non_active = [(cid, c) for cid, c in sorted(report["claims"].items()) if c["status"] != "active"]
+    if non_active:
+        lines.append("")
+        lines.append("Non-active claims (draft/proposed, not assurance):")
+        for cid, c in non_active:
+            lines.append(f"- {cid} ({c['status']}): {c['result']}")
+    lines.append("")
+    lines.append("## Falsified findings")
+    lines.append("")
+    if not report["findings"]:
+        lines.append("No falsified findings recorded.")
+    else:
+        lines.append("| Property | Finding | Evidence class | Ambiguity | Counterexample |")
+        lines.append("|---|---|---|---|---|")
+        for f in report["findings"]:
+            ce = (f.get("counterexample") or {}).get("path") or "-"
+            lines.append(f"| {f['property_id']} | {f['expected_falsification'] or f['title']} | "
+                         f"{f['evidence_class']} | {f.get('ambiguity_id') or '-'} | {ce} |")
+    lines.append("")
+    lines.append("## Ambiguity probes")
+    lines.append("")
+    lines.append("| Ambiguity | Property | Expected | Actual | Resolution | Finding |")
+    lines.append("|---|---|---|---|---|---|")
+    for aid, a in sorted(report["ambiguities"].items()):
+        lines.append(f"| {aid} | {a['property_id']} | {a['expected_comparison']} | {a['actual_comparison']} | "
+                     f"{a['resolution_status']} | {a.get('finding_ref') or '-'} |")
+    lines.append("")
+    lines.append("## Properties")
+    lines.append("")
+    lines.append("| Property | Status | Evidence class | Outcome | Expected | Matched |")
+    lines.append("|---|---|---|---|---|---|")
+    for pid, p in sorted(report["properties"].items()):
+        lines.append(f"| {pid} | {p['status']} | {p['evidence_class']} | {p['outcome']} | "
+                     f"{p['expected_outcome']} | {p['expected_outcome_matched']} |")
+    lines.append("")
+    lines.append("## Uncovered obligations (not assurance)")
+    lines.append("")
+    lines.append(f"{len(report['obligations']['uncovered'])} obligations are explicitly uncovered and are excluded from assurance. "
+                 "They are listed in `report.json` under `obligations.uncovered` with owner, blocker and expiry.")
+    lines.append("")
+    lines.append("## Re-execution")
+    lines.append("")
+    lines.append("Run from a clean checkout with the pinned toolchain:")
+    lines.append("")
+    lines.append("```")
+    lines.append("python3 scripts/verify_all.py --mode verify --baseline <commit> --offline")
+    lines.append("python3 scripts/verify_all.py --mode verify-evidence --bundle <bundle-dir> --offline")
+    lines.append("```")
+    lines.append("")
+    lines.append("## Non-claims")
+    lines.append("")
+    for nc in report["non_claims"]:
+        lines.append(f"- {nc}")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def render_assurance_case(report: dict) -> str:
+    """Generate assurance-case.md from structured results only.
+
+    No manually maintained result claims are read or emitted; every status is
+    derived from report.json generated by executed checks.
+    """
+    s = report["summary"]
+    baseline = report.get("baseline") or {}
+    lines = []
+    lines.append("# Marmot Formal Verification Assurance Case")
+    lines.append("")
+    lines.append("This assurance case is generated from structured check results by "
+                 "`scripts/report.py` (function `render_assurance_case`). "
+                 "The authoritative machine-readable source is `report.json`; this document "
+                 "contains no hand-maintained result claims.")
+    lines.append("")
+    lines.append("## Baseline and evidence identity")
+    lines.append("")
+    lines.append(f"- Specification commit: `{baseline.get('spec_commit')}`")
+    lines.append(f"- Specification tree digest: `{baseline.get('spec_tree_digest')}`")
+    lines.append(f"- Clean tree at baseline: `{baseline.get('clean_tree')}`")
+    lines.append(f"- Toolchain digest: `{report.get('toolchain_digest')}`")
+    lines.append(f"- Inputs digest: `{report.get('inputs_digest')}`")
+    lines.append("")
+    lines.append("## Assurance scope and evidence classes")
+    lines.append("")
+    lines.append("Assurance is counted only for active claims whose bound properties all finished with outcome "
+                 "`passed` and whose owned obligations are all mapped. Outcomes are kept separate "
+                 "from evidence classes:")
+    lines.append("")
+    lines.append("- Evidence classes: proved-under-assumptions, model-checked-bounded, "
+                 "implementation-conformance, trace-validated, ambiguity-probe, uncovered.")
+    lines.append("- Outcomes: passed, falsified (reported defect), failed, inconclusive, unsupported, "
+                 "skipped, uncovered.")
+    lines.append("- Falsified properties are architectural/implementation findings, not assurance.")
+    lines.append("- Timeouts, skipped checks, unsupported tools, truncated explorations and missing "
+                 "summaries are never counted as passed.")
+    lines.append("")
+    lines.append("## Claim disposition")
+    lines.append("")
+    lines.append("| Claim | Status | Result | Counts as assurance | Evidence classes | Property outcomes |")
+    lines.append("|---|---|---|---|---|---|")
+    for cid, c in sorted(report["claims"].items()):
+        outcomes = ", ".join(f"{k}:{v}" for k, v in sorted((c.get("property_outcomes") or {}).items())) or "-"
+        lines.append(f"| {cid} | {c.get('status')} | {c.get('result')} | {c.get('counts_for_assurance')} | "
+                     f"{', '.join(c.get('evidence_classes') or []) or '-'} | {outcomes} |")
+    lines.append("")
+    lines.append("Active claims passed: " + (", ".join(s.get("claims_passed") or []) or "none"))
+    lines.append("")
+    lines.append("Active claims falsified (reported findings): " + (", ".join(s.get("claims_falsified") or []) or "none"))
+    lines.append("")
+    lines.append("Active claims not passed: " + (", ".join(s.get("claims_not_passed") or []) or "none"))
+    lines.append("")
+    lines.append("## Obligation coverage")
+    lines.append("")
+    ob = s.get("obligations") or {}
+    lines.append(f"- Total obligations: {ob.get('total')}")
+    lines.append(f"- Mapped: {ob.get('mapped')}; uncovered (excluded from assurance): {ob.get('uncovered')}")
+    lines.append(f"- Normative: {ob.get('normative')}; draft (not active assurance): {ob.get('draft')}")
+    lines.append("")
+    lines.append("Uncovered obligations are listed separately in `report.json` under "
+                 "`obligations.uncovered` with owner, blocker and expiry; they are never counted as assurance.")
+    lines.append("")
+    lines.append("## Findings and ambiguity probes")
+    lines.append("")
+    if report.get("findings"):
+        lines.append("| Property | Class | Expected falsification / finding | Counterexample |")
+        lines.append("|---|---|---|---|")
+        for f in report["findings"]:
+            ce = (f.get("counterexample") or {}).get("path") or "-"
+            lines.append(f"| {f['property_id']} | {f.get('evidence_class')} | "
+                         f"{f.get('expected_falsification') or f.get('title')} | {ce} |")
+    else:
+        lines.append("No falsified findings recorded.")
+    lines.append("")
+    if report.get("ambiguities"):
+        lines.append("| Ambiguity | Property | Expected | Actual | Resolution | Finding |")
+        lines.append("|---|---|---|---|---|---|")
+        for aid, a in sorted(report["ambiguities"].items()):
+            lines.append(f"| {aid} | {a.get('property_id')} | {a.get('expected_comparison')} | "
+                         f"{a.get('actual_comparison')} | {a.get('resolution_status')} | "
+                         f"{a.get('finding_ref') or '-'} |")
+        lines.append("")
+    lines.append("## Executed checks and mutation/adequacy gates")
+    lines.append("")
+    lines.append(f"- Total executed checks: {s.get('total_checks')} — outcomes {s.get('check_outcomes')}")
+    lines.append(f"- Expected-outcome mismatches: {s.get('expected_outcome_mismatches') or 'none'}")
+    lines.append(f"- Regressions: {s.get('regressions')}")
+    lines.append("")
+    lines.append("Aggregate checks (registry/obligation binding, bounds, toolchain, corpus, mutation "
+                 "gate, oracle known answers, regression ledger, validator self-tests):")
+    lines.append("")
+    for row in report.get("checks") or []:
+        cid = row.get("check_or_property_id") or ""
+        if cid.startswith("CHECK-"):
+            lines.append(f"- {cid}: outcome `{row.get('outcome')}` (expected `{row.get('expected_outcome')}`)")
+    lines.append("")
+    _render_model_checking(lines, report)
+    lines.append("## Implementation conformance boundary")
+    lines.append("")
+    if report.get("implementation_adapters"):
+        lines.append("| Adapter | Pinned commit | Live status | Fixture status | Reason if unsupported |")
+        lines.append("|---|---|---|---|---|")
+        for aid, a in sorted(report["implementation_adapters"].items()):
+            lines.append(f"| {aid} | {a.get('implementation_commit')} | {a.get('live_status')} | "
+                         f"{a.get('fixture_status')} | {a.get('live_unsupported_reason') or '-'} |")
+        lines.append("")
+    lines.append("Fixture defect-mode regressions and trace validation exercise adapter behavior and "
+                 "classification contracts only. Live implementation adapters marked unsupported are "
+                 "explicitly excluded from assurance; no live implementation pass is claimed.")
+    lines.append("")
+    lines.append("## Non-claims and maintenance")
+    lines.append("")
+    for nc in report.get("non_claims") or []:
+        lines.append(f"- {nc}")
+    lines.append("")
+    lines.append("The obligation/property/claim catalogs, models, mutants, ambiguity probes, conformance "
+                 "regressions and this assurance case are regenerated together. Changing a normative "
+                 "clause or implementation behavior without updating them fails the verification gate.")
+    lines.append("")
+    lines.append("## Re-execution")
+    lines.append("")
+    lines.append("```")
+    lines.append("python3 scripts/verify_all.py --mode verify --baseline <commit> --offline")
+    lines.append("python3 scripts/verify_all.py --mode verify-evidence --bundle <bundle-dir> --offline")
+    lines.append("python3 scripts/validate_evidence.py --bundle <bundle-dir> --json")
+    lines.append("```")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def write_report_outputs(report: dict, out_json: Path, out_md: Path):
+    out_json.parent.mkdir(parents=True, exist_ok=True)
+    out_md.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(report, indent=2, sort_keys=True) + "\n"
+    out_json.write_text(text, encoding="utf-8")
+    out_md.write_text(render_markdown(report), encoding="utf-8")
+    return {
+        "json": str(out_json),
+        "json_sha256": hashlib.sha256(text.encode()).hexdigest(),
+        "markdown": str(out_md),
+        "markdown_sha256": hashlib.sha256(render_markdown(report).encode()).hexdigest(),
+        "report_digest": hermetic.digest_obj(report),
+    }
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--bundle", default=str(ROOT / "evaluation"))
+    ap.add_argument("--out-json", default=str(ROOT / "evaluation" / "report.json"))
+    ap.add_argument("--out-md", default=str(ROOT / "evaluation" / "report.md"))
+    ap.add_argument("--root", default=str(ROOT))
+    ap.add_argument("--json", action="store_true")
+    args = ap.parse_args(argv)
+    rep = build_report(Path(args.root), Path(args.bundle))
+    res = write_report_outputs(rep, Path(args.out_json), Path(args.out_md))
+    if args.json:
+        print(json.dumps(res, indent=2, sort_keys=True))
+    else:
+        print(json.dumps({"ok": True, "report_digest": res["report_digest"]}, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

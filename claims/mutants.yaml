@@ -1,0 +1,177 @@
+schema_version: 1
+mutants:
+- id: MUT-PUB-01
+  claim_id: C-PUB-01
+  model: protocol/publication.qnt
+  mutant_file: protocol/mutants/MUT-PUB-01.qnt
+  expected_invariant: NoUnconfirmedCanonical
+  description: Negative-control mutation for C-PUB-01 targeting NoUnconfirmedCanonical
+  timeout_seconds: 120
+- id: MUT-PUB-02
+  claim_id: C-PUB-02
+  model: protocol/publication.qnt
+  mutant_file: protocol/mutants/MUT-PUB-02.qnt
+  expected_invariant: UncertainObligationPreserved
+  description: Negative-control mutation for C-PUB-02 targeting UncertainObligationPreserved
+  timeout_seconds: 120
+- id: MUT-PUB-03
+  claim_id: C-PUB-03
+  model: protocol/publication.qnt
+  mutant_file: protocol/mutants/MUT-PUB-03.qnt
+  expected_invariant: DistinctEffectIdentities
+  description: Negative-control mutation for C-PUB-03 targeting DistinctEffectIdentities
+  timeout_seconds: 120
+- id: MUT-PUB-04
+  claim_id: C-PUB-02
+  model: protocol/publication.qnt
+  mutant_file: protocol/mutants/MUT-PUB-04.qnt
+  expected_invariant: AttemptedObligationsResolved
+  description: Negative-control mutation for C-PUB-02 targeting AttemptedObligationsResolved
+  timeout_seconds: 120
+- id: MUT-PUB-05
+  claim_id: C-PUB-04
+  model: protocol/publication.qnt
+  mutant_file: protocol/mutants/MUT-PUB-05.qnt
+  expected_invariant: ObserverConsistent
+  description: Negative-control mutation for C-PUB-04 targeting ObserverConsistent
+  timeout_seconds: 120
+- id: MUT-WELCOME-01
+  claim_id: C-WELCOME-01
+  model: protocol/welcome.qnt
+  mutant_file: protocol/mutants/MUT-WELCOME-01.qnt
+  expected_invariant: PendingAfterCanonical
+  description: Negative-control mutation for C-WELCOME-01 targeting PendingAfterCanonical
+  timeout_seconds: 120
+- id: MUT-LIFE-01
+  claim_id: C-LIFE-01
+  model: protocol/lifecycle.qnt
+  mutant_file: protocol/mutants/MUT-LIFE-01.qnt
+  expected_invariant: OutboundBlockedByGates
+  description: Negative-control mutation for C-LIFE-01 targeting OutboundBlockedByGates
+  timeout_seconds: 120
+- id: MUT-LIFE-02
+  claim_id: C-LIFE-02
+  model: protocol/lifecycle.qnt
+  mutant_file: protocol/mutants/MUT-LIFE-02.qnt
+  expected_invariant: TerminalAbsorbing
+  description: Negative-control mutation for C-LIFE-02 targeting TerminalAbsorbing
+  timeout_seconds: 120
+- id: MUT-INB-01
+  claim_id: C-INB-01
+  model: protocol/inbound.qnt
+  mutant_file: protocol/mutants/MUT-INB-01.qnt
+  expected_invariant: DedupBeforeApply
+  description: Negative-control mutation for C-INB-01 targeting DedupBeforeApply
+  timeout_seconds: 120
+- id: MUT-CONV-01
+  claim_id: C-CONV-01
+  model: protocol/convergence.qnt
+  mutant_file: protocol/mutants/MUT-CONV-01.qnt
+  expected_invariant: WinnerMatchesSetA
+  description: Negative-control mutation for C-CONV-01 targeting WinnerMatchesSetA
+  timeout_seconds: 120
+- id: MUT-CONV-02
+  claim_id: C-CONV-02
+  model: protocol/convergence.qnt
+  mutant_file: protocol/mutants/MUT-CONV-02.qnt
+  expected_invariant: HorizonSafety
+  description: Negative-control mutation for C-CONV-02 targeting HorizonSafety
+  timeout_seconds: 120
+- id: MUT-CONV-03
+  claim_id: C-CONV-03
+  model: protocol/convergence.qnt
+  mutant_file: protocol/mutants/MUT-CONV-03.qnt
+  expected_invariant: ResolvingUsesFrozen
+  description: Negative-control mutation for C-CONV-03 targeting ResolvingUsesFrozen
+  timeout_seconds: 120
+- id: MUT-CONV-04
+  claim_id: C-CONV-04
+  model: protocol/convergence.qnt
+  mutant_file: protocol/mutants/MUT-CONV-04.qnt
+  expected_invariant: TerminalSelectionApplied
+  description: Negative-control mutation for C-CONV-04 targeting TerminalSelectionApplied
+  timeout_seconds: 120
+- id: MUT-RET-01
+  claim_id: C-RET-01
+  model: protocol/retained_history.qnt
+  mutant_file: protocol/mutants/MUT-RET-01.qnt
+  expected_invariant: MissingIsUnrecoverable
+  description: Negative-control mutation for C-RET-01 targeting MissingIsUnrecoverable
+  timeout_seconds: 120
+- id: MUT-RET-02
+  claim_id: C-RET-02
+  model: protocol/retained_history.qnt
+  mutant_file: protocol/mutants/MUT-RET-02.qnt
+  expected_invariant: PayloadWindowBound
+  description: Negative-control mutation for C-RET-02 targeting PayloadWindowBound
+  timeout_seconds: 120
+- id: MUT-APP-01
+  claim_id: C-APP-01
+  model: protocol/app_witness.qnt
+  mutant_file: protocol/mutants/MUT-APP-01.qnt
+  expected_invariant: QuorumRequiresTwoDistinctSenders
+  description: Negative-control mutation for C-APP-01 targeting QuorumRequiresTwoDistinctSenders
+  timeout_seconds: 120
+- id: MUT-ID-01
+  claim_id: C-ID-01
+  model: protocol/identity.qnt
+  mutant_file: protocol/mutants/MUT-ID-01.qnt
+  expected_invariant: AcceptedMessageHasAuthenticatedSender
+  description: Negative-control mutation for C-ID-01 targeting AcceptedMessageHasAuthenticatedSender
+  timeout_seconds: 120
+- id: MUT-KP-01
+  claim_id: C-KP-01
+  model: protocol/keypackages.qnt
+  mutant_file: protocol/mutants/MUT-KP-01.qnt
+  expected_invariant: PublishedHasValidOwner
+  description: Negative-control mutation for C-KP-01 targeting PublishedHasValidOwner
+  timeout_seconds: 120
+- id: MUT-KP-02
+  claim_id: C-KP-02
+  model: protocol/keypackages.qnt
+  mutant_file: protocol/mutants/MUT-KP-02.qnt
+  expected_invariant: ConsumedAtMostOnce
+  description: Negative-control mutation for C-KP-02 targeting ConsumedAtMostOnce
+  timeout_seconds: 120
+- id: MUT-AUTH-01
+  claim_id: C-AUTH-01
+  model: protocol/authz.qnt
+  mutant_file: protocol/mutants/MUT-AUTH-01.qnt
+  expected_invariant: AdminsSubsetMembers
+  description: Negative-control mutation for C-AUTH-01 targeting AdminsSubsetMembers
+  timeout_seconds: 120
+- id: MUT-AUTH-02
+  claim_id: C-AUTH-02
+  model: protocol/authz.qnt
+  mutant_file: protocol/mutants/MUT-AUTH-02.qnt
+  expected_invariant: NoTerminalMutation
+  description: Negative-control mutation for C-AUTH-02 targeting NoTerminalMutation
+  timeout_seconds: 120
+- id: MUT-COMP-01
+  claim_id: C-COMP-01
+  model: protocol/components.qnt
+  mutant_file: protocol/mutants/MUT-COMP-01.qnt
+  expected_invariant: RequiredSupportedByAll
+  description: Negative-control mutation for C-COMP-01 targeting RequiredSupportedByAll
+  timeout_seconds: 120
+- id: MUT-COMP-02
+  claim_id: C-COMP-02
+  model: protocol/components.qnt
+  mutant_file: protocol/mutants/MUT-COMP-02.qnt
+  expected_invariant: UnknownNeverActivated
+  description: Negative-control mutation for C-COMP-02 targeting UnknownNeverActivated
+  timeout_seconds: 120
+- id: MUT-REINIT-01
+  claim_id: C-REINIT-01
+  model: protocol/reinit.qnt
+  mutant_file: protocol/mutants/MUT-REINIT-01.qnt
+  expected_invariant: NoReinitForDeviceGroup
+  description: Negative-control mutation for C-REINIT-01 targeting NoReinitForDeviceGroup
+  timeout_seconds: 120
+- id: MUT-REINIT-02
+  claim_id: C-REINIT-02
+  model: protocol/reinit.qnt
+  mutant_file: protocol/mutants/MUT-REINIT-02.qnt
+  expected_invariant: AcceptedWelcomeDedup
+  description: Negative-control mutation for C-REINIT-02 targeting AcceptedWelcomeDedup
+  timeout_seconds: 120

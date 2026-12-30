@@ -1,0 +1,35 @@
+{
+  "adapter_ids": [
+    "mdk"
+  ],
+  "additional_before_trace_paths": [],
+  "after_trace_path": "conformance/corpus/regressions/traces/REG-M-07.after.json",
+  "before_trace_path": "conformance/corpus/regressions/traces/REG-M-07.before.json",
+  "defect_mode": "M-07",
+  "expected_behavior": "by-reference enable_disband proposal accepted when required shape/component hold",
+  "expected_classification_after": "matched",
+  "expected_classification_before": "implementation_deviance",
+  "implementation_expected_after_fix": "pass",
+  "implementation_expected_before_fix": "fail",
+  "minimized_prefix_events_before": 1,
+  "model_default_property_result": "pass",
+  "model_expected_result": "pass",
+  "pinned_commits": {
+    "after": "conforming-fixture",
+    "before": "a6431708cad3"
+  },
+  "property_id": "P-AUTHZ-AUTH-01",
+  "regression_id": "REG-M-07",
+  "source_finding": "M-07",
+  "specification_obligations": [
+    "app-components/admin-policy-v1.md#active-admins@L37-L38/1",
+    "app-components/admin-policy-v1.md#admin-gated-actions@L110-L113/1",
+    "app-components/admin-policy-v1.md#admin-gated-actions@L129-L129/2",
+    "app-components/admin-policy-v1.md#admin-gated-actions@L133-L133/3",
+    "app-components/admin-policy-v1.md#admin-gated-actions@L134-L134/4",
+    "app-components/admin-policy-v1.md#authorization@L84-L84/1",
+    "app-components/admin-policy-v1.md#authorization@L86-L86/2",
+    "app-components/admin-policy-v1.md#removal@L147-L148/1"
+  ],
+  "trace_or_test_path": "conformance/corpus/regressions/traces/REG-M-07.before.json"
+}

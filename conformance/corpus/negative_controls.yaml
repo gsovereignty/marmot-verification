@@ -1,0 +1,171 @@
+schema_version: 2
+generated_by: scripts/generate_regressions.py
+negative_controls:
+- negative_control_id: NEG-FEATURE-SUBSET
+  trace: conformance/corpus/negative_controls/neg-feature-subset.json
+  expected_classification: adapter_contract_violation
+  scenario_id: neg-feature
+  scenario_seed: 0
+  expected_failure: trace uses feature not declared supported
+- negative_control_id: NEG-MODEL-GAP-EXTENSION
+  trace: conformance/corpus/negative_controls/neg-model-gap-extension.json
+  expected_classification: model_gap
+  scenario_id: neg-base
+  scenario_seed: 0
+  expected_failure: valid implementation extension outside model transition relation
+- negative_control_id: NEG-PRIVACY-PLAINTEXT
+  trace: conformance/corpus/negative_controls/neg-privacy-plaintext.json
+  expected_classification: adapter_contract_violation
+  scenario_id: neg-base
+  scenario_seed: 0
+  expected_failure: plaintext payload key included in trace
+- negative_control_id: NEG-RUN-ID-TAMPER
+  trace: conformance/corpus/negative_controls/neg-run-id-tamper.json
+  expected_classification: adapter_contract_violation
+  scenario_id: neg-base
+  scenario_seed: 0
+  expected_failure: run_id not derived deterministically from input digest
+- negative_control_id: NEG-SCHEMA-OBSERVATIONS-MISSING
+  trace: conformance/corpus/negative_controls/neg-schema-observations-missing.json
+  expected_classification: adapter_contract_violation
+  scenario_id: neg-base
+  scenario_seed: 0
+  expected_failure: event observation table missing
+- negative_control_id: NEG-SPEC-AMBIGUITY-UNSELECTED
+  trace: conformance/corpus/negative_controls/neg-spec-ambiguity-unselected.json
+  expected_classification: specification_ambiguity
+  scenario_id: neg-ambiguity
+  scenario_seed: 0
+  expected_failure: unselected trace matches a competing interpretation variant for delivery tip
+- negative_control_id: NEG-SUMMARY-OMISSION
+  trace: conformance/corpus/negative_controls/neg-summary-omission.json
+  expected_classification: adapter_contract_violation
+  scenario_id: neg-base
+  scenario_seed: 0
+  expected_failure: final disposition table omits admitted input
+- negative_control_id: NEG-UNOBSERVED-OMISSION
+  trace: conformance/corpus/negative_controls/neg-unobserved-omission.json
+  expected_classification: adapter_contract_violation
+  scenario_id: neg-base
+  scenario_seed: 0
+  expected_failure: unsupported observation omitted from final unobserved_fields
+- negative_control_id: REG-C-01-BEFORE
+  trace: conformance/corpus/regressions/traces/REG-C-01.before.json
+  expected_classification: implementation_deviance
+  scenario_id: REG-C-01-before
+  scenario_seed: 0
+  expected_failure: repeated phase tag is ignored; extra tag element is ignored when reading second element
+- negative_control_id: REG-C-01-EXTRA-BEFORE
+  trace: conformance/corpus/regressions/traces/REG-C-01-EXTRA.before.json
+  expected_classification: implementation_deviance
+  scenario_id: REG-C-01-EXTRA-before
+  scenario_seed: 0
+  expected_failure: tag with third element still supplies second element phase=commentary
+- negative_control_id: REG-C-02-BEFORE
+  trace: conformance/corpus/regressions/traces/REG-C-02.before.json
+  expected_classification: implementation_deviance
+  scenario_id: REG-C-02-before
+  scenario_seed: 0
+  expected_failure: rights-holder account keys must be exactly 64 lowercase hex with exact comparison
+- negative_control_id: REG-C-03-BEFORE
+  trace: conformance/corpus/regressions/traces/REG-C-03.before.json
+  expected_classification: implementation_deviance
+  scenario_id: REG-C-03-before
+  scenario_seed: 0
+  expected_failure: absent harness setting options are not fabricated
+- negative_control_id: REG-M-02-BEFORE
+  trace: conformance/corpus/regressions/traces/REG-M-02.before.json
+  expected_classification: implementation_deviance
+  scenario_id: REG-M-02-before
+  scenario_seed: 0
+  expected_failure: fork_epoch derives from divergence epoch, not shared canonical prefix minimum
+- negative_control_id: REG-M-03-BEFORE
+  trace: conformance/corpus/regressions/traces/REG-M-03.before.json
+  expected_classification: implementation_deviance
+  scenario_id: REG-M-03-before
+  scenario_seed: 0
+  expected_failure: application message decrypting only on losing eligible branch is invalidated, not deferred
+- negative_control_id: REG-M-04-BEFORE
+  trace: conformance/corpus/regressions/traces/REG-M-04.before.json
+  expected_classification: implementation_deviance
+  scenario_id: REG-M-04-before
+  scenario_seed: 0
+  expected_failure: BeyondAnchor/BeyondAppRetention messages are stale, not invalidated
+- negative_control_id: REG-M-05-BEFORE
+  trace: conformance/corpus/regressions/traces/REG-M-05.before.json
+  expected_classification: implementation_deviance
+  scenario_id: REG-M-05-before
+  scenario_seed: 0
+  expected_failure: deferred commit expiry uses authenticated source_epoch, not fork_epoch
+- negative_control_id: REG-M-06-BEFORE
+  trace: conformance/corpus/regressions/traces/REG-M-06.before.json
+  expected_classification: implementation_deviance
+  scenario_id: REG-M-06-before
+  scenario_seed: 0
+  expected_failure: standalone lifecycle=disbanded proposal is rejected
+- negative_control_id: REG-M-07-BEFORE
+  trace: conformance/corpus/regressions/traces/REG-M-07.before.json
+  expected_classification: implementation_deviance
+  scenario_id: REG-M-07-before
+  scenario_seed: 0
+  expected_failure: by-reference enable_disband proposal accepted when required shape/component hold
+- negative_control_id: REG-M-08-BEFORE
+  trace: conformance/corpus/regressions/traces/REG-M-08.before.json
+  expected_classification: implementation_deviance
+  scenario_id: REG-M-08-before
+  scenario_seed: 0
+  expected_failure: Recovering lifecycle is retained and observable after admitting candidate
+- negative_control_id: REG-M-09-BEFORE
+  trace: conformance/corpus/regressions/traces/REG-M-09.before.json
+  expected_classification: implementation_deviance
+  scenario_id: REG-M-09-before
+  scenario_seed: 0
+  expected_failure: ReInit abandonment offer selection enforces leaf binding and new_extensions
+- negative_control_id: REG-M-10-BEFORE
+  trace: conformance/corpus/regressions/traces/REG-M-10.before.json
+  expected_classification: implementation_deviance
+  scenario_id: REG-M-10-before
+  scenario_seed: 0
+  expected_failure: delivery app-window uses selected branch resulting canonical tip
+- negative_control_id: REG-M-11-BEFORE
+  trace: conformance/corpus/regressions/traces/REG-M-11.before.json
+  expected_classification: implementation_deviance
+  scenario_id: REG-M-11-before
+  scenario_seed: 0
+  expected_failure: deferred commit crossing epoch horizon is reclassified stale using live canonical tip
+- negative_control_id: REG-M-12-BEFORE
+  trace: conformance/corpus/regressions/traces/REG-M-12.before.json
+  expected_classification: implementation_deviance
+  scenario_id: REG-M-12-before
+  scenario_seed: 0
+  expected_failure: SelfRemove committer cannot be leaving sender; source-epoch admin checks enforced
+- negative_control_id: REG-M-13-BEFORE
+  trace: conformance/corpus/regressions/traces/REG-M-13.before.json
+  expected_classification: implementation_deviance
+  scenario_id: REG-M-13-before
+  scenario_seed: 0
+  expected_failure: non-ReInit Welcome with 0x8010 at epoch 1 follows ordinary join for unknown predecessor
+- negative_control_id: REG-M-14-BEFORE
+  trace: conformance/corpus/regressions/traces/REG-M-14.before.json
+  expected_classification: implementation_deviance
+  scenario_id: REG-M-14-before
+  scenario_seed: 0
+  expected_failure: repeated phase tag is ignored and kind 9 message is ordinary chat
+- negative_control_id: REGRESSION-M-01-DEVIANT
+  trace: conformance/corpus/regressions/traces/REG-M-01.before.json
+  expected_classification: implementation_deviance
+  scenario_id: REG-M-01-before
+  scenario_seed: 0
+  expected_failure: missing-parent child is deferred and revivable, never terminalized before parent arrival
+- negative_control_id: REGRESSION-M-01-DEVIANT-ORDER2
+  trace: conformance/corpus/regressions/traces/REG-M-01.before.order2.json
+  expected_classification: implementation_deviance
+  scenario_id: REG-M-01-before-order2
+  scenario_seed: 0
+  expected_failure: missing-parent terminalization and arrival-order divergence
+- negative_control_id: REGRESSION-M-01-DEVIANT-PRODUCTION
+  trace: conformance/corpus/regressions/traces/REG-M-01.before.production.json
+  expected_classification: implementation_deviance
+  scenario_id: REG-M-01-before-production
+  scenario_seed: 0
+  expected_failure: production-ingest child B1 terminalized before missing parent B0 arrives

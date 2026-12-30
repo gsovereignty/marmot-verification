@@ -1,0 +1,350 @@
+schema_version: 2
+description: Explicit bounds, checker configurations, abstraction soundness notes and property mappings for the formal verification suite. Bound
+  reductions are recorded here with rationale and never silently applied; bounded results cannot back universal claims.
+bounds_reduction_policy:
+  silent_downgrade_forbidden: true
+  universal_claim_requires_proof_scope: true
+  violation_outcome: failed
+exploration_defaults:
+  max_states: 200000
+  max_depth: 12
+  timeout_ms: 120000
+  incomplete_exploration_outcome: inconclusive
+models:
+  publication:
+    slice: M1
+    config: tla/cfg/M1/publication.cfg
+    model: protocol/publication.qnt
+    generated_tla: tla/generated/publication.tla
+    checker: tlc
+    tlc: exhaustive-finite
+    apalache_length: 10
+    fairness: none-for-safety
+    constants: {}
+    bounds:
+      max_depth: 16
+      max_states: 200000
+    timeout_ms: 120000
+    property_ids: []
+    abstraction_soundness_note: Finite slice of publication eligibility and confirmation ordering; exhaustive over configured constants.
+  welcome:
+    slice: M1
+    config: tla/cfg/M1/welcome.cfg
+    model: protocol/welcome.qnt
+    generated_tla: tla/generated/welcome.tla
+    checker: tlc
+    tlc: exhaustive-finite
+    apalache_length: 10
+    fairness: none-for-safety
+    constants: {}
+    bounds:
+      max_depth: 10
+      max_states: 200000
+    timeout_ms: 120000
+    property_ids: []
+    abstraction_soundness_note: Finite Welcome commit ordering slice; exhaustive over configured constants.
+  lifecycle:
+    slice: M2
+    config: tla/cfg/M2/lifecycle.cfg
+    model: protocol/lifecycle.qnt
+    generated_tla: tla/generated/lifecycle.tla
+    checker: tlc
+    tlc: exhaustive-finite
+    apalache_length: 10
+    fairness: none-for-safety
+    constants:
+      lifecycle_states: 7
+    bounds:
+      max_depth: 11
+      max_states: 200000
+    timeout_ms: 120000
+    property_ids:
+    - P-LIFE-RECOVER-01
+    - P-LIFE-SUPPRESS-01
+    - P-LIFE-TERM-01
+    - P-LIFE-TRANS-01
+    abstraction_soundness_note: State-transition abstraction over the seven lifecycle states; observation edge tracking preserves transition legality
+      for all explored shapes.
+  inbound:
+    slice: M2
+    config: tla/cfg/M2/inbound.cfg
+    model: protocol/inbound.qnt
+    generated_tla: tla/generated/inbound.tla
+    checker: tlc
+    tlc: exhaustive-finite
+    apalache_length: 10
+    fairness: none-for-safety
+    constants:
+      MaxRewind: 5
+    bounds:
+      max_depth: 13
+      max_states: 200000
+    timeout_ms: 120000
+    property_ids:
+    - P-INB-AUTH-01
+    - P-INB-DEFER-01
+    - P-INB-STALE-01
+    abstraction_soundness_note: Finite arrival-order and commit-category slice; sources and parents drawn from bounded finite commits.
+  convergence:
+    slice: M2
+    config: tla/cfg/M2/convergence.cfg
+    model: protocol/convergence.qnt
+    generated_tla: tla/generated/convergence.tla
+    checker: tlc
+    tlc: exhaustive-finite
+    apalache_length: 3
+    fairness: none-for-safety
+    constants:
+      MaxRewind: 5
+      clients: 2
+      branchDepthBound: 4
+      Accounts: 4
+    bounds:
+      max_depth: 32
+      max_states: 200000
+      apalache_length: 3
+    timeout_ms: 120000
+    bounds_reduction:
+      original_apalache_length: 10
+      reduced_apalache_length: 3
+      reason: length 7 and 10 exceeded the 90s per-check budget on the prior runner; observed partial runs are never counted as pass
+      soundness_note: Reduction only bounds counterexample search depth for the symbolic check; no universal claim is derived from the reduced
+        bound.
+    property_ids:
+    - P-CONV-AGREE-01
+    - P-CONV-CLOCK-01
+    - P-CONV-DEPTH-01
+    - P-CONV-DISP-01
+    - P-CONV-FORK-01
+    - P-CONV-LIVE-01
+    - P-CONV-ORDER-01
+    - P-CONV-PARENT-01
+    - P-CONV-PART-01
+    - P-CONV-SOURCE-EPOCH-01
+    abstraction_soundness_note: Generative finite multi-client histories with adversarial branch/message arrival, fair and unfair schedulers;
+      witnesses use concrete bounded QuInt tests plus soundness notes per property.
+  retained_history:
+    slice: M2
+    config: tla/cfg/M2/retained_history.cfg
+    model: protocol/retained_history.qnt
+    generated_tla: tla/generated/retained_history.tla
+    checker: tlc
+    tlc: exhaustive-finite
+    apalache_length: 10
+    fairness: none-for-safety
+    constants:
+      MaxRewind: 5
+      AppPayloadPastEpochLimit: 5
+    bounds:
+      max_depth: 10
+      max_states: 200000
+    timeout_ms: 120000
+    property_ids:
+    - P-RET-ANCHOR-01
+    - P-RET-APPWIN-01
+    - P-RET-RECLASS-01
+    abstraction_soundness_note: Finite anchor, horizon, app window and deferred expiry state space; constants fixed to protocol policy values.
+  app_witness:
+    slice: M2
+    config: tla/cfg/M2/app_witness.cfg
+    model: protocol/app_witness.qnt
+    generated_tla: tla/generated/app_witness.tla
+    checker: tlc
+    tlc: exhaustive-finite
+    apalache_length: 10
+    fairness: none-for-safety
+    constants:
+      MaxWitnessOverrideDepth: 1
+      WitnessQuorumSendersPerEpoch: 2
+      WitnessQuorumEpochs: 1
+    bounds:
+      max_depth: 20
+      max_states: 200000
+    timeout_ms: 120000
+    property_ids:
+    - P-CONV-WITNESS-01
+    - P-WIT-DISTINCT-01
+    - P-WIT-POSTFORK-01
+    - P-WIT-QUORUM-01
+    - P-WIT-WINDOW-01
+    abstraction_soundness_note: Finite account sets and witness timing classes; distinctness counted by account identity rather than message count.
+  identity:
+    slice: M3
+    config: tla/cfg/M3/identity.cfg
+    model: protocol/identity.qnt
+    generated_tla: tla/generated/identity.tla
+    checker: tlc
+    tlc: exhaustive-finite
+    apalache_length: 10
+    fairness: none-for-safety
+    constants: {}
+    bounds:
+      max_depth: 6
+      max_states: 200000
+    timeout_ms: 120000
+    property_ids: []
+    abstraction_soundness_note: Finite identity/leaf binding slice over pinned identity model.
+  keypackages:
+    slice: M3
+    config: tla/cfg/M3/keypackages.cfg
+    model: protocol/keypackages.qnt
+    generated_tla: tla/generated/keypackages.tla
+    checker: tlc
+    tlc: exhaustive-finite
+    apalache_length: 10
+    fairness: none-for-safety
+    constants:
+      classical: 1
+      pq: 32
+    bounds:
+      max_depth: 10
+      max_states: 200000
+    timeout_ms: 120000
+    property_ids: []
+    abstraction_soundness_note: Finite KeyPackage suite-slot slice.
+  authz:
+    slice: M3
+    config: tla/cfg/M3/authz.cfg
+    model: protocol/authz.qnt
+    generated_tla: tla/generated/authz.tla
+    checker: tlc
+    tlc: exhaustive-finite
+    apalache_length: 10
+    fairness: none-for-safety
+    constants:
+      Accounts: 4
+    bounds:
+      max_depth: 7
+      max_states: 200000
+    timeout_ms: 120000
+    property_ids:
+    - P-AUTHZ-AUTH-01
+    - P-AUTHZ-COUPLE-01
+    - P-AUTHZ-DISP-01
+    - P-AUTHZ-TERMINAL-01
+    abstraction_soundness_note: Finite admin/self-remove/component-coupling state machine with role sets bounded to four accounts.
+  components:
+    slice: M3
+    config: tla/cfg/M3/components.cfg
+    model: protocol/components.qnt
+    generated_tla: tla/generated/components.tla
+    checker: tlc
+    tlc: exhaustive-finite
+    apalache_length: 10
+    fairness: none-for-safety
+    constants:
+      Registered: 3
+    bounds:
+      max_depth: 8
+      max_states: 200000
+    timeout_ms: 120000
+    property_ids:
+    - P-COMP-ACT-01
+    - P-COMP-DET-01
+    - P-COMP-UNKNOWN-01
+    abstraction_soundness_note: Finite registered/unknown component update validation slice.
+  reinit:
+    slice: M3
+    config: tla/cfg/M3/reinit.cfg
+    model: protocol/reinit.qnt
+    generated_tla: tla/generated/reinit.tla
+    checker: tlc
+    tlc: exhaustive-finite
+    apalache_length: 10
+    fairness: none-for-safety
+    draft: true
+    constants:
+      MaxOfferLifetime: 7261200
+      Classical: 1
+      PQ: 32
+    bounds:
+      max_depth: 8
+      max_states: 200000
+    timeout_ms: 120000
+    property_ids:
+    - P-REINIT-ATOMIC-01
+    - P-REINIT-DEADLINE-01
+    - P-REINIT-WELCOME-01
+    abstraction_soundness_note: Draft ReInit staged-offer and leaf-binding slice; draft results are not counted as active normative assurance.
+  payload_encoding:
+    slice: M4
+    config: tla/cfg/M4/payload_encoding.cfg
+    model: protocol/payload_encoding.qnt
+    checker: quint
+    tlc: not-applicable
+    apalache_length: 0
+    fairness: none-for-safety
+    constants: {}
+    bounds:
+      max_depth: 12
+      max_states: 200000
+    timeout_ms: 120000
+    property_ids:
+    - P-PAY-AGREE-01
+    - P-PAY-CANON-01
+    - P-PAY-STRUCT-01
+    - P-PAY-WITNESS-01
+    abstraction_soundness_note: Canonical JSON/app payload decode abstraction over bounded payload shapes; byte-strict versus semantic-lax disagreement
+      is an explicit ambiguity finding.
+  agents:
+    slice: M4
+    config: tla/cfg/M4/agents.cfg
+    model: protocol/agents.qnt
+    checker: quint
+    tlc: not-applicable
+    apalache_length: 0
+    fairness: none-for-safety
+    constants:
+      Accounts: 4
+    bounds:
+      max_depth: 12
+      max_states: 200000
+    timeout_ms: 120000
+    property_ids:
+    - P-AGENT-KEY-01
+    - P-AGENT-SETTING-01
+    - P-AGENT-TAG-01
+    abstraction_soundness_note: Agents-in-chats tag/key/settings transition abstraction over bounded accounts and chat settings.
+liveness_models:
+  publication_liveness:
+    model: tla/properties/PublicationLiveness.tla
+    base_model: tla/generated/publication.tla
+    protocol_model: protocol/publication.qnt
+    checker: tlc
+    configs:
+      fair: tla/cfg/M1/publication-liveness-fair.cfg
+      unfair: tla/cfg/M1/publication-liveness-unfair.cfg
+    expected: fair-satisfied-unfair-violated
+    properties:
+    - EventuallyEffectObserved
+    - EventuallyConfirmed
+    fairness: Weak fairness on attemptPublish/ackSuccess/applyConfirmed/observeEffect in the fair config; the unfair config omits fairness and permits an explicit stutter step.
+    constants: {}
+    bounds:
+      max_depth: 16
+      max_states: 200000
+    timeout_ms: 300000
+    abstraction_soundness_note: Finite publication lifecycle abstraction with an explicit fairness premise; the unfair temporal counterexample shows the property is conditional, not unconditional liveness or a universal claim.
+  convergence_liveness:
+    model: tla/properties/ConvergenceLiveness.tla
+    base_model: tla/generated/convergence.tla
+    protocol_model: protocol/convergence.qnt
+    checker: tlc
+    configs:
+      fair: tla/cfg/M2/convergence-liveness-fair.cfg
+      unfair: tla/cfg/M2/convergence-liveness-unfair.cfg
+    expected: fair-satisfied-unfair-violated
+    properties:
+    - EventuallyCutoff
+    - EventuallyApplied
+    fairness: Weak fairness on tick/cutoff/resolve/apply/settle in the fair config; the unfair config omits fairness and permits an explicit stutter step.
+    constants:
+      MaxRewind: 5
+      clients: 2
+      branchDepthBound: 4
+      Accounts: 4
+    bounds:
+      max_depth: 32
+      max_states: 200000
+    timeout_ms: 300000
+    abstraction_soundness_note: Finite two-client convergence slice with an explicit fairness premise; the unfair temporal counterexample bounds the claim to schedules satisfying that fairness premise.

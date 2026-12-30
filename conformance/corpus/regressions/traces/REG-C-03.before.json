@@ -1,0 +1,121 @@
+{
+  "events": [
+    {
+      "action_name": "agents_setting",
+      "nondeterminism_choices": {},
+      "observation_status": "observed",
+      "observations": {
+        "canonical_epoch": 0,
+        "canonical_state_projection_digest": "f2b6bd110b70fdcd563755f0fe9c9b3456f6723b33c8dac729a3da82be1ec676",
+        "deferred": [],
+        "delivered": [],
+        "dispositions": {
+          "setting": "options_absent"
+        },
+        "event_records": [
+          {
+            "outcome": "options_presented",
+            "presented": [
+              "claude",
+              "codex"
+            ],
+            "type": "agents_setting"
+          }
+        ],
+        "invalidated": [],
+        "membership_admin_lifecycle_projection": {
+          "admins": [],
+          "lifecycle": "Stable",
+          "members": []
+        },
+        "selected_branch_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "stale": []
+      },
+      "post_state_digest": "f2b6bd110b70fdcd563755f0fe9c9b3456f6723b33c8dac729a3da82be1ec676",
+      "pre_state_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "refusal_category": null,
+      "semantic_inputs": {
+        "options": [
+          "codex",
+          "claude"
+        ],
+        "options_present": false
+      },
+      "step_index": 0
+    }
+  ],
+  "final_state": {
+    "canonical_projection": {
+      "canonical": {
+        "admins": [],
+        "epoch": 0,
+        "lifecycle": "Stable",
+        "members": [],
+        "selected_branch": null,
+        "state_id": "agents_setting"
+      },
+      "deferred": [],
+      "delivered": [],
+      "dispositions": {
+        "setting": "options_absent"
+      },
+      "domain": "agents_setting",
+      "domain_events": [
+        {
+          "outcome": "options_presented",
+          "presented": [
+            "claude",
+            "codex"
+          ],
+          "type": "agents_setting"
+        }
+      ],
+      "events": [
+        {
+          "outcome": "options_presented",
+          "presented": [
+            "claude",
+            "codex"
+          ],
+          "type": "agents_setting"
+        }
+      ],
+      "invalidated": [],
+      "stale": []
+    },
+    "deferred": [],
+    "delivered": [],
+    "dispositions": {
+      "setting": "options_absent"
+    },
+    "invalidated": [],
+    "stale": [],
+    "state_digest": "f2b6bd110b70fdcd563755f0fe9c9b3456f6723b33c8dac729a3da82be1ec676",
+    "unobserved_fields": [],
+    "unreported": []
+  },
+  "header": {
+    "adapter_id": "whitenoise-android",
+    "adapter_version": "audit-3aec51d5395a",
+    "implementation_commit": "3aec51d5395a",
+    "implementation_tree_digest": "855c1b55f08fb7eb9c2d97425d4358da184a8f05cc595acbd6c4f13edc798847",
+    "model_revision": "formal-verification-spec-v2",
+    "redaction_flags": {
+      "identities_pseudonymized": true,
+      "keys_and_signatures_redacted": true,
+      "live_ingestion": false,
+      "payload_plaintext_redacted": true,
+      "synthetic_only": true
+    },
+    "run_id": "run-d65bdb6029f6de3fa019c460",
+    "scenario_id": "REG-C-03-before",
+    "scenario_seed": 0,
+    "spec_commit": "2f213a42850c",
+    "supported_features": [
+      "agents"
+    ],
+    "toolchain_digest": "40e348921cec1350f019e92f963cb8242faff63390e190d829593a15da93aeb7",
+    "unsupported_observations": []
+  },
+  "schema_version": "2.0"
+}

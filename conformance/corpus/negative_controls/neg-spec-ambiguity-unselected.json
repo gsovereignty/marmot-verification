@@ -1,0 +1,323 @@
+{
+  "events": [
+    {
+      "action_name": "init",
+      "nondeterminism_choices": {},
+      "observation_status": "observed",
+      "observations": {
+        "canonical_epoch": 10,
+        "canonical_state_projection_digest": "8af7869e282bbdbb39b934c1d21b62bef758b5849b46822ed3783982dbed4487",
+        "deferred": [],
+        "delivered": [],
+        "dispositions": {},
+        "event_records": [],
+        "invalidated": [],
+        "membership_admin_lifecycle_projection": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ]
+        },
+        "selected_branch_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "stale": []
+      },
+      "post_state_digest": "8af7869e282bbdbb39b934c1d21b62bef758b5849b46822ed3783982dbed4487",
+      "pre_state_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "refusal_category": null,
+      "semantic_inputs": {
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 10
+        },
+        "pass_base": 10,
+        "policy": {},
+        "retained_anchor": 3
+      },
+      "step_index": 0
+    },
+    {
+      "action_name": "add_branch",
+      "nondeterminism_choices": {},
+      "observation_status": "observed",
+      "observations": {
+        "canonical_epoch": 15,
+        "canonical_state_projection_digest": "74c77451b2a0e68a592bfbfaa2866cddf851136627d0b756db4a9382acc4e8c2",
+        "deferred": [],
+        "delivered": [],
+        "dispositions": {},
+        "event_records": [
+          {
+            "branch_id": "b1",
+            "epoch": 15,
+            "type": "group_state_changed"
+          }
+        ],
+        "invalidated": [],
+        "membership_admin_lifecycle_projection": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1"
+          ]
+        },
+        "selected_branch_digest": "60799eb29089f396fcde5286c6e1830601adf1c7c6a1049334f6701df998801c",
+        "stale": []
+      },
+      "post_state_digest": "74c77451b2a0e68a592bfbfaa2866cddf851136627d0b756db4a9382acc4e8c2",
+      "pre_state_digest": "8af7869e282bbdbb39b934c1d21b62bef758b5849b46822ed3783982dbed4487",
+      "refusal_category": null,
+      "semantic_inputs": {
+        "branch": {
+          "base_state": "s0",
+          "commits": [
+            {
+              "author": "p_a0",
+              "digest": 1,
+              "id": "b1c0",
+              "priority": "privileged"
+            },
+            {
+              "author": "p_a0",
+              "digest": 2,
+              "id": "b1c1",
+              "priority": "privileged"
+            },
+            {
+              "author": "p_a0",
+              "digest": 3,
+              "id": "b1c2",
+              "priority": "privileged"
+            },
+            {
+              "author": "p_a0",
+              "digest": 4,
+              "id": "b1c3",
+              "priority": "privileged"
+            },
+            {
+              "author": "p_a0",
+              "digest": 5,
+              "id": "b1c4",
+              "priority": "privileged"
+            }
+          ],
+          "divergence_epoch": 6,
+          "fork_epoch": 6,
+          "id": "b1",
+          "prefix_min_epoch": 6,
+          "result_admins": [
+            "p_a0"
+          ],
+          "result_lifecycle": "Stable",
+          "result_members": [
+            "p_a0",
+            "p_a1"
+          ],
+          "tip_committer": "p_a0",
+          "tip_digest": 1,
+          "tip_epoch": 15,
+          "tip_priority": "privileged",
+          "witnesses": []
+        }
+      },
+      "step_index": 1
+    },
+    {
+      "action_name": "add_message",
+      "nondeterminism_choices": {},
+      "observation_status": "observed",
+      "observations": {
+        "canonical_epoch": 15,
+        "canonical_state_projection_digest": "9fb8e5fd11dc4797be17f095cc5beda1b9771e04e34a5019ba9c9ee1477fe780",
+        "deferred": [],
+        "delivered": [],
+        "dispositions": {
+          "a1": "stale"
+        },
+        "event_records": [
+          {
+            "category": "BeyondAppRetention",
+            "message_id": "a1",
+            "type": "app_stale"
+          },
+          {
+            "branch_id": "b1",
+            "epoch": 15,
+            "type": "group_state_changed"
+          }
+        ],
+        "invalidated": [],
+        "membership_admin_lifecycle_projection": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1"
+          ]
+        },
+        "selected_branch_digest": "60799eb29089f396fcde5286c6e1830601adf1c7c6a1049334f6701df998801c",
+        "stale": [
+          "a1"
+        ]
+      },
+      "post_state_digest": "9fb8e5fd11dc4797be17f095cc5beda1b9771e04e34a5019ba9c9ee1477fe780",
+      "pre_state_digest": "74c77451b2a0e68a592bfbfaa2866cddf851136627d0b756db4a9382acc4e8c2",
+      "refusal_category": null,
+      "semantic_inputs": {
+        "message": {
+          "decryptable_states": [
+            "b1"
+          ],
+          "id": "a1",
+          "kind": "app",
+          "mls_epoch": 9,
+          "payload_canonical": true,
+          "payload_valid": true
+        }
+      },
+      "step_index": 2
+    },
+    {
+      "action_name": "resolve",
+      "nondeterminism_choices": {},
+      "observation_status": "observed",
+      "observations": {
+        "canonical_epoch": 15,
+        "canonical_state_projection_digest": "130f683fa77ea2c35d50fe7f15a768420b33e2439f0417fca21c0db1e734997f",
+        "deferred": [],
+        "delivered": [
+          "a1"
+        ],
+        "dispositions": {
+          "a1": "accepted"
+        },
+        "event_records": [
+          {
+            "message_id": "a1",
+            "type": "app_delivered"
+          },
+          {
+            "branch_id": "b1",
+            "epoch": 15,
+            "type": "group_state_changed"
+          }
+        ],
+        "invalidated": [],
+        "membership_admin_lifecycle_projection": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1"
+          ]
+        },
+        "selected_branch_digest": "60799eb29089f396fcde5286c6e1830601adf1c7c6a1049334f6701df998801c",
+        "stale": []
+      },
+      "post_state_digest": "130f683fa77ea2c35d50fe7f15a768420b33e2439f0417fca21c0db1e734997f",
+      "pre_state_digest": "9fb8e5fd11dc4797be17f095cc5beda1b9771e04e34a5019ba9c9ee1477fe780",
+      "refusal_category": null,
+      "semantic_inputs": {
+        "pass_base": 10
+      },
+      "step_index": 3
+    }
+  ],
+  "final_state": {
+    "canonical_projection": {
+      "canonical": {
+        "admins": [
+          "p_a0"
+        ],
+        "epoch": 15,
+        "lifecycle": "Stable",
+        "members": [
+          "p_a0",
+          "p_a1"
+        ],
+        "selected_branch": "b1",
+        "state_id": "s0"
+      },
+      "categories": {
+        "a1": "accepted"
+      },
+      "deferred": [],
+      "delivered": [
+        "a1"
+      ],
+      "dispositions": {
+        "a1": "accepted"
+      },
+      "events": [
+        {
+          "message_id": "a1",
+          "type": "app_delivered"
+        },
+        {
+          "branch_id": "b1",
+          "epoch": 15,
+          "type": "group_state_changed"
+        }
+      ],
+      "invalidated": [],
+      "stale": []
+    },
+    "deferred": [],
+    "delivered": [
+      "a1"
+    ],
+    "dispositions": {
+      "a1": "accepted"
+    },
+    "invalidated": [],
+    "stale": [],
+    "state_digest": "130f683fa77ea2c35d50fe7f15a768420b33e2439f0417fca21c0db1e734997f",
+    "unobserved_fields": [],
+    "unreported": []
+  },
+  "header": {
+    "adapter_id": "reference-conforming-adapter",
+    "adapter_version": "1.0.0",
+    "implementation_commit": "reference-model",
+    "implementation_tree_digest": "2c9c23ce1832a4dc1ef2787d2be6f18c2bec54ed48d5d543e39367c23e9698e1",
+    "model_revision": "formal-verification-spec-v2",
+    "redaction_flags": {
+      "identities_pseudonymized": true,
+      "keys_and_signatures_redacted": true,
+      "live_ingestion": false,
+      "payload_plaintext_redacted": true,
+      "synthetic_only": true
+    },
+    "run_id": "run-4dd9c17550f3b0ff9d8997a0",
+    "scenario_id": "neg-ambiguity",
+    "scenario_seed": 0,
+    "spec_commit": "2f213a42850c",
+    "supported_features": [
+      "convergence"
+    ],
+    "toolchain_digest": "40e348921cec1350f019e92f963cb8242faff63390e190d829593a15da93aeb7",
+    "unsupported_observations": []
+  },
+  "schema_version": "2.0"
+}

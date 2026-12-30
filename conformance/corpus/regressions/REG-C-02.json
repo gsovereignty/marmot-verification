@@ -1,0 +1,29 @@
+{
+  "adapter_ids": [
+    "whitenoise-android"
+  ],
+  "additional_before_trace_paths": [],
+  "after_trace_path": "conformance/corpus/regressions/traces/REG-C-02.after.json",
+  "before_trace_path": "conformance/corpus/regressions/traces/REG-C-02.before.json",
+  "defect_mode": "C-02",
+  "expected_behavior": "rights-holder account keys must be exactly 64 lowercase hex with exact comparison",
+  "expected_classification_after": "matched",
+  "expected_classification_before": "implementation_deviance",
+  "implementation_expected_after_fix": "pass",
+  "implementation_expected_before_fix": "fail",
+  "minimized_prefix_events_before": 1,
+  "model_default_property_result": "pass",
+  "model_expected_result": "pass",
+  "pinned_commits": {
+    "after": "conforming-fixture",
+    "before": "3aec51d5395a"
+  },
+  "property_id": "P-AGENT-KEY-01",
+  "regression_id": "REG-C-02",
+  "source_finding": "C-02",
+  "specification_obligations": [
+    "features/agents-in-chats.md#attention@L617-L619/1",
+    "features/agents-in-chats.md#the-session-item@L371-L372/1"
+  ],
+  "trace_or_test_path": "conformance/corpus/regressions/traces/REG-C-02.before.json"
+}

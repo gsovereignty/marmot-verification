@@ -1,0 +1,898 @@
+schema_version: 1
+notes: Claim -> clause/model/config/adapter/toolchain dependency map used by affected_claims.py and invalidation
+  checks. Any change to a listed path invalidates dependent evidence until regenerated and re-reviewed.
+claims:
+  C-AUTH-01:
+    clauses:
+    - app-components/README.md
+    - app-components/admin-policy-v1.md
+    - app-components/account-devices-v1.md
+    - protocol-core/group-messaging.md
+    models:
+    - protocol/authz.qnt
+    - properties/authz.qnt
+    configs:
+    - tla/cfg/M3/authz.cfg
+    - tla/cfg/bounds.yaml
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - app-components/README.md#common-rules@sha256:a35ca954e71067b667813ab9ba9e27816cebcf0c2387ae6ba313b56f16bf3dba
+    - app-components/README.md#which-rules-apply@sha256:2e5df15f6f1278ae3cba399a6b30bca8b7c4abb9bf5e9a1ee2c931ca81a1025d
+    - app-components/README.md#default-groupcontext-authorization@sha256:6ac67702b3376202569761ba8385bc7e65c4a68cb1b30febf1b9efa5bcb09375
+    - app-components/admin-policy-v1.md#active-admins@sha256:2bbc3d7c47322a7e37733dbe0f830c55ca8f1133c87fd2c6a87102e5c3e8f32c
+    - app-components/admin-policy-v1.md#admin-gated-actions@sha256:c6165e54ca91d85947c3aced5d90ffeff6f99f0ae8f73931b5d9e46e931ed5b5
+    - app-components/account-devices-v1.md#authorization@sha256:cd64f0a62094e88e2ed2e788227ceee157314012516467e983ab4c17024737ff
+    - app-components/account-devices-v1.md#same-account-operations@sha256:6bfc6cd8e974ecb474a86fffff6b08f2e8c974650aca7058c0c0ab6ff6334469
+    - protocol-core/group-messaging.md#commit-authorization@sha256:52559a9276f894c378acfd8a2c293b678e47d414cf576d548570b577a7dfe1d7
+    - protocol/mutants/MUT-AUTH-01.qnt
+    - evidence/mutants/MUT-AUTH-01
+    - scripts/run_checks.py
+    - contracts/authentication.md
+    - contracts/mls-operations.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/authz.yaml
+  C-AUTH-02:
+    clauses:
+    - app-components/admin-policy-v1.md
+    - protocol-core/member-departure.md
+    - app-components/group-lifecycle-v1.md
+    - app-components/account-devices-v1.md
+    models:
+    - protocol/authz.qnt
+    - properties/authz.qnt
+    configs:
+    - tla/cfg/M3/authz.cfg
+    - tla/cfg/bounds.yaml
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - app-components/admin-policy-v1.md#removal@sha256:101bf0af61f2fd2946993b4f7e5aa1dff77729f892917ac767404bb8706e6d0e
+    - protocol-core/member-departure.md#behavior@sha256:4e018eabd23f0f7516ca10eadc6123f61009efb409a6269cbc7c9f628a72a6af
+    - protocol-core/member-departure.md#selfremove-commits@sha256:b7e0fa6801cfbc6a0de7525e564dbe82a13d77d6a43a56bd834606c695802aca
+    - protocol-core/member-departure.md#realizing-removal@sha256:4079dfa8e41adf0a651f0aa485c870bb6a6ef6763d0584518febddfd718fbc4d
+    - app-components/group-lifecycle-v1.md#disband-update-and-commit-shape@sha256:59d311eba8f3a16ccd6dee1e757fe8a78ba554956ee329ab1d3a24ab4a51b889
+    - app-components/account-devices-v1.md#removal@sha256:4a3d4c27eb0fc045ff92e09db0e2c60d7fc8bdee066c177acf15243a154fd3c2
+    - protocol/mutants/MUT-AUTH-02.qnt
+    - evidence/mutants/MUT-AUTH-02
+    - scripts/run_checks.py
+    - contracts/authentication.md
+    - contracts/mls-operations.md
+    - contracts/durable-recovery.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/authz.yaml
+  C-COMP-01:
+    clauses:
+    - app-components/README.md
+    models:
+    - protocol/components.qnt
+    configs:
+    - tla/cfg/M3/components.cfg
+    - tla/cfg/bounds.yaml
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - app-components/README.md#component-ids@sha256:95c4516e1bc85fe0726ff7b9786b317023a68a9dd5e97273622d2915500c0e5e
+    - app-components/README.md#placement@sha256:b38ce597673d147b75b77ccb407605a8dafe9af359e0467d6b7f43bb39529467
+    - app-components/README.md#negotiation@sha256:a8455cf83318265e86f57ef1f0fcf77924e444389b0fb8f13385b623f492776e
+    - app-components/README.md#advertising-support@sha256:87c036b5d721de700dbb186fa785d2d23e51778e4984d8a282095c5ffb1846ef
+    - app-components/README.md#activation@sha256:b4ed9c6c6fde220d39976a33ee81266017f0b5ab9d1045ad1dab59acd830f651
+    - app-components/README.md#common-rules@sha256:a35ca954e71067b667813ab9ba9e27816cebcf0c2387ae6ba313b56f16bf3dba
+    - protocol/mutants/MUT-COMP-01.qnt
+    - evidence/mutants/MUT-COMP-01
+    - scripts/run_checks.py
+    - contracts/mls-operations.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/components.yaml
+  C-COMP-02:
+    clauses:
+    - app-components/README.md
+    models:
+    - protocol/components.qnt
+    configs:
+    - tla/cfg/M3/components.cfg
+    - tla/cfg/bounds.yaml
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - app-components/README.md#groupcontext-update-processing@sha256:0979c8d176e9b144d8c3ad6e2d1b2b1f5c1b47924b5e13d76d0d7b1a48f6e56e
+    - app-components/README.md#groupcontext-removal@sha256:13a7d6863db88796fb64f8dac25fefe3e13b73217764d18029b54fa1ea1dd280
+    - app-components/README.md#which-rules-apply@sha256:2e5df15f6f1278ae3cba399a6b30bca8b7c4abb9bf5e9a1ee2c931ca81a1025d
+    - app-components/README.md#opaque-groupcontext-updates@sha256:1acb9afb2ce622bb8bb86d4f0260f0464bb1b89fa6a069b287b6515d4a526a32
+    - protocol/mutants/MUT-COMP-02.qnt
+    - evidence/mutants/MUT-COMP-02
+    - scripts/run_checks.py
+    - contracts/mls-operations.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/components.yaml
+  C-CONF-01:
+    clauses:
+    - foundation/conformance.md
+    - protocol-core/inbound-processing.md
+    models: []
+    configs: []
+    adapters:
+    - conformance/trace.schema.json
+    - conformance/adapter-contract.md
+    - conformance/scenarios.json
+    - conformance/negative_controls.yaml
+    - conformance/contract_test.py
+    - mdk/formal/adapter
+    - whitenoise-android/formal/adapter-ts
+    toolchain:
+    - toolchain.lock
+    other:
+    - foundation/conformance.md#crash-and-restart-scenarios@sha256:22093c9ef078deceba25b827da706fb110714177c4343008a8d4e15b989481c1
+    - foundation/conformance.md#exporter-commitment@sha256:67e00c71fb5b56787bd04a8f192f5b599a2491b23b3a6efb5a95e9accf0f58e0
+    - protocol-core/inbound-processing.md#application-visible-output@sha256:5244679f50db0a3a656e53d0c77c9e153cca9bc7b01b376d168e14813373bfc6
+    - evidence/C-CONF-01/run-2026-12-30
+    - contracts/durable-recovery.md
+    - contracts/external-acknowledgements.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/conformance.yaml
+  C-CONF-02:
+    clauses:
+    - foundation/conformance.md
+    - protocol-core/inbound-processing.md
+    - foundation/errors.md
+    models: []
+    configs: []
+    adapters:
+    - conformance/trace.schema.json
+    - conformance/adapter-contract.md
+    - conformance/scenarios.json
+    - conformance/negative_controls.yaml
+    - conformance/contract_test.py
+    - mdk/formal/adapter
+    - whitenoise-android/formal/adapter-ts
+    toolchain:
+    - toolchain.lock
+    other:
+    - foundation/conformance.md#crash-and-restart-scenarios@sha256:22093c9ef078deceba25b827da706fb110714177c4343008a8d4e15b989481c1
+    - protocol-core/inbound-processing.md#message-identity@sha256:e87bae4676a94ed79a6635b73cc8bb3f0ae98e8c280d1fd99ac5203ff5f1f925
+    - foundation/errors.md#dispositions@sha256:d6e71b3e656ff2faba4fafd74cfab6804933f153e0f45f5f931e5feed2e3ea5e
+    - evidence/C-CONF-02/run-2026-12-30
+    - contracts/durable-recovery.md
+    - contracts/external-acknowledgements.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/conformance.yaml
+  C-ENC-01:
+    clauses:
+    - foundation/key-packages.md
+    - foundation/canonical-encoding.md
+    models: []
+    configs: []
+    adapters:
+    - conformance/corpora/slot_derivation_vector.json
+    - conformance/codec_vectors_test.py
+    toolchain:
+    - toolchain.lock
+    other:
+    - foundation/key-packages.md#devices-and-publication-slots@sha256:7bde4d86129b3cfc9d066e400b0f346b73021ff8ddcc5ac952d66f04ec37838f
+    - foundation/canonical-encoding.md#tuple-and-preimage-boundaries@sha256:f3959971c87ba0c85057fd5a5f114b303d010b9bf35582ce4638217bd3d2ac5c
+    - evidence/C-ENC-01/run-2026-12-30
+    - contracts/randomness.md
+    - contracts/mls-operations.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/conformance.yaml
+  C-CONV-01:
+    clauses:
+    - protocol-core/convergence.md
+    models:
+    - protocol/convergence.qnt
+    - properties/convergence.qnt
+    configs:
+    - tla/cfg/M2/convergence.cfg
+    - tla/cfg/bounds.yaml
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - protocol-core/convergence.md#guarantees-and-assumptions@sha256:d76a6208a126203cf984982f8afc16b322761739de242b6c8340dea2cfd94170
+    - protocol-core/convergence.md#convergence-policy@sha256:e07b71db880881429f50a5cee7152a4a4cd67646482fdfacb106f524eaa33650
+    - protocol-core/convergence.md#candidate-branches@sha256:ad917d14c303c83a4fecc4d6de698c181ec64039cb205ff84b099db371fdeb0f
+    - protocol-core/convergence.md#eligibility@sha256:ed4e054639013b595c8e384a6ed69227127bd3a6a380133c0dace96d51c90c2f
+    - protocol-core/convergence.md#branch-selection@sha256:e408553d6d2e7bc09a62c09793bb3df7f136beebe24b6bcb51a62c1d37100434
+    - protocol-core/convergence.md#same-epoch-races@sha256:17da350f12187377ce2dcc3008f45f94d9cd51f7b92988899781e60a5b466295
+    - protocol/mutants/MUT-CONV-01.qnt
+    - evidence/mutants/MUT-CONV-01
+    - scripts/run_checks.py
+    - contracts/mls-operations.md
+    - contracts/clocks.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/convergence.yaml
+  C-CONV-02:
+    clauses:
+    - protocol-core/convergence.md
+    - protocol-core/retained-history.md
+    models:
+    - protocol/convergence.qnt
+    - properties/convergence.qnt
+    configs:
+    - tla/cfg/M2/convergence.cfg
+    - tla/cfg/bounds.yaml
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - protocol-core/convergence.md#app-payload-witnesses@sha256:6fefc433a86dca95f69643f7397e273de35f7096f12701a5613b6e3d47a17d50
+    - protocol-core/convergence.md#eligibility@sha256:ed4e054639013b595c8e384a6ed69227127bd3a6a380133c0dace96d51c90c2f
+    - protocol-core/convergence.md#branch-selection@sha256:e408553d6d2e7bc09a62c09793bb3df7f136beebe24b6bcb51a62c1d37100434
+    - protocol-core/convergence.md#applying-the-selected-branch@sha256:f48ddd93894c6d832cef3b80dee6d65c864c7bf41f479c06de81102d7e635cb0
+    - protocol-core/retained-history.md#retained-anchor@sha256:30eadcf120d78324955fd0dea0704446bfc74158d0517a1d644e0ee6c5068212
+    - protocol/mutants/MUT-CONV-02.qnt
+    - evidence/mutants/MUT-CONV-02
+    - scripts/run_checks.py
+    - contracts/mls-operations.md
+    - contracts/clocks.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/convergence.yaml
+  C-CONV-03:
+    clauses:
+    - protocol-core/convergence.md
+    - protocol-core/durability.md
+    models:
+    - protocol/convergence.qnt
+    - properties/convergence.qnt
+    configs:
+    - tla/cfg/M2/convergence.cfg
+    - tla/cfg/bounds.yaml
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - protocol-core/convergence.md#convergence-policy@sha256:e07b71db880881429f50a5cee7152a4a4cd67646482fdfacb106f524eaa33650
+    - protocol-core/convergence.md#fork-detection@sha256:7f36f3cc91adea597416eed334d3829fc8a70a8361c6e3a86c88619de10596a8
+    - protocol-core/convergence.md#candidate-branches@sha256:ad917d14c303c83a4fecc4d6de698c181ec64039cb205ff84b099db371fdeb0f
+    - protocol-core/durability.md#convergence-interruption-boundaries@sha256:a0de73cccc05403584b18725d54e75a50a1a82ed3172c05b46f6dfff64ccc2be
+    - protocol/mutants/MUT-CONV-03.qnt
+    - evidence/mutants/MUT-CONV-03
+    - scripts/run_checks.py
+    - contracts/clocks.md
+    - contracts/durable-recovery.md
+    - contracts/mls-operations.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/convergence.yaml
+  C-CONV-04:
+    clauses:
+    - protocol-core/convergence.md
+    - protocol-core/group-state.md
+    models:
+    - protocol/convergence.qnt
+    - properties/convergence.qnt
+    configs:
+    - tla/cfg/M2/convergence.cfg
+    - tla/cfg/bounds.yaml
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - protocol-core/convergence.md#applying-the-selected-branch@sha256:f48ddd93894c6d832cef3b80dee6d65c864c7bf41f479c06de81102d7e635cb0
+    - protocol-core/group-state.md#legal-transitions@sha256:a35bbb9995f98b3129f152ab3c83c1efa5ce2ffe26e2ef76cd577dd8fac48996
+    - protocol/mutants/MUT-CONV-04.qnt
+    - evidence/mutants/MUT-CONV-04
+    - scripts/run_checks.py
+    - contracts/mls-operations.md
+    - contracts/durable-recovery.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/convergence.yaml
+  C-CONV-05:
+    clauses:
+    - protocol-core/convergence.md
+    models: []
+    configs: []
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - protocol-core/convergence.md#fork-detection@sha256:7f36f3cc91adea597416eed334d3829fc8a70a8361c6e3a86c88619de10596a8
+    - protocol-core/convergence.md#same-epoch-races@sha256:17da350f12187377ce2dcc3008f45f94d9cd51f7b92988899781e60a5b466295
+    - contracts/mls-operations.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/convergence.yaml
+  C-ID-01:
+    clauses:
+    - foundation/identity.md
+    - foundation/application-messages.md
+    - app-components/account-identity-proof-v2.md
+    models:
+    - protocol/identity.qnt
+    configs:
+    - tla/cfg/M3/identity.cfg
+    - tla/cfg/bounds.yaml
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - foundation/identity.md#mls-credential-identity@sha256:c19224fb34547edcf66aeb45e325f7e1a8afcf2a4f5a701e9dad77f1db377d3e
+    - foundation/identity.md#account-identity-proof@sha256:34edcb9778b3a95acac533e672dadf20b8886d3992bfd9d526512d92647f30b9
+    - foundation/identity.md#devices@sha256:5822da9afe5dcddc5e06caf8f9716e2d88ac00b70139fda301d5cd48c411f288
+    - foundation/application-messages.md#receiver-authentication@sha256:9df803dfc9eebf134db0b48e1f532557f272bf8c0250788c234637f348ac0d2a
+    - app-components/account-identity-proof-v2.md#validation@sha256:6e9ec4d2da85d9c8975fd65bcb9a63190b984ca9833b26d7561f83dbdaf39279
+    - app-components/account-identity-proof-v2.md#signing-event@sha256:16e5fc6ca36d302cea6bdd34971116ee438e318bca6e83237c506cf9ca45072f
+    - app-components/account-identity-proof-v2.md#production-and-reuse@sha256:87656664267b95e95742cc01e605b90a7233e36f5c17c355ac1e73ba80786be1
+    - protocol/mutants/MUT-ID-01.qnt
+    - evidence/mutants/MUT-ID-01
+    - scripts/run_checks.py
+    - contracts/authentication.md
+    - contracts/mls-operations.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/identity.yaml
+  C-INB-01:
+    clauses:
+    - protocol-core/inbound-processing.md
+    models:
+    - protocol/inbound.qnt
+    configs:
+    - tla/cfg/M2/inbound.cfg
+    - tla/cfg/bounds.yaml
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - protocol-core/inbound-processing.md#message-identity@sha256:e87bae4676a94ed79a6635b73cc8bb3f0ae98e8c280d1fd99ac5203ff5f1f925
+    - protocol-core/inbound-processing.md#classification@sha256:dfc58b4ffb3227e2114db019d97fb6b226538167714fdfb352f04bde725137a2
+    - protocol-core/inbound-processing.md#transport-deferred-input@sha256:e2201b44b44a35ec6e8e60773142f36aa166684a6ee08a6c41ed3a6fe93d30b6
+    - protocol-core/inbound-processing.md#deferred-input@sha256:8c8b9f526b76a74aa5165ec66a3580bd9fc331efa0c02d514457c58af6f47d84
+    - protocol-core/inbound-processing.md#stale-input@sha256:3c2584fe61a0f672b56cbb9b583abe3231e8a76b4551cb0318598f43d343f1b7
+    - protocol-core/inbound-processing.md#application-visible-output@sha256:5244679f50db0a3a656e53d0c77c9e153cca9bc7b01b376d168e14813373bfc6
+    - protocol-core/inbound-processing.md#delivered-app-payloads@sha256:8cd0a90e482cd62aac4a6a338289c548510c425c8afe23ffd9df6a6c8be52d9e
+    - protocol/mutants/MUT-INB-01.qnt
+    - evidence/mutants/MUT-INB-01
+    - scripts/run_checks.py
+    - contracts/external-acknowledgements.md
+    - contracts/mls-operations.md
+    - contracts/durable-recovery.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/inbound.yaml
+  C-KP-01:
+    clauses:
+    - foundation/key-packages.md
+    - app-components/README.md
+    models:
+    - protocol/keypackages.qnt
+    configs:
+    - tla/cfg/M3/keypackages.cfg
+    - tla/cfg/bounds.yaml
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - foundation/key-packages.md#behavior@sha256:45cb760816b6d5e8f737a6ab7b0d9ce9b47cc68c6f10866aa840377e459d976d
+    - foundation/key-packages.md#capability-advertising@sha256:e53b7843349b053d47c35d77ffe1061f1df581ef292a8e1076f3e77fd59cde58
+    - foundation/key-packages.md#devices-and-publication-slots@sha256:7bde4d86129b3cfc9d066e400b0f346b73021ff8ddcc5ac952d66f04ec37838f
+    - foundation/key-packages.md#refreshing-a-slot@sha256:9b3ef97797eab0e5802c7856c24f92c0bb6191a7af4ee560ade81f443601c46c
+    - app-components/README.md#negotiation@sha256:a8455cf83318265e86f57ef1f0fcf77924e444389b0fb8f13385b623f492776e
+    - protocol/mutants/MUT-KP-01.qnt
+    - evidence/mutants/MUT-KP-01
+    - scripts/run_checks.py
+    - contracts/authentication.md
+    - contracts/mls-operations.md
+    - contracts/randomness.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/keypackages.yaml
+  C-KP-02:
+    clauses:
+    - foundation/key-packages.md
+    models:
+    - protocol/keypackages.qnt
+    configs:
+    - tla/cfg/M3/keypackages.cfg
+    - tla/cfg/bounds.yaml
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - foundation/key-packages.md#selection-and-lifecycle@sha256:59c5a23785e9afacc9f33316098a920b72e0af81e0f8117138a2a925d0791a92
+    - foundation/key-packages.md#failure-behavior@sha256:4bb2ee9f1661270f8484646c53a70430f4d9979272d6b017c3e5e734cf35b330
+    - foundation/key-packages.md#refreshing-a-slot@sha256:9b3ef97797eab0e5802c7856c24f92c0bb6191a7af4ee560ade81f443601c46c
+    - protocol/mutants/MUT-KP-02.qnt
+    - evidence/mutants/MUT-KP-02
+    - scripts/run_checks.py
+    - contracts/authentication.md
+    - contracts/durable-recovery.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/keypackages.yaml
+  C-KP-03:
+    clauses:
+    - foundation/key-packages.md
+    models: []
+    configs: []
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - foundation/key-packages.md#selection-and-lifecycle@sha256:59c5a23785e9afacc9f33316098a920b72e0af81e0f8117138a2a925d0791a92
+    - foundation/key-packages.md#failure-behavior@sha256:4bb2ee9f1661270f8484646c53a70430f4d9979272d6b017c3e5e734cf35b330
+    - contracts/authentication.md
+    - contracts/mls-operations.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/keypackages.yaml
+  C-LIFE-01:
+    clauses:
+    - protocol-core/group-state.md
+    - protocol-core/member-departure.md
+    - app-components/group-lifecycle-v1.md
+    models:
+    - protocol/lifecycle.qnt
+    - properties/lifecycle.qnt
+    configs:
+    - tla/cfg/M2/lifecycle.cfg
+    - tla/cfg/bounds.yaml
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - protocol-core/group-state.md#lifecycle-states@sha256:56c7e23016fba7d7973e483b21518b379505708229a0eb29f74b2ad3d7eec430
+    - protocol-core/group-state.md#legal-transitions@sha256:a35bbb9995f98b3129f152ab3c83c1efa5ce2ffe26e2ef76cd577dd8fac48996
+    - protocol-core/group-state.md#convergence-status@sha256:f5fc689f3da56fdfbd17a44bc2a933f5a894701451ac67a42be3036e7ed3f5bb
+    - protocol-core/group-state.md#local-actions-during-convergence@sha256:0d2f9f7653cb4f2da982e5e628a6506b472236e2866ee159a2d089b8441e0f32
+    - protocol-core/member-departure.md#behavior@sha256:4e018eabd23f0f7516ca10eadc6123f61009efb409a6269cbc7c9f628a72a6af
+    - app-components/group-lifecycle-v1.md#disband-update-and-commit-shape@sha256:59d311eba8f3a16ccd6dee1e757fe8a78ba554956ee329ab1d3a24ab4a51b889
+    - protocol/mutants/MUT-LIFE-01.qnt
+    - evidence/mutants/MUT-LIFE-01
+    - scripts/run_checks.py
+    - contracts/durable-recovery.md
+    - contracts/mls-operations.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/lifecycle.yaml
+  C-LIFE-02:
+    clauses:
+    - protocol-core/group-state.md
+    - protocol-core/member-departure.md
+    models:
+    - protocol/lifecycle.qnt
+    - properties/lifecycle.qnt
+    configs:
+    - tla/cfg/M2/lifecycle.cfg
+    - tla/cfg/bounds.yaml
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - protocol-core/group-state.md#unrecoverable-cases@sha256:f1c762f19b9b9966b312ff3e0f1308d2de5d1a66aafb6f152f6c387c36f46e65
+    - protocol-core/group-state.md#legal-transitions@sha256:a35bbb9995f98b3129f152ab3c83c1efa5ce2ffe26e2ef76cd577dd8fac48996
+    - protocol-core/group-state.md#lifecycle-states@sha256:56c7e23016fba7d7973e483b21518b379505708229a0eb29f74b2ad3d7eec430
+    - protocol-core/member-departure.md#realizing-removal@sha256:4079dfa8e41adf0a651f0aa485c870bb6a6ef6763d0584518febddfd718fbc4d
+    - protocol/mutants/MUT-LIFE-02.qnt
+    - evidence/mutants/MUT-LIFE-02
+    - scripts/run_checks.py
+    - contracts/durable-recovery.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/lifecycle.yaml
+  C-PUB-01:
+    clauses:
+    - protocol-core/publish-lifecycle.md
+    - protocol-core/group-messaging.md
+    - protocol-core/durability.md
+    models:
+    - protocol/publication.qnt
+    - properties/publication.qnt
+    configs:
+    - tla/cfg/M1/publication.cfg
+    - tla/cfg/bounds.yaml
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - protocol-core/publish-lifecycle.md#rule@sha256:1811f85d988d4d0509d5d745258c8ec9c18fa3efe2cd5f55c4456e79c41cef09
+    - protocol-core/publish-lifecycle.md#publish-obligation@sha256:544b0cf47eb9b9aed0fd1e8350b39d423fbc32c215f2543b9f6d60d0b0c57f7c
+    - protocol-core/group-messaging.md#publish-before-apply@sha256:adbccada593bc2419eba692d3bc4991763b9015231f7baa7f6184f55c284c53c
+    - protocol-core/durability.md#publish-interruption-boundaries@sha256:a8b09afc069cd05f76a3557ddfcd8ea4df7b785ce8c259769a84f811688cdb18
+    - protocol/mutants/MUT-PUB-01.qnt
+    - evidence/mutants/MUT-PUB-01
+    - scripts/run_checks.py
+    - contracts/external-acknowledgements.md
+    - contracts/durable-recovery.md
+    - contracts/mls-operations.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/publication.yaml
+  C-PUB-02:
+    clauses:
+    - protocol-core/durability.md
+    - protocol-core/publish-lifecycle.md
+    models:
+    - protocol/publication.qnt
+    - properties/publication.qnt
+    configs:
+    - tla/cfg/M1/publication.cfg
+    - tla/cfg/bounds.yaml
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - protocol-core/durability.md#recoverable-protocol-facts@sha256:b2cdd2bf3419f0159622fd42c71caade5257ad9a5b1c30f92c3ffe71c546eebc
+    - protocol-core/durability.md#restart-equivalence@sha256:561587b6ba75f9117f95310cce0a09c9d869eb8a0d09f43bf2226bf700571d6d
+    - protocol-core/publish-lifecycle.md#publish-obligation@sha256:544b0cf47eb9b9aed0fd1e8350b39d423fbc32c215f2543b9f6d60d0b0c57f7c
+    - protocol/mutants/MUT-PUB-02.qnt
+    - evidence/mutants/MUT-PUB-02
+    - protocol/mutants/MUT-PUB-04.qnt
+    - evidence/mutants/MUT-PUB-04
+    - scripts/run_checks.py
+    - contracts/durable-recovery.md
+    - contracts/external-acknowledgements.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/publication.yaml
+  C-PUB-03:
+    clauses:
+    - protocol-core/durability.md
+    - protocol-core/publish-lifecycle.md
+    models:
+    - protocol/publication.qnt
+    - properties/publication.qnt
+    configs:
+    - tla/cfg/M1/publication.cfg
+    - tla/cfg/bounds.yaml
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - protocol-core/durability.md#observer-atomic-transitions@sha256:257a9c64b7ee1b1991a0051d12801175b3dad1396f7f400ec05fa456f6eb140f
+    - protocol-core/durability.md#application-effects-after-restart@sha256:b515d615f3a80c76fb3323bf27af70d3e3bf4aa71d562ee37e775f6185605f32
+    - protocol-core/publish-lifecycle.md#publish-obligation@sha256:544b0cf47eb9b9aed0fd1e8350b39d423fbc32c215f2543b9f6d60d0b0c57f7c
+    - protocol/mutants/MUT-PUB-03.qnt
+    - evidence/mutants/MUT-PUB-03
+    - scripts/run_checks.py
+    - contracts/durable-recovery.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/publication.yaml
+  C-PUB-04:
+    clauses:
+    - protocol-core/durability.md
+    - protocol-core/publish-lifecycle.md
+    models:
+    - protocol/publication.qnt
+    - properties/publication.qnt
+    configs:
+    - tla/cfg/M1/publication.cfg
+    - tla/cfg/bounds.yaml
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - protocol-core/durability.md#observer-atomic-transitions@sha256:257a9c64b7ee1b1991a0051d12801175b3dad1396f7f400ec05fa456f6eb140f
+    - protocol-core/publish-lifecycle.md#publish-obligation@sha256:544b0cf47eb9b9aed0fd1e8350b39d423fbc32c215f2543b9f6d60d0b0c57f7c
+    - protocol-core/durability.md#restart-equivalence@sha256:561587b6ba75f9117f95310cce0a09c9d869eb8a0d09f43bf2226bf700571d6d
+    - protocol/mutants/MUT-PUB-05.qnt
+    - evidence/mutants/MUT-PUB-05
+    - scripts/run_checks.py
+    - contracts/durable-recovery.md
+    - contracts/mls-operations.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/publication.yaml
+  C-WELCOME-01:
+    clauses:
+    - protocol-core/joining.md
+    - protocol-core/durability.md
+    models:
+    - protocol/welcome.qnt
+    configs:
+    - tla/cfg/M1/welcome.cfg
+    - tla/cfg/bounds.yaml
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - protocol-core/joining.md#delivery@sha256:f3ff40599a547354fc5c91e18d7ce329b43d4b97966eae916adeee2b3de3ab36
+    - protocol-core/joining.md#receiving-flow@sha256:b40555b7733685089f6b539ca05c17de0f41a7abb59f584aa8f2f064b7c804db
+    - protocol-core/joining.md#failure-behavior@sha256:5ebcd33f3759882e762ae8942ba2d828047c62d88a180e3cc69aa41aa1f6e676
+    - protocol-core/durability.md#application-effects-after-restart@sha256:b515d615f3a80c76fb3323bf27af70d3e3bf4aa71d562ee37e775f6185605f32
+    - protocol/mutants/MUT-WELCOME-01.qnt
+    - evidence/mutants/MUT-WELCOME-01
+    - scripts/run_checks.py
+    - contracts/external-acknowledgements.md
+    - contracts/durable-recovery.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/publication.yaml
+  C-REINIT-01:
+    clauses:
+    - protocol-core/reinit.md
+    models:
+    - protocol/reinit.qnt
+    - properties/reinit.qnt
+    configs:
+    - tla/cfg/M3/reinit.cfg
+    - tla/cfg/bounds.yaml
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - protocol-core/reinit.md#non-device-groups-only@sha256:f743bb86c1318c0ae5ac62167c213d1f1a3dca8862f92df421d4cb1ef271ebd8
+    - protocol-core/reinit.md#allowed-ciphersuite-transitions@sha256:546e5e7c31510d60ba1788156555aee967aa92ba0c90b7e7e0ae573ed61bd19e
+    - protocol-core/reinit.md#pre-reinit-preparation-and-commit-invariants@sha256:95b9f258f443d0bf96151f1ab2157fdbce6080d2f536d05d214ccc422183bad1
+    - protocol-core/reinit.md#phase-2@sha256:28562f50fb42ce19ef8a22bb3650b3f59f31d497befe651e0a49963c93642532
+    - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@sha256:d68dfc6fef0826de207839fc827cef29785c8bd61b81b865ac20d6e0b6b13569
+    - protocol-core/reinit.md#predecessor-psk-abandonment-deadline@sha256:c97d1aef3ef6a1f7deae0a2eafae363e7ecd6b595a7dc65d5923d60cf2b69472
+    - protocol/mutants/MUT-REINIT-01.qnt
+    - evidence/mutants/MUT-REINIT-01
+    - scripts/run_checks.py
+    - contracts/durable-recovery.md
+    - contracts/mls-operations.md
+    - contracts/authentication.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/reinit.yaml
+  C-REINIT-02:
+    clauses:
+    - protocol-core/reinit.md
+    - protocol-core/durability.md
+    models:
+    - protocol/reinit.qnt
+    - properties/reinit.qnt
+    configs:
+    - tla/cfg/M3/reinit.cfg
+    - tla/cfg/bounds.yaml
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@sha256:d68dfc6fef0826de207839fc827cef29785c8bd61b81b865ac20d6e0b6b13569
+    - protocol-core/reinit.md#phase-2@sha256:28562f50fb42ce19ef8a22bb3650b3f59f31d497befe651e0a49963c93642532
+    - protocol-core/reinit.md#non-reinit-welcomes-and-successor-id-guards@sha256:cf26b7e3286cc295c9e5c785f1da60735150908dcd0cd76e0025350e2c33507b
+    - protocol-core/durability.md#restart-equivalence@sha256:561587b6ba75f9117f95310cce0a09c9d869eb8a0d09f43bf2226bf700571d6d
+    - protocol/mutants/MUT-REINIT-02.qnt
+    - evidence/mutants/MUT-REINIT-02
+    - scripts/run_checks.py
+    - contracts/durable-recovery.md
+    - contracts/mls-operations.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/reinit.yaml
+  C-RET-01:
+    clauses:
+    - protocol-core/retained-history.md
+    - protocol-core/group-state.md
+    models:
+    - protocol/retained_history.qnt
+    - properties/retained_history.qnt
+    configs:
+    - tla/cfg/M2/retained_history.cfg
+    - tla/cfg/bounds.yaml
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - protocol-core/retained-history.md#retained-anchor@sha256:30eadcf120d78324955fd0dea0704446bfc74158d0517a1d644e0ee6c5068212
+    - protocol-core/retained-history.md#retained-cryptographic-material@sha256:7b73f62f18eae85bcec7636673792657ba351cd334d8069db13c643c95b1b1fc
+    - protocol-core/retained-history.md#late-commits@sha256:aefbcce4e69338373e9f1087f0f7e777852b41a786445f52d9999b40861e0dad
+    - protocol-core/retained-history.md#pruning@sha256:731a0b438ced13f67ae96336756bcb62b1d778bef8343ee78e7ed39c393d6be4
+    - protocol-core/group-state.md#unrecoverable-cases@sha256:f1c762f19b9b9966b312ff3e0f1308d2de5d1a66aafb6f152f6c387c36f46e65
+    - protocol/mutants/MUT-RET-01.qnt
+    - evidence/mutants/MUT-RET-01
+    - scripts/run_checks.py
+    - contracts/durable-recovery.md
+    - contracts/mls-operations.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/retained_history.yaml
+  C-RET-02:
+    clauses:
+    - protocol-core/retained-history.md
+    - protocol-core/inbound-processing.md
+    models:
+    - protocol/retained_history.qnt
+    - properties/retained_history.qnt
+    configs:
+    - tla/cfg/M2/retained_history.cfg
+    - tla/cfg/bounds.yaml
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - protocol-core/retained-history.md#app-payload-retention@sha256:0bc1675586459ad8c4f59aa5159983ea899721c9548b2bf8482ecdb37cc96845
+    - protocol-core/retained-history.md#late-commits@sha256:aefbcce4e69338373e9f1087f0f7e777852b41a786445f52d9999b40861e0dad
+    - protocol-core/inbound-processing.md#stale-input@sha256:3c2584fe61a0f672b56cbb9b583abe3231e8a76b4551cb0318598f43d343f1b7
+    - protocol/mutants/MUT-RET-02.qnt
+    - evidence/mutants/MUT-RET-02
+    - scripts/run_checks.py
+    - contracts/durable-recovery.md
+    - contracts/mls-operations.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/retained_history.yaml
+  C-APP-01:
+    clauses:
+    - protocol-core/convergence.md
+    - protocol-core/inbound-processing.md
+    models:
+    - protocol/app_witness.qnt
+    configs:
+    - tla/cfg/M2/app_witness.cfg
+    - tla/cfg/bounds.yaml
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - protocol-core/convergence.md#app-payload-witnesses@sha256:6fefc433a86dca95f69643f7397e273de35f7096f12701a5613b6e3d47a17d50
+    - protocol-core/convergence.md#applying-the-selected-branch@sha256:f48ddd93894c6d832cef3b80dee6d65c864c7bf41f479c06de81102d7e635cb0
+    - protocol-core/inbound-processing.md#delivered-app-payloads@sha256:8cd0a90e482cd62aac4a6a338289c548510c425c8afe23ffd9df6a6c8be52d9e
+    - protocol/mutants/MUT-APP-01.qnt
+    - evidence/mutants/MUT-APP-01
+    - scripts/run_checks.py
+    - contracts/clocks.md
+    - contracts/mls-operations.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/retained_history.yaml
+  C-SEC-01:
+    clauses:
+    - foundation/authorization-proofs.md
+    - app-components/account-identity-proof-v2.md
+    - foundation/identity.md
+    models: []
+    configs: []
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - foundation/authorization-proofs.md#validating-a-proof@sha256:944fa41afbb744dbab9a068ba625c1e1d12b4169c125739d1d78258125b2a04a
+    - app-components/account-identity-proof-v2.md#validation@sha256:6e9ec4d2da85d9c8975fd65bcb9a63190b984ca9833b26d7561f83dbdaf39279
+    - foundation/identity.md#devices@sha256:5822da9afe5dcddc5e06caf8f9716e2d88ac00b70139fda301d5cd48c411f288
+    - security/pairing/device_pairing_v1.spthy
+    - scripts/run_tamarin_checks.py
+    - security
+    - contracts/authentication.md
+    - contracts/randomness.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/security.yaml
+  C-SEC-02:
+    clauses:
+    - protocol-core/convergence.md
+    models: []
+    configs: []
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - protocol-core/convergence.md#branch-selection@sha256:e408553d6d2e7bc09a62c09793bb3df7f136beebe24b6bcb51a62c1d37100434
+    - protocol-core/convergence.md#same-epoch-races@sha256:17da350f12187377ce2dcc3008f45f94d9cd51f7b92988899781e60a5b466295
+    - protocol-core/convergence.md#guarantees-and-assumptions@sha256:d76a6208a126203cf984982f8afc16b322761739de242b6c8340dea2cfd94170
+    - security/tamarin/distributed_convergence_v0.spthy
+    - scripts/run_tamarin_checks.py
+    - security
+    - contracts/mls-operations.md
+    - contracts/clocks.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/security.yaml
+  C-SEC-03:
+    clauses:
+    - protocol-core/reinit.md
+    - foundation/key-packages.md
+    - app-components/account-identity-proof-v2.md
+    models: []
+    configs: []
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - protocol-core/reinit.md#pre-reinit-preparation-and-commit-invariants@sha256:95b9f258f443d0bf96151f1ab2157fdbce6080d2f536d05d214ccc422183bad1
+    - foundation/key-packages.md#selection-and-lifecycle@sha256:59c5a23785e9afacc9f33316098a920b72e0af81e0f8117138a2a925d0791a92
+    - app-components/account-identity-proof-v2.md#validation@sha256:6e9ec4d2da85d9c8975fd65bcb9a63190b984ca9833b26d7561f83dbdaf39279
+    - security/tamarin/reinit_keypackage_auth_v1.spthy
+    - scripts/run_tamarin_checks.py
+    - security
+    - contracts/authentication.md
+    - contracts/mls-operations.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/security.yaml
+  C-LEAN-01:
+    clauses:
+    - protocol-core/convergence.md
+    models: []
+    configs: []
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - protocol-core/convergence.md#branch-selection@sha256:e408553d6d2e7bc09a62c09793bb3df7f136beebe24b6bcb51a62c1d37100434
+    - protocol-core/convergence.md#convergence-policy@sha256:e07b71db880881429f50a5cee7152a4a4cd67646482fdfacb106f524eaa33650
+    - lean/Selector.lean
+    - scripts/run_lean_checks.py
+    - security
+    - contracts/mls-operations.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/security.yaml
+  C-LEAN-02:
+    clauses:
+    - protocol-core/convergence.md
+    models: []
+    configs: []
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - protocol-core/convergence.md#branch-selection@sha256:e408553d6d2e7bc09a62c09793bb3df7f136beebe24b6bcb51a62c1d37100434
+    - protocol-core/convergence.md#candidate-branches@sha256:ad917d14c303c83a4fecc4d6de698c181ec64039cb205ff84b099db371fdeb0f
+    - protocol-core/convergence.md#applying-the-selected-branch@sha256:f48ddd93894c6d832cef3b80dee6d65c864c7bf41f479c06de81102d7e635cb0
+    - lean/Confluence.lean
+    - lean/Selector.lean
+    - scripts/run_lean_checks.py
+    - security
+    - contracts/mls-operations.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/security.yaml
+  C-LEAN-03:
+    clauses:
+    - protocol-core/retained-history.md
+    models: []
+    configs: []
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - protocol-core/retained-history.md#retained-anchor@sha256:30eadcf120d78324955fd0dea0704446bfc74158d0517a1d644e0ee6c5068212
+    - protocol-core/retained-history.md#late-commits@sha256:aefbcce4e69338373e9f1087f0f7e777852b41a786445f52d9999b40861e0dad
+    - protocol-core/retained-history.md#app-payload-retention@sha256:0bc1675586459ad8c4f59aa5159983ea899721c9548b2bf8482ecdb37cc96845
+    - lean/RetainedHistory.lean
+    - scripts/run_lean_checks.py
+    - security
+    - contracts/durable-recovery.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/security.yaml
+  C-PRIV-01:
+    clauses:
+    - transports/nostr.md
+    - foundation/identity.md
+    models: []
+    configs: []
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - transports/nostr.md#metadata-exposed-to-the-transport@sha256:774cfcec792821edcd78fb41ec9e69195aa6069406e5cea11744ba9a94f696e1
+    - foundation/identity.md#delivery-addressing-is-separate@sha256:6754edf6ee28a0bbdd954fc16d01cd89870dd0e41753719197c93304eda669b8
+    - contracts/external-acknowledgements.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/security.yaml
+  C-CRYPTO-01:
+    clauses:
+    - foundation/mls-protocol.md
+    models: []
+    configs: []
+    adapters: []
+    toolchain:
+    - toolchain.lock
+    other:
+    - foundation/mls-protocol.md#ciphersuite-profile@sha256:2a2aa155ba0f615c4eba5dc299cc4cbde82f408d7103b34be1909ea15794b1b6
+    - foundation/mls-protocol.md#commit-attached-data-authenticated-data-and-exporters@sha256:573afa1237d5aa8737bebba0adff49ba56346b39d85898d66866797d54d748e1
+    - contracts/authentication.md
+    - contracts/mls-operations.md
+    - claims/clauses.yaml
+    - claims/scenarios.yaml
+    - claims/claims/security.yaml
+

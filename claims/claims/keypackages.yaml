@@ -1,0 +1,132 @@
+claims:
+- id: C-KP-01
+  statement: Published KeyPackages have valid owner/slot bindings, required account-identity proof and capabilities, consistent
+    last-resort marker, correct ciphersuite slot derivation, and never publish private init_key material.
+  owning_clauses:
+  - foundation/key-packages.md#behavior@sha256:45cb760816b6d5e8f737a6ab7b0d9ce9b47cc68c6f10866aa840377e459d976d
+  - foundation/key-packages.md#capability-advertising@sha256:e53b7843349b053d47c35d77ffe1061f1df581ef292a8e1076f3e77fd59cde58
+  - foundation/key-packages.md#devices-and-publication-slots@sha256:7bde4d86129b3cfc9d066e400b0f346b73021ff8ddcc5ac952d66f04ec37838f
+  - foundation/key-packages.md#refreshing-a-slot@sha256:9b3ef97797eab0e5802c7856c24f92c0bb6191a7af4ee560ade81f443601c46c
+  - app-components/README.md#negotiation@sha256:a8455cf83318265e86f57ef1f0fcf77924e444389b0fb8f13385b623f492776e
+  threat_refs:
+  - G2
+  - G3
+  - T4
+  - SC-026
+  - SC-027
+  - SC-041
+  assumptions:
+  - A1
+  - A2
+  - A3
+  contracts:
+  - authentication
+  - mls-operations
+  - randomness
+  draft: false
+  normative: true
+  owner: formal-model-engineer
+  reviewer: independent-reviewer
+  status: active
+  blocked_by: []
+  evidence:
+  - class: model-checked-bounded
+    model: protocol/keypackages.qnt
+    config: tla/cfg/M3/keypackages.cfg
+    bounds:
+      kind: finite-explicit-state + bounded-symbolic
+      tlc: exhaustive full finite state space
+      apalache_length: 10
+      fairness: none required for safety; paired negative control for liveness where stated
+    manifest: evidence/C-KP-01/run-2026-12-30/manifest.json
+    manifest_hash: dc82ef96b190eca8e6185bd3d53e980906d463cd3010cb7727f37ada0d138fdf
+    witness:
+    - WitnessPublishPrimary
+    - WitnessRejectWrongOwner
+    - WitnessRejectMissingComponent
+    negative_control: MUT-KP-01
+    last_verified: '2026-12-30'
+    expires_at: '2027-12-30'
+    reviewer: independent-reviewer
+  needs_reverification: false
+  updated_at: '2026-12-30'
+- id: C-KP-02
+  statement: A KeyPackage is consumed at most once per publication generation; reuse is rejected; replacement/refresh keeps
+    superseded packages acceptable under the grace rules; consumed/replacement states do not permit double consumption.
+  owning_clauses:
+  - foundation/key-packages.md#selection-and-lifecycle@sha256:59c5a23785e9afacc9f33316098a920b72e0af81e0f8117138a2a925d0791a92
+  - foundation/key-packages.md#failure-behavior@sha256:4bb2ee9f1661270f8484646c53a70430f4d9979272d6b017c3e5e734cf35b330
+  - foundation/key-packages.md#refreshing-a-slot@sha256:9b3ef97797eab0e5802c7856c24f92c0bb6191a7af4ee560ade81f443601c46c
+  threat_refs:
+  - G2
+  - G3
+  - T4
+  - SC-026
+  - SC-027
+  - SC-028
+  assumptions:
+  - A2
+  - A4
+  contracts:
+  - authentication
+  - durable-recovery
+  draft: false
+  normative: true
+  owner: formal-model-engineer
+  reviewer: independent-reviewer
+  status: active
+  blocked_by: []
+  evidence:
+  - class: model-checked-bounded
+    model: protocol/keypackages.qnt
+    config: tla/cfg/M3/keypackages.cfg
+    bounds:
+      kind: finite-explicit-state + bounded-symbolic
+      tlc: exhaustive full finite state space
+      apalache_length: 10
+      fairness: none required for safety; paired negative control for liveness where stated
+    manifest: evidence/C-KP-02/run-2026-12-30/manifest.json
+    manifest_hash: 0d6bc085b77d6eb2e8c16ee4f97007a714fa0f56333e3bae3c659f0d3615adf3
+    witness:
+    - WitnessConsumeOnce
+    - WitnessRejectReuse
+    - WitnessRefresh
+    negative_control: MUT-KP-02
+    last_verified: '2026-12-30'
+    expires_at: '2027-12-30'
+    reviewer: independent-reviewer
+  needs_reverification: false
+  updated_at: '2026-12-30'
+- id: C-KP-03
+  statement: 'Open KeyPackage lifecycle items (#411 automatic eviction/last-resort removal ambiguity and #413/#562 PQ expansion)
+    are not promoted to active guarantees; remaining lifecycle/draft obligations stay uncovered.'
+  owning_clauses:
+  - foundation/key-packages.md#selection-and-lifecycle@sha256:59c5a23785e9afacc9f33316098a920b72e0af81e0f8117138a2a925d0791a92
+  - foundation/key-packages.md#failure-behavior@sha256:4bb2ee9f1661270f8484646c53a70430f4d9979272d6b017c3e5e734cf35b330
+  threat_refs:
+  - G2
+  - T4
+  - SC-025
+  - SC-027
+  - SC-030
+  assumptions:
+  - A1
+  - A2
+  contracts:
+  - authentication
+  - mls-operations
+  draft: false
+  normative: true
+  owner: formal-model-engineer
+  reviewer: independent-reviewer
+  status: active
+  blocked_by:
+  - '#411'
+  - '#413/#562'
+  evidence:
+  - class: uncovered
+    reason: Open owning-surface decisions on eviction/last-resort lifecycle and PQ upgrade scope.
+    owner: formal-model-engineer
+    blocker: '#411; #413/#562'
+  needs_reverification: false
+  updated_at: '2026-12-30'

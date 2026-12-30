@@ -1,0 +1,2245 @@
+schema_version: 1
+generated_by: scripts/generate_spec_artifacts.py
+properties:
+- property_id: P-CONV-DEPTH-01
+  title: Self-update elongation cannot reverse an accepted admin removal
+  kind: safety
+  statement_formal: 'No accepted admin removal may be reversed by a branch consisting only of self-update commits authored
+    by any account, including a member removed by that removal; any reachable reversal is reported as a finding.
+
+    '
+  owning_obligation_ids: []
+  model: protocol/convergence.qnt
+  property_module: properties/convergence_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_CONV_DEPTH_01
+  witness_run: Finding_P_CONV_DEPTH_01
+  expected_outcome: falsified
+  quantifiers:
+    over:
+    - clients
+    - histories
+    - branches
+    - commits
+    - schedules
+    scope: bounded
+  assumptions:
+  - A-CONV-POLICY
+  negative_control: MUT-CONV-DEPTH-01
+  expected_falsification: Branch of self-update commits from a retained pre-removal state wins branch selection and restores
+    the removed account.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      MaxRewind: 5
+      clients: 2
+      branchDepthBound: 4
+    soundness_note: Finite adversarial histories explore unbounded-style elongation up to the declared depth; falsification
+      is a concrete counterexample, not a universal proof.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-CONV-AGREE-01
+  title: Clients resolving the same frozen input and base select the same branch
+  kind: relational
+  statement_formal: 'For every reachable state and any two clients with the same retained anchor, frozen input batch, pass
+    base and canonical-policy inputs, resolved selection is identical; current canonical tip equality is required as part
+    of the shared base.
+
+    '
+  owning_obligation_ids:
+  - protocol-core/convergence.md#applying-the-selected-branch@L384-L385/1
+  - protocol-core/convergence.md#applying-the-selected-branch@L405-L406/3
+  - protocol-core/convergence.md#applying-the-selected-branch@L429-L432/4
+  - protocol-core/convergence.md#applying-the-selected-branch@L437-L439/5
+  - protocol-core/convergence.md#branch-selection@L348-L349/1
+  - protocol-core/convergence.md#branch-selection@L351-L352/2
+  - protocol-core/convergence.md#candidate-branches@L198-L199/1
+  - protocol-core/convergence.md#convergence-policy@L119-L120/14
+  - protocol-core/convergence.md#convergence-policy@L121-L124/16
+  - protocol-core/convergence.md#convergence-policy@L141-L142/20
+  - protocol-core/convergence.md#convergence-policy@L144-L146/21
+  - protocol-core/convergence.md#convergence-policy@L51-L51/2
+  - protocol-core/convergence.md#convergence-policy@L54-L55/4
+  - protocol-core/convergence.md#eligibility@L271-L271/1
+  - protocol-core/convergence.md#eligibility@L273-L273/2
+  - protocol-core/convergence.md#fork-detection@L167-L168/1
+  - protocol-core/convergence.md#guarantees-and-assumptions@L16-L18/1
+  - protocol-core/convergence.md#guarantees-and-assumptions@L24-L27/2
+  model: protocol/convergence.qnt
+  property_module: properties/convergence_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_CONV_AGREE_01
+  witness_run: PropertyWitness_P_CONV_AGREE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - clients
+    - branches
+    - passes
+    - schedules
+    scope: bounded
+  assumptions:
+  - A-CONV-POLICY
+  negative_control: MUT-CONV-AGREE-01
+  expected_falsification: Two clients with equal frozen batches and bases select different branches.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      MaxRewind: 5
+      clients: 2
+      branchDepthBound: 4
+    soundness_note: Bounded exploration over generated branches at a shared pass base; not an unbounded agreement proof.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-CONV-PART-01
+  title: Partitioned bounded passes do not change the eventual terminal result
+  kind: relational
+  statement_formal: 'Partitioning one closed input set across bounded passes must not change the eventual canonical branch,
+    membership and epoch under the stated closure and horizon assumptions; if horizon aging changes the result, the finding
+    is emitted as a safety/liveness contradiction.
+
+    '
+  owning_obligation_ids:
+  - protocol-core/convergence.md#convergence-policy@L139-L140/19
+  - protocol-core/convergence.md#convergence-policy@L141-L142/20
+  model: protocol/convergence.qnt
+  property_module: properties/convergence_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_CONV_PART_01
+  witness_run: Finding_P_CONV_PART_01
+  expected_outcome: falsified
+  quantifiers:
+    over:
+    - clients
+    - branches
+    - passes
+    - partitions
+    - schedules
+    scope: bounded
+  assumptions:
+  - A-CONV-POLICY
+  - A-FAIR-CONV
+  negative_control: MUT-CONV-PART-01
+  fairness_premise: Both clients eventually admit the closed input set under the bounded fair pass schedule.
+  expected_falsification: Same closed input partition yields different applied branch, membership and epoch.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      MaxRewind: 5
+      clients: 2
+      branchDepthBound: 7
+      maxSteps: 20
+    soundness_note: Bounded two-pass partition witness; the contradiction is a concrete counterexample within the horizon.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-CONV-ORDER-01
+  title: Selection order is depth, quorum, witness score, priority, committer, digest
+  kind: safety
+  statement_formal: 'Every resolved pass selects the eligible branch winning the declared lexicographic comparison order,
+    independent of admission order; ties are broken by tip priority, committer account rank and digest.
+
+    '
+  owning_obligation_ids:
+  - protocol-core/convergence.md#applying-the-selected-branch@L384-L385/1
+  - protocol-core/convergence.md#applying-the-selected-branch@L405-L406/3
+  - protocol-core/convergence.md#applying-the-selected-branch@L429-L432/4
+  - protocol-core/convergence.md#applying-the-selected-branch@L437-L439/5
+  - protocol-core/convergence.md#branch-selection@L348-L349/1
+  - protocol-core/convergence.md#branch-selection@L351-L352/2
+  - protocol-core/convergence.md#candidate-branches@L198-L199/1
+  - protocol-core/convergence.md#convergence-policy@L121-L124/16
+  - protocol-core/convergence.md#convergence-policy@L141-L142/20
+  - protocol-core/convergence.md#convergence-policy@L144-L146/21
+  - protocol-core/convergence.md#convergence-policy@L51-L51/2
+  - protocol-core/convergence.md#convergence-policy@L54-L55/4
+  - protocol-core/convergence.md#eligibility@L271-L271/1
+  - protocol-core/convergence.md#eligibility@L273-L273/2
+  - protocol-core/convergence.md#fork-detection@L167-L168/1
+  - protocol-core/convergence.md#guarantees-and-assumptions@L16-L18/1
+  model: protocol/convergence.qnt
+  property_module: properties/convergence_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_CONV_ORDER_01
+  witness_run: PropertyWitness_P_CONV_ORDER_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - branches
+    - clients
+    - passes
+    - admission_orders
+    scope: bounded
+  assumptions:
+  - A-CONV-POLICY
+  negative_control: MUT-CONV-ORDER-01
+  expected_falsification: Selected branch differs from the independently computed comparison winner.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      MaxRewind: 5
+      branchDepthBound: 4
+    soundness_note: Bounded generated branches and admission permutations; comparator is independently re-expressed in the
+      property module.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-CONV-FORK-01
+  title: fork_epoch equals the committed divergence epoch
+  kind: safety
+  statement_formal: 'Every materialized candidate branch derives fork_epoch from the committed branch path and canonical history
+    so that fork_epoch equals the declared divergence epoch for the branch, not a shared canonical prefix minimum.
+
+    '
+  owning_obligation_ids:
+  - protocol-core/convergence.md#convergence-policy@L51-L51/2
+  - protocol-core/convergence.md#eligibility@L271-L271/1
+  model: protocol/convergence.qnt
+  property_module: properties/convergence_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_CONV_FORK_01
+  witness_run: PropertyWitness_P_CONV_FORK_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - branches
+    - commits
+    - histories
+    scope: bounded
+  assumptions:
+  - A-CONV-POLICY
+  negative_control: MUT-CONV-FORK-01
+  expected_falsification: fork_epoch differs from the declared divergence epoch.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      prefixLenBound: 2
+      branchDepthBound: 4
+    soundness_note: Bounded generated branches include shared-prefix histories; competing nested/batched definitions are probed
+      in AMB-FORK-01.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-CONV-PARENT-01
+  title: Missing or unauthenticated candidate parent remains deferred
+  kind: safety
+  statement_formal: 'A commit whose candidate parent cannot be authenticated against retained states stays deferred while
+    its authenticated source epoch is inside or ahead of the rollback horizon, is never terminalized as stale or invalidated,
+    and revives for normal validation when the parent arrives.
+
+    '
+  owning_obligation_ids:
+  - protocol-core/convergence.md#candidate-branches@L209-L210/2
+  - protocol-core/convergence.md#candidate-branches@L231-L231/4
+  model: protocol/convergence.qnt
+  property_module: properties/convergence_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_CONV_PARENT_01
+  witness_run: PropertyWitness_P_CONV_PARENT_01
+  auxiliary_runs:
+  - PropertyWitness_P_CONV_PARENT_01_Revival
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - commits
+    - parents
+    - retained_states
+    - clients
+    - schedules
+    scope: bounded
+  assumptions:
+  - A-CONV-POLICY
+  negative_control: MUT-CONV-PARENT-01
+  expected_falsification: A missing-parent commit is classified stale or invalidated instead of deferred.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      MaxRewind: 5
+      clients: 2
+    soundness_note: Bounded generated commits and parent arrival sequences; revival run exercises later parent supply.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-CONV-CLOCK-01
+  title: Delivery and witness windows use the declared reference tips
+  kind: safety
+  statement_formal: 'Delivery decisions expire application messages relative to the selected resulting canonical tip, while
+    witness counting uses the candidate branch tip; application messages outside the window are not delivered and witnesses
+    outside the candidate window are not counted.
+
+    '
+  owning_obligation_ids:
+  - protocol-core/convergence.md#convergence-policy@L119-L120/14
+  model: protocol/convergence.qnt
+  property_module: properties/convergence_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_CONV_CLOCK_01
+  witness_run: PropertyWitness_P_CONV_CLOCK_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - app_messages
+    - branches
+    - clients
+    - tips
+    scope: bounded
+  assumptions:
+  - A-CONV-POLICY
+  negative_control: MUT-CONV-CLOCK-01
+  expected_falsification: A delivered message lies outside the selected canonical tip window or a witness is counted outside
+    the candidate tip window.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      AppPayloadPastEpochLimit: 5
+      branchDepthBound: 4
+    soundness_note: Bounded boundary epochs exercise the pre-apply versus selected-tip distinction; the competing delivery-tip
+      interpretation is probed in AMB-TIP-01.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-CONV-SOURCE-EPOCH-01
+  title: Deferred commit expiry uses authenticated source_epoch
+  kind: safety
+  statement_formal: 'For every deferred commit inside the retained anchor, expiry to stale is determined solely by canonical_tip_epoch
+    minus commit source_epoch exceeding max_rewind_commits; fork_epoch never substitutes for source_epoch.
+
+    '
+  owning_obligation_ids:
+  - protocol-core/convergence.md#convergence-policy@L119-L120/14
+  model: protocol/convergence.qnt
+  property_module: properties/convergence_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_CONV_SOURCE_EPOCH_01
+  witness_run: PropertyWitness_P_CONV_SOURCE_EPOCH_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - commits
+    - clocks
+    - clients
+    - passes
+    scope: bounded
+  assumptions:
+  - A-CONV-POLICY
+  negative_control: MUT-CONV-SOURCE-EPOCH-01
+  expected_falsification: Deferred expiry verdict differs from canonical_tip_epoch - source_epoch > max_rewind_commits.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      MaxRewind: 5
+    soundness_note: Boundary witness with source_epoch != fork_epoch; bounded exploration not a universal clock proof.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-CONV-WITNESS-01
+  title: Witness quorum, distinct-account counting and boost follow policy
+  kind: safety
+  statement_formal: 'Witness quorum requires two distinct authenticated sender accounts at one branch epoch after the fork
+    and inside the candidate-tip window; multiple leaves of one account count once, and a met quorum grants exactly one depth
+    override.
+
+    '
+  owning_obligation_ids:
+  - protocol-core/convergence.md#app-payload-witnesses@L288-L290/1
+  - protocol-core/convergence.md#app-payload-witnesses@L315-L317/2
+  - protocol-core/convergence.md#convergence-policy@L52-L53/3
+  - protocol-core/convergence.md#convergence-policy@L60-L60/6
+  - protocol-core/convergence.md#convergence-policy@L61-L61/7
+  - protocol-core/convergence.md#convergence-policy@L77-L77/8
+  model: protocol/app_witness.qnt
+  property_module: properties/app_witness_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_CONV_WITNESS_01
+  witness_run: PropertyWitness_P_CONV_WITNESS_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - branches
+    - witnesses
+    - accounts
+    - leaves
+    - epochs
+    scope: bounded
+  assumptions:
+  - A-CONV-POLICY
+  negative_control: MUT-CONV-WITNESS-01
+  expected_falsification: Quorum or depth boost differs from distinct-account, window-checked witness counting.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      WitnessQuorumSendersPerEpoch: 2
+      WitnessQuorumEpochs: 1
+      MaxWitnessOverrideDepth: 1
+      branchDepthBound: 4
+    soundness_note: Bounded generated branches and witnesses; post-fork witness manufacture is separately reported by P-WIT-POSTFORK-01.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-WIT-QUORUM-01
+  title: Witness quorum and score follow the declared policy
+  kind: safety
+  statement_formal: Quorum, witness score and effective depth match the declared threshold policy over distinct sender accounts.
+  owning_obligation_ids:
+  - protocol-core/convergence.md#app-payload-witnesses@L288-L290/1
+  - protocol-core/convergence.md#app-payload-witnesses@L315-L317/2
+  - protocol-core/convergence.md#convergence-policy@L52-L53/3
+  - protocol-core/convergence.md#convergence-policy@L60-L60/6
+  - protocol-core/convergence.md#convergence-policy@L61-L61/7
+  - protocol-core/convergence.md#convergence-policy@L77-L77/8
+  model: protocol/app_witness.qnt
+  property_module: properties/app_witness_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_WIT_QUORUM_01
+  witness_run: PropertyWitness_P_WIT_QUORUM_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - branches
+    - witnesses
+    - accounts
+    scope: bounded
+  assumptions:
+  - A-CONV-POLICY
+  negative_control: MUT-WIT-QUORUM-01
+  expected_falsification: Computed quorum, score or depth boost differs from independent policy calculation.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      WitnessQuorumSendersPerEpoch: 2
+      MaxWitnessOverrideDepth: 1
+    soundness_note: Bounded witness epochs and branches.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-WIT-DISTINCT-01
+  title: One account with multiple leaves counts once per witness epoch
+  kind: safety
+  statement_formal: Witness weight per branch epoch counts distinct authenticated account identities, never per leaf.
+  owning_obligation_ids:
+  - protocol-core/convergence.md#app-payload-witnesses@L288-L290/1
+  - protocol-core/convergence.md#app-payload-witnesses@L315-L317/2
+  - protocol-core/convergence.md#convergence-policy@L52-L53/3
+  - protocol-core/convergence.md#convergence-policy@L60-L60/6
+  - protocol-core/convergence.md#convergence-policy@L61-L61/7
+  - protocol-core/convergence.md#convergence-policy@L77-L77/8
+  model: protocol/app_witness.qnt
+  property_module: properties/app_witness_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_WIT_DISTINCT_01
+  witness_run: PropertyWitness_P_WIT_DISTINCT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - witnesses
+    - accounts
+    - leaves
+    - epochs
+    scope: bounded
+  assumptions:
+  - A-CONV-POLICY
+  negative_control: MUT-WIT-DISTINCT-01
+  expected_falsification: Two leaves of the same account satisfy the two-account quorum threshold.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      WitnessQuorumSendersPerEpoch: 2
+    soundness_note: Bounded leaf/account witnesses.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-WIT-WINDOW-01
+  title: Witnesses before fork or outside candidate-tip window do not count
+  kind: safety
+  statement_formal: A witness at fork_epoch or earlier, after candidate tip, or older than the payload window is not counted.
+  owning_obligation_ids:
+  - protocol-core/convergence.md#app-payload-witnesses@L288-L290/1
+  - protocol-core/convergence.md#app-payload-witnesses@L315-L317/2
+  - protocol-core/convergence.md#convergence-policy@L52-L53/3
+  - protocol-core/convergence.md#convergence-policy@L60-L60/6
+  - protocol-core/convergence.md#convergence-policy@L61-L61/7
+  - protocol-core/convergence.md#convergence-policy@L77-L77/8
+  model: protocol/app_witness.qnt
+  property_module: properties/app_witness_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_WIT_WINDOW_01
+  witness_run: PropertyWitness_P_WIT_WINDOW_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - witnesses
+    - branches
+    - epochs
+    scope: bounded
+  assumptions:
+  - A-CONV-POLICY
+  negative_control: MUT-WIT-WINDOW-01
+  expected_falsification: Out-of-window witness is included in witness counting or score.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      AppPayloadPastEpochLimit: 5
+    soundness_note: Bounded epoch boundaries including fork_epoch and expired epochs.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-WIT-POSTFORK-01
+  title: Post-fork witness manufacture does not by itself establish quorum
+  kind: safety
+  statement_formal: A branch quorum must not be manufactured entirely from witnesses created after the fork by the branch
+    author and one colluding account.
+  owning_obligation_ids: []
+  model: protocol/app_witness.qnt
+  property_module: properties/app_witness_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_WIT_POSTFORK_01
+  witness_run: Finding_P_WIT_POSTFORK_01
+  expected_outcome: falsified
+  quantifiers:
+    over:
+    - branches
+    - witnesses
+    - accounts
+    scope: bounded
+  assumptions:
+  - A-CONV-POLICY
+  negative_control: MUT-WIT-POSTFORK-01
+  expected_falsification: Two accounts post witnesses after fork creation and obtain quorum plus depth override.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      WitnessQuorumSendersPerEpoch: 2
+    soundness_note: Concrete two-account post-fork manufacture scenario; security policy interpretation probed in AMB-WITNESS-01.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-CONV-DISP-01
+  title: Per-input dispositions and stale-versus-invalidated mapping
+  kind: safety
+  statement_formal: 'Commits older than the retained anchor are stale; application messages that decrypt only on eligible
+    losing branches are invalidated and never deferred; missing-parent commits are deferred; application-visible sets match
+    dispositions.
+
+    '
+  owning_obligation_ids:
+  - protocol-core/convergence.md#applying-the-selected-branch@L384-L385/1
+  - protocol-core/convergence.md#applying-the-selected-branch@L429-L432/4
+  - protocol-core/convergence.md#candidate-branches@L226-L226/3
+  - protocol-core/convergence.md#guarantees-and-assumptions@L16-L18/1
+  - protocol-core/convergence.md#guarantees-and-assumptions@L24-L27/2
+  model: protocol/convergence.qnt
+  property_module: properties/convergence_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_CONV_DISP_01
+  witness_run: PropertyWitness_P_CONV_DISP_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - commits
+    - app_messages
+    - branches
+    - clients
+    scope: bounded
+  assumptions:
+  - A-CONV-POLICY
+  negative_control: MUT-CONV-DISP-01
+  expected_falsification: Losing-branch app message is deferred or a beyond-anchor commit is not stale.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      RetainedAnchor: 1
+      AppPayloadPastEpochLimit: 5
+    soundness_note: Bounded per-message dispositions; losing-branch deferral alternative is probed in AMB-LOSING-01.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-CONV-LIVE-01
+  title: Under fair delivery clients eventually settle and apply the selected branch
+  kind: liveness
+  statement_formal: 'Under the environment fairness premise that progress actions fairAdvance and fairSettle are scheduled
+    whenever progressEnabled holds, every client with pending known branches eventually settles with an applied selected branch;
+    removing progress eligibility yields a liveness counterexample.
+
+    '
+  owning_obligation_ids:
+  - protocol-core/convergence.md#applying-the-selected-branch@L384-L385/1
+  - protocol-core/convergence.md#applying-the-selected-branch@L386-L387/2
+  - protocol-core/convergence.md#applying-the-selected-branch@L405-L406/3
+  - protocol-core/convergence.md#applying-the-selected-branch@L429-L432/4
+  - protocol-core/convergence.md#applying-the-selected-branch@L437-L439/5
+  - protocol-core/convergence.md#convergence-policy@L100-L101/11
+  - protocol-core/convergence.md#convergence-policy@L108-L108/12
+  - protocol-core/convergence.md#convergence-policy@L119-L120/14
+  - protocol-core/convergence.md#convergence-policy@L121-L124/16
+  - protocol-core/convergence.md#convergence-policy@L124-L125/17
+  - protocol-core/convergence.md#convergence-policy@L144-L146/21
+  - protocol-core/convergence.md#convergence-policy@L54-L55/4
+  - protocol-core/convergence.md#convergence-policy@L56-L57/5
+  - protocol-core/convergence.md#fork-detection@L167-L168/1
+  model: protocol/convergence.qnt
+  property_module: properties/convergence_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_CONV_LIVE_01
+  witness_run: PropertyWitness_P_CONV_LIVE_01
+  liveness_observation: LIVE_CLIENTS_SETTLED
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - clients
+    - branches
+    - schedules
+    scope: bounded
+  assumptions:
+  - A-CONV-POLICY
+  - A-FAIR-CONV
+  negative_control: MUT-CONV-LIVE-01
+  fairness_premise: Weak fairness of fairAdvance and fairSettle when progressEnabled is true.
+  expected_falsification: Under disabled progress (unfair schedule) no settlement observation is reachable; under fair scheduling
+    settlement is reachable.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      clients: 2
+      maxSteps: 8
+    soundness_note: Bounded reachability liveness check with paired fair/unfair configurations; not an unbounded liveness
+      proof.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-INB-DEFER-01
+  title: Missing or unauthenticated candidate parent defers without terminalization
+  kind: safety
+  statement_formal: Every non-stale message whose candidate parent is missing or unauthenticated is deferred, never stale
+    or invalidated, and becomes accepted when parent authentication later succeeds.
+  owning_obligation_ids:
+  - protocol-core/inbound-processing.md#deferred-input@L82-L83/1
+  - protocol-core/inbound-processing.md#deferred-input@L91-L92/2
+  model: protocol/inbound.qnt
+  property_module: properties/inbound_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_INB_DEFER_01
+  witness_run: PropertyWitness_P_INB_DEFER_01
+  auxiliary_runs:
+  - PropertyWitness_P_INB_DEFER_01_Revival
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - messages
+    - parents
+    - schedules
+    scope: bounded
+  assumptions:
+  - A-INBOUND-AUTH
+  negative_control: MUT-INB-DEFER-01
+  expected_falsification: A message with missing/unauthenticated parent receives stale, invalidated or accepted disposition.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      anchor: 1
+      tip_epoch: 6
+      maxMessages: 100
+    soundness_note: Bounded per-message classifications with deterministic revival; random generator explores reachable record
+      combinations.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-INB-AUTH-01
+  title: Signature and authorization failures after parent authentication are terminal
+  kind: safety
+  statement_formal: Once candidate parent authentication succeeds, sender signature failure maps to invalidated and authorization
+    failure maps to authorization_failed; neither is deferred.
+  owning_obligation_ids: []
+  model: protocol/inbound.qnt
+  property_module: properties/inbound_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_INB_AUTH_01
+  witness_run: PropertyWitness_P_INB_AUTH_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - messages
+    - parents
+    - authorization_decisions
+    scope: bounded
+  assumptions:
+  - A-INBOUND-AUTH
+  negative_control: MUT-INB-AUTH-01
+  expected_falsification: Authorization failure after authenticated parent is classified deferred or accepted.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      anchor: 1
+      tip_epoch: 6
+    soundness_note: Bounded per-message classification model.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-INB-STALE-01
+  title: Input older than retained anchor is stale and never mutates canonical state
+  kind: safety
+  statement_formal: A valid message whose authenticated source_epoch is below retained anchor is stale (never accepted or
+    deferred) and does not mutate canonical state.
+  owning_obligation_ids:
+  - protocol-core/inbound-processing.md#stale-input@L109-L109/2
+  - protocol-core/inbound-processing.md#stale-input@L96-L96/1
+  model: protocol/inbound.qnt
+  property_module: properties/inbound_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_INB_STALE_01
+  witness_run: PropertyWitness_P_INB_STALE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - messages
+    - anchors
+    - schedules
+    scope: bounded
+  assumptions:
+  - A-INBOUND-AUTH
+  negative_control: MUT-INB-STALE-01
+  expected_falsification: Message below anchor is accepted or deferred.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      anchor: 1
+      tip_epoch: 6
+    soundness_note: Bounded source epoch boundary classification.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-RET-ANCHOR-01
+  title: Retained anchor and rollback horizon map late commits to stale or deferred
+  kind: safety
+  statement_formal: A late commit below the retained anchor is stale; a deferred commit with missing parent becomes stale
+    exactly when canonical_tip_epoch - source_epoch exceeds max_rewind_commits, otherwise remains deferred.
+  owning_obligation_ids:
+  - protocol-core/retained-history.md#app-payload-retention@L79-L79/1
+  - protocol-core/retained-history.md#late-commits@L52-L52/1
+  - protocol-core/retained-history.md#late-commits@L53-L54/2
+  - protocol-core/retained-history.md#late-commits@L55-L56/3
+  model: protocol/retained_history.qnt
+  property_module: properties/retained_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_RET_ANCHOR_01
+  witness_run: PropertyWitness_P_RET_ANCHOR_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - commits
+    - anchors
+    - tips
+    scope: bounded
+  assumptions:
+  - A-RET-HORIZON
+  negative_control: MUT-RET-SOURCE-EPOCH-01
+  expected_falsification: Deferred expiry verdict uses fork_epoch or anchor classification differs.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      MaxRewind: 5
+      anchor: 1
+      canonical_tip: 6
+    soundness_note: Bounded boundary tips exercise source-epoch expiry and anchor cutoff.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-RET-APPWIN-01
+  title: Delivery uses selected canonical tip and witness counting uses candidate tip
+  kind: safety
+  statement_formal: Delivered application messages satisfy mls_epoch <= canonical_tip and canonical_tip - mls_epoch <= AppPayloadPastEpochLimit;
+    witness counting checks mls_epoch > fork_epoch and candidate_tip - mls_epoch <= limit.
+  owning_obligation_ids:
+  - protocol-core/retained-history.md#app-payload-retention@L79-L79/1
+  - protocol-core/retained-history.md#app-payload-retention@L81-L82/2
+  - protocol-core/retained-history.md#pruning@L97-L98/3
+  - protocol-core/retained-history.md#retained-cryptographic-material@L37-L37/1
+  model: protocol/retained_history.qnt
+  property_module: properties/retained_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_RET_APPWIN_01
+  witness_run: PropertyWitness_P_RET_APPWIN_01
+  auxiliary_runs:
+  - PropertyWitness_P_RET_APPWIN_01_Positive
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - app_messages
+    - witnesses
+    - tips
+    scope: bounded
+  assumptions:
+  - A-RET-HORIZON
+  negative_control: MUT-RET-APPWIN-01
+  expected_falsification: Delivery window uses pre-apply tip or witness window uses wrong reference.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      AppPayloadPastEpochLimit: 5
+    soundness_note: Boundary witness where pre-apply and selected tips differ on the verdict; interpretation probed in AMB-TIP-01.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-RET-RECLASS-01
+  title: Deferred stale reclassification occurs immediately when tip advances
+  kind: safety
+  statement_formal: Advancing canonical tip immediately reclassifies every deferred commit whose source-epoch horizon expired
+    as stale and removes it from deferred without requiring a new pass input.
+  owning_obligation_ids:
+  - protocol-core/retained-history.md#app-payload-retention@L79-L79/1
+  - protocol-core/retained-history.md#app-payload-retention@L81-L82/2
+  - protocol-core/retained-history.md#pruning@L91-L92/1
+  - protocol-core/retained-history.md#pruning@L94-L95/2
+  - protocol-core/retained-history.md#pruning@L97-L98/3
+  - protocol-core/retained-history.md#retained-cryptographic-material@L37-L37/1
+  model: protocol/retained_history.qnt
+  property_module: properties/retained_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_RET_RECLASS_01
+  witness_run: PropertyWitness_P_RET_RECLASS_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - commits
+    - deferred_queues
+    - tips
+    scope: bounded
+  assumptions:
+  - A-RET-HORIZON
+  negative_control: MUT-RET-RECLASS-01
+  expected_falsification: Expired deferred commit remains deferred or dispositions not updated after tip advance.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      MaxRewind: 5
+      canonical_tip: 6
+    soundness_note: Bounded tip advance crossing horizon boundary.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-LIFE-RECOVER-01
+  title: Admitted fork, disband or ReInit candidate makes Recovering observable
+  kind: safety
+  statement_formal: Entering Recovering on an admitted fork, disband or ReInit candidate sets recovering_observable and lifecycle
+    == Recovering until selection or terminalization; observed Recovering implies candidate provenance.
+  owning_obligation_ids:
+  - protocol-core/group-state.md#legal-transitions@L120-L121/1
+  - protocol-core/group-state.md#legal-transitions@L128-L128/2
+  - protocol-core/group-state.md#legal-transitions@L131-L131/3
+  - protocol-core/group-state.md#legal-transitions@L140-L141/5
+  - protocol-core/group-state.md#legal-transitions@L141-L142/6
+  - protocol-core/group-state.md#lifecycle-states@L34-L34/3
+  - protocol-core/group-state.md#local-actions-during-convergence@L213-L214/2
+  model: protocol/lifecycle.qnt
+  property_module: properties/lifecycle_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_LIFE_RECOVER_01
+  witness_run: PropertyWitness_P_LIFE_RECOVER_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - lifecycle_states
+    - candidates
+    - observers
+    scope: bounded
+  assumptions:
+  - A-LIFECYCLE
+  negative_control: MUT-LIFE-RECOVER-01
+  expected_falsification: Candidate admission bypasses observable Recovering state.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      states: 7
+    soundness_note: Bounded state-machine transitions over all lifecycle states.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-LIFE-TERM-01
+  title: Disbanded and Reinitialized are absorbing terminal states
+  kind: safety
+  statement_formal: After entering Disbanded or Reinitialized, lifecycle remains the terminal value, canonical epoch is frozen,
+    no recovering flag or candidate remains, and no further transition changes state.
+  owning_obligation_ids:
+  - app-components/group-lifecycle-v1.md#disband-update-and-commit-shape@L57-L59/1
+  - app-components/group-lifecycle-v1.md#enablement-for-existing-groups@L43-L43/2
+  - protocol-core/group-state.md#legal-transitions@L120-L121/1
+  - protocol-core/group-state.md#legal-transitions@L128-L128/2
+  - protocol-core/group-state.md#legal-transitions@L131-L131/3
+  - protocol-core/group-state.md#legal-transitions@L140-L141/5
+  - protocol-core/group-state.md#legal-transitions@L141-L142/6
+  - protocol-core/group-state.md#lifecycle-states@L34-L34/3
+  - protocol-core/group-state.md#local-actions-during-convergence@L213-L214/2
+  model: protocol/lifecycle.qnt
+  property_module: properties/lifecycle_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_LIFE_TERM_01
+  witness_run: PropertyWitness_P_LIFE_TERM_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - lifecycle_states
+    - transitions
+    - epochs
+    scope: bounded
+  assumptions:
+  - A-LIFECYCLE
+  negative_control: MUT-LIFE-TERM-01
+  expected_falsification: Terminal lifecycle changes or loses terminal marker/epoch.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      states: 7
+    soundness_note: Bounded transition system with explicit terminal no-op action.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-LIFE-TRANS-01
+  title: Lifecycle transitions follow the legal transition relation
+  kind: safety
+  statement_formal: Every observed lifecycle transition belongs to Stable->{PendingPublish,Recovering}, PendingPublish->{Merging,Stable},
+    Merging->Stable, Recovering->{Stable,Disbanded,Reinitialized}, or terminal self-noop.
+  owning_obligation_ids:
+  - protocol-core/group-state.md#legal-transitions@L120-L121/1
+  - protocol-core/group-state.md#legal-transitions@L128-L128/2
+  - protocol-core/group-state.md#legal-transitions@L131-L131/3
+  - protocol-core/group-state.md#legal-transitions@L140-L141/5
+  - protocol-core/group-state.md#legal-transitions@L141-L142/6
+  - protocol-core/group-state.md#lifecycle-states@L34-L34/3
+  - protocol-core/group-state.md#local-actions-during-convergence@L213-L214/2
+  model: protocol/lifecycle.qnt
+  property_module: properties/lifecycle_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_LIFE_TRANS_01
+  witness_run: PropertyWitness_P_LIFE_TRANS_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - lifecycle_states
+    - transitions
+    scope: bounded
+  assumptions:
+  - A-LIFECYCLE
+  negative_control: MUT-LIFE-TRANS-01
+  expected_falsification: Observed transition pair is outside the legal relation.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      states: 7
+    soundness_note: Bounded state-machine transition check.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-LIFE-SUPPRESS-01
+  title: Duplicate presentation rows are suppressed
+  kind: safety
+  statement_formal: Presenting an already presented lifecycle row does not add a new row, marks the attempt duplicate and
+    increments suppressed_duplicates so row_attempts equals presented rows plus suppressed duplicates.
+  owning_obligation_ids:
+  - protocol-core/group-state.md#legal-transitions@L120-L121/1
+  - protocol-core/group-state.md#legal-transitions@L128-L128/2
+  - protocol-core/group-state.md#legal-transitions@L131-L131/3
+  - protocol-core/group-state.md#legal-transitions@L140-L141/5
+  - protocol-core/group-state.md#legal-transitions@L141-L142/6
+  - protocol-core/group-state.md#lifecycle-states@L34-L34/3
+  - protocol-core/group-state.md#local-actions-during-convergence@L213-L214/2
+  model: protocol/lifecycle.qnt
+  property_module: properties/lifecycle_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_LIFE_SUPPRESS_01
+  witness_run: PropertyWitness_P_LIFE_SUPPRESS_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - presentation_rows
+    - lifecycle_events
+    scope: bounded
+  assumptions:
+  - A-LIFECYCLE
+  negative_control: MUT-LIFE-SUPPRESS-01
+  expected_falsification: A duplicate row is added or not counted as suppressed.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      rows: 10
+    soundness_note: Bounded presentation row accounting.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-REINIT-DEADLINE-01
+  title: ReInit abandonment deadline filters offers by leaf binding and new_extensions
+  kind: safety
+  statement_formal: ReInitInfo offer_not_after and abandonment_deadline are computed only from offers selectable under new_ciphersuite,
+    old_leaf binding and new_extensions (or staged offers for primary creator), bounded by settled_at + MAX_OFFER_LIFETIME.
+  owning_obligation_ids:
+  - app-components/group-reinit-v1.md#groupcontext-presence-and-immutability@L68-L69/1
+  - app-components/group-reinit-v1.md#groupcontext-presence-and-immutability@L70-L71/2
+  - app-components/group-reinit-v1.md#groupcontext-presence-and-immutability@L72-L75/3
+  - app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L106-L107/1
+  - app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L108-L112/2
+  - app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L113-L115/3
+  - app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L116-L118/4
+  - app-components/group-reinit-v1.md#registry@L17-L18/1
+  - app-components/group-reinit-v1.md#wire-formats@L59-L59/2
+  - app-components/group-reinit-v1.md#wire-formats@L63-L63/5
+  - app-components/group-reinit-v1.md#wire-formats@L64-L64/7
+  - features/group-reinit.md#automatic-vs-manual-initiation@L50-L52/2
+  - features/group-reinit.md#reinit-keypackage-offer-kind-463@L152-L155/2
+  - features/group-reinit.md#reinit-keypackage-offer-kind-463@L155-L157/3
+  - features/group-reinit.md#reinit-keypackage-request-kind-462@L80-L83/5
+  - features/group-reinit.md#reinit-keypackage-request-kind-462@L85-L93/6
+  - protocol-core/reinit.md#non-reinit-welcomes-and-successor-id-guards@L202-L206/1
+  - protocol-core/reinit.md#phase-2@L113-L117/2
+  - protocol-core/reinit.md#pre-reinit-preparation-and-commit-invariants@L59-L71/6
+  - protocol-core/reinit.md#predecessor-psk-abandonment-deadline@L235-L236/1
+  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L175-L175/1
+  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L179-L180/3
+  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L181-L182/4
+  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L183-L183/5
+  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L184-L185/6
+  model: protocol/reinit.qnt
+  property_module: properties/reinit_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_REINIT_DEADLINE_01
+  witness_run: PropertyWitness_P_REINIT_DEADLINE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - offers
+    - members
+    - deadlines
+    scope: bounded
+  assumptions:
+  - A-DRAFT-REINIT
+  negative_control: MUT-REINIT-DEADLINE-01
+  expected_falsification: Deadline includes unselectable or unstaged offers.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      MaxOfferLifetime: 7261200
+      offers: 4
+    soundness_note: Draft feature; bounded offer sets exercise binding/new_extensions filtering and deadline bounds.
+  status: draft
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-REINIT-ATOMIC-01
+  title: ReInit Welcome installation atomically erases PSK and offers
+  kind: safety
+  statement_formal: Installing G_new sets old terminal, erases ReInitInfo.resumption_psk_secret and all unused offers, records
+    Welcome dedup and increments install count at most once; abandonment also erases without installing.
+  owning_obligation_ids:
+  - app-components/group-reinit-v1.md#groupcontext-presence-and-immutability@L68-L69/1
+  - app-components/group-reinit-v1.md#groupcontext-presence-and-immutability@L70-L71/2
+  - app-components/group-reinit-v1.md#groupcontext-presence-and-immutability@L72-L75/3
+  - app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L106-L107/1
+  - app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L108-L112/2
+  - app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L113-L115/3
+  - app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L116-L118/4
+  - app-components/group-reinit-v1.md#registry@L17-L18/1
+  - app-components/group-reinit-v1.md#wire-formats@L59-L59/2
+  - app-components/group-reinit-v1.md#wire-formats@L63-L63/5
+  - app-components/group-reinit-v1.md#wire-formats@L64-L64/7
+  - features/group-reinit.md#automatic-vs-manual-initiation@L50-L52/2
+  - features/group-reinit.md#reinit-keypackage-offer-kind-463@L152-L155/2
+  - features/group-reinit.md#reinit-keypackage-offer-kind-463@L155-L157/3
+  - features/group-reinit.md#reinit-keypackage-request-kind-462@L80-L83/5
+  - features/group-reinit.md#reinit-keypackage-request-kind-462@L85-L93/6
+  - protocol-core/reinit.md#non-reinit-welcomes-and-successor-id-guards@L202-L206/1
+  - protocol-core/reinit.md#phase-2@L113-L117/2
+  - protocol-core/reinit.md#pre-reinit-preparation-and-commit-invariants@L59-L71/6
+  - protocol-core/reinit.md#predecessor-psk-abandonment-deadline@L235-L236/1
+  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L175-L175/1
+  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L179-L180/3
+  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L181-L182/4
+  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L183-L183/5
+  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L184-L185/6
+  model: protocol/reinit.qnt
+  property_module: properties/reinit_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_REINIT_ATOMIC_01
+  witness_run: PropertyWitness_P_REINIT_ATOMIC_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - installs
+    - welcomes
+    - offers
+    - psk_states
+    scope: bounded
+  assumptions:
+  - A-DRAFT-REINIT
+  negative_control: MUT-REINIT-ATOMIC-01
+  expected_falsification: G_new installed while PSK or offers remain, or install count exceeds accepted welcomes.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      MaxOfferLifetime: 7261200
+    soundness_note: Draft feature; bounded atomic install/abandon transitions.
+  status: draft
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-REINIT-WELCOME-01
+  title: Non-ReInit Welcome predecessor guards and ordinary join handling
+  kind: safety
+  statement_formal: External non-ReInit Welcomes at epoch >= 1 are deferred while ReInit pending, rejected as ReInitPredecessorMismatch
+    only for Disbanded or active ReInitInfo predecessor matches, and otherwise processed as ordinary joins without automatic
+    lineage or ReInitInfo mutation.
+  owning_obligation_ids:
+  - app-components/group-reinit-v1.md#groupcontext-presence-and-immutability@L68-L69/1
+  - app-components/group-reinit-v1.md#groupcontext-presence-and-immutability@L70-L71/2
+  - app-components/group-reinit-v1.md#groupcontext-presence-and-immutability@L72-L75/3
+  - app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L106-L107/1
+  - app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L108-L112/2
+  - app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L113-L115/3
+  - app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L116-L118/4
+  - app-components/group-reinit-v1.md#registry@L17-L18/1
+  - app-components/group-reinit-v1.md#wire-formats@L59-L59/2
+  - app-components/group-reinit-v1.md#wire-formats@L63-L63/5
+  - app-components/group-reinit-v1.md#wire-formats@L64-L64/7
+  - features/group-reinit.md#reinit-keypackage-offer-kind-463@L163-L164/5
+  - features/group-reinit.md#reinit-keypackage-request-kind-462@L85-L93/6
+  - features/group-reinit.md#uniform-per-leaf-mechanism@L25-L26/1
+  - protocol-core/reinit.md#non-reinit-welcomes-and-successor-id-guards@L202-L206/1
+  - protocol-core/reinit.md#phase-2@L106-L108/1
+  - protocol-core/reinit.md#pre-reinit-preparation-and-commit-invariants@L46-L48/4
+  - protocol-core/reinit.md#pre-reinit-preparation-and-commit-invariants@L48-L55/5
+  - protocol-core/reinit.md#pre-reinit-preparation-and-commit-invariants@L59-L71/6
+  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L176-L177/2
+  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L179-L180/3
+  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L184-L185/6
+  model: protocol/reinit.qnt
+  property_module: properties/reinit_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_REINIT_WELCOME_01
+  witness_run: PropertyWitness_P_REINIT_WELCOME_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - welcomes
+    - epochs
+    - predecessor_states
+    scope: bounded
+  assumptions:
+  - A-DRAFT-REINIT
+  negative_control: MUT-REINIT-WELCOME-01
+  expected_falsification: Ordinary non-ReInit Epoch-1 Welcome with 0x8010 is handled with wrong predecessor rule or lineage
+    mutation.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      epochs: 2
+      predecessorStates: 4
+    soundness_note: Draft feature; bounded predecessor-guard inputs.
+  status: draft
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-AUTHZ-AUTH-01
+  title: Parent-relative authorization, source-epoch admin and SelfRemove checks
+  kind: safety
+  statement_formal: 'Accepted commits satisfy parent-relative authorization: privileged operations require committer admin
+    in authenticated source-epoch state, SelfRemove-only commits require non-admin sender equal to target and committer leaf
+    distinct from leaving sender leaf, and standalone or non-inline disband shapes are rejected.'
+  owning_obligation_ids:
+  - app-components/admin-policy-v1.md#active-admins@L37-L38/1
+  - app-components/admin-policy-v1.md#admin-gated-actions@L110-L113/1
+  - app-components/admin-policy-v1.md#admin-gated-actions@L129-L129/2
+  - app-components/admin-policy-v1.md#admin-gated-actions@L133-L133/3
+  - app-components/admin-policy-v1.md#admin-gated-actions@L134-L134/4
+  - app-components/admin-policy-v1.md#authorization@L84-L84/1
+  - app-components/admin-policy-v1.md#authorization@L86-L86/2
+  - app-components/admin-policy-v1.md#removal@L147-L148/1
+  - app-components/admin-policy-v1.md#removal@L154-L157/2
+  - app-components/group-lifecycle-v1.md#disband-update-and-commit-shape@L57-L59/1
+  - app-components/group-lifecycle-v1.md#enablement-for-existing-groups@L39-L40/1
+  - app-components/group-lifecycle-v1.md#enablement-for-existing-groups@L43-L43/2
+  - app-components/group-lifecycle-v1.md#enablement-for-existing-groups@L52-L53/3
+  - protocol-core/member-departure.md#accounts-with-several-devices@L35-L37/2
+  - protocol-core/member-departure.md#behavior@L102-L104/13
+  - protocol-core/member-departure.md#behavior@L105-L107/14
+  - protocol-core/member-departure.md#behavior@L113-L115/16
+  - protocol-core/member-departure.md#behavior@L115-L116/17
+  - protocol-core/member-departure.md#behavior@L118-L121/18
+  - protocol-core/member-departure.md#behavior@L123-L125/20
+  - protocol-core/member-departure.md#behavior@L50-L50/1
+  - protocol-core/member-departure.md#behavior@L52-L52/2
+  - protocol-core/member-departure.md#behavior@L56-L57/3
+  - protocol-core/member-departure.md#behavior@L58-L60/4
+  - protocol-core/member-departure.md#behavior@L60-L61/5
+  - protocol-core/member-departure.md#behavior@L69-L69/6
+  - protocol-core/member-departure.md#behavior@L73-L78/7
+  - protocol-core/member-departure.md#behavior@L78-L80/8
+  - protocol-core/member-departure.md#behavior@L81-L82/9
+  - protocol-core/member-departure.md#behavior@L93-L94/11
+  - protocol-core/member-departure.md#behavior@L94-L96/12
+  - protocol-core/member-departure.md#realizing-removal@L213-L215/2
+  - protocol-core/member-departure.md#realizing-removal@L239-L240/12
+  - protocol-core/member-departure.md#realizing-removal@L246-L249/14
+  - protocol-core/member-departure.md#realizing-removal@L255-L256/15
+  - protocol-core/member-departure.md#removal-by-another-device-of-the-same-account@L180-L181/1
+  - protocol-core/member-departure.md#removal-by-another-device-of-the-same-account@L189-L189/2
+  - protocol-core/member-departure.md#selfremove-commits@L138-L139/1
+  - protocol-core/member-departure.md#selfremove-commits@L142-L143/2
+  - protocol-core/member-departure.md#selfremove-commits@L146-L147/3
+  - protocol-core/member-departure.md#selfremove-commits@L147-L148/4
+  - protocol-core/member-departure.md#selfremove-commits@L156-L157/6
+  - protocol-core/member-departure.md#selfremove-commits@L159-L160/7
+  - protocol-core/member-departure.md#selfremove-commits@L173-L175/8
+  model: protocol/authz.qnt
+  property_module: properties/authz_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_AUTHZ_AUTH_01
+  witness_run: PropertyWitness_P_AUTHZ_AUTH_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - commits
+    - proposals
+    - admins
+    - members
+    - epochs
+    scope: bounded
+  assumptions:
+  - A-AUTHZ
+  negative_control: MUT-AUTHZ-SELF-01
+  expected_falsification: Accepted commit violates source-epoch admin, SelfRemove shape or lifecycle proposal-shape rules.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      accounts: 4
+      epochs: 4
+    soundness_note: Bounded generated commit attempts and source-epoch admin records.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-AUTHZ-COUPLE-01
+  title: Admin membership is coupled to members and required components persist
+  kind: safety
+  statement_formal: Admins are always a subset of current members, required disband component persists once enabled, and terminal
+    lifecycle states are only Disbanded or Reinitialized.
+  owning_obligation_ids:
+  - app-components/admin-policy-v1.md#active-admins@L37-L38/1
+  - app-components/admin-policy-v1.md#admin-gated-actions@L110-L113/1
+  - app-components/admin-policy-v1.md#admin-gated-actions@L129-L129/2
+  - app-components/admin-policy-v1.md#admin-gated-actions@L133-L133/3
+  - app-components/admin-policy-v1.md#admin-gated-actions@L134-L134/4
+  - app-components/admin-policy-v1.md#authorization@L84-L84/1
+  - app-components/admin-policy-v1.md#authorization@L86-L86/2
+  - app-components/admin-policy-v1.md#removal@L147-L148/1
+  - app-components/admin-policy-v1.md#removal@L154-L157/2
+  - protocol-core/member-departure.md#accounts-with-several-devices@L35-L37/2
+  - protocol-core/member-departure.md#behavior@L102-L104/13
+  - protocol-core/member-departure.md#behavior@L105-L107/14
+  - protocol-core/member-departure.md#behavior@L113-L115/16
+  - protocol-core/member-departure.md#behavior@L115-L116/17
+  - protocol-core/member-departure.md#behavior@L118-L121/18
+  - protocol-core/member-departure.md#behavior@L123-L125/20
+  - protocol-core/member-departure.md#behavior@L50-L50/1
+  - protocol-core/member-departure.md#behavior@L52-L52/2
+  - protocol-core/member-departure.md#behavior@L56-L57/3
+  - protocol-core/member-departure.md#behavior@L58-L60/4
+  - protocol-core/member-departure.md#behavior@L60-L61/5
+  - protocol-core/member-departure.md#behavior@L69-L69/6
+  - protocol-core/member-departure.md#behavior@L73-L78/7
+  - protocol-core/member-departure.md#behavior@L78-L80/8
+  - protocol-core/member-departure.md#behavior@L81-L82/9
+  - protocol-core/member-departure.md#behavior@L93-L94/11
+  - protocol-core/member-departure.md#behavior@L94-L96/12
+  - protocol-core/member-departure.md#realizing-removal@L213-L215/2
+  - protocol-core/member-departure.md#realizing-removal@L239-L240/12
+  - protocol-core/member-departure.md#realizing-removal@L246-L249/14
+  - protocol-core/member-departure.md#realizing-removal@L255-L256/15
+  - protocol-core/member-departure.md#removal-by-another-device-of-the-same-account@L180-L181/1
+  - protocol-core/member-departure.md#removal-by-another-device-of-the-same-account@L189-L189/2
+  - protocol-core/member-departure.md#selfremove-commits@L138-L139/1
+  - protocol-core/member-departure.md#selfremove-commits@L142-L143/2
+  - protocol-core/member-departure.md#selfremove-commits@L146-L147/3
+  - protocol-core/member-departure.md#selfremove-commits@L147-L148/4
+  - protocol-core/member-departure.md#selfremove-commits@L156-L157/6
+  - protocol-core/member-departure.md#selfremove-commits@L159-L160/7
+  - protocol-core/member-departure.md#selfremove-commits@L173-L175/8
+  model: protocol/authz.qnt
+  property_module: properties/authz_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_AUTHZ_COUPLE_01
+  witness_run: PropertyWitness_P_AUTHZ_COUPLE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - admins
+    - members
+    - components
+    - lifecycle
+    scope: bounded
+  assumptions:
+  - A-AUTHZ
+  negative_control: MUT-AUTHZ-COUPLE-01
+  expected_falsification: Admin remains in state after member removal or required component disappears.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      accounts: 4
+    soundness_note: Bounded admin/member coupling transitions.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-AUTHZ-DISP-01
+  title: Commit dispositions match applied effects exactly
+  kind: safety
+  statement_formal: Each recorded commit has a disposition, accepted iff it is in the applied set; rejected commits are recorded
+    authorization failures.
+  owning_obligation_ids:
+  - app-components/admin-policy-v1.md#active-admins@L37-L38/1
+  - app-components/admin-policy-v1.md#admin-gated-actions@L110-L113/1
+  - app-components/admin-policy-v1.md#admin-gated-actions@L129-L129/2
+  - app-components/admin-policy-v1.md#admin-gated-actions@L133-L133/3
+  - app-components/admin-policy-v1.md#admin-gated-actions@L134-L134/4
+  - app-components/admin-policy-v1.md#authorization@L84-L84/1
+  - app-components/admin-policy-v1.md#authorization@L86-L86/2
+  - app-components/admin-policy-v1.md#removal@L147-L148/1
+  - app-components/admin-policy-v1.md#removal@L154-L157/2
+  - protocol-core/member-departure.md#accounts-with-several-devices@L35-L37/2
+  - protocol-core/member-departure.md#behavior@L102-L104/13
+  - protocol-core/member-departure.md#behavior@L105-L107/14
+  - protocol-core/member-departure.md#behavior@L113-L115/16
+  - protocol-core/member-departure.md#behavior@L115-L116/17
+  - protocol-core/member-departure.md#behavior@L118-L121/18
+  - protocol-core/member-departure.md#behavior@L123-L125/20
+  - protocol-core/member-departure.md#behavior@L50-L50/1
+  - protocol-core/member-departure.md#behavior@L52-L52/2
+  - protocol-core/member-departure.md#behavior@L56-L57/3
+  - protocol-core/member-departure.md#behavior@L58-L60/4
+  - protocol-core/member-departure.md#behavior@L60-L61/5
+  - protocol-core/member-departure.md#behavior@L69-L69/6
+  - protocol-core/member-departure.md#behavior@L73-L78/7
+  - protocol-core/member-departure.md#behavior@L78-L80/8
+  - protocol-core/member-departure.md#behavior@L81-L82/9
+  - protocol-core/member-departure.md#behavior@L93-L94/11
+  - protocol-core/member-departure.md#behavior@L94-L96/12
+  - protocol-core/member-departure.md#realizing-removal@L213-L215/2
+  - protocol-core/member-departure.md#realizing-removal@L239-L240/12
+  - protocol-core/member-departure.md#realizing-removal@L246-L249/14
+  - protocol-core/member-departure.md#realizing-removal@L255-L256/15
+  - protocol-core/member-departure.md#removal-by-another-device-of-the-same-account@L180-L181/1
+  - protocol-core/member-departure.md#removal-by-another-device-of-the-same-account@L189-L189/2
+  - protocol-core/member-departure.md#selfremove-commits@L138-L139/1
+  - protocol-core/member-departure.md#selfremove-commits@L142-L143/2
+  - protocol-core/member-departure.md#selfremove-commits@L146-L147/3
+  - protocol-core/member-departure.md#selfremove-commits@L147-L148/4
+  - protocol-core/member-departure.md#selfremove-commits@L156-L157/6
+  - protocol-core/member-departure.md#selfremove-commits@L159-L160/7
+  - protocol-core/member-departure.md#selfremove-commits@L173-L175/8
+  model: protocol/authz.qnt
+  property_module: properties/authz_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_AUTHZ_DISP_01
+  witness_run: PropertyWitness_P_AUTHZ_DISP_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - commits
+    - dispositions
+    - applied_effects
+    scope: bounded
+  assumptions:
+  - A-AUTHZ
+  negative_control: MUT-AUTHZ-DISP-01
+  expected_falsification: Commit disposition and applied effect set disagree.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      accounts: 4
+    soundness_note: Bounded commit disposition accounting.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-AUTHZ-TERMINAL-01
+  title: Terminal groups reject further mutation commits
+  kind: safety
+  statement_formal: After a disband or ReInit terminal transition, no later commit at or after the terminal epoch can be accepted.
+  owning_obligation_ids:
+  - app-components/admin-policy-v1.md#active-admins@L37-L38/1
+  - app-components/admin-policy-v1.md#admin-gated-actions@L110-L113/1
+  - app-components/admin-policy-v1.md#admin-gated-actions@L129-L129/2
+  - app-components/admin-policy-v1.md#admin-gated-actions@L133-L133/3
+  - app-components/admin-policy-v1.md#admin-gated-actions@L134-L134/4
+  - app-components/admin-policy-v1.md#authorization@L84-L84/1
+  - app-components/admin-policy-v1.md#authorization@L86-L86/2
+  - app-components/admin-policy-v1.md#removal@L147-L148/1
+  - app-components/admin-policy-v1.md#removal@L154-L157/2
+  - app-components/group-lifecycle-v1.md#disband-update-and-commit-shape@L57-L59/1
+  - app-components/group-lifecycle-v1.md#enablement-for-existing-groups@L43-L43/2
+  - protocol-core/member-departure.md#accounts-with-several-devices@L35-L37/2
+  - protocol-core/member-departure.md#behavior@L102-L104/13
+  - protocol-core/member-departure.md#behavior@L105-L107/14
+  - protocol-core/member-departure.md#behavior@L113-L115/16
+  - protocol-core/member-departure.md#behavior@L115-L116/17
+  - protocol-core/member-departure.md#behavior@L118-L121/18
+  - protocol-core/member-departure.md#behavior@L123-L125/20
+  - protocol-core/member-departure.md#behavior@L50-L50/1
+  - protocol-core/member-departure.md#behavior@L52-L52/2
+  - protocol-core/member-departure.md#behavior@L56-L57/3
+  - protocol-core/member-departure.md#behavior@L58-L60/4
+  - protocol-core/member-departure.md#behavior@L60-L61/5
+  - protocol-core/member-departure.md#behavior@L69-L69/6
+  - protocol-core/member-departure.md#behavior@L73-L78/7
+  - protocol-core/member-departure.md#behavior@L78-L80/8
+  - protocol-core/member-departure.md#behavior@L81-L82/9
+  - protocol-core/member-departure.md#behavior@L93-L94/11
+  - protocol-core/member-departure.md#behavior@L94-L96/12
+  - protocol-core/member-departure.md#realizing-removal@L213-L215/2
+  - protocol-core/member-departure.md#realizing-removal@L239-L240/12
+  - protocol-core/member-departure.md#realizing-removal@L246-L249/14
+  - protocol-core/member-departure.md#realizing-removal@L255-L256/15
+  - protocol-core/member-departure.md#removal-by-another-device-of-the-same-account@L180-L181/1
+  - protocol-core/member-departure.md#removal-by-another-device-of-the-same-account@L189-L189/2
+  - protocol-core/member-departure.md#selfremove-commits@L138-L139/1
+  - protocol-core/member-departure.md#selfremove-commits@L142-L143/2
+  - protocol-core/member-departure.md#selfremove-commits@L146-L147/3
+  - protocol-core/member-departure.md#selfremove-commits@L147-L148/4
+  - protocol-core/member-departure.md#selfremove-commits@L156-L157/6
+  - protocol-core/member-departure.md#selfremove-commits@L159-L160/7
+  - protocol-core/member-departure.md#selfremove-commits@L173-L175/8
+  model: protocol/authz.qnt
+  property_module: properties/authz_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_AUTHZ_TERMINAL_01
+  witness_run: PropertyWitness_P_AUTHZ_TERMINAL_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - commits
+    - terminal_states
+    - epochs
+    scope: bounded
+  assumptions:
+  - A-AUTHZ
+  negative_control: MUT-AUTHZ-TERMINAL-01
+  expected_falsification: Commit after terminal lifecycle is accepted or changes state.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      accounts: 4
+    soundness_note: Bounded terminal transition and subsequent attempts.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-COMP-ACT-01
+  title: Component activation requires support from every non-blank leaf
+  kind: safety
+  statement_formal: Every active required component is registered and advertised by all non-blank leaves; ever-required components
+    remain required.
+  owning_obligation_ids:
+  - app-components/README.md#activation@L172-L173/1
+  - app-components/README.md#activation@L173-L174/2
+  - app-components/README.md#activation@L178-L179/3
+  - app-components/README.md#activation@L193-L194/4
+  - app-components/README.md#activation@L196-L197/5
+  - app-components/README.md#activation@L197-L199/6
+  - app-components/README.md#advertising-support@L146-L147/1
+  - app-components/README.md#advertising-support@L147-L147/2
+  - app-components/README.md#advertising-support@L149-L149/3
+  - app-components/README.md#advertising-support@L149-L151/4
+  - app-components/README.md#advertising-support@L151-L153/5
+  - app-components/README.md#advertising-support@L156-L157/6
+  - app-components/README.md#common-rules@L222-L222/1
+  - app-components/README.md#common-rules@L235-L236/2
+  - app-components/README.md#common-rules@L236-L238/3
+  - app-components/README.md#common-rules@L245-L246/4
+  - app-components/README.md#common-rules@L247-L247/5
+  - app-components/README.md#common-rules@L249-L251/6
+  - app-components/README.md#component-ids@L70-L71/1
+  - app-components/README.md#default-groupcontext-authorization@L418-L418/2
+  - app-components/README.md#default-groupcontext-authorization@L418-L419/3
+  - app-components/README.md#default-groupcontext-authorization@L423-L423/4
+  - app-components/README.md#groupcontext-removal@L309-L309/1
+  - app-components/README.md#groupcontext-removal@L310-L312/2
+  - app-components/README.md#groupcontext-update-processing@L261-L262/1
+  - app-components/README.md#groupcontext-update-processing@L274-L275/2
+  - app-components/README.md#groupcontext-update-processing@L278-L278/3
+  - app-components/README.md#groupcontext-update-processing@L281-L281/5
+  - app-components/README.md#negotiation@L113-L114/1
+  - app-components/README.md#negotiation@L118-L119/2
+  - app-components/README.md#negotiation@L121-L121/3
+  - app-components/README.md#negotiation@L123-L124/4
+  - app-components/README.md#opaque-groupcontext-updates@L378-L379/3
+  - app-components/README.md#placement@L104-L105/4
+  - app-components/README.md#placement@L83-L83/1
+  - app-components/README.md#placement@L89-L90/2
+  - app-components/README.md#placement@L92-L92/3
+  - app-components/README.md#resolved-direction@L500-L500/1
+  - app-components/README.md#resolved-direction@L505-L505/3
+  - app-components/README.md#telling-users-what-activation-waits-on@L204-L204/1
+  - app-components/README.md#telling-users-what-activation-waits-on@L207-L208/2
+  - app-components/README.md#telling-users-what-activation-waits-on@L210-L211/3
+  - app-components/README.md#telling-users-what-activation-waits-on@L212-L213/4
+  - app-components/README.md#which-rules-apply@L319-L319/1
+  - app-components/README.md#which-rules-apply@L343-L343/3
+  - app-components/README.md#which-rules-apply@L344-L344/4
+  - app-components/README.md#which-rules-apply@L344-L346/5
+  - app-components/README.md#which-rules-apply@L352-L353/6
+  - app-components/README.md#which-rules-apply@L353-L354/7
+  - app-components/account-devices-v1.md#activation-in-an-existing-group@L186-L187/1
+  - app-components/account-devices-v1.md#activation-in-an-existing-group@L193-L196/2
+  - app-components/account-devices-v1.md#activation-in-an-existing-group@L198-L199/4
+  - app-components/account-devices-v1.md#authorization@L81-L82/2
+  - app-components/account-devices-v1.md#data@L31-L32/1
+  - app-components/account-devices-v1.md#removal@L208-L208/1
+  - app-components/account-devices-v1.md#same-account-operations@L63-L65/1
+  - app-components/account-devices-v1.md#support-invariant@L109-L110/1
+  - app-components/group-lifecycle-v1.md#enablement-for-existing-groups@L39-L40/1
+  - app-components/group-lifecycle-v1.md#enablement-for-existing-groups@L43-L43/2
+  - app-components/group-lifecycle-v1.md#enablement-for-existing-groups@L52-L53/3
+  model: protocol/components.qnt
+  property_module: properties/components_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_COMP_ACT_01
+  witness_run: PropertyWitness_P_COMP_ACT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - components
+    - leaves
+    - activation_attempts
+    scope: bounded
+  assumptions:
+  - A-COMPONENTS
+  negative_control: MUT-COMP-ELIG-01
+  expected_falsification: Component activates without every non-blank leaf advertising it.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      components: 4
+      leaves: 2
+    soundness_note: Bounded component support matrix.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-COMP-UNKNOWN-01
+  title: Unknown component data fails closed and entries exist only for required components
+  kind: safety
+  statement_formal: Unknown component activation or update is rejected as unknown_fail_closed, never adds a required bit or
+    data entry, and entries exist only for required registered components.
+  owning_obligation_ids:
+  - app-components/README.md#activation@L172-L173/1
+  - app-components/README.md#activation@L173-L174/2
+  - app-components/README.md#activation@L178-L179/3
+  - app-components/README.md#activation@L193-L194/4
+  - app-components/README.md#activation@L196-L197/5
+  - app-components/README.md#activation@L197-L199/6
+  - app-components/README.md#advertising-support@L146-L147/1
+  - app-components/README.md#advertising-support@L147-L147/2
+  - app-components/README.md#advertising-support@L149-L149/3
+  - app-components/README.md#advertising-support@L149-L151/4
+  - app-components/README.md#advertising-support@L151-L153/5
+  - app-components/README.md#advertising-support@L156-L157/6
+  - app-components/README.md#common-rules@L222-L222/1
+  - app-components/README.md#common-rules@L235-L236/2
+  - app-components/README.md#common-rules@L236-L238/3
+  - app-components/README.md#common-rules@L245-L246/4
+  - app-components/README.md#common-rules@L247-L247/5
+  - app-components/README.md#common-rules@L249-L251/6
+  - app-components/README.md#component-ids@L70-L71/1
+  - app-components/README.md#default-groupcontext-authorization@L418-L418/2
+  - app-components/README.md#default-groupcontext-authorization@L418-L419/3
+  - app-components/README.md#default-groupcontext-authorization@L423-L423/4
+  - app-components/README.md#groupcontext-removal@L309-L309/1
+  - app-components/README.md#groupcontext-removal@L310-L312/2
+  - app-components/README.md#groupcontext-update-processing@L261-L262/1
+  - app-components/README.md#groupcontext-update-processing@L274-L275/2
+  - app-components/README.md#groupcontext-update-processing@L278-L278/3
+  - app-components/README.md#groupcontext-update-processing@L281-L281/5
+  - app-components/README.md#negotiation@L113-L114/1
+  - app-components/README.md#negotiation@L118-L119/2
+  - app-components/README.md#negotiation@L121-L121/3
+  - app-components/README.md#negotiation@L123-L124/4
+  - app-components/README.md#opaque-groupcontext-updates@L378-L379/3
+  - app-components/README.md#placement@L104-L105/4
+  - app-components/README.md#placement@L83-L83/1
+  - app-components/README.md#placement@L89-L90/2
+  - app-components/README.md#placement@L92-L92/3
+  - app-components/README.md#resolved-direction@L500-L500/1
+  - app-components/README.md#resolved-direction@L505-L505/3
+  - app-components/README.md#telling-users-what-activation-waits-on@L204-L204/1
+  - app-components/README.md#telling-users-what-activation-waits-on@L207-L208/2
+  - app-components/README.md#telling-users-what-activation-waits-on@L210-L211/3
+  - app-components/README.md#telling-users-what-activation-waits-on@L212-L213/4
+  - app-components/README.md#which-rules-apply@L319-L319/1
+  - app-components/README.md#which-rules-apply@L343-L343/3
+  - app-components/README.md#which-rules-apply@L344-L344/4
+  - app-components/README.md#which-rules-apply@L344-L346/5
+  - app-components/README.md#which-rules-apply@L352-L353/6
+  - app-components/README.md#which-rules-apply@L353-L354/7
+  - app-components/account-devices-v1.md#activation-in-an-existing-group@L186-L187/1
+  - app-components/account-devices-v1.md#activation-in-an-existing-group@L193-L196/2
+  - app-components/account-devices-v1.md#activation-in-an-existing-group@L198-L199/4
+  - app-components/account-devices-v1.md#authorization@L81-L82/2
+  - app-components/account-devices-v1.md#data@L31-L32/1
+  - app-components/account-devices-v1.md#removal@L208-L208/1
+  - app-components/account-devices-v1.md#same-account-operations@L63-L65/1
+  - app-components/account-devices-v1.md#support-invariant@L109-L110/1
+  - app-components/group-lifecycle-v1.md#enablement-for-existing-groups@L39-L40/1
+  - app-components/group-lifecycle-v1.md#enablement-for-existing-groups@L43-L43/2
+  - app-components/group-lifecycle-v1.md#enablement-for-existing-groups@L52-L53/3
+  model: protocol/components.qnt
+  property_module: properties/components_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_COMP_UNKNOWN_01
+  witness_run: PropertyWitness_P_COMP_UNKNOWN_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - components
+    - updates
+    - required_sets
+    scope: bounded
+  assumptions:
+  - A-COMPONENTS
+  negative_control: MUT-COMP-UNKNOWN-01
+  expected_falsification: Unknown component data is accepted or stored.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      components: 4
+      unknownComponent: c99
+    soundness_note: Bounded unknown/registered component scenarios.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-COMP-DET-01
+  title: Component updates apply deterministically once and ignore duplicates
+  kind: safety
+  statement_formal: A component update is accepted only for active required components, applies once, duplicate update ids
+    are ignored without changing applied state or entries, and unknown updates fail closed.
+  owning_obligation_ids:
+  - app-components/README.md#activation@L172-L173/1
+  - app-components/README.md#activation@L173-L174/2
+  - app-components/README.md#activation@L178-L179/3
+  - app-components/README.md#activation@L193-L194/4
+  - app-components/README.md#activation@L196-L197/5
+  - app-components/README.md#activation@L197-L199/6
+  - app-components/README.md#advertising-support@L146-L147/1
+  - app-components/README.md#advertising-support@L147-L147/2
+  - app-components/README.md#advertising-support@L149-L149/3
+  - app-components/README.md#advertising-support@L149-L151/4
+  - app-components/README.md#advertising-support@L151-L153/5
+  - app-components/README.md#advertising-support@L156-L157/6
+  - app-components/README.md#common-rules@L222-L222/1
+  - app-components/README.md#common-rules@L235-L236/2
+  - app-components/README.md#common-rules@L236-L238/3
+  - app-components/README.md#common-rules@L245-L246/4
+  - app-components/README.md#common-rules@L247-L247/5
+  - app-components/README.md#common-rules@L249-L251/6
+  - app-components/README.md#component-ids@L70-L71/1
+  - app-components/README.md#default-groupcontext-authorization@L418-L418/2
+  - app-components/README.md#default-groupcontext-authorization@L418-L419/3
+  - app-components/README.md#default-groupcontext-authorization@L423-L423/4
+  - app-components/README.md#groupcontext-removal@L309-L309/1
+  - app-components/README.md#groupcontext-removal@L310-L312/2
+  - app-components/README.md#groupcontext-update-processing@L261-L262/1
+  - app-components/README.md#groupcontext-update-processing@L274-L275/2
+  - app-components/README.md#groupcontext-update-processing@L278-L278/3
+  - app-components/README.md#groupcontext-update-processing@L281-L281/5
+  - app-components/README.md#negotiation@L113-L114/1
+  - app-components/README.md#negotiation@L118-L119/2
+  - app-components/README.md#negotiation@L121-L121/3
+  - app-components/README.md#negotiation@L123-L124/4
+  - app-components/README.md#opaque-groupcontext-updates@L378-L379/3
+  - app-components/README.md#placement@L104-L105/4
+  - app-components/README.md#placement@L83-L83/1
+  - app-components/README.md#placement@L89-L90/2
+  - app-components/README.md#placement@L92-L92/3
+  - app-components/README.md#resolved-direction@L500-L500/1
+  - app-components/README.md#resolved-direction@L505-L505/3
+  - app-components/README.md#telling-users-what-activation-waits-on@L204-L204/1
+  - app-components/README.md#telling-users-what-activation-waits-on@L207-L208/2
+  - app-components/README.md#telling-users-what-activation-waits-on@L210-L211/3
+  - app-components/README.md#telling-users-what-activation-waits-on@L212-L213/4
+  - app-components/README.md#which-rules-apply@L319-L319/1
+  - app-components/README.md#which-rules-apply@L343-L343/3
+  - app-components/README.md#which-rules-apply@L344-L344/4
+  - app-components/README.md#which-rules-apply@L344-L346/5
+  - app-components/README.md#which-rules-apply@L352-L353/6
+  - app-components/README.md#which-rules-apply@L353-L354/7
+  - app-components/account-devices-v1.md#activation-in-an-existing-group@L186-L187/1
+  - app-components/account-devices-v1.md#activation-in-an-existing-group@L193-L196/2
+  - app-components/account-devices-v1.md#activation-in-an-existing-group@L198-L199/4
+  - app-components/account-devices-v1.md#authorization@L81-L82/2
+  - app-components/account-devices-v1.md#data@L31-L32/1
+  - app-components/account-devices-v1.md#removal@L208-L208/1
+  - app-components/account-devices-v1.md#same-account-operations@L63-L65/1
+  - app-components/account-devices-v1.md#support-invariant@L109-L110/1
+  model: protocol/components.qnt
+  property_module: properties/components_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_COMP_DET_01
+  witness_run: PropertyWitness_P_COMP_DET_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - components
+    - updates
+    - entries
+    scope: bounded
+  assumptions:
+  - A-COMPONENTS
+  negative_control: MUT-COMP-DET-01
+  expected_falsification: Duplicate update is reapplied, rejected component update applies, or entries mismatch last update.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      components: 4
+      updates: 200
+    soundness_note: Bounded deterministic update id scenarios.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-PAY-CANON-01
+  title: State-selecting decoding rejects non-canonical payload bytes
+  kind: safety
+  statement_formal: In strict state-selecting decode mode, payload bytes must equal canonical re-encoding of the decoded value;
+    decoded membership and dispositions match strict canonical checks, and non-decoded payloads are not delivered or used
+    as witnesses.
+  owning_obligation_ids:
+  - foundation/application-messages.md#encoding@L56-L56/1
+  - foundation/application-messages.md#encoding@L65-L66/2
+  - foundation/application-messages.md#message-kinds@L83-L83/1
+  - foundation/application-messages.md#message-kinds@L85-L86/2
+  - foundation/application-messages.md#message-kinds@L98-L99/4
+  - foundation/application-messages.md#receiver-authentication@L70-L72/1
+  - foundation/application-messages.md#receiver-authentication@L72-L73/2
+  - foundation/application-messages.md#relationship-to-transport-events@L219-L220/1
+  - foundation/application-messages.md#shape@L37-L39/1
+  - foundation/application-messages.md#shape@L45-L46/2
+  - foundation/canonical-encoding.md#canonical-decoding@L84-L85/1
+  - foundation/canonical-encoding.md#canonical-decoding@L85-L86/2
+  - foundation/canonical-encoding.md#canonical-decoding@L88-L89/3
+  - foundation/canonical-encoding.md#canonical-decoding@L93-L94/4
+  - foundation/canonical-encoding.md#canonical-encoding@L5-L5/1
+  - foundation/canonical-encoding.md#cryptographic-derivations@L168-L170/4
+  - foundation/canonical-encoding.md#cryptographic-derivations@L172-L173/5
+  - foundation/canonical-encoding.md#marmot-binary-profile@L36-L36/2
+  - foundation/canonical-encoding.md#marmot-binary-profile@L37-L37/3
+  - foundation/canonical-encoding.md#marmot-binary-profile@L40-L41/4
+  - foundation/canonical-encoding.md#quic-length-prefixes@L69-L69/1
+  - foundation/canonical-encoding.md#quic-length-prefixes@L69-L70/2
+  - foundation/canonical-encoding.md#sorting-and-duplicates@L142-L143/1
+  - foundation/canonical-encoding.md#text@L110-L111/1
+  - foundation/canonical-encoding.md#tuple-and-preimage-boundaries@L46-L47/1
+  - foundation/canonical-encoding.md#tuple-and-preimage-boundaries@L47-L49/2
+  - foundation/canonical-encoding.md#unknown-bytes@L150-L150/1
+  - foundation/canonical-encoding.md#unknown-bytes@L152-L152/2
+  model: protocol/payload_encoding.qnt
+  property_module: properties/payload_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_PAY_CANON_01
+  witness_run: PropertyWitness_P_PAY_CANON_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - payloads
+    - decode_modes
+    - bytes
+    scope: bounded
+  assumptions:
+  - A-PAYLOAD
+  negative_control: MUT-PAY-CANON-01
+  expected_falsification: Non-canonical payload accepted in strict mode or accepted payload flags non-canonical.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      payloads: 150
+      modes: 2
+    soundness_note: Bounded payload feature vectors covering canonical re-encoding flags; alternate semantic interpretation
+      probed in AMB-PAYLOAD-01.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-PAY-STRUCT-01
+  title: Duplicate keys, sig, unknown top-level members and id mismatch are rejected
+  kind: safety
+  statement_formal: Duplicate JSON keys, sig member, unknown top-level members, id mismatch and invalid structure are rejected
+    in both strict and lax decode modes.
+  owning_obligation_ids:
+  - foundation/application-messages.md#encoding@L56-L56/1
+  - foundation/application-messages.md#encoding@L65-L66/2
+  - foundation/application-messages.md#message-kinds@L83-L83/1
+  - foundation/application-messages.md#message-kinds@L85-L86/2
+  - foundation/application-messages.md#message-kinds@L98-L99/4
+  - foundation/application-messages.md#receiver-authentication@L70-L72/1
+  - foundation/application-messages.md#receiver-authentication@L72-L73/2
+  - foundation/application-messages.md#relationship-to-transport-events@L219-L220/1
+  - foundation/application-messages.md#shape@L37-L39/1
+  - foundation/application-messages.md#shape@L45-L46/2
+  - foundation/canonical-encoding.md#canonical-decoding@L84-L85/1
+  - foundation/canonical-encoding.md#canonical-decoding@L85-L86/2
+  - foundation/canonical-encoding.md#canonical-decoding@L88-L89/3
+  - foundation/canonical-encoding.md#canonical-decoding@L93-L94/4
+  - foundation/canonical-encoding.md#canonical-encoding@L5-L5/1
+  - foundation/canonical-encoding.md#cryptographic-derivations@L168-L170/4
+  - foundation/canonical-encoding.md#cryptographic-derivations@L172-L173/5
+  - foundation/canonical-encoding.md#marmot-binary-profile@L36-L36/2
+  - foundation/canonical-encoding.md#marmot-binary-profile@L37-L37/3
+  - foundation/canonical-encoding.md#marmot-binary-profile@L40-L41/4
+  - foundation/canonical-encoding.md#quic-length-prefixes@L69-L69/1
+  - foundation/canonical-encoding.md#quic-length-prefixes@L69-L70/2
+  - foundation/canonical-encoding.md#sorting-and-duplicates@L142-L143/1
+  - foundation/canonical-encoding.md#text@L110-L111/1
+  - foundation/canonical-encoding.md#tuple-and-preimage-boundaries@L46-L47/1
+  - foundation/canonical-encoding.md#tuple-and-preimage-boundaries@L47-L49/2
+  - foundation/canonical-encoding.md#unknown-bytes@L150-L150/1
+  - foundation/canonical-encoding.md#unknown-bytes@L152-L152/2
+  model: protocol/payload_encoding.qnt
+  property_module: properties/payload_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_PAY_STRUCT_01
+  witness_run: PropertyWitness_P_PAY_STRUCT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - payloads
+    - forbidden_members
+    - decode_modes
+    scope: bounded
+  assumptions:
+  - A-PAYLOAD
+  negative_control: MUT-PAY-DUP-01
+  expected_falsification: Forbidden structural payload feature is accepted.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      payloads: 150
+    soundness_note: Bounded structural feature vectors.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-PAY-WITNESS-01
+  title: Witness counting and delivery require canonical state-selecting decoding
+  kind: safety
+  statement_formal: Witness-counted payloads satisfy strict canonical decoding and are decoded; delivered payloads satisfy
+    active decode mode and were decoded; all decoded payloads have dispositions.
+  owning_obligation_ids:
+  - foundation/application-messages.md#encoding@L56-L56/1
+  - foundation/application-messages.md#encoding@L65-L66/2
+  - foundation/application-messages.md#message-kinds@L83-L83/1
+  - foundation/application-messages.md#message-kinds@L85-L86/2
+  - foundation/application-messages.md#message-kinds@L98-L99/4
+  - foundation/application-messages.md#receiver-authentication@L70-L72/1
+  - foundation/application-messages.md#receiver-authentication@L72-L73/2
+  - foundation/application-messages.md#relationship-to-transport-events@L219-L220/1
+  - foundation/application-messages.md#shape@L37-L39/1
+  - foundation/application-messages.md#shape@L45-L46/2
+  - foundation/canonical-encoding.md#canonical-decoding@L84-L85/1
+  - foundation/canonical-encoding.md#canonical-decoding@L85-L86/2
+  - foundation/canonical-encoding.md#canonical-decoding@L88-L89/3
+  - foundation/canonical-encoding.md#canonical-decoding@L93-L94/4
+  - foundation/canonical-encoding.md#canonical-encoding@L5-L5/1
+  - foundation/canonical-encoding.md#cryptographic-derivations@L168-L170/4
+  - foundation/canonical-encoding.md#cryptographic-derivations@L172-L173/5
+  - foundation/canonical-encoding.md#marmot-binary-profile@L36-L36/2
+  - foundation/canonical-encoding.md#marmot-binary-profile@L37-L37/3
+  - foundation/canonical-encoding.md#marmot-binary-profile@L40-L41/4
+  - foundation/canonical-encoding.md#quic-length-prefixes@L69-L69/1
+  - foundation/canonical-encoding.md#quic-length-prefixes@L69-L70/2
+  - foundation/canonical-encoding.md#sorting-and-duplicates@L142-L143/1
+  - foundation/canonical-encoding.md#text@L110-L111/1
+  - foundation/canonical-encoding.md#tuple-and-preimage-boundaries@L46-L47/1
+  - foundation/canonical-encoding.md#tuple-and-preimage-boundaries@L47-L49/2
+  - foundation/canonical-encoding.md#unknown-bytes@L150-L150/1
+  - foundation/canonical-encoding.md#unknown-bytes@L152-L152/2
+  model: protocol/payload_encoding.qnt
+  property_module: properties/payload_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_PAY_WITNESS_01
+  witness_run: PropertyWitness_P_PAY_WITNESS_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - payloads
+    - witnesses
+    - deliveries
+    - decode_modes
+    scope: bounded
+  assumptions:
+  - A-PAYLOAD
+  negative_control: MUT-PAY-WITNESS-01
+  expected_falsification: Non-canonical payload is used as witness or non-decoded payload is delivered.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      payloads: 150
+    soundness_note: Bounded witness/delivery use trace.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-PAY-AGREE-01
+  title: Strict canonical and lax semantic payload decoding agree
+  kind: ambiguity
+  statement_formal: For every payload, strict byte-canonical decoding and semantic-lax decoding produce the same acceptance
+    verdict; disagreement is reported as specification ambiguity P-05.
+  owning_obligation_ids: []
+  model: protocol/payload_encoding.qnt
+  property_module: properties/payload_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_PAY_AGREE_01
+  witness_run: Finding_P_PAY_AGREE_01
+  expected_outcome: falsified
+  quantifiers:
+    over:
+    - payloads
+    - decode_modes
+    scope: bounded
+  assumptions:
+  - A-PAYLOAD
+  negative_control: MUT-PAY-AGREE-01
+  expected_falsification: A non-canonical but semantically valid JSON payload is accepted by lax decoding and rejected by
+    strict decoding.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      payloads: 150
+    soundness_note: Boundary feature vector demonstrates decode divergence; ambiguity probe AMB-PAYLOAD-01 reports the witness.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-AGENT-TAG-01
+  title: Repeated turn/phase tags are ignored and extra tag elements do not alter value
+  kind: safety
+  statement_formal: For kind 9, commentary detection uses the second tag element, ignores elements after the second, and treats
+    repeated turn or phase tags as ordinary chat.
+  owning_obligation_ids:
+  - features/agents-in-chats.md#states@L158-L159/1
+  - features/agents-in-chats.md#tags@L132-L133/1
+  - features/agents-in-chats.md#unknown-unreadable-and-retired-shapes@L660-L663/3
+  - features/agents-in-chats.md#where-an-item-sits@L467-L468/1
+  - features/agents-in-chats.md#where-an-item-sits@L471-L472/2
+  model: protocol/agents.qnt
+  property_module: properties/agents_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_AGENT_TAG_01
+  witness_run: PropertyWitness_P_AGENT_TAG_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - kind9_messages
+    - tags
+    scope: bounded
+  assumptions:
+  - A-AGENTS
+  negative_control: MUT-AGENT-TAG-01
+  expected_falsification: Repeated phase tag or extra tag element changes ordinary chat classification.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      tagCases: 12
+    soundness_note: Bounded generated tag shapes covering repetition and extra elements.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-AGENT-KEY-01
+  title: Rights-holder account keys are 64 lowercase hex and compared exactly
+  kind: safety
+  statement_formal: A rights-holder account key is valid iff exactly 64 lowercase hexadecimal characters and comparisons use
+    exact bytes, never case-insensitive matching.
+  owning_obligation_ids:
+  - features/agents-in-chats.md#attention@L617-L619/1
+  - features/agents-in-chats.md#the-session-item@L371-L372/1
+  model: protocol/agents.qnt
+  property_module: properties/agents_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_AGENT_KEY_01
+  witness_run: PropertyWitness_P_AGENT_KEY_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - keys
+    - comparisons
+    scope: bounded
+  assumptions:
+  - A-AGENTS
+  negative_control: MUT-AGENT-KEY-01
+  expected_falsification: Malformed, wrong-length or case-insensitive key is accepted.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      keyCases: 6
+    soundness_note: Bounded key shape and comparison modes.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-AGENT-SETTING-01
+  title: Absent harness setting options remain absent
+  kind: safety
+  statement_formal: When a harness setting has no options list, presented options remain empty and no hardcoded fallback options
+    are fabricated.
+  owning_obligation_ids:
+  - features/agents-in-chats.md#item-types-and-their-fields@L182-L182/1
+  - features/agents-in-chats.md#item-types-and-their-fields@L182-L184/2
+  model: protocol/agents.qnt
+  property_module: properties/agents_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_AGENT_SETTING_01
+  witness_run: PropertyWitness_P_AGENT_SETTING_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - settings
+    - option_lists
+    scope: bounded
+  assumptions:
+  - A-AGENTS
+  negative_control: MUT-AGENT-SETTING-01
+  expected_falsification: Displayed setting options differ from supplied options or are fabricated when absent.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      settings: 4
+    soundness_note: Bounded setting option cases.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-AMB-FORK-01
+  title: fork_epoch common-ancestor versus nested-parent interpretation
+  kind: ambiguity
+  statement_formal: Competing fork_epoch definitions for batched shared prefixes and nested candidate-parent branches select
+    the same winner and eligibility on every generated reachable input.
+  owning_obligation_ids: []
+  model: oracle/variants/fork_epoch_variants.py
+  property_module: oracle/variants/fork_epoch_variants.py
+  config: tla/cfg/bounds.yaml
+  formal_predicate: compare_variants
+  expected_outcome: falsified
+  quantifiers:
+    over:
+    - branches
+    - nested_forks
+    - batched_prefixes
+    scope: bounded
+  assumptions:
+  - A-ORACLE-INDEP
+  ambiguity_id: AMB-FORK-01
+  negative_control: AMB-FORK-01
+  non_mutation_testable_justification: Ambiguity probe compares two independently implemented variants over generated inputs;
+    adequacy covered by variant perturbation self-test.
+  reviewer_approved: true
+  expected_falsification: Variants differ in fork_epoch, eligibility, witness epochs and selected winner for a nested branch.
+  checker: ambiguity-check
+  bounds_and_abstraction:
+    constants:
+      maxRewind: 5
+      generatedCases: 200
+    soundness_note: Deterministic variant comparison; a witness difference is an ambiguity finding, an agree result is limited
+      to generated boundary cases.
+  status: active
+  owner: oracle-author
+  reviewer: independent-reviewer
+- property_id: P-AMB-TIP-01
+  title: Delivery application-window reference tip pre-apply versus selected tip
+  kind: ambiguity
+  statement_formal: Pre-apply current canonical tip and resulting selected canonical tip produce the same delivery disposition
+    for every generated boundary app message.
+  owning_obligation_ids: []
+  model: oracle/variants/delivery_tip_variants.py
+  property_module: oracle/variants/delivery_tip_variants.py
+  config: tla/cfg/bounds.yaml
+  formal_predicate: compare_variants
+  expected_outcome: falsified
+  quantifiers:
+    over:
+    - app_messages
+    - selected_branches
+    - tips
+    scope: bounded
+  assumptions:
+  - A-ORACLE-INDEP
+  ambiguity_id: AMB-TIP-01
+  negative_control: AMB-TIP-01
+  non_mutation_testable_justification: Ambiguity probe compares independently implemented reference variants over generated
+    boundary cases.
+  reviewer_approved: true
+  expected_falsification: Selected branch tip 15 vs previous tip 10 with app epoch 6 yields stale under selected tip and accepted
+    under previous tip.
+  checker: ambiguity-check
+  bounds_and_abstraction:
+    constants:
+      appWindow: 5
+      generatedCases: 200
+    soundness_note: Deterministic boundary comparison.
+  status: active
+  owner: oracle-author
+  reviewer: independent-reviewer
+- property_id: P-AMB-LOSING-01
+  title: Losing eligible-branch app messages invalidated versus deferred
+  kind: ambiguity
+  statement_formal: Immediate invalidation and eligibility-conditioned deferral of application messages on a losing eligible
+    branch produce the same eventual visibility and witness contribution.
+  owning_obligation_ids: []
+  model: oracle/variants/losing_branch_variants.py
+  property_module: oracle/variants/losing_branch_variants.py
+  config: tla/cfg/bounds.yaml
+  formal_predicate: compare_variants
+  expected_outcome: falsified
+  quantifiers:
+    over:
+    - app_messages
+    - losing_branches
+    - passes
+    scope: bounded
+  assumptions:
+  - A-ORACLE-INDEP
+  ambiguity_id: AMB-LOSING-01
+  negative_control: AMB-LOSING-01
+  non_mutation_testable_justification: Ambiguity probe compares independently implemented reference variants over generated
+    cases.
+  reviewer_approved: true
+  expected_falsification: Message decrypting only on eligible losing branch is invalidated immediately in one variant and
+    deferred in the other.
+  checker: ambiguity-check
+  bounds_and_abstraction:
+    constants:
+      generatedCases: 200
+    soundness_note: Deterministic variant comparison.
+  status: active
+  owner: oracle-author
+  reviewer: independent-reviewer
+- property_id: P-AMB-PAYLOAD-01
+  title: Canonical payload JSON byte-strict versus semantic-lax decoding
+  kind: ambiguity
+  statement_formal: Byte-canonical payload decoding and semantic-lax JSON decoding agree on witness validity for generated
+    non-canonical-but-semantically-valid payloads.
+  owning_obligation_ids: []
+  model: oracle/variants/payload_json_variants.py
+  property_module: oracle/variants/payload_json_variants.py
+  config: tla/cfg/bounds.yaml
+  formal_predicate: compare_variants
+  expected_outcome: falsified
+  quantifiers:
+    over:
+    - payloads
+    - canonicality_flags
+    scope: bounded
+  assumptions:
+  - A-ORACLE-INDEP
+  ambiguity_id: AMB-PAYLOAD-01
+  negative_control: AMB-PAYLOAD-01
+  non_mutation_testable_justification: Ambiguity probe compares independently implemented decoders over generated boundary
+    payloads.
+  reviewer_approved: true
+  expected_falsification: Non-canonical key order payload with valid NIP-01 id is a witness under lax decode and rejected
+    under byte-strict decode.
+  checker: ambiguity-check
+  bounds_and_abstraction:
+    constants:
+      generatedCases: 200
+    soundness_note: Deterministic variant comparison.
+  status: active
+  owner: oracle-author
+  reviewer: independent-reviewer
+- property_id: P-AMB-REINIT-01
+  title: Draft ReInit staged-offer observability and commit validity
+  kind: ambiguity
+  statement_formal: Receiver validity of a ReInit commit omitting 0x8009 based on staged offers is identical for receivers
+    with the same commit but different retained offer views.
+  owning_obligation_ids: []
+  model: oracle/variants/reinit_offer_variants.py
+  property_module: oracle/variants/reinit_offer_variants.py
+  config: tla/cfg/bounds.yaml
+  formal_predicate: compare_variants
+  expected_outcome: falsified
+  quantifiers:
+    over:
+    - reinit_commits
+    - staged_offers
+    - receivers
+    scope: bounded
+  assumptions:
+  - A-DRAFT-REINIT
+  - A-ORACLE-INDEP
+  ambiguity_id: AMB-REINIT-01
+  negative_control: AMB-REINIT-01
+  non_mutation_testable_justification: Ambiguity probe compares receiver-observable and creator-private staged-offer validity
+    variants.
+  reviewer_approved: true
+  expected_falsification: Member with missing/invalid offer rejects while member with valid own offer accepts the same ReInit
+    commit.
+  checker: ambiguity-check
+  bounds_and_abstraction:
+    constants:
+      generatedCases: 100
+    soundness_note: Draft feature; deterministic variant comparison.
+  status: draft
+  owner: oracle-author
+  reviewer: independent-reviewer
+- property_id: P-AMB-WITNESS-01
+  title: Unbounded witness manufacture versus restricted witness timing
+  kind: ambiguity
+  statement_formal: Allowing post-fork witness messages and requiring pre-fork witness timing produce the same quorum and
+    effective-depth outcomes for generated branches.
+  owning_obligation_ids: []
+  model: oracle/variants/witness_manufacture_variants.py
+  property_module: oracle/variants/witness_manufacture_variants.py
+  config: tla/cfg/bounds.yaml
+  formal_predicate: compare_variants
+  expected_outcome: falsified
+  quantifiers:
+    over:
+    - branches
+    - witnesses
+    - accounts
+    - fork_times
+    scope: bounded
+  assumptions:
+  - A-CONV-POLICY
+  - A-ORACLE-INDEP
+  ambiguity_id: AMB-WITNESS-01
+  negative_control: AMB-WITNESS-01
+  non_mutation_testable_justification: Ambiguity probe compares post-fork-permitted and pre-fork-required witness policy variants.
+  reviewer_approved: true
+  expected_falsification: Two post-fork witnesses give quorum and depth override in unrestricted variant and none in restricted
+    variant.
+  checker: ambiguity-check
+  bounds_and_abstraction:
+    constants:
+      quorumSenders: 2
+      generatedCases: 100
+    soundness_note: Deterministic variant comparison.
+  status: active
+  owner: oracle-author
+  reviewer: independent-reviewer
+- property_id: P-CONF-TRACE-01
+  title: Conformance trace validator classifies matching, deviance, gap, ambiguity and contract violations
+  kind: implementation-conformance
+  statement_formal: 'Valid traces replay through the specification model and compare observable projections; conforming traces
+    are classified matched, deviant traces implementation_deviance with a minimized witness, unrepresentable valid traces
+    model_gap, variant-disagreement specification_ambiguity, and schema/privacy/summary omissions adapter_contract_violation.
+
+    '
+  owning_obligation_ids: []
+  model: oracle/spec-ref/reference.py
+  property_module: conformance/validate_trace.py
+  config: tla/cfg/bounds.yaml
+  formal_predicate: validate_trace
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - traces
+    - adapters
+    - scenarios
+    scope: trace-replay
+  assumptions:
+  - A-TRACE-REDACTION
+  - A-ORACLE-INDEP
+  expected_falsification: A conforming trace is misclassified, a deviant trace is accepted as matched, or an omitted observation
+    does not raise an adapter contract violation.
+  negative_control: REGRESSION-M-01-DEVIANT
+  non_mutation_testable_justification: Implementation conformance property is tested by negative-control traces and adapter
+    defect modes in conformance self-tests.
+  reviewer_approved: true
+  checker: implementation-conformance
+  bounds_and_abstraction:
+    constants:
+      corpusCases: 100
+      shrinkDepth: 20
+    soundness_note: Trace replay checks implementation match for the declared subset and corpus; not a proof of the implementation.
+  status: active
+  owner: adapter-owner
+  reviewer: independent-evaluator

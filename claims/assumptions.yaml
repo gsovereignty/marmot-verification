@@ -1,0 +1,78 @@
+schema_version: 1
+assumptions:
+  A1: 'Selected cryptographic primitives and MLS construction satisfy relied-on security
+    properties; inherited, not proved. Owner: mls-protocol/RFC 9420 security considerations.'
+  A2: Randomness, private-key custody, nonce handling and required key deletion work
+    as specified; backups/compromised hosts outside control.
+  A3: Account signatures authorize account keys; user/client determines intended account/inviter/device.
+  A4: Compared convergence executions share policy, retained anchor, authenticated
+    frozen inputs and dependencies; progress needs eventual closure/acquisition within
+    horizons.
+  A5: Clients continue executing and have resources/recovery material; fairness is
+    a premise.
+  A6: Client can recover/reconstruct required protocol facts at observer boundary;
+    permanent corruption/loss differs from normal crash.
+  A7: Transport binding exposes specified acknowledgement; neither honest retention
+    nor recipient delivery is implied.
+  A8: Local connection policy and host protections enforced at network access; validity/signature
+    does not establish endpoint safety.
+goals:
+  G1: Outsiders without secrets cannot read protected content under selected construction
+    (A1-A2; not proved computationally).
+  G2: Accepted leaves bind account to exact MLS key; delivered app authors match authenticated
+    MLS sender (A1-A3).
+  G3: Accepted state changes follow parent-relative authority and complete resulting-state
+    validation (A1-A3).
+  G4: Equal admitted evidence under stated conditions yields equal canonical selection/dispositions
+    (A4); model-checked bounded.
+  G5: Interruption does not manufacture success, expose partial application or duplicate
+    effective output (A6-A7); model-checked bounded.
+  G6: Continued execution under closure/history/policy/resources reaches specified
+    equivalent canonical result (A4-A6); conditional only.
+  G7: Protocol surfaces minimize exposed metadata per owning rules; not anonymity/traffic-analysis
+    resistance/unlinkability; NOT VERIFIED.
+threat_refs:
+- T1
+- T2
+- T3
+- T4
+- T5
+- T6
+- T7
+- T8
+- T9
+- T10
+- T11
+external_assumption_scenarios:
+- SC-046
+- SC-047
+- SC-048
+- SC-050
+- SC-055
+adjacent_issues:
+- '#455'
+- '#411'
+- '#413/#562'
+- '#74'
+- '#460'
+- '#461'
+- '#310'
+- '#75'
+- '#540'
+- '#300'
+- '#344 (closed/deferred)'
+computational_pq_trigger:
+  out_of_scope_v1: true
+  trigger_conditions:
+  - Marmot introduces a novel custom cryptographic construction or PQ primitive not
+    covered by A1
+  - A product/security claim requires computational or PQ assurance for named computations
+  - An external audit requires it
+  requirements:
+  - exact computation/security game
+  - primitive/standard assumptions
+  - byte-level domain separation
+  - machine-checked CryptoVerif/EasyCrypt-equivalent model/proof
+  - independent cryptographic review
+  - claim linkage
+  - symbolic/computational separation

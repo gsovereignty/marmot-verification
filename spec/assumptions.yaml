@@ -1,0 +1,67 @@
+schema_version: 1
+assumptions:
+  - assumption_id: A-CONV-POLICY
+    description: "Convergence policy constants and bounded generated branches follow protocol-core/convergence.md and retained-history.md; clients share pass base and retained anchor when compared."
+    scope: "Convergence, witness and ambiguity models; bounded exploration only."
+    justification: "Bounded generated histories are counterexample search, not universal proof; unbounded claims require separate inductive or proof evidence."
+    owner: spec-model-author
+  - assumption_id: A-FAIR-CONV
+    description: "Liveness assumes weak fairness of fairAdvance and fairSettle while progressEnabled holds; unfairStep disables progress to provide a negative control."
+    scope: "P-CONV-LIVE-01 and partition liveness witness."
+    justification: "Paired fair/unfair runs prevent vacuous liveness; only fair scheduling is claimed to progress."
+    owner: spec-model-author
+  - assumption_id: A-INBOUND-AUTH
+    description: "Message records abstract MLS authentication, sender signature and authorization outcomes; parent authentication is distinct from authorization failure after authenticated parent."
+    scope: "Inbound classification and missing-parent deferral models."
+    justification: "Data-independent classification abstraction preserves per-message terminal vs deferred distinction."
+    owner: spec-model-author
+  - assumption_id: A-RET-HORIZON
+    description: "Retained anchor and max_rewind_commits horizon are finite constants; source_epoch, fork_epoch, tip epochs and candidate-tip/selected-tip references are distinct."
+    scope: "Retained history, app window and witness window models."
+    justification: "Bounded boundary tips exercise the discrepancy classes described by the specification."
+    owner: spec-model-author
+  - assumption_id: A-LIFECYCLE
+    description: "Lifecycle model includes all stable, pending, merging, recovering and terminal states with explicit candidate provenance and presentation rows."
+    scope: "Lifecycle observability and terminality properties."
+    justification: "Small state machine is exhaustive for declared transition relation, not for all client scheduling."
+    owner: spec-model-author
+  - assumption_id: A-DRAFT-REINIT
+    description: "ReInit model and properties track draft protocol-core/reinit.md and features/group-reinit.md; draft accusations are not active normative assurance."
+    scope: "P-REINIT-* and P-AMB-REINIT-01."
+    justification: "Draft specs explicitly labeled; conformance results are labeled draft."
+    owner: spec-model-author
+  - assumption_id: A-AUTHZ
+    description: "Authorization model uses authenticated source-epoch admin sets, current members, leaf-scoped SelfRemove checks and inline/by-reference/standalone shapes."
+    scope: "Authorization, SelfRemove and lifecycle proposal-shape properties."
+    justification: "Bounded generated commits cover each rule branch; not a proof of MLS implementation authorization."
+    owner: spec-model-author
+  - assumption_id: A-COMPONENTS
+    description: "Registered app component sets, leaf support, unknown component sentinel and update identifiers abstract the component negotiation contract."
+    scope: "Component activation, fail-closed unknown data and deterministic update properties."
+    justification: "Finite support matrices and update records preserve per-component activation and update identity rules."
+    owner: spec-model-author
+  - assumption_id: A-PAYLOAD
+    description: "Payload feature flags abstract canonical JSON re-encoding, duplicate keys, forbidden members, id validity and declaration semantics."
+    scope: "Payload decoding and witness/delivery canonicality properties."
+    justification: "Feature abstraction preserves each normative rejection condition; exact byte parser implementation is covered by trace conformance."
+    owner: spec-model-author
+  - assumption_id: A-AGENTS
+    description: "Agent tag shapes, account key formatting flags and setting option presence abstract agents-in-chats parsing rules."
+    scope: "Kind 9 tag classification, rights-holder key validation and setting option presentation."
+    justification: "Finite tag/key/setting cases capture the two deviant Android behaviors and MDK helper."
+    owner: spec-model-author
+  - assumption_id: A-ORACLE-INDEP
+    description: "Reference oracle and ambiguity variants are independently written from the specification model and never import MDK or client code."
+    scope: "Oracle, variant probes and trace validation."
+    justification: "Independence is checked by import scan and known-answer tests; implementation-specific behavior is never the oracle."
+    owner: oracle-author
+  - assumption_id: A-TRACE-REDACTION
+    description: "Conformance traces are synthetic, pseudonymized, redact plaintext payloads, keys and signatures, and explicitly report unsupported/unobserved observations."
+    scope: "Trace schema 2.0 validation and regression ledger."
+    justification: "Trace replay covers declared semantic subset only; missing observation reporting is a contract violation."
+    owner: adapter-owner
+  - assumption_id: A-CLEAN-TREE
+    description: "Verification baseline must be a clean checkout matching the declared commit/tree digest; dirty or changed inputs are non-reproducible/fail-closed."
+    scope: "Hermetic verify mode and evidence bundles."
+    justification: "Reproducibility acceptance requires rejecting dirty trees and altered inputs."
+    owner: verification-maintainer

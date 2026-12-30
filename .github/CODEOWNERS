@@ -1,0 +1,99 @@
+# BEGIN FORMAL CODEOWNERS (generated from CODEOWNERS; do not edit here)
+# Canonical ownership map for ** (P6.2).
+# Synced into .github/CODEOWNERS by scripts/sync_codeowners.py; CI fails on drift.
+#
+# Role mapping (proposed owners pending maintainer ratification):
+#   formal lead / program owner: @erskingardner
+#   independent reviewer (not an author of claims/models): @mubarakcoded
+#   security reviewer / Android owner: @Datawav
+#   MDK CI/adapter owner: @dannym-arx
+#   model engineer (named 1.0 FTE execution role; backup @erskingardner): formal-model-engineer
+#   theorem specialist: @erskingardner (backup @mubarakcoded)
+# Authors cannot self-approve weakening changes, evidence-class upgrades or SC status changes.
+
+/ @erskingardner @mubarakcoded
+/decisions/ @erskingardner @mubarakcoded
+/protocol/ @erskingardner @mubarakcoded
+/properties/ @erskingardner @mubarakcoded
+/tla/ @erskingardner @mubarakcoded
+/claims/ @erskingardner @mubarakcoded
+/contracts/ @erskingardner @Datawav @mubarakcoded
+/conformance/ @erskingardner @Datawav @mubarakcoded
+/security/ @Datawav @erskingardner @mubarakcoded
+/lean/ @erskingardner @mubarakcoded
+/evidence/ @erskingardner @mubarakcoded
+/reports/ @erskingardner @mubarakcoded
+/scripts/ @erskingardner @dannym-arx
+/toolchain.lock @dannym-arx @erskingardner
+/CODEOWNERS @erskingardner @mubarakcoded
+/.github/CODEOWNERS @erskingardner @mubarakcoded
+/.github/pull_request_template.md @erskingardner @mubarakcoded
+/.github/workflows/formal-pr.yml @erskingardner @dannym-arx
+/.github/workflows/formal-deep.yml @erskingardner @dannym-arx
+/.github/workflows/formal-weekly.yml @erskingardner @dannym-arx
+/.github/workflows/formal-upgrade.yml @dannym-arx @erskingardner
+
+# Claim-area owner + reviewer map (every claim, evidence item and lane is covered):
+# publication, welcome:                 owner formal-lead (@erskingardner), reviewer @mubarakcoded
+# lifecycle, inbound, convergence,
+# retained_history, app_witness,
+# identity, keypackages, authz,
+# components, reinit:                   owner formal-model-engineer (backup @erskingardner), reviewer @mubarakcoded
+# security (C-SEC-01..03):              owner @Datawav, reviewer @mubarakcoded
+# lean theorems (C-LEAN-01..03):        owner theorem specialist (@erskingardner), reviewer @mubarakcoded
+# conformance / encoding (C-CONF/ENC):  owner formal-lead (@erskingardner) + adapter owners (@dannym-arx MDK, @Datawav Android), reviewer @mubarakcoded
+# privacy/crypto non-claims (C-PRIV/
+# C-CRYPTO):                            owner security-reviewer (@Datawav), reviewer @mubarakcoded
+# CI/dependency/expiry/toolchain lanes: owner @dannym-arx (MDK lanes) + @erskingardner (spec lanes)
+# END FORMAL CODEOWNERS
+
+# BEGIN VERIFICATION CODEOWNERS (generated from CODEOWNERS; do not edit here)
+# Canonical ownership map for the Marmot formal verification repository (P6.2).
+# Synced into .github/CODEOWNERS by scripts/sync_codeowners.py; CI fails on drift.
+#
+# Role mapping (proposed owners pending maintainer ratification):
+#   formal lead / program owner: @erskingardner
+#   independent reviewer (not an author of claims/models): @mubarakcoded
+#   security reviewer / Android owner: @Datawav
+#   MDK CI/adapter owner: @dannym-arx
+#   model engineer (named 1.0 FTE execution role; backup @erskingardner): formal-model-engineer
+#   theorem specialist: @erskingardner (backup @mubarakcoded)
+# Authors cannot self-approve weakening changes, evidence-class upgrades or SC status changes.
+
+* @erskingardner @mubarakcoded
+/spec-source/ @erskingardner @mubarakcoded
+/decisions/ @erskingardner @mubarakcoded
+/protocol/ @erskingardner @mubarakcoded
+/properties/ @erskingardner @mubarakcoded
+/tla/ @erskingardner @mubarakcoded
+/spec/ @erskingardner @mubarakcoded
+/claims/ @erskingardner @mubarakcoded
+/contracts/ @erskingardner @Datawav @mubarakcoded
+/conformance/ @erskingardner @Datawav @mubarakcoded
+/security/ @Datawav @erskingardner @mubarakcoded
+/lean/ @erskingardner @mubarakcoded
+/evidence/ @erskingardner @mubarakcoded
+/evaluation/ @erskingardner @mubarakcoded
+/reports/ @erskingardner @mubarakcoded
+/scripts/ @erskingardner @dannym-arx
+/toolchain.lock @dannym-arx @erskingardner
+/CODEOWNERS @erskingardner @mubarakcoded
+/.github/CODEOWNERS @erskingardner @mubarakcoded
+/.github/pull_request_template.md @erskingardner @mubarakcoded
+/.github/workflows/formal-pr.yml @erskingardner @dannym-arx
+/.github/workflows/formal-deep.yml @erskingardner @dannym-arx
+/.github/workflows/formal-weekly.yml @erskingardner @dannym-arx
+/.github/workflows/formal-upgrade.yml @dannym-arx @erskingardner
+
+# Claim-area owner + reviewer map (every claim, evidence item and lane is covered):
+# publication, welcome:                 owner formal-lead (@erskingardner), reviewer @mubarakcoded
+# lifecycle, inbound, convergence,
+# retained_history, app_witness,
+# identity, keypackages, authz,
+# components, reinit:                   owner formal-model-engineer (backup @erskingardner), reviewer @mubarakcoded
+# security (C-SEC-01..03):              owner @Datawav, reviewer @mubarakcoded
+# lean theorems (C-LEAN-01..03):        owner theorem specialist (@erskingardner), reviewer @mubarakcoded
+# conformance / encoding (C-CONF/ENC):  owner formal-lead (@erskingardner) + adapter owners (@dannym-arx MDK, @Datawav Android), reviewer @mubarakcoded
+# privacy/crypto non-claims (C-PRIV/C-CRYPTO): owner security-reviewer (@Datawav), reviewer @mubarakcoded
+# CI/dependency/expiry/toolchain lanes: owner @dannym-arx (MDK lanes) + @erskingardner (spec lanes)
+# END VERIFICATION CODEOWNERS

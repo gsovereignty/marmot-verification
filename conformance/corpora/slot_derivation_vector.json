@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "description": "Published canonical suite-slot derivation vector from foundation/key-packages.md (Devices and publication slots). Implementation-tested byte-vector check only; not codec verification.",
+  "clause": "foundation/key-packages.md#devices-and-publication-slots",
+  "algorithm": "SHA-256(\"marmot-kp-slot-suite\" || d_primary || u16_be(ciphersuite))",
+  "inputs": {
+    "prefix_ascii": "marmot-kp-slot-suite",
+    "prefix_hex": "6d61726d6f742d6b702d736c6f742d7375697465",
+    "d_primary_hex": "1111111111111111111111111111111111111111111111111111111111111111",
+    "ciphersuite": 32,
+    "ciphersuite_hex": "0020"
+  },
+  "preimage_length": 54,
+  "expected_output_hex": "065cc2a7849248d2be4b28e06b083a9806350804eab30a9f928b463851e014a2"
+}

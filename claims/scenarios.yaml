@@ -1,0 +1,718 @@
+schema_version: 1
+generated_by: scripts/generate_registries.py
+baseline_counts:
+  total: 83
+  Unverified: 78
+  External assumption: 5
+scenarios:
+- id: SC-001
+  title: Invalid KeyPackage discovery flood
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-002
+  title: Package author, credential, and leaf-key substitution
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-ID-01
+  - C-SEC-01
+  disposition: mapped
+- id: SC-003
+  title: Inbox gift-wrap decryption flood
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-004
+  title: Public group-route ciphertext flood
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-005
+  title: IP-based membership inference
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-PRIV-01
+  disposition: mapped
+- id: SC-006
+  title: Publication timing and burst correlation
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-PRIV-01
+  disposition: mapped
+- id: SC-007
+  title: Censoring, flooded, or unavailable relays
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-008
+  title: Authenticated member message and proposal spam
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-009
+  title: Insider disclosure of routing, membership, or tree state
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-010
+  title: Saved plaintext and noncompliant disappearing messages
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-RET-02
+  disposition: mapped
+- id: SC-011
+  title: Socially engineered or maliciously authorized member addition
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-AUTH-01
+  disposition: mapped
+- id: SC-012
+  title: Malicious administrator removes a legitimate account or device
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-AUTH-02
+  disposition: mapped
+- id: SC-013
+  title: Additional device leaves retain or expand account access
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-AUTH-02
+  disposition: mapped
+- id: SC-014
+  title: Authorized policy manipulation and social engineering of admin grants
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-AUTH-01
+  disposition: mapped
+- id: SC-015
+  title: Authorized terminal disband and invalid attempts to destroy state
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-AUTH-02
+  - C-CONV-04
+  - C-LIFE-01
+  - C-LIFE-02
+  disposition: mapped
+- id: SC-016
+  title: Competing Commits, fork selection, and digest grinding
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-APP-01
+  - C-CONV-01
+  - C-CONV-02
+  - C-CONV-05
+  - C-LEAN-01
+  - C-LEAN-02
+  - C-SEC-02
+  disposition: mapped
+- id: SC-017
+  title: Rapid valid state changes prevent progress or exhaust clients
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-CONV-01
+  - C-CONV-03
+  disposition: mapped
+- id: SC-018
+  title: Malformed proposals or invalid complete resulting state
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-COMP-02
+  - C-INB-01
+  disposition: mapped
+- id: SC-019
+  title: Full device compromise enables plaintext access and impersonation
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-020
+  title: Account signing-key theft crosses application and device boundaries
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-021
+  title: Saved history, backups, and restore reintroduce exposed secrets
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-022
+  title: Temporary memory-only key extraction
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-023
+  title: Retained epoch material extends the forward-secrecy window
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-LEAN-03
+  - C-RET-02
+  disposition: mapped
+- id: SC-024
+  title: Persistent group-image keys and image metadata correlation
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-025
+  title: Delayed or ineffective post-compromise key updates
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-KP-03
+  disposition: mapped
+- id: SC-026
+  title: Reusable or consumed init_key material exposes recorded Welcomes
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-KP-01
+  - C-KP-02
+  disposition: mapped
+- id: SC-027
+  title: Stale package replay despite slot replacement or deletion
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-KP-01
+  - C-KP-02
+  - C-KP-03
+  disposition: mapped
+- id: SC-028
+  title: Welcome publication races and rejected first joins
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-KP-02
+  - C-WELCOME-01
+  disposition: mapped
+- id: SC-029
+  title: Large groups or Welcomes exceed transport and device capacity
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-WELCOME-01
+  disposition: mapped
+- id: SC-030
+  title: Post-join self-update is delayed or confused with public package exposure
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-KP-03
+  disposition: mapped
+- id: SC-031
+  title: Ephemeral transport event key reuse
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-032
+  title: Signed inner payload leakage and forged inner authorship
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-ID-01
+  disposition: mapped
+- id: SC-033
+  title: Compromise of an exporter-derived outer envelope key
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-034
+  title: Replay under new outer event identities
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-035
+  title: Compromised blob service observes or suppresses stored media
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-036
+  title: Tampered blob bytes or authenticated attachment fields
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-037
+  title: Unknown media version or unsupported locator causes wider rejection
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-038
+  title: Authentic media type misleads a renderer
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-039
+  title: Media key-context ambiguity or nonce reuse on retry
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-040
+  title: Saved media keys outlive an epoch transition
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-041
+  title: Public package metadata fingerprints accounts and devices
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-ENC-01
+  - C-KP-01
+  - C-PRIV-01
+  disposition: mapped
+- id: SC-042
+  title: Ciphertext length reveals message shape
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-PRIV-01
+  disposition: mapped
+- id: SC-043
+  title: Longitudinal group-route activity tracking
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-PRIV-01
+  disposition: mapped
+- id: SC-044
+  title: Relay selection and activity link groups
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-PRIV-01
+  disposition: mapped
+- id: SC-045
+  title: Welcome size suggests group size
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-046
+  title: Break or misuse of the selected MLS cryptography
+  baseline_status: External assumption
+  status_preserved: true
+  claims:
+  - C-CRYPTO-01
+  disposition: mapped
+- id: SC-047
+  title: Account-signature break or future quantum adversary
+  baseline_status: External assumption
+  status_preserved: true
+  claims:
+  - C-CRYPTO-01
+  disposition: mapped
+- id: SC-048
+  title: Hash collision undermines names, commitments, or integrity
+  baseline_status: External assumption
+  status_preserved: true
+  claims:
+  - C-CRYPTO-01
+  disposition: mapped
+- id: SC-049
+  title: Cryptographic migration splits compatibility or overstates protection
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-CRYPTO-01
+  disposition: mapped
+- id: SC-050
+  title: Timing, cache, power, or other local side-channel extraction
+  baseline_status: External assumption
+  status_preserved: true
+  claims:
+  - C-CRYPTO-01
+  disposition: mapped
+- id: SC-051
+  title: Weak randomness or repeated nonces/keys
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-052
+  title: Parser or memory-safety failure exposes secrets
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-053
+  title: Ambiguous or wrong TLS/Marmot canonical encoding
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-054
+  title: Required-feature downgrade or unknown component reinterpretation
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-COMP-01
+  - C-COMP-02
+  disposition: mapped
+- id: SC-055
+  title: Malicious software update or distribution compromise
+  baseline_status: External assumption
+  status_preserved: true
+  claims:
+  - C-CRYPTO-01
+  disposition: mapped
+- id: SC-056
+  title: Device leaves and publication slots reveal common ownership
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-057
+  title: Offline removed device sends from stale local state
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-CONF-02
+  - C-INB-01
+  - C-LEAN-03
+  - C-LIFE-01
+  - C-RET-01
+  disposition: mapped
+- id: SC-058
+  title: Valid Welcome substitutes an unintended group branch
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-059
+  title: Authenticated external locator reaches an unsafe or tracking endpoint
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-060
+  title: Crash after possible publication manufactures success or replacement bytes
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-CONF-01
+  - C-PUB-01
+  - C-PUB-02
+  - C-PUB-04
+  disposition: mapped
+- id: SC-061
+  title: Interrupted convergence selects from an accidental partial batch
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-APP-01
+  - C-CONF-02
+  - C-CONV-02
+  - C-CONV-03
+  - C-INB-01
+  - C-SEC-02
+  disposition: mapped
+- id: SC-062
+  title: Former member retains blob write or delete authority
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-065
+  title: Push token replay, unauthorized token ownership, or advisory failure
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-066
+  title: External signer substitutes context or a proof is reused for another authority
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-ID-01
+  - C-SEC-01
+  disposition: mapped
+- id: SC-067
+  title: Crash or branch replacement duplicates or leaves stale application effects
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-CONF-01
+  - C-PUB-01
+  - C-PUB-03
+  - C-PUB-04
+  disposition: mapped
+- id: SC-068
+  title: Missing candidate parent is mistaken for definitive authorization failure
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-LEAN-03
+  - C-LIFE-02
+  - C-RET-01
+  disposition: mapped
+- id: SC-069
+  title: Component activation borrows authority from the state it is creating
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-AUTH-01
+  - C-AUTH-02
+  - C-COMP-01
+  - C-REINIT-01
+  disposition: mapped
+- id: SC-070
+  title: Same-account operations smuggle unrelated authority or privileged branch priority
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-AUTH-01
+  - C-COMP-02
+  disposition: mapped
+- id: SC-071
+  title: Restart or a losing branch silently cancels irreversible disband intent
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-LIFE-01
+  - C-REINIT-01
+  disposition: mapped
+- id: SC-072
+  title: Relayed push records overwrite sibling devices or cross a proof context
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-073
+  title: A stale signed push record resurrects a revoked token without a tombstone
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-074
+  title: Incomplete push snapshots or hostile announces suppress repair or amplify replies
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-075
+  title: A removed member keeps using copied encrypted tokens as wake capabilities
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-076
+  title: Trigger construction causes false replay suppression or unintended native wakes
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-080
+  title: An edit changes another account's text or becomes new conversation activity
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-081
+  title: A member-authored system notice masquerades as a derived state fact
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-082
+  title: Draft moderation uses current authority instead of the event's source branch
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-083
+  title: Draft deletion destroys content needed when its branch is withdrawn
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-084
+  title: A report exposes its author or quoted content beyond the expected audience
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-085
+  title: Removed-device push records reappear while the account still has another leaf
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-086
+  title: Legacy preview data steers a client that follows the retirement rules
+  baseline_status: Unverified
+  status_preserved: true
+  claims: []
+  disposition: uncovered
+  reason: No completed evidence upgrade; baseline status preserved.
+  owner: security-reviewer
+  blocker: M5 coverage audit / independent evidence required
+- id: SC-087
+  title: Downgrade, creator substitution, or roster drift across group ReInit
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-CONV-04
+  - C-REINIT-01
+  - C-REINIT-02
+  - C-SEC-03
+  disposition: mapped
+- id: SC-088
+  title: Post-quantum account proof downgrade or unpinned key substitution
+  baseline_status: Unverified
+  status_preserved: true
+  claims:
+  - C-CRYPTO-01
+  - C-REINIT-01
+  - C-SEC-03
+  disposition: mapped

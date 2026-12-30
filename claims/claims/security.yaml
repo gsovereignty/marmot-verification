@@ -1,0 +1,311 @@
+claims:
+- id: C-SEC-01
+  statement: Existing MDK pairing Tamarin theory is retained and reconciled with explicit Dolev-Yao/idealization limits; symbolic
+    authentication/agreement claims are machine-checked only under those assumptions and do not establish cryptographic or
+    human-identity guarantees.
+  owning_clauses:
+  - foundation/authorization-proofs.md#validating-a-proof@sha256:944fa41afbb744dbab9a068ba625c1e1d12b4169c125739d1d78258125b2a04a
+  - app-components/account-identity-proof-v2.md#validation@sha256:6e9ec4d2da85d9c8975fd65bcb9a63190b984ca9833b26d7561f83dbdaf39279
+  - foundation/identity.md#devices@sha256:5822da9afe5dcddc5e06caf8f9716e2d88ac00b70139fda301d5cd48c411f288
+  threat_refs:
+  - G2
+  - T3
+  - T4
+  - SC-002
+  - SC-066
+  assumptions:
+  - A1
+  - A2
+  - A3
+  contracts:
+  - authentication
+  - randomness
+  draft: false
+  normative: true
+  owner: security-model-engineer
+  reviewer: independent-reviewer
+  status: active
+  blocked_by: []
+  evidence:
+  - class: proved-under-assumptions
+    proof_artifact: security/pairing/device_pairing_v1.spthy
+    proof_hash: 19510b4dda5e8b1e4bf78872460a90785d1df282c0c6ce03325ee92c514c5a7b
+    assumptions:
+    - Dolev-Yao symbolic attacker as scoped in theory
+    - ideal signatures/hashes/code comparison
+    - no cryptographic/computational proof
+    - no 42-bit SAS guessing quantification
+    - no timers/crashes/Rust refinement
+    manifest: evidence/C-SEC-01/run-2026-12-30/manifest.json
+    manifest_hash: 68c46d7455d4df0e2b6fd7b313c90e6da7fbbfedfd5e91961a5936add006137e
+    reviewer: independent-reviewer
+    last_verified: '2026-12-30'
+    expires_at: '2027-12-30'
+  needs_reverification: false
+  updated_at: '2026-12-30'
+- id: C-SEC-02
+  statement: Existing MDK convergence Tamarin theory is retained and refreshed; its zero-network-adversary convergence policy
+    cases are machine-checked with explicit gaps (no network adversary, no MLS/crypto/OpenMLS/wire, no timers/crashes/Move
+    semantics).
+  owning_clauses:
+  - protocol-core/convergence.md#branch-selection@sha256:e408553d6d2e7bc09a62c09793bb3df7f136beebe24b6bcb51a62c1d37100434
+  - protocol-core/convergence.md#same-epoch-races@sha256:17da350f12187377ce2dcc3008f45f94d9cd51f7b92988899781e60a5b466295
+  - protocol-core/convergence.md#guarantees-and-assumptions@sha256:d76a6208a126203cf984982f8afc16b322761739de242b6c8340dea2cfd94170
+  threat_refs:
+  - G4
+  - T2
+  - SC-016
+  - SC-061
+  assumptions:
+  - A1
+  - A4
+  - A5
+  contracts:
+  - mls-operations
+  - clocks
+  draft: false
+  normative: true
+  owner: security-model-engineer
+  reviewer: independent-reviewer
+  status: active
+  blocked_by: []
+  evidence:
+  - class: proved-under-assumptions
+    proof_artifact: security/tamarin/distributed_convergence_v0.spthy
+    proof_hash: 485e3e97a68c4b7d56eb19c0ef4b448bec505eedcaeb1e2b2dec543d64bc58c3
+    assumptions:
+    - zero network adversary as in existing theory
+    - ideal symbolic MSL/code hashes
+    - no cryptographic/computational proof
+    - no timers/crashes/Move semantics
+    - no Rust refinement
+    manifest: evidence/C-SEC-02/run-2026-12-30/manifest.json
+    manifest_hash: 1229f1f5e0b6afe633f72bf05128192f909948ad212d740eb9f9ef64c0a4f297
+    reviewer: independent-reviewer
+    last_verified: '2026-12-30'
+    expires_at: '2027-12-30'
+  needs_reverification: false
+  updated_at: '2026-12-30'
+- id: C-SEC-03
+  statement: Expanded symbolic ReInit/KeyPackage authentication model (draft boundary) checks creator binding, offer/PSK authentication
+    and downgrade resistance only under explicit Dolev-Yao and ideal primitive assumptions; PSK/key secrecy is not claimed
+    in v1.
+  owning_clauses:
+  - protocol-core/reinit.md#pre-reinit-preparation-and-commit-invariants@sha256:95b9f258f443d0bf96151f1ab2157fdbce6080d2f536d05d214ccc422183bad1
+  - foundation/key-packages.md#selection-and-lifecycle@sha256:59c5a23785e9afacc9f33316098a920b72e0af81e0f8117138a2a925d0791a92
+  - app-components/account-identity-proof-v2.md#validation@sha256:6e9ec4d2da85d9c8975fd65bcb9a63190b984ca9833b26d7561f83dbdaf39279
+  threat_refs:
+  - G2
+  - G3
+  - T4
+  - SC-087
+  - SC-088
+  assumptions:
+  - A1
+  - A2
+  - A3
+  contracts:
+  - authentication
+  - mls-operations
+  draft: true
+  normative: false
+  owner: security-model-engineer
+  reviewer: independent-reviewer
+  status: proposed
+  blocked_by:
+  - ReInit draft adoption
+  - no PSK/key secrecy claim in v1
+  evidence:
+  - class: proved-under-assumptions
+    proof_artifact: security/tamarin/reinit_keypackage_auth_v1.spthy
+    proof_hash: ed665a1e3e7ca04c732bb48538757571ff0580b5114c44f097f096e9ae2c90fd
+    assumptions:
+    - Dolev-Yao symbolic attacker
+    - ideal signatures/KDF/authenticated encryption abstractions
+    - draft ReInit semantics only
+    - no PSK/key secrecy or computational proof
+    manifest: evidence/C-SEC-03/run-2026-12-30/manifest.json
+    manifest_hash: 0cbcefcac74a2c054b77cd2c86d590ce4651e94a729a841e486630fd6d567986
+    reviewer: independent-reviewer
+    last_verified: '2026-12-30'
+    expires_at: '2027-12-30'
+  needs_reverification: true
+  updated_at: '2026-12-30'
+- id: C-LEAN-01
+  statement: The v1 convergence branch selector order is total, antisymmetric, deterministic and tie-broken by the fixed policy
+    order; unbounded Lean 4 proof under explicit symbolic policy assumptions.
+  owning_clauses:
+  - protocol-core/convergence.md#branch-selection@sha256:e408553d6d2e7bc09a62c09793bb3df7f136beebe24b6bcb51a62c1d37100434
+  - protocol-core/convergence.md#convergence-policy@sha256:e07b71db880881429f50a5cee7152a4a4cd67646482fdfacb106f524eaa33650
+  threat_refs:
+  - G4
+  - SC-016
+  assumptions:
+  - A4
+  contracts:
+  - mls-operations
+  draft: false
+  normative: true
+  owner: theorem-specialist
+  reviewer: independent-reviewer
+  status: active
+  blocked_by: []
+  evidence:
+  - class: proved-under-assumptions
+    proof_artifact: lean/Selector.lean
+    proof_hash: dab51d8f791efdf036a34b8097ebf5522c6c99b3e37dba581f51e19c6b83d7a6
+    assumptions:
+    - policy fields are natural numbers with pinned constants
+    - symbolic branch identities/digests as total-order keys
+    - no crypto/computational claim
+    manifest: evidence/C-LEAN-01/run-2026-12-30/manifest.json
+    manifest_hash: a6f9009e83519a2bdfc6a6acb4eb3642e80d95b4ea7ec8103cf8612a95d9a1a6
+    reviewer: independent-reviewer
+    last_verified: '2026-12-30'
+    expires_at: '2027-12-30'
+  needs_reverification: false
+  updated_at: '2026-12-30'
+- id: C-LEAN-02
+  statement: 'Canonicalization/disposition is confluent: resolving a frozen finite candidate set by the deterministic selector
+    yields unique dispositions and independent-of-insertion-order winner.'
+  owning_clauses:
+  - protocol-core/convergence.md#branch-selection@sha256:e408553d6d2e7bc09a62c09793bb3df7f136beebe24b6bcb51a62c1d37100434
+  - protocol-core/convergence.md#candidate-branches@sha256:ad917d14c303c83a4fecc4d6de698c181ec64039cb205ff84b099db371fdeb0f
+  - protocol-core/convergence.md#applying-the-selected-branch@sha256:f48ddd93894c6d832cef3b80dee6d65c864c7bf41f479c06de81102d7e635cb0
+  threat_refs:
+  - G4
+  - SC-016
+  assumptions:
+  - A4
+  contracts:
+  - mls-operations
+  draft: false
+  normative: true
+  owner: theorem-specialist
+  reviewer: independent-reviewer
+  status: active
+  blocked_by: []
+  evidence:
+  - class: proved-under-assumptions
+    proof_artifact: lean/Confluence.lean
+    proof_hash: c6c0876d856ca50a9eb8ff3f0b845b16ab6a7094a68a5687161b0022dead01aa
+    assumptions:
+    - finite candidate set encoded as list with no duplicates
+    - selector total order from Selector.lean
+    - no external state/transport claim
+    manifest: evidence/C-LEAN-02/run-2026-12-30/manifest.json
+    manifest_hash: 42aa4924435a9e6374781a8cdbe4ceaad97e0e41a77f4a449a413a14371640a2
+    reviewer: independent-reviewer
+    last_verified: '2026-12-30'
+    expires_at: '2027-12-30'
+  needs_reverification: false
+  updated_at: '2026-12-30'
+- id: C-LEAN-03
+  statement: 'The retained-history horizon invariant holds for every branch replay candidate: eligibility implies retained
+    anchor containment and rollback-horizon bound, and app-payload delivery implies the window bound.'
+  owning_clauses:
+  - protocol-core/retained-history.md#retained-anchor@sha256:30eadcf120d78324955fd0dea0704446bfc74158d0517a1d644e0ee6c5068212
+  - protocol-core/retained-history.md#late-commits@sha256:aefbcce4e69338373e9f1087f0f7e777852b41a786445f52d9999b40861e0dad
+  - protocol-core/retained-history.md#app-payload-retention@sha256:0bc1675586459ad8c4f59aa5159983ea899721c9548b2bf8482ecdb37cc96845
+  threat_refs:
+  - G4
+  - G5
+  - SC-023
+  - SC-057
+  - SC-068
+  assumptions:
+  - A4
+  - A6
+  contracts:
+  - durable-recovery
+  draft: false
+  normative: true
+  owner: theorem-specialist
+  reviewer: independent-reviewer
+  status: active
+  blocked_by: []
+  evidence:
+  - class: proved-under-assumptions
+    proof_artifact: lean/RetainedHistory.lean
+    proof_hash: 77f36ff675725f23ab3330d9eaf3c9ad47f0964d5f98ee18eec4238388f37b4b
+    assumptions:
+    - natural-number epoch arithmetic with pinned max_rewind_commits=5 and app_payload_past_epoch_limit=5
+    - symbolic epochs; no storage/crypto erasure claim
+    manifest: evidence/C-LEAN-03/run-2026-12-30/manifest.json
+    manifest_hash: 69f59a7802422e4ff2bfed9aa862c0c0feef430c84d2d01053c4d9d602cc3d27
+    reviewer: independent-reviewer
+    last_verified: '2026-12-30'
+    expires_at: '2027-12-30'
+  needs_reverification: false
+  updated_at: '2026-12-30'
+- id: C-PRIV-01
+  statement: G7 metadata minimization is not verified; no anonymity, traffic-analysis resistance or unlinkability claim is
+    made.
+  owning_clauses:
+  - transports/nostr.md#metadata-exposed-to-the-transport@sha256:774cfcec792821edcd78fb41ec9e69195aa6069406e5cea11744ba9a94f696e1
+  - foundation/identity.md#delivery-addressing-is-separate@sha256:6754edf6ee28a0bbdd954fc16d01cd89870dd0e41753719197c93304eda669b8
+  threat_refs:
+  - G7
+  - T1
+  - T10
+  - SC-005
+  - SC-006
+  - SC-041
+  - SC-042
+  - SC-043
+  - SC-044
+  assumptions:
+  - A2
+  - A8
+  contracts:
+  - external-acknowledgements
+  draft: false
+  normative: true
+  owner: security-reviewer
+  reviewer: independent-reviewer
+  status: active
+  blocked_by:
+  - separately funded privacy analysis
+  evidence:
+  - class: uncovered
+    reason: Metadata privacy/anonymity/traffic-analysis resistance is a documented non-claim in v1; traces expose action names/timing
+      and transport remains observable.
+    owner: security-reviewer
+    blocker: separately funded RFC 6973-style privacy analysis
+  needs_reverification: false
+  updated_at: '2026-12-30'
+- id: C-CRYPTO-01
+  statement: Computational and post-quantum cryptographic security properties are inherited assumptions, not verified in v1.
+  owning_clauses:
+  - foundation/mls-protocol.md#ciphersuite-profile@sha256:2a2aa155ba0f615c4eba5dc299cc4cbde82f408d7103b34be1909ea15794b1b6
+  - foundation/mls-protocol.md#commit-attached-data-authenticated-data-and-exporters@sha256:573afa1237d5aa8737bebba0adff49ba56346b39d85898d66866797d54d748e1
+  threat_refs:
+  - G1
+  - SC-046
+  - SC-047
+  - SC-048
+  - SC-049
+  - SC-050
+  - SC-055
+  - SC-088
+  assumptions:
+  - A1
+  - A2
+  contracts:
+  - authentication
+  - mls-operations
+  draft: false
+  normative: true
+  owner: security-reviewer
+  reviewer: independent-reviewer
+  status: active
+  blocked_by:
+  - D5 v1 non-claim; trigger-gated separate work package
+  evidence:
+  - class: uncovered
+    reason: Computational/PQ cryptographic proofs are out of v1 (D5); symbolically verified primitives never upgrade to computational
+      security. SC-046/047/048/050/055 remain External assumption.
+    owner: security-reviewer
+    blocker: P5.6 trigger criteria and separately approved CryptoVerif/EasyCrypt-equivalent work
+  needs_reverification: false
+  updated_at: '2026-12-30'

@@ -1,0 +1,108 @@
+claims:
+- id: C-AUTH-01
+  statement: Every accepted state-changing admin action is authorized against the candidate parent policy; current members
+    cannot self-bootstrap admin authority; non-admin attempts are rejected without membership/admin mutation; admin set is
+    always a subset of members.
+  owning_clauses:
+  - app-components/README.md#common-rules@sha256:a35ca954e71067b667813ab9ba9e27816cebcf0c2387ae6ba313b56f16bf3dba
+  - app-components/README.md#which-rules-apply@sha256:2e5df15f6f1278ae3cba399a6b30bca8b7c4abb9bf5e9a1ee2c931ca81a1025d
+  - app-components/README.md#default-groupcontext-authorization@sha256:6ac67702b3376202569761ba8385bc7e65c4a68cb1b30febf1b9efa5bcb09375
+  - app-components/admin-policy-v1.md#active-admins@sha256:2bbc3d7c47322a7e37733dbe0f830c55ca8f1133c87fd2c6a87102e5c3e8f32c
+  - app-components/admin-policy-v1.md#admin-gated-actions@sha256:c6165e54ca91d85947c3aced5d90ffeff6f99f0ae8f73931b5d9e46e931ed5b5
+  - app-components/account-devices-v1.md#authorization@sha256:cd64f0a62094e88e2ed2e788227ceee157314012516467e983ab4c17024737ff
+  - app-components/account-devices-v1.md#same-account-operations@sha256:6bfc6cd8e974ecb474a86fffff6b08f2e8c974650aca7058c0c0ab6ff6334469
+  - protocol-core/group-messaging.md#commit-authorization@sha256:52559a9276f894c378acfd8a2c293b678e47d414cf576d548570b577a7dfe1d7
+  threat_refs:
+  - G3
+  - T5
+  - SC-011
+  - SC-014
+  - SC-069
+  - SC-070
+  assumptions:
+  - A1
+  - A3
+  contracts:
+  - authentication
+  - mls-operations
+  draft: false
+  normative: true
+  owner: formal-model-engineer
+  reviewer: independent-reviewer
+  status: active
+  blocked_by: []
+  evidence:
+  - class: model-checked-bounded
+    model: protocol/authz.qnt
+    config: tla/cfg/M3/authz.cfg
+    bounds:
+      kind: finite-explicit-state + bounded-symbolic
+      tlc: exhaustive full finite state space
+      apalache_length: 10
+      fairness: none required for safety; paired negative control for liveness where stated
+    manifest: evidence/C-AUTH-01/run-2026-12-30/manifest.json
+    manifest_hash: cbbdee09929fafb05adbfdb30d24ae1b7497a2c4052ad6f2e884e4ff1a72bd7f
+    witness:
+    - WitnessAdminAdd
+    - WitnessNonAdminRejected
+    - WitnessGrantAndRemove
+    - WitnessRevokeAdmin
+    - WitnessNoSelfBootstrap
+    negative_control: MUT-AUTH-01
+    last_verified: '2026-12-30'
+    expires_at: '2027-12-30'
+    reviewer: independent-reviewer
+  needs_reverification: false
+  updated_at: '2026-12-30'
+- id: C-AUTH-02
+  statement: Removal eliminates the removed member/admin authority; self-removal is limited to the member itself; terminal
+    disband is absorbing and later actions are rejected without epoch/membership mutation.
+  owning_clauses:
+  - app-components/admin-policy-v1.md#removal@sha256:101bf0af61f2fd2946993b4f7e5aa1dff77729f892917ac767404bb8706e6d0e
+  - protocol-core/member-departure.md#behavior@sha256:4e018eabd23f0f7516ca10eadc6123f61009efb409a6269cbc7c9f628a72a6af
+  - protocol-core/member-departure.md#selfremove-commits@sha256:b7e0fa6801cfbc6a0de7525e564dbe82a13d77d6a43a56bd834606c695802aca
+  - protocol-core/member-departure.md#realizing-removal@sha256:4079dfa8e41adf0a651f0aa485c870bb6a6ef6763d0584518febddfd718fbc4d
+  - app-components/group-lifecycle-v1.md#disband-update-and-commit-shape@sha256:59d311eba8f3a16ccd6dee1e757fe8a78ba554956ee329ab1d3a24ab4a51b889
+  - app-components/account-devices-v1.md#removal@sha256:4a3d4c27eb0fc045ff92e09db0e2c60d7fc8bdee066c177acf15243a154fd3c2
+  threat_refs:
+  - G3
+  - G5
+  - T5
+  - SC-012
+  - SC-013
+  - SC-015
+  - SC-069
+  assumptions:
+  - A3
+  - A5
+  contracts:
+  - authentication
+  - mls-operations
+  - durable-recovery
+  draft: false
+  normative: true
+  owner: formal-model-engineer
+  reviewer: independent-reviewer
+  status: active
+  blocked_by: []
+  evidence:
+  - class: model-checked-bounded
+    model: protocol/authz.qnt
+    config: tla/cfg/M3/authz.cfg
+    bounds:
+      kind: finite-explicit-state + bounded-symbolic
+      tlc: exhaustive full finite state space
+      apalache_length: 10
+      fairness: none required for safety; paired negative control for liveness where stated
+    manifest: evidence/C-AUTH-02/run-2026-12-30/manifest.json
+    manifest_hash: 4365641115e40a2d73e4216c49876665b485d05226102a042718f97d9bf4bf39
+    witness:
+    - WitnessGrantAndRemove
+    - WitnessSelfRemove
+    - WitnessDisbandTerminal
+    negative_control: MUT-AUTH-02
+    last_verified: '2026-12-30'
+    expires_at: '2027-12-30'
+    reviewer: independent-reviewer
+  needs_reverification: false
+  updated_at: '2026-12-30'

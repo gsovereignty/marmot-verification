@@ -1,0 +1,28 @@
+{
+  "adapter_ids": [
+    "mdk"
+  ],
+  "additional_before_trace_paths": [],
+  "after_trace_path": "conformance/corpus/regressions/traces/REG-M-05.after.json",
+  "before_trace_path": "conformance/corpus/regressions/traces/REG-M-05.before.json",
+  "defect_mode": "M-05",
+  "expected_behavior": "deferred commit expiry uses authenticated source_epoch, not fork_epoch",
+  "expected_classification_after": "matched",
+  "expected_classification_before": "implementation_deviance",
+  "implementation_expected_after_fix": "pass",
+  "implementation_expected_before_fix": "fail",
+  "minimized_prefix_events_before": 1,
+  "model_default_property_result": "pass",
+  "model_expected_result": "pass",
+  "pinned_commits": {
+    "after": "conforming-fixture",
+    "before": "a6431708cad3"
+  },
+  "property_id": "P-CONV-SOURCE-EPOCH-01",
+  "regression_id": "REG-M-05",
+  "source_finding": "M-05",
+  "specification_obligations": [
+    "protocol-core/convergence.md#convergence-policy@L119-L120/14"
+  ],
+  "trace_or_test_path": "conformance/corpus/regressions/traces/REG-M-05.before.json"
+}

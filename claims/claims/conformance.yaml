@@ -1,0 +1,107 @@
+claims:
+- id: C-CONF-01
+  statement: Neutral trace schema v1 and adapter contract accept valid synthetic traces, explicitly report unsupported/unobserved
+    facts, reject secret-leaking/malformed traces, and are implementable without MDK or Quint Connect dependencies.
+  owning_clauses:
+  - foundation/conformance.md#crash-and-restart-scenarios@sha256:22093c9ef078deceba25b827da706fb110714177c4343008a8d4e15b989481c1
+  - foundation/conformance.md#exporter-commitment@sha256:67e00c71fb5b56787bd04a8f192f5b599a2491b23b3a6efb5a95e9accf0f58e0
+  - protocol-core/inbound-processing.md#application-visible-output@sha256:5244679f50db0a3a656e53d0c77c9e153cca9bc7b01b376d168e14813373bfc6
+  threat_refs:
+  - G4
+  - G5
+  - SC-060
+  - SC-067
+  assumptions:
+  - A4
+  - A6
+  contracts:
+  - durable-recovery
+  - external-acknowledgements
+  draft: false
+  normative: true
+  owner: formal-lead
+  reviewer: independent-reviewer
+  status: active
+  blocked_by: []
+  evidence:
+  - class: implementation-tested
+    adapter: neutral-contract-suite + MDK/Rust adapter + Android/TypeScript fallback adapter
+    contract_suite: conformance/contract_test.py
+    negative_control: NC-CONF-01
+    manifest: evidence/C-CONF-01/run-2026-12-30/manifest.json
+    manifest_hash: ebc6f49d3acf341faa39da5a019b0e227e4d793acc4a7062fb58e87ca817e525
+    reviewer: independent-reviewer
+    last_verified: '2026-12-30'
+    expires_at: '2027-12-30'
+  needs_reverification: false
+  updated_at: '2026-12-30'
+- id: C-CONF-02
+  statement: Two independent implementation adapters pass the neutral conformance contract tests on synthetic model-generated
+    traces and each fails deliberate negative-control defect traces.
+  owning_clauses:
+  - foundation/conformance.md#crash-and-restart-scenarios@sha256:22093c9ef078deceba25b827da706fb110714177c4343008a8d4e15b989481c1
+  - protocol-core/inbound-processing.md#message-identity@sha256:e87bae4676a94ed79a6635b73cc8bb3f0ae98e8c280d1fd99ac5203ff5f1f925
+  - foundation/errors.md#dispositions@sha256:d6e71b3e656ff2faba4fafd74cfab6804933f153e0f45f5f931e5feed2e3ea5e
+  threat_refs:
+  - G4
+  - G5
+  - SC-057
+  - SC-061
+  assumptions:
+  - A4
+  - A6
+  contracts:
+  - durable-recovery
+  - external-acknowledgements
+  draft: false
+  normative: true
+  owner: formal-lead
+  reviewer: independent-reviewer
+  status: active
+  blocked_by: []
+  evidence:
+  - class: implementation-tested
+    adapter: mdk/formal/adapter (Rust) + whitenoise-android/formal/adapter-ts (TypeScript fallback per ADR-005)
+    contract_suite: conformance/contract_test.py
+    negative_control: NC-CONF-02
+    manifest: evidence/C-CONF-02/run-2026-12-30/manifest.json
+    manifest_hash: ff89e84d7e00ccf509027a411a60f4383bd8c22ad9f28ff0a7681454f8f93e65
+    reviewer: independent-reviewer
+    last_verified: '2026-12-30'
+    expires_at: '2027-12-30'
+  needs_reverification: false
+  updated_at: '2026-12-30'
+- id: C-ENC-01
+  statement: The published suite-slot derivation vector (d_primary = 0x11*32, ciphersuite 0x0020) matches the specified canonical
+    SHA-256 preimage and output; codec verification remains out of v1 scope.
+  owning_clauses:
+  - foundation/key-packages.md#devices-and-publication-slots@sha256:7bde4d86129b3cfc9d066e400b0f346b73021ff8ddcc5ac952d66f04ec37838f
+  - foundation/canonical-encoding.md#tuple-and-preimage-boundaries@sha256:f3959971c87ba0c85057fd5a5f114b303d010b9bf35582ce4638217bd3d2ac5c
+  threat_refs:
+  - G2
+  - T1
+  - SC-041
+  assumptions:
+  - A1
+  - A2
+  contracts:
+  - randomness
+  - mls-operations
+  draft: false
+  normative: true
+  owner: formal-model-engineer
+  reviewer: independent-reviewer
+  status: active
+  blocked_by: []
+  evidence:
+  - class: implementation-tested
+    adapter: byte-vector-differential script (conformance/corpora/slot_derivation_vector.json)
+    contract_suite: conformance/codec_vectors_test.py
+    negative_control: NC-ENC-01
+    manifest: evidence/C-ENC-01/run-2026-12-30/manifest.json
+    manifest_hash: 6ee5d9bf74a40505b2b8ed46412d47d4966db08dab60cd1fd00afc9509205893
+    reviewer: independent-reviewer
+    last_verified: '2026-12-30'
+    expires_at: '2027-12-30'
+  needs_reverification: false
+  updated_at: '2026-12-30'

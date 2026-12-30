@@ -1,0 +1,113 @@
+{
+  "events": [
+    {
+      "action_name": "deferred_reclass",
+      "nondeterminism_choices": {},
+      "observation_status": "observed",
+      "observations": {
+        "canonical_epoch": 0,
+        "canonical_state_projection_digest": "07c94e369e4d9dfe96f811ff085f8a825dbfd66d6d0f7b9b9bb162405e144960",
+        "deferred": [],
+        "delivered": [],
+        "dispositions": {
+          "commit": "stale"
+        },
+        "event_records": [
+          {
+            "category": "deferred_expired",
+            "disposition": "stale",
+            "type": "deferred_reclass"
+          }
+        ],
+        "invalidated": [],
+        "membership_admin_lifecycle_projection": {
+          "admins": [],
+          "lifecycle": "Stable",
+          "members": []
+        },
+        "selected_branch_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "stale": []
+      },
+      "post_state_digest": "07c94e369e4d9dfe96f811ff085f8a825dbfd66d6d0f7b9b9bb162405e144960",
+      "pre_state_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "refusal_category": null,
+      "semantic_inputs": {
+        "canonical_tip": 9,
+        "commit": {
+          "fork_epoch": 1,
+          "source_epoch": 3
+        },
+        "max_rewind": 5
+      },
+      "step_index": 0
+    }
+  ],
+  "final_state": {
+    "canonical_projection": {
+      "canonical": {
+        "admins": [],
+        "epoch": 0,
+        "lifecycle": "Stable",
+        "members": [],
+        "selected_branch": null,
+        "state_id": "deferred_reclass"
+      },
+      "deferred": [],
+      "delivered": [],
+      "dispositions": {
+        "commit": "stale"
+      },
+      "domain": "deferred_reclass",
+      "domain_events": [
+        {
+          "category": "deferred_expired",
+          "disposition": "stale",
+          "type": "deferred_reclass"
+        }
+      ],
+      "events": [
+        {
+          "category": "deferred_expired",
+          "disposition": "stale",
+          "type": "deferred_reclass"
+        }
+      ],
+      "invalidated": [],
+      "stale": []
+    },
+    "deferred": [],
+    "delivered": [],
+    "dispositions": {
+      "commit": "stale"
+    },
+    "invalidated": [],
+    "stale": [],
+    "state_digest": "07c94e369e4d9dfe96f811ff085f8a825dbfd66d6d0f7b9b9bb162405e144960",
+    "unobserved_fields": [],
+    "unreported": []
+  },
+  "header": {
+    "adapter_id": "mdk",
+    "adapter_version": "conforming-conforming-fixture",
+    "implementation_commit": "conforming-fixture",
+    "implementation_tree_digest": "36fa4a99f37d0f1ba1589d8da2bfbbc029a1c817eda87d674a8cd2f14aebb3e7",
+    "model_revision": "formal-verification-spec-v2",
+    "redaction_flags": {
+      "identities_pseudonymized": true,
+      "keys_and_signatures_redacted": true,
+      "live_ingestion": false,
+      "payload_plaintext_redacted": true,
+      "synthetic_only": true
+    },
+    "run_id": "run-74c9064c4694b48fd2e208e7",
+    "scenario_id": "REG-M-11-after",
+    "scenario_seed": 0,
+    "spec_commit": "2f213a42850c",
+    "supported_features": [
+      "deferred_reclass"
+    ],
+    "toolchain_digest": "40e348921cec1350f019e92f963cb8242faff63390e190d829593a15da93aeb7",
+    "unsupported_observations": []
+  },
+  "schema_version": "2.0"
+}

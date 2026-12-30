@@ -1,0 +1,146 @@
+claims:
+- id: C-RET-01
+  statement: The retained anchor and rollback horizon bound replay; commits older than the anchor are stale BeyondAnchor;
+    missing retained state inside the horizon enters Unrecoverable while a missing parent is deferred.
+  owning_clauses:
+  - protocol-core/retained-history.md#retained-anchor@sha256:30eadcf120d78324955fd0dea0704446bfc74158d0517a1d644e0ee6c5068212
+  - protocol-core/retained-history.md#retained-cryptographic-material@sha256:7b73f62f18eae85bcec7636673792657ba351cd334d8069db13c643c95b1b1fc
+  - protocol-core/retained-history.md#late-commits@sha256:aefbcce4e69338373e9f1087f0f7e777852b41a786445f52d9999b40861e0dad
+  - protocol-core/retained-history.md#pruning@sha256:731a0b438ced13f67ae96336756bcb62b1d778bef8343ee78e7ed39c393d6be4
+  - protocol-core/group-state.md#unrecoverable-cases@sha256:f1c762f19b9b9966b312ff3e0f1308d2de5d1a66aafb6f152f6c387c36f46e65
+  threat_refs:
+  - G4
+  - G5
+  - T2
+  - SC-057
+  - SC-068
+  assumptions:
+  - A4
+  - A5
+  - A6
+  contracts:
+  - durable-recovery
+  - mls-operations
+  draft: false
+  normative: true
+  owner: formal-model-engineer
+  reviewer: independent-reviewer
+  status: active
+  blocked_by: []
+  evidence:
+  - class: model-checked-bounded
+    model: protocol/retained_history.qnt
+    config: tla/cfg/M2/retained_history.cfg
+    bounds:
+      kind: finite-explicit-state + bounded-symbolic
+      tlc: exhaustive full finite state space
+      apalache_length: 10
+      fairness: none required for safety; paired negative control for liveness where stated
+    manifest: evidence/C-RET-01/run-2026-12-30/manifest.json
+    manifest_hash: 031c8f3fe0a6ef773824012158e1e466e55ad975dc061a4a578dd0338f408289
+    witness:
+    - WitnessPruneAnchor
+    - WitnessLateCommitStale
+    - WitnessMissingMaterialUnrecoverable
+    - WitnessMissingParentDeferred
+    - WitnessRepairUnrecoverable
+    negative_control: MUT-RET-01
+    last_verified: '2026-12-30'
+    expires_at: '2027-12-30'
+    reviewer: independent-reviewer
+  needs_reverification: false
+  updated_at: '2026-12-30'
+- id: C-RET-02
+  statement: App-payload messages outside the retained app-payload window expire stale; future-epoch app messages may remain
+    deferred; delivery never occurs outside the window.
+  owning_clauses:
+  - protocol-core/retained-history.md#app-payload-retention@sha256:0bc1675586459ad8c4f59aa5159983ea899721c9548b2bf8482ecdb37cc96845
+  - protocol-core/retained-history.md#late-commits@sha256:aefbcce4e69338373e9f1087f0f7e777852b41a786445f52d9999b40861e0dad
+  - protocol-core/inbound-processing.md#stale-input@sha256:3c2584fe61a0f672b56cbb9b583abe3231e8a76b4551cb0318598f43d343f1b7
+  threat_refs:
+  - G4
+  - G5
+  - T2
+  - SC-010
+  - SC-023
+  assumptions:
+  - A4
+  - A6
+  contracts:
+  - durable-recovery
+  - mls-operations
+  draft: false
+  normative: true
+  owner: formal-model-engineer
+  reviewer: independent-reviewer
+  status: active
+  blocked_by: []
+  evidence:
+  - class: model-checked-bounded
+    model: protocol/retained_history.qnt
+    config: tla/cfg/M2/retained_history.cfg
+    bounds:
+      kind: finite-explicit-state + bounded-symbolic
+      tlc: exhaustive full finite state space
+      apalache_length: 10
+      fairness: none required for safety; paired negative control for liveness where stated
+    manifest: evidence/C-RET-02/run-2026-12-30/manifest.json
+    manifest_hash: 6e22b0b9132209ecd4067278615ad0d33a19fd9fd951dbc9be2bfbe82181d814
+    witness:
+    - WitnessPayloadInsideWindow
+    - WitnessPayloadExpired
+    - WitnessFuturePayloadDeferred
+    negative_control: MUT-RET-02
+    last_verified: '2026-12-30'
+    expires_at: '2027-12-30'
+    reviewer: independent-reviewer
+  needs_reverification: false
+  updated_at: '2026-12-30'
+- id: C-APP-01
+  statement: An app-payload witness quorum requires at least the pinned number of distinct senders within the app-payload
+    window; witness boost is bounded by max_witness_override_depth; delivery never comes from an unselected or stale branch
+    epoch.
+  owning_clauses:
+  - protocol-core/convergence.md#app-payload-witnesses@sha256:6fefc433a86dca95f69643f7397e273de35f7096f12701a5613b6e3d47a17d50
+  - protocol-core/convergence.md#applying-the-selected-branch@sha256:f48ddd93894c6d832cef3b80dee6d65c864c7bf41f479c06de81102d7e635cb0
+  - protocol-core/inbound-processing.md#delivered-app-payloads@sha256:8cd0a90e482cd62aac4a6a338289c548510c425c8afe23ffd9df6a6c8be52d9e
+  threat_refs:
+  - G4
+  - G5
+  - T2
+  - SC-016
+  - SC-061
+  assumptions:
+  - A4
+  contracts:
+  - clocks
+  - mls-operations
+  draft: false
+  normative: true
+  owner: formal-model-engineer
+  reviewer: independent-reviewer
+  status: active
+  blocked_by: []
+  evidence:
+  - class: model-checked-bounded
+    model: protocol/app_witness.qnt
+    config: tla/cfg/M2/app_witness.cfg
+    bounds:
+      kind: finite-explicit-state + bounded-symbolic
+      tlc: exhaustive full finite state space
+      apalache_length: 10
+      fairness: none required for safety; paired negative control for liveness where stated
+    manifest: evidence/C-APP-01/run-2026-12-30/manifest.json
+    manifest_hash: 29c9d7584aff4d3742cc9f97ee15876d053d08aaf45f11c83c724c65a0f7e784
+    witness:
+    - WitnessQuorum
+    - WitnessOneSenderNotQuorum
+    - WitnessSelectedDelivery
+    - WitnessExpireWitness
+    - WitnessFutureWitnessDeferred
+    negative_control: MUT-APP-01
+    last_verified: '2026-12-30'
+    expires_at: '2027-12-30'
+    reviewer: independent-reviewer
+  needs_reverification: false
+  updated_at: '2026-12-30'

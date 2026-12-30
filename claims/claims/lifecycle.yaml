@@ -1,0 +1,103 @@
+claims:
+- id: C-LIFE-01
+  statement: Lifecycle states, legal transitions, local gates and convergence-status combinations prevent outbound preparation
+    while leaving/disbanding/reinitializing/removed or unsettled.
+  owning_clauses:
+  - protocol-core/group-state.md#lifecycle-states@sha256:56c7e23016fba7d7973e483b21518b379505708229a0eb29f74b2ad3d7eec430
+  - protocol-core/group-state.md#legal-transitions@sha256:a35bbb9995f98b3129f152ab3c83c1efa5ce2ffe26e2ef76cd577dd8fac48996
+  - protocol-core/group-state.md#convergence-status@sha256:f5fc689f3da56fdfbd17a44bc2a933f5a894701451ac67a42be3036e7ed3f5bb
+  - protocol-core/group-state.md#local-actions-during-convergence@sha256:0d2f9f7653cb4f2da982e5e628a6506b472236e2866ee159a2d089b8441e0f32
+  - protocol-core/member-departure.md#behavior@sha256:4e018eabd23f0f7516ca10eadc6123f61009efb409a6269cbc7c9f628a72a6af
+  - app-components/group-lifecycle-v1.md#disband-update-and-commit-shape@sha256:59d311eba8f3a16ccd6dee1e757fe8a78ba554956ee329ab1d3a24ab4a51b889
+  threat_refs:
+  - G3
+  - G5
+  - T5
+  - SC-015
+  - SC-057
+  - SC-071
+  assumptions:
+  - A5
+  - A6
+  contracts:
+  - durable-recovery
+  - mls-operations
+  draft: false
+  normative: true
+  owner: formal-model-engineer
+  reviewer: independent-reviewer
+  status: active
+  blocked_by: []
+  evidence:
+  - class: model-checked-bounded
+    model: protocol/lifecycle.qnt
+    config: tla/cfg/M2/lifecycle.cfg
+    bounds:
+      kind: finite-explicit-state + bounded-symbolic
+      tlc: exhaustive full finite state space
+      apalache_length: 10
+      fairness: none required for safety; paired negative control for liveness where stated
+    manifest: evidence/C-LIFE-01/run-2026-12-30/manifest.json
+    manifest_hash: ec69d65e0dbe190539126a4fc895df8c044fc3cb4f10836ba94493c7a4a6d814
+    witness:
+    - WitnessPending
+    - WitnessMerging
+    - WitnessFailPublish
+    - WitnessLeaving
+    - WitnessDisbanding
+    - WitnessReinitializing
+    - WitnessRemoved
+    negative_control: MUT-LIFE-01
+    last_verified: '2026-12-30'
+    expires_at: '2027-12-30'
+    reviewer: independent-reviewer
+  needs_reverification: false
+  updated_at: '2026-12-30'
+- id: C-LIFE-02
+  statement: Terminal Disbanded/Reinitialized states are absorbing and settled; Unrecoverable has the required shape and only
+    a verified repair path returns to Stable; a removed local copy is inactive.
+  owning_clauses:
+  - protocol-core/group-state.md#unrecoverable-cases@sha256:f1c762f19b9b9966b312ff3e0f1308d2de5d1a66aafb6f152f6c387c36f46e65
+  - protocol-core/group-state.md#legal-transitions@sha256:a35bbb9995f98b3129f152ab3c83c1efa5ce2ffe26e2ef76cd577dd8fac48996
+  - protocol-core/group-state.md#lifecycle-states@sha256:56c7e23016fba7d7973e483b21518b379505708229a0eb29f74b2ad3d7eec430
+  - protocol-core/member-departure.md#realizing-removal@sha256:4079dfa8e41adf0a651f0aa485c870bb6a6ef6763d0584518febddfd718fbc4d
+  threat_refs:
+  - G3
+  - G5
+  - T5
+  - SC-015
+  - SC-068
+  assumptions:
+  - A5
+  - A6
+  contracts:
+  - durable-recovery
+  draft: false
+  normative: true
+  owner: formal-model-engineer
+  reviewer: independent-reviewer
+  status: active
+  blocked_by: []
+  evidence:
+  - class: model-checked-bounded
+    model: protocol/lifecycle.qnt
+    config: tla/cfg/M2/lifecycle.cfg
+    bounds:
+      kind: finite-explicit-state + bounded-symbolic
+      tlc: exhaustive full finite state space
+      apalache_length: 10
+      fairness: none required for safety; paired negative control for liveness where stated
+    manifest: evidence/C-LIFE-02/run-2026-12-30/manifest.json
+    manifest_hash: 28b366b675be88b0664e2a32a3acf74ecd94e6902c8cc4623e139e27ff30a357
+    witness:
+    - WitnessDisband
+    - WitnessReinit
+    - WitnessUnrecoverable
+    - WitnessRepair
+    - WitnessRemoved
+    negative_control: MUT-LIFE-02
+    last_verified: '2026-12-30'
+    expires_at: '2027-12-30'
+    reviewer: independent-reviewer
+  needs_reverification: false
+  updated_at: '2026-12-30'

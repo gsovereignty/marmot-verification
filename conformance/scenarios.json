@@ -1,0 +1,227 @@
+{
+  "schema_version": "1.0",
+  "seed_default": 12345,
+  "note": "Synthetic model-generated scenarios only; no live traces, payload plaintext, keys or real identities.",
+  "scenarios": [
+    {
+      "id": "publication_ack_apply",
+      "model": "protocol/publication.qnt",
+      "config": "tla/cfg/M1/publication.cfg",
+      "actions": [
+        "init",
+        "prepare2",
+        "attemptPublish",
+        "ackSuccess",
+        "applyConfirmed",
+        "observeEffect"
+      ],
+      "expected_final": {
+        "lifecycle": 0,
+        "canonicalEpoch": 1,
+        "canonicalCommit": 2,
+        "pendingCommit": -1,
+        "pendingEpoch": -1,
+        "pendingAcked": false,
+        "attemptPossible": false,
+        "effectPending": 0,
+        "confirmedCommits": [
+          2
+        ],
+        "appliedCommits": [
+          2
+        ],
+        "attemptedCommits": [
+          2
+        ],
+        "effectLog": [
+          2
+        ],
+        "exposedEpoch": 1,
+        "exposedCommit": 2
+      },
+      "expectations": [
+        {
+          "type": "action_order",
+          "before": "ackSuccess",
+          "after": "applyConfirmed"
+        },
+        {
+          "type": "unique_values",
+          "field": "effectLog"
+        },
+        {
+          "type": "observer_consistency"
+        },
+        {
+          "type": "required_events",
+          "actions": [
+            "init",
+            "prepare2",
+            "attemptPublish",
+            "ackSuccess",
+            "applyConfirmed",
+            "observeEffect"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "publication_restart",
+      "model": "protocol/publication.qnt",
+      "config": "tla/cfg/M1/publication.cfg",
+      "actions": [
+        "init",
+        "prepare2",
+        "attemptPublish",
+        "restart"
+      ],
+      "expected_final": {
+        "lifecycle": 1,
+        "canonicalEpoch": 0,
+        "canonicalCommit": 0,
+        "pendingCommit": 2,
+        "pendingEpoch": 1,
+        "pendingAcked": false,
+        "attemptPossible": true,
+        "attemptedCommits": [
+          2
+        ],
+        "confirmedCommits": [],
+        "appliedCommits": []
+      },
+      "expectations": [
+        {
+          "type": "required_events",
+          "actions": [
+            "init",
+            "prepare2",
+            "attemptPublish",
+            "restart"
+          ]
+        },
+        {
+          "type": "stable_pending_identity",
+          "field": "pendingCommit",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "lifecycle_confirm_apply",
+      "model": "protocol/lifecycle.qnt",
+      "config": "tla/cfg/M2/lifecycle.cfg",
+      "actions": [
+        "init",
+        "prepareCommit",
+        "confirmPublish",
+        "applyLocal"
+      ],
+      "expected_final": {
+        "lifecycle": 0,
+        "convStatus": 2,
+        "pendingCommit": false,
+        "leaving": false,
+        "disbanding": false,
+        "reinitializing": false,
+        "removed": false,
+        "canonicalEpoch": 1,
+        "everTerminal": false
+      },
+      "expectations": [
+        {
+          "type": "required_events",
+          "actions": [
+            "init",
+            "prepareCommit",
+            "confirmPublish",
+            "applyLocal"
+          ]
+        },
+        {
+          "type": "action_order",
+          "before": "confirmPublish",
+          "after": "applyLocal"
+        }
+      ]
+    },
+    {
+      "id": "convergence_select",
+      "model": "protocol/convergence.qnt",
+      "config": "tla/cfg/M2/convergence.cfg",
+      "actions": [
+        "init",
+        "deliverA4",
+        "deliverA5"
+      ],
+      "expected_final": {
+        "passPhase": 0,
+        "clock": 0,
+        "passBaseEpoch": 6,
+        "retainedAnchor": 1,
+        "canonicalTipEpoch": 6,
+        "admittedA": [
+          4,
+          5
+        ],
+        "winnerA": 5,
+        "frozenBatch": [],
+        "selected": -1,
+        "appliedBranch": -1,
+        "lifecycle": 0
+      },
+      "expectations": [
+        {
+          "type": "required_events",
+          "actions": [
+            "init",
+            "deliverA4",
+            "deliverA5"
+          ]
+        },
+        {
+          "type": "deterministic_winner",
+          "admitted": [
+            4,
+            5
+          ],
+          "winner": 5
+        }
+      ]
+    },
+    {
+      "id": "retained_prune",
+      "model": "protocol/retained_history.qnt",
+      "config": "tla/cfg/M2/retained_history.cfg",
+      "actions": [
+        "init",
+        "advanceTip",
+        "advanceTip"
+      ],
+      "expected_final": {
+        "tip": 7,
+        "anchor": 2,
+        "lifecycle": 0,
+        "missingMaterial": false,
+        "deferredCommits": [],
+        "deliveredPayloads": [],
+        "stalePayloads": [],
+        "deferredPayloads": []
+      },
+      "expectations": [
+        {
+          "type": "required_events",
+          "actions": [
+            "init",
+            "advanceTip",
+            "advanceTip"
+          ]
+        },
+        {
+          "type": "horizon_bound",
+          "maxRewind": 5,
+          "appWindow": 5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "adapter_ids": [
+    "mdk"
+  ],
+  "additional_before_trace_paths": [],
+  "after_trace_path": "conformance/corpus/regressions/traces/REG-M-14.after.json",
+  "before_trace_path": "conformance/corpus/regressions/traces/REG-M-14.before.json",
+  "defect_mode": "M-14",
+  "expected_behavior": "repeated phase tag is ignored and kind 9 message is ordinary chat",
+  "expected_classification_after": "matched",
+  "expected_classification_before": "implementation_deviance",
+  "implementation_expected_after_fix": "pass",
+  "implementation_expected_before_fix": "fail",
+  "minimized_prefix_events_before": 1,
+  "model_default_property_result": "pass",
+  "model_expected_result": "pass",
+  "pinned_commits": {
+    "after": "conforming-fixture",
+    "before": "a6431708cad3"
+  },
+  "property_id": "P-AGENT-TAG-01",
+  "regression_id": "REG-M-14",
+  "source_finding": "M-14",
+  "specification_obligations": [
+    "features/agents-in-chats.md#states@L158-L159/1",
+    "features/agents-in-chats.md#tags@L132-L133/1",
+    "features/agents-in-chats.md#unknown-unreadable-and-retired-shapes@L660-L663/3",
+    "features/agents-in-chats.md#where-an-item-sits@L467-L468/1",
+    "features/agents-in-chats.md#where-an-item-sits@L471-L472/2"
+  ],
+  "trace_or_test_path": "conformance/corpus/regressions/traces/REG-M-14.before.json"
+}

@@ -1,0 +1,220 @@
+claims:
+- id: C-PUB-01
+  statement: A locally generated group-state change never becomes canonical before confirmed publication; unconfirmed canonical
+    state is impossible.
+  owning_clauses:
+  - protocol-core/publish-lifecycle.md#rule@sha256:1811f85d988d4d0509d5d745258c8ec9c18fa3efe2cd5f55c4456e79c41cef09
+  - protocol-core/publish-lifecycle.md#publish-obligation@sha256:544b0cf47eb9b9aed0fd1e8350b39d423fbc32c215f2543b9f6d60d0b0c57f7c
+  - protocol-core/group-messaging.md#publish-before-apply@sha256:adbccada593bc2419eba692d3bc4991763b9015231f7baa7f6184f55c284c53c
+  - protocol-core/durability.md#publish-interruption-boundaries@sha256:a8b09afc069cd05f76a3557ddfcd8ea4df7b785ce8c259769a84f811688cdb18
+  threat_refs:
+  - G5
+  - T7
+  - SC-060
+  - SC-067
+  assumptions:
+  - A6
+  - A7
+  contracts:
+  - external-acknowledgements
+  - durable-recovery
+  - mls-operations
+  draft: false
+  normative: true
+  owner: formal-lead
+  reviewer: independent-reviewer
+  status: active
+  blocked_by: []
+  evidence:
+  - class: model-checked-bounded
+    model: protocol/publication.qnt
+    config: tla/cfg/M1/publication.cfg
+    bounds:
+      kind: finite-explicit-state + bounded-symbolic
+      tlc: exhaustive full finite state space
+      apalache_length: 10
+      fairness: none required for safety; paired negative control for liveness where stated
+    manifest: evidence/C-PUB-01/run-2026-12-30/manifest.json
+    manifest_hash: 921da0cc5fd521618c9082f23401a7a9e982719ba579d1f52f716afb3e20d171
+    witness:
+    - WitnessPreparedAndConfirmed
+    - WitnessApplyOnce
+    negative_control: MUT-PUB-01
+    last_verified: '2026-12-30'
+    expires_at: '2027-12-30'
+    reviewer: independent-reviewer
+  needs_reverification: false
+  updated_at: '2026-12-30'
+- id: C-PUB-02
+  statement: An uncertain or attempted publication obligation survives restart with stable identity and is never silently
+    replaced or forgotten.
+  owning_clauses:
+  - protocol-core/durability.md#recoverable-protocol-facts@sha256:b2cdd2bf3419f0159622fd42c71caade5257ad9a5b1c30f92c3ffe71c546eebc
+  - protocol-core/durability.md#restart-equivalence@sha256:561587b6ba75f9117f95310cce0a09c9d869eb8a0d09f43bf2226bf700571d6d
+  - protocol-core/publish-lifecycle.md#publish-obligation@sha256:544b0cf47eb9b9aed0fd1e8350b39d423fbc32c215f2543b9f6d60d0b0c57f7c
+  threat_refs:
+  - G5
+  - T2
+  - SC-060
+  assumptions:
+  - A6
+  - A7
+  contracts:
+  - durable-recovery
+  - external-acknowledgements
+  draft: false
+  normative: true
+  owner: formal-lead
+  reviewer: independent-reviewer
+  status: active
+  blocked_by: []
+  evidence:
+  - class: model-checked-bounded
+    model: protocol/publication.qnt
+    config: tla/cfg/M1/publication.cfg
+    bounds:
+      kind: finite-explicit-state + bounded-symbolic
+      tlc: exhaustive full finite state space
+      apalache_length: 10
+      fairness: none required for safety; paired negative control for liveness where stated
+    manifest: evidence/C-PUB-02/run-2026-12-30/manifest.json
+    manifest_hash: accbb33bfa263b1f56974e47a55c1d80d55fcb3d9cad54bd49948ec9f57ffc90
+    witness:
+    - WitnessRestartPreservesUncertain
+    negative_control:
+    - MUT-PUB-02
+    - MUT-PUB-04
+    last_verified: '2026-12-30'
+    expires_at: '2027-12-30'
+    reviewer: independent-reviewer
+  needs_reverification: false
+  updated_at: '2026-12-30'
+- id: C-PUB-03
+  statement: A stable effective output identity is emitted at most once and every applied commit has an accounted observer
+    effect.
+  owning_clauses:
+  - protocol-core/durability.md#observer-atomic-transitions@sha256:257a9c64b7ee1b1991a0051d12801175b3dad1396f7f400ec05fa456f6eb140f
+  - protocol-core/durability.md#application-effects-after-restart@sha256:b515d615f3a80c76fb3323bf27af70d3e3bf4aa71d562ee37e775f6185605f32
+  - protocol-core/publish-lifecycle.md#publish-obligation@sha256:544b0cf47eb9b9aed0fd1e8350b39d423fbc32c215f2543b9f6d60d0b0c57f7c
+  threat_refs:
+  - G5
+  - T7
+  - SC-067
+  assumptions:
+  - A6
+  contracts:
+  - durable-recovery
+  draft: false
+  normative: true
+  owner: formal-lead
+  reviewer: independent-reviewer
+  status: active
+  blocked_by: []
+  evidence:
+  - class: model-checked-bounded
+    model: protocol/publication.qnt
+    config: tla/cfg/M1/publication.cfg
+    bounds:
+      kind: finite-explicit-state + bounded-symbolic
+      tlc: exhaustive full finite state space
+      apalache_length: 10
+      fairness: none required for safety; paired negative control for liveness where stated
+    manifest: evidence/C-PUB-03/run-2026-12-30/manifest.json
+    manifest_hash: 0d8e2d073e0ddf3038c3deb3ffd0916d32f4850fa4960697583c2e578f7866ee
+    witness:
+    - WitnessApplyOnce
+    negative_control: MUT-PUB-03
+    last_verified: '2026-12-30'
+    expires_at: '2027-12-30'
+    reviewer: independent-reviewer
+  needs_reverification: false
+  updated_at: '2026-12-30'
+- id: C-PUB-04
+  statement: The exposed canonical projection matches the applied canonical commit and never exposes an unapplied commit or
+    a mixed projection.
+  owning_clauses:
+  - protocol-core/durability.md#observer-atomic-transitions@sha256:257a9c64b7ee1b1991a0051d12801175b3dad1396f7f400ec05fa456f6eb140f
+  - protocol-core/publish-lifecycle.md#publish-obligation@sha256:544b0cf47eb9b9aed0fd1e8350b39d423fbc32c215f2543b9f6d60d0b0c57f7c
+  - protocol-core/durability.md#restart-equivalence@sha256:561587b6ba75f9117f95310cce0a09c9d869eb8a0d09f43bf2226bf700571d6d
+  threat_refs:
+  - G5
+  - T7
+  - SC-060
+  - SC-067
+  assumptions:
+  - A6
+  contracts:
+  - durable-recovery
+  - mls-operations
+  draft: false
+  normative: true
+  owner: formal-lead
+  reviewer: independent-reviewer
+  status: active
+  blocked_by: []
+  evidence:
+  - class: model-checked-bounded
+    model: protocol/publication.qnt
+    config: tla/cfg/M1/publication.cfg
+    bounds:
+      kind: finite-explicit-state + bounded-symbolic
+      tlc: exhaustive full finite state space
+      apalache_length: 10
+      fairness: none required for safety; paired negative control for liveness where stated
+    manifest: evidence/C-PUB-04/run-2026-12-30/manifest.json
+    manifest_hash: a5e6c44ab015abbcc63cefd25c97b8bcb5676708abea86c44c1ae313749f370b
+    witness:
+    - WitnessApplyOnce
+    negative_control: MUT-PUB-05
+    last_verified: '2026-12-30'
+    expires_at: '2027-12-30'
+    reviewer: independent-reviewer
+  needs_reverification: false
+  updated_at: '2026-12-30'
+- id: C-WELCOME-01
+  statement: After epoch 1 is canonical, Welcome delivery obligations are independent per invitee, deduplicated, retryable
+    after failure, and do not mutate canonical state; no Welcome is delivered before canonical epoch 1.
+  owning_clauses:
+  - protocol-core/joining.md#delivery@sha256:f3ff40599a547354fc5c91e18d7ce329b43d4b97966eae916adeee2b3de3ab36
+  - protocol-core/joining.md#receiving-flow@sha256:b40555b7733685089f6b539ca05c17de0f41a7abb59f584aa8f2f064b7c804db
+  - protocol-core/joining.md#failure-behavior@sha256:5ebcd33f3759882e762ae8942ba2d828047c62d88a180e3cc69aa41aa1f6e676
+  - protocol-core/durability.md#application-effects-after-restart@sha256:b515d615f3a80c76fb3323bf27af70d3e3bf4aa71d562ee37e775f6185605f32
+  threat_refs:
+  - G5
+  - T2
+  - SC-028
+  - SC-029
+  assumptions:
+  - A6
+  - A7
+  contracts:
+  - external-acknowledgements
+  - durable-recovery
+  draft: false
+  normative: true
+  owner: formal-lead
+  reviewer: independent-reviewer
+  status: active
+  blocked_by: []
+  evidence:
+  - class: model-checked-bounded
+    model: protocol/welcome.qnt
+    config: tla/cfg/M1/welcome.cfg
+    bounds:
+      kind: finite-explicit-state + bounded-symbolic
+      tlc: exhaustive full finite state space
+      apalache_length: 10
+      fairness: none required for safety; paired negative control for liveness where stated
+    manifest: evidence/C-WELCOME-01/run-2026-12-30/manifest.json
+    manifest_hash: 53e668850082561f69755c8a2f049ac8cbc4c083189291bbaf49f3dc9b03fca8
+    witness:
+    - WitnessSeparateObligations
+    - WitnessFailThenRetry
+    - WitnessBothDelivered
+    - WitnessRestartPreservesObligation
+    negative_control: MUT-WELCOME-01
+    last_verified: '2026-12-30'
+    expires_at: '2027-12-30'
+    reviewer: independent-reviewer
+  needs_reverification: false
+  updated_at: '2026-12-30'

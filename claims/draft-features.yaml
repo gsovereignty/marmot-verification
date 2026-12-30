@@ -1,0 +1,91 @@
+schema_version: 1
+policy: Draft/superseded/retired features are draft-only or non-normative and cannot
+  support active guarantees or SC status upgrades. Re-review required on adoption
+  or PR merge.
+features:
+- id: push-v2
+  name: marmot-push-v2 notifications
+  status: draft
+  owning_surface: features/push-notifications.md
+  issues:
+  - '#460'
+  - '#540'
+  review_trigger: adoption PR / merge
+  last_reviewed: '2026-12-30'
+- id: leafnode-0x8013
+  name: LeafNode 0x8013 / leaf-instance-v1
+  status: draft
+  owning_surface: app-components/leaf-instance-v1.md
+  issues:
+  - '#460'
+  - '#540'
+  review_trigger: adoption PR / merge
+  last_reviewed: '2026-12-30'
+- id: account-proof-v3
+  name: account identity proof v3 (0x8011)
+  status: draft
+  owning_surface: app-components/account-identity-proof-v3.md
+  issues:
+  - '#538'
+  review_trigger: adoption PR / merge
+  last_reviewed: '2026-12-30'
+- id: suite-0x0020
+  name: provisional hybrid PQ ciphersuite 0x0020
+  status: provisional/draft
+  owning_surface: foundation/mls-protocol.md
+  issues: []
+  review_trigger: adoption/standardization
+  last_reviewed: '2026-12-30'
+- id: preview-quic
+  name: QUIC preview/agent text stream
+  status: retired
+  owning_surface: transports/quic.md; app-components/agent-text-stream-quic-v1.md
+  issues: []
+  review_trigger: new feature/ADR
+  last_reviewed: '2026-12-30'
+- id: moderation
+  name: group content moderation v1
+  status: draft
+  owning_surface: features/content-moderation.md
+  issues: []
+  review_trigger: adoption PR
+  last_reviewed: '2026-12-30'
+- id: ratchet-tree-ref
+  name: ratchet tree reference v1
+  status: draft
+  owning_surface: features/ratchet-tree-reference.md
+  issues: []
+  review_trigger: adoption PR
+  last_reviewed: '2026-12-30'
+- id: device-group-pairing
+  name: device group / device roster / pairing
+  status: draft or mixed (push v1 adopted)
+  owning_surface: features/device-group.md; features/device-pairing.md; app-components/device-roster-v1.md
+  issues:
+  - '#411'
+  - '#455'
+  review_trigger: adoption PR / issue resolution
+  last_reviewed: '2026-12-30'
+- id: group-reinit
+  name: ReInit protocol-core/app-component/feature
+  status: draft
+  owning_surface: protocol-core/reinit.md; app-components/group-reinit-v1.md; features/group-reinit.md
+  issues:
+  - '#572'
+  - '#5252'
+  review_trigger: 'adoption PR / merge of #572'
+  last_reviewed: '2026-12-30'
+- id: account-sync
+  name: account sync and device roster
+  status: draft
+  owning_surface: features/account-sync.md; app-components/device-roster-v1.md
+  issues: []
+  review_trigger: adoption PR
+  last_reviewed: '2026-12-30'
+codec_verification_gate:
+  v1_budgeted: false
+  current_evidence: Byte vectors, fuzz, property/differential tests labeled implementation-tested
+    only; no verified codec claim.
+  trigger: If a load-bearing codec/parser lacks adequate implementation-tested coverage,
+    approve a separately funded EverParse-style or Dafny/F* reference-evaluator package
+    with release-gating differential tests against Rust and claim linkage.

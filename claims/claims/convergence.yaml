@@ -1,0 +1,216 @@
+claims:
+- id: C-CONV-01
+  statement: Branch comparison is a total deterministic order; the incremental winner equals the set-level selector, and equal
+    admitted evidence yields identical selection and dispositions independent of arrival order or scheduling.
+  owning_clauses:
+  - protocol-core/convergence.md#guarantees-and-assumptions@sha256:d76a6208a126203cf984982f8afc16b322761739de242b6c8340dea2cfd94170
+  - protocol-core/convergence.md#convergence-policy@sha256:e07b71db880881429f50a5cee7152a4a4cd67646482fdfacb106f524eaa33650
+  - protocol-core/convergence.md#candidate-branches@sha256:ad917d14c303c83a4fecc4d6de698c181ec64039cb205ff84b099db371fdeb0f
+  - protocol-core/convergence.md#eligibility@sha256:ed4e054639013b595c8e384a6ed69227127bd3a6a380133c0dace96d51c90c2f
+  - protocol-core/convergence.md#branch-selection@sha256:e408553d6d2e7bc09a62c09793bb3df7f136beebe24b6bcb51a62c1d37100434
+  - protocol-core/convergence.md#same-epoch-races@sha256:17da350f12187377ce2dcc3008f45f94d9cd51f7b92988899781e60a5b466295
+  threat_refs:
+  - G4
+  - T2
+  - T5
+  - SC-016
+  - SC-017
+  assumptions:
+  - A4
+  contracts:
+  - mls-operations
+  - clocks
+  draft: false
+  normative: true
+  owner: formal-model-engineer
+  reviewer: independent-reviewer
+  status: active
+  blocked_by: []
+  evidence:
+  - class: model-checked-bounded
+    model: protocol/convergence.qnt
+    config: tla/cfg/M2/convergence.cfg
+    bounds:
+      kind: finite-explicit-state + bounded-symbolic
+      tlc: exhaustive full finite state space
+      apalache_length: 3
+      fairness: none required for safety; paired negative control for liveness where stated
+    manifest: evidence/C-CONV-01/run-2026-12-30/manifest.json
+    manifest_hash: 092644e5f7a4ab4cf82910bef2e3b11ea56de003e72ee60891c5131a28c21561
+    witness:
+    - WitnessSelectionTieBreak
+    - WitnessQuorumBeatsPrivileged
+    - WitnessPriorityTieBreak
+    - WitnessHorizonExcludes
+    negative_control: MUT-CONV-01
+    last_verified: '2026-12-30'
+    expires_at: '2027-12-30'
+    reviewer: independent-reviewer
+  needs_reverification: false
+  updated_at: '2026-12-30'
+- id: C-CONV-02
+  statement: Selected branches are eligible inside the rollback horizon and retained anchor; witness boost is bounded; effective
+    outputs never deliver a losing branch or pre-cutoff linear edge as settled canonical state.
+  owning_clauses:
+  - protocol-core/convergence.md#app-payload-witnesses@sha256:6fefc433a86dca95f69643f7397e273de35f7096f12701a5613b6e3d47a17d50
+  - protocol-core/convergence.md#eligibility@sha256:ed4e054639013b595c8e384a6ed69227127bd3a6a380133c0dace96d51c90c2f
+  - protocol-core/convergence.md#branch-selection@sha256:e408553d6d2e7bc09a62c09793bb3df7f136beebe24b6bcb51a62c1d37100434
+  - protocol-core/convergence.md#applying-the-selected-branch@sha256:f48ddd93894c6d832cef3b80dee6d65c864c7bf41f479c06de81102d7e635cb0
+  - protocol-core/retained-history.md#retained-anchor@sha256:30eadcf120d78324955fd0dea0704446bfc74158d0517a1d644e0ee6c5068212
+  threat_refs:
+  - G4
+  - G5
+  - T2
+  - SC-016
+  - SC-061
+  assumptions:
+  - A4
+  contracts:
+  - mls-operations
+  - clocks
+  draft: false
+  normative: true
+  owner: formal-model-engineer
+  reviewer: independent-reviewer
+  status: active
+  blocked_by: []
+  evidence:
+  - class: model-checked-bounded
+    model: protocol/convergence.qnt
+    config: tla/cfg/M2/convergence.cfg
+    bounds:
+      kind: finite-explicit-state + bounded-symbolic
+      tlc: exhaustive full finite state space
+      apalache_length: 3
+      fairness: none required for safety; paired negative control for liveness where stated
+    manifest: evidence/C-CONV-02/run-2026-12-30/manifest.json
+    manifest_hash: 743904fa3e84b64c55023a77fa54a10503f76a15d4793c97d08718e345166b8d
+    witness:
+    - WitnessHorizonExcludes
+    - WitnessQuorumBeatsPrivileged
+    - WitnessPriorityTieBreak
+    negative_control: MUT-CONV-02
+    last_verified: '2026-12-30'
+    expires_at: '2027-12-30'
+    reviewer: independent-reviewer
+  needs_reverification: false
+  updated_at: '2026-12-30'
+- id: C-CONV-03
+  statement: A convergence pass uses one non-restarted collection window with fixed cutoff, freezes the exact admitted batch,
+    and resolves deterministically using only that frozen batch.
+  owning_clauses:
+  - protocol-core/convergence.md#convergence-policy@sha256:e07b71db880881429f50a5cee7152a4a4cd67646482fdfacb106f524eaa33650
+  - protocol-core/convergence.md#fork-detection@sha256:7f36f3cc91adea597416eed334d3829fc8a70a8361c6e3a86c88619de10596a8
+  - protocol-core/convergence.md#candidate-branches@sha256:ad917d14c303c83a4fecc4d6de698c181ec64039cb205ff84b099db371fdeb0f
+  - protocol-core/durability.md#convergence-interruption-boundaries@sha256:a0de73cccc05403584b18725d54e75a50a1a82ed3172c05b46f6dfff64ccc2be
+  threat_refs:
+  - G4
+  - G5
+  - T2
+  - SC-061
+  - SC-017
+  assumptions:
+  - A4
+  - A5
+  contracts:
+  - clocks
+  - durable-recovery
+  - mls-operations
+  draft: false
+  normative: true
+  owner: formal-model-engineer
+  reviewer: independent-reviewer
+  status: active
+  blocked_by: []
+  evidence:
+  - class: model-checked-bounded
+    model: protocol/convergence.qnt
+    config: tla/cfg/M2/convergence.cfg
+    bounds:
+      kind: finite-explicit-state + bounded-symbolic
+      tlc: exhaustive full finite state space
+      apalache_length: 3
+      fairness: none required for safety; paired negative control for liveness where stated
+    manifest: evidence/C-CONV-03/run-2026-12-30/manifest.json
+    manifest_hash: 777114565a93f3617d438a0425d917a562691ffb40851410f2370f2347da46fa
+    witness:
+    - WitnessFrozenResolution
+    - WitnessSelectionTieBreak
+    negative_control: MUT-CONV-03
+    last_verified: '2026-12-30'
+    expires_at: '2027-12-30'
+    reviewer: independent-reviewer
+  needs_reverification: false
+  updated_at: '2026-12-30'
+- id: C-CONV-04
+  statement: Applying a selected branch updates canonical tip and lifecycle together; terminal Disbanded/Reinitialized selections
+    move only to their terminal lifecycle and never apply a non-selected branch effect.
+  owning_clauses:
+  - protocol-core/convergence.md#applying-the-selected-branch@sha256:f48ddd93894c6d832cef3b80dee6d65c864c7bf41f479c06de81102d7e635cb0
+  - protocol-core/group-state.md#legal-transitions@sha256:a35bbb9995f98b3129f152ab3c83c1efa5ce2ffe26e2ef76cd577dd8fac48996
+  threat_refs:
+  - G4
+  - G5
+  - T5
+  - SC-015
+  - SC-087
+  assumptions:
+  - A4
+  contracts:
+  - mls-operations
+  - durable-recovery
+  draft: false
+  normative: true
+  owner: formal-model-engineer
+  reviewer: independent-reviewer
+  status: active
+  blocked_by: []
+  evidence:
+  - class: model-checked-bounded
+    model: protocol/convergence.qnt
+    config: tla/cfg/M2/convergence.cfg
+    bounds:
+      kind: finite-explicit-state + bounded-symbolic
+      tlc: exhaustive full finite state space
+      apalache_length: 3
+      fairness: none required for safety; paired negative control for liveness where stated
+    manifest: evidence/C-CONV-04/run-2026-12-30/manifest.json
+    manifest_hash: f3f6b1515d9a6db59025887ae73a343269f8f1fb33af837b7725268abb94abd0
+    witness:
+    - WitnessSelectedApply
+    - WitnessDisbandTransition
+    - WitnessReinitTransition
+    negative_control: MUT-CONV-04
+    last_verified: '2026-12-30'
+    expires_at: '2027-12-30'
+    reviewer: independent-reviewer
+  needs_reverification: false
+  updated_at: '2026-12-30'
+- id: C-CONV-05
+  statement: The disputed fork_epoch scoring on batched prefixes/nested forks and u64::MAX saturation ties from mdk#5127 is
+    under-specified and receives no normative guarantee.
+  owning_clauses:
+  - protocol-core/convergence.md#fork-detection@sha256:7f36f3cc91adea597416eed334d3829fc8a70a8361c6e3a86c88619de10596a8
+  - protocol-core/convergence.md#same-epoch-races@sha256:17da350f12187377ce2dcc3008f45f94d9cd51f7b92988899781e60a5b466295
+  threat_refs:
+  - G4
+  - SC-016
+  assumptions:
+  - A4
+  contracts:
+  - mls-operations
+  draft: false
+  normative: true
+  owner: formal-model-engineer
+  reviewer: independent-reviewer
+  status: active
+  blocked_by:
+  - mdk#5127
+  evidence:
+  - class: uncovered
+    reason: Ambiguous batched-prefix/nested-fork scoring and u64::MAX saturation tie rule; abstract nondeterministic boundary
+      only in convergence.qnt; non-normative impl-current variant is regression-only.
+    owner: formal-model-engineer
+    blocker: mdk#5127 spec decision and regression trace
+  needs_reverification: true
+  updated_at: '2026-12-30'

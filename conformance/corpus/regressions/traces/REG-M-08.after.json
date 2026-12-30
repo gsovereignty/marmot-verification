@@ -1,0 +1,128 @@
+{
+  "events": [
+    {
+      "action_name": "lifecycle_transition",
+      "nondeterminism_choices": {},
+      "observation_status": "observed",
+      "observations": {
+        "canonical_epoch": 1,
+        "canonical_state_projection_digest": "ebac08301e219f35152d7689af4e01dcf3588d535e8aa3e17bb85f1db7b3c5b3",
+        "deferred": [],
+        "delivered": [],
+        "dispositions": {
+          "lifecycle": "Stable"
+        },
+        "event_records": [
+          {
+            "lifecycle": "Recovering",
+            "observable": true,
+            "observed": true,
+            "type": "lifecycle_observing"
+          },
+          {
+            "lifecycle": "Stable",
+            "terminal": false,
+            "type": "lifecycle_final"
+          }
+        ],
+        "invalidated": [],
+        "membership_admin_lifecycle_projection": {
+          "admins": [],
+          "lifecycle": "Stable",
+          "members": []
+        },
+        "selected_branch_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "stale": []
+      },
+      "post_state_digest": "ebac08301e219f35152d7689af4e01dcf3588d535e8aa3e17bb85f1db7b3c5b3",
+      "pre_state_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "refusal_category": null,
+      "semantic_inputs": {
+        "candidate_kind": "fork",
+        "observe": true,
+        "select": "continue"
+      },
+      "step_index": 0
+    }
+  ],
+  "final_state": {
+    "canonical_projection": {
+      "canonical": {
+        "admins": [],
+        "epoch": 1,
+        "lifecycle": "Stable",
+        "members": [],
+        "selected_branch": null,
+        "state_id": "lifecycle_transition"
+      },
+      "deferred": [],
+      "delivered": [],
+      "dispositions": {
+        "lifecycle": "Stable"
+      },
+      "domain": "lifecycle_transition",
+      "domain_events": [
+        {
+          "lifecycle": "Recovering",
+          "observable": true,
+          "observed": true,
+          "type": "lifecycle_observing"
+        },
+        {
+          "lifecycle": "Stable",
+          "terminal": false,
+          "type": "lifecycle_final"
+        }
+      ],
+      "events": [
+        {
+          "lifecycle": "Recovering",
+          "observable": true,
+          "observed": true,
+          "type": "lifecycle_observing"
+        },
+        {
+          "lifecycle": "Stable",
+          "terminal": false,
+          "type": "lifecycle_final"
+        }
+      ],
+      "invalidated": [],
+      "stale": []
+    },
+    "deferred": [],
+    "delivered": [],
+    "dispositions": {
+      "lifecycle": "Stable"
+    },
+    "invalidated": [],
+    "stale": [],
+    "state_digest": "ebac08301e219f35152d7689af4e01dcf3588d535e8aa3e17bb85f1db7b3c5b3",
+    "unobserved_fields": [],
+    "unreported": []
+  },
+  "header": {
+    "adapter_id": "mdk",
+    "adapter_version": "conforming-conforming-fixture",
+    "implementation_commit": "conforming-fixture",
+    "implementation_tree_digest": "36fa4a99f37d0f1ba1589d8da2bfbbc029a1c817eda87d674a8cd2f14aebb3e7",
+    "model_revision": "formal-verification-spec-v2",
+    "redaction_flags": {
+      "identities_pseudonymized": true,
+      "keys_and_signatures_redacted": true,
+      "live_ingestion": false,
+      "payload_plaintext_redacted": true,
+      "synthetic_only": true
+    },
+    "run_id": "run-12640b2698a2efd822b6668a",
+    "scenario_id": "REG-M-08-after",
+    "scenario_seed": 0,
+    "spec_commit": "2f213a42850c",
+    "supported_features": [
+      "lifecycle"
+    ],
+    "toolchain_digest": "40e348921cec1350f019e92f963cb8242faff63390e190d829593a15da93aeb7",
+    "unsupported_observations": []
+  },
+  "schema_version": "2.0"
+}

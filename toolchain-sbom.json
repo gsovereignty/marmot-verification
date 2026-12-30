@@ -1,0 +1,111 @@
+{
+  "bom_format": "marmot-toolchain-sbom@2",
+  "components": [
+    {
+      "environment_relpath": "apalache-0.62.4/apalache/bin/apalache-mc",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE file present in offline Apalache bundle",
+      "name": "apalache",
+      "required": true,
+      "sha256": "f8d4643705369d0642d9345a479e7cc8b7929710dc966e7f9a374bf03e526fe4",
+      "version": "0.62.4"
+    },
+    {
+      "environment_relpath": "jdk-21/bin/java",
+      "license": "GPL-2.0-only WITH Classpath-exception-2.0",
+      "license_basis": "OpenJDK 21",
+      "name": "java",
+      "required": true,
+      "sha256": "3a9b3b3baf049705b6745fde447c0f05826579d24125030cb88d1ef3d621452f",
+      "version": "21."
+    },
+    {
+      "environment_relpath": "PATH:lean",
+      "license": "Apache-2.0",
+      "license_basis": "Lean 4",
+      "name": "lean",
+      "required": false,
+      "sha256": "3875e1caeaf77f74be618b344fa8a6f53b33a844f41e9a0b85bd54571dfb0d51",
+      "version": "4.33.1"
+    },
+    {
+      "environment_relpath": "maude/maude",
+      "license": "NOASSERTION",
+      "license_basis": "Maude 3.5.1 binary; license file not present in offline bundle",
+      "name": "maude",
+      "required": false,
+      "sha256": "266eed04679fde6029a18e5e2b1828223d4a7169ac55503aa15d67e126792fbf",
+      "version": "3.5.1"
+    },
+    {
+      "environment_relpath": "PATH:node",
+      "license": "MIT",
+      "license_basis": "Node.js license",
+      "name": "node",
+      "required": true,
+      "sha256": "87026f4b570ee090c0e0b48e8c6586ede31952695aac2b0021cc67e44987d511",
+      "version": "v26.5.0"
+    },
+    {
+      "environment_relpath": "PATH:python3",
+      "license": "PSF-2.0",
+      "license_basis": "Python Software Foundation License 2.0 (Python 3.15.2)",
+      "name": "python3",
+      "required": true,
+      "sha256": "0f407a0ac747337b659538c9560e4fdd48b354dbdbe0a143276b56ee23899fb7",
+      "version": "3.15.2"
+    },
+    {
+      "environment_relpath": "quint/node_modules/.bin/quint",
+      "license": "Apache-2.0",
+      "license_basis": "Quint (Informal Systems) Apache-2.0",
+      "name": "quint",
+      "required": true,
+      "sha256": "76a2c2fedd383d5f7b9df2f7f7387f76989a34cb357f4ab95e29fca30824baf1",
+      "version": "0.35.1"
+    },
+    {
+      "environment_relpath": "tamarin/tamarin-prover/1.12.0/bin/tamarin-prover",
+      "license": "GPL-3.0-or-later",
+      "license_basis": "LICENSE file in tamarin-prover 1.12.0 offline bundle is GNU GPL v3",
+      "name": "tamarin",
+      "required": false,
+      "sha256": "d6e6d38366501f51c2b417dab9fd1dbb1ac43f4b4dd701d9c152e3f7a2f1188f",
+      "version": "1.12.0"
+    },
+    {
+      "environment_relpath": "tlc/tla2tools-v1.7.4.jar",
+      "license": "NOASSERTION",
+      "license_basis": "TLA+ Tools jar; SPDX license not asserted by offline jar manifest",
+      "name": "tlc",
+      "required": true,
+      "sha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
+      "version": "1.7.4"
+    },
+    {
+      "environment_relpath": "PATH:z3",
+      "license": "MIT",
+      "license_basis": "Z3 license",
+      "name": "z3",
+      "required": false,
+      "sha256": "537a502af2f4013a8e887beebe525a0dae84918a61ff545991e36dfda07ed6d7",
+      "version": "4.16.0"
+    }
+  ],
+  "descriptor_digest": "91b29fb91e297f5156cd6bd1f57a55643f69642879f547469988f39156ba199d",
+  "environment_id": "marmot-formal-hermetic-v2",
+  "generated_by": "scripts/generate_sbom.py",
+  "license_policy": "License identifiers are a best-effort inventory for release review; NOASSERTION means the offline bundle does not contain an authoritative license declaration and must be audited before redistribution.",
+  "offline_manifest_digest": "ceed82487cb6a87e8d7f62d695601b7b754f1e9284d9dbd1c21eee75ea689626",
+  "python_dependencies": [
+    {
+      "license": "MIT",
+      "license_basis": "PyYAML package metadata / MIT license",
+      "name": "PyYAML",
+      "required": true,
+      "version": "6.0.4"
+    }
+  ],
+  "schema_version": 2,
+  "toolchain_digest": "715fe869a339ed1d82e41e59d37b1fb650d378ac7b05aa388a636f62f48dbddb"
+}

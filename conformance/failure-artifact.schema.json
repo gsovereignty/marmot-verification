@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://marmot.example/formal/conformance/failure-artifact.schema.json",
+  "title": "Marmot conformance failure artifact v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "claim_id",
+    "model_spec_revision",
+    "model_hash",
+    "config",
+    "bounds",
+    "seed",
+    "tool_versions",
+    "failing_event_index",
+    "expected",
+    "observed",
+    "minimal_reproducer_commands",
+    "adapter_id",
+    "implementation_commit",
+    "redaction_flag",
+    "artifact_hash",
+    "category",
+    "tracked_issue"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "claim_id": {
+      "type": "string",
+      "pattern": "^C-[A-Z]+-[0-9]{2}$"
+    },
+    "model_spec_revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "config": {
+      "type": "string",
+      "minLength": 1
+    },
+    "bounds": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tool_versions": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "failing_event_index": {
+      "type": "integer",
+      "minimum": -1
+    },
+    "expected": {
+      "type": "object"
+    },
+    "observed": {
+      "type": "object"
+    },
+    "minimal_reproducer_commands": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "adapter_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "implementation_commit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "redaction_flag": {
+      "const": true
+    },
+    "artifact_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "schema",
+        "privacy",
+        "expectation",
+        "adapter_negative_control",
+        "implementation_defect"
+      ]
+    },
+    "tracked_issue": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

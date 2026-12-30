@@ -1,0 +1,49 @@
+schema_version: 1
+# Adapter registry. Live repository adapters require building the pinned Rust/Kotlin/Swift/TypeScript
+# implementations; where that is not delivered hermetically, live_status is explicitly "unsupported"
+# and fixture defect-mode transcripts are used only for regression/conformance self-tests.
+adapters:
+  - adapter_id: reference-conforming-adapter
+    repository: oracle/spec-ref
+    implementation_commit: reference-model
+    adapter_version: 1.0.0
+    live_status: supported
+    fixture_status: conforming
+    supported_features: [convergence, lifecycle, reinit, authz, welcome, agents, deferred_reclass]
+    defect_modes: []
+  - adapter_id: mdk
+    repository: ../mdk
+    implementation_commit: a6431708cad3
+    adapter_version: audit-a6431708
+    live_status: unsupported
+    live_unsupported_reason: Rust/OpenMLS build and runtime harness not executed by the offline verification entry point
+    fixture_status: regression-traces
+    supported_features: [convergence, lifecycle, reinit, authz, welcome, deferred_reclass]
+    defect_modes: [M-01, M-02, M-03, M-04, M-05, M-06, M-07, M-08, M-09, M-10, M-11, M-12, M-13, M-14]
+  - adapter_id: whitenoise-android
+    repository: ../whitenoise-android
+    implementation_commit: 3aec51d5395a
+    adapter_version: audit-3aec51d5395a
+    live_status: unsupported
+    live_unsupported_reason: Android Gradle instrumentation device harness not executed by the offline verification entry point
+    fixture_status: regression-traces
+    supported_features: [agents]
+    defect_modes: [C-01, C-01-extra, C-02, C-03]
+  - adapter_id: ios-macos
+    repository: ../whitenoise-ios; ../whitenoise-mac
+    implementation_commit: cb2ae8cf3b51
+    adapter_version: audit-cb2ae8cf3b51
+    live_status: unsupported
+    live_unsupported_reason: UniFFI xcframework build not executed by the offline verification entry point
+    fixture_status: none
+    supported_features: [agents]
+    defect_modes: []
+  - adapter_id: typescript
+    repository: ../whitenoise-web
+    implementation_commit: 34c1283a08aa
+    adapter_version: audit-34c1283a08aa
+    live_status: unsupported
+    live_unsupported_reason: no independent MLS protocol implementation; marketing/documentation site
+    fixture_status: none
+    supported_features: []
+    defect_modes: []

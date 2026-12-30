@@ -1,0 +1,107 @@
+claims:
+- id: C-REINIT-01
+  statement: 'Draft ReInit model: device groups reject ReInit, ciphersuite downgrade is rejected, creator binding and old-group
+    terminalization hold, G_new installation atomically erases resumption PSK and unused offers, and aborted offers produce
+    no partial G_new.'
+  owning_clauses:
+  - protocol-core/reinit.md#non-device-groups-only@sha256:f743bb86c1318c0ae5ac62167c213d1f1a3dca8862f92df421d4cb1ef271ebd8
+  - protocol-core/reinit.md#allowed-ciphersuite-transitions@sha256:546e5e7c31510d60ba1788156555aee967aa92ba0c90b7e7e0ae573ed61bd19e
+  - protocol-core/reinit.md#pre-reinit-preparation-and-commit-invariants@sha256:95b9f258f443d0bf96151f1ab2157fdbce6080d2f536d05d214ccc422183bad1
+  - protocol-core/reinit.md#phase-2@sha256:28562f50fb42ce19ef8a22bb3650b3f59f31d497befe651e0a49963c93642532
+  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@sha256:d68dfc6fef0826de207839fc827cef29785c8bd61b81b865ac20d6e0b6b13569
+  - protocol-core/reinit.md#predecessor-psk-abandonment-deadline@sha256:c97d1aef3ef6a1f7deae0a2eafae363e7ecd6b595a7dc65d5923d60cf2b69472
+  threat_refs:
+  - G3
+  - G5
+  - T5
+  - SC-087
+  - SC-088
+  - SC-069
+  - SC-071
+  assumptions:
+  - A2
+  - A3
+  - A6
+  contracts:
+  - durable-recovery
+  - mls-operations
+  - authentication
+  draft: true
+  normative: false
+  owner: formal-model-engineer
+  reviewer: independent-reviewer
+  status: proposed
+  blocked_by:
+  - protocol-core/reinit.md is draft; adoption required before active guarantee
+  evidence:
+  - class: model-checked-bounded
+    model: protocol/reinit.qnt
+    config: tla/cfg/M3/reinit.cfg
+    bounds:
+      kind: finite-explicit-state + bounded-symbolic
+      tlc: exhaustive full finite state space
+      apalache_length: 10
+      fairness: none required for safety; paired negative control for liveness where stated
+    manifest: evidence/C-REINIT-01/run-2026-12-30/manifest.json
+    manifest_hash: 279563adb048f5032329ec4797819c41d49d61cc88b0e0e8033cf81f17be76d1
+    witness:
+    - WitnessRejectDeviceGroup
+    - WitnessRejectDowngrade
+    - WitnessSelectPhase1
+    - WitnessInstallGnew
+    - WitnessAbortNoPartialGnew
+    - WitnessRestartPreservesInfo
+    negative_control: MUT-REINIT-01
+    last_verified: '2026-12-30'
+    expires_at: '2027-12-30'
+    reviewer: independent-reviewer
+    note: Draft-only bounded model; does not support an active guarantee.
+  needs_reverification: false
+  updated_at: '2026-12-30'
+- id: C-REINIT-02
+  statement: 'Draft ReInit model: accepted ReInit Welcome deduplication and durable restart do not install an accepted Welcome
+    twice or resurrect erased resumption PSK material.'
+  owning_clauses:
+  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@sha256:d68dfc6fef0826de207839fc827cef29785c8bd61b81b865ac20d6e0b6b13569
+  - protocol-core/reinit.md#phase-2@sha256:28562f50fb42ce19ef8a22bb3650b3f59f31d497befe651e0a49963c93642532
+  - protocol-core/reinit.md#non-reinit-welcomes-and-successor-id-guards@sha256:cf26b7e3286cc295c9e5c785f1da60735150908dcd0cd76e0025350e2c33507b
+  - protocol-core/durability.md#restart-equivalence@sha256:561587b6ba75f9117f95310cce0a09c9d869eb8a0d09f43bf2226bf700571d6d
+  threat_refs:
+  - G3
+  - G5
+  - T5
+  - SC-087
+  assumptions:
+  - A2
+  - A6
+  contracts:
+  - durable-recovery
+  - mls-operations
+  draft: true
+  normative: false
+  owner: formal-model-engineer
+  reviewer: independent-reviewer
+  status: proposed
+  blocked_by:
+  - protocol-core/reinit.md is draft; adoption required before active guarantee
+  evidence:
+  - class: model-checked-bounded
+    model: protocol/reinit.qnt
+    config: tla/cfg/M3/reinit.cfg
+    bounds:
+      kind: finite-explicit-state + bounded-symbolic
+      tlc: exhaustive full finite state space
+      apalache_length: 10
+      fairness: none required for safety; paired negative control for liveness where stated
+    manifest: evidence/C-REINIT-02/run-2026-12-30/manifest.json
+    manifest_hash: 1588ceabaaa52d2a7af3300ef90b7ce601019e1ef7f705f0740764bbd55abd7b
+    witness:
+    - WitnessDuplicateWelcome
+    - WitnessRestartPreservesInfo
+    negative_control: MUT-REINIT-02
+    last_verified: '2026-12-30'
+    expires_at: '2027-12-30'
+    reviewer: independent-reviewer
+    note: Draft-only bounded model; does not support an active guarantee.
+  needs_reverification: false
+  updated_at: '2026-12-30'

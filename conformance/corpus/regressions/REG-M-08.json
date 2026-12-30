@@ -1,0 +1,34 @@
+{
+  "adapter_ids": [
+    "mdk"
+  ],
+  "additional_before_trace_paths": [],
+  "after_trace_path": "conformance/corpus/regressions/traces/REG-M-08.after.json",
+  "before_trace_path": "conformance/corpus/regressions/traces/REG-M-08.before.json",
+  "defect_mode": "M-08",
+  "expected_behavior": "Recovering lifecycle is retained and observable after admitting candidate",
+  "expected_classification_after": "matched",
+  "expected_classification_before": "implementation_deviance",
+  "implementation_expected_after_fix": "pass",
+  "implementation_expected_before_fix": "fail",
+  "minimized_prefix_events_before": 1,
+  "model_default_property_result": "pass",
+  "model_expected_result": "pass",
+  "pinned_commits": {
+    "after": "conforming-fixture",
+    "before": "a6431708cad3"
+  },
+  "property_id": "P-LIFE-RECOVER-01",
+  "regression_id": "REG-M-08",
+  "source_finding": "M-08",
+  "specification_obligations": [
+    "protocol-core/group-state.md#legal-transitions@L120-L121/1",
+    "protocol-core/group-state.md#legal-transitions@L128-L128/2",
+    "protocol-core/group-state.md#legal-transitions@L131-L131/3",
+    "protocol-core/group-state.md#legal-transitions@L140-L141/5",
+    "protocol-core/group-state.md#legal-transitions@L141-L142/6",
+    "protocol-core/group-state.md#lifecycle-states@L34-L34/3",
+    "protocol-core/group-state.md#local-actions-during-convergence@L213-L214/2"
+  ],
+  "trace_or_test_path": "conformance/corpus/regressions/traces/REG-M-08.before.json"
+}

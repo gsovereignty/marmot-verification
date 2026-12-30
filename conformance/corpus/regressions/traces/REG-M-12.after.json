@@ -1,0 +1,124 @@
+{
+  "events": [
+    {
+      "action_name": "authz_commit",
+      "nondeterminism_choices": {},
+      "observation_status": "observed",
+      "observations": {
+        "canonical_epoch": 0,
+        "canonical_state_projection_digest": "7367b8617b1fce54480bac5a58a297f0dd07c8a1a7488541f91ce2960b2e84e1",
+        "deferred": [],
+        "delivered": [],
+        "dispositions": {
+          "commit": "authorization_failed"
+        },
+        "event_records": [
+          {
+            "accepted": false,
+            "reason": "committer_is_leaving_sender",
+            "type": "authz_commit"
+          }
+        ],
+        "invalidated": [],
+        "membership_admin_lifecycle_projection": {
+          "admins": [],
+          "lifecycle": "Stable",
+          "members": []
+        },
+        "selected_branch_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "stale": []
+      },
+      "post_state_digest": "7367b8617b1fce54480bac5a58a297f0dd07c8a1a7488541f91ce2960b2e84e1",
+      "pre_state_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "refusal_category": null,
+      "semantic_inputs": {
+        "commit": {
+          "committer": "p_a1",
+          "committer_leaf": 1,
+          "kind": "self_remove",
+          "sender": "p_a1",
+          "sender_leaf": 1,
+          "source_admins": [
+            "p_a0"
+          ],
+          "source_epoch": 2,
+          "source_members": [
+            "p_a0",
+            "p_a1"
+          ],
+          "state_epoch": 2,
+          "target": "p_a1"
+        }
+      },
+      "step_index": 0
+    }
+  ],
+  "final_state": {
+    "canonical_projection": {
+      "canonical": {
+        "admins": [],
+        "epoch": 0,
+        "lifecycle": "Stable",
+        "members": [],
+        "selected_branch": null,
+        "state_id": "authz_commit"
+      },
+      "deferred": [],
+      "delivered": [],
+      "dispositions": {
+        "commit": "authorization_failed"
+      },
+      "domain": "authz_commit",
+      "domain_events": [
+        {
+          "accepted": false,
+          "reason": "committer_is_leaving_sender",
+          "type": "authz_commit"
+        }
+      ],
+      "events": [
+        {
+          "accepted": false,
+          "reason": "committer_is_leaving_sender",
+          "type": "authz_commit"
+        }
+      ],
+      "invalidated": [],
+      "stale": []
+    },
+    "deferred": [],
+    "delivered": [],
+    "dispositions": {
+      "commit": "authorization_failed"
+    },
+    "invalidated": [],
+    "stale": [],
+    "state_digest": "7367b8617b1fce54480bac5a58a297f0dd07c8a1a7488541f91ce2960b2e84e1",
+    "unobserved_fields": [],
+    "unreported": []
+  },
+  "header": {
+    "adapter_id": "mdk",
+    "adapter_version": "conforming-conforming-fixture",
+    "implementation_commit": "conforming-fixture",
+    "implementation_tree_digest": "36fa4a99f37d0f1ba1589d8da2bfbbc029a1c817eda87d674a8cd2f14aebb3e7",
+    "model_revision": "formal-verification-spec-v2",
+    "redaction_flags": {
+      "identities_pseudonymized": true,
+      "keys_and_signatures_redacted": true,
+      "live_ingestion": false,
+      "payload_plaintext_redacted": true,
+      "synthetic_only": true
+    },
+    "run_id": "run-d43a74b0c119044722cd8fea",
+    "scenario_id": "REG-M-12-after",
+    "scenario_seed": 0,
+    "spec_commit": "2f213a42850c",
+    "supported_features": [
+      "authz"
+    ],
+    "toolchain_digest": "40e348921cec1350f019e92f963cb8242faff63390e190d829593a15da93aeb7",
+    "unsupported_observations": []
+  },
+  "schema_version": "2.0"
+}

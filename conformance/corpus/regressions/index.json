@@ -1,0 +1,32 @@
+{
+  "count": 25,
+  "generated_by": "scripts/generate_regressions.py",
+  "regression_ids": [
+    "REG-M-01",
+    "REG-M-02",
+    "REG-M-03",
+    "REG-M-04",
+    "REG-M-05",
+    "REG-M-06",
+    "REG-M-07",
+    "REG-M-08",
+    "REG-M-09",
+    "REG-M-10",
+    "REG-M-11",
+    "REG-M-12",
+    "REG-M-13",
+    "REG-M-14",
+    "REG-C-01",
+    "REG-C-01-EXTRA",
+    "REG-C-02",
+    "REG-C-03",
+    "REG-P-01",
+    "REG-P-02",
+    "REG-P-03",
+    "REG-P-04",
+    "REG-P-05",
+    "REG-P-06",
+    "REG-P-07"
+  ],
+  "schema_version": 1
+}

@@ -1,0 +1,38 @@
+# macOS
+.DS_Store
+.Trashes
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# AI assistant directories
+.claude/
+.opencode/
+.cursor/
+.aider*
+
+# Editor directories and files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Local formal tool bundles and model-checker scratch output
+.formal-tools/
+_apalache-out/
+
+# Legacy local toolchain lock (machine-specific absolute paths; superseded by
+# toolchain-descriptor.json + toolchain-offline-manifest.json)
+/toolchain.lock
+
+# Generated verification outputs (regenerated deliberately from a clean
+# baseline commit via verify_all.py; evidence bundles are distributed via
+# release artifacts rather than committed)
+/evidence/
+/evaluation/
+/assurance-case.md

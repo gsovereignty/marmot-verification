@@ -1,0 +1,115 @@
+name: formal-upgrade
+
+# Manual toolchain upgrade / security review campaign. Fails closed unless the
+# candidate checkout is clean, the pinned offline toolchain archive verifies
+# (including JDK 21, TLC 1.7.4 and Apalache 0.62.4), and the full verification
+# + independent evidence re-execution succeed.
+
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: 'Upgrade/security reason and linked ADR/PR'
+        required: true
+      candidate_ref:
+        description: 'Candidate commit/ref to verify (defaults to current branch HEAD)'
+        required: false
+        default: ''
+      rollback_ref:
+        description: 'Previous known-good commit SHA for rollback'
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  MARMOT_OFFLINE: "1"
+  NO_NETWORK: "1"
+
+jobs:
+  upgrade-verification:
+    name: Toolchain upgrade full verification and rollback record
+    timeout-minutes: 90
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout candidate commit with normative spec submodule
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.candidate_ref || github.sha }}
+          fetch-depth: 0
+          clean: true
+          submodules: recursive
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.15.2'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26.5.0'
+
+      - name: Provision pinned offline toolchain archive
+        env:
+          TOOLCHAIN_URL: ${{ vars.MARMOT_FORMAL_TOOLS_URL }}
+          TOOLCHAIN_SHA256: ${{ vars.MARMOT_FORMAL_TOOLS_SHA256 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${TOOLCHAIN_URL:-}" ] || [ -z "${TOOLCHAIN_SHA256:-}" ]; then
+            echo "ERROR: pinned hermetic toolchain unavailable" >&2
+            exit 1
+          fi
+          curl -fsSL "${TOOLCHAIN_URL}" -o "${RUNNER_TEMP}/formal-tools.tar.gz"
+          echo "${TOOLCHAIN_SHA256}  ${RUNNER_TEMP}/formal-tools.tar.gz" | sha256sum -c -
+          mkdir -p "${RUNNER_TEMP}/formal-tools"
+          tar -xzf "${RUNNER_TEMP}/formal-tools.tar.gz" -C "${RUNNER_TEMP}/formal-tools"
+          echo "MARMOT_FORMAL_TOOLS=${RUNNER_TEMP}/formal-tools" >> "${GITHUB_ENV}"
+
+      - name: Record upgrade campaign metadata and rollback info
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/upgrade-record"
+          COMMIT="$(git rev-parse HEAD)"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          rec = {
+              "reason": os.environ.get("REASON", ""),
+              "candidate_commit": os.environ.get("CANDIDATE_COMMIT", ""),
+              "rollback_ref": os.environ.get("ROLLBACK_REF", ""),
+              "toolchain_descriptor_digest": None,
+              "scope": "toolchain upgrade full verification; no repository writes",
+          }
+          Path(os.environ["RUNNER_TEMP"], "upgrade-record", "record.json").write_text(json.dumps(rec, indent=2, sort_keys=True) + "\n")
+          PY
+        env:
+          REASON: ${{ inputs.reason }}
+          CANDIDATE_COMMIT: ${{ inputs.candidate_ref || github.sha }}
+          ROLLBACK_REF: ${{ inputs.rollback_ref }}
+
+      - name: Verify toolchain descriptor, manifest, SBOM and tamper tests
+        run: |
+          set -euo pipefail
+          python3 scripts/hermetic.py --json
+          python3 scripts/generate_sbom.py --check --json
+          python3 scripts/verify_all.py --mode tamper-tests --json
+
+      - name: Full verification, evidence generation and independent re-execution
+        run: |
+          set -euo pipefail
+          COMMIT="$(git rev-parse HEAD)"
+          python3 scripts/verify_all.py --mode verify --baseline "${COMMIT}" --offline --json
+          rm -rf "${RUNNER_TEMP}/evidence-bundle" "${RUNNER_TEMP}/evaluation" "${RUNNER_TEMP}/release-bundle"
+          python3 scripts/verify_all.py --mode write-evidence --baseline "${COMMIT}" --offline --out-dir "${RUNNER_TEMP}/evidence-bundle" --evaluation-dir "${RUNNER_TEMP}/evaluation" --json
+          python3 scripts/verify_all.py --mode verify-evidence --bundle "${RUNNER_TEMP}/evidence-bundle" --offline --json
+          python3 scripts/release_bundle.py --root . --evidence-bundle "${RUNNER_TEMP}/evidence-bundle" --out-dir "${RUNNER_TEMP}/release-bundle" --baseline "${COMMIT}" --json
+          python3 scripts/release_bundle.py --check --bundle "${RUNNER_TEMP}/release-bundle" --json
+
+      - name: Upload upgrade record and release bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: formal-upgrade-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/upgrade-record
+            ${{ runner.temp }}/release-bundle
+            ${{ runner.temp }}/evaluation
+          retention-days: 90

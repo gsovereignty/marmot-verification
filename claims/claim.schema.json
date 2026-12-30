@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://marmot-protocol.org/formal/claim.schema.json",
+  "title": "Marmot formal verification claim register entry (schema v2)",
+  "description": "Binds a claim to existing property IDs, obligation IDs, assumptions and result policy. Evidence class and outcome are separate enums; only active claims with all properties passed and no uncovered obligations count as assurance.",
+  "type": "object",
+  "required": [
+    "claim_id",
+    "statement",
+    "obligation_ids",
+    "property_ids",
+    "relationship",
+    "assumptions",
+    "status",
+    "result_policy",
+    "owner",
+    "reviewer",
+    "generated_result_ref"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "claim_id": {
+      "type": "string",
+      "pattern": "^C-[A-Z0-9-]+$"
+    },
+    "statement": {
+      "type": "string",
+      "minLength": 1
+    },
+    "obligation_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "property_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^P-[A-Z0-9-]+$"
+      }
+    },
+    "relationship": {
+      "enum": [
+        "all_hold",
+        "any_hold"
+      ]
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^A-[A-Z0-9-]+$"
+      }
+    },
+    "status": {
+      "enum": [
+        "active",
+        "proposed",
+        "draft"
+      ]
+    },
+    "result_policy": {
+      "enum": [
+        "all_properties_required"
+      ]
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reviewer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generated_result_ref": {
+      "type": "string",
+      "pattern": "^evaluation/report\\\\.json#/claims/C-[A-Z0-9-]+$"
+    }
+  },
+  "$defs": {
+    "evidence_class": {
+      "enum": [
+        "proved-under-assumptions",
+        "model-checked-bounded",
+        "implementation-conformance",
+        "trace-validated",
+        "ambiguity-probe",
+        "uncovered"
+      ]
+    },
+    "outcome": {
+      "enum": [
+        "passed",
+        "falsified",
+        "failed",
+        "inconclusive",
+        "unsupported",
+        "skipped",
+        "uncovered"
+      ]
+    },
+    "assurance_policy": {
+      "description": "Assurance is counted only for active claims whose result is passed: every bound property outcome is passed, property/obligation bindings exist, and no owned obligation is uncovered. falsified reports a defect/finding; failed/inconclusive/unsupported/skipped/uncovered never pass. Evidence class is recorded separately from outcome.",
+      "x-evidence-classes": {
+        "$ref": "#/$defs/evidence_class"
+      },
+      "x-outcomes": {
+        "$ref": "#/$defs/outcome"
+      }
+    }
+  }
+}

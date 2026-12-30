@@ -1,0 +1,174 @@
+{
+  "schema_version": 2,
+  "environment_id": "marmot-formal-hermetic-v2",
+  "description": "Content-addressed offline toolchain descriptor. Tools resolve by name from PATH or relocatable bundle paths; recorded commands and evidence never contain host absolute paths.",
+  "offline_bundle": {
+    "root_env": "MARMOT_FORMAL_TOOLS",
+    "fallback_relative_dir": "../.formal-tools",
+    "manifest_path": "toolchain-offline-manifest.json"
+  },
+  "normalized_env": {
+    "LC_ALL": "C",
+    "LANG": "C",
+    "TZ": "UTC",
+    "PYTHONHASHSEED": "0",
+    "SOURCE_DATE_EPOCH": "0",
+    "MARMOT_OFFLINE": "1",
+    "NO_NETWORK": "1",
+    "ELAN_TOOLCHAIN": "leanprover/lean4:v4.33.1",
+    "ELAN_OFFLINE": "1",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "tools": [
+    {
+      "name": "python3",
+      "command": "python3",
+      "env_override": "MARMOT_PYTHON_BIN",
+      "version_args": [
+        "--version"
+      ],
+      "version_prefix": "3.15.2",
+      "required": true,
+      "required_for": [
+        "verify_all",
+        "oracle",
+        "validators",
+        "conformance"
+      ],
+      "hash_content": true
+    },
+    {
+      "name": "node",
+      "command": "node",
+      "env_override": "MARMOT_NODE_BIN",
+      "version_args": [
+        "--version"
+      ],
+      "version_prefix": "v26.5.0",
+      "required": true,
+      "required_for": [
+        "quint"
+      ],
+      "hash_content": true
+    },
+    {
+      "name": "quint",
+      "command": "quint",
+      "bundle_path": "quint/node_modules/.bin/quint",
+      "env_override": "MARMOT_QUINT_BIN",
+      "alt_env_override": "QUINT_BIN",
+      "version_args": [
+        "--version"
+      ],
+      "version_prefix": "0.35.1",
+      "required": true,
+      "required_for": [
+        "quint-typecheck",
+        "property-witnesses",
+        "mutation-gate"
+      ],
+      "hash_content": true
+    },
+    {
+      "name": "java",
+      "command": "java",
+      "bundle_path": "jdk-21/bin/java",
+      "env_override": "MARMOT_JAVA_BIN",
+      "version_args": [
+        "-version"
+      ],
+      "version_prefix": "21.",
+      "required": true,
+      "required_for": [
+        "tlc",
+        "apalache"
+      ],
+      "hash_content": true,
+      "version_source": "stderr"
+    },
+    {
+      "name": "lean",
+      "command": "lean",
+      "env_override": "MARMOT_LEAN_BIN",
+      "version_args": [
+        "--version"
+      ],
+      "version_prefix": "4.33.1",
+      "required": false,
+      "required_for": [
+        "lean-proofs"
+      ],
+      "hash_content": true
+    },
+    {
+      "name": "apalache",
+      "command": "apalache-mc",
+      "bundle_path": "apalache-0.62.4/apalache/bin/apalache-mc",
+      "env_override": "MARMOT_APALACHE_BIN",
+      "version_args": [
+        "version"
+      ],
+      "version_prefix": "0.62.4",
+      "required": true,
+      "required_for": [
+        "apalache-bounded"
+      ],
+      "hash_content": true
+    },
+    {
+      "name": "tlc",
+      "bundle_path": "tlc/tla2tools-v1.7.4.jar",
+      "env_override": "MARMOT_TLC_JAR",
+      "version_prefix": "1.7.4",
+      "required": true,
+      "required_for": [
+        "tlc-bounded"
+      ],
+      "hash_content": true
+    },
+    {
+      "name": "tamarin",
+      "command": "tamarin-prover",
+      "bundle_path": "tamarin/tamarin-prover/1.12.0/bin/tamarin-prover",
+      "env_override": "MARMOT_TAMARIN_BIN",
+      "version_args": [
+        "--version"
+      ],
+      "version_prefix": "1.12.0",
+      "required": false,
+      "required_for": [
+        "tamarin-security"
+      ],
+      "hash_content": true
+    },
+    {
+      "name": "maude",
+      "command": "maude",
+      "bundle_path": "maude/maude",
+      "env_override": "MARMOT_MAUDE_BIN",
+      "version_args": [
+        "--version"
+      ],
+      "version_prefix": "3.5.1",
+      "required": false,
+      "required_for": [
+        "tamarin-security"
+      ],
+      "hash_content": true
+    },
+    {
+      "name": "z3",
+      "command": "z3",
+      "env_override": "MARMOT_Z3_BIN",
+      "version_args": [
+        "--version"
+      ],
+      "version_prefix": "4.16.0",
+      "required": false,
+      "required_for": [
+        "smt"
+      ],
+      "hash_content": true
+    }
+  ]
+}

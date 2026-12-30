@@ -1,0 +1,57 @@
+claims:
+- id: C-ID-01
+  statement: An accepted leaf binds the credential account identity to the exact MLS leaf signature key through a valid proof,
+    and an accepted app sender matches the authenticated MLS sender account and leaf key; invalid or forged proofs reject
+    without acceptance.
+  owning_clauses:
+  - foundation/identity.md#mls-credential-identity@sha256:c19224fb34547edcf66aeb45e325f7e1a8afcf2a4f5a701e9dad77f1db377d3e
+  - foundation/identity.md#account-identity-proof@sha256:34edcb9778b3a95acac533e672dadf20b8886d3992bfd9d526512d92647f30b9
+  - foundation/identity.md#devices@sha256:5822da9afe5dcddc5e06caf8f9716e2d88ac00b70139fda301d5cd48c411f288
+  - foundation/application-messages.md#receiver-authentication@sha256:9df803dfc9eebf134db0b48e1f532557f272bf8c0250788c234637f348ac0d2a
+  - app-components/account-identity-proof-v2.md#validation@sha256:6e9ec4d2da85d9c8975fd65bcb9a63190b984ca9833b26d7561f83dbdaf39279
+  - app-components/account-identity-proof-v2.md#signing-event@sha256:16e5fc6ca36d302cea6bdd34971116ee438e318bca6e83237c506cf9ca45072f
+  - app-components/account-identity-proof-v2.md#production-and-reuse@sha256:87656664267b95e95742cc01e605b90a7233e36f5c17c355ac1e73ba80786be1
+  threat_refs:
+  - G2
+  - G3
+  - T3
+  - T4
+  - SC-002
+  - SC-032
+  - SC-066
+  assumptions:
+  - A1
+  - A2
+  - A3
+  contracts:
+  - authentication
+  - mls-operations
+  draft: false
+  normative: true
+  owner: formal-model-engineer
+  reviewer: independent-reviewer
+  status: active
+  blocked_by: []
+  evidence:
+  - class: model-checked-bounded
+    model: protocol/identity.qnt
+    config: tla/cfg/M3/identity.cfg
+    bounds:
+      kind: finite-explicit-state + bounded-symbolic
+      tlc: exhaustive full finite state space
+      apalache_length: 10
+      fairness: none required for safety; paired negative control for liveness where stated
+    manifest: evidence/C-ID-01/run-2026-12-30/manifest.json
+    manifest_hash: 833f9d43d3abd14b84c2508a2fbc44f88e39b5481333c18ed928715d27675d75
+    witness:
+    - WitnessValidLeaf
+    - WitnessRejectBadProof
+    - WitnessRejectWrongKey
+    - WitnessValidMessage
+    - WitnessForgedSenderRejected
+    negative_control: MUT-ID-01
+    last_verified: '2026-12-30'
+    expires_at: '2027-12-30'
+    reviewer: independent-reviewer
+  needs_reverification: false
+  updated_at: '2026-12-30'

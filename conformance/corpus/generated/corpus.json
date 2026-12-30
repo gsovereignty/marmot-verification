@@ -1,0 +1,7183 @@
+{
+  "cases": [
+    {
+      "case_id": "horizon_rewind_0",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "133776dd7dcee63a0df3e1bae7afbbd66f6055a39d02834c2c56049020b43745",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a0",
+                "digest": 2,
+                "id": "b1c1",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 8,
+            "fork_epoch": 8,
+            "id": "b1",
+            "prefix_min_epoch": 8,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 2,
+                "id": "b2c0",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 6,
+            "fork_epoch": 6,
+            "id": "b2",
+            "prefix_min_epoch": 6,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 2,
+            "tip_epoch": 8,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "decryptable_states": [
+              "b1",
+              "b2"
+            ],
+            "id": "a1",
+            "kind": "app",
+            "mls_epoch": 8,
+            "payload_canonical": true,
+            "payload_valid": true
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 2
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "horizon_rewind_1",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "133776dd7dcee63a0df3e1bae7afbbd66f6055a39d02834c2c56049020b43745",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a0",
+                "digest": 2,
+                "id": "b1c1",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 7,
+            "fork_epoch": 7,
+            "id": "b1",
+            "prefix_min_epoch": 7,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 2,
+                "id": "b2c0",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 6,
+            "fork_epoch": 6,
+            "id": "b2",
+            "prefix_min_epoch": 6,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 2,
+            "tip_epoch": 8,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "decryptable_states": [
+              "b1",
+              "b2"
+            ],
+            "id": "a1",
+            "kind": "app",
+            "mls_epoch": 8,
+            "payload_canonical": true,
+            "payload_valid": true
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 2
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "horizon_rewind_2",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "133776dd7dcee63a0df3e1bae7afbbd66f6055a39d02834c2c56049020b43745",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a0",
+                "digest": 2,
+                "id": "b1c1",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 6,
+            "fork_epoch": 6,
+            "id": "b1",
+            "prefix_min_epoch": 6,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 2,
+                "id": "b2c0",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 6,
+            "fork_epoch": 6,
+            "id": "b2",
+            "prefix_min_epoch": 6,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 2,
+            "tip_epoch": 8,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "decryptable_states": [
+              "b1",
+              "b2"
+            ],
+            "id": "a1",
+            "kind": "app",
+            "mls_epoch": 8,
+            "payload_canonical": true,
+            "payload_valid": true
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 2
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "horizon_rewind_3",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "133776dd7dcee63a0df3e1bae7afbbd66f6055a39d02834c2c56049020b43745",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a0",
+                "digest": 2,
+                "id": "b1c1",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 2,
+                "id": "b2c0",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 6,
+            "fork_epoch": 6,
+            "id": "b2",
+            "prefix_min_epoch": 6,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 2,
+            "tip_epoch": 8,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "decryptable_states": [
+              "b1",
+              "b2"
+            ],
+            "id": "a1",
+            "kind": "app",
+            "mls_epoch": 8,
+            "payload_canonical": true,
+            "payload_valid": true
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 2
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "horizon_rewind_4",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "133776dd7dcee63a0df3e1bae7afbbd66f6055a39d02834c2c56049020b43745",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a0",
+                "digest": 2,
+                "id": "b1c1",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 4,
+            "fork_epoch": 4,
+            "id": "b1",
+            "prefix_min_epoch": 4,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 2,
+                "id": "b2c0",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 6,
+            "fork_epoch": 6,
+            "id": "b2",
+            "prefix_min_epoch": 6,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 2,
+            "tip_epoch": 8,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "decryptable_states": [
+              "b1",
+              "b2"
+            ],
+            "id": "a1",
+            "kind": "app",
+            "mls_epoch": 8,
+            "payload_canonical": true,
+            "payload_valid": true
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 2
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "horizon_rewind_5",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "133776dd7dcee63a0df3e1bae7afbbd66f6055a39d02834c2c56049020b43745",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a0",
+                "digest": 2,
+                "id": "b1c1",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 3,
+            "fork_epoch": 3,
+            "id": "b1",
+            "prefix_min_epoch": 3,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 2,
+                "id": "b2c0",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 6,
+            "fork_epoch": 6,
+            "id": "b2",
+            "prefix_min_epoch": 6,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 2,
+            "tip_epoch": 8,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "decryptable_states": [
+              "b1",
+              "b2"
+            ],
+            "id": "a1",
+            "kind": "app",
+            "mls_epoch": 8,
+            "payload_canonical": true,
+            "payload_valid": true
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 2
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "horizon_rewind_6",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "6356744c1f6d664393e7d944846c82b139d67d6d95c96f36d4455f4bd3b7ae39",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a0",
+                "digest": 2,
+                "id": "b1c1",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 2,
+            "fork_epoch": 2,
+            "id": "b1",
+            "prefix_min_epoch": 2,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 2,
+                "id": "b2c0",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 6,
+            "fork_epoch": 6,
+            "id": "b2",
+            "prefix_min_epoch": 6,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 2,
+            "tip_epoch": 8,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "decryptable_states": [
+              "b1",
+              "b2"
+            ],
+            "id": "a1",
+            "kind": "app",
+            "mls_epoch": 8,
+            "payload_canonical": true,
+            "payload_valid": true
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 2
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "anchor_source_-2",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "aff5770d9f2132250e1a96df5eb25f9ca578a18bcaed249b4ccf189b014ea0db",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "authz_ok": true,
+            "fork_epoch": 3,
+            "id": "m1",
+            "kind": "commit",
+            "parent_auth_ok": true,
+            "parent_present": true,
+            "sender_sig_ok": true,
+            "source_epoch": 2
+          },
+          {
+            "authz_ok": true,
+            "fork_epoch": 3,
+            "id": "m2",
+            "kind": "commit",
+            "parent_auth_ok": false,
+            "parent_present": false,
+            "sender_sig_ok": true,
+            "source_epoch": 2
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 4
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "anchor_source_-1",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "aff5770d9f2132250e1a96df5eb25f9ca578a18bcaed249b4ccf189b014ea0db",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "authz_ok": true,
+            "fork_epoch": 4,
+            "id": "m1",
+            "kind": "commit",
+            "parent_auth_ok": true,
+            "parent_present": true,
+            "sender_sig_ok": true,
+            "source_epoch": 3
+          },
+          {
+            "authz_ok": true,
+            "fork_epoch": 4,
+            "id": "m2",
+            "kind": "commit",
+            "parent_auth_ok": false,
+            "parent_present": false,
+            "sender_sig_ok": true,
+            "source_epoch": 3
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 4
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "anchor_source_0",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "299ddcf08d2725966ef5f06c9f8e17270307a9618a7b926cd7ff1be971d1db2d",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "authz_ok": true,
+            "fork_epoch": 5,
+            "id": "m1",
+            "kind": "commit",
+            "parent_auth_ok": true,
+            "parent_present": true,
+            "sender_sig_ok": true,
+            "source_epoch": 4
+          },
+          {
+            "authz_ok": true,
+            "fork_epoch": 5,
+            "id": "m2",
+            "kind": "commit",
+            "parent_auth_ok": false,
+            "parent_present": false,
+            "sender_sig_ok": true,
+            "source_epoch": 4
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 4
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "anchor_source_1",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "299ddcf08d2725966ef5f06c9f8e17270307a9618a7b926cd7ff1be971d1db2d",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "authz_ok": true,
+            "fork_epoch": 6,
+            "id": "m1",
+            "kind": "commit",
+            "parent_auth_ok": true,
+            "parent_present": true,
+            "sender_sig_ok": true,
+            "source_epoch": 5
+          },
+          {
+            "authz_ok": true,
+            "fork_epoch": 6,
+            "id": "m2",
+            "kind": "commit",
+            "parent_auth_ok": false,
+            "parent_present": false,
+            "sender_sig_ok": true,
+            "source_epoch": 5
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 4
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "anchor_source_2",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "299ddcf08d2725966ef5f06c9f8e17270307a9618a7b926cd7ff1be971d1db2d",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "authz_ok": true,
+            "fork_epoch": 7,
+            "id": "m1",
+            "kind": "commit",
+            "parent_auth_ok": true,
+            "parent_present": true,
+            "sender_sig_ok": true,
+            "source_epoch": 6
+          },
+          {
+            "authz_ok": true,
+            "fork_epoch": 7,
+            "id": "m2",
+            "kind": "commit",
+            "parent_auth_ok": false,
+            "parent_present": false,
+            "sender_sig_ok": true,
+            "source_epoch": 6
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 4
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "deferred_expiry_tip_6",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "30cc130772c62c51af1c3b6423d7ef42f6c5093d8bb58e183e40fac0ff778eca",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 7,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 6
+        },
+        "messages": [
+          {
+            "authz_ok": true,
+            "fork_epoch": 1,
+            "id": "d1",
+            "kind": "commit",
+            "parent_auth_ok": false,
+            "parent_present": false,
+            "sender_sig_ok": true,
+            "source_epoch": 3
+          }
+        ],
+        "pass_base": 6,
+        "retained_anchor": 1
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "deferred_expiry_tip_7",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "a40be7c905d7c5a86b58841076ce90d7610c410a4dafda7b7a32e615a7a31a84",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 8,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 7
+        },
+        "messages": [
+          {
+            "authz_ok": true,
+            "fork_epoch": 1,
+            "id": "d1",
+            "kind": "commit",
+            "parent_auth_ok": false,
+            "parent_present": false,
+            "sender_sig_ok": true,
+            "source_epoch": 3
+          }
+        ],
+        "pass_base": 7,
+        "retained_anchor": 1
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "deferred_expiry_tip_8",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "117927711b8816dee071654704f6f5da010b688326056a16c7ef453087f0e758",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "authz_ok": true,
+            "fork_epoch": 1,
+            "id": "d1",
+            "kind": "commit",
+            "parent_auth_ok": false,
+            "parent_present": false,
+            "sender_sig_ok": true,
+            "source_epoch": 3
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 1
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "deferred_expiry_tip_9",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "c59bc7fcb295801e254cd0cfa4080abf8225ee954c02cfb1da5a090f42f6eb44",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 10,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 9
+        },
+        "messages": [
+          {
+            "authz_ok": true,
+            "fork_epoch": 1,
+            "id": "d1",
+            "kind": "commit",
+            "parent_auth_ok": false,
+            "parent_present": false,
+            "sender_sig_ok": true,
+            "source_epoch": 3
+          }
+        ],
+        "pass_base": 9,
+        "retained_anchor": 1
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "deferred_expiry_tip_10",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "4be0c8d78939d17a26c0c7ee894edf8d14a01fa2b65e7f966d498e1f263a56f3",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 11,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 10
+        },
+        "messages": [
+          {
+            "authz_ok": true,
+            "fork_epoch": 1,
+            "id": "d1",
+            "kind": "commit",
+            "parent_auth_ok": false,
+            "parent_present": false,
+            "sender_sig_ok": true,
+            "source_epoch": 3
+          }
+        ],
+        "pass_base": 10,
+        "retained_anchor": 1
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "app_window_4",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "130f683fa77ea2c35d50fe7f15a768420b33e2439f0417fca21c0db1e734997f",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a0",
+                "digest": 2,
+                "id": "b1c1",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a0",
+                "digest": 3,
+                "id": "b1c2",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a0",
+                "digest": 4,
+                "id": "b1c3",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a0",
+                "digest": 5,
+                "id": "b1c4",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 6,
+            "fork_epoch": 6,
+            "id": "b1",
+            "prefix_min_epoch": 6,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 15,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 10
+        },
+        "messages": [
+          {
+            "decryptable_states": [
+              "b1"
+            ],
+            "id": "a1",
+            "kind": "app",
+            "mls_epoch": 11,
+            "payload_canonical": true,
+            "payload_valid": true
+          }
+        ],
+        "pass_base": 10,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "app_window_5",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "130f683fa77ea2c35d50fe7f15a768420b33e2439f0417fca21c0db1e734997f",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a0",
+                "digest": 2,
+                "id": "b1c1",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a0",
+                "digest": 3,
+                "id": "b1c2",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a0",
+                "digest": 4,
+                "id": "b1c3",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a0",
+                "digest": 5,
+                "id": "b1c4",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 6,
+            "fork_epoch": 6,
+            "id": "b1",
+            "prefix_min_epoch": 6,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 15,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 10
+        },
+        "messages": [
+          {
+            "decryptable_states": [
+              "b1"
+            ],
+            "id": "a1",
+            "kind": "app",
+            "mls_epoch": 10,
+            "payload_canonical": true,
+            "payload_valid": true
+          }
+        ],
+        "pass_base": 10,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "app_window_6",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "9fb8e5fd11dc4797be17f095cc5beda1b9771e04e34a5019ba9c9ee1477fe780",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a0",
+                "digest": 2,
+                "id": "b1c1",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a0",
+                "digest": 3,
+                "id": "b1c2",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a0",
+                "digest": 4,
+                "id": "b1c3",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a0",
+                "digest": 5,
+                "id": "b1c4",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 6,
+            "fork_epoch": 6,
+            "id": "b1",
+            "prefix_min_epoch": 6,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 15,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 10
+        },
+        "messages": [
+          {
+            "decryptable_states": [
+              "b1"
+            ],
+            "id": "a1",
+            "kind": "app",
+            "mls_epoch": 9,
+            "payload_canonical": true,
+            "payload_valid": true
+          }
+        ],
+        "pass_base": 10,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "witness_epoch_5",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "e9801e4bcd5006880cb2b295dfe91d5c9aff218f2a3ed56862722419297d859d",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": [
+              {
+                "branch_epoch": 5,
+                "created_after_fork": false,
+                "message_id": "w1",
+                "sender_account": "p_a0",
+                "valid_payload": true
+              },
+              {
+                "branch_epoch": 5,
+                "created_after_fork": false,
+                "message_id": "w2",
+                "sender_account": "p_a1",
+                "valid_payload": true
+              }
+            ]
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 2,
+                "id": "b2c0",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a1",
+                "digest": 3,
+                "id": "b2c1",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 2,
+            "tip_epoch": 9,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "witness_epoch_6",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "b51a9b233ebe2002a25146eb9205fe0006e06ec5a1530e7d54639ba1a8276678",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": [
+              {
+                "branch_epoch": 6,
+                "created_after_fork": false,
+                "message_id": "w1",
+                "sender_account": "p_a0",
+                "valid_payload": true
+              },
+              {
+                "branch_epoch": 6,
+                "created_after_fork": false,
+                "message_id": "w2",
+                "sender_account": "p_a1",
+                "valid_payload": true
+              }
+            ]
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 2,
+                "id": "b2c0",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a1",
+                "digest": 3,
+                "id": "b2c1",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 2,
+            "tip_epoch": 9,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "witness_epoch_7",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "b51a9b233ebe2002a25146eb9205fe0006e06ec5a1530e7d54639ba1a8276678",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": [
+              {
+                "branch_epoch": 7,
+                "created_after_fork": false,
+                "message_id": "w1",
+                "sender_account": "p_a0",
+                "valid_payload": true
+              },
+              {
+                "branch_epoch": 7,
+                "created_after_fork": false,
+                "message_id": "w2",
+                "sender_account": "p_a1",
+                "valid_payload": true
+              }
+            ]
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 2,
+                "id": "b2c0",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a1",
+                "digest": 3,
+                "id": "b2c1",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 2,
+            "tip_epoch": 9,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "witness_epoch_8",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "b51a9b233ebe2002a25146eb9205fe0006e06ec5a1530e7d54639ba1a8276678",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": [
+              {
+                "branch_epoch": 8,
+                "created_after_fork": false,
+                "message_id": "w1",
+                "sender_account": "p_a0",
+                "valid_payload": true
+              },
+              {
+                "branch_epoch": 8,
+                "created_after_fork": false,
+                "message_id": "w2",
+                "sender_account": "p_a1",
+                "valid_payload": true
+              }
+            ]
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 2,
+                "id": "b2c0",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a1",
+                "digest": 3,
+                "id": "b2c1",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 2,
+            "tip_epoch": 9,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "witness_epoch_9",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "b51a9b233ebe2002a25146eb9205fe0006e06ec5a1530e7d54639ba1a8276678",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": [
+              {
+                "branch_epoch": 9,
+                "created_after_fork": false,
+                "message_id": "w1",
+                "sender_account": "p_a0",
+                "valid_payload": true
+              },
+              {
+                "branch_epoch": 9,
+                "created_after_fork": false,
+                "message_id": "w2",
+                "sender_account": "p_a1",
+                "valid_payload": true
+              }
+            ]
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 2,
+                "id": "b2c0",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a1",
+                "digest": 3,
+                "id": "b2c1",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 2,
+            "tip_epoch": 9,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "witness_case_same_account_two_leaves",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "e9801e4bcd5006880cb2b295dfe91d5c9aff218f2a3ed56862722419297d859d",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": [
+              {
+                "branch_epoch": 6,
+                "created_after_fork": false,
+                "message_id": "w1",
+                "sender_account": "p_a0",
+                "valid_payload": true
+              },
+              {
+                "branch_epoch": 6,
+                "created_after_fork": false,
+                "message_id": "w2",
+                "sender_account": "p_a0",
+                "valid_payload": true
+              }
+            ]
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 2,
+                "id": "b2c0",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a1",
+                "digest": 3,
+                "id": "b2c1",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 2,
+            "tip_epoch": 9,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "witness_case_post_fork_two_accounts",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "b51a9b233ebe2002a25146eb9205fe0006e06ec5a1530e7d54639ba1a8276678",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": [
+              {
+                "branch_epoch": 6,
+                "created_after_fork": true,
+                "message_id": "w1",
+                "sender_account": "p_a0",
+                "valid_payload": true
+              },
+              {
+                "branch_epoch": 6,
+                "created_after_fork": true,
+                "message_id": "w2",
+                "sender_account": "p_a1",
+                "valid_payload": true
+              }
+            ]
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 2,
+                "id": "b2c0",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a1",
+                "digest": 3,
+                "id": "b2c1",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 2,
+            "tip_epoch": 9,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "witness_case_invalid_payload",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "e9801e4bcd5006880cb2b295dfe91d5c9aff218f2a3ed56862722419297d859d",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": [
+              {
+                "branch_epoch": 6,
+                "created_after_fork": false,
+                "message_id": "w1",
+                "sender_account": "p_a0",
+                "valid_payload": false
+              },
+              {
+                "branch_epoch": 6,
+                "created_after_fork": false,
+                "message_id": "w2",
+                "sender_account": "p_a1",
+                "valid_payload": false
+              }
+            ]
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 2,
+                "id": "b2c0",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a1",
+                "digest": 3,
+                "id": "b2c1",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 2,
+            "tip_epoch": 9,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "witness_case_pre_fork_valid",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "e9801e4bcd5006880cb2b295dfe91d5c9aff218f2a3ed56862722419297d859d",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": [
+              {
+                "branch_epoch": 5,
+                "created_after_fork": false,
+                "message_id": "w1",
+                "sender_account": "p_a0",
+                "valid_payload": true
+              },
+              {
+                "branch_epoch": 5,
+                "created_after_fork": false,
+                "message_id": "w2",
+                "sender_account": "p_a1",
+                "valid_payload": true
+              }
+            ]
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 2,
+                "id": "b2c0",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a1",
+                "digest": 3,
+                "id": "b2c1",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 2,
+            "tip_epoch": 9,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "branch_depth_0",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "e9801e4bcd5006880cb2b295dfe91d5c9aff218f2a3ed56862722419297d859d",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a2",
+            "tip_digest": 3,
+            "tip_epoch": 9,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b2c0",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a0",
+                "digest": 2,
+                "id": "b2c1",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "branch_depth_1",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "e9801e4bcd5006880cb2b295dfe91d5c9aff218f2a3ed56862722419297d859d",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a2",
+                "digest": 3,
+                "id": "b1c0",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a2",
+            "tip_digest": 3,
+            "tip_epoch": 9,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b2c0",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a0",
+                "digest": 2,
+                "id": "b2c1",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "branch_depth_2",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "e9801e4bcd5006880cb2b295dfe91d5c9aff218f2a3ed56862722419297d859d",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a2",
+                "digest": 3,
+                "id": "b1c0",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a2",
+                "digest": 4,
+                "id": "b1c1",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a2",
+            "tip_digest": 3,
+            "tip_epoch": 9,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b2c0",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a0",
+                "digest": 2,
+                "id": "b2c1",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "branch_depth_3",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "b51a9b233ebe2002a25146eb9205fe0006e06ec5a1530e7d54639ba1a8276678",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a2",
+                "digest": 3,
+                "id": "b1c0",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a2",
+                "digest": 4,
+                "id": "b1c1",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a2",
+                "digest": 5,
+                "id": "b1c2",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a2",
+            "tip_digest": 3,
+            "tip_epoch": 9,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b2c0",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a0",
+                "digest": 2,
+                "id": "b2c1",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "branch_depth_4",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "b51a9b233ebe2002a25146eb9205fe0006e06ec5a1530e7d54639ba1a8276678",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a2",
+                "digest": 3,
+                "id": "b1c0",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a2",
+                "digest": 4,
+                "id": "b1c1",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a2",
+                "digest": 5,
+                "id": "b1c2",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a2",
+                "digest": 6,
+                "id": "b1c3",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a2",
+            "tip_digest": 3,
+            "tip_epoch": 9,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b2c0",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a0",
+                "digest": 2,
+                "id": "b2c1",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "branch_depth_5",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "b51a9b233ebe2002a25146eb9205fe0006e06ec5a1530e7d54639ba1a8276678",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a2",
+                "digest": 3,
+                "id": "b1c0",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a2",
+                "digest": 4,
+                "id": "b1c1",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a2",
+                "digest": 5,
+                "id": "b1c2",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a2",
+                "digest": 6,
+                "id": "b1c3",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a2",
+                "digest": 7,
+                "id": "b1c4",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a2",
+            "tip_digest": 3,
+            "tip_epoch": 9,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b2c0",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a0",
+                "digest": 2,
+                "id": "b2c1",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "tiebreak_privileged_a0",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "b51a9b233ebe2002a25146eb9205fe0006e06ec5a1530e7d54639ba1a8276678",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 5,
+                "id": "b1c0",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a0",
+                "digest": 6,
+                "id": "b1c1",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 5,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 4,
+                "id": "b2c0",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a1",
+                "digest": 5,
+                "id": "b2c1",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 4,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "tiebreak_privileged_a1",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "e9801e4bcd5006880cb2b295dfe91d5c9aff218f2a3ed56862722419297d859d",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 5,
+                "id": "b1c0",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a1",
+                "digest": 6,
+                "id": "b1c1",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 5,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 4,
+                "id": "b2c0",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a0",
+                "digest": 5,
+                "id": "b2c1",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 4,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "tiebreak_privileged_a2",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "e9801e4bcd5006880cb2b295dfe91d5c9aff218f2a3ed56862722419297d859d",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a2",
+                "digest": 5,
+                "id": "b1c0",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a2",
+                "digest": 6,
+                "id": "b1c1",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a2",
+            "tip_digest": 5,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 4,
+                "id": "b2c0",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a1",
+                "digest": 5,
+                "id": "b2c1",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 4,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "tiebreak_ordinary_a0",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "b51a9b233ebe2002a25146eb9205fe0006e06ec5a1530e7d54639ba1a8276678",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 5,
+                "id": "b1c0",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a0",
+                "digest": 6,
+                "id": "b1c1",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 5,
+            "tip_epoch": 9,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 4,
+                "id": "b2c0",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a1",
+                "digest": 5,
+                "id": "b2c1",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 4,
+            "tip_epoch": 9,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "tiebreak_ordinary_a1",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "e9801e4bcd5006880cb2b295dfe91d5c9aff218f2a3ed56862722419297d859d",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 5,
+                "id": "b1c0",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a1",
+                "digest": 6,
+                "id": "b1c1",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 5,
+            "tip_epoch": 9,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 4,
+                "id": "b2c0",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a0",
+                "digest": 5,
+                "id": "b2c1",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 4,
+            "tip_epoch": 9,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "tiebreak_ordinary_a2",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "e9801e4bcd5006880cb2b295dfe91d5c9aff218f2a3ed56862722419297d859d",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a2",
+                "digest": 5,
+                "id": "b1c0",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a2",
+                "digest": 6,
+                "id": "b1c1",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a2",
+            "tip_digest": 5,
+            "tip_epoch": 9,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 4,
+                "id": "b2c0",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a1",
+                "digest": 5,
+                "id": "b2c1",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 4,
+            "tip_epoch": 9,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "arrival_order_0",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "7911895bc047bef61c591c39c558ec5f4339084ef985bf8bf34560d66d9a650e",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 2,
+                "id": "b2c0",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a1",
+                "digest": 3,
+                "id": "b2c1",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 2,
+            "tip_epoch": 9,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "authz_ok": true,
+            "branch_id": "b1",
+            "fork_epoch": 5,
+            "id": "m1",
+            "kind": "commit",
+            "parent_auth_ok": true,
+            "parent_present": true,
+            "sender_sig_ok": true,
+            "source_epoch": 6
+          },
+          {
+            "authz_ok": true,
+            "branch_id": "b1",
+            "fork_epoch": 5,
+            "id": "m2",
+            "kind": "commit",
+            "parent_auth_ok": false,
+            "parent_present": false,
+            "sender_sig_ok": true,
+            "source_epoch": 6
+          },
+          {
+            "decryptable_states": [
+              "b1"
+            ],
+            "id": "m3",
+            "kind": "app",
+            "mls_epoch": 6,
+            "payload_canonical": true,
+            "payload_valid": true
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "arrival_order_1",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "917bc4ebad4d6d382532f6825a981c6ce7b46c854ef356f6cf2e5f81ad699eef",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 2,
+                "id": "b2c0",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a1",
+                "digest": 3,
+                "id": "b2c1",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 2,
+            "tip_epoch": 9,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "authz_ok": true,
+            "branch_id": "b1",
+            "fork_epoch": 5,
+            "id": "m1",
+            "kind": "commit",
+            "parent_auth_ok": true,
+            "parent_present": true,
+            "sender_sig_ok": true,
+            "source_epoch": 6
+          },
+          {
+            "decryptable_states": [
+              "b1"
+            ],
+            "id": "m3",
+            "kind": "app",
+            "mls_epoch": 6,
+            "payload_canonical": true,
+            "payload_valid": true
+          },
+          {
+            "authz_ok": true,
+            "branch_id": "b1",
+            "fork_epoch": 5,
+            "id": "m2",
+            "kind": "commit",
+            "parent_auth_ok": false,
+            "parent_present": false,
+            "sender_sig_ok": true,
+            "source_epoch": 6
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "arrival_order_2",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "af99290ffa4df8335d343c1a8b035b9dc598f00711066106c212b0701c0a1f2f",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 2,
+                "id": "b2c0",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a1",
+                "digest": 3,
+                "id": "b2c1",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 2,
+            "tip_epoch": 9,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "authz_ok": true,
+            "branch_id": "b1",
+            "fork_epoch": 5,
+            "id": "m2",
+            "kind": "commit",
+            "parent_auth_ok": false,
+            "parent_present": false,
+            "sender_sig_ok": true,
+            "source_epoch": 6
+          },
+          {
+            "authz_ok": true,
+            "branch_id": "b1",
+            "fork_epoch": 5,
+            "id": "m1",
+            "kind": "commit",
+            "parent_auth_ok": true,
+            "parent_present": true,
+            "sender_sig_ok": true,
+            "source_epoch": 6
+          },
+          {
+            "decryptable_states": [
+              "b1"
+            ],
+            "id": "m3",
+            "kind": "app",
+            "mls_epoch": 6,
+            "payload_canonical": true,
+            "payload_valid": true
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "arrival_order_3",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "17604c071d46118a0dd4a4a082c7621e4338b29f127682ccdfb3886dde88b78b",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 2,
+                "id": "b2c0",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a1",
+                "digest": 3,
+                "id": "b2c1",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 2,
+            "tip_epoch": 9,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "authz_ok": true,
+            "branch_id": "b1",
+            "fork_epoch": 5,
+            "id": "m2",
+            "kind": "commit",
+            "parent_auth_ok": false,
+            "parent_present": false,
+            "sender_sig_ok": true,
+            "source_epoch": 6
+          },
+          {
+            "decryptable_states": [
+              "b1"
+            ],
+            "id": "m3",
+            "kind": "app",
+            "mls_epoch": 6,
+            "payload_canonical": true,
+            "payload_valid": true
+          },
+          {
+            "authz_ok": true,
+            "branch_id": "b1",
+            "fork_epoch": 5,
+            "id": "m1",
+            "kind": "commit",
+            "parent_auth_ok": true,
+            "parent_present": true,
+            "sender_sig_ok": true,
+            "source_epoch": 6
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "arrival_order_4",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "431a12f3b83bee1b1f06e74f760545a2784241fac7bd1388e5337e5659fda91a",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 2,
+                "id": "b2c0",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a1",
+                "digest": 3,
+                "id": "b2c1",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 2,
+            "tip_epoch": 9,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "decryptable_states": [
+              "b1"
+            ],
+            "id": "m3",
+            "kind": "app",
+            "mls_epoch": 6,
+            "payload_canonical": true,
+            "payload_valid": true
+          },
+          {
+            "authz_ok": true,
+            "branch_id": "b1",
+            "fork_epoch": 5,
+            "id": "m1",
+            "kind": "commit",
+            "parent_auth_ok": true,
+            "parent_present": true,
+            "sender_sig_ok": true,
+            "source_epoch": 6
+          },
+          {
+            "authz_ok": true,
+            "branch_id": "b1",
+            "fork_epoch": 5,
+            "id": "m2",
+            "kind": "commit",
+            "parent_auth_ok": false,
+            "parent_present": false,
+            "sender_sig_ok": true,
+            "source_epoch": 6
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "arrival_order_5",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "3899ab605478c243dbb835b7802f0d9e17754a0aeb8be956804d9a85d019d9bc",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 2,
+                "id": "b2c0",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a1",
+                "digest": 3,
+                "id": "b2c1",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 2,
+            "tip_epoch": 9,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "decryptable_states": [
+              "b1"
+            ],
+            "id": "m3",
+            "kind": "app",
+            "mls_epoch": 6,
+            "payload_canonical": true,
+            "payload_valid": true
+          },
+          {
+            "authz_ok": true,
+            "branch_id": "b1",
+            "fork_epoch": 5,
+            "id": "m2",
+            "kind": "commit",
+            "parent_auth_ok": false,
+            "parent_present": false,
+            "sender_sig_ok": true,
+            "source_epoch": 6
+          },
+          {
+            "authz_ok": true,
+            "branch_id": "b1",
+            "fork_epoch": 5,
+            "id": "m1",
+            "kind": "commit",
+            "parent_auth_ok": true,
+            "parent_present": true,
+            "sender_sig_ok": true,
+            "source_epoch": 6
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "missing_parent_arrival_0",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "9e9c9a6f3ddd6faaac5556a0eed323c2b9f3c001c6443b85063df7213ec0da15",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 2,
+                "id": "b2c0",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a1",
+                "digest": 3,
+                "id": "b2c1",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 2,
+            "tip_epoch": 9,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "authz_ok": true,
+            "branch_id": "b1",
+            "fork_epoch": 5,
+            "id": "A0",
+            "kind": "commit",
+            "parent_auth_ok": true,
+            "parent_present": true,
+            "sender_sig_ok": true,
+            "source_epoch": 6
+          },
+          {
+            "authz_ok": true,
+            "branch_id": "b2",
+            "fork_epoch": 5,
+            "id": "B0",
+            "kind": "commit",
+            "parent_auth_ok": false,
+            "parent_present": false,
+            "sender_sig_ok": true,
+            "source_epoch": 6
+          },
+          {
+            "authz_ok": true,
+            "branch_id": "b2",
+            "fork_epoch": 6,
+            "id": "B1",
+            "kind": "commit",
+            "parent_auth_ok": false,
+            "parent_present": false,
+            "sender_sig_ok": true,
+            "source_epoch": 7
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "missing_parent_arrival_1",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "adacb1db9f5bd6b11e8fed76fe3a09bb5a9bd6633496cb0cf214a221b2458384",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 2,
+                "id": "b2c0",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a1",
+                "digest": 3,
+                "id": "b2c1",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 2,
+            "tip_epoch": 9,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "authz_ok": true,
+            "branch_id": "b1",
+            "fork_epoch": 5,
+            "id": "A0",
+            "kind": "commit",
+            "parent_auth_ok": true,
+            "parent_present": true,
+            "sender_sig_ok": true,
+            "source_epoch": 6
+          },
+          {
+            "authz_ok": true,
+            "branch_id": "b2",
+            "fork_epoch": 5,
+            "id": "B0",
+            "kind": "commit",
+            "parent_auth_ok": true,
+            "parent_present": true,
+            "sender_sig_ok": true,
+            "source_epoch": 6
+          },
+          {
+            "authz_ok": true,
+            "branch_id": "b2",
+            "fork_epoch": 6,
+            "id": "B1",
+            "kind": "commit",
+            "parent_auth_ok": false,
+            "parent_present": false,
+            "sender_sig_ok": true,
+            "source_epoch": 7
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "missing_parent_arrival_2",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "20cc1dca553bb5480586ce4e6dc505e806c2b0cef67eeb980eb4d32075d1f62b",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 2,
+                "id": "b2c0",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a1",
+                "digest": 3,
+                "id": "b2c1",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 2,
+            "tip_epoch": 9,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "authz_ok": true,
+            "branch_id": "b1",
+            "fork_epoch": 5,
+            "id": "A0",
+            "kind": "commit",
+            "parent_auth_ok": true,
+            "parent_present": true,
+            "sender_sig_ok": true,
+            "source_epoch": 6
+          },
+          {
+            "authz_ok": true,
+            "branch_id": "b2",
+            "fork_epoch": 5,
+            "id": "B0",
+            "kind": "commit",
+            "parent_auth_ok": true,
+            "parent_present": true,
+            "sender_sig_ok": true,
+            "source_epoch": 6
+          },
+          {
+            "authz_ok": true,
+            "branch_id": "b2",
+            "fork_epoch": 6,
+            "id": "B1",
+            "kind": "commit",
+            "parent_auth_ok": true,
+            "parent_present": true,
+            "sender_sig_ok": true,
+            "source_epoch": 7
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "missing_parent_arrival_3",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "20cc1dca553bb5480586ce4e6dc505e806c2b0cef67eeb980eb4d32075d1f62b",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 2,
+                "id": "b2c0",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a1",
+                "digest": 3,
+                "id": "b2c1",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 2,
+            "tip_epoch": 9,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "authz_ok": true,
+            "branch_id": "b1",
+            "fork_epoch": 5,
+            "id": "A0",
+            "kind": "commit",
+            "parent_auth_ok": true,
+            "parent_present": true,
+            "sender_sig_ok": true,
+            "source_epoch": 6
+          },
+          {
+            "authz_ok": true,
+            "branch_id": "b2",
+            "fork_epoch": 5,
+            "id": "B0",
+            "kind": "commit",
+            "parent_auth_ok": true,
+            "parent_present": true,
+            "sender_sig_ok": true,
+            "source_epoch": 6
+          },
+          {
+            "authz_ok": true,
+            "branch_id": "b2",
+            "fork_epoch": 6,
+            "id": "B1",
+            "kind": "commit",
+            "parent_auth_ok": true,
+            "parent_present": true,
+            "sender_sig_ok": true,
+            "source_epoch": 7
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "payload_valid_True_canonical_True",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "133776dd7dcee63a0df3e1bae7afbbd66f6055a39d02834c2c56049020b43745",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "decryptable_states": [
+              "b1"
+            ],
+            "id": "a1",
+            "kind": "app",
+            "mls_epoch": 6,
+            "payload_canonical": true,
+            "payload_valid": true
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "payload_valid_True_canonical_False",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "30e039b292f3a93da66119705d2c085a952ce2740eaf95e558c6c2fdf54f4bf8",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "decryptable_states": [
+              "b1"
+            ],
+            "id": "a1",
+            "kind": "app",
+            "mls_epoch": 6,
+            "payload_canonical": false,
+            "payload_valid": true
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "payload_valid_False_canonical_True",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "3e8c8c7de677aa9d995b8fbc41e41cacb3b022a45ac0120d4a1f6a656dfd6e19",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "decryptable_states": [
+              "b1"
+            ],
+            "id": "a1",
+            "kind": "app",
+            "mls_epoch": 6,
+            "payload_canonical": true,
+            "payload_valid": false
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "payload_valid_False_canonical_False",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "3e8c8c7de677aa9d995b8fbc41e41cacb3b022a45ac0120d4a1f6a656dfd6e19",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "decryptable_states": [
+              "b1"
+            ],
+            "id": "a1",
+            "kind": "app",
+            "mls_epoch": 6,
+            "payload_canonical": false,
+            "payload_valid": false
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "losing_branch_b2",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "9b45b932c9c901c7f1618ffbd1b473da145c2931369a6eafe30a08d8e68eb848",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a0",
+                "digest": 2,
+                "id": "b1c1",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 2,
+                "id": "b2c0",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 2,
+            "tip_epoch": 8,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "decryptable_states": [
+              "b2"
+            ],
+            "id": "a1",
+            "kind": "app",
+            "mls_epoch": 6,
+            "payload_canonical": true,
+            "payload_valid": true
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "losing_branch_b1",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "133776dd7dcee63a0df3e1bae7afbbd66f6055a39d02834c2c56049020b43745",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a0",
+                "digest": 2,
+                "id": "b1c1",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 2,
+                "id": "b2c0",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 2,
+            "tip_epoch": 8,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "decryptable_states": [
+              "b1"
+            ],
+            "id": "a1",
+            "kind": "app",
+            "mls_epoch": 6,
+            "payload_canonical": true,
+            "payload_valid": true
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "losing_branch_none",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "ca3c1a7c50ee7d0120ee5e49281e77f789814b99b90be93273693a18905e486a",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a0",
+                "digest": 2,
+                "id": "b1c1",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 2,
+                "id": "b2c0",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b2",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 2,
+            "tip_epoch": 8,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "decryptable_states": [
+              "none"
+            ],
+            "id": "a1",
+            "kind": "app",
+            "mls_epoch": 6,
+            "payload_canonical": true,
+            "payload_valid": true
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "message_category_malformed",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "8438287f1263a37bf787b6d056c2d3177d4f5e24d50a75d42590c60da9273c56",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "decryptable_states": [
+              "b1"
+            ],
+            "id": "m1",
+            "kind": "app",
+            "malformed": true,
+            "mls_epoch": 6,
+            "payload_canonical": true,
+            "payload_valid": true
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "message_category_duplicate",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "b5123ebac2c6504b143a326222c490f7a99efbd6525dbcb8908bbe162e5ccd3c",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "decryptable_states": [
+              "b1"
+            ],
+            "duplicate": true,
+            "id": "m1",
+            "kind": "app",
+            "mls_epoch": 6,
+            "payload_canonical": true,
+            "payload_valid": true
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "message_category_unknown_group",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "1813879796b177130d8f830a14eae87131991486800cce8a0bc1fd27edfd7daf",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "decryptable_states": [
+              "b1"
+            ],
+            "group_known": false,
+            "id": "m1",
+            "kind": "app",
+            "mls_epoch": 6,
+            "payload_canonical": true,
+            "payload_valid": true
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "message_category_own_echo",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "6882176b0c5a9d0ff6fe484218dbeb9855db68dbeb3c5f56724e216c247b8fe4",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "decryptable_states": [
+              "b1"
+            ],
+            "id": "m1",
+            "kind": "app",
+            "mls_epoch": 6,
+            "own_echo": true,
+            "payload_canonical": true,
+            "payload_valid": true
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "message_category_authz_fail",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "cc111745866c16815ffa8e3a2b063cd4f4af7d8339b669996f36e47e0a501699",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "authz_ok": false,
+            "branch_id": "b1",
+            "fork_epoch": 5,
+            "id": "m1",
+            "kind": "commit",
+            "parent_auth_ok": true,
+            "parent_present": true,
+            "sender_sig_ok": true,
+            "source_epoch": 6
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "message_category_sig_fail",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "cc111745866c16815ffa8e3a2b063cd4f4af7d8339b669996f36e47e0a501699",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "authz_ok": true,
+            "branch_id": "b1",
+            "fork_epoch": 5,
+            "id": "m1",
+            "kind": "commit",
+            "parent_auth_ok": true,
+            "parent_present": true,
+            "sender_sig_ok": false,
+            "source_epoch": 6
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "message_category_future_epoch",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "c1d06c9aa8f387607620d513e0c667dd0cf14c16780d1c2b295da853622bf46a",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 5,
+            "fork_epoch": 5,
+            "id": "b1",
+            "prefix_min_epoch": 5,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [
+          {
+            "decryptable_states": [
+              "b1"
+            ],
+            "id": "m1",
+            "kind": "app",
+            "mls_epoch": 12,
+            "payload_canonical": true,
+            "payload_valid": true
+          }
+        ],
+        "pass_base": 8,
+        "retained_anchor": 3
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "lifecycle_proposal_enable_disband_inline",
+      "classification_hint": "lifecycle_proposal",
+      "expected_projection_digest": "95f1dcf3a8994ca6d278454abaeb67525220b5d143b9aa59cd687aa2c1bebac8",
+      "scenario": {
+        "domain": "lifecycle_proposal",
+        "proposal": {
+          "committer": "p_a0",
+          "enable_component": true,
+          "kind": "enable_disband",
+          "lifecycle_required": true,
+          "required": [
+            "0x800c"
+          ],
+          "result_admins": [
+            "p_a0"
+          ],
+          "shape": "inline"
+        }
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "lifecycle_proposal_enable_disband_by_reference",
+      "classification_hint": "lifecycle_proposal",
+      "expected_projection_digest": "95f1dcf3a8994ca6d278454abaeb67525220b5d143b9aa59cd687aa2c1bebac8",
+      "scenario": {
+        "domain": "lifecycle_proposal",
+        "proposal": {
+          "committer": "p_a0",
+          "enable_component": true,
+          "kind": "enable_disband",
+          "lifecycle_required": true,
+          "required": [
+            "0x800c"
+          ],
+          "result_admins": [
+            "p_a0"
+          ],
+          "shape": "by_reference"
+        }
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "lifecycle_proposal_enable_disband_standalone",
+      "classification_hint": "lifecycle_proposal",
+      "expected_projection_digest": "58ce44f4efa31f95b64ede960d6001cc5bfc3773082e7bc26b57b86417234f42",
+      "scenario": {
+        "domain": "lifecycle_proposal",
+        "proposal": {
+          "committer": "p_a0",
+          "enable_component": true,
+          "kind": "enable_disband",
+          "lifecycle_required": true,
+          "required": [
+            "0x800c"
+          ],
+          "result_admins": [
+            "p_a0"
+          ],
+          "shape": "standalone"
+        }
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "lifecycle_proposal_disband_inline",
+      "classification_hint": "lifecycle_proposal",
+      "expected_projection_digest": "95f1dcf3a8994ca6d278454abaeb67525220b5d143b9aa59cd687aa2c1bebac8",
+      "scenario": {
+        "domain": "lifecycle_proposal",
+        "proposal": {
+          "committer": "p_a0",
+          "enable_component": true,
+          "kind": "disband",
+          "lifecycle_required": true,
+          "required": [
+            "0x800c"
+          ],
+          "result_admins": [
+            "p_a0"
+          ],
+          "shape": "inline"
+        }
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "lifecycle_proposal_disband_by_reference",
+      "classification_hint": "lifecycle_proposal",
+      "expected_projection_digest": "cd67b18b11b24bd45e47e169cb525c120b5d86061115ce64324edc6a9cc0ce22",
+      "scenario": {
+        "domain": "lifecycle_proposal",
+        "proposal": {
+          "committer": "p_a0",
+          "enable_component": true,
+          "kind": "disband",
+          "lifecycle_required": true,
+          "required": [
+            "0x800c"
+          ],
+          "result_admins": [
+            "p_a0"
+          ],
+          "shape": "by_reference"
+        }
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "lifecycle_proposal_disband_standalone",
+      "classification_hint": "lifecycle_proposal",
+      "expected_projection_digest": "58ce44f4efa31f95b64ede960d6001cc5bfc3773082e7bc26b57b86417234f42",
+      "scenario": {
+        "domain": "lifecycle_proposal",
+        "proposal": {
+          "committer": "p_a0",
+          "enable_component": true,
+          "kind": "disband",
+          "lifecycle_required": true,
+          "required": [
+            "0x800c"
+          ],
+          "result_admins": [
+            "p_a0"
+          ],
+          "shape": "standalone"
+        }
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "lifecycle_proposal_reinit_inline",
+      "classification_hint": "lifecycle_proposal",
+      "expected_projection_digest": "95f1dcf3a8994ca6d278454abaeb67525220b5d143b9aa59cd687aa2c1bebac8",
+      "scenario": {
+        "domain": "lifecycle_proposal",
+        "proposal": {
+          "committer": "p_a0",
+          "enable_component": true,
+          "kind": "reinit",
+          "lifecycle_required": true,
+          "required": [
+            "0x800c"
+          ],
+          "result_admins": [
+            "p_a0"
+          ],
+          "shape": "inline"
+        }
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "lifecycle_proposal_reinit_by_reference",
+      "classification_hint": "lifecycle_proposal",
+      "expected_projection_digest": "95f1dcf3a8994ca6d278454abaeb67525220b5d143b9aa59cd687aa2c1bebac8",
+      "scenario": {
+        "domain": "lifecycle_proposal",
+        "proposal": {
+          "committer": "p_a0",
+          "enable_component": true,
+          "kind": "reinit",
+          "lifecycle_required": true,
+          "required": [
+            "0x800c"
+          ],
+          "result_admins": [
+            "p_a0"
+          ],
+          "shape": "by_reference"
+        }
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "lifecycle_proposal_reinit_standalone",
+      "classification_hint": "lifecycle_proposal",
+      "expected_projection_digest": "58ce44f4efa31f95b64ede960d6001cc5bfc3773082e7bc26b57b86417234f42",
+      "scenario": {
+        "domain": "lifecycle_proposal",
+        "proposal": {
+          "committer": "p_a0",
+          "enable_component": true,
+          "kind": "reinit",
+          "lifecycle_required": true,
+          "required": [
+            "0x800c"
+          ],
+          "result_admins": [
+            "p_a0"
+          ],
+          "shape": "standalone"
+        }
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "lifecycle_transition_fork_continue",
+      "classification_hint": "lifecycle_transition",
+      "expected_projection_digest": "ebac08301e219f35152d7689af4e01dcf3588d535e8aa3e17bb85f1db7b3c5b3",
+      "scenario": {
+        "candidate_kind": "fork",
+        "domain": "lifecycle_transition",
+        "observe": true,
+        "select": "continue"
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "lifecycle_transition_fork_terminal",
+      "classification_hint": "lifecycle_transition",
+      "expected_projection_digest": "ebac08301e219f35152d7689af4e01dcf3588d535e8aa3e17bb85f1db7b3c5b3",
+      "scenario": {
+        "candidate_kind": "fork",
+        "domain": "lifecycle_transition",
+        "observe": true,
+        "select": "terminal"
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "lifecycle_transition_disband_continue",
+      "classification_hint": "lifecycle_transition",
+      "expected_projection_digest": "ebac08301e219f35152d7689af4e01dcf3588d535e8aa3e17bb85f1db7b3c5b3",
+      "scenario": {
+        "candidate_kind": "disband",
+        "domain": "lifecycle_transition",
+        "observe": true,
+        "select": "continue"
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "lifecycle_transition_disband_terminal",
+      "classification_hint": "lifecycle_transition",
+      "expected_projection_digest": "a5c4fccb63b21230b7fa2773f10783c08b3305e81e7ac96028fa55f5f777af4e",
+      "scenario": {
+        "candidate_kind": "disband",
+        "domain": "lifecycle_transition",
+        "observe": true,
+        "select": "terminal"
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "lifecycle_transition_reinit_continue",
+      "classification_hint": "lifecycle_transition",
+      "expected_projection_digest": "ebac08301e219f35152d7689af4e01dcf3588d535e8aa3e17bb85f1db7b3c5b3",
+      "scenario": {
+        "candidate_kind": "reinit",
+        "domain": "lifecycle_transition",
+        "observe": true,
+        "select": "continue"
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "lifecycle_transition_reinit_terminal",
+      "classification_hint": "lifecycle_transition",
+      "expected_projection_digest": "74a5fd7c04939561c870c3abe6990ff5869b7da0ee260a5e96d9ee63d79c07df",
+      "scenario": {
+        "candidate_kind": "reinit",
+        "domain": "lifecycle_transition",
+        "observe": true,
+        "select": "terminal"
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "agents_tag_single_phase_commentary",
+      "classification_hint": "agents_tag",
+      "expected_projection_digest": "85e4c74131daf3a2b210b3796dd0064ffa2d01e67c5191f798384f0f95b4110c",
+      "scenario": {
+        "domain": "agents_tag",
+        "tags": [
+          {
+            "has_extra": false,
+            "name": "phase",
+            "value": "commentary"
+          }
+        ]
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "agents_tag_repeated_phase",
+      "classification_hint": "agents_tag",
+      "expected_projection_digest": "0bc8379b901cbbfe7e15e6b8fea7132a7f24b5c04679ac9ed942ec3bae61218a",
+      "scenario": {
+        "domain": "agents_tag",
+        "tags": [
+          {
+            "has_extra": false,
+            "name": "phase",
+            "value": "commentary"
+          },
+          {
+            "has_extra": false,
+            "name": "phase",
+            "value": "commentary"
+          }
+        ]
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "agents_tag_repeated_turn",
+      "classification_hint": "agents_tag",
+      "expected_projection_digest": "0bc8379b901cbbfe7e15e6b8fea7132a7f24b5c04679ac9ed942ec3bae61218a",
+      "scenario": {
+        "domain": "agents_tag",
+        "tags": [
+          {
+            "has_extra": false,
+            "name": "turn",
+            "value": "1"
+          },
+          {
+            "has_extra": false,
+            "name": "turn",
+            "value": "2"
+          },
+          {
+            "has_extra": false,
+            "name": "phase",
+            "value": "commentary"
+          }
+        ]
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "agents_tag_extra_element_ignored",
+      "classification_hint": "agents_tag",
+      "expected_projection_digest": "85e4c74131daf3a2b210b3796dd0064ffa2d01e67c5191f798384f0f95b4110c",
+      "scenario": {
+        "domain": "agents_tag",
+        "tags": [
+          {
+            "has_extra": true,
+            "name": "phase",
+            "value": "commentary"
+          }
+        ]
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "agents_tag_ordinary",
+      "classification_hint": "agents_tag",
+      "expected_projection_digest": "0bc8379b901cbbfe7e15e6b8fea7132a7f24b5c04679ac9ed942ec3bae61218a",
+      "scenario": {
+        "domain": "agents_tag",
+        "tags": [
+          {
+            "has_extra": false,
+            "name": "phase",
+            "value": "final"
+          }
+        ]
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "agents_key_valid64",
+      "classification_hint": "agents_key",
+      "expected_projection_digest": "60e0b52c193a49250c4f3a24ecb8cd535909e4343fe64d3ead2d600e23ed8588",
+      "scenario": {
+        "domain": "agents_key",
+        "key": {
+          "exact_compare": true,
+          "length": 64,
+          "lowercase_hex": true
+        }
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "agents_key_uppercase",
+      "classification_hint": "agents_key",
+      "expected_projection_digest": "53a63672731be6a302a248ac786ab7731890767a5ebad14d6c1282f7a2b06a2d",
+      "scenario": {
+        "domain": "agents_key",
+        "key": {
+          "exact_compare": true,
+          "length": 64,
+          "lowercase_hex": false
+        }
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "agents_key_short",
+      "classification_hint": "agents_key",
+      "expected_projection_digest": "53a63672731be6a302a248ac786ab7731890767a5ebad14d6c1282f7a2b06a2d",
+      "scenario": {
+        "domain": "agents_key",
+        "key": {
+          "exact_compare": true,
+          "length": 32,
+          "lowercase_hex": true
+        }
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "agents_key_case_insensitive_compare",
+      "classification_hint": "agents_key",
+      "expected_projection_digest": "53a63672731be6a302a248ac786ab7731890767a5ebad14d6c1282f7a2b06a2d",
+      "scenario": {
+        "domain": "agents_key",
+        "key": {
+          "exact_compare": false,
+          "length": 64,
+          "lowercase_hex": true
+        }
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "agents_key_long",
+      "classification_hint": "agents_key",
+      "expected_projection_digest": "53a63672731be6a302a248ac786ab7731890767a5ebad14d6c1282f7a2b06a2d",
+      "scenario": {
+        "domain": "agents_key",
+        "key": {
+          "exact_compare": true,
+          "length": 66,
+          "lowercase_hex": true
+        }
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "agents_setting_present",
+      "classification_hint": "agents_setting",
+      "expected_projection_digest": "b805c6cf5266f2bfc89020cd3424986db6b24c676d6ad2a34fa8ed2b64fd76bf",
+      "scenario": {
+        "domain": "agents_setting",
+        "options": [
+          "codex",
+          "claude"
+        ],
+        "options_present": true
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "agents_setting_present_empty",
+      "classification_hint": "agents_setting",
+      "expected_projection_digest": "9e68ee6d6a4bb5f34968decb5673ff64862c1618ddff25b1d6d9667977e67d34",
+      "scenario": {
+        "domain": "agents_setting",
+        "options": [],
+        "options_present": true
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "agents_setting_absent",
+      "classification_hint": "agents_setting",
+      "expected_projection_digest": "f2b6bd110b70fdcd563755f0fe9c9b3456f6723b33c8dac729a3da82be1ec676",
+      "scenario": {
+        "domain": "agents_setting",
+        "options": [
+          "codex",
+          "claude"
+        ],
+        "options_present": false
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "reinit_offer_case_0",
+      "classification_hint": "reinit_offer",
+      "expected_projection_digest": "7b1e55eff1fed2f44b566d1b1cfebdc1a335cfb0a1bee04af9ff865562286e51",
+      "scenario": {
+        "abandonment_deadline_passed": false,
+        "domain": "reinit_offer",
+        "new_extensions_ok": true,
+        "observable_required_8011": true,
+        "receiver_own_offer_authenticated": true,
+        "staged_offers": [
+          {
+            "creator_private": true,
+            "leaf_node_8011_valid": true,
+            "old_leaf_bound": true
+          }
+        ],
+        "welcome_predecessor_ok": true
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "reinit_offer_case_1",
+      "classification_hint": "reinit_offer",
+      "expected_projection_digest": "7b1e55eff1fed2f44b566d1b1cfebdc1a335cfb0a1bee04af9ff865562286e51",
+      "scenario": {
+        "abandonment_deadline_passed": false,
+        "domain": "reinit_offer",
+        "new_extensions_ok": true,
+        "observable_required_8011": false,
+        "receiver_own_offer_authenticated": true,
+        "staged_offers": [
+          {
+            "creator_private": true,
+            "leaf_node_8011_valid": true,
+            "old_leaf_bound": true
+          }
+        ],
+        "welcome_predecessor_ok": true
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "reinit_offer_case_2",
+      "classification_hint": "reinit_offer",
+      "expected_projection_digest": "03bccdb296a2f07dad1cd467d101b11532f7ceaeb08041141e1b17bc674e4098",
+      "scenario": {
+        "abandonment_deadline_passed": false,
+        "domain": "reinit_offer",
+        "new_extensions_ok": true,
+        "observable_required_8011": true,
+        "receiver_own_offer_authenticated": true,
+        "staged_offers": [
+          {
+            "creator_private": true,
+            "leaf_node_8011_valid": false,
+            "old_leaf_bound": false
+          }
+        ],
+        "welcome_predecessor_ok": true
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "reinit_offer_case_3",
+      "classification_hint": "reinit_offer",
+      "expected_projection_digest": "0c839939da181bf1b89f1cb3aef5960103f21c2cbb1298177c9af413a9218764",
+      "scenario": {
+        "abandonment_deadline_passed": true,
+        "domain": "reinit_offer",
+        "new_extensions_ok": true,
+        "observable_required_8011": true,
+        "receiver_own_offer_authenticated": true,
+        "staged_offers": [
+          {
+            "creator_private": true,
+            "leaf_node_8011_valid": true,
+            "old_leaf_bound": true
+          }
+        ],
+        "welcome_predecessor_ok": true
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "welcome_case_0",
+      "classification_hint": "welcome",
+      "expected_projection_digest": "789d459d176b04fa9b35417aa62c39d54c6c2e79ce748ff46a34e44bfdf5aec1",
+      "scenario": {
+        "domain": "welcome",
+        "state": {
+          "old_status": "Unknown",
+          "old_terminal": false,
+          "pending_settle": false,
+          "phase": 0,
+          "reinit_info_present": false
+        },
+        "welcome": {
+          "epoch": 1,
+          "group_id_matches_new": false,
+          "has_0x8010": true,
+          "non_reinit": true,
+          "old_group_matches_disbanded": false,
+          "trusted_handoff": false
+        }
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "welcome_case_1",
+      "classification_hint": "welcome",
+      "expected_projection_digest": "789d459d176b04fa9b35417aa62c39d54c6c2e79ce748ff46a34e44bfdf5aec1",
+      "scenario": {
+        "domain": "welcome",
+        "state": {
+          "old_status": "Stable",
+          "old_terminal": false,
+          "pending_settle": false,
+          "phase": 0,
+          "reinit_info_present": false
+        },
+        "welcome": {
+          "epoch": 1,
+          "group_id_matches_new": false,
+          "has_0x8010": true,
+          "non_reinit": true,
+          "old_group_matches_disbanded": false,
+          "trusted_handoff": false
+        }
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "welcome_case_2",
+      "classification_hint": "welcome",
+      "expected_projection_digest": "e7c92c02d4bd7cb94abaf170dfa87a45e4a246de4a06978d5223ed4a15cd382d",
+      "scenario": {
+        "domain": "welcome",
+        "state": {
+          "old_status": "Disbanded",
+          "old_terminal": true,
+          "pending_settle": false,
+          "phase": 0,
+          "reinit_info_present": false
+        },
+        "welcome": {
+          "epoch": 1,
+          "group_id_matches_new": false,
+          "has_0x8010": true,
+          "non_reinit": true,
+          "old_group_matches_disbanded": true,
+          "trusted_handoff": false
+        }
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "welcome_case_3",
+      "classification_hint": "welcome",
+      "expected_projection_digest": "789d459d176b04fa9b35417aa62c39d54c6c2e79ce748ff46a34e44bfdf5aec1",
+      "scenario": {
+        "domain": "welcome",
+        "state": {
+          "old_status": "Disbanded",
+          "old_terminal": true,
+          "pending_settle": false,
+          "phase": 0,
+          "reinit_info_present": false
+        },
+        "welcome": {
+          "epoch": 1,
+          "group_id_matches_new": false,
+          "has_0x8010": false,
+          "non_reinit": true,
+          "old_group_matches_disbanded": true,
+          "trusted_handoff": false
+        }
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "welcome_case_4",
+      "classification_hint": "welcome",
+      "expected_projection_digest": "e7c92c02d4bd7cb94abaf170dfa87a45e4a246de4a06978d5223ed4a15cd382d",
+      "scenario": {
+        "domain": "welcome",
+        "state": {
+          "old_status": "Reinitialized",
+          "old_terminal": false,
+          "pending_settle": false,
+          "phase": 2,
+          "reinit_info_present": true
+        },
+        "welcome": {
+          "epoch": 1,
+          "group_id_matches_new": true,
+          "has_0x8010": true,
+          "non_reinit": true,
+          "old_group_matches_disbanded": false,
+          "trusted_handoff": false
+        }
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "welcome_case_5",
+      "classification_hint": "welcome",
+      "expected_projection_digest": "789d459d176b04fa9b35417aa62c39d54c6c2e79ce748ff46a34e44bfdf5aec1",
+      "scenario": {
+        "domain": "welcome",
+        "state": {
+          "old_status": "Stable",
+          "old_terminal": false,
+          "pending_settle": false,
+          "phase": 0,
+          "reinit_info_present": false
+        },
+        "welcome": {
+          "epoch": 0,
+          "group_id_matches_new": false,
+          "has_0x8010": false,
+          "non_reinit": true,
+          "old_group_matches_disbanded": false,
+          "trusted_handoff": false
+        }
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "welcome_case_6",
+      "classification_hint": "welcome",
+      "expected_projection_digest": "e73dc80dd8376007475a9b96107c1c12b12ed11788f7603d61b2244587132e04",
+      "scenario": {
+        "domain": "welcome",
+        "state": {
+          "old_status": "Stable",
+          "old_terminal": false,
+          "pending_settle": false,
+          "phase": 2,
+          "reinit_info_present": false
+        },
+        "welcome": {
+          "epoch": 1,
+          "group_id_matches_new": false,
+          "has_0x8010": true,
+          "non_reinit": false,
+          "old_group_matches_disbanded": false,
+          "trusted_handoff": false
+        }
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "welcome_case_7",
+      "classification_hint": "welcome",
+      "expected_projection_digest": "d8b8729830c10f66b024528b2153a6ebdfe6107fe3666285ba2cb57bdd564858",
+      "scenario": {
+        "domain": "welcome",
+        "state": {
+          "old_status": "Stable",
+          "old_terminal": false,
+          "pending_settle": false,
+          "phase": 0,
+          "reinit_info_present": false
+        },
+        "welcome": {
+          "epoch": 1,
+          "group_id_matches_new": false,
+          "has_0x8010": true,
+          "non_reinit": false,
+          "old_group_matches_disbanded": false,
+          "trusted_handoff": false
+        }
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "authz_valid_grant",
+      "classification_hint": "authz_commit",
+      "expected_projection_digest": "78b8b56edf6951d7618a4b01be0df4d9b4e7c8f4743d116181b02ce5d94e3cda",
+      "scenario": {
+        "commit": {
+          "committer": "p_a0",
+          "kind": "grant",
+          "source_admins": [
+            "p_a0"
+          ],
+          "source_members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "target": "p_a1"
+        },
+        "domain": "authz_commit"
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "authz_grant_existing_admin",
+      "classification_hint": "authz_commit",
+      "expected_projection_digest": "7efc73746c4ba81feaf3f06cc3f4e0ba297e9c325f95b499db93b844ba94d40a",
+      "scenario": {
+        "commit": {
+          "committer": "p_a0",
+          "kind": "grant",
+          "source_admins": [
+            "p_a0"
+          ],
+          "source_members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "target": "p_a0"
+        },
+        "domain": "authz_commit"
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "authz_revoke_last_admin",
+      "classification_hint": "authz_commit",
+      "expected_projection_digest": "8abfba3d8d3fd0201aca3eca4e5d28dd43bca490463bd47da2d7ecec344e194a",
+      "scenario": {
+        "commit": {
+          "committer": "p_a0",
+          "kind": "revoke",
+          "source_admins": [
+            "p_a0"
+          ],
+          "source_members": [
+            "p_a0",
+            "p_a1"
+          ],
+          "target": "p_a0"
+        },
+        "domain": "authz_commit"
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "authz_remove_self",
+      "classification_hint": "authz_commit",
+      "expected_projection_digest": "1900c29493918ea7d38733617ad88710604b13236667ce5275765ce1ae193dda",
+      "scenario": {
+        "commit": {
+          "committer": "p_a0",
+          "kind": "remove",
+          "source_admins": [
+            "p_a0"
+          ],
+          "source_members": [
+            "p_a0",
+            "p_a1"
+          ],
+          "target": "p_a0"
+        },
+        "domain": "authz_commit"
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "authz_self_remove_valid",
+      "classification_hint": "authz_commit",
+      "expected_projection_digest": "78b8b56edf6951d7618a4b01be0df4d9b4e7c8f4743d116181b02ce5d94e3cda",
+      "scenario": {
+        "commit": {
+          "committer": "p_a0",
+          "committer_leaf": 0,
+          "kind": "self_remove",
+          "sender": "p_a1",
+          "sender_leaf": 1,
+          "source_admins": [
+            "p_a0"
+          ],
+          "source_epoch": 2,
+          "source_members": [
+            "p_a0",
+            "p_a1"
+          ],
+          "state_epoch": 2,
+          "target": "p_a1"
+        },
+        "domain": "authz_commit"
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "authz_self_remove_committer_is_sender",
+      "classification_hint": "authz_commit",
+      "expected_projection_digest": "7367b8617b1fce54480bac5a58a297f0dd07c8a1a7488541f91ce2960b2e84e1",
+      "scenario": {
+        "commit": {
+          "committer": "p_a1",
+          "committer_leaf": 1,
+          "kind": "self_remove",
+          "sender": "p_a1",
+          "sender_leaf": 1,
+          "source_admins": [
+            "p_a0"
+          ],
+          "source_epoch": 2,
+          "source_members": [
+            "p_a0",
+            "p_a1"
+          ],
+          "state_epoch": 2,
+          "target": "p_a1"
+        },
+        "domain": "authz_commit"
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "authz_self_remove_admin_sender",
+      "classification_hint": "authz_commit",
+      "expected_projection_digest": "302ac6b5028f5f95d86a8ce03bb3ed8b5a1492ff1564e3f690516a2e68a8797e",
+      "scenario": {
+        "commit": {
+          "committer": "p_a1",
+          "committer_leaf": 1,
+          "kind": "self_remove",
+          "sender": "p_a0",
+          "sender_leaf": 0,
+          "source_admins": [
+            "p_a0"
+          ],
+          "source_epoch": 2,
+          "source_members": [
+            "p_a0",
+            "p_a1"
+          ],
+          "state_epoch": 2,
+          "target": "p_a0"
+        },
+        "domain": "authz_commit"
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "authz_source_epoch_mismatch",
+      "classification_hint": "authz_commit",
+      "expected_projection_digest": "7ff1ecbe58ba69a2cd7c88f546a9648504317db63a0c66071f02dc3804b78823",
+      "scenario": {
+        "commit": {
+          "committer": "p_a0",
+          "kind": "self_update",
+          "source_admins": [
+            "p_a0"
+          ],
+          "source_epoch": 1,
+          "source_members": [
+            "p_a0",
+            "p_a1"
+          ],
+          "state_epoch": 2
+        },
+        "domain": "authz_commit"
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "authz_standalone_disband",
+      "classification_hint": "authz_commit",
+      "expected_projection_digest": "0a9c96d5d313c777cc42cbfc63b47d4f60dac4a7ed1125e53e0682a996d21a47",
+      "scenario": {
+        "commit": {
+          "committer": "p_a0",
+          "kind": "disband",
+          "lifecycle_required": true,
+          "required": [
+            "0x800c"
+          ],
+          "result_admins": [
+            "p_a0"
+          ],
+          "shape": "standalone",
+          "source_admins": [
+            "p_a0"
+          ],
+          "source_members": [
+            "p_a0"
+          ]
+        },
+        "domain": "authz_commit"
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "authz_inline_disband_valid",
+      "classification_hint": "authz_commit",
+      "expected_projection_digest": "78b8b56edf6951d7618a4b01be0df4d9b4e7c8f4743d116181b02ce5d94e3cda",
+      "scenario": {
+        "commit": {
+          "committer": "p_a0",
+          "kind": "disband",
+          "lifecycle_required": true,
+          "required": [
+            "0x800c"
+          ],
+          "result_admins": [
+            "p_a0"
+          ],
+          "shape": "inline",
+          "source_admins": [
+            "p_a0"
+          ],
+          "source_members": [
+            "p_a0"
+          ]
+        },
+        "domain": "authz_commit"
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "authz_standalone_reinit",
+      "classification_hint": "authz_commit",
+      "expected_projection_digest": "0a9c96d5d313c777cc42cbfc63b47d4f60dac4a7ed1125e53e0682a996d21a47",
+      "scenario": {
+        "commit": {
+          "committer": "p_a0",
+          "kind": "reinit",
+          "shape": "standalone",
+          "source_admins": [
+            "p_a0"
+          ],
+          "source_members": [
+            "p_a0"
+          ]
+        },
+        "domain": "authz_commit"
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "authz_by_reference_enable",
+      "classification_hint": "authz_commit",
+      "expected_projection_digest": "78b8b56edf6951d7618a4b01be0df4d9b4e7c8f4743d116181b02ce5d94e3cda",
+      "scenario": {
+        "commit": {
+          "committer": "p_a0",
+          "enable_component": true,
+          "kind": "enable_disband",
+          "shape": "by_reference",
+          "source_admins": [
+            "p_a0"
+          ],
+          "source_members": [
+            "p_a0"
+          ]
+        },
+        "domain": "authz_commit"
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "deferred_reclass_tip_6",
+      "classification_hint": "deferred_reclass",
+      "expected_projection_digest": "0ba9c9fa64a327bc8ac59316c2893d97c194cdad0104919e62e95e6b3dbe785a",
+      "scenario": {
+        "canonical_tip": 6,
+        "commit": {
+          "fork_epoch": 1,
+          "source_epoch": 3
+        },
+        "domain": "deferred_reclass",
+        "max_rewind": 5
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "deferred_reclass_tip_7",
+      "classification_hint": "deferred_reclass",
+      "expected_projection_digest": "0ba9c9fa64a327bc8ac59316c2893d97c194cdad0104919e62e95e6b3dbe785a",
+      "scenario": {
+        "canonical_tip": 7,
+        "commit": {
+          "fork_epoch": 1,
+          "source_epoch": 3
+        },
+        "domain": "deferred_reclass",
+        "max_rewind": 5
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "deferred_reclass_tip_8",
+      "classification_hint": "deferred_reclass",
+      "expected_projection_digest": "0ba9c9fa64a327bc8ac59316c2893d97c194cdad0104919e62e95e6b3dbe785a",
+      "scenario": {
+        "canonical_tip": 8,
+        "commit": {
+          "fork_epoch": 1,
+          "source_epoch": 3
+        },
+        "domain": "deferred_reclass",
+        "max_rewind": 5
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "deferred_reclass_tip_9",
+      "classification_hint": "deferred_reclass",
+      "expected_projection_digest": "07c94e369e4d9dfe96f811ff085f8a825dbfd66d6d0f7b9b9bb162405e144960",
+      "scenario": {
+        "canonical_tip": 9,
+        "commit": {
+          "fork_epoch": 1,
+          "source_epoch": 3
+        },
+        "domain": "deferred_reclass",
+        "max_rewind": 5
+      },
+      "seed": 0
+    },
+    {
+      "case_id": "fork_epoch_shared_prefix_boundary",
+      "classification_hint": "convergence",
+      "expected_projection_digest": "b51a9b233ebe2002a25146eb9205fe0006e06ec5a1530e7d54639ba1a8276678",
+      "scenario": {
+        "branches": [
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a0",
+                "digest": 1,
+                "id": "b1c0",
+                "priority": "privileged"
+              },
+              {
+                "author": "p_a0",
+                "digest": 2,
+                "id": "b1c1",
+                "priority": "privileged"
+              }
+            ],
+            "divergence_epoch": 6,
+            "fork_epoch": 6,
+            "id": "b1",
+            "prefix_min_epoch": 2,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a0",
+            "tip_digest": 1,
+            "tip_epoch": 9,
+            "tip_priority": "privileged",
+            "witnesses": [
+              {
+                "branch_epoch": 3,
+                "created_after_fork": false,
+                "message_id": "w1",
+                "sender_account": "p_a0",
+                "valid_payload": true
+              },
+              {
+                "branch_epoch": 3,
+                "created_after_fork": false,
+                "message_id": "w2",
+                "sender_account": "p_a1",
+                "valid_payload": true
+              }
+            ]
+          },
+          {
+            "base_state": "s0",
+            "commits": [
+              {
+                "author": "p_a1",
+                "digest": 2,
+                "id": "b2c0",
+                "priority": "ordinary"
+              },
+              {
+                "author": "p_a1",
+                "digest": 3,
+                "id": "b2c1",
+                "priority": "ordinary"
+              }
+            ],
+            "divergence_epoch": 6,
+            "fork_epoch": 6,
+            "id": "b2",
+            "prefix_min_epoch": 6,
+            "result_admins": [
+              "p_a0"
+            ],
+            "result_lifecycle": "Stable",
+            "result_members": [
+              "p_a0",
+              "p_a1"
+            ],
+            "tip_committer": "p_a1",
+            "tip_digest": 2,
+            "tip_epoch": 8,
+            "tip_priority": "ordinary",
+            "witnesses": []
+          }
+        ],
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "messages": [],
+        "pass_base": 8,
+        "policy": {
+          "max_rewind_commits": 2
+        },
+        "retained_anchor": 2
+      },
+      "seed": 0
+    }
+  ],
+  "corpus_digest": "9da23ee25845a98d555798b8cc824b750b7fbccf161859f0110e036e217b279b",
+  "count": 122,
+  "generator_version": "scenarios-v2.0",
+  "schema_version": 2,
+  "seed": 0
+}

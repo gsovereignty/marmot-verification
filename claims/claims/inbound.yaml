@@ -1,0 +1,62 @@
+claims:
+- id: C-INB-01
+  statement: Inbound processing deduplicates by stable identity before applying, fails closed on malformed/unknown input,
+    defers parentless/transport-deferred input, assigns stale dispositions without canonical mutation, and blocks application
+    during closed gates.
+  owning_clauses:
+  - protocol-core/inbound-processing.md#message-identity@sha256:e87bae4676a94ed79a6635b73cc8bb3f0ae98e8c280d1fd99ac5203ff5f1f925
+  - protocol-core/inbound-processing.md#classification@sha256:dfc58b4ffb3227e2114db019d97fb6b226538167714fdfb352f04bde725137a2
+  - protocol-core/inbound-processing.md#transport-deferred-input@sha256:e2201b44b44a35ec6e8e60773142f36aa166684a6ee08a6c41ed3a6fe93d30b6
+  - protocol-core/inbound-processing.md#deferred-input@sha256:8c8b9f526b76a74aa5165ec66a3580bd9fc331efa0c02d514457c58af6f47d84
+  - protocol-core/inbound-processing.md#stale-input@sha256:3c2584fe61a0f672b56cbb9b583abe3231e8a76b4551cb0318598f43d343f1b7
+  - protocol-core/inbound-processing.md#application-visible-output@sha256:5244679f50db0a3a656e53d0c77c9e153cca9bc7b01b376d168e14813373bfc6
+  - protocol-core/inbound-processing.md#delivered-app-payloads@sha256:8cd0a90e482cd62aac4a6a338289c548510c425c8afe23ffd9df6a6c8be52d9e
+  threat_refs:
+  - G2
+  - G4
+  - G5
+  - T2
+  - T5
+  - SC-057
+  - SC-061
+  - SC-018
+  assumptions:
+  - A4
+  - A6
+  contracts:
+  - external-acknowledgements
+  - mls-operations
+  - durable-recovery
+  draft: false
+  normative: true
+  owner: formal-model-engineer
+  reviewer: independent-reviewer
+  status: active
+  blocked_by: []
+  evidence:
+  - class: model-checked-bounded
+    model: protocol/inbound.qnt
+    config: tla/cfg/M2/inbound.cfg
+    bounds:
+      kind: finite-explicit-state + bounded-symbolic
+      tlc: exhaustive full finite state space
+      apalache_length: 10
+      fairness: none required for safety; paired negative control for liveness where stated
+    manifest: evidence/C-INB-01/run-2026-12-30/manifest.json
+    manifest_hash: 057cdbd8d88f6101de46c4984b8d20d22c870a1a20fec1ce2ff1987ee3e30964
+    witness:
+    - WitnessAcceptOnce
+    - WitnessDuplicateNoSecondApply
+    - WitnessDeferredThenParent
+    - WitnessStaleNoMutation
+    - WitnessMalformedRejected
+    - WitnessUnknownGroup
+    - WitnessTransportDeferredNoDupMarker
+    - WitnessResourceRefused
+    - WitnessGateBlocksMutation
+    negative_control: MUT-INB-01
+    last_verified: '2026-12-30'
+    expires_at: '2027-12-30'
+    reviewer: independent-reviewer
+  needs_reverification: false
+  updated_at: '2026-12-30'

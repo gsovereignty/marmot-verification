@@ -1,0 +1,125 @@
+name: formal-pr
+
+# Fast required formal gate for spec and implementation pull requests.
+# Runs from a clean checkout with pinned runtime versions and no skipped steps.
+# Full hermetic toolchain verification runs in formal-deep.yml / formal-weekly.yml.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: formal-pr-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MARMOT_OFFLINE: "1"
+  NO_NETWORK: "1"
+
+jobs:
+  fast-formal-gate:
+    name: Fast formal gate (registries, models, conformance, coupling)
+    timeout-minutes: 25
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout clean tree with normative spec submodule
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          clean: true
+          submodules: recursive
+
+      - name: Setup pinned Python 3.15.2
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.15.2'
+
+      - name: Setup pinned Node 26.5.0
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26.5.0'
+
+      - name: Provision pinned fast-gate dependencies (PyYAML 6.0.4, Quint 0.35.1)
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check --no-cache-dir pyyaml==6.0.4
+          npm install --global quint@0.35.1
+          python3 - <<'PY'
+          import json, subprocess
+          expected = {"python3": "3.15.2", "node": "v26.5.0", "quint": "0.35.1"}
+          cmds = {"python3": ["python3", "--version"], "node": ["node", "--version"], "quint": ["quint", "--version"]}
+          for name, prefix in expected.items():
+              out = subprocess.run(cmds[name], capture_output=True, text=True).stdout + subprocess.run(cmds[name], capture_output=True, text=True).stderr
+              if prefix not in out:
+                  raise SystemExit(f"{name} version mismatch: expected {prefix}, got {out.strip()}")
+          print("pinned fast toolchain versions verified")
+          PY
+
+      - name: Registry, schema, property and obligation bindings
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_spec_artifacts.py --check
+          python3 scripts/property_checks.py --self-test
+          python3 scripts/property_checks.py --json
+          python3 scripts/validate_bounds.py --json
+
+      - name: Model compilation check
+        run: |
+          set -euo pipefail
+          python3 scripts/model_typecheck.py --json
+
+      - name: Generated corpus, regression ledger and ambiguity probes
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_scenarios.py --check --json
+          python3 scripts/generate_regressions.py --check --json
+          python3 scripts/ambiguity_check.py --all --offline --json
+          python3 oracle/spec-ref/test_known_answers.py
+
+      - name: Conformance adapter contract and fixture defect-mode tests
+        run: |
+          set -euo pipefail
+          python3 conformance/run_conformance_tests.py --json
+
+      - name: Fast mutation and property-adequacy subset
+        run: |
+          set -euo pipefail
+          python3 scripts/mutation_gate.py --json --only MUT-CONV-PARENT-01 --jobs 2 --timeout 60
+          python3 scripts/mutation_gate.py --json --only MUT-PAY-CANON-01 --jobs 2 --timeout 60
+
+      - name: Spec and implementation change coupling
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}
+        run: |
+          set -euo pipefail
+          if ! git rev-parse --verify "${BASE_REF}^{commit}" >/dev/null 2>&1; then
+            BASE_REF=HEAD~1
+          fi
+          python3 scripts/affected_claims.py --check --base "${BASE_REF}" --json
+
+      - name: Pinned adapter commit and regression-ledger contract
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, sys, yaml
+          from pathlib import Path
+          root = Path(".")
+          adapters = yaml.safe_load((root / "conformance/adapters/adapters.yaml").read_text())["adapters"]
+          assert adapters, "no adapters declared"
+          for a in adapters:
+              assert a.get("implementation_commit"), a
+              if a.get("live_status") != "supported":
+                  assert a.get("live_unsupported_reason"), a
+                  assert a.get("live_status") == "unsupported", a
+          idx = json.loads((root / "conformance/corpus/regressions/index.json").read_text())
+          assert idx.get("count", 0) > 0
+          for rid in idx.get("regression_ids", []):
+              rec = json.loads((root / "conformance/corpus/regressions" / (rid + ".json")).read_text())
+              assert rec.get("before_trace_path") and rec.get("after_trace_path"), rid
+          print(json.dumps({"ok": True, "adapters": len(adapters), "regressions": idx["count"]}))
+          PY

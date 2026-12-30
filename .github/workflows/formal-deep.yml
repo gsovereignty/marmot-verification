@@ -1,0 +1,168 @@
+name: formal-deep
+
+# Full verification gate on merge to main, manual dispatch and scheduled campaign.
+# Requires the pinned offline toolchain archive supplied via repository variables
+# MARMOT_FORMAL_TOOLS_URL and MARMOT_FORMAL_TOOLS_SHA256 (must contain Python 3.15.2/PyYAML,
+# Node 26.5.0, Quint 0.35.1, OpenJDK 21 at jdk-21/bin/java, TLC 1.7.4 and Apalache 0.62.4);
+# no network is used by any verify step. Fails closed if the pinned archive is missing or altered.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: formal-deep-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  MARMOT_OFFLINE: "1"
+  NO_NETWORK: "1"
+
+jobs:
+  full-verification:
+    name: Hermetic full verification and evidence bundle
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout clean tree with normative spec submodule
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          clean: true
+          submodules: recursive
+
+      - name: Setup Python and Node runtimes
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.15.2'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26.5.0'
+
+      - name: Provision pinned offline toolchain archive
+        env:
+          TOOLCHAIN_URL: ${{ vars.MARMOT_FORMAL_TOOLS_URL }}
+          TOOLCHAIN_SHA256: ${{ vars.MARMOT_FORMAL_TOOLS_SHA256 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${TOOLCHAIN_URL:-}" ] || [ -z "${TOOLCHAIN_SHA256:-}" ]; then
+            echo "ERROR: pinned hermetic toolchain unavailable; set repository variables MARMOT_FORMAL_TOOLS_URL and MARMOT_FORMAL_TOOLS_SHA256" >&2
+            exit 1
+          fi
+          curl -fsSL "${TOOLCHAIN_URL}" -o "${RUNNER_TEMP}/formal-tools.tar.gz"
+          echo "${TOOLCHAIN_SHA256}  ${RUNNER_TEMP}/formal-tools.tar.gz" | sha256sum -c -
+          mkdir -p "${RUNNER_TEMP}/formal-tools"
+          tar -xzf "${RUNNER_TEMP}/formal-tools.tar.gz" -C "${RUNNER_TEMP}/formal-tools"
+          echo "MARMOT_FORMAL_TOOLS=${RUNNER_TEMP}/formal-tools" >> "${GITHUB_ENV}"
+
+      - name: Verify pinned toolchain descriptor, manifest and SBOM
+        run: |
+          set -euo pipefail
+          python3 scripts/hermetic.py --json
+          python3 scripts/generate_sbom.py --check --json
+
+      - name: Full read-only verification (offline, clean tree, pinned commit)
+        run: |
+          set -euo pipefail
+          python3 scripts/verify_all.py --mode verify --baseline "${GITHUB_SHA}" --offline --json
+
+      - name: Write evidence bundle and generated evaluation report
+        run: |
+          set -euo pipefail
+          rm -rf "${RUNNER_TEMP}/evidence-bundle" "${RUNNER_TEMP}/evaluation"
+          python3 scripts/verify_all.py --mode write-evidence --baseline "${GITHUB_SHA}" --offline --out-dir "${RUNNER_TEMP}/evidence-bundle" --evaluation-dir "${RUNNER_TEMP}/evaluation" --assurance-case-out "${RUNNER_TEMP}/evaluation/assurance-case.md" --json
+
+      - name: Independent evidence re-execution verification
+        run: |
+          set -euo pipefail
+          python3 scripts/verify_all.py --mode verify-evidence --bundle "${RUNNER_TEMP}/evidence-bundle" --offline --json
+
+      - name: Tamper and negative-control self-tests
+        run: |
+          set -euo pipefail
+          python3 scripts/verify_all.py --mode tamper-tests --json
+
+      - name: Build self-contained release bundle
+        run: |
+          set -euo pipefail
+          rm -rf "${RUNNER_TEMP}/release-bundle"
+          python3 scripts/release_bundle.py --root . --evidence-bundle "${RUNNER_TEMP}/evidence-bundle" --out-dir "${RUNNER_TEMP}/release-bundle" --baseline "${GITHUB_SHA}" --json
+          python3 scripts/release_bundle.py --check --bundle "${RUNNER_TEMP}/release-bundle" --json
+
+      - name: Upload evaluation report and evidence artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: formal-deep-evidence-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/evidence-bundle
+            ${{ runner.temp }}/evaluation
+            ${{ runner.temp }}/release-bundle/manifest.json
+          retention-days: 90
+
+  reproducible-second-directory:
+    name: Independent clean-directory reproducibility check
+    timeout-minutes: 60
+    needs: [full-verification]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout clean tree with normative spec submodule
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          clean: true
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.15.2'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26.5.0'
+      - name: Provision pinned offline toolchain archive
+        env:
+          TOOLCHAIN_URL: ${{ vars.MARMOT_FORMAL_TOOLS_URL }}
+          TOOLCHAIN_SHA256: ${{ vars.MARMOT_FORMAL_TOOLS_SHA256 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${TOOLCHAIN_URL:-}" ] || [ -z "${TOOLCHAIN_SHA256:-}" ]; then
+            echo "ERROR: pinned hermetic toolchain unavailable" >&2
+            exit 1
+          fi
+          curl -fsSL "${TOOLCHAIN_URL}" -o "${RUNNER_TEMP}/formal-tools.tar.gz"
+          echo "${TOOLCHAIN_SHA256}  ${RUNNER_TEMP}/formal-tools.tar.gz" | sha256sum -c -
+          mkdir -p "${RUNNER_TEMP}/formal-tools"
+          tar -xzf "${RUNNER_TEMP}/formal-tools.tar.gz" -C "${RUNNER_TEMP}/formal-tools"
+          echo "MARMOT_FORMAL_TOOLS=${RUNNER_TEMP}/formal-tools" >> "${GITHUB_ENV}"
+      - name: Verify same commit in two independent clean working directories
+        run: |
+          set -euo pipefail
+          rm -rf "${RUNNER_TEMP}/work-a" "${RUNNER_TEMP}/work-b" "${RUNNER_TEMP}/ev-a" "${RUNNER_TEMP}/ev-b"
+          git clone --quiet "${GITHUB_WORKSPACE}" "${RUNNER_TEMP}/work-a"
+          git clone --quiet "${GITHUB_WORKSPACE}" "${RUNNER_TEMP}/work-b"
+          for d in "${RUNNER_TEMP}/work-a" "${RUNNER_TEMP}/work-b"; do
+            git -C "${d}" checkout --quiet "${GITHUB_SHA}"
+            git -C "${d}" submodule update --init --recursive --quiet
+            test -z "$(git -C "${d}" status --porcelain)"
+          done
+          python3 "${RUNNER_TEMP}/work-a/scripts/verify_all.py" --root "${RUNNER_TEMP}/work-a" --mode write-evidence --baseline "${GITHUB_SHA}" --offline --out-dir "${RUNNER_TEMP}/ev-a" --json
+          python3 "${RUNNER_TEMP}/work-b/scripts/verify_all.py" --root "${RUNNER_TEMP}/work-b" --mode write-evidence --baseline "${GITHUB_SHA}" --offline --out-dir "${RUNNER_TEMP}/ev-b" --json
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          ta = Path(os.environ["RUNNER_TEMP"])
+          ra = json.loads((ta / "ev-a" / "report.json").read_text())
+          rb = json.loads((ta / "ev-b" / "report.json").read_text())
+          ma = json.loads((ta / "ev-a" / "manifest.json").read_text())
+          mb = json.loads((ta / "ev-b" / "manifest.json").read_text())
+          assert ra == rb, "normalized reports differ between independent working directories"
+          assert ra["summary"]["check_outcomes"] == rb["summary"]["check_outcomes"]
+          assert ma["run_id"] == mb["run_id"], "bundle run_id differs"
+          assert ma["report"]["normalized_report_digest"] == mb["report"]["normalized_report_digest"]
+          print(json.dumps({"ok": True, "run_id": ma["run_id"], "report_digest": ma["report"]["normalized_report_digest"]}))
+          PY

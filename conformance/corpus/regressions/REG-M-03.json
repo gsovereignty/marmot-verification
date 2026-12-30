@@ -1,0 +1,32 @@
+{
+  "adapter_ids": [
+    "mdk"
+  ],
+  "additional_before_trace_paths": [],
+  "after_trace_path": "conformance/corpus/regressions/traces/REG-M-03.after.json",
+  "before_trace_path": "conformance/corpus/regressions/traces/REG-M-03.before.json",
+  "defect_mode": "M-03",
+  "expected_behavior": "application message decrypting only on losing eligible branch is invalidated, not deferred",
+  "expected_classification_after": "matched",
+  "expected_classification_before": "implementation_deviance",
+  "implementation_expected_after_fix": "pass",
+  "implementation_expected_before_fix": "fail",
+  "minimized_prefix_events_before": 5,
+  "model_default_property_result": "falsified-with-ambiguity",
+  "model_expected_result": "pass",
+  "pinned_commits": {
+    "after": "conforming-fixture",
+    "before": "a6431708cad3"
+  },
+  "property_id": "P-CONV-DISP-01",
+  "regression_id": "REG-M-03",
+  "source_finding": "M-03",
+  "specification_obligations": [
+    "protocol-core/convergence.md#applying-the-selected-branch@L384-L385/1",
+    "protocol-core/convergence.md#applying-the-selected-branch@L429-L432/4",
+    "protocol-core/convergence.md#candidate-branches@L226-L226/3",
+    "protocol-core/convergence.md#guarantees-and-assumptions@L16-L18/1",
+    "protocol-core/convergence.md#guarantees-and-assumptions@L24-L27/2"
+  ],
+  "trace_or_test_path": "conformance/corpus/regressions/traces/REG-M-03.before.json"
+}

@@ -1,0 +1,86 @@
+schema_version: 1
+ambiguities:
+  - ambiguity_id: AMB-FORK-01
+    question: "Is fork_epoch the common ancestor with canonical state or the parent candidate state for batched prefixes and nested candidate-parent branches?"
+    property_id: P-AMB-FORK-01
+    variants:
+      - id: common_ancestor
+        definition: "fork_epoch is the earliest epoch on the candidate path shared with canonical retained history."
+        module: "oracle/variants/fork_epoch_variants.py"
+      - id: nested_parent
+        definition: "fork_epoch is the parent candidate state epoch for a nested branch; batched canonical prefix is excluded from branch depth."
+        module: "oracle/variants/fork_epoch_variants.py"
+    difference_property: "fork_epoch, eligibility, witness epochs, raw/effective depth, selected winner"
+    resolution_status: unresolved
+    expected_comparison: differ
+    finding_ref: P-04
+  - ambiguity_id: AMB-TIP-01
+    question: "Does the delivery app-payload window use the pre-apply canonical tip or the selected branch's resulting canonical tip?"
+    property_id: P-AMB-TIP-01
+    variants:
+      - id: previous_tip
+        definition: "Delivery expiry compares the application message epoch to the canonical tip before applying the selected branch."
+        module: "oracle/variants/delivery_tip_variants.py"
+      - id: selected_tip
+        definition: "Delivery expiry compares the application message epoch to the canonical tip resulting from the selected branch."
+        module: "oracle/variants/delivery_tip_variants.py"
+    difference_property: "application delivery/stale disposition"
+    resolution_status: unresolved
+    expected_comparison: differ
+    finding_ref: M-10
+  - ambiguity_id: AMB-LOSING-01
+    question: "Are application messages decrypting only on a losing but still-eligible branch immediately invalidated or deferred until the branch becomes permanently ineligible?"
+    property_id: P-AMB-LOSING-01
+    variants:
+      - id: invalidate_immediately
+        definition: "Losing-branch-only application messages are invalidated and withdrawn at selection time."
+        module: "oracle/variants/losing_branch_variants.py"
+      - id: defer_while_eligible
+        definition: "Losing-branch-only application messages are deferred while the branch remains eligible for a later pass."
+        module: "oracle/variants/losing_branch_variants.py"
+    difference_property: "per-message disposition, witness availability, later pass visibility"
+    resolution_status: unresolved
+    expected_comparison: differ
+    finding_ref: P-07
+  - ambiguity_id: AMB-PAYLOAD-01
+    question: "Does canonical-encoding byte equality apply to Marmot application payload JSON, or is the payload parsed semantically with only duplicate/unknown/sig/id checks?"
+    property_id: P-AMB-PAYLOAD-01
+    variants:
+      - id: byte_strict
+        definition: "Payload bytes must equal canonical re-encoding; non-canonical key order/whitespace/escapes/numeric spelling is rejected."
+        module: "oracle/variants/payload_json_variants.py"
+      - id: semantic_lax
+        definition: "Payload is parsed semantically; only duplicate keys, sig, unknown top-level members, id mismatch and structure are rejected."
+        module: "oracle/variants/payload_json_variants.py"
+    difference_property: "payload witness validity and delivery acceptance"
+    resolution_status: unresolved
+    expected_comparison: differ
+    finding_ref: P-05
+  - ambiguity_id: AMB-REINIT-01
+    question: "Is draft ReInit commit validity observable to receivers when it depends on creator-private staged offers and absent 0x8009?"
+    property_id: P-AMB-REINIT-01
+    variants:
+      - id: creator_private_staged
+        definition: "ReInit commit is valid only if every staged leaf carries a valid LeafNode[0x8011], using creator-private staged offers."
+        module: "oracle/variants/reinit_offer_variants.py"
+      - id: receiver_observable
+        definition: "ReInit commit validity depends only on observable required 0x8011 and receiver-authenticated own offer state."
+        module: "oracle/variants/reinit_offer_variants.py"
+    difference_property: "ReInit candidate validity and terminalization"
+    resolution_status: unresolved
+    expected_comparison: differ
+    finding_ref: P-06
+  - ambiguity_id: AMB-WITNESS-01
+    question: "May witness quorum and depth override be manufactured by post-fork witnesses from the branch author and colluding accounts without pre-fork timing?"
+    property_id: P-AMB-WITNESS-01
+    variants:
+      - id: post_fork_permitted
+        definition: "Any valid witness message at a branch epoch after fork counts, including those authored after fork creation."
+        module: "oracle/variants/witness_manufacture_variants.py"
+      - id: pre_fork_required
+        definition: "Only witnesses created before fork observation count toward quorum and override."
+        module: "oracle/variants/witness_manufacture_variants.py"
+    difference_property: "witness quorum, effective depth, branch selection"
+    resolution_status: unresolved
+    expected_comparison: differ
+    finding_ref: P-03

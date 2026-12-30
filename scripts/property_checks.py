@@ -1,0 +1,781 @@
+#!/usr/bin/env python3
+"""Obligation / property / claim binding and adequacy validator.
+
+Rejects dangling IDs, tautological or static-only properties, trivial liveness,
+unsupported claims, missing negative controls or mutation coverage, registry
+drift and inconsistent ownership. Runs deterministically and read-only.
+"""
+from __future__ import annotations
+
+import argparse
+import copy
+import datetime as _dt
+import json
+import re
+import sys
+from pathlib import Path
+
+import yaml
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path.insert(0, str(HERE))
+import spec_registry  # noqa: E402
+
+SPEC = ROOT / "spec"
+
+ALLOWED_MODALITIES = {"MUST", "MUST NOT", "SHOULD", "SHOULD NOT", "MAY"}
+ALLOWED_KINDS = {"safety", "liveness", "relational", "refinement", "ambiguity", "mutation", "implementation-conformance"}
+ALLOWED_SCOPES = {"bounded", "inductive", "proof", "trace-replay"}
+ALLOWED_OUTCOMES = {"passed", "falsified", "failed", "inconclusive", "unsupported", "skipped", "uncovered"}
+ALLOWED_CHECKERS = {"tlc", "apalache", "quint", "lean", "tlaps", "trace-validation", "implementation-conformance", "ambiguity-check"}
+ALLOWED_PROP_STATUS = {"active", "draft", "proposed"}
+ALLOWED_CLAIM_STATUS = {"active", "draft", "proposed", "deprecated"}
+ALLOWED_RELATIONSHIPS = {"all_hold", "any", "conditional"}
+ALLOWED_AMB_STATUS = {"unresolved", "resolved"}
+UNIVERSAL_RE = re.compile(r"\b(unbounded|for all (?:histories|schedules|epochs|depths)|arbitrary (?:histories|schedules|epochs|depths)|universally across)\b", re.I)
+COMPARISON_RE = re.compile(r"(?P<lhs>\(?[A-Za-z_][\w.]*(?:\([^()]*\))?\)?)\s*(?P<op>==|!=|iff)\s*(?P<rhs>\(?[A-Za-z_][\w.]*(?:\([^()]*\))?\)?)")
+ALIAS_RE = re.compile(r"^\s*P_[A-Z0-9_]+(?:\s+(?:and|or)\s+P_[A-Z0-9_]+)*\s*(?:\n?\s*\}\s*)?$")
+LS_RE = re.compile(r"^\s*L\(?[A-Za-z_][\w.]*\)?\s*(?:==|!=|<=|>=)\s*L\(?[A-Za-z_][\w.]*\)?", re.M)
+
+
+def load_yaml(path: Path):
+    with path.open(encoding="utf-8") as fh:
+        return yaml.safe_load(fh)
+
+
+def load_docs(root: Path = ROOT):
+    spec = root / "spec"
+    return {
+        "obligations": load_yaml(spec / "obligations.yaml"),
+        "properties": load_yaml(spec / "properties.yaml"),
+        "claims": load_yaml(spec / "claims.yaml"),
+        "assumptions": load_yaml(spec / "assumptions.yaml"),
+        "ambiguities": load_yaml(spec / "ambiguities.yaml"),
+        "mutants": load_yaml(spec / "mutant-targets.yaml"),
+        "review": load_yaml(spec / "obligations-review.yaml"),
+        "negative_controls": load_yaml(root / "conformance" / "corpus" / "negative_controls.yaml")
+        if (root / "conformance" / "corpus" / "negative_controls.yaml").exists() else {"negative_controls": []},
+    }
+
+
+def _read_text(root: Path, rel: str, file_texts=None) -> str | None:
+    if file_texts and rel in file_texts:
+        return file_texts[rel]
+    p = root / rel
+    if not p.is_file():
+        return None
+    return p.read_text(encoding="utf-8")
+
+
+def _definition_body(module_text: str, name: str):
+    # Module-level definitions are indented exactly two spaces; local `val`
+    # bindings inside a property body are more deeply indented and must not
+    # truncate the extracted body (otherwise weakened inner clauses escape checks).
+    pat = re.compile(
+        r"^  (?:pure\s+)?(?:val|def)\s+" + re.escape(name) + r"\s*=\s*(.*?)(?=\n  (?:run\s+|(?:pure\s+)?(?:val|def)\s+|action\s+|nondet\s+|transition\s+)|\Z)",
+        re.M | re.S,
+    )
+    m = pat.search(module_text)
+    return m.group(1) if m else None
+
+
+def _norm_expr(s: str) -> str:
+    s = s.strip()
+    while s.startswith("(") and s.endswith(")") and s.count("(") == s.count(")"):
+        s = s[1:-1].strip()
+    return re.sub(r"\s+", "", s)
+
+
+def check_property_body(name: str, body: str, kind: str, errors: list, pid: str, *, liveness_keys=()):
+    code_body = re.sub(r"//[^\n]*", "", body)
+    # Identical left/right comparisons.
+    for m in COMPARISON_RE.finditer(code_body):
+        if _norm_expr(m.group("lhs")) == _norm_expr(m.group("rhs")):
+            errors.append({"code": "TAUTOLOGY", "ref": pid, "message": f"{name} contains identical comparison: {m.group(0)}"})
+    if LS_RE.search(code_body):
+        errors.append({"code": "TAUTOLOGY", "ref": pid, "message": f"{name} contains identical left/right comparison"})
+    # Definitional aliases.
+    if ALIAS_RE.match(code_body.strip()):
+        errors.append({"code": "TAUTOLOGY", "ref": pid, "message": f"{name} is a definitional alias of other properties"})
+    # Trivial quantifiers / always / eventually constants.
+    trivial_pats = [
+        r"forall\s*\([^)]*=>\s*true\s*\)",
+        r"exists\s*\([^)]*=>\s*true\s*\)",
+        r"exists\s*\([^)]*=>\s*false\s*\)",
+        r"eventually\s*\(\s*(?:true|false|-?\d+\s*[<>]=?\s*-?\d+)\s*\)",
+        r"always\s*\(\s*(?:true|false)\s*\)",
+        r"\(\s*true\s*\b",
+    ]
+    for pat in trivial_pats:
+        if re.search(pat, code_body, re.I):
+            errors.append({"code": "TRIVIAL_PROPERTY", "ref": pid, "message": f"{name} matches trivial pattern {pat}"})
+    # Must refer to state or transition behavior.
+    has_state = re.search(r"\bs\.", code_body) is not None
+    has_transition = re.search(r"\b(init|step|transition|then)\b", code_body) is not None
+    if not (has_state or has_transition):
+        errors.append({"code": "STATIC_PROPERTY", "ref": pid, "message": f"{name} does not reference state or transition behavior"})
+    if re.search(r"\bMap\s*\(", code_body) and not has_state:
+        errors.append({"code": "STATIC_PROPERTY", "ref": pid, "message": f"{name} is a static map assertion"})
+    if kind == "liveness":
+        if re.search(r"eventually\s*\(", code_body):
+            # only reject trivial checked above; require fairness-sensitive state reference
+            if "progressEnabled" not in code_body and "fair" not in code_body.lower() and not liveness_keys:
+                errors.append({"code": "TRIVIAL_LIVENESS", "ref": pid, "message": f"{name} liveness does not reference fairness/progress premise"})
+
+
+def validate_bundle(root: Path, docs: dict, *, check_registry_drift: bool = True, file_texts: dict | None = None):
+    errors: list[dict] = []
+    warnings: list[dict] = []
+
+    def add(code, msg, ref=None):
+        errors.append({"code": code, "message": msg, "ref": ref})
+
+    ob_doc = docs.get("obligations") or {}
+    prop_doc = docs.get("properties") or {}
+    claim_doc = docs.get("claims") or {}
+    ass_doc = docs.get("assumptions") or {}
+    amb_doc = docs.get("ambiguities") or {}
+    mut_doc = docs.get("mutants") or {}
+    neg_doc = docs.get("negative_controls") or {}
+
+    obligations = ob_doc.get("obligations") or []
+    properties = prop_doc.get("properties") or []
+    claims = claim_doc.get("claims") or []
+    assumptions = ass_doc.get("assumptions") or []
+    ambiguities = amb_doc.get("ambiguities") or []
+    mutants = mut_doc.get("mutants") or []
+    negative_controls = neg_doc.get("negative_controls") or []
+
+    # ---- basic uniqueness/schema ----
+    ob_by_id = {}
+    for ob in obligations:
+        oid = ob.get("obligation_id")
+        if not oid:
+            add("SCHEMA", "obligation without obligation_id")
+            continue
+        if oid in ob_by_id:
+            add("DUPLICATE_ID", f"duplicate obligation_id {oid}", oid)
+        ob_by_id[oid] = ob
+        src = ob.get("source") or {}
+        for key in ("path", "anchor", "clause_sha256", "line_range", "sentence_sha256"):
+            if key not in src:
+                add("SCHEMA", f"obligation {oid} missing source.{key}", oid)
+        if ob.get("modality") not in ALLOWED_MODALITIES:
+            add("SCHEMA", f"obligation {oid} invalid modality {ob.get('modality')}", oid)
+        if ob.get("status") not in {"normative", "draft", "non-normative"}:
+            add("SCHEMA", f"obligation {oid} invalid status {ob.get('status')}", oid)
+        if ob.get("disposition") not in {"mapped", "uncovered"}:
+            add("SCHEMA", f"obligation {oid} invalid disposition {ob.get('disposition')}", oid)
+        if not ob.get("requirement"):
+            add("SCHEMA", f"obligation {oid} missing requirement", oid)
+        if not isinstance(ob.get("property_ids"), list):
+            add("SCHEMA", f"obligation {oid} property_ids must be a list", oid)
+
+    prop_by_id = {}
+    for p in properties:
+        pid = p.get("property_id")
+        if not pid:
+            add("SCHEMA", "property without property_id")
+            continue
+        if pid in prop_by_id:
+            add("DUPLICATE_ID", f"duplicate property_id {pid}", pid)
+        prop_by_id[pid] = p
+        for key in ("title", "statement_formal", "model", "property_module", "config",
+                    "formal_predicate", "expected_outcome", "negative_control",
+                    "expected_falsification", "checker", "owner", "reviewer"):
+            if not p.get(key):
+                add("SCHEMA", f"property {pid} missing {key}", pid)
+        if p.get("kind") not in ALLOWED_KINDS:
+            add("SCHEMA", f"property {pid} invalid kind {p.get('kind')}", pid)
+        if p.get("status") not in ALLOWED_PROP_STATUS:
+            add("SCHEMA", f"property {pid} invalid status {p.get('status')}", pid)
+        if p.get("checker") not in ALLOWED_CHECKERS:
+            add("SCHEMA", f"property {pid} unsupported checker {p.get('checker')}", pid)
+        if p.get("expected_outcome") not in ALLOWED_OUTCOMES:
+            add("SCHEMA", f"property {pid} invalid expected_outcome {p.get('expected_outcome')}", pid)
+        q = p.get("quantifiers") or {}
+        if q.get("scope") not in ALLOWED_SCOPES:
+            add("SCHEMA", f"property {pid} invalid quantifier scope {q.get('scope')}", pid)
+        if not q.get("over"):
+            add("SCHEMA", f"property {pid} missing quantifiers.over", pid)
+        ba = p.get("bounds_and_abstraction") or {}
+        if not isinstance(ba.get("constants"), dict) or not ba.get("soundness_note"):
+            add("SCHEMA", f"property {pid} missing bounds constants or soundness_note", pid)
+        if not isinstance(p.get("owning_obligation_ids"), list):
+            add("SCHEMA", f"property {pid} owning_obligation_ids must be a list", pid)
+
+    ass_by_id = {}
+    for a in assumptions:
+        aid = a.get("assumption_id")
+        if not aid:
+            add("SCHEMA", "assumption without assumption_id")
+            continue
+        if aid in ass_by_id:
+            add("DUPLICATE_ID", f"duplicate assumption_id {aid}", aid)
+        ass_by_id[aid] = a
+        for key in ("description", "scope", "justification", "owner"):
+            if not a.get(key):
+                add("SCHEMA", f"assumption {aid} missing {key}", aid)
+
+    amb_by_id = {}
+    for a in ambiguities:
+        aid = a.get("ambiguity_id")
+        if not aid:
+            add("SCHEMA", "ambiguity without ambiguity_id")
+            continue
+        if aid in amb_by_id:
+            add("DUPLICATE_ID", f"duplicate ambiguity_id {aid}", aid)
+        amb_by_id[aid] = a
+        for key in ("question", "property_id", "variants", "difference_property", "resolution_status", "expected_comparison"):
+            if key not in a or a.get(key) in (None, "", []):
+                add("SCHEMA", f"ambiguity {aid} missing {key}", aid)
+        if a.get("resolution_status") not in ALLOWED_AMB_STATUS:
+            add("SCHEMA", f"ambiguity {aid} invalid resolution_status", aid)
+        variants = a.get("variants") or []
+        if len(variants) < 2:
+            add("SCHEMA", f"ambiguity {aid} requires at least two variants", aid)
+        for v in variants:
+            if not v.get("id") or not v.get("definition") or not v.get("module"):
+                add("SCHEMA", f"ambiguity {aid} variant missing id/definition/module", aid)
+            else:
+                txt = _read_text(root, v["module"], file_texts)
+                if txt is None:
+                    add("DANGLING", f"ambiguity {aid} variant module missing: {v['module']}", aid)
+                elif v["id"] not in txt and "compare_variants" not in txt:
+                    add("DANGLING", f"ambiguity {aid} variant {v['id']} not materialized in {v['module']}", aid)
+
+    mut_by_id = {}
+    for m in mutants:
+        mid = m.get("mutant_id")
+        if not mid:
+            add("SCHEMA", "mutant without mutant_id")
+            continue
+        if mid in mut_by_id:
+            add("DUPLICATE_ID", f"duplicate mutant_id {mid}", mid)
+        mut_by_id[mid] = m
+        target = m.get("target_model")
+        txt = _read_text(root, target, file_texts) if target else None
+        if not txt:
+            add("DANGLING", f"mutant {mid} target_model missing: {target}", mid)
+        patches = m.get("patches") or []
+        if not patches:
+            add("SCHEMA", f"mutant {mid} has no patches", mid)
+        for i, patch in enumerate(patches):
+            if not patch.get("search") or not patch.get("replace"):
+                add("SCHEMA", f"mutant {mid} patch {i} missing search/replace", mid)
+            elif txt is not None:
+                c = txt.count(patch["search"])
+                if c != 1:
+                    add("MUTANT_PATCH", f"mutant {mid} patch {i} search occurs {c} times in {target}", mid)
+        if not m.get("mutation") or not m.get("expected_counterexample_class"):
+            add("SCHEMA", f"mutant {mid} missing mutation/expected_counterexample_class", mid)
+
+    nc_by_id = {}
+    for nc in negative_controls:
+        nid = nc.get("negative_control_id") or nc.get("id")
+        if not nid:
+            add("SCHEMA", "negative control without id")
+            continue
+        if nid in nc_by_id:
+            add("DUPLICATE_ID", f"duplicate negative control id {nid}", nid)
+        nc_by_id[nid] = nc
+        if not nc.get("expected_classification") and not nc.get("expected_failure"):
+            add("SCHEMA", f"negative control {nid} missing expected failure classification", nid)
+        for key in ("trace", "path", "fixture"):
+            if nc.get(key):
+                if _read_text(root, nc[key], file_texts) is None:
+                    add("DANGLING", f"negative control {nid} fixture missing: {nc[key]}", nid)
+
+    # ---- registry drift ----
+    if check_registry_drift:
+        try:
+            expected_obs, _review = spec_registry.extract_obligations()
+        except Exception as exc:  # pragma: no cover
+            add("REGISTRY_DRIFT", f"obligation extraction failed: {exc}")
+            expected_obs = None
+        if expected_obs is not None:
+            exp_by_id = {o["obligation_id"]: o for o in expected_obs}
+            if set(exp_by_id) != set(ob_by_id):
+                add("REGISTRY_DRIFT", f"obligation set drift: expected {len(exp_by_id)} got {len(ob_by_id)}; missing={sorted(set(exp_by_id)-set(ob_by_id))[:3]} extra={sorted(set(ob_by_id)-set(exp_by_id))[:3]}")
+            for oid in sorted(set(exp_by_id) & set(ob_by_id)):
+                exp, got = exp_by_id[oid], ob_by_id[oid]
+                for key in ("source", "modality", "requirement", "status"):
+                    if exp.get(key) != got.get(key):
+                        add("REGISTRY_DRIFT", f"obligation drift {oid}: field {key} differs", oid)
+                # disposition and property_ids are review-driven and must equal extraction output as well
+                if exp.get("disposition") != got.get("disposition") or sorted(exp.get("property_ids") or []) != sorted(got.get("property_ids") or []):
+                    add("REGISTRY_DRIFT", f"obligation mapping drift {oid}: expected {exp.get('disposition')} {exp.get('property_ids')} got {got.get('disposition')} {got.get('property_ids')}", oid)
+            if len(expected_obs) != len(obligations):
+                add("REGISTRY_DRIFT", f"obligation count drift: expected {len(expected_obs)} got {len(obligations)}")
+            # generated counts metadata
+            counts = ob_doc.get("counts") or {}
+            exp_counts = {
+                "total": len(expected_obs),
+                "mapped": sum(1 for o in expected_obs if o["disposition"] == "mapped"),
+                "uncovered": sum(1 for o in expected_obs if o["disposition"] == "uncovered"),
+                "normative": sum(1 for o in expected_obs if o["status"] == "normative"),
+                "draft": sum(1 for o in expected_obs if o["status"] == "draft"),
+            }
+            if counts != exp_counts:
+                add("REGISTRY_DRIFT", f"obligation counts metadata stale: {counts} != {exp_counts}")
+
+    # ---- obligation validation ----
+    for oid, ob in ob_by_id.items():
+        pids = ob.get("property_ids") or []
+        disp = ob.get("disposition")
+        if disp == "mapped":
+            if not pids:
+                add("OBLIGATION_UNMAPPED", f"mapped obligation {oid} has no property_ids", oid)
+            if ob.get("uncovered") is not None:
+                add("SCHEMA", f"mapped obligation {oid} has uncovered block", oid)
+        elif disp == "uncovered":
+            if pids:
+                add("OBLIGATION_UNMAPPED", f"uncovered obligation {oid} must not have property_ids", oid)
+            unc = ob.get("uncovered")
+            if not isinstance(unc, dict):
+                add("UNCOVERED_FIELDS", f"uncovered obligation {oid} missing uncovered record", oid)
+            else:
+                for key in ("reason", "owner", "blocker", "expiry"):
+                    if not unc.get(key):
+                        add("UNCOVERED_FIELDS", f"uncovered obligation {oid} missing {key}", oid)
+                exp = unc.get("expiry")
+                if exp:
+                    try:
+                        _dt.date.fromisoformat(str(exp))
+                    except ValueError:
+                        add("UNCOVERED_FIELDS", f"uncovered obligation {oid} expiry invalid: {exp}", oid)
+        for pid in pids:
+            if pid not in prop_by_id:
+                add("DANGLING", f"obligation {oid} references unknown property {pid}", oid)
+            else:
+                prop = prop_by_id[pid]
+                if prop.get("status") == "proposed":
+                    add("OBLIGATION_UNMAPPED", f"obligation {oid} maps to proposed property {pid}", oid)
+        # reverse ownership consistency
+        if disp == "mapped":
+            for pid in pids:
+                if pid in prop_by_id and oid not in (prop_by_id[pid].get("owning_obligation_ids") or []):
+                    add("OWNERSHIP_DRIFT", f"property {pid} missing owning obligation {oid}", pid)
+
+    # ---- property validation ----
+    for pid, p in prop_by_id.items():
+        for oid in p.get("owning_obligation_ids") or []:
+            if oid not in ob_by_id:
+                add("DANGLING", f"property {pid} references unknown obligation {oid}", pid)
+            else:
+                ob = ob_by_id[oid]
+                if ob.get("disposition") == "mapped" and pid not in (ob.get("property_ids") or []):
+                    add("OWNERSHIP_DRIFT", f"property {pid} claims obligation {oid} that does not list it", pid)
+        for aid in p.get("assumptions") or []:
+            if aid not in ass_by_id:
+                add("DANGLING", f"property {pid} references unknown assumption {aid}", pid)
+        for key in ("model", "property_module", "config"):
+            rel = p.get(key)
+            if rel and _read_text(root, rel, file_texts) is None:
+                add("DANGLING", f"property {pid} {key} missing: {rel}", pid)
+        checker = p.get("checker")
+        module_rel = p.get("property_module")
+        module_text = _read_text(root, module_rel, file_texts) if module_rel else None
+        predicate = p.get("formal_predicate")
+        witness_run = p.get("witness_run")
+        kind = p.get("kind")
+        if checker == "quint":
+            if module_text is None:
+                add("DANGLING", f"property {pid} property_module missing", pid)
+            else:
+                body = _definition_body(module_text, predicate) if predicate else None
+                if body is None:
+                    add("DANGLING", f"property {pid} predicate {predicate} not found in {module_rel}", pid)
+                else:
+                    check_property_body(predicate, body, kind, errors, pid, liveness_keys=(p.get("liveness_observation"),))
+                    # Property-mutant guard: a source_epoch boundary property must
+                    # not be weakened by substituting fork_epoch.
+                    blob = " ".join(str(p.get(k, "")) for k in ("title", "statement_formal", "expected_falsification"))
+                    if "source_epoch" in blob and "source_epoch" not in body:
+                        add("PROPERTY_MUTANT", f"property {pid} is about source_epoch but predicate body does not reference source_epoch", pid)
+                if witness_run:
+                    if not re.search(r"(?m)^\s*run\s+" + re.escape(witness_run) + r"\s*=", module_text):
+                        add("DANGLING", f"property {pid} witness_run {witness_run} not found in {module_rel}", pid)
+                else:
+                    add("SCHEMA", f"property {pid} missing witness_run", pid)
+                if not module_text:
+                    add("DANGLING", f"property {pid} empty property module", pid)
+            # liveness adequacy
+            if kind == "liveness":
+                if not p.get("fairness_premise"):
+                    add("TRIVIAL_LIVENESS", f"liveness property {pid} missing fairness_premise", pid)
+                obs = p.get("liveness_observation")
+                if not obs:
+                    add("TRIVIAL_LIVENESS", f"liveness property {pid} missing liveness_observation", pid)
+                elif module_text and not re.search(r"(?m)^\s*(?:pure\s+)?(?:val|def)\s+" + re.escape(obs) + r"\s*=", module_text):
+                    add("TRIVIAL_LIVENESS", f"liveness property {pid} observation {obs} not defined", pid)
+                if module_text and re.search(r"eventually\s*\(\s*(?:true|false|-?\d+\s*[<>]=?\s*-?\d+)\s*\)", module_text):
+                    add("TRIVIAL_LIVENESS", f"liveness property {pid} uses trivial eventually", pid)
+            # negative control and mutation coverage
+            nc = p.get("negative_control")
+            if not nc:
+                add("NEGATIVE_CONTROL", f"property {pid} missing negative_control", pid)
+            else:
+                m = mut_by_id.get(nc)
+                if m is None:
+                    add("NEGATIVE_CONTROL", f"property {pid} negative_control {nc} not found in mutant-targets", pid)
+                elif m.get("expected_violating_property") != pid:
+                    add("NEGATIVE_CONTROL", f"property {pid} negative_control {nc} expects property {m.get('expected_violating_property')}", pid)
+                if kind == "liveness" and m is not None:
+                    blob = (m.get("mutation", "") + " " + m.get("expected_counterexample_class", "")).lower()
+                    if not any(tok in blob for tok in ("unfair", "fair", "progress", "disabled")):
+                        add("TRIVIAL_LIVENESS", f"liveness property {pid} negative control {nc} does not violate fairness premise", pid)
+            # mutation coverage for active properties or approved justification
+            approved = bool(p.get("reviewer_approved")) and bool(p.get("non_mutation_testable_justification"))
+            killed_expected = [m for m in mutants if m.get("expected_violating_property") == pid and m.get("must_be_killed", True)]
+            if p.get("status") == "active" and not killed_expected and not approved:
+                add("MUTATION_COVERAGE", f"active property {pid} has no rule mutant targeting it and no approved justification", pid)
+            if approved and not p.get("non_mutation_testable_justification"):
+                add("MUTATION_COVERAGE", f"property {pid} approved without justification", pid)
+            if p.get("status") == "active" and not nc:
+                add("NEGATIVE_CONTROL", f"active property {pid} missing negative control", pid)
+            if p.get("fairness_premise") and kind != "liveness":
+                warnings.append({"code": "INFO", "ref": pid, "message": "non-liveness property carries fairness_premise"})
+        elif checker == "ambiguity-check":
+            aid = p.get("ambiguity_id")
+            if not aid or aid not in amb_by_id:
+                add("DANGLING", f"ambiguity property {pid} references unknown ambiguity_id {aid}", pid)
+            else:
+                amb = amb_by_id[aid]
+                if amb.get("property_id") != pid:
+                    add("DANGLING", f"ambiguity {aid} property_id {amb.get('property_id')} != {pid}", pid)
+                if p.get("negative_control") != aid:
+                    add("NEGATIVE_CONTROL", f"ambiguity property {pid} negative_control must be {aid}", pid)
+            if p.get("status") == "active":
+                approved = bool(p.get("reviewer_approved")) and bool(p.get("non_mutation_testable_justification"))
+                if not approved:
+                    add("MUTATION_COVERAGE", f"active ambiguity property {pid} lacks reviewer-approved justification", pid)
+        elif checker == "implementation-conformance":
+            nc = p.get("negative_control")
+            if not nc or nc not in nc_by_id:
+                add("NEGATIVE_CONTROL", f"conformance property {pid} negative_control {nc} not found", pid)
+            if p.get("status") == "active":
+                approved = bool(p.get("reviewer_approved")) and bool(p.get("non_mutation_testable_justification"))
+                if not approved:
+                    add("MUTATION_COVERAGE", f"active conformance property {pid} lacks reviewer-approved justification", pid)
+        # static statement hints
+        if p.get("status") == "active" and kind == "liveness":
+            if not p.get("expected_falsification") or not p.get("fairness_premise"):
+                add("TRIVIAL_LIVENESS", f"liveness property {pid} missing falsification/fairness statement", pid)
+
+    # ---- ambiguity validation ----
+    for aid, a in amb_by_id.items():
+        pid = a.get("property_id")
+        if pid not in prop_by_id:
+            add("DANGLING", f"ambiguity {aid} references unknown property {pid}", aid)
+        elif prop_by_id[pid].get("kind") != "ambiguity":
+            add("SCHEMA", f"ambiguity {aid} property {pid} kind is not ambiguity", aid)
+        if a.get("expected_comparison") not in {"differ", "agree"}:
+            add("SCHEMA", f"ambiguity {aid} invalid expected_comparison", aid)
+        if prop_by_id.get(pid, {}).get("expected_outcome") == "falsified" and a.get("expected_comparison") != "differ":
+            add("SCHEMA", f"ambiguity {aid} expected falsified but comparison not differ", aid)
+
+    # ---- mutant validation ----
+    for mid, m in mut_by_id.items():
+        ep = m.get("expected_violating_property")
+        if ep not in prop_by_id:
+            add("DANGLING", f"mutant {mid} references unknown expected_violating_property {ep}", mid)
+        if not m.get("target_model") or _read_text(root, m["target_model"], file_texts) is None:
+            add("DANGLING", f"mutant {mid} target_model missing", mid)
+
+    # ---- claim validation ----
+    claim_by_id = {}
+    for c in claims:
+        cid = c.get("claim_id")
+        if not cid:
+            add("SCHEMA", "claim without claim_id")
+            continue
+        if cid in claim_by_id:
+            add("DUPLICATE_ID", f"duplicate claim_id {cid}", cid)
+        claim_by_id[cid] = c
+        for key in ("statement", "obligation_ids", "property_ids", "relationship", "assumptions", "status", "result_policy", "owner", "reviewer", "generated_result_ref"):
+            if key not in c or c.get(key) in (None, ""):
+                add("SCHEMA", f"claim {cid} missing {key}", cid)
+        if c.get("status") not in ALLOWED_CLAIM_STATUS:
+            add("SCHEMA", f"claim {cid} invalid status", cid)
+        if c.get("relationship") not in ALLOWED_RELATIONSHIPS:
+            add("SCHEMA", f"claim {cid} invalid relationship", cid)
+        if c.get("result_policy") != "all_properties_required":
+            add("SCHEMA", f"claim {cid} result_policy must be all_properties_required", cid)
+        if c.get("generated_result_ref") and c.get("generated_result_ref") != f"evaluation/report.json#/claims/{cid}":
+            add("SCHEMA", f"claim {cid} generated_result_ref malformed", cid)
+        cprops = c.get("property_ids") or []
+        cobs = c.get("obligation_ids") or []
+        for pid in cprops:
+            if pid not in prop_by_id:
+                add("DANGLING", f"claim {cid} references unknown property {pid}", cid)
+        for oid in cobs:
+            if oid not in ob_by_id:
+                add("DANGLING", f"claim {cid} references unknown obligation {oid}", cid)
+        for aid in c.get("assumptions") or []:
+            if aid not in ass_by_id:
+                add("DANGLING", f"claim {cid} references unknown assumption {aid}", cid)
+        # ownership coverage of claim obligations
+        for oid in cobs:
+            ob = ob_by_id.get(oid)
+            if not ob:
+                continue
+            if ob.get("status") == "uncovered" or ob.get("disposition") == "uncovered":
+                add("UNSUPPORTED_CLAIM", f"claim {cid} owns uncovered obligation {oid}", cid)
+            mapped_to_claim = set(ob.get("property_ids") or []) & set(cprops)
+            if not mapped_to_claim:
+                add("UNSUPPORTED_CLAIM", f"claim {cid} owns obligation {oid} not covered by its property list", cid)
+        # claim obligation completeness relative to generator semantics
+        expected_claim_obs = sorted({
+            ob["obligation_id"] for ob in obligations
+            if ob.get("disposition") == "mapped" and ob.get("property_ids") and set(ob.get("property_ids")).issubset(set(cprops))
+        })
+        if sorted(cobs) != expected_claim_obs:
+            add("OWNERSHIP_DRIFT", f"claim {cid} obligation_ids stale relative to properties", cid)
+        if c.get("status") == "active":
+            if not cprops:
+                add("UNSUPPORTED_CLAIM", f"active claim {cid} has no properties", cid)
+            for pid in cprops:
+                p = prop_by_id.get(pid)
+                if not p:
+                    continue
+                if p.get("status") != "active":
+                    add("UNSUPPORTED_CLAIM", f"active claim {cid} references non-active property {pid} ({p.get('status')})", cid)
+                if pid in amb_by_id.get(p.get("ambiguity_id", ""), {}) or p.get("ambiguity_id") in amb_by_id:
+                    amb = amb_by_id.get(p.get("ambiguity_id"))
+                    if amb and amb.get("resolution_status") == "unresolved":
+                        add("UNSUPPORTED_CLAIM", f"active claim {cid} references unresolved ambiguity property {pid}", cid)
+                for aid in p.get("assumptions") or []:
+                    if aid not in ass_by_id:
+                        add("DANGLING", f"property {pid} assumption {aid} missing", pid)
+            for oid in cobs:
+                ob = ob_by_id.get(oid)
+                if ob and ob.get("status") == "draft":
+                    add("UNSUPPORTED_CLAIM", f"active claim {cid} references draft obligation {oid} without conditional status", cid)
+            # universal wording over bounded properties
+            bounded_props = [prop_by_id[pid] for pid in cprops if pid in prop_by_id and (prop_by_id[pid].get("quantifiers") or {}).get("scope") == "bounded"]
+            if bounded_props and UNIVERSAL_RE.search(c.get("statement", "") or ""):
+                add("UNSUPPORTED_CLAIM", f"active claim {cid} uses unbounded wording while depending on bounded properties", cid)
+            non_ob_props = [prop_by_id.get(pid) for pid in cprops]
+            if not cobs and not all(p and p.get("kind") in {"ambiguity", "implementation-conformance"} for p in non_ob_props):
+                add("UNSUPPORTED_CLAIM", f"active claim {cid} owns no obligations", cid)
+
+    summary = {
+        "obligations": len(obligations),
+        "mapped": sum(1 for o in obligations if o.get("disposition") == "mapped"),
+        "uncovered": sum(1 for o in obligations if o.get("disposition") == "uncovered"),
+        "properties": len(properties),
+        "active_properties": sum(1 for p in properties if p.get("status") == "active"),
+        "claims": len(claims),
+        "active_claims": sum(1 for c in claims if c.get("status") == "active"),
+        "mutants": len(mutants),
+        "ambiguities": len(ambiguities),
+        "negative_controls": len(negative_controls),
+    }
+    return {"ok": not errors, "errors": errors, "warnings": warnings, "summary": summary}
+
+
+def run_self_tests(root: Path, docs: dict):
+    results = []
+
+    def expect_reject(name: str, mutate, expected_code: str):
+        d = copy.deepcopy(docs)
+        texts = {}
+        mutate(d, texts)
+        res = validate_bundle(root, d, check_registry_drift=False, file_texts=texts)
+        codes = {e["code"] for e in res["errors"]}
+        msgs = " ".join(e["message"] for e in res["errors"])
+        ok = (expected_code in codes or expected_code.lower() in msgs.lower())
+        results.append({"test": name, "ok": ok, "expected": expected_code, "got_codes": sorted(codes)})
+
+    def dangling_ob_prop(d, tx):
+        for ob in d["obligations"]["obligations"]:
+            if ob["disposition"] == "mapped":
+                ob["property_ids"].append("P-NON-EXISTENT-999")
+                break
+    expect_reject("dangling property in obligation", dangling_ob_prop, "DANGLING")
+
+    def dangling_prop_ob(d, tx):
+        d["properties"]["properties"][0]["owning_obligation_ids"].append("bogus#section@L1-L1/1")
+    expect_reject("dangling obligation in property", dangling_prop_ob, "DANGLING")
+
+    def dangling_claim_prop(d, tx):
+        d["claims"]["claims"][0]["property_ids"].append("P-NON-EXISTENT-999")
+    expect_reject("dangling property in claim", dangling_claim_prop, "DANGLING")
+
+    def dangling_claim_ob(d, tx):
+        d["claims"]["claims"][0]["obligation_ids"].append("bogus#section@L1-L1/1")
+    expect_reject("dangling obligation in claim", dangling_claim_ob, "DANGLING")
+
+    def tautology_prop(d, tx):
+        p = d["properties"]["properties"][0]
+        mod = p["property_module"]
+        t = tx.get(mod) or (root / mod).read_text()
+        t = t.rsplit("}", 1)[0] + "\n  val P_TAUT_TEST = s.clients.size() == s.clients.size()\n}\n"
+        tx[mod] = t
+        p["formal_predicate"] = "P_TAUT_TEST"
+        p["witness_run"] = p.get("witness_run")
+    expect_reject("identical comparison tautology", tautology_prop, "TAUTOLOGY")
+
+    def forall_true_prop(d, tx):
+        p = d["properties"]["properties"][0]
+        mod = p["property_module"]
+        base = tx.get(mod) or (root / mod).read_text()
+        t = base.rsplit("}", 1)[0] + "\n  val P_TAUT_FORALL = s.clients.forall(c => true)\n}\n"
+        tx[mod] = t
+        p["formal_predicate"] = "P_TAUT_FORALL"
+    expect_reject("forall true", forall_true_prop, "TRIVIAL_PROPERTY")
+
+    def alias_prop(d, tx):
+        p = d["properties"]["properties"][0]
+        mod = p["property_module"]
+        base = tx.get(mod) or (root / mod).read_text()
+        t = base.rsplit("}", 1)[0] + "\n  val P_ALIAS_TEST = P_CONV_AGREE_01\n}\n"
+        tx[mod] = t
+        p["formal_predicate"] = "P_ALIAS_TEST"
+    expect_reject("definitional alias", alias_prop, "TAUTOLOGY")
+
+    def remove_conjunct_mutant(d, tx):
+        p = next(x for x in d["properties"]["properties"] if x["checker"] == "quint" and x.get("kind") == "safety")
+        mod = p["property_module"]
+        base = tx.get(mod) or (root / mod).read_text()
+        t = base.rsplit("}", 1)[0] + "\n  val P_WEAKEN_REMOVE = s.clients.size() == s.clients.size()\n}\n"
+        tx[mod] = t
+        p["formal_predicate"] = "P_WEAKEN_REMOVE"
+    expect_reject("property mutant remove conjunct/identical lhs rhs", remove_conjunct_mutant, "TAUTOLOGY")
+
+    def flip_implication_mutant(d, tx):
+        p = next(x for x in d["properties"]["properties"] if x["checker"] == "quint" and x.get("kind") == "safety")
+        mod = p["property_module"]
+        base = tx.get(mod) or (root / mod).read_text()
+        other = next(x for x in d["properties"]["properties"] if x["checker"] == "quint" and x["property_id"] != p["property_id"])
+        t = base.rsplit("}", 1)[0] + "\n  val P_WEAKEN_FLIP = " + other["formal_predicate"] + "\n}\n"
+        tx[mod] = t
+        p["formal_predicate"] = "P_WEAKEN_FLIP"
+    expect_reject("property mutant flip implication to definitional alias", flip_implication_mutant, "TAUTOLOGY")
+
+    def forall_to_exists_mutant(d, tx):
+        p = next(x for x in d["properties"]["properties"] if x["checker"] == "quint" and x.get("kind") == "safety")
+        mod = p["property_module"]
+        base = tx.get(mod) or (root / mod).read_text()
+        t = base.rsplit("}", 1)[0] + "\n  val P_WEAKEN_EXISTS = s.clients.exists(c => true)\n}\n"
+        tx[mod] = t
+        p["formal_predicate"] = "P_WEAKEN_EXISTS"
+    expect_reject("property mutant forall replaced by existential", forall_to_exists_mutant, "TRIVIAL_PROPERTY")
+
+    def source_epoch_to_fork_mutant(d, tx):
+        p = next(x for x in d["properties"]["properties"] if x["property_id"] == "P-CONV-SOURCE-EPOCH-01")
+        mod = p["property_module"]
+        base = tx.get(mod) or (root / mod).read_text()
+        # Replace every source_epoch occurrence in the module text so the
+        # source_epoch property body no longer references source_epoch.
+        if "source_epoch" not in base:
+            raise AssertionError("base module text lacks source_epoch for mutation")
+        base = base.replace("source_epoch", "fork_epoch")
+        tx[mod] = base
+        # mark mutated in-memory text only; validator uses file_texts override
+    expect_reject("property mutant source_epoch replaced by fork_epoch", source_epoch_to_fork_mutant, "PROPERTY_MUTANT")
+
+    def static_prop(d, tx):
+        p = d["properties"]["properties"][0]
+        mod = p["property_module"]
+        base = tx.get(mod) or (root / mod).read_text()
+        t = base.rsplit("}", 1)[0] + "\n  val P_STATIC_TEST = Map() == Map()\n}\n"
+        tx[mod] = t
+        p["formal_predicate"] = "P_STATIC_TEST"
+    expect_reject("static map property", static_prop, "STATIC_PROPERTY")
+
+    def trivial_liveness(d, tx):
+        p = next(x for x in d["properties"]["properties"] if x["kind"] == "liveness")
+        mod = p["property_module"]
+        base = tx.get(mod) or (root / mod).read_text()
+        t = base.rsplit("}", 1)[0] + "\n  val P_LIVE_TRIVIAL = eventually(true)\n}\n"
+        tx[mod] = t
+        p["formal_predicate"] = "P_LIVE_TRIVIAL"
+    expect_reject("trivial liveness", trivial_liveness, "TRIVIAL_LIVENESS")
+
+    def missing_fairness(d, tx):
+        p = next(x for x in d["properties"]["properties"] if x["kind"] == "liveness")
+        p["fairness_premise"] = ""
+    expect_reject("liveness missing fairness premise", missing_fairness, "TRIVIAL_LIVENESS")
+
+    def unfair_nc(d, tx):
+        p = next(x for x in d["properties"]["properties"] if x["kind"] == "liveness")
+        for m in d["mutants"]["mutants"]:
+            if m["mutant_id"] == p["negative_control"]:
+                m["mutation"] = "irrelevant change"
+                m["expected_counterexample_class"] = "irrelevant class"
+    expect_reject("liveness unfair negative control missing", unfair_nc, "TRIVIAL_LIVENESS")
+
+    def unsupported_claim(d, tx):
+        c = next(x for x in d["claims"]["claims"] if x["status"] == "active")
+        draft_prop = next(p["property_id"] for p in d["properties"]["properties"] if p["status"] == "draft")
+        c["property_ids"].append(draft_prop)
+    expect_reject("active claim references draft property", unsupported_claim, "UNSUPPORTED_CLAIM")
+
+    def unresolved_ambiguity_claim(d, tx):
+        c = next(x for x in d["claims"]["claims"] if x["status"] == "active")
+        amb = next(a for a in d["ambiguities"]["ambiguities"] if a["resolution_status"] == "unresolved")
+        c["property_ids"].append(amb["property_id"])
+    expect_reject("active claim references unresolved ambiguity", unresolved_ambiguity_claim, "UNSUPPORTED_CLAIM")
+
+    def universal_claim(d, tx):
+        c = next(x for x in d["claims"]["claims"] if x["status"] == "active")
+        c["statement"] = "For all schedules and unbounded epochs this always holds."
+    expect_reject("unbounded wording on bounded claim", universal_claim, "UNSUPPORTED_CLAIM")
+
+    def missing_nc(d, tx):
+        p = next(x for x in d["properties"]["properties"] if x["checker"] == "quint" and x["status"] == "active")
+        p["negative_control"] = "MUT-DOES-NOT-EXIST"
+    expect_reject("missing negative control", missing_nc, "NEGATIVE_CONTROL")
+
+    def missing_mutant(d, tx):
+        d["mutants"]["mutants"][0]["expected_violating_property"] = "P-NON-EXISTENT-999"
+    expect_reject("mutant references unknown property", missing_mutant, "DANGLING")
+
+    def drift_ob(d, tx):
+        ob = d["obligations"]["obligations"][0]
+        ob["requirement"] = ob["requirement"] + " TAMPERED"
+    # drift test needs registry drift enabled
+    d = copy.deepcopy(docs)
+    drift_ob(d, {})
+    res = validate_bundle(root, d, check_registry_drift=True)
+    ok = any(e["code"] == "REGISTRY_DRIFT" for e in res["errors"])
+    results.append({"test": "obligation text drift", "ok": ok, "expected": "REGISTRY_DRIFT", "got_codes": sorted({e['code'] for e in res['errors']})})
+
+    ok_all = all(r["ok"] for r in results)
+    return {"ok": ok_all, "tests": results}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--root", default=str(ROOT))
+    args = ap.parse_args(argv)
+    root = Path(args.root)
+    docs = load_docs(root)
+    if args.self_test:
+        res = run_self_tests(root, docs)
+        if args.json:
+            print(json.dumps(res, indent=2, sort_keys=True))
+        else:
+            for t in res["tests"]:
+                print(("PASS" if t["ok"] else "FAIL"), t["test"], "expected", t["expected"], "got", t["got_codes"])
+            print("SELF_TEST_OK" if res["ok"] else "SELF_TEST_FAILED")
+        return 0 if res["ok"] else 1
+    res = validate_bundle(root, docs)
+    if args.json:
+        print(json.dumps(res, indent=2, sort_keys=True))
+    else:
+        print(json.dumps({"ok": res["ok"], "summary": res["summary"], "error_count": len(res["errors"])}, sort_keys=True))
+        for e in res["errors"][:80]:
+            print(f"{e['code']}: {e['message']}" + (f" [{e['ref']}]" if e.get("ref") else ""))
+        if len(res["errors"]) > 80:
+            print(f"... {len(res['errors']) - 80} more errors")
+    return 0 if res["ok"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
