@@ -4,11 +4,11 @@ Status: proposed design and implementation guide (not yet implemented)
 Date: 2026-12-30
 Scope: Marmot specification, MDK, and White Noise client implementations
 Goal: make formal verification accurate and independently reproducible for discovering architectural errors in the Marmot protocol and deviance from the protocol in implementations
-Related artifacts: assurance-case.md, reports/coverage-report.md, spec-source/evaluation/independent-evaluation-report.md, spec-source/evaluation/evidence/eval_probe_missing_parent.rs
+Related artifacts: assurance-case.md, reports/coverage-report.md, reports/independent-evaluation-report.md, reports/evaluation-evidence/eval_probe_missing_parent.rs
 
 ## 1. Purpose and success condition
 
-The current formal verification program is an assurance ledger over small, hand-parameterized scenario models. It is useful for schema, claim bookkeeping and narrow bounded checks, but it is not structured to find the protocol and implementation defects documented in spec-source/evaluation/independent-evaluation-report.md, and an outside evaluator cannot reproduce its results from a clean machine without local paths and self-attested manifests.
+The current formal verification program is an assurance ledger over small, hand-parameterized scenario models. It is useful for schema, claim bookkeeping and narrow bounded checks, but it is not structured to find the protocol and implementation defects documented in reports/independent-evaluation-report.md, and an outside evaluator cannot reproduce its results from a clean machine without local paths and self-attested manifests.
 
 This document specifies a replacement structure and implementation guide. The program is successful when an independent evaluator can:
 
@@ -542,7 +542,7 @@ Create conformance/corpus/regressions/ with one minimal case per discovered defe
     trace_or_test_path
     pinned_commits: { before, after }
 
-At minimum, the initial ledger must encode the findings from spec-source/evaluation/independent-evaluation-report.md:
+At minimum, the initial ledger must encode the findings from reports/independent-evaluation-report.md:
 
 - M-01 missing-parent child terminalization and arrival-order divergence (model + MDK adapter + shrinking).
 - M-02 fork_epoch over-count on shared canonical prefix.

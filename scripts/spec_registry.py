@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Deterministic sentence-level obligation extraction shared by generator and validators."""
 from __future__ import annotations
-import hashlib, re
+import hashlib, re, subprocess
 from pathlib import Path
 import yaml
 
@@ -9,6 +9,33 @@ ROOT = Path(__file__).resolve().parents[1]
 FORMAL = ROOT
 SPEC = FORMAL / "spec"
 SPEC_SOURCE = ROOT / "spec-source"
+UPSTREAM_SPEC_URL = "https://github.com/marmot-protocol/marmot.git"
+
+
+def submodule_spec_url(root: Path = ROOT):
+    cp = subprocess.run(
+        ["git", "config", "-f", str(Path(root) / ".gitmodules"), "--get", "submodule.spec-source.url"],
+        cwd=str(root), capture_output=True, text=True, timeout=15,
+    )
+    return cp.stdout.strip() if cp.returncode == 0 else None
+
+
+def pinned_spec_source_commit(root: Path = ROOT) -> str:
+    """Return the exact commit pinned by the spec-source gitlink in the git index."""
+    cp = subprocess.run(
+        ["git", "ls-files", "--stage", "--", "spec-source"],
+        cwd=str(root), capture_output=True, text=True, timeout=15,
+    )
+    if cp.returncode != 0:
+        raise RuntimeError("git ls-files failed: " + cp.stderr.strip())
+    for line in cp.stdout.splitlines():
+        meta, _, path = line.partition("\t")
+        parts = meta.split()
+        if path == "spec-source" and len(parts) == 3 and parts[0] == "160000" and parts[2] == "0":
+            commit = parts[1]
+            if re.fullmatch(r"[0-9a-f]{40}", commit):
+                return commit
+    raise RuntimeError("spec-source gitlink not found in git index; run git submodule update --init --recursive")
 MODAL_RE = re.compile(r"\b(MUST NOT|MUST|SHOULD NOT|SHOULD|MAY)\b")
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
 FENCE_RE = re.compile(r"^\s*```")

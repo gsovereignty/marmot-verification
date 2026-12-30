@@ -1,4 +1,4 @@
 [submodule "spec-source"]
 	path = spec-source
-	url = https://github.com/gsovereignty/marmot.git
-	branch = main
+	url = https://github.com/marmot-protocol/marmot.git
+	branch = master

@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse, json
 from pathlib import Path
 import yaml
-from spec_registry import ROOT, SPEC, extract_obligations, compute_ownership
+from spec_registry import ROOT, SPEC, UPSTREAM_SPEC_URL, extract_obligations, compute_ownership, pinned_spec_source_commit, submodule_spec_url
 
 def main():
     ap = argparse.ArgumentParser()
@@ -20,6 +20,11 @@ def main():
         "schema_version": 1,
         "generated_by": "scripts/generate_spec_artifacts.py",
         "source": "specification tree at pinned baseline",
+        "spec_source": {
+            "path": "spec-source",
+            "upstream": submodule_spec_url(ROOT) or "",
+            "pinned_commit": pinned_spec_source_commit(ROOT),
+        },
         "counts": {
             "total": len(obligations),
             "mapped": sum(1 for o in obligations if o["disposition"] == "mapped"),

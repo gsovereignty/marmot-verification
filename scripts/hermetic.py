@@ -457,7 +457,7 @@ def input_files(root: Path = ROOT):
     patterns = [
         "spec-source/*.md",
         "spec-source/protocol-core/*.md", "spec-source/foundation/*.md", "spec-source/app-components/*.md",
-        "spec-source/features/*.md", "spec-source/transports/*.md", "spec-source/evaluation/*.md",
+        "spec-source/features/*.md", "spec-source/transports/*.md",
         "*.md",
         "protocol/*.qnt", "properties/*.qnt", "spec/*.yaml",
         "scripts/*.py", "oracle/spec-ref/*.py", "oracle/variants/*.py",
@@ -490,14 +490,55 @@ SPEC_SOURCE_REQUIRED = [
 
 
 def check_spec_source(root: Path = ROOT):
-    src = Path(root) / "spec-source"
+    root = Path(root)
+    src = root / "spec-source"
     errors = []
     if not src.is_dir():
         errors.append("spec-source submodule missing; run: git submodule update --init --recursive")
-    else:
-        missing = [rel for rel in SPEC_SOURCE_REQUIRED if not (src / rel).is_file()]
-        if missing:
-            errors.append("spec-source submodule incomplete; missing: " + ", ".join(missing[:8]))
+        return {"ok": False, "errors": errors, "path": "spec-source"}
+    missing = [rel for rel in SPEC_SOURCE_REQUIRED if not (src / rel).is_file()]
+    if missing:
+        errors.append("spec-source submodule incomplete; missing: " + ", ".join(missing[:8]))
+    try:
+        import spec_registry
+        url = spec_registry.submodule_spec_url(root)
+        if url != spec_registry.UPSTREAM_SPEC_URL:
+            errors.append(
+                f"spec-source .gitmodules URL must be upstream {spec_registry.UPSTREAM_SPEC_URL}; got {url!r}"
+            )
+        commit = spec_registry.pinned_spec_source_commit(root)
+        cp = subprocess.run(["git", "-C", str(src), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=15)
+        if cp.returncode != 0:
+            errors.append("spec-source submodule is not a checked-out git repository: " + cp.stderr.strip())
+        elif cp.stdout.strip() != commit:
+            errors.append(
+                f"spec-source checkout {cp.stdout.strip()} does not match pinned gitlink commit {commit}"
+            )
+        readme = root / "README.md"
+        if not readme.is_file() or commit not in readme.read_text(encoding="utf-8"):
+            errors.append(f"README.md must document pinned spec-source commit {commit}")
+        obpath = root / "spec" / "obligations.yaml"
+        recorded = None
+        if obpath.is_file():
+            in_block = False
+            for line in obpath.read_text(encoding="utf-8").splitlines():
+                if line.startswith("spec_source:"):
+                    in_block = True
+                    continue
+                if in_block:
+                    if not line.startswith("  "):
+                        break
+                    m = re.match(r"\s+pinned_commit:\s*['\"]?([0-9a-f]{40})['\"]?\s*$", line)
+                    if m:
+                        recorded = m.group(1)
+                        break
+        if recorded != commit:
+            errors.append(
+                f"spec/obligations.yaml pinned_commit {recorded!r} does not match submodule gitlink {commit}; "
+                "stage the updated submodule pin and run python3 scripts/generate_spec_artifacts.py"
+            )
+    except Exception as exc:
+        errors.append(f"spec-source pin verification failed: {type(exc).__name__}: {exc}")
     return {"ok": not errors, "errors": errors, "path": "spec-source"}
 
 

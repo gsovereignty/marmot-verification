@@ -1,6 +1,10 @@
 schema_version: 1
 generated_by: scripts/generate_spec_artifacts.py
 source: specification tree at pinned baseline
+spec_source:
+  path: spec-source
+  upstream: https://github.com/marmot-protocol/marmot.git
+  pinned_commit: 2f213a42850c67d60b731e7b6a6c2161bdc13956
 counts:
   total: 1229
   mapped: 222

@@ -1,0 +1,67 @@
+warning: unused import: `ManualConvergenceClock`
+ --> crates/cgka-engine/tests/eval_probe_missing_parent.rs:9:28
+  |
+9 |     Engine, EngineBuilder, ManualConvergenceClock,
+  |                            ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `GroupEvent`
+  --> crates/cgka-engine/tests/eval_probe_missing_parent.rs:12:17
+   |
+12 |     CgkaEngine, GroupEvent, KeyPackage, SendIntent, SendResult,
+   |                 ^^^^^^^^^^
+
+warning: unused import: `StorageProvider`
+  --> crates/cgka-engine/tests/eval_probe_missing_parent.rs:16:44
+   |
+16 | use cgka_traits::storage::{MessageStorage, StorageProvider};
+   |                                            ^^^^^^^^^^^^^^^
+
+warning: unused import: `cgka_traits::ingest::IngestOutcome`
+  --> crates/cgka-engine/tests/eval_probe_missing_parent.rs:19:5
+   |
+19 | use cgka_traits::ingest::IngestOutcome;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `cgka-engine` (test "eval_probe_missing_parent") generated 4 warnings (run `cargo fix --test "eval_probe_missing_parent" -p cgka-engine` to apply 4 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running tests/eval_probe_missing_parent.rs (target/debug/build/cgka-engine/ae03ea361a4fc5ef/out/eval_probe_missing_parent-ae03ea361a4fc5ef)
+
+running 3 tests
+test arrival_order_changes_final_branch_for_same_input_set ... EARLY first accepted=["24aa34db89fc2023b3067d04663815c14f24efdf5e4b7888cebcb2cd4338eafa"] deferred=[DeferredMessage { message_id: "45b97fb55205e1d99cd7f44e5fb8cc11df710727bba550bdea4491972c9050d1", kind: Commit, reason: NonSelectedEligibleBranch }] epoch=Ok(EpochId(3))
+EARLY second accepted=["24aa34db89fc2023b3067d04663815c14f24efdf5e4b7888cebcb2cd4338eafa", "b5132ec56ec3466c77166ec5bd8196905d31e694c5b797fd75923d7ce5bda5e4"] deferred=[DeferredMessage { message_id: "45b97fb55205e1d99cd7f44e5fb8cc11df710727bba550bdea4491972c9050d1", kind: Commit, reason: NonSelectedEligibleBranch }] dropped=[] epoch=Ok(EpochId(3))
+EARLY states a0=ConvergenceDeferred b0=Processed b1=Processed
+EARLY members=["861a4acbbfc6a7d27ebccbecfdab0c79c3aec95e6c955ebefa5e904fc86a1ce9", "4fe9958e6f6d4d565bdd39f809692faf4a07cf5880d3e6aa4c8cd9629b578699", "2b054c2ade4d8cd543adc0868878f87f8dce09d100d8d048ed29b592095cc825", "77f3cfdb65a76bec2f523ca69062e9ed152366bc5f3de59fa0ac0febd12f48c0", "3b34ac51f165eb27bfc79519f439b40f1f723f21225975a1e6bd7ebe2ec97ef5", "eafc968eecec9e34291a51737319c1547932f8bcdc78df253dbd95dab828b7cb"]
+LATE first accepted=["45b97fb55205e1d99cd7f44e5fb8cc11df710727bba550bdea4491972c9050d1"] dropped=[DroppedMessage { message_id: "b5132ec56ec3466c77166ec5bd8196905d31e694c5b797fd75923d7ce5bda5e4", kind: Commit, reason: InvalidAgainstCandidateState, rejection_category: None }] epoch=Ok(EpochId(2))
+LATE second accepted=["24aa34db89fc2023b3067d04663815c14f24efdf5e4b7888cebcb2cd4338eafa"] deferred=[DeferredMessage { message_id: "45b97fb55205e1d99cd7f44e5fb8cc11df710727bba550bdea4491972c9050d1", kind: Commit, reason: NonSelectedEligibleBranch }] dropped=[] epoch=Ok(EpochId(2))
+LATE states a0=ConvergenceDeferred b0=Processed b1=EpochInvalidated
+LATE members=["861a4acbbfc6a7d27ebccbecfdab0c79c3aec95e6c955ebefa5e904fc86a1ce9", "4fe9958e6f6d4d565bdd39f809692faf4a07cf5880d3e6aa4c8cd9629b578699", "2b054c2ade4d8cd543adc0868878f87f8dce09d100d8d048ed29b592095cc825", "77f3cfdb65a76bec2f523ca69062e9ed152366bc5f3de59fa0ac0febd12f48c0", "3b34ac51f165eb27bfc79519f439b40f1f723f21225975a1e6bd7ebe2ec97ef5"]
+ok
+test child_after_canonical_parent_applied_is_terminalized ... AFTER first accepted=["b3b655b076981ce97946942490d91058c034cfd76b90c7859365effc95bc27de"] epoch=Ok(EpochId(2))
+AFTER ingest B1 outcome=Ok(Buffered { group_id: GroupId(37b749f469e1e5536727d86e69d40f6f), epoch: EpochId(2) }) state=Created
+AFTER second accepted=[] deferred=[] dropped=[DroppedMessage { message_id: "7a583d2496a3fc74f5e46cd0881c0a6582b9ab25749373ac5f1d6cf1c3827ba7", kind: Commit, reason: InvalidAgainstCandidateState, rejection_category: None }] epoch=Ok(EpochId(2))
+AFTER b1 state=EpochInvalidated
+AFTER ingest B0 outcome=Ok(Buffered { group_id: GroupId(37b749f469e1e5536727d86e69d40f6f), epoch: EpochId(1) })
+AFTER third accepted=["e449164d902e48b27a575f0df36679b5ca8d7c461be9dcf8c4d3429550e22142"] deferred=[DeferredMessage { message_id: "b3b655b076981ce97946942490d91058c034cfd76b90c7859365effc95bc27de", kind: Commit, reason: NonSelectedEligibleBranch }] dropped=[] epoch=Ok(EpochId(2))
+AFTER states a0=ConvergenceDeferred b0=Processed b1=EpochInvalidated
+ok
+test missing_parent_child_commit_is_terminalized_instead_of_deferred ... FIRST status=Settled epoch=Ok(EpochId(2))
+FIRST accepted_commits=["94696e63c054aac872ef22fcff5ba91a7de15c72446c8e8d20d65361e5349219"]
+FIRST deferred=[]
+FIRST dropped=[DroppedMessage { message_id: "e67a690c2cc2ed377f50cf316bb7b60a179ac7a9a44443f74d6f5cd0f064c02c", kind: Commit, reason: InvalidAgainstCandidateState, rejection_category: None }]
+FIRST b1 state=EpochInvalidated
+B0 id=245645bb105443d5e942594c83eb547351c7a21ae2cd28466f8497d7b2888dd0
+B1 id=e67a690c2cc2ed377f50cf316bb7b60a179ac7a9a44443f74d6f5cd0f064c02c
+A0 id=94696e63c054aac872ef22fcff5ba91a7de15c72446c8e8d20d65361e5349219
+INGEST B0 outcome=Ok(Buffered { group_id: GroupId(438e82583f5adc4bc66e0dea4fe306c2), epoch: EpochId(1) })
+SECOND status=Settled epoch=Ok(EpochId(2))
+SECOND accepted_commits=["94696e63c054aac872ef22fcff5ba91a7de15c72446c8e8d20d65361e5349219"]
+SECOND deferred=[DeferredMessage { message_id: "245645bb105443d5e942594c83eb547351c7a21ae2cd28466f8497d7b2888dd0", kind: Commit, reason: NonSelectedEligibleBranch }]
+SECOND dropped=[]
+SECOND b1 state=EpochInvalidated
+SECOND members=["1544e0c04f2f6ed139a61ff8b2c0dd30d9f68c2947838249b70e7e8dce55f96d", "ec9ca262c680c7d818cf6dd3cb20aec73eb58cadc62ad636c2decbf840e73eb1", "0491cb4854a1000b74be6f0c3a468493360704f458c079e13c94c6f8d7a8ab40", "3b350fff401e285c2167dfc573d5911b7104502435ca95b3de1d45264a6e6101"]
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+

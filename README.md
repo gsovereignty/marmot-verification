@@ -2,7 +2,17 @@
 
 This repository is the standalone Marmot formal methods and verification suite. Its purpose is repeatable, independent discovery of architectural protocol errors and implementation deviance from the specified protocol model. It does not claim universal protocol, MDK, client, cryptographic or metadata-privacy correctness.
 
-The normative specification is pinned as the `spec-source/` git submodule (the `gsovereignty/marmot` specification repository). Formal models, registries, obligations, oracle, conformance corpus, scripts and evidence tooling live at this repository root.
+The normative specification is pinned as the `spec-source/` git submodule from the upstream `marmot-protocol/marmot` specification repository. Formal models, registries, obligations, oracle, conformance corpus, scripts and evidence tooling live at this repository root.
+
+### Pinned specification source
+
+- Upstream repository: `https://github.com/marmot-protocol/marmot.git`
+- Pinned commit: `2f213a42850c67d60b731e7b6a6c2161bdc13956` (`master`)
+- Submodule path: `spec-source/`
+
+The submodule gitlink is the exact pin. `spec/obligations.yaml` records the same commit, and `scripts/hermetic.py` fails closed if the `.gitmodules` URL, submodule checkout, gitlink, registry pin and README pin disagree.
+
+**Pin-change policy:** do not advance or repoint this pin without reviewing the upstream protocol diff and updating the formal specification, models, properties, claims and registries to reflect any upstream protocol changes. Stage the updated submodule gitlink, regenerate `spec/obligations.yaml` with `python3 scripts/generate_spec_artifacts.py`, update the commit hash in this README, and run `python3 scripts/affected_claims.py --check --base <base-ref> --json` plus full `verify_all.py`. CI treats any `spec-source` pointer change as affecting all normative documents and fails unless the formal registries/claims are updated and re-validated.
 
 ## Six-layer architecture
 
