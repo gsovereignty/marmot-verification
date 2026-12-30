@@ -1,9 +1,10 @@
 name: formal-upgrade
 
-# Manual toolchain upgrade / security review campaign. Fails closed unless the
-# candidate checkout is clean, the pinned offline toolchain archive verifies
-# (including JDK 21, TLC 1.7.4 and Apalache 0.62.4), and the full verification
-# + independent evidence re-execution succeed.
+# Manual toolchain upgrade / security review campaign. Skips with an explicit
+# notice when both pinned toolchain repository variables are unset; otherwise
+# fails closed unless the candidate checkout is clean, the pinned offline
+# toolchain archive verifies (including JDK 21, TLC 1.7.4 and Apalache 0.62.4),
+# and the full verification + independent evidence re-execution succeed.
 
 on:
   workflow_dispatch:
@@ -27,9 +28,38 @@ env:
   NO_NETWORK: "1"
 
 jobs:
+  toolchain-preflight:
+    name: Check pinned toolchain configuration
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    outputs:
+      configured: ${{ steps.check.outputs.configured }}
+    steps:
+      - name: Check repository toolchain variables
+        id: check
+        env:
+          TOOLCHAIN_URL: ${{ vars.MARMOT_FORMAL_TOOLS_URL }}
+          TOOLCHAIN_SHA256: ${{ vars.MARMOT_FORMAL_TOOLS_SHA256 }}
+        run: |
+          set -euo pipefail
+          if [ -n "${TOOLCHAIN_URL:-}" ] && [ -n "${TOOLCHAIN_SHA256:-}" ]; then
+            echo "configured=true" >> "${GITHUB_OUTPUT}"
+            echo "Pinned hermetic toolchain repository variables are configured."
+            exit 0
+          fi
+          echo "configured=false" >> "${GITHUB_OUTPUT}"
+          echo "::notice title=Full verification skipped::Repository variables MARMOT_FORMAL_TOOLS_URL and MARMOT_FORMAL_TOOLS_SHA256 are not configured; full verification jobs are skipped. The required formal-pr gate still runs."
+          {
+            echo "## Upgrade verification skipped"
+            echo ""
+            echo "Repository variables MARMOT_FORMAL_TOOLS_URL and MARMOT_FORMAL_TOOLS_SHA256 are not configured. Full verification jobs were skipped. Configure both variables with a pinned offline toolchain archive to enable this workflow; configured archives are verified and fail closed when missing or altered. The required formal-pr gate still runs."
+          } >> "${GITHUB_STEP_SUMMARY}"
+
   upgrade-verification:
     name: Toolchain upgrade full verification and rollback record
     timeout-minutes: 90
+    needs: [toolchain-preflight]
+    if: needs.toolchain-preflight.outputs.configured == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout candidate commit with normative spec submodule

@@ -4,7 +4,9 @@ name: formal-deep
 # Requires the pinned offline toolchain archive supplied via repository variables
 # MARMOT_FORMAL_TOOLS_URL and MARMOT_FORMAL_TOOLS_SHA256 (must contain Python 3.15.2/PyYAML,
 # Node 26.5.0, Quint 0.35.1, OpenJDK 21 at jdk-21/bin/java, TLC 1.7.4 and Apalache 0.62.4);
-# no network is used by any verify step. Fails closed if the pinned archive is missing or altered.
+# no network is used by any verify step. When both variables are unset the verification
+# jobs are skipped with an explicit notice; when configured, a missing, altered or invalid
+# pinned archive fails closed.
 
 on:
   push:
@@ -25,9 +27,38 @@ env:
   NO_NETWORK: "1"
 
 jobs:
+  toolchain-preflight:
+    name: Check pinned toolchain configuration
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    outputs:
+      configured: ${{ steps.check.outputs.configured }}
+    steps:
+      - name: Check repository toolchain variables
+        id: check
+        env:
+          TOOLCHAIN_URL: ${{ vars.MARMOT_FORMAL_TOOLS_URL }}
+          TOOLCHAIN_SHA256: ${{ vars.MARMOT_FORMAL_TOOLS_SHA256 }}
+        run: |
+          set -euo pipefail
+          if [ -n "${TOOLCHAIN_URL:-}" ] && [ -n "${TOOLCHAIN_SHA256:-}" ]; then
+            echo "configured=true" >> "${GITHUB_OUTPUT}"
+            echo "Pinned hermetic toolchain repository variables are configured."
+            exit 0
+          fi
+          echo "configured=false" >> "${GITHUB_OUTPUT}"
+          echo "::notice title=Full verification skipped::Repository variables MARMOT_FORMAL_TOOLS_URL and MARMOT_FORMAL_TOOLS_SHA256 are not configured; full verification jobs are skipped. The required formal-pr gate still runs."
+          {
+            echo "## Full verification skipped"
+            echo ""
+            echo "Repository variables MARMOT_FORMAL_TOOLS_URL and MARMOT_FORMAL_TOOLS_SHA256 are not configured. Full verification jobs were skipped. Configure both variables with a pinned offline toolchain archive to enable this workflow; configured archives are verified and fail closed when missing or altered. The required formal-pr gate still runs."
+          } >> "${GITHUB_STEP_SUMMARY}"
+
   full-verification:
     name: Hermetic full verification and evidence bundle
     timeout-minutes: 60
+    needs: [toolchain-preflight]
+    if: needs.toolchain-preflight.outputs.configured == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout clean tree with normative spec submodule
@@ -109,7 +140,8 @@ jobs:
   reproducible-second-directory:
     name: Independent clean-directory reproducibility check
     timeout-minutes: 60
-    needs: [full-verification]
+    needs: [toolchain-preflight, full-verification]
+    if: needs.toolchain-preflight.outputs.configured == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout clean tree with normative spec submodule
