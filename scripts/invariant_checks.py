@@ -93,6 +93,7 @@ def run_one(root: Path, prop: dict, defaults: dict, quint_hint: str | None):
         "--max-samples", str(defaults["max_samples"]),
         "--max-steps", str(defaults["max_steps"]),
         "--seed", str(defaults["seed"]),
+        "--backend", "typescript",
         module,
     ]
     r = hermetic.run_tool_command("quint", argv, cwd=root, env=None,
