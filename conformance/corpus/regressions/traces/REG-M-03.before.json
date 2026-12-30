@@ -250,7 +250,7 @@
       "observation_status": "observed",
       "observations": {
         "canonical_epoch": 9,
-        "canonical_state_projection_digest": "7922e20568b279bebad48f02b4a518bd4e46745417f16c4dd71ff31aa9655a96",
+        "canonical_state_projection_digest": "9b45b932c9c901c7f1618ffbd1b473da145c2931369a6eafe30a08d8e68eb848",
         "deferred": [
           "a1"
         ],
@@ -284,7 +284,7 @@
         "selected_branch_digest": "60799eb29089f396fcde5286c6e1830601adf1c7c6a1049334f6701df998801c",
         "stale": []
       },
-      "post_state_digest": "7922e20568b279bebad48f02b4a518bd4e46745417f16c4dd71ff31aa9655a96",
+      "post_state_digest": "9b45b932c9c901c7f1618ffbd1b473da145c2931369a6eafe30a08d8e68eb848",
       "pre_state_digest": "9b45b932c9c901c7f1618ffbd1b473da145c2931369a6eafe30a08d8e68eb848",
       "refusal_category": null,
       "semantic_inputs": {
@@ -309,11 +309,9 @@
         "state_id": "s0"
       },
       "categories": {
-        "a1": "losing_branch_deferred"
+        "a1": "losing_branch_invalidated"
       },
-      "deferred": [
-        "a1"
-      ],
+      "deferred": [],
       "delivered": [],
       "dispositions": {
         "a1": "deferred"
@@ -330,7 +328,9 @@
           "type": "group_state_changed"
         }
       ],
-      "invalidated": [],
+      "invalidated": [
+        "a1"
+      ],
       "stale": []
     },
     "deferred": [
@@ -342,15 +342,15 @@
     },
     "invalidated": [],
     "stale": [],
-    "state_digest": "7922e20568b279bebad48f02b4a518bd4e46745417f16c4dd71ff31aa9655a96",
+    "state_digest": "9b45b932c9c901c7f1618ffbd1b473da145c2931369a6eafe30a08d8e68eb848",
     "unobserved_fields": [],
     "unreported": []
   },
   "header": {
-    "adapter_id": "mdk",
-    "adapter_version": "audit-a6431708cad3",
-    "implementation_commit": "a6431708cad3",
-    "implementation_tree_digest": "3415b30fcc6dd472d55a69e1e74cd263f0d81b3fc936b173b639065818718588",
+    "adapter_id": "synthetic-defect-fixture",
+    "adapter_version": "synthetic-defect-1.0",
+    "implementation_commit": "synthetic-fixture",
+    "implementation_tree_digest": "synthetic-defect-fixture-tree",
     "model_revision": "formal-verification-spec-v2",
     "redaction_flags": {
       "identities_pseudonymized": true,
@@ -359,7 +359,7 @@
       "payload_plaintext_redacted": true,
       "synthetic_only": true
     },
-    "run_id": "run-c3d5a2898d774cff632c518c",
+    "run_id": "run-60ea81fbe81cef62b2499d10",
     "scenario_id": "REG-M-03-before",
     "scenario_seed": 0,
     "spec_commit": "2f213a42850c",
@@ -367,10 +367,7 @@
       "convergence"
     ],
     "toolchain_digest": "40e348921cec1350f019e92f963cb8242faff63390e190d829593a15da93aeb7",
-    "unsupported_observations": [],
-    "variant_selection": {
-      "losing_branch": "invalidate_immediately"
-    }
+    "unsupported_observations": []
   },
   "schema_version": "2.0"
 }

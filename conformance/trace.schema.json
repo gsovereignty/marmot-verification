@@ -58,9 +58,7 @@
           "properties": {
             "fork_epoch_rule": {"enum": [null, "common_ancestor", "nested_parent"]},
             "delivery_tip": {"enum": ["previous_tip", "selected_tip"]},
-            "losing_branch": {"enum": ["invalidate_immediately", "defer_while_eligible"]},
             "payload_json": {"enum": ["byte_strict", "semantic_lax"]},
-            "witness_timing": {"enum": ["post_fork_permitted", "pre_fork_required"]},
             "reinit_offer": {"enum": ["creator_private_staged", "receiver_observable"]}
           }
         }

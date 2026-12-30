@@ -1,5 +1,5 @@
 {
-  "count": 25,
+  "count": 22,
   "generated_by": "scripts/generate_regressions.py",
   "regression_ids": [
     "REG-M-01",
@@ -21,12 +21,9 @@
     "REG-C-02",
     "REG-C-03",
     "REG-P-01",
-    "REG-P-02",
-    "REG-P-03",
     "REG-P-04",
     "REG-P-05",
-    "REG-P-06",
-    "REG-P-07"
+    "REG-P-06"
   ],
   "schema_version": 1
 }

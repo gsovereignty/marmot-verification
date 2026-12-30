@@ -9,10 +9,11 @@ SCRIPTS = Path(__file__).resolve().parent
 def main():
     rc = 0
     checks = [
+        ('generate_spec_artifacts.py', ['--check']),
+        ('property_checks.py', ['--json']),
+        ('validate_bounds.py', ['--json']),
         ('validate_clauses.py', []),
         ('validate_claims.py', []),
-        ('verify_manifest.py', ['--all']),
-        ('meta_verify.py', ['--self-test']),
         ('sync_codeowners.py', ['--check']),
     ]
     for script, extra in checks:

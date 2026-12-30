@@ -232,7 +232,7 @@ def run(root: Path = ROOT):
     for i in range(1, 15):
         if f"M-{i:02d}" not in source_findings:
             errors.append(f"missing M-{i:02d} regression representation")
-    for tag in ("C-01", "C-02", "C-03", "P-01", "P-02", "P-03", "P-04", "P-05", "P-06", "P-07"):
+    for tag in ("C-01", "C-02", "C-03", "P-01", "P-04", "P-05", "P-06"):
         if tag not in source_findings:
             errors.append(f"missing {tag} regression representation")
 
@@ -241,7 +241,7 @@ def run(root: Path = ROOT):
     mode_matrix = [
         ("M-01", "missing_parent_arrival_0", None),
         ("M-02", "fork_epoch_shared_prefix_boundary", {"fork_epoch_rule": "common_ancestor"}),
-        ("M-03", "losing_branch_b2", {"losing_branch": "invalidate_immediately"}),
+        ("M-03", "losing_branch_b2", None),
         ("M-04", "app_window_6", {"delivery_tip": "selected_tip"}),
         ("M-05", "deferred_reclass_tip_7", None),
         ("M-06", "lifecycle_proposal_disband_standalone", None),

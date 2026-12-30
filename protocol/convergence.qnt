@@ -17,17 +17,13 @@ module convergence {
     base: int,
     fork_epoch: int,
     tip_epoch: int,
-    depth: int,
     priority: int,
     committer: str,
     digest: int,
     all_self_update: bool,
     members: Set[str],
     admins: Set[str],
-    lifecycle: int,
-    prefix_len: int,
-    divergence_epoch: int,
-    prefix_min_epoch: int
+    lifecycle: int
   }
 
   var s: ConvState
@@ -59,6 +55,7 @@ module convergence {
     pass_base: 6,
     phase: 0,
     frozen: Set(),
+    frozen_branches: Map(),
     selected: 0,
     dispositions: Map(),
     delivered: Set(),
@@ -75,7 +72,7 @@ module convergence {
     id: 0, base: 0, commits: Set(), fork_epoch: 0, tip_epoch: 0, tip_priority: Privileged,
     tip_committer: "", tip_digest: 0, witnesses: Set(), all_self_update: false,
     result_members: Set(), result_admins: Set(), result_lifecycle: Stable,
-    canonical_prefix_len: 0, divergence_epoch: 0, prefix_min_epoch: 0
+    canonical_prefix_len: 0
   }
 
   action init = all {
@@ -104,12 +101,15 @@ module convergence {
 
   // ---- Pure policy and rule functions ----
 
-  pure def forkEpochRule(spec: BranchSpec): int = spec.divergence_epoch
+  pure def rawDepth(b: Branch): int = b.tip_epoch - b.fork_epoch
 
-  pure def rawDepth(b: Branch): int = b.commits.size()
+  pure def windowEpochs(b: Branch): Set[int] =
+    branchEpochs(b).filter(ep => b.tip_epoch - ep <= AppPayloadPastEpochLimit)
 
   pure def witnessesAt(b: Branch, ep: int): Set[str] =
-    b.witnesses.filter(w => w.valid_payload and w.branch_epoch == ep).map(w => w.sender_account)
+    b.witnesses
+      .filter(w => w.valid_payload and w.branch_epoch == ep and ep > b.fork_epoch and b.tip_epoch - ep <= AppPayloadPastEpochLimit)
+      .map(w => w.sender_account)
 
   pure def epochWitnessScore(b: Branch, ep: int): int = {
     val c = witnessesAt(b, ep).size()
@@ -117,10 +117,10 @@ module convergence {
   }
 
   pure def witnessScore(b: Branch): int =
-    branchEpochs(b).fold(0, (acc, ep) => acc + epochWitnessScore(b, ep))
+    windowEpochs(b).fold(0, (acc, ep) => acc + epochWitnessScore(b, ep))
 
   pure def qualifyingWitnessEpochs(b: Branch): int =
-    branchEpochs(b).filter(ep => witnessesAt(b, ep).size() >= WitnessQuorumSendersPerEpoch).size()
+    windowEpochs(b).filter(ep => witnessesAt(b, ep).size() >= WitnessQuorumSendersPerEpoch).size()
 
   pure def witnessQuorumMet(b: Branch): bool =
     qualifyingWitnessEpochs(b) >= WitnessQuorumEpochs
@@ -146,29 +146,31 @@ module convergence {
       a.tip_digest < b.tip_digest
 
   pure def eligibleSet(branchMap: int -> Branch, ids: Set[int], base: int, anchor: int): Set[int] =
-    ids.filter(id => eligibleBranch(branchMap.get(id), base, anchor))
+    ids.filter(id => branchMap.keys().contains(id) and eligibleBranch(branchMap.get(id), base, anchor))
 
-  pure def selectWinnerAt(branchMap: int -> Branch, ids: Set[int], base: int, anchor: int): int =
+  pure def winnerAt(branchMap: int -> Branch, ids: Set[int], base: int, anchor: int): int =
     eligibleSet(branchMap, ids, base, anchor).fold(0, (best, id) =>
       if (best == 0) id
       else if (compareFieldWinner(branchMap.get(id), branchMap.get(best))) id
       else best)
 
+  pure def selectWinnerAt(branchMap: int -> Branch, ids: Set[int], base: int, anchor: int): int =
+    winnerAt(branchMap, ids, base, anchor)
+
   pure def modelWinner(cl: Client, branchMap: int -> Branch): int =
     selectWinnerAt(branchMap, cl.frozen, cl.pass_base, cl.retained_anchor)
 
-  pure def deferredExpiredRule(clientTip: int, c: Commit): bool =
-    clientTip - c.source_epoch > MaxRewind
+  pure def snapshotBranches(branchMap: int -> Branch, ids: Set[int]): int -> Branch =
+    ids.fold(Map(), (acc, id) => if (branchMap.keys().contains(id)) acc.put(id, branchMap.get(id)) else acc)
 
-  pure def missingParentDisposition(c: Commit): str =
-    if (not(c.parent_present)) Deferred
-    else if (c.kind == "authorization_fail") AuthorizationFailed
-    else Accepted
+  pure def missingParentDisposition(cl: Client, c: Commit): str =
+    if (cl.tip_epoch - c.source_epoch > MaxRewind) Stale else Deferred
 
   pure def commitDispositionRule(cl: Client, b: Branch, c: Commit): str =
-    if (not(c.parent_present)) missingParentDisposition(c)
-    else if (c.source_epoch < cl.retained_anchor) Stale
-    else if (b.commits.contains(c.id)) Accepted
+    if (c.source_epoch < cl.retained_anchor) Stale
+    else if (not(c.parent_present)) missingParentDisposition(cl, c)
+    else if (c.kind == "authorization_fail") AuthorizationFailed
+    else if (b.id != 0 and b.commits.contains(c.id)) Accepted
     else Deferred
 
   pure def losingBranchDecrypts(cl: Client, m: AppMessage, branchMap: int -> Branch): bool =
@@ -203,71 +205,75 @@ module convergence {
     val b = selectedBranchFor(cl, branchMap)
     commits.keys().fold(Map(), (acc, cid) => {
       val c = commits.get(cid)
-      if (not(c.parent_present)) acc.put(cid, missingParentDisposition(c))
+      if (c.source_epoch < cl.retained_anchor) acc.put(cid, Stale)
+      else if (not(c.parent_present)) acc.put(cid, missingParentDisposition(cl, c))
+      else if (c.kind == "authorization_fail") acc.put(cid, AuthorizationFailed)
       else if (b.id != 0 and b.commits.contains(cid)) acc.put(cid, Accepted)
-      else if (c.source_epoch < cl.retained_anchor) acc.put(cid, Stale)
-      else acc.put(cid, commitDispositionRule(cl, b, c))
+      else acc.put(cid, Accepted)
     })
   }
 
   pure def appDispositionMap(cl: Client, b: Branch, branchMap: int -> Branch, appMsgs: int -> AppMessage): int -> str =
     appMsgs.keys().fold(Map(), (acc, mid) => acc.put(mid, appDispositionRule(cl, appMsgs.get(mid), b, branchMap)))
 
+  pure def reclassifyClient(cl: Client, newTip: int, commits: int -> Commit): Client = {
+    val expired = cl.dispositions.keys().filter(cid =>
+      commits.keys().contains(cid) and cl.dispositions.get(cid) == Deferred and
+      newTip - commits.get(cid).source_epoch > MaxRewind and commits.get(cid).source_epoch >= cl.retained_anchor)
+    cl.with("dispositions", expired.fold(cl.dispositions, (acc, cid) => acc.put(cid, Stale)))
+      .with("deferred", cl.deferred.exclude(expired))
+      .with("stale", cl.stale.union(expired))
+  }
+
   // ---- Actions ----
 
-  action addBranch(spec: BranchSpec): bool = all {
-    spec.base.in(s.states.keys()),
-    spec.depth >= 1,
-    spec.tip_epoch >= spec.fork_epoch,
-    s.nextId < 500,
-    s' = s.with("branches", s.branches.put(s.nextId, {
-      id: s.nextId,
-      base: spec.base,
-      commits: (s.nextId * 100).to(s.nextId * 100 + spec.depth - 1),
-      fork_epoch: forkEpochRule(spec),
-      tip_epoch: spec.tip_epoch,
-      tip_priority: spec.priority,
-      tip_committer: spec.committer,
-      tip_digest: spec.digest,
-      witnesses: Set(),
-      all_self_update: spec.all_self_update,
-      result_members: spec.members,
-      result_admins: spec.admins,
-      result_lifecycle: spec.lifecycle,
-      canonical_prefix_len: spec.prefix_len,
-      divergence_epoch: spec.divergence_epoch,
-      prefix_min_epoch: spec.prefix_min_epoch
-    })).with("nextId", s.nextId + 1)
+  action addBranch(spec: BranchSpec): bool = {
+    val depth = spec.tip_epoch - spec.fork_epoch
+    all {
+      spec.base.in(s.states.keys()),
+      spec.fork_epoch <= spec.base,
+      spec.tip_epoch > spec.fork_epoch,
+      depth >= 1,
+      s.nextId < 500,
+      s' = s.with("branches", s.branches.put(s.nextId, {
+        id: s.nextId,
+        base: spec.base,
+        commits: (s.nextId * 100 + 1).to(s.nextId * 100 + depth),
+        fork_epoch: spec.fork_epoch,
+        tip_epoch: spec.tip_epoch,
+        tip_priority: spec.priority,
+        tip_committer: spec.committer,
+        tip_digest: spec.digest,
+        witnesses: Set(),
+        all_self_update: spec.all_self_update,
+        result_members: spec.members,
+        result_admins: spec.admins,
+        result_lifecycle: spec.lifecycle,
+        canonical_prefix_len: spec.base - spec.fork_epoch
+      })).with("nextId", s.nextId + 1)
+    }
   }
 
   action addRandomBranch = {
     nondet base = Set(3, 4, 5, 6).oneOf()
     nondet forkEp = Set(1, 2, 3, 4, 5, 6).oneOf()
     nondet tipEp = (forkEp + 1).to(forkEp + 4).oneOf()
-    nondet depth = Set(1, 2, 3, 4).oneOf()
     nondet prio = Set(Ordinary, Privileged).oneOf()
     nondet committer = Accounts.oneOf()
     nondet digest = Set(1, 2, 3, 4, 5, 6).oneOf()
     nondet selfOnly = Set(true, false).oneOf()
     nondet removed = Set(true, false).oneOf()
-    nondet prefixLen = Set(0, 1, 2).oneOf()
-    nondet divEp = Set(forkEp, forkEp + 1).oneOf()
-    nondet minEp = Set(1, forkEp - 1).oneOf()
     addBranch({
       base: base,
       fork_epoch: forkEp,
       tip_epoch: tipEp,
-      depth: depth,
       priority: prio,
       committer: committer,
       digest: digest,
       all_self_update: selfOnly,
       members: if (removed) PreRemovalMembers else CanonicalMembers,
       admins: Set("a0"),
-      lifecycle: Stable,
-      prefix_len: prefixLen,
-      divergence_epoch: divEp,
-      prefix_min_epoch: minEp
+      lifecycle: Stable
     })
   }
 
@@ -277,6 +283,19 @@ module convergence {
     all {
       s.branches.keys().contains(branchId),
       s' = s.with("branches", s.branches.put(branchId, b.with("witnesses", b.witnesses.union(Set(w))))).with("nextId", s.nextId + 1)
+    }
+  }
+
+  action addRandomWitness = {
+    nondet bid = s.branches.keys().oneOf()
+    val b = s.branches.get(bid)
+    nondet sender = Accounts.oneOf()
+    nondet ep = (b.fork_epoch - 1).to(b.tip_epoch + 1).oneOf()
+    nondet valid = Set(true, false).oneOf()
+    all {
+      s.branches.keys().size() > 0,
+      s.nextId < 450,
+      addWitness(bid, sender, ep, valid)
     }
   }
 
@@ -299,7 +318,7 @@ module convergence {
     all {
       s.clients.exists(c => c.id == cid),
       cl.phase == 0 and cl.lifecycle != Disbanded and cl.lifecycle != Reinitialized,
-      s' = s.with("clients", updateClient(s.clients, cl.with("pass_base", cl.tip_epoch).with("phase", 1).with("admitted", Set()).with("frozen", Set()).with("selected", 0).with("settled", false)))
+      s' = s.with("clients", updateClient(s.clients, cl.with("pass_base", cl.tip_epoch).with("phase", 1).with("admitted", Set()).with("frozen", Set()).with("frozen_branches", Map()).with("selected", 0).with("settled", false)))
     }
   }
 
@@ -318,54 +337,69 @@ module convergence {
     all {
       s.clients.exists(c => c.id == cid),
       cl.phase == 1,
-      s' = s.with("clients", updateClient(s.clients, cl.with("phase", 2).with("frozen", cl.admitted)))
+      s' = s.with("clients", updateClient(s.clients, cl.with("phase", 2)
+        .with("frozen", cl.admitted)
+        .with("frozen_branches", snapshotBranches(s.branches, cl.admitted))))
     }
   }
 
   action resolve(cid: str): bool = {
     val cl = clientById(s.clients, cid)
-    val win = modelWinner(cl, s.branches)
+    val win = modelWinner(cl, cl.frozen_branches)
     val clResolved = cl.with("selected", win)
     all {
       s.clients.exists(c => c.id == cid),
       cl.phase == 2,
-      s' = s.with("clients", updateClient(s.clients, clResolved.with("phase", 3).with("dispositions", commitDispositionMap(clResolved, s.branches, s.commits))))
+      s' = s.with("clients", updateClient(s.clients, clResolved.with("phase", 3).with("dispositions", commitDispositionMap(clResolved, cl.frozen_branches, s.commits))))
     }
   }
 
   action applySelected(cid: str): bool = {
     val cl = clientById(s.clients, cid)
-    val b = if (cl.selected != 0 and s.branches.keys().contains(cl.selected)) s.branches.get(cl.selected) else UndefinedBranch
-    val resolved = cl.with("selected", cl.selected)
-    val dispMap = appDispositionMap(cl, b, s.branches, s.appMsgs)
-    val deliveredIds = s.appMsgs.keys().filter(mid => appDispositionRule(cl, s.appMsgs.get(mid), b, s.branches) == Accepted and appMaterializes(cl, s.appMsgs.get(mid), b))
-    val invalidatedIds = s.appMsgs.keys().filter(mid => appDispositionRule(cl, s.appMsgs.get(mid), b, s.branches) == Invalidated)
-    val staleIds = s.appMsgs.keys().filter(mid => appDispositionRule(cl, s.appMsgs.get(mid), b, s.branches) == Stale)
+    val b = selectedBranchFor(cl, cl.frozen_branches)
+    val dispMap = appDispositionMap(cl, b, cl.frozen_branches, s.appMsgs)
+    val deliveredIds = s.appMsgs.keys().filter(mid => appDispositionRule(cl, s.appMsgs.get(mid), b, cl.frozen_branches) == Accepted and appMaterializes(cl, s.appMsgs.get(mid), b))
+    val invalidatedIds = s.appMsgs.keys().filter(mid => appDispositionRule(cl, s.appMsgs.get(mid), b, cl.frozen_branches) == Invalidated)
+    val staleIds = s.appMsgs.keys().filter(mid => appDispositionRule(cl, s.appMsgs.get(mid), b, cl.frozen_branches) == Stale)
+    val updated = cl
+      .with("canonical", b.id)
+      .with("applied", b.id)
+      .with("tip_epoch", b.tip_epoch)
+      .with("members", b.result_members)
+      .with("admins", b.result_admins)
+      .with("lifecycle", b.result_lifecycle)
+      .with("phase", 0)
+      .with("frozen", Set())
+      .with("admitted", Set())
+      .with("settled", true)
+      .with("delivered", deliveredIds)
+      .with("invalidated", invalidatedIds)
+      .with("stale", staleIds)
+      .with("dispositions", mergeDispositionMaps(commitDispositionMap(cl, cl.frozen_branches, s.commits), dispMap))
+    val reclass = reclassifyClient(updated, b.tip_epoch, s.commits)
     all {
       s.clients.exists(c => c.id == cid),
-      cl.phase == 3 and cl.selected != 0 and s.branches.keys().contains(cl.selected),
-      s' = s.with("clients", updateClient(s.clients, cl
-        .with("canonical", b.id)
-        .with("applied", b.id)
-        .with("tip_epoch", b.tip_epoch)
-        .with("members", b.result_members)
-        .with("admins", b.result_admins)
-        .with("lifecycle", b.result_lifecycle)
-        .with("phase", 0)
-        .with("frozen", Set())
-        .with("admitted", Set())
-        .with("settled", true)
-        .with("delivered", deliveredIds)
-        .with("invalidated", invalidatedIds)
-        .with("stale", staleIds)
-        .with("dispositions", mergeDispositionMaps(commitDispositionMap(cl, s.branches, s.commits), dispMap)))
-      )
+      cl.phase == 3 and cl.selected != 0 and cl.frozen_branches.keys().contains(cl.selected),
+      s' = s.with("clients", updateClient(s.clients, reclass))
     }
   }
 
   action createCommit(c: Commit): bool = all {
     s.commits.keys().forall(id => id != c.id),
-    s' = s.with("commits", s.commits.put(c.id, c))
+    s' = s.with("commits", s.commits.put(c.id, c)).with("nextId", if (c.id >= s.nextId) c.id + 1 else s.nextId)
+  }
+
+  action addRandomCommit = {
+    nondet author = Accounts.oneOf()
+    nondet leaf = Set(0, 1, 2).oneOf()
+    nondet parentPresent = Set(true, false).oneOf()
+    nondet sourceEp = Set(0, 1, 4, 5, 6, 7).oneOf()
+    nondet kind = Set("self_update", "admin_remove", "authorization_fail").oneOf()
+    all {
+      s.nextId < 400,
+      createCommit({ id: s.nextId, author: author, leaf: leaf, parent: sourceEp, parent_present: parentPresent,
+        source_epoch: sourceEp, fork_epoch: sourceEp, kind: kind, target: "", priority: Ordinary, digest: s.nextId })
+    }
   }
 
   action supplyParent(cid: int, parentState: int): bool = {
@@ -379,16 +413,10 @@ module convergence {
 
   action sweepDeferred(cid: str): bool = {
     val cl = clientById(s.clients, cid)
-    val newDisp = s.commits.keys().fold(cl.dispositions, (acc, mid) =>
-      if (acc.keys().contains(mid) and acc.get(mid) == Deferred and deferredExpiredRule(cl.tip_epoch, s.commits.get(mid)))
-        acc.put(mid, Stale)
-      else acc)
-    val newStale = cl.stale.union(s.commits.keys().filter(mid =>
-      cl.dispositions.keys().contains(mid) and cl.dispositions.get(mid) == Deferred and
-      deferredExpiredRule(cl.tip_epoch, s.commits.get(mid))))
+    val reclass = reclassifyClient(cl, cl.tip_epoch, s.commits)
     all {
       s.clients.exists(c => c.id == cid),
-      s' = s.with("clients", updateClient(s.clients, cl.with("dispositions", newDisp).with("stale", newStale)))
+      s' = s.with("clients", updateClient(s.clients, reclass))
     }
   }
 
@@ -407,26 +435,35 @@ module convergence {
       s.progressEnabled,
       s.clients.exists(c => c.id == cid),
       cl.phase == 0 and not(cl.known.subseteq(cl.admitted)) and cl.lifecycle == Stable,
-      s' = s.with("clients", updateClient(s.clients, cl.with("pass_base", cl.tip_epoch).with("admitted", cl.known).with("frozen", cl.known).with("phase", 2).with("settled", false)))
+      s' = s.with("clients", updateClient(s.clients, cl.with("pass_base", cl.tip_epoch)
+        .with("admitted", cl.known)
+        .with("frozen", cl.known)
+        .with("frozen_branches", snapshotBranches(s.branches, cl.known))
+        .with("phase", 2)
+        .with("settled", false)))
     }
   }
 
   action fairSettle(cid: str): bool = {
     val cl = clientById(s.clients, cid)
-    val win = modelWinner(cl, s.branches)
-    val b = if (win != 0 and s.branches.keys().contains(win)) s.branches.get(win) else UndefinedBranch
+    val win = modelWinner(cl, cl.frozen_branches)
+    val b = if (win != 0 and cl.frozen_branches.keys().contains(win)) cl.frozen_branches.get(win) else UndefinedBranch
+    val newTip = if (win == 0) cl.tip_epoch else b.tip_epoch
+    val updated = cl
+      .with("phase", 0)
+      .with("selected", win)
+      .with("applied", if (win == 0) cl.applied else win)
+      .with("tip_epoch", newTip)
+      .with("members", if (win == 0) cl.members else b.result_members)
+      .with("admins", if (win == 0) cl.admins else b.result_admins)
+      .with("lifecycle", if (win == 0) cl.lifecycle else b.result_lifecycle)
+      .with("settled", true)
+    val reclass = reclassifyClient(updated, newTip, s.commits)
     all {
       s.progressEnabled,
       s.clients.exists(c => c.id == cid),
       cl.phase == 2,
-      s' = s.with("clients", updateClient(s.clients, cl
-        .with("phase", 0)
-        .with("selected", win)
-        .with("applied", win)
-        .with("tip_epoch", if (win == 0) cl.tip_epoch else b.tip_epoch)
-        .with("members", if (win == 0) cl.members else b.result_members)
-        .with("lifecycle", if (win == 0) cl.lifecycle else b.result_lifecycle)
-        .with("settled", true)))
+      s' = s.with("clients", updateClient(s.clients, reclass))
     }
   }
 
@@ -445,6 +482,8 @@ module convergence {
 
   action step = any {
     addRandomBranch,
+    addRandomWitness,
+    addRandomCommit,
     deliverRandom,
     fairAdvance("c1"),
     fairSettle("c1"),
@@ -454,6 +493,8 @@ module convergence {
 
   action unfairStep = any {
     addRandomBranch,
+    addRandomWitness,
+    addRandomCommit,
     deliverRandom,
     disableProgress
   }

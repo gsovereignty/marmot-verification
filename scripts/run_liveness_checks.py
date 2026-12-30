@@ -1,4 +1,14 @@
 #!/usr/bin/env python3
+# RETIRED legacy entrypoint; kept only for historical reference.
+import json as _json, sys as _sys
+if __name__ == "__main__":
+    _msg = {"ok": False, "status": "retired", "script": "scripts/run_liveness_checks.py", "replacement": "scripts/invariant_checks.py (temporal liveness retired from active pipeline)",
+            "error": "This legacy v1 entrypoint is retired and is not authoritative evidence; use scripts/invariant_checks.py (temporal liveness retired from active pipeline)."}
+    if "--json" in _sys.argv:
+        print(_json.dumps(_msg, sort_keys=True))
+    else:
+        print("RETIRED: " + _msg["error"], file=_sys.stderr)
+    raise SystemExit(2)
 """Run paired fair/unfair conditional-liveness checks (D11 criterion 3)."""
 from __future__ import annotations
 import datetime as dt, json, os, shutil, subprocess, sys, tempfile

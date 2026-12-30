@@ -1,4 +1,14 @@
 #!/usr/bin/env python3
+# RETIRED legacy entrypoint; kept only for historical reference.
+import json as _json, sys as _sys
+if __name__ == "__main__":
+    _msg = {"ok": False, "status": "retired", "script": "scripts/export_claims.py", "replacement": "spec/claims.yaml + verify_all.py --mode write-evidence",
+            "error": "This legacy v1 entrypoint is retired and is not authoritative evidence; use spec/claims.yaml + verify_all.py --mode write-evidence."}
+    if "--json" in _sys.argv:
+        print(_json.dumps(_msg, sort_keys=True))
+    else:
+        print("RETIRED: " + _msg["error"], file=_sys.stderr)
+    raise SystemExit(2)
 """Export the complete claim register with computed artifact hashes (no secrets)."""
 from __future__ import annotations
 import datetime as dt, glob, json, sys

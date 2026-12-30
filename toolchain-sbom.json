@@ -92,11 +92,11 @@
       "version": "4.16.0"
     }
   ],
-  "descriptor_digest": "91b29fb91e297f5156cd6bd1f57a55643f69642879f547469988f39156ba199d",
+  "descriptor_digest": "8f7c27e6534b9b4d00857266e82e8e15e877bf46f368836a3a0be126a9ec1b48",
   "environment_id": "marmot-formal-hermetic-v2",
   "generated_by": "scripts/generate_sbom.py",
   "license_policy": "License identifiers are a best-effort inventory for release review; NOASSERTION means the offline bundle does not contain an authoritative license declaration and must be audited before redistribution.",
-  "offline_manifest_digest": "ceed82487cb6a87e8d7f62d695601b7b754f1e9284d9dbd1c21eee75ea689626",
+  "offline_manifest_digest": "1aa46f129ef16536c9e2ba964e8f90463c634948f0b686340edb145427d57f25",
   "python_dependencies": [
     {
       "license": "MIT",
@@ -107,5 +107,5 @@
     }
   ],
   "schema_version": 2,
-  "toolchain_digest": "715fe869a339ed1d82e41e59d37b1fb650d378ac7b05aa388a636f62f48dbddb"
+  "toolchain_digest": "20231e458e67aaf48b474fb73adc3e246af7e39f0d739fef0276b03bf649312a"
 }

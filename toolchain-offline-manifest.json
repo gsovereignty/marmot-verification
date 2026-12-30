@@ -4,6 +4,9 @@
     {
       "environment_relpath": "apalache-0.62.4/apalache/bin/apalache-mc",
       "name": "apalache",
+      "payload_file_count": 4,
+      "payload_path": "apalache-0.62.4/apalache",
+      "payload_sha256": "87a59afcfd3fe0b79c1686b9ce8a4cb62f2efe6b7ee01cd2225bcd53f449efab",
       "required": true,
       "sha256": "f8d4643705369d0642d9345a479e7cc8b7929710dc966e7f9a374bf03e526fe4",
       "version": "0.62.4"
@@ -11,6 +14,9 @@
     {
       "environment_relpath": "jdk-21/bin/java",
       "name": "java",
+      "payload_file_count": 357,
+      "payload_path": "jdk-21",
+      "payload_sha256": "5214cc24543a5dcdb9fede67cc7177ba94a47b74a04cf77c1d603db074fa76df",
       "required": true,
       "sha256": "3a9b3b3baf049705b6745fde447c0f05826579d24125030cb88d1ef3d621452f",
       "version": "21."
@@ -25,6 +31,9 @@
     {
       "environment_relpath": "maude/maude",
       "name": "maude",
+      "payload_file_count": 15,
+      "payload_path": "maude",
+      "payload_sha256": "f2561d26fe874a5e76d61075d36fd3aa0f1e35ab69bc57ba13cbb8fa48d6428c",
       "required": false,
       "sha256": "266eed04679fde6029a18e5e2b1828223d4a7169ac55503aa15d67e126792fbf",
       "version": "3.5.1"
@@ -46,6 +55,9 @@
     {
       "environment_relpath": "quint/node_modules/.bin/quint",
       "name": "quint",
+      "payload_file_count": 4788,
+      "payload_path": "quint/node_modules",
+      "payload_sha256": "2e007cb175d73837982de7490548d4644b52715f65a2aa70f1f47947ba689417",
       "required": true,
       "sha256": "76a2c2fedd383d5f7b9df2f7f7387f76989a34cb357f4ab95e29fca30824baf1",
       "version": "0.35.1"
@@ -53,6 +65,9 @@
     {
       "environment_relpath": "tamarin/tamarin-prover/1.12.0/bin/tamarin-prover",
       "name": "tamarin",
+      "payload_file_count": 8,
+      "payload_path": "tamarin/tamarin-prover/1.12.0",
+      "payload_sha256": "04d66ba9ca45b29b57147ec787bec1159109bbd8488cf4b945db4287692f85d0",
       "required": false,
       "sha256": "d6e6d38366501f51c2b417dab9fd1dbb1ac43f4b4dd701d9c152e3f7a2f1188f",
       "version": "1.12.0"
@@ -72,7 +87,7 @@
       "version": "4.16.0"
     }
   ],
-  "descriptor_digest": "91b29fb91e297f5156cd6bd1f57a55643f69642879f547469988f39156ba199d",
+  "descriptor_digest": "8f7c27e6534b9b4d00857266e82e8e15e877bf46f368836a3a0be126a9ec1b48",
   "environment_id": "marmot-formal-hermetic-v2",
   "schema_version": 2
 }

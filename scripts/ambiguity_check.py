@@ -28,7 +28,7 @@ def load_module(path: Path):
     return mod
 
 
-def run_all(root: Path = ROOT, seed: int = 0, only=None):
+def run_all(root: Path = ROOT, seed: int = 0, only=None, offline: bool = False):
     doc = yaml.safe_load((root / "spec" / "ambiguities.yaml").read_text())
     if str(VARIANTS) not in sys.path:
         sys.path.insert(0, str(VARIANTS))
@@ -81,7 +81,7 @@ def run_all(root: Path = ROOT, seed: int = 0, only=None):
         probes[aid] = record
     return {
         "schema_version": 1,
-        "offline": True,
+        "offline": bool(offline),
         "seed": seed,
         "ok": ok,
         "probe_count": len(probes),
@@ -100,7 +100,16 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--root", default=str(ROOT))
     args = ap.parse_args(argv)
-    res = run_all(Path(args.root), seed=args.seed, only=args.only)
+    if args.offline:
+        # Enforce the offline assertion instead of merely recording it.
+        here = Path(__file__).resolve().parent
+        if str(here) not in sys.path:
+            sys.path.insert(0, str(here))
+        import hermetic
+        import os
+        os.environ["MARMOT_OFFLINE"] = "1"
+        hermetic.install_offline_guard()
+    res = run_all(Path(args.root), seed=args.seed, only=args.only, offline=args.offline)
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.out).write_text(json.dumps(res, indent=2, sort_keys=True) + "\n", encoding="utf-8")

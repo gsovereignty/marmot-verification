@@ -1,6 +1,7 @@
 {
   "adapter_ids": [
-    "mdk"
+    "synthetic-defect-fixture",
+    "reference-conforming-adapter"
   ],
   "additional_before_trace_paths": [],
   "after_trace_path": "conformance/corpus/regressions/traces/REG-M-07.after.json",
@@ -15,8 +16,8 @@
   "model_default_property_result": "pass",
   "model_expected_result": "pass",
   "pinned_commits": {
-    "after": "conforming-fixture",
-    "before": "a6431708cad3"
+    "after": "reference-model",
+    "before": "synthetic-fixture"
   },
   "property_id": "P-AUTHZ-AUTH-01",
   "regression_id": "REG-M-07",

@@ -24,29 +24,18 @@ claims:
   normative: true
   owner: formal-model-engineer
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by: []
   evidence:
-  - class: model-checked-bounded
-    model: protocol/components.qnt
-    config: tla/cfg/M3/components.cfg
-    bounds:
-      kind: finite-explicit-state + bounded-symbolic
-      tlc: exhaustive full finite state space
-      apalache_length: 10
-      fairness: none required for safety; paired negative control for liveness where stated
-    manifest: evidence/C-COMP-01/run-2026-12-30/manifest.json
-    manifest_hash: db7f055430a838ce96c7e1db0124be4e6cd7d3e5e76a3ad56f07a84b0dd2c5cb
-    witness:
-    - WitnessActivate
-    - WitnessDropSupport
-    - WitnessRejectUnsupported
-    negative_control: MUT-COMP-01
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
-    reviewer: independent-reviewer
-  needs_reverification: false
-  updated_at: '2026-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: formal-model-engineer
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml
 - id: C-COMP-02
   statement: Component dictionary updates are deterministic and duplicate-safe, data entries exist only for required registered
     components, unknown component data fails closed, and newly required components have no borrowed authority.
@@ -71,26 +60,15 @@ claims:
   normative: true
   owner: formal-model-engineer
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by: []
   evidence:
-  - class: model-checked-bounded
-    model: protocol/components.qnt
-    config: tla/cfg/M3/components.cfg
-    bounds:
-      kind: finite-explicit-state + bounded-symbolic
-      tlc: exhaustive full finite state space
-      apalache_length: 10
-      fairness: none required for safety; paired negative control for liveness where stated
-    manifest: evidence/C-COMP-02/run-2026-12-30/manifest.json
-    manifest_hash: 7d4bf03b31f5ef1688ad94e4cabe2bcb1e192babe92682979d94137a95fe73a4
-    witness:
-    - WitnessUnknownFailClosed
-    - WitnessUpdateDeterministic
-    - WitnessDuplicateIgnored
-    negative_control: MUT-COMP-02
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
-    reviewer: independent-reviewer
-  needs_reverification: false
-  updated_at: '2026-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: formal-model-engineer
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml

@@ -1,4 +1,15 @@
-# M5 — Security reconciliation and capped unbounded theorems
+# M5 — Security reconciliation and capped unbounded theorems — HISTORICAL / NON-ASSURANCE RECORD
+
+> **Status note (2026-12-31 remediation).** This is a legacy v1 milestone report.
+> The legacy claims it cites (`C-SEC-01/02/03`, `C-LEAN-01..03`) are now
+> `status: deprecated` in `claims/claims/*.yaml` (0 active legacy claims); their
+> `evidence/` outputs are gitignored/absent in clean checkouts, and `C-SEC-01` is
+> draft/non-normative (upstream device-pairing document is `Status: draft`, uncovered).
+> Lean and Tamarin runs are manual artifacts outside `verify_all.py`, are not active
+> claim assurance, and `lean/Selector.lean` was subsequently aligned to the six
+> upstream selection criteria (removing the invented tie-break field). The coverage
+> numbers below refer to the retired v1 clause register, not the current v2 obligation
+> accounting in `reports/coverage-report.md`. See `audit-remediation.md`.
 
 Date: 2026-12-30 (UTC). Local execution; external maintainer sign-off/`#457` comment pending.
 

@@ -23,9 +23,9 @@ def check_selection(scenario, result):
     for b in scenario.get("branches") or []:
         rule = variant.get("fork_epoch_rule")
         if rule == "common_ancestor":
-            fork = b.get("divergence_epoch", b.get("fork_epoch"))
+            fork = b.get("prefix_min_epoch", b.get("fork_epoch", b.get("divergence_epoch")))
         elif rule == "nested_parent":
-            fork = b.get("prefix_min_epoch", b.get("fork_epoch"))
+            fork = b.get("divergence_epoch", b.get("fork_epoch", b.get("prefix_min_epoch")))
         else:
             fork = b.get("fork_epoch", b.get("divergence_epoch", 0))
         if not (fork >= anchor and fork <= base and base - fork <= pol["max_rewind_commits"]):
@@ -41,8 +41,6 @@ def check_selection(scenario, result):
                 if not w.get("valid_payload", True):
                     continue
                 if int(w.get("branch_epoch", -1)) != ep:
-                    continue
-                if variant.get("witness_timing") == "pre_fork_required" and w.get("created_after_fork"):
                     continue
                 if w.get("sender_account") not in senders:
                     senders.append(w.get("sender_account"))

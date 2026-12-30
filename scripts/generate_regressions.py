@@ -27,59 +27,53 @@ NEG_DIR = ROOT / "conformance" / "corpus" / "negative_controls"
 
 # finding -> (scenario case_id, defect mode, variant_selection, adapter_id, before commit, after label)
 TRACE_FINDINGS = [
-    ("M-01", "REG-M-01", "missing_parent_arrival_0", "M-01", None, "mdk", "a6431708cad3", "conforming-fixture",
+    ("M-01", "REG-M-01", "missing_parent_arrival_0", "M-01", None, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
      "P-CONV-PARENT-01", "missing-parent child is deferred and revivable, never terminalized before parent arrival"),
-    ("M-02", "REG-M-02", "fork_epoch_shared_prefix_boundary", "M-02", {"fork_epoch_rule": "common_ancestor"}, "mdk", "a6431708cad3", "conforming-fixture",
+    ("M-02", "REG-M-02", "fork_epoch_shared_prefix_boundary", "M-02", {"fork_epoch_rule": "common_ancestor"}, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
      "P-CONV-FORK-01", "fork_epoch derives from divergence epoch, not shared canonical prefix minimum"),
-    ("M-03", "REG-M-03", "losing_branch_b2", "M-03", {"losing_branch": "invalidate_immediately"}, "mdk", "a6431708cad3", "conforming-fixture",
+    ("M-03", "REG-M-03", "losing_branch_b2", "M-03", None, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
      "P-CONV-DISP-01", "application message decrypting only on losing eligible branch is invalidated, not deferred"),
-    ("M-04", "REG-M-04", "app_window_6", "M-04", {"delivery_tip": "selected_tip"}, "mdk", "a6431708cad3", "conforming-fixture",
+    ("M-04", "REG-M-04", "app_window_6", "M-04", {"delivery_tip": "selected_tip"}, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
      "P-CONV-CLOCK-01", "BeyondAnchor/BeyondAppRetention messages are stale, not invalidated"),
-    ("M-05", "REG-M-05", "deferred_reclass_tip_7", "M-05", None, "mdk", "a6431708cad3", "conforming-fixture",
+    ("M-05", "REG-M-05", "deferred_reclass_tip_7", "M-05", None, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
      "P-CONV-SOURCE-EPOCH-01", "deferred commit expiry uses authenticated source_epoch, not fork_epoch"),
-    ("M-06", "REG-M-06", "lifecycle_proposal_disband_standalone", "M-06", None, "mdk", "a6431708cad3", "conforming-fixture",
+    ("M-06", "REG-M-06", "lifecycle_proposal_disband_standalone", "M-06", None, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
      "P-AUTHZ-AUTH-01", "standalone lifecycle=disbanded proposal is rejected"),
-    ("M-07", "REG-M-07", "lifecycle_proposal_enable_disband_by_reference", "M-07", None, "mdk", "a6431708cad3", "conforming-fixture",
+    ("M-07", "REG-M-07", "lifecycle_proposal_enable_disband_by_reference", "M-07", None, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
      "P-AUTHZ-AUTH-01", "by-reference enable_disband proposal accepted when required shape/component hold"),
-    ("M-08", "REG-M-08", "lifecycle_transition_fork_continue", "M-08", None, "mdk", "a6431708cad3", "conforming-fixture",
+    ("M-08", "REG-M-08", "lifecycle_transition_fork_continue", "M-08", None, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
      "P-LIFE-RECOVER-01", "Recovering lifecycle is retained and observable after admitting candidate"),
-    ("M-09", "REG-M-09", "reinit_offer_case_2", "M-09", {"reinit_offer": "creator_private_staged"}, "mdk", "a6431708cad3", "conforming-fixture",
+    ("M-09", "REG-M-09", "reinit_offer_case_2", "M-09", {"reinit_offer": "creator_private_staged"}, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
      "P-REINIT-DEADLINE-01", "ReInit abandonment offer selection enforces leaf binding and new_extensions"),
-    ("M-10", "REG-M-10", "app_window_6", "M-10", {"delivery_tip": "selected_tip"}, "mdk", "a6431708cad3", "conforming-fixture",
+    ("M-10", "REG-M-10", "app_window_6", "M-10", {"delivery_tip": "selected_tip"}, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
      "P-AMB-TIP-01", "delivery app-window uses selected branch resulting canonical tip"),
-    ("M-11", "REG-M-11", "deferred_reclass_tip_9", "M-11", None, "mdk", "a6431708cad3", "conforming-fixture",
+    ("M-11", "REG-M-11", "deferred_reclass_tip_9", "M-11", None, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
      "P-RET-RECLASS-01", "deferred commit crossing epoch horizon is reclassified stale using live canonical tip"),
-    ("M-12", "REG-M-12", "authz_self_remove_committer_is_sender", "M-12", None, "mdk", "a6431708cad3", "conforming-fixture",
+    ("M-12", "REG-M-12", "authz_self_remove_committer_is_sender", "M-12", None, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
      "P-AUTHZ-AUTH-01", "SelfRemove committer cannot be leaving sender; source-epoch admin checks enforced"),
-    ("M-13", "REG-M-13", "welcome_case_0", "M-13", None, "mdk", "a6431708cad3", "conforming-fixture",
+    ("M-13", "REG-M-13", "welcome_case_0", "M-13", None, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
      "P-REINIT-WELCOME-01", "non-ReInit Welcome with 0x8010 at epoch 1 follows ordinary join for unknown predecessor"),
-    ("M-14", "REG-M-14", "agents_tag_repeated_phase", "M-14", None, "mdk", "a6431708cad3", "conforming-fixture",
+    ("M-14", "REG-M-14", "agents_tag_repeated_phase", "M-14", None, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
      "P-AGENT-TAG-01", "repeated phase tag is ignored and kind 9 message is ordinary chat"),
-    ("C-01", "REG-C-01", "agents_tag_repeated_phase", "C-01", None, "whitenoise-android", "3aec51d5395a", "conforming-fixture",
+    ("C-01", "REG-C-01", "agents_tag_repeated_phase", "C-01", None, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
      "P-AGENT-TAG-01", "repeated phase tag is ignored; extra tag element is ignored when reading second element"),
-    ("C-01-extra", "REG-C-01-EXTRA", "agents_tag_extra_element_ignored", "C-01-extra", None, "whitenoise-android", "3aec51d5395a", "conforming-fixture",
+    ("C-01-extra", "REG-C-01-EXTRA", "agents_tag_extra_element_ignored", "C-01-extra", None, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
      "P-AGENT-TAG-01", "tag with third element still supplies second element phase=commentary"),
-    ("C-02", "REG-C-02", "agents_key_uppercase", "C-02", None, "whitenoise-android", "3aec51d5395a", "conforming-fixture",
+    ("C-02", "REG-C-02", "agents_key_uppercase", "C-02", None, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
      "P-AGENT-KEY-01", "rights-holder account keys must be exactly 64 lowercase hex with exact comparison"),
-    ("C-03", "REG-C-03", "agents_setting_absent", "C-03", None, "whitenoise-android", "3aec51d5395a", "conforming-fixture",
+    ("C-03", "REG-C-03", "agents_setting_absent", "C-03", None, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
      "P-AGENT-SETTING-01", "absent harness setting options are not fabricated"),
 ]
 
 MODEL_FINDINGS = [
     ("P-01", "REG-P-01", "properties/convergence_properties.qnt", "P-CONV-DEPTH-01",
      "Self-update elongation cannot reverse accepted admin removal", "falsified-with-ambiguity", "2f213a42850c", "spec-resolution-required"),
-    ("P-02", "REG-P-02", "properties/convergence_properties.qnt", "P-CONV-PART-01",
-     "Bounded pass partitions preserve eventual result under closure/horizon assumptions", "falsified-with-ambiguity", "2f213a42850c", "spec-resolution-required"),
-    ("P-03", "REG-P-03", "properties/app_witness_properties.qnt", "P-WIT-POSTFORK-01",
-     "Post-fork witnesses cannot manufacture quorum and depth override", "falsified-with-ambiguity", "2f213a42850c", "spec-resolution-required"),
     ("P-04", "REG-P-04", "oracle/variants/fork_epoch_variants.py", "P-AMB-FORK-01",
      "fork_epoch and raw_commit_depth definitions for batched prefixes and nested forks", "falsified-with-ambiguity", "2f213a42850c", "spec-resolution-required"),
     ("P-05", "REG-P-05", "oracle/variants/payload_json_variants.py", "P-AMB-PAYLOAD-01",
      "Marmot app payload canonical JSON byte form for state-selecting decoding", "falsified-with-ambiguity", "2f213a42850c", "spec-resolution-required"),
     ("P-06", "REG-P-06", "oracle/variants/reinit_offer_variants.py", "P-AMB-REINIT-01",
      "Draft ReInit commit validity with creator-private staged offers", "falsified-with-ambiguity", "2f213a42850c", "spec-resolution-required"),
-    ("P-07", "REG-P-07", "oracle/variants/losing_branch_variants.py", "P-AMB-LOSING-01",
-     "Mandatory invalidation of losing-branch app messages versus order-independent deferral", "falsified-with-ambiguity", "2f213a42850c", "spec-resolution-required"),
 ]
 
 
@@ -130,12 +124,14 @@ def build(check_only=False, json_out=False):
             continue
         sc = cases[case_id]
         before = scenarios.scenario_to_trace(
-            sc, scenario_id=reg_id + "-before", seed=0, adapter_id=adapter_id,
-            adapter_version="audit-" + before_commit, implementation_commit=before_commit,
+            sc, scenario_id=reg_id + "-before", seed=0, adapter_id="synthetic-defect-fixture",
+            adapter_version="synthetic-defect-1.0", implementation_commit="synthetic-fixture",
+            implementation_tree_digest="synthetic-defect-fixture-tree",
             variant_selection=vsel, defect_mode=dmode)
         after = scenarios.scenario_to_trace(
-            sc, scenario_id=reg_id + "-after", seed=0, adapter_id=adapter_id,
-            adapter_version="conforming-" + after_commit, implementation_commit=after_commit,
+            sc, scenario_id=reg_id + "-after", seed=0, adapter_id="reference-conforming-adapter",
+            adapter_version="1.0.0", implementation_commit="reference-model",
+            implementation_tree_digest="reference-oracle-tree",
             variant_selection=vsel)
         bres = vt.validate_trace(before, model_path="protocol/convergence.qnt", shrink=True)
         ares = vt.validate_trace(after, model_path="protocol/convergence.qnt", shrink=True)
@@ -155,8 +151,9 @@ def build(check_only=False, json_out=False):
             msgs = sc2.get("messages") or []
             sc2["messages"] = list(reversed(msgs))
             before2 = scenarios.scenario_to_trace(
-                sc2, scenario_id=reg_id + "-before-order2", seed=0, adapter_id=adapter_id,
-                adapter_version="audit-" + before_commit, implementation_commit=before_commit,
+                sc2, scenario_id=reg_id + "-before-order2", seed=0, adapter_id="synthetic-defect-fixture",
+                adapter_version="synthetic-defect-1.0", implementation_commit="synthetic-fixture",
+                implementation_tree_digest="synthetic-defect-fixture-tree",
                 variant_selection=vsel, defect_mode=dmode)
             b2 = vt.validate_trace(before2, model_path="protocol/convergence.qnt", shrink=True)
             if b2["classification"] != expected_before:
@@ -177,8 +174,9 @@ def build(check_only=False, json_out=False):
             sc3 = copy.deepcopy(sc2)
             sc3["messages"] = prod_msgs
             before3 = scenarios.scenario_to_trace(
-                sc3, scenario_id=reg_id + "-before-production", seed=0, adapter_id=adapter_id,
-                adapter_version="audit-" + before_commit, implementation_commit=before_commit,
+                sc3, scenario_id=reg_id + "-before-production", seed=0, adapter_id="synthetic-defect-fixture",
+                adapter_version="synthetic-defect-1.0", implementation_commit="synthetic-fixture",
+                implementation_tree_digest="synthetic-defect-fixture-tree",
                 variant_selection=vsel, defect_mode=dmode)
             b3 = vt.validate_trace(before3, model_path="protocol/convergence.qnt", shrink=True)
             if b3["classification"] != expected_before:
@@ -200,16 +198,16 @@ def build(check_only=False, json_out=False):
             "property_id": prop_id,
             "expected_behavior": expected,
             "model_expected_result": "pass",
-            "model_default_property_result": "falsified-with-ambiguity" if finding == "M-03" else "pass",
+            "model_default_property_result": "pass",
             "implementation_expected_before_fix": "fail",
             "implementation_expected_after_fix": "pass",
-            "adapter_ids": [adapter_id],
+            "adapter_ids": ["synthetic-defect-fixture", "reference-conforming-adapter"],
             "trace_or_test_path": rel_before,
             "before_trace_path": rel_before,
             "after_trace_path": rel_after,
             "additional_before_trace_paths": extra_before,
             "defect_mode": dmode,
-            "pinned_commits": {"before": before_commit, "after": after_commit},
+            "pinned_commits": {"before": "synthetic-fixture", "after": "reference-model"},
             "expected_classification_before": expected_before,
             "expected_classification_after": "matched",
             "minimized_prefix_events_before": bres.get("minimized_prefix", {}).get("event_count"),

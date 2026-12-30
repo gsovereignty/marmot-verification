@@ -25,31 +25,18 @@ claims:
   normative: true
   owner: formal-model-engineer
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by: []
   evidence:
-  - class: model-checked-bounded
-    model: protocol/retained_history.qnt
-    config: tla/cfg/M2/retained_history.cfg
-    bounds:
-      kind: finite-explicit-state + bounded-symbolic
-      tlc: exhaustive full finite state space
-      apalache_length: 10
-      fairness: none required for safety; paired negative control for liveness where stated
-    manifest: evidence/C-RET-01/run-2026-12-30/manifest.json
-    manifest_hash: 031c8f3fe0a6ef773824012158e1e466e55ad975dc061a4a578dd0338f408289
-    witness:
-    - WitnessPruneAnchor
-    - WitnessLateCommitStale
-    - WitnessMissingMaterialUnrecoverable
-    - WitnessMissingParentDeferred
-    - WitnessRepairUnrecoverable
-    negative_control: MUT-RET-01
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
-    reviewer: independent-reviewer
-  needs_reverification: false
-  updated_at: '2026-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: formal-model-engineer
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml
 - id: C-RET-02
   statement: App-payload messages outside the retained app-payload window expire stale; future-epoch app messages may remain
     deferred; delivery never occurs outside the window.
@@ -73,29 +60,18 @@ claims:
   normative: true
   owner: formal-model-engineer
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by: []
   evidence:
-  - class: model-checked-bounded
-    model: protocol/retained_history.qnt
-    config: tla/cfg/M2/retained_history.cfg
-    bounds:
-      kind: finite-explicit-state + bounded-symbolic
-      tlc: exhaustive full finite state space
-      apalache_length: 10
-      fairness: none required for safety; paired negative control for liveness where stated
-    manifest: evidence/C-RET-02/run-2026-12-30/manifest.json
-    manifest_hash: 6e22b0b9132209ecd4067278615ad0d33a19fd9fd951dbc9be2bfbe82181d814
-    witness:
-    - WitnessPayloadInsideWindow
-    - WitnessPayloadExpired
-    - WitnessFuturePayloadDeferred
-    negative_control: MUT-RET-02
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
-    reviewer: independent-reviewer
-  needs_reverification: false
-  updated_at: '2026-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: formal-model-engineer
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml
 - id: C-APP-01
   statement: An app-payload witness quorum requires at least the pinned number of distinct senders within the app-payload
     window; witness boost is bounded by max_witness_override_depth; delivery never comes from an unselected or stale branch
@@ -119,28 +95,15 @@ claims:
   normative: true
   owner: formal-model-engineer
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by: []
   evidence:
-  - class: model-checked-bounded
-    model: protocol/app_witness.qnt
-    config: tla/cfg/M2/app_witness.cfg
-    bounds:
-      kind: finite-explicit-state + bounded-symbolic
-      tlc: exhaustive full finite state space
-      apalache_length: 10
-      fairness: none required for safety; paired negative control for liveness where stated
-    manifest: evidence/C-APP-01/run-2026-12-30/manifest.json
-    manifest_hash: 29c9d7584aff4d3742cc9f97ee15876d053d08aaf45f11c83c724c65a0f7e784
-    witness:
-    - WitnessQuorum
-    - WitnessOneSenderNotQuorum
-    - WitnessSelectedDelivery
-    - WitnessExpireWitness
-    - WitnessFutureWitnessDeferred
-    negative_control: MUT-APP-01
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
-    reviewer: independent-reviewer
-  needs_reverification: false
-  updated_at: '2026-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: formal-model-engineer
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml

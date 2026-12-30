@@ -143,7 +143,10 @@ def _base_header(scenario_id, seed, adapter_id="reference-conforming-adapter", a
         "adapter_id": adapter_id,
         "adapter_version": adapter_version,
         "implementation_commit": implementation_commit,
-        "implementation_tree_digest": implementation_tree_digest or digest("tree:" + implementation_commit),
+        # Never fabricate a content hash for a tree that was not measured. For
+        # self-generated reference/fixture traces this is an explicit
+        # not-applicable label, not a digest of a string.
+        "implementation_tree_digest": implementation_tree_digest or "not-applicable:reference-oracle-or-fixture",
         "spec_commit": spec_commit,
         "model_revision": "formal-verification-spec-v2",
         "toolchain_digest": toolchain_digest or digest("toolchain:hermetic-descriptor-v2"),
@@ -290,9 +293,9 @@ def _branch(bid="b1", fork=5, tip=9, depth=1, priority="privileged", committer="
     }
 
 
-def _witness(mid, sender, epoch, valid=True, after_fork=False):
+def _witness(mid, sender, epoch, valid=True):
     return {"message_id": mid, "sender_account": sender, "branch_epoch": epoch,
-            "valid_payload": valid, "created_after_fork": after_fork}
+            "valid_payload": valid}
 
 
 def boundary_cases():
@@ -352,7 +355,7 @@ def boundary_cases():
         if witness_set == "same_account_two_leaves":
             ws = [_witness("w1", "a0", 6), _witness("w2", "a0", 6)]
         elif witness_set == "post_fork_two_accounts":
-            ws = [_witness("w1", "a0", 6, after_fork=True), _witness("w2", "a1", 6, after_fork=True)]
+            ws = [_witness("w1", "a0", 6), _witness("w2", "a1", 6)]
         elif witness_set == "invalid_payload":
             ws = [_witness("w1", "a0", 6, valid=False), _witness("w2", "a1", 6, valid=False)]
         else:
@@ -598,7 +601,7 @@ def fuzz_cases(seed=0, count=50):
             ws = []
             for w in range(nxt(3)):
                 ws.append(_witness(f"w{b}_{w}", ["a0", "a1", "a2"][nxt(3)], fork + 1 + nxt(2),
-                                   valid=nxt(3) != 0, after_fork=nxt(2) == 0))
+                                   valid=nxt(3) != 0))
             sc["branches"].append(_branch(f"b{b}", fork=fork, tip=fork + depth, depth=depth, priority=prio,
                                           committer=committer, digest_v=1 + nxt(9), witnesses=ws))
         nm = nxt(4)
@@ -607,8 +610,7 @@ def fuzz_cases(seed=0, count=50):
             if kind == "app":
                 sc["messages"].append({"id": f"a{m}", "kind": "app", "mls_epoch": max(0, tip - nxt(7)),
                                        "payload_valid": nxt(4) != 0, "payload_canonical": nxt(2) == 0,
-                                       "decryptable_states": [f"b{nxt(nb)}"],
-                                       "created_after_fork": nxt(2) == 0})
+                                       "decryptable_states": [f"b{nxt(nb)}"]})
             else:
                 sc["messages"].append({"id": f"m{m}", "kind": "commit", "source_epoch": max(0, tip - nxt(7)),
                                        "fork_epoch": max(0, base - nxt(7)),

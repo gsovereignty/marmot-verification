@@ -29,31 +29,18 @@ claims:
   normative: true
   owner: formal-model-engineer
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by: []
   evidence:
-  - class: model-checked-bounded
-    model: protocol/authz.qnt
-    config: tla/cfg/M3/authz.cfg
-    bounds:
-      kind: finite-explicit-state + bounded-symbolic
-      tlc: exhaustive full finite state space
-      apalache_length: 10
-      fairness: none required for safety; paired negative control for liveness where stated
-    manifest: evidence/C-AUTH-01/run-2026-12-30/manifest.json
-    manifest_hash: cbbdee09929fafb05adbfdb30d24ae1b7497a2c4052ad6f2e884e4ff1a72bd7f
-    witness:
-    - WitnessAdminAdd
-    - WitnessNonAdminRejected
-    - WitnessGrantAndRemove
-    - WitnessRevokeAdmin
-    - WitnessNoSelfBootstrap
-    negative_control: MUT-AUTH-01
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
-    reviewer: independent-reviewer
-  needs_reverification: false
-  updated_at: '2026-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: formal-model-engineer
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml
 - id: C-AUTH-02
   statement: Removal eliminates the removed member/admin authority; self-removal is limited to the member itself; terminal
     disband is absorbing and later actions are rejected without epoch/membership mutation.
@@ -83,26 +70,15 @@ claims:
   normative: true
   owner: formal-model-engineer
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by: []
   evidence:
-  - class: model-checked-bounded
-    model: protocol/authz.qnt
-    config: tla/cfg/M3/authz.cfg
-    bounds:
-      kind: finite-explicit-state + bounded-symbolic
-      tlc: exhaustive full finite state space
-      apalache_length: 10
-      fairness: none required for safety; paired negative control for liveness where stated
-    manifest: evidence/C-AUTH-02/run-2026-12-30/manifest.json
-    manifest_hash: 4365641115e40a2d73e4216c49876665b485d05226102a042718f97d9bf4bf39
-    witness:
-    - WitnessGrantAndRemove
-    - WitnessSelfRemove
-    - WitnessDisbandTerminal
-    negative_control: MUT-AUTH-02
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
-    reviewer: independent-reviewer
-  needs_reverification: false
-  updated_at: '2026-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: formal-model-engineer
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml

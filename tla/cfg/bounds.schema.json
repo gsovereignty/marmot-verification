@@ -1,18 +1,18 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Formal verification bounds and checker configuration v2",
+  "title": "Formal verification bounds and checker configuration v3",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "schema_version",
-    "models",
     "bounds_reduction_policy",
-    "exploration_defaults",
-    "liveness_models"
+    "invariant_defaults",
+    "models",
+    "retired_legacy_modelchecking"
   ],
   "properties": {
     "schema_version": {
-      "const": 2
+      "const": 3
     },
     "description": {
       "type": "string"
@@ -24,6 +24,7 @@
         "universal_claim_requires_proof_scope",
         "violation_outcome"
       ],
+      "additionalProperties": false,
       "properties": {
         "silent_downgrade_forbidden": {
           "const": true
@@ -37,39 +38,42 @@
             "inconclusive"
           ]
         }
-      },
-      "additionalProperties": false
+      }
     },
-    "exploration_defaults": {
+    "invariant_defaults": {
       "type": "object",
       "required": [
-        "max_states",
-        "max_depth",
+        "max_samples",
+        "max_steps",
+        "seed",
         "timeout_ms",
-        "incomplete_exploration_outcome"
+        "exhaustive",
+        "universal_claim"
       ],
+      "additionalProperties": false,
       "properties": {
-        "max_states": {
+        "max_samples": {
           "type": "integer",
           "minimum": 1
         },
-        "max_depth": {
+        "max_steps": {
           "type": "integer",
           "minimum": 1
+        },
+        "seed": {
+          "type": "integer"
         },
         "timeout_ms": {
           "type": "integer",
           "minimum": 1
         },
-        "incomplete_exploration_outcome": {
-          "enum": [
-            "inconclusive",
-            "failed",
-            "unsupported"
-          ]
+        "exhaustive": {
+          "const": false
+        },
+        "universal_claim": {
+          "const": false
         }
-      },
-      "additionalProperties": false
+      }
     },
     "models": {
       "type": "object",
@@ -78,10 +82,9 @@
         "type": "object",
         "required": [
           "slice",
-          "config",
           "model",
+          "generated_tla",
           "checker",
-          "fairness",
           "constants",
           "bounds",
           "timeout_ms",
@@ -98,9 +101,6 @@
               "M4"
             ]
           },
-          "config": {
-            "type": "string"
-          },
           "model": {
             "type": "string"
           },
@@ -108,21 +108,7 @@
             "type": "string"
           },
           "checker": {
-            "enum": [
-              "quint",
-              "tlc",
-              "apalache"
-            ]
-          },
-          "tlc": {
-            "type": "string"
-          },
-          "apalache_length": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "fairness": {
-            "type": "string"
+            "const": "quint-bounded-simulation"
           },
           "draft": {
             "type": "boolean"
@@ -131,30 +117,20 @@
             "type": "object"
           },
           "bounds": {
-            "type": "object"
-          },
-          "bounds_reduction": {
             "type": "object",
             "required": [
-              "original_apalache_length",
-              "reduced_apalache_length",
-              "reason",
-              "soundness_note"
+              "max_samples",
+              "max_steps"
             ],
+            "additionalProperties": false,
             "properties": {
-              "original_apalache_length": {
-                "type": "integer"
+              "max_samples": {
+                "type": "integer",
+                "minimum": 1
               },
-              "reduced_apalache_length": {
-                "type": "integer"
-              },
-              "reason": {
-                "type": "string",
-                "minLength": 1
-              },
-              "soundness_note": {
-                "type": "string",
-                "minLength": 1
+              "max_steps": {
+                "type": "integer",
+                "minimum": 1
               }
             }
           },
@@ -176,86 +152,29 @@
         "additionalProperties": false
       }
     },
-    "liveness_models": {
+    "retired_legacy_modelchecking": {
       "type": "object",
-      "minProperties": 1,
-      "additionalProperties": {
-        "type": "object",
-        "required": [
-          "model",
-          "base_model",
-          "protocol_model",
-          "checker",
-          "configs",
-          "expected",
-          "properties",
-          "fairness",
-          "constants",
-          "bounds",
-          "timeout_ms",
-          "abstraction_soundness_note"
-        ],
-        "properties": {
-          "model": {
-            "type": "string"
-          },
-          "base_model": {
-            "type": "string"
-          },
-          "protocol_model": {
-            "type": "string"
-          },
-          "checker": {
-            "enum": [
-              "tlc"
-            ]
-          },
-          "configs": {
-            "type": "object",
-            "required": [
-              "fair",
-              "unfair"
-            ],
-            "additionalProperties": false,
-            "properties": {
-              "fair": {
-                "type": "string"
-              },
-              "unfair": {
-                "type": "string"
-              }
-            }
-          },
-          "expected": {
-            "const": "fair-satisfied-unfair-violated"
-          },
-          "properties": {
-            "type": "array",
-            "minItems": 1,
-            "items": {
-              "type": "string"
-            }
-          },
-          "fairness": {
-            "type": "string",
-            "minLength": 1
-          },
-          "constants": {
-            "type": "object"
-          },
-          "bounds": {
-            "type": "object"
-          },
-          "timeout_ms": {
-            "type": "integer",
-            "minimum": 1
-          },
-          "abstraction_soundness_note": {
-            "type": "string",
-            "minLength": 1
-          }
+      "required": [
+        "status",
+        "evidence_claimed",
+        "reason",
+        "legacy_config_dir"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "retired-not-evidence"
         },
-        "additionalProperties": false
+        "evidence_claimed": {
+          "const": false
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "legacy_config_dir": {
+          "type": "string"
+        }
       }
     }
   }

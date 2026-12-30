@@ -1,4 +1,14 @@
 #!/usr/bin/env python3
+# RETIRED legacy entrypoint; kept only for historical reference.
+import json as _json, sys as _sys
+if __name__ == "__main__":
+    _msg = {"ok": False, "status": "retired", "script": "scripts/gate_demos.py", "replacement": "scripts/verify_all.py --mode tamper-tests",
+            "error": "This legacy v1 entrypoint is retired and is not authoritative evidence; use scripts/verify_all.py --mode tamper-tests."}
+    if "--json" in _sys.argv:
+        print(_json.dumps(_msg, sort_keys=True))
+    else:
+        print("RETIRED: " + _msg["error"], file=_sys.stderr)
+    raise SystemExit(2)
 """Archived demonstration of CI enforcement, dependency closure, expiry and toolchain gates.
 
 Runs real gate scripts and negative controls; exits non-zero if any expected

@@ -1,6 +1,7 @@
 {
   "adapter_ids": [
-    "whitenoise-android"
+    "synthetic-defect-fixture",
+    "reference-conforming-adapter"
   ],
   "additional_before_trace_paths": [],
   "after_trace_path": "conformance/corpus/regressions/traces/REG-C-01.after.json",
@@ -15,18 +16,21 @@
   "model_default_property_result": "pass",
   "model_expected_result": "pass",
   "pinned_commits": {
-    "after": "conforming-fixture",
-    "before": "3aec51d5395a"
+    "after": "reference-model",
+    "before": "synthetic-fixture"
   },
   "property_id": "P-AGENT-TAG-01",
   "regression_id": "REG-C-01",
   "source_finding": "C-01",
   "specification_obligations": [
+    "features/agents-in-chats.md#attention@L600-L602/1",
+    "features/agents-in-chats.md#extension-items-in-subagent-threads@L668-L669/1",
+    "features/agents-in-chats.md#question@L283-L284/4",
     "features/agents-in-chats.md#states@L158-L159/1",
-    "features/agents-in-chats.md#tags@L132-L133/1",
-    "features/agents-in-chats.md#unknown-unreadable-and-retired-shapes@L660-L663/3",
-    "features/agents-in-chats.md#where-an-item-sits@L467-L468/1",
-    "features/agents-in-chats.md#where-an-item-sits@L471-L472/2"
+    "features/agents-in-chats.md#tags@L129-L130/2",
+    "features/agents-in-chats.md#tags@L132-L133/3",
+    "features/agents-in-chats.md#the-agent-s-words@L490-L491/1",
+    "features/agents-in-chats.md#unknown-unreadable-and-retired-shapes@L660-L663/3"
   ],
   "trace_or_test_path": "conformance/corpus/regressions/traces/REG-C-01.before.json"
 }

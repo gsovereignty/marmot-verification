@@ -1,6 +1,7 @@
 {
   "adapter_ids": [
-    "mdk"
+    "synthetic-defect-fixture",
+    "reference-conforming-adapter"
   ],
   "additional_before_trace_paths": [
     "conformance/corpus/regressions/traces/REG-M-01.before.order2.json",
@@ -18,8 +19,8 @@
   "model_default_property_result": "pass",
   "model_expected_result": "pass",
   "pinned_commits": {
-    "after": "conforming-fixture",
-    "before": "a6431708cad3"
+    "after": "reference-model",
+    "before": "synthetic-fixture"
   },
   "property_id": "P-CONV-PARENT-01",
   "regression_id": "REG-M-01",

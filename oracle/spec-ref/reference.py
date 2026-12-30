@@ -23,18 +23,14 @@ DEFAULT_POLICY = {
 DEFAULT_VARIANTS = {
     "fork_epoch_rule": None,
     "delivery_tip": "selected_tip",
-    "losing_branch": "invalidate_immediately",
     "payload_json": "byte_strict",
-    "witness_timing": "post_fork_permitted",
     "reinit_offer": "creator_private_staged",
 }
 
 ALLOWED_VARIANT_VALUES = {
     "fork_epoch_rule": {None, "common_ancestor", "nested_parent"},
     "delivery_tip": {"previous_tip", "selected_tip"},
-    "losing_branch": {"invalidate_immediately", "defer_while_eligible"},
     "payload_json": {"byte_strict", "semantic_lax"},
-    "witness_timing": {"post_fork_permitted", "pre_fork_required"},
     "reinit_offer": {"creator_private_staged", "receiver_observable"},
 }
 
@@ -93,9 +89,11 @@ def _digest_value(branch):
 def branch_fork_epoch(branch, variant):
     rule = variant.get("fork_epoch_rule")
     if rule == "common_ancestor":
-        return branch.get("divergence_epoch", branch.get("fork_epoch"))
+        # earliest epoch in the candidate path shared with canonical retained history
+        return branch.get("prefix_min_epoch", branch.get("fork_epoch", branch.get("divergence_epoch")))
     if rule == "nested_parent":
-        return branch.get("prefix_min_epoch", branch.get("fork_epoch"))
+        # parent candidate state epoch for a nested branch (canonical prefix excluded)
+        return branch.get("divergence_epoch", branch.get("fork_epoch", branch.get("prefix_min_epoch")))
     if "fork_epoch" in branch and branch["fork_epoch"] is not None:
         return branch["fork_epoch"]
     return branch.get("divergence_epoch", 0)
@@ -118,8 +116,7 @@ def _qualifying_accounts(branch, epoch, policy, variant):
             continue
         if int(w.get("branch_epoch", -1)) != int(epoch):
             continue
-        if variant["witness_timing"] == "pre_fork_required" and w.get("created_after_fork", False):
-            continue
+        # Witnesses are post-fork by definition (branch_epoch > fork_epoch); no extra timing flag.
         accounts.add(str(w.get("sender_account")))
     return accounts
 
@@ -252,13 +249,13 @@ def _classify(scenario, selection, variant):
         disp = None
         cat = None
         if msg.get("malformed"):
-            disp, cat = "invalidated", "invalid_encoding"
+            disp, cat = None, "invalid_encoding"
         elif not msg.get("group_known", True):
-            disp, cat = "unknown_group", "unknown_group"
+            disp, cat = None, "unknown_group"
         elif msg.get("duplicate"):
-            disp, cat = "duplicate", "duplicate"
+            disp, cat = None, "duplicate"
         elif msg.get("own_echo"):
-            disp, cat = "ignored", "own_echo"
+            disp, cat = None, "own_echo"
         elif kind in ("commit", "proposal"):
             source_epoch = int(msg.get("source_epoch", 0))
             if source_epoch < anchor:
@@ -268,8 +265,12 @@ def _classify(scenario, selection, variant):
                     disp, cat = "stale", "deferred_expired"
                 else:
                     disp, cat = "deferred", "missing_parent_deferred"
-            elif not msg.get("sender_sig_ok", True) or not msg.get("authz_ok", True):
-                disp, cat = "authorization_failed", "authorization_failed"
+            elif not msg.get("sender_sig_ok", True):
+                # Terminal MLS authentication failure: pre-convergence category, no disposition.
+                disp, cat = None, "invalid_signature"
+            elif not msg.get("authz_ok", True):
+                # Parent-relative authorization failure: pre-convergence category, no disposition.
+                disp, cat = None, "authorization_failed"
             else:
                 fork = int(msg.get("fork_epoch", source_epoch))
                 if fork < anchor or fork > pass_base or (pass_base - fork) > policy["max_rewind_commits"]:
@@ -277,7 +278,19 @@ def _classify(scenario, selection, variant):
                 else:
                     bid = commit_branch.get(mid)
                     if bid is not None and bid != winner:
-                        disp, cat = "invalidated", "losing_branch_commit"
+                        # Commits retained only on a non-selected eligible branch are deferred
+                        # while that branch can still participate, and stale once permanently
+                        # ineligible under the live canonical tip.
+                        losing_branch = branch_by_id.get(bid) or {}
+                        losing_fork = branch_fork_epoch(losing_branch, v)
+                        live_tip = selection.get("winner_tip_epoch")
+                        if live_tip is None:
+                            live_tip = canonical_tip
+                        if (losing_fork < anchor or losing_fork > pass_base or
+                                int(live_tip) - losing_fork > policy["max_rewind_commits"]):
+                            disp, cat = "stale", "outside_rollback_horizon"
+                        else:
+                            disp, cat = "deferred", "losing_branch_deferred"
                     else:
                         disp, cat = "accepted", "accepted"
         else:
@@ -289,9 +302,6 @@ def _classify(scenario, selection, variant):
                 dset = set(msg.get("decryptable_states") or [])
                 mls_epoch = int(msg.get("mls_epoch", canonical_tip))
                 winner_decrypt = msg.get("decryptable_on_canonical", False) or (winner is not None and winner in dset)
-                if v["fork_epoch_rule"] is not None:
-                    # branch ids remain explicit; only fork epoch computation changes
-                    pass
                 losing = [bid for bid in elig_ids if bid != winner and bid in dset]
                 if winner_decrypt:
                     if mls_epoch > ref_tip:
@@ -301,10 +311,9 @@ def _classify(scenario, selection, variant):
                     else:
                         disp, cat = "accepted", "accepted"
                 elif losing:
-                    if v["losing_branch"] == "defer_while_eligible":
-                        disp, cat = "deferred", "losing_branch_deferred"
-                    else:
-                        disp, cat = "invalidated", "losing_branch_invalidated"
+                    # App messages decrypting only on losing branches are always invalidated
+                    # (convergence.md "Applying the selected branch"; errors.md disposition table).
+                    disp, cat = "invalidated", "losing_branch_invalidated"
                 elif winner is None and winner in dset:
                     disp, cat = "accepted", "accepted"
                 else:
@@ -327,9 +336,8 @@ def _classify(scenario, selection, variant):
         elif disp == "deferred":
             deferred.append(mid)
             events.append({"type": "app_deferred" if kind == "app" else "input_deferred", "message_id": mid, "category": cat})
-        elif disp == "authorization_failed":
-            invalidated.append(mid)
-            events.append({"type": "input_authorization_failed", "message_id": mid, "category": cat})
+        elif disp is None and cat is not None:
+            events.append({"type": "input_rejected", "message_id": mid, "category": cat})
     if winner is not None:
         events.append({"type": "group_state_changed", "branch_id": winner, "epoch": selection.get("winner_tip_epoch")})
     return {

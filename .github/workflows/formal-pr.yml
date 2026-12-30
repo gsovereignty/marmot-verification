@@ -67,6 +67,7 @@ jobs:
           python3 scripts/property_checks.py --self-test
           python3 scripts/property_checks.py --json
           python3 scripts/validate_bounds.py --json
+          python3 scripts/generate_sbom.py --check --json
 
       - name: Model compilation check
         run: |
@@ -86,11 +87,15 @@ jobs:
           set -euo pipefail
           python3 conformance/run_conformance_tests.py --json
 
-      - name: Fast mutation and property-adequacy subset
+      - name: Bounded invariant simulation over model step relations
         run: |
           set -euo pipefail
-          python3 scripts/mutation_gate.py --json --only MUT-CONV-PARENT-01 --jobs 2 --timeout 60
-          python3 scripts/mutation_gate.py --json --only MUT-PAY-CANON-01 --jobs 2 --timeout 60
+          python3 scripts/invariant_checks.py --json --jobs 4
+
+      - name: Mutation gate (full registered mutant set)
+        run: |
+          set -euo pipefail
+          python3 scripts/mutation_gate.py --json --jobs 4 --timeout 90
 
       - name: Spec and implementation change coupling
         env:

@@ -20,29 +20,22 @@ claims:
   contracts:
   - authentication
   - randomness
-  draft: false
-  normative: true
+  draft: true
+  normative: false
   owner: security-model-engineer
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by: []
   evidence:
-  - class: proved-under-assumptions
-    proof_artifact: security/pairing/device_pairing_v1.spthy
-    proof_hash: 19510b4dda5e8b1e4bf78872460a90785d1df282c0c6ce03325ee92c514c5a7b
-    assumptions:
-    - Dolev-Yao symbolic attacker as scoped in theory
-    - ideal signatures/hashes/code comparison
-    - no cryptographic/computational proof
-    - no 42-bit SAS guessing quantification
-    - no timers/crashes/Rust refinement
-    manifest: evidence/C-SEC-01/run-2026-12-30/manifest.json
-    manifest_hash: 68c46d7455d4df0e2b6fd7b313c90e6da7fbbfedfd5e91961a5936add006137e
-    reviewer: independent-reviewer
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
-  needs_reverification: false
-  updated_at: '2026-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: security-model-engineer
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml
 - id: C-SEC-02
   statement: Existing MDK convergence Tamarin theory is retained and refreshed; its zero-network-adversary convergence policy
     cases are machine-checked with explicit gaps (no network adversary, no MLS/crypto/OpenMLS/wire, no timers/crashes/Move
@@ -67,25 +60,18 @@ claims:
   normative: true
   owner: security-model-engineer
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by: []
   evidence:
-  - class: proved-under-assumptions
-    proof_artifact: security/tamarin/distributed_convergence_v0.spthy
-    proof_hash: 485e3e97a68c4b7d56eb19c0ef4b448bec505eedcaeb1e2b2dec543d64bc58c3
-    assumptions:
-    - zero network adversary as in existing theory
-    - ideal symbolic MSL/code hashes
-    - no cryptographic/computational proof
-    - no timers/crashes/Move semantics
-    - no Rust refinement
-    manifest: evidence/C-SEC-02/run-2026-12-30/manifest.json
-    manifest_hash: 1229f1f5e0b6afe633f72bf05128192f909948ad212d740eb9f9ef64c0a4f297
-    reviewer: independent-reviewer
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
-  needs_reverification: false
-  updated_at: '2026-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: security-model-engineer
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml
 - id: C-SEC-03
   statement: Expanded symbolic ReInit/KeyPackage authentication model (draft boundary) checks creator binding, offer/PSK authentication
     and downgrade resistance only under explicit Dolev-Yao and ideal primitive assumptions; PSK/key secrecy is not claimed
@@ -111,26 +97,20 @@ claims:
   normative: false
   owner: security-model-engineer
   reviewer: independent-reviewer
-  status: proposed
+  status: deprecated
   blocked_by:
   - ReInit draft adoption
   - no PSK/key secrecy claim in v1
   evidence:
-  - class: proved-under-assumptions
-    proof_artifact: security/tamarin/reinit_keypackage_auth_v1.spthy
-    proof_hash: ed665a1e3e7ca04c732bb48538757571ff0580b5114c44f097f096e9ae2c90fd
-    assumptions:
-    - Dolev-Yao symbolic attacker
-    - ideal signatures/KDF/authenticated encryption abstractions
-    - draft ReInit semantics only
-    - no PSK/key secrecy or computational proof
-    manifest: evidence/C-SEC-03/run-2026-12-30/manifest.json
-    manifest_hash: 0cbcefcac74a2c054b77cd2c86d590ce4651e94a729a841e486630fd6d567986
-    reviewer: independent-reviewer
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: security-model-engineer
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
   needs_reverification: true
-  updated_at: '2026-12-30'
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml
 - id: C-LEAN-01
   statement: The v1 convergence branch selector order is total, antisymmetric, deterministic and tie-broken by the fixed policy
     order; unbounded Lean 4 proof under explicit symbolic policy assumptions.
@@ -148,23 +128,18 @@ claims:
   normative: true
   owner: theorem-specialist
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by: []
   evidence:
-  - class: proved-under-assumptions
-    proof_artifact: lean/Selector.lean
-    proof_hash: dab51d8f791efdf036a34b8097ebf5522c6c99b3e37dba581f51e19c6b83d7a6
-    assumptions:
-    - policy fields are natural numbers with pinned constants
-    - symbolic branch identities/digests as total-order keys
-    - no crypto/computational claim
-    manifest: evidence/C-LEAN-01/run-2026-12-30/manifest.json
-    manifest_hash: a6f9009e83519a2bdfc6a6acb4eb3642e80d95b4ea7ec8103cf8612a95d9a1a6
-    reviewer: independent-reviewer
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
-  needs_reverification: false
-  updated_at: '2026-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: theorem-specialist
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml
 - id: C-LEAN-02
   statement: 'Canonicalization/disposition is confluent: resolving a frozen finite candidate set by the deterministic selector
     yields unique dispositions and independent-of-insertion-order winner.'
@@ -183,23 +158,18 @@ claims:
   normative: true
   owner: theorem-specialist
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by: []
   evidence:
-  - class: proved-under-assumptions
-    proof_artifact: lean/Confluence.lean
-    proof_hash: c6c0876d856ca50a9eb8ff3f0b845b16ab6a7094a68a5687161b0022dead01aa
-    assumptions:
-    - finite candidate set encoded as list with no duplicates
-    - selector total order from Selector.lean
-    - no external state/transport claim
-    manifest: evidence/C-LEAN-02/run-2026-12-30/manifest.json
-    manifest_hash: 42aa4924435a9e6374781a8cdbe4ceaad97e0e41a77f4a449a413a14371640a2
-    reviewer: independent-reviewer
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
-  needs_reverification: false
-  updated_at: '2026-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: theorem-specialist
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml
 - id: C-LEAN-03
   statement: 'The retained-history horizon invariant holds for every branch replay candidate: eligibility implies retained
     anchor containment and rollback-horizon bound, and app-payload delivery implies the window bound.'
@@ -222,22 +192,18 @@ claims:
   normative: true
   owner: theorem-specialist
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by: []
   evidence:
-  - class: proved-under-assumptions
-    proof_artifact: lean/RetainedHistory.lean
-    proof_hash: 77f36ff675725f23ab3330d9eaf3c9ad47f0964d5f98ee18eec4238388f37b4b
-    assumptions:
-    - natural-number epoch arithmetic with pinned max_rewind_commits=5 and app_payload_past_epoch_limit=5
-    - symbolic epochs; no storage/crypto erasure claim
-    manifest: evidence/C-LEAN-03/run-2026-12-30/manifest.json
-    manifest_hash: 69f59a7802422e4ff2bfed9aa862c0c0feef430c84d2d01053c4d9d602cc3d27
-    reviewer: independent-reviewer
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
-  needs_reverification: false
-  updated_at: '2026-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: theorem-specialist
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml
 - id: C-PRIV-01
   statement: G7 metadata minimization is not verified; no anonymity, traffic-analysis resistance or unlinkability claim is
     made.
@@ -263,17 +229,19 @@ claims:
   normative: true
   owner: security-reviewer
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by:
   - separately funded privacy analysis
   evidence:
   - class: uncovered
-    reason: Metadata privacy/anonymity/traffic-analysis resistance is a documented non-claim in v1; traces expose action names/timing
-      and transport remains observable.
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
     owner: security-reviewer
-    blocker: separately funded RFC 6973-style privacy analysis
-  needs_reverification: false
-  updated_at: '2026-12-30'
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml
 - id: C-CRYPTO-01
   statement: Computational and post-quantum cryptographic security properties are inherited assumptions, not verified in v1.
   owning_clauses:
@@ -298,14 +266,16 @@ claims:
   normative: true
   owner: security-reviewer
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by:
   - D5 v1 non-claim; trigger-gated separate work package
   evidence:
   - class: uncovered
-    reason: Computational/PQ cryptographic proofs are out of v1 (D5); symbolically verified primitives never upgrade to computational
-      security. SC-046/047/048/050/055 remain External assumption.
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
     owner: security-reviewer
-    blocker: P5.6 trigger criteria and separately approved CryptoVerif/EasyCrypt-equivalent work
-  needs_reverification: false
-  updated_at: '2026-12-30'
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml

@@ -22,20 +22,21 @@ properties:
     - branches
     - commits
     - schedules
-    scope: bounded
+    scope: witness
   assumptions:
   - A-CONV-POLICY
   negative_control: MUT-CONV-DEPTH-01
-  expected_falsification: Branch of self-update commits from a retained pre-removal state wins branch selection and restores
-    the removed account.
+  expected_falsification: 'Branch of self-update commits from a retained pre-removal state wins branch selection and restores
+    the removed account. This is a design observation: upstream convergence.md sets depth above priority but does not itself
+    require this property.'
   checker: quint
   bounds_and_abstraction:
     constants:
       MaxRewind: 5
       clients: 2
       branchDepthBound: 4
-    soundness_note: Finite adversarial histories explore unbounded-style elongation up to the declared depth; falsification
-      is a concrete counterexample, not a universal proof.
+    soundness_note: Bounded adversarial histories; falsification is a concrete counterexample, not a universal proof. The
+      property is an architectural observation about rank ordering, not an upstream-mandated invariant.
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
@@ -65,7 +66,7 @@ properties:
   - protocol-core/convergence.md#eligibility@L273-L273/2
   - protocol-core/convergence.md#fork-detection@L167-L168/1
   - protocol-core/convergence.md#guarantees-and-assumptions@L16-L18/1
-  - protocol-core/convergence.md#guarantees-and-assumptions@L24-L27/2
+  - protocol-core/convergence.md#guarantees-and-assumptions@L24-L27/3
   model: protocol/convergence.qnt
   property_module: properties/convergence_properties.qnt
   config: tla/cfg/bounds.yaml
@@ -78,7 +79,7 @@ properties:
     - branches
     - passes
     - schedules
-    scope: bounded
+    scope: witness
   assumptions:
   - A-CONV-POLICY
   negative_control: MUT-CONV-AGREE-01
@@ -108,8 +109,8 @@ properties:
   property_module: properties/convergence_properties.qnt
   config: tla/cfg/bounds.yaml
   formal_predicate: P_CONV_PART_01
-  witness_run: Finding_P_CONV_PART_01
-  expected_outcome: falsified
+  witness_run: PropertyWitness_P_CONV_PART_01
+  expected_outcome: passed
   quantifiers:
     over:
     - clients
@@ -117,13 +118,14 @@ properties:
     - passes
     - partitions
     - schedules
-    scope: bounded
+    scope: witness
   assumptions:
   - A-CONV-POLICY
   - A-FAIR-CONV
   negative_control: MUT-CONV-PART-01
   fairness_premise: Both clients eventually admit the closed input set under the bounded fair pass schedule.
-  expected_falsification: Same closed input partition yields different applied branch, membership and epoch.
+  expected_falsification: 'Not a finding under the corrected model: a partitioned closed input set on a shared fork converges
+    to the same branch, membership and epoch.'
   checker: quint
   bounds_and_abstraction:
     constants:
@@ -131,7 +133,8 @@ properties:
       clients: 2
       branchDepthBound: 7
       maxSteps: 20
-    soundness_note: Bounded two-pass partition witness; the contradiction is a concrete counterexample within the horizon.
+    soundness_note: Bounded shared-fork partition witnesses; both partitions converge to the same branch under the declared
+      order and closure assumptions.
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
@@ -171,7 +174,7 @@ properties:
     - clients
     - passes
     - admission_orders
-    scope: bounded
+    scope: witness
   assumptions:
   - A-CONV-POLICY
   negative_control: MUT-CONV-ORDER-01
@@ -207,7 +210,7 @@ properties:
     - branches
     - commits
     - histories
-    scope: bounded
+    scope: witness
   assumptions:
   - A-CONV-POLICY
   negative_control: MUT-CONV-FORK-01
@@ -248,7 +251,7 @@ properties:
     - retained_states
     - clients
     - schedules
-    scope: bounded
+    scope: witness
   assumptions:
   - A-CONV-POLICY
   negative_control: MUT-CONV-PARENT-01
@@ -284,7 +287,7 @@ properties:
     - branches
     - clients
     - tips
-    scope: bounded
+    scope: witness
   assumptions:
   - A-CONV-POLICY
   negative_control: MUT-CONV-CLOCK-01
@@ -321,7 +324,7 @@ properties:
     - clocks
     - clients
     - passes
-    scope: bounded
+    scope: witness
   assumptions:
   - A-CONV-POLICY
   negative_control: MUT-CONV-SOURCE-EPOCH-01
@@ -362,7 +365,7 @@ properties:
     - accounts
     - leaves
     - epochs
-    scope: bounded
+    scope: witness
   assumptions:
   - A-CONV-POLICY
   negative_control: MUT-CONV-WITNESS-01
@@ -374,7 +377,8 @@ properties:
       WitnessQuorumEpochs: 1
       MaxWitnessOverrideDepth: 1
       branchDepthBound: 4
-    soundness_note: Bounded generated branches and witnesses; post-fork witness manufacture is separately reported by P-WIT-POSTFORK-01.
+    soundness_note: Bounded generated branches and witnesses. Witnesses are post-fork by definition per convergence.md; quorum
+      requires two distinct sender accounts in the branch epoch window. No ghost timing flag is modeled.
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
@@ -400,7 +404,7 @@ properties:
     - branches
     - witnesses
     - accounts
-    scope: bounded
+    scope: witness
   assumptions:
   - A-CONV-POLICY
   negative_control: MUT-WIT-QUORUM-01
@@ -437,7 +441,7 @@ properties:
     - accounts
     - leaves
     - epochs
-    scope: bounded
+    scope: witness
   assumptions:
   - A-CONV-POLICY
   negative_control: MUT-WIT-DISTINCT-01
@@ -472,7 +476,7 @@ properties:
     - witnesses
     - branches
     - epochs
-    scope: bounded
+    scope: witness
   assumptions:
   - A-CONV-POLICY
   negative_control: MUT-WIT-WINDOW-01
@@ -482,36 +486,6 @@ properties:
     constants:
       AppPayloadPastEpochLimit: 5
     soundness_note: Bounded epoch boundaries including fork_epoch and expired epochs.
-  status: active
-  owner: spec-model-author
-  reviewer: assurance-reviewer
-- property_id: P-WIT-POSTFORK-01
-  title: Post-fork witness manufacture does not by itself establish quorum
-  kind: safety
-  statement_formal: A branch quorum must not be manufactured entirely from witnesses created after the fork by the branch
-    author and one colluding account.
-  owning_obligation_ids: []
-  model: protocol/app_witness.qnt
-  property_module: properties/app_witness_properties.qnt
-  config: tla/cfg/bounds.yaml
-  formal_predicate: P_WIT_POSTFORK_01
-  witness_run: Finding_P_WIT_POSTFORK_01
-  expected_outcome: falsified
-  quantifiers:
-    over:
-    - branches
-    - witnesses
-    - accounts
-    scope: bounded
-  assumptions:
-  - A-CONV-POLICY
-  negative_control: MUT-WIT-POSTFORK-01
-  expected_falsification: Two accounts post witnesses after fork creation and obtain quorum plus depth override.
-  checker: quint
-  bounds_and_abstraction:
-    constants:
-      WitnessQuorumSendersPerEpoch: 2
-    soundness_note: Concrete two-account post-fork manufacture scenario; security policy interpretation probed in AMB-WITNESS-01.
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
@@ -528,7 +502,7 @@ properties:
   - protocol-core/convergence.md#applying-the-selected-branch@L429-L432/4
   - protocol-core/convergence.md#candidate-branches@L226-L226/3
   - protocol-core/convergence.md#guarantees-and-assumptions@L16-L18/1
-  - protocol-core/convergence.md#guarantees-and-assumptions@L24-L27/2
+  - protocol-core/convergence.md#guarantees-and-assumptions@L24-L27/3
   model: protocol/convergence.qnt
   property_module: properties/convergence_properties.qnt
   config: tla/cfg/bounds.yaml
@@ -541,7 +515,7 @@ properties:
     - app_messages
     - branches
     - clients
-    scope: bounded
+    scope: witness
   assumptions:
   - A-CONV-POLICY
   negative_control: MUT-CONV-DISP-01
@@ -551,18 +525,18 @@ properties:
     constants:
       RetainedAnchor: 1
       AppPayloadPastEpochLimit: 5
-    soundness_note: Bounded per-message dispositions; losing-branch deferral alternative is probed in AMB-LOSING-01.
+    soundness_note: Bounded per-message dispositions. Application messages decrypting only on a losing eligible branch are
+      invalidated per convergence.md and errors.md; losing-branch commits are deferred then stale after the rollback horizon.
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
 - property_id: P-CONV-LIVE-01
-  title: Under fair delivery clients eventually settle and apply the selected branch
-  kind: liveness
-  statement_formal: 'Under the environment fairness premise that progress actions fairAdvance and fairSettle are scheduled
-    whenever progressEnabled holds, every client with pending known branches eventually settles with an applied selected branch;
-    removing progress eligibility yields a liveness counterexample.
-
-    '
+  title: Settled clients have applied their selected branch; fair progress makes settlement reachable
+  kind: safety
+  statement_formal: 'Bounded safety invariant: any settled client with pending known branches that is eligible under the convergence
+    policy has applied a selected branch. Bounded witnesses also show settlement is reachable under fair progress actions
+    when progressEnabled holds and does not occur when progress is disabled. No unbounded temporal liveness property is checked
+    in the active pipeline.'
   owning_obligation_ids:
   - protocol-core/convergence.md#applying-the-selected-branch@L384-L385/1
   - protocol-core/convergence.md#applying-the-selected-branch@L386-L387/2
@@ -583,28 +557,26 @@ properties:
   config: tla/cfg/bounds.yaml
   formal_predicate: P_CONV_LIVE_01
   witness_run: PropertyWitness_P_CONV_LIVE_01
-  liveness_observation: LIVE_CLIENTS_SETTLED
   expected_outcome: passed
   quantifiers:
     over:
     - clients
     - branches
     - schedules
-    scope: bounded
+    scope: witness
   assumptions:
   - A-CONV-POLICY
   - A-FAIR-CONV
   negative_control: MUT-CONV-LIVE-01
-  fairness_premise: Weak fairness of fairAdvance and fairSettle when progressEnabled is true.
-  expected_falsification: Under disabled progress (unfair schedule) no settlement observation is reachable; under fair scheduling
-    settlement is reachable.
+  expected_falsification: Under disabled progress settlement observation is unreachable; under fair progress actions settlement
+    is reachable in the bounded witness.
   checker: quint
   bounds_and_abstraction:
     constants:
       clients: 2
       maxSteps: 8
-    soundness_note: Bounded reachability liveness check with paired fair/unfair configurations; not an unbounded liveness
-      proof.
+    soundness_note: Bounded safety invariant plus paired fair/unfair bounded reachability witnesses; no unbounded temporal
+      liveness proof is claimed. The declared temporal formula EventuallySettled is not executed by the active pipeline.
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
@@ -614,6 +586,7 @@ properties:
   statement_formal: Every non-stale message whose candidate parent is missing or unauthenticated is deferred, never stale
     or invalidated, and becomes accepted when parent authentication later succeeds.
   owning_obligation_ids:
+  - protocol-core/inbound-processing.md#classification@L56-L57/3
   - protocol-core/inbound-processing.md#deferred-input@L82-L83/1
   - protocol-core/inbound-processing.md#deferred-input@L91-L92/2
   model: protocol/inbound.qnt
@@ -629,7 +602,7 @@ properties:
     - messages
     - parents
     - schedules
-    scope: bounded
+    scope: witness
   assumptions:
   - A-INBOUND-AUTH
   negative_control: MUT-INB-DEFER-01
@@ -650,7 +623,8 @@ properties:
   kind: safety
   statement_formal: Once candidate parent authentication succeeds, sender signature failure maps to invalidated and authorization
     failure maps to authorization_failed; neither is deferred.
-  owning_obligation_ids: []
+  owning_obligation_ids:
+  - protocol-core/inbound-processing.md#classification@L56-L57/3
   model: protocol/inbound.qnt
   property_module: properties/inbound_properties.qnt
   config: tla/cfg/bounds.yaml
@@ -662,7 +636,7 @@ properties:
     - messages
     - parents
     - authorization_decisions
-    scope: bounded
+    scope: witness
   assumptions:
   - A-INBOUND-AUTH
   negative_control: MUT-INB-AUTH-01
@@ -695,7 +669,7 @@ properties:
     - messages
     - anchors
     - schedules
-    scope: bounded
+    scope: witness
   assumptions:
   - A-INBOUND-AUTH
   negative_control: MUT-INB-STALE-01
@@ -730,7 +704,7 @@ properties:
     - commits
     - anchors
     - tips
-    scope: bounded
+    scope: witness
   assumptions:
   - A-RET-HORIZON
   negative_control: MUT-RET-SOURCE-EPOCH-01
@@ -768,7 +742,7 @@ properties:
     - app_messages
     - witnesses
     - tips
-    scope: bounded
+    scope: witness
   assumptions:
   - A-RET-HORIZON
   negative_control: MUT-RET-APPWIN-01
@@ -804,7 +778,7 @@ properties:
     - commits
     - deferred_queues
     - tips
-    scope: bounded
+    scope: witness
   assumptions:
   - A-RET-HORIZON
   negative_control: MUT-RET-RECLASS-01
@@ -824,11 +798,12 @@ properties:
   statement_formal: Entering Recovering on an admitted fork, disband or ReInit candidate sets recovering_observable and lifecycle
     == Recovering until selection or terminalization; observed Recovering implies candidate provenance.
   owning_obligation_ids:
+  - protocol-core/group-state.md#convergence-status@L206-L207/2
   - protocol-core/group-state.md#legal-transitions@L120-L121/1
   - protocol-core/group-state.md#legal-transitions@L128-L128/2
-  - protocol-core/group-state.md#legal-transitions@L131-L131/3
-  - protocol-core/group-state.md#legal-transitions@L140-L141/5
-  - protocol-core/group-state.md#legal-transitions@L141-L142/6
+  - protocol-core/group-state.md#legal-transitions@L131-L131/4
+  - protocol-core/group-state.md#legal-transitions@L140-L141/6
+  - protocol-core/group-state.md#legal-transitions@L141-L142/7
   - protocol-core/group-state.md#lifecycle-states@L34-L34/3
   - protocol-core/group-state.md#local-actions-during-convergence@L213-L214/2
   model: protocol/lifecycle.qnt
@@ -842,7 +817,7 @@ properties:
     - lifecycle_states
     - candidates
     - observers
-    scope: bounded
+    scope: witness
   assumptions:
   - A-LIFECYCLE
   negative_control: MUT-LIFE-RECOVER-01
@@ -863,11 +838,12 @@ properties:
   owning_obligation_ids:
   - app-components/group-lifecycle-v1.md#disband-update-and-commit-shape@L57-L59/1
   - app-components/group-lifecycle-v1.md#enablement-for-existing-groups@L43-L43/2
+  - protocol-core/group-state.md#convergence-status@L206-L207/2
   - protocol-core/group-state.md#legal-transitions@L120-L121/1
   - protocol-core/group-state.md#legal-transitions@L128-L128/2
-  - protocol-core/group-state.md#legal-transitions@L131-L131/3
-  - protocol-core/group-state.md#legal-transitions@L140-L141/5
-  - protocol-core/group-state.md#legal-transitions@L141-L142/6
+  - protocol-core/group-state.md#legal-transitions@L131-L131/4
+  - protocol-core/group-state.md#legal-transitions@L140-L141/6
+  - protocol-core/group-state.md#legal-transitions@L141-L142/7
   - protocol-core/group-state.md#lifecycle-states@L34-L34/3
   - protocol-core/group-state.md#local-actions-during-convergence@L213-L214/2
   model: protocol/lifecycle.qnt
@@ -881,7 +857,7 @@ properties:
     - lifecycle_states
     - transitions
     - epochs
-    scope: bounded
+    scope: witness
   assumptions:
   - A-LIFECYCLE
   negative_control: MUT-LIFE-TERM-01
@@ -900,11 +876,12 @@ properties:
   statement_formal: Every observed lifecycle transition belongs to Stable->{PendingPublish,Recovering}, PendingPublish->{Merging,Stable},
     Merging->Stable, Recovering->{Stable,Disbanded,Reinitialized}, or terminal self-noop.
   owning_obligation_ids:
+  - protocol-core/group-state.md#convergence-status@L206-L207/2
   - protocol-core/group-state.md#legal-transitions@L120-L121/1
   - protocol-core/group-state.md#legal-transitions@L128-L128/2
-  - protocol-core/group-state.md#legal-transitions@L131-L131/3
-  - protocol-core/group-state.md#legal-transitions@L140-L141/5
-  - protocol-core/group-state.md#legal-transitions@L141-L142/6
+  - protocol-core/group-state.md#legal-transitions@L131-L131/4
+  - protocol-core/group-state.md#legal-transitions@L140-L141/6
+  - protocol-core/group-state.md#legal-transitions@L141-L142/7
   - protocol-core/group-state.md#lifecycle-states@L34-L34/3
   - protocol-core/group-state.md#local-actions-during-convergence@L213-L214/2
   model: protocol/lifecycle.qnt
@@ -917,7 +894,7 @@ properties:
     over:
     - lifecycle_states
     - transitions
-    scope: bounded
+    scope: witness
   assumptions:
   - A-LIFECYCLE
   negative_control: MUT-LIFE-TRANS-01
@@ -936,11 +913,12 @@ properties:
   statement_formal: Presenting an already presented lifecycle row does not add a new row, marks the attempt duplicate and
     increments suppressed_duplicates so row_attempts equals presented rows plus suppressed duplicates.
   owning_obligation_ids:
+  - protocol-core/group-state.md#convergence-status@L206-L207/2
   - protocol-core/group-state.md#legal-transitions@L120-L121/1
   - protocol-core/group-state.md#legal-transitions@L128-L128/2
-  - protocol-core/group-state.md#legal-transitions@L131-L131/3
-  - protocol-core/group-state.md#legal-transitions@L140-L141/5
-  - protocol-core/group-state.md#legal-transitions@L141-L142/6
+  - protocol-core/group-state.md#legal-transitions@L131-L131/4
+  - protocol-core/group-state.md#legal-transitions@L140-L141/6
+  - protocol-core/group-state.md#legal-transitions@L141-L142/7
   - protocol-core/group-state.md#lifecycle-states@L34-L34/3
   - protocol-core/group-state.md#local-actions-during-convergence@L213-L214/2
   model: protocol/lifecycle.qnt
@@ -953,7 +931,7 @@ properties:
     over:
     - presentation_rows
     - lifecycle_events
-    scope: bounded
+    scope: witness
   assumptions:
   - A-LIFECYCLE
   negative_control: MUT-LIFE-SUPPRESS-01
@@ -971,32 +949,7 @@ properties:
   kind: safety
   statement_formal: ReInitInfo offer_not_after and abandonment_deadline are computed only from offers selectable under new_ciphersuite,
     old_leaf binding and new_extensions (or staged offers for primary creator), bounded by settled_at + MAX_OFFER_LIFETIME.
-  owning_obligation_ids:
-  - app-components/group-reinit-v1.md#groupcontext-presence-and-immutability@L68-L69/1
-  - app-components/group-reinit-v1.md#groupcontext-presence-and-immutability@L70-L71/2
-  - app-components/group-reinit-v1.md#groupcontext-presence-and-immutability@L72-L75/3
-  - app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L106-L107/1
-  - app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L108-L112/2
-  - app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L113-L115/3
-  - app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L116-L118/4
-  - app-components/group-reinit-v1.md#registry@L17-L18/1
-  - app-components/group-reinit-v1.md#wire-formats@L59-L59/2
-  - app-components/group-reinit-v1.md#wire-formats@L63-L63/5
-  - app-components/group-reinit-v1.md#wire-formats@L64-L64/7
-  - features/group-reinit.md#automatic-vs-manual-initiation@L50-L52/2
-  - features/group-reinit.md#reinit-keypackage-offer-kind-463@L152-L155/2
-  - features/group-reinit.md#reinit-keypackage-offer-kind-463@L155-L157/3
-  - features/group-reinit.md#reinit-keypackage-request-kind-462@L80-L83/5
-  - features/group-reinit.md#reinit-keypackage-request-kind-462@L85-L93/6
-  - protocol-core/reinit.md#non-reinit-welcomes-and-successor-id-guards@L202-L206/1
-  - protocol-core/reinit.md#phase-2@L113-L117/2
-  - protocol-core/reinit.md#pre-reinit-preparation-and-commit-invariants@L59-L71/6
-  - protocol-core/reinit.md#predecessor-psk-abandonment-deadline@L235-L236/1
-  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L175-L175/1
-  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L179-L180/3
-  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L181-L182/4
-  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L183-L183/5
-  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L184-L185/6
+  owning_obligation_ids: []
   model: protocol/reinit.qnt
   property_module: properties/reinit_properties.qnt
   config: tla/cfg/bounds.yaml
@@ -1008,7 +961,7 @@ properties:
     - offers
     - members
     - deadlines
-    scope: bounded
+    scope: witness
   assumptions:
   - A-DRAFT-REINIT
   negative_control: MUT-REINIT-DEADLINE-01
@@ -1027,32 +980,7 @@ properties:
   kind: safety
   statement_formal: Installing G_new sets old terminal, erases ReInitInfo.resumption_psk_secret and all unused offers, records
     Welcome dedup and increments install count at most once; abandonment also erases without installing.
-  owning_obligation_ids:
-  - app-components/group-reinit-v1.md#groupcontext-presence-and-immutability@L68-L69/1
-  - app-components/group-reinit-v1.md#groupcontext-presence-and-immutability@L70-L71/2
-  - app-components/group-reinit-v1.md#groupcontext-presence-and-immutability@L72-L75/3
-  - app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L106-L107/1
-  - app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L108-L112/2
-  - app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L113-L115/3
-  - app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L116-L118/4
-  - app-components/group-reinit-v1.md#registry@L17-L18/1
-  - app-components/group-reinit-v1.md#wire-formats@L59-L59/2
-  - app-components/group-reinit-v1.md#wire-formats@L63-L63/5
-  - app-components/group-reinit-v1.md#wire-formats@L64-L64/7
-  - features/group-reinit.md#automatic-vs-manual-initiation@L50-L52/2
-  - features/group-reinit.md#reinit-keypackage-offer-kind-463@L152-L155/2
-  - features/group-reinit.md#reinit-keypackage-offer-kind-463@L155-L157/3
-  - features/group-reinit.md#reinit-keypackage-request-kind-462@L80-L83/5
-  - features/group-reinit.md#reinit-keypackage-request-kind-462@L85-L93/6
-  - protocol-core/reinit.md#non-reinit-welcomes-and-successor-id-guards@L202-L206/1
-  - protocol-core/reinit.md#phase-2@L113-L117/2
-  - protocol-core/reinit.md#pre-reinit-preparation-and-commit-invariants@L59-L71/6
-  - protocol-core/reinit.md#predecessor-psk-abandonment-deadline@L235-L236/1
-  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L175-L175/1
-  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L179-L180/3
-  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L181-L182/4
-  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L183-L183/5
-  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L184-L185/6
+  owning_obligation_ids: []
   model: protocol/reinit.qnt
   property_module: properties/reinit_properties.qnt
   config: tla/cfg/bounds.yaml
@@ -1065,7 +993,7 @@ properties:
     - welcomes
     - offers
     - psk_states
-    scope: bounded
+    scope: witness
   assumptions:
   - A-DRAFT-REINIT
   negative_control: MUT-REINIT-ATOMIC-01
@@ -1084,29 +1012,7 @@ properties:
   statement_formal: External non-ReInit Welcomes at epoch >= 1 are deferred while ReInit pending, rejected as ReInitPredecessorMismatch
     only for Disbanded or active ReInitInfo predecessor matches, and otherwise processed as ordinary joins without automatic
     lineage or ReInitInfo mutation.
-  owning_obligation_ids:
-  - app-components/group-reinit-v1.md#groupcontext-presence-and-immutability@L68-L69/1
-  - app-components/group-reinit-v1.md#groupcontext-presence-and-immutability@L70-L71/2
-  - app-components/group-reinit-v1.md#groupcontext-presence-and-immutability@L72-L75/3
-  - app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L106-L107/1
-  - app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L108-L112/2
-  - app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L113-L115/3
-  - app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L116-L118/4
-  - app-components/group-reinit-v1.md#registry@L17-L18/1
-  - app-components/group-reinit-v1.md#wire-formats@L59-L59/2
-  - app-components/group-reinit-v1.md#wire-formats@L63-L63/5
-  - app-components/group-reinit-v1.md#wire-formats@L64-L64/7
-  - features/group-reinit.md#reinit-keypackage-offer-kind-463@L163-L164/5
-  - features/group-reinit.md#reinit-keypackage-request-kind-462@L85-L93/6
-  - features/group-reinit.md#uniform-per-leaf-mechanism@L25-L26/1
-  - protocol-core/reinit.md#non-reinit-welcomes-and-successor-id-guards@L202-L206/1
-  - protocol-core/reinit.md#phase-2@L106-L108/1
-  - protocol-core/reinit.md#pre-reinit-preparation-and-commit-invariants@L46-L48/4
-  - protocol-core/reinit.md#pre-reinit-preparation-and-commit-invariants@L48-L55/5
-  - protocol-core/reinit.md#pre-reinit-preparation-and-commit-invariants@L59-L71/6
-  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L176-L177/2
-  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L179-L180/3
-  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L184-L185/6
+  owning_obligation_ids: []
   model: protocol/reinit.qnt
   property_module: properties/reinit_properties.qnt
   config: tla/cfg/bounds.yaml
@@ -1118,7 +1024,7 @@ properties:
     - welcomes
     - epochs
     - predecessor_states
-    scope: bounded
+    scope: witness
   assumptions:
   - A-DRAFT-REINIT
   negative_control: MUT-REINIT-WELCOME-01
@@ -1148,18 +1054,22 @@ properties:
   - app-components/admin-policy-v1.md#authorization@L84-L84/1
   - app-components/admin-policy-v1.md#authorization@L86-L86/2
   - app-components/admin-policy-v1.md#removal@L147-L148/1
-  - app-components/admin-policy-v1.md#removal@L154-L157/2
+  - app-components/admin-policy-v1.md#removal@L152-L154/2
+  - app-components/admin-policy-v1.md#removal@L154-L157/3
+  - app-components/admin-policy-v1.md#removal@L160-L161/4
+  - app-components/admin-policy-v1.md#validation@L68-L69/1
   - app-components/group-lifecycle-v1.md#disband-update-and-commit-shape@L57-L59/1
   - app-components/group-lifecycle-v1.md#enablement-for-existing-groups@L39-L40/1
   - app-components/group-lifecycle-v1.md#enablement-for-existing-groups@L43-L43/2
   - app-components/group-lifecycle-v1.md#enablement-for-existing-groups@L52-L53/3
   - protocol-core/member-departure.md#accounts-with-several-devices@L35-L37/2
   - protocol-core/member-departure.md#behavior@L102-L104/13
-  - protocol-core/member-departure.md#behavior@L105-L107/14
-  - protocol-core/member-departure.md#behavior@L113-L115/16
-  - protocol-core/member-departure.md#behavior@L115-L116/17
-  - protocol-core/member-departure.md#behavior@L118-L121/18
-  - protocol-core/member-departure.md#behavior@L123-L125/20
+  - protocol-core/member-departure.md#behavior@L104-L104/14
+  - protocol-core/member-departure.md#behavior@L105-L107/15
+  - protocol-core/member-departure.md#behavior@L113-L115/17
+  - protocol-core/member-departure.md#behavior@L115-L116/18
+  - protocol-core/member-departure.md#behavior@L118-L121/19
+  - protocol-core/member-departure.md#behavior@L123-L125/21
   - protocol-core/member-departure.md#behavior@L50-L50/1
   - protocol-core/member-departure.md#behavior@L52-L52/2
   - protocol-core/member-departure.md#behavior@L56-L57/3
@@ -1174,7 +1084,7 @@ properties:
   - protocol-core/member-departure.md#realizing-removal@L213-L215/2
   - protocol-core/member-departure.md#realizing-removal@L239-L240/12
   - protocol-core/member-departure.md#realizing-removal@L246-L249/14
-  - protocol-core/member-departure.md#realizing-removal@L255-L256/15
+  - protocol-core/member-departure.md#realizing-removal@L255-L256/16
   - protocol-core/member-departure.md#removal-by-another-device-of-the-same-account@L180-L181/1
   - protocol-core/member-departure.md#removal-by-another-device-of-the-same-account@L189-L189/2
   - protocol-core/member-departure.md#selfremove-commits@L138-L139/1
@@ -1197,7 +1107,7 @@ properties:
     - admins
     - members
     - epochs
-    scope: bounded
+    scope: witness
   assumptions:
   - A-AUTHZ
   negative_control: MUT-AUTHZ-SELF-01
@@ -1225,14 +1135,18 @@ properties:
   - app-components/admin-policy-v1.md#authorization@L84-L84/1
   - app-components/admin-policy-v1.md#authorization@L86-L86/2
   - app-components/admin-policy-v1.md#removal@L147-L148/1
-  - app-components/admin-policy-v1.md#removal@L154-L157/2
+  - app-components/admin-policy-v1.md#removal@L152-L154/2
+  - app-components/admin-policy-v1.md#removal@L154-L157/3
+  - app-components/admin-policy-v1.md#removal@L160-L161/4
+  - app-components/admin-policy-v1.md#validation@L68-L69/1
   - protocol-core/member-departure.md#accounts-with-several-devices@L35-L37/2
   - protocol-core/member-departure.md#behavior@L102-L104/13
-  - protocol-core/member-departure.md#behavior@L105-L107/14
-  - protocol-core/member-departure.md#behavior@L113-L115/16
-  - protocol-core/member-departure.md#behavior@L115-L116/17
-  - protocol-core/member-departure.md#behavior@L118-L121/18
-  - protocol-core/member-departure.md#behavior@L123-L125/20
+  - protocol-core/member-departure.md#behavior@L104-L104/14
+  - protocol-core/member-departure.md#behavior@L105-L107/15
+  - protocol-core/member-departure.md#behavior@L113-L115/17
+  - protocol-core/member-departure.md#behavior@L115-L116/18
+  - protocol-core/member-departure.md#behavior@L118-L121/19
+  - protocol-core/member-departure.md#behavior@L123-L125/21
   - protocol-core/member-departure.md#behavior@L50-L50/1
   - protocol-core/member-departure.md#behavior@L52-L52/2
   - protocol-core/member-departure.md#behavior@L56-L57/3
@@ -1247,7 +1161,7 @@ properties:
   - protocol-core/member-departure.md#realizing-removal@L213-L215/2
   - protocol-core/member-departure.md#realizing-removal@L239-L240/12
   - protocol-core/member-departure.md#realizing-removal@L246-L249/14
-  - protocol-core/member-departure.md#realizing-removal@L255-L256/15
+  - protocol-core/member-departure.md#realizing-removal@L255-L256/16
   - protocol-core/member-departure.md#removal-by-another-device-of-the-same-account@L180-L181/1
   - protocol-core/member-departure.md#removal-by-another-device-of-the-same-account@L189-L189/2
   - protocol-core/member-departure.md#selfremove-commits@L138-L139/1
@@ -1269,7 +1183,7 @@ properties:
     - members
     - components
     - lifecycle
-    scope: bounded
+    scope: witness
   assumptions:
   - A-AUTHZ
   negative_control: MUT-AUTHZ-COUPLE-01
@@ -1296,14 +1210,18 @@ properties:
   - app-components/admin-policy-v1.md#authorization@L84-L84/1
   - app-components/admin-policy-v1.md#authorization@L86-L86/2
   - app-components/admin-policy-v1.md#removal@L147-L148/1
-  - app-components/admin-policy-v1.md#removal@L154-L157/2
+  - app-components/admin-policy-v1.md#removal@L152-L154/2
+  - app-components/admin-policy-v1.md#removal@L154-L157/3
+  - app-components/admin-policy-v1.md#removal@L160-L161/4
+  - app-components/admin-policy-v1.md#validation@L68-L69/1
   - protocol-core/member-departure.md#accounts-with-several-devices@L35-L37/2
   - protocol-core/member-departure.md#behavior@L102-L104/13
-  - protocol-core/member-departure.md#behavior@L105-L107/14
-  - protocol-core/member-departure.md#behavior@L113-L115/16
-  - protocol-core/member-departure.md#behavior@L115-L116/17
-  - protocol-core/member-departure.md#behavior@L118-L121/18
-  - protocol-core/member-departure.md#behavior@L123-L125/20
+  - protocol-core/member-departure.md#behavior@L104-L104/14
+  - protocol-core/member-departure.md#behavior@L105-L107/15
+  - protocol-core/member-departure.md#behavior@L113-L115/17
+  - protocol-core/member-departure.md#behavior@L115-L116/18
+  - protocol-core/member-departure.md#behavior@L118-L121/19
+  - protocol-core/member-departure.md#behavior@L123-L125/21
   - protocol-core/member-departure.md#behavior@L50-L50/1
   - protocol-core/member-departure.md#behavior@L52-L52/2
   - protocol-core/member-departure.md#behavior@L56-L57/3
@@ -1318,7 +1236,7 @@ properties:
   - protocol-core/member-departure.md#realizing-removal@L213-L215/2
   - protocol-core/member-departure.md#realizing-removal@L239-L240/12
   - protocol-core/member-departure.md#realizing-removal@L246-L249/14
-  - protocol-core/member-departure.md#realizing-removal@L255-L256/15
+  - protocol-core/member-departure.md#realizing-removal@L255-L256/16
   - protocol-core/member-departure.md#removal-by-another-device-of-the-same-account@L180-L181/1
   - protocol-core/member-departure.md#removal-by-another-device-of-the-same-account@L189-L189/2
   - protocol-core/member-departure.md#selfremove-commits@L138-L139/1
@@ -1339,7 +1257,7 @@ properties:
     - commits
     - dispositions
     - applied_effects
-    scope: bounded
+    scope: witness
   assumptions:
   - A-AUTHZ
   negative_control: MUT-AUTHZ-DISP-01
@@ -1365,16 +1283,20 @@ properties:
   - app-components/admin-policy-v1.md#authorization@L84-L84/1
   - app-components/admin-policy-v1.md#authorization@L86-L86/2
   - app-components/admin-policy-v1.md#removal@L147-L148/1
-  - app-components/admin-policy-v1.md#removal@L154-L157/2
+  - app-components/admin-policy-v1.md#removal@L152-L154/2
+  - app-components/admin-policy-v1.md#removal@L154-L157/3
+  - app-components/admin-policy-v1.md#removal@L160-L161/4
+  - app-components/admin-policy-v1.md#validation@L68-L69/1
   - app-components/group-lifecycle-v1.md#disband-update-and-commit-shape@L57-L59/1
   - app-components/group-lifecycle-v1.md#enablement-for-existing-groups@L43-L43/2
   - protocol-core/member-departure.md#accounts-with-several-devices@L35-L37/2
   - protocol-core/member-departure.md#behavior@L102-L104/13
-  - protocol-core/member-departure.md#behavior@L105-L107/14
-  - protocol-core/member-departure.md#behavior@L113-L115/16
-  - protocol-core/member-departure.md#behavior@L115-L116/17
-  - protocol-core/member-departure.md#behavior@L118-L121/18
-  - protocol-core/member-departure.md#behavior@L123-L125/20
+  - protocol-core/member-departure.md#behavior@L104-L104/14
+  - protocol-core/member-departure.md#behavior@L105-L107/15
+  - protocol-core/member-departure.md#behavior@L113-L115/17
+  - protocol-core/member-departure.md#behavior@L115-L116/18
+  - protocol-core/member-departure.md#behavior@L118-L121/19
+  - protocol-core/member-departure.md#behavior@L123-L125/21
   - protocol-core/member-departure.md#behavior@L50-L50/1
   - protocol-core/member-departure.md#behavior@L52-L52/2
   - protocol-core/member-departure.md#behavior@L56-L57/3
@@ -1389,7 +1311,7 @@ properties:
   - protocol-core/member-departure.md#realizing-removal@L213-L215/2
   - protocol-core/member-departure.md#realizing-removal@L239-L240/12
   - protocol-core/member-departure.md#realizing-removal@L246-L249/14
-  - protocol-core/member-departure.md#realizing-removal@L255-L256/15
+  - protocol-core/member-departure.md#realizing-removal@L255-L256/16
   - protocol-core/member-departure.md#removal-by-another-device-of-the-same-account@L180-L181/1
   - protocol-core/member-departure.md#removal-by-another-device-of-the-same-account@L189-L189/2
   - protocol-core/member-departure.md#selfremove-commits@L138-L139/1
@@ -1410,7 +1332,7 @@ properties:
     - commits
     - terminal_states
     - epochs
-    scope: bounded
+    scope: witness
   assumptions:
   - A-AUTHZ
   negative_control: MUT-AUTHZ-TERMINAL-01
@@ -1457,15 +1379,16 @@ properties:
   - app-components/README.md#groupcontext-update-processing@L274-L275/2
   - app-components/README.md#groupcontext-update-processing@L278-L278/3
   - app-components/README.md#groupcontext-update-processing@L281-L281/5
+  - app-components/README.md#groupcontext-update-processing@L282-L284/6
   - app-components/README.md#negotiation@L113-L114/1
   - app-components/README.md#negotiation@L118-L119/2
   - app-components/README.md#negotiation@L121-L121/3
   - app-components/README.md#negotiation@L123-L124/4
   - app-components/README.md#opaque-groupcontext-updates@L378-L379/3
-  - app-components/README.md#placement@L104-L105/4
+  - app-components/README.md#placement@L104-L105/5
   - app-components/README.md#placement@L83-L83/1
-  - app-components/README.md#placement@L89-L90/2
-  - app-components/README.md#placement@L92-L92/3
+  - app-components/README.md#placement@L89-L90/3
+  - app-components/README.md#placement@L92-L92/4
   - app-components/README.md#resolved-direction@L500-L500/1
   - app-components/README.md#resolved-direction@L505-L505/3
   - app-components/README.md#telling-users-what-activation-waits-on@L204-L204/1
@@ -1500,7 +1423,7 @@ properties:
     - components
     - leaves
     - activation_attempts
-    scope: bounded
+    scope: witness
   assumptions:
   - A-COMPONENTS
   negative_control: MUT-COMP-ELIG-01
@@ -1548,15 +1471,16 @@ properties:
   - app-components/README.md#groupcontext-update-processing@L274-L275/2
   - app-components/README.md#groupcontext-update-processing@L278-L278/3
   - app-components/README.md#groupcontext-update-processing@L281-L281/5
+  - app-components/README.md#groupcontext-update-processing@L282-L284/6
   - app-components/README.md#negotiation@L113-L114/1
   - app-components/README.md#negotiation@L118-L119/2
   - app-components/README.md#negotiation@L121-L121/3
   - app-components/README.md#negotiation@L123-L124/4
   - app-components/README.md#opaque-groupcontext-updates@L378-L379/3
-  - app-components/README.md#placement@L104-L105/4
+  - app-components/README.md#placement@L104-L105/5
   - app-components/README.md#placement@L83-L83/1
-  - app-components/README.md#placement@L89-L90/2
-  - app-components/README.md#placement@L92-L92/3
+  - app-components/README.md#placement@L89-L90/3
+  - app-components/README.md#placement@L92-L92/4
   - app-components/README.md#resolved-direction@L500-L500/1
   - app-components/README.md#resolved-direction@L505-L505/3
   - app-components/README.md#telling-users-what-activation-waits-on@L204-L204/1
@@ -1591,7 +1515,7 @@ properties:
     - components
     - updates
     - required_sets
-    scope: bounded
+    scope: witness
   assumptions:
   - A-COMPONENTS
   negative_control: MUT-COMP-UNKNOWN-01
@@ -1639,15 +1563,16 @@ properties:
   - app-components/README.md#groupcontext-update-processing@L274-L275/2
   - app-components/README.md#groupcontext-update-processing@L278-L278/3
   - app-components/README.md#groupcontext-update-processing@L281-L281/5
+  - app-components/README.md#groupcontext-update-processing@L282-L284/6
   - app-components/README.md#negotiation@L113-L114/1
   - app-components/README.md#negotiation@L118-L119/2
   - app-components/README.md#negotiation@L121-L121/3
   - app-components/README.md#negotiation@L123-L124/4
   - app-components/README.md#opaque-groupcontext-updates@L378-L379/3
-  - app-components/README.md#placement@L104-L105/4
+  - app-components/README.md#placement@L104-L105/5
   - app-components/README.md#placement@L83-L83/1
-  - app-components/README.md#placement@L89-L90/2
-  - app-components/README.md#placement@L92-L92/3
+  - app-components/README.md#placement@L89-L90/3
+  - app-components/README.md#placement@L92-L92/4
   - app-components/README.md#resolved-direction@L500-L500/1
   - app-components/README.md#resolved-direction@L505-L505/3
   - app-components/README.md#telling-users-what-activation-waits-on@L204-L204/1
@@ -1679,7 +1604,7 @@ properties:
     - components
     - updates
     - entries
-    scope: bounded
+    scope: witness
   assumptions:
   - A-COMPONENTS
   negative_control: MUT-COMP-DET-01
@@ -1702,6 +1627,7 @@ properties:
   owning_obligation_ids:
   - foundation/application-messages.md#encoding@L56-L56/1
   - foundation/application-messages.md#encoding@L65-L66/2
+  - foundation/application-messages.md#message-edits-kind-1009@L133-L134/5
   - foundation/application-messages.md#message-kinds@L83-L83/1
   - foundation/application-messages.md#message-kinds@L85-L86/2
   - foundation/application-messages.md#message-kinds@L98-L99/4
@@ -1739,7 +1665,7 @@ properties:
     - payloads
     - decode_modes
     - bytes
-    scope: bounded
+    scope: witness
   assumptions:
   - A-PAYLOAD
   negative_control: MUT-PAY-CANON-01
@@ -1762,6 +1688,7 @@ properties:
   owning_obligation_ids:
   - foundation/application-messages.md#encoding@L56-L56/1
   - foundation/application-messages.md#encoding@L65-L66/2
+  - foundation/application-messages.md#message-edits-kind-1009@L133-L134/5
   - foundation/application-messages.md#message-kinds@L83-L83/1
   - foundation/application-messages.md#message-kinds@L85-L86/2
   - foundation/application-messages.md#message-kinds@L98-L99/4
@@ -1799,7 +1726,7 @@ properties:
     - payloads
     - forbidden_members
     - decode_modes
-    scope: bounded
+    scope: witness
   assumptions:
   - A-PAYLOAD
   negative_control: MUT-PAY-DUP-01
@@ -1820,6 +1747,7 @@ properties:
   owning_obligation_ids:
   - foundation/application-messages.md#encoding@L56-L56/1
   - foundation/application-messages.md#encoding@L65-L66/2
+  - foundation/application-messages.md#message-edits-kind-1009@L133-L134/5
   - foundation/application-messages.md#message-kinds@L83-L83/1
   - foundation/application-messages.md#message-kinds@L85-L86/2
   - foundation/application-messages.md#message-kinds@L98-L99/4
@@ -1858,7 +1786,7 @@ properties:
     - witnesses
     - deliveries
     - decode_modes
-    scope: bounded
+    scope: witness
   assumptions:
   - A-PAYLOAD
   negative_control: MUT-PAY-WITNESS-01
@@ -1887,17 +1815,19 @@ properties:
     over:
     - payloads
     - decode_modes
-    scope: bounded
+    scope: witness
   assumptions:
   - A-PAYLOAD
   negative_control: MUT-PAY-AGREE-01
-  expected_falsification: A non-canonical but semantically valid JSON payload is accepted by lax decoding and rejected by
-    strict decoding.
+  expected_falsification: 'Model-internal decode-mode abstraction: a non-canonical but semantically valid JSON payload is
+    accepted by the semantic-lax model mode and rejected by the byte-strict mode; this is an ambiguity/abstraction observation,
+    not an implementation defect finding.'
   checker: quint
   bounds_and_abstraction:
     constants:
       payloads: 150
-    soundness_note: Boundary feature vector demonstrates decode divergence; ambiguity probe AMB-PAYLOAD-01 reports the witness.
+    soundness_note: Boundary payload representation demonstrates divergence between two decode-mode parameterizations; ambiguity
+      probe AMB-PAYLOAD-01 reports the witness. The semantic-lax mode exists only as a model abstraction.
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
@@ -1907,8 +1837,13 @@ properties:
   statement_formal: For kind 9, commentary detection uses the second tag element, ignores elements after the second, and treats
     repeated turn or phase tags as ordinary chat.
   owning_obligation_ids:
+  - features/agents-in-chats.md#attention@L600-L602/1
+  - features/agents-in-chats.md#extension-items-in-subagent-threads@L668-L669/1
+  - features/agents-in-chats.md#question@L283-L284/4
   - features/agents-in-chats.md#states@L158-L159/1
-  - features/agents-in-chats.md#tags@L132-L133/1
+  - features/agents-in-chats.md#tags@L129-L130/2
+  - features/agents-in-chats.md#tags@L132-L133/3
+  - features/agents-in-chats.md#the-agent-s-words@L490-L491/1
   - features/agents-in-chats.md#unknown-unreadable-and-retired-shapes@L660-L663/3
   - features/agents-in-chats.md#where-an-item-sits@L467-L468/1
   - features/agents-in-chats.md#where-an-item-sits@L471-L472/2
@@ -1922,7 +1857,7 @@ properties:
     over:
     - kind9_messages
     - tags
-    scope: bounded
+    scope: witness
   assumptions:
   - A-AGENTS
   negative_control: MUT-AGENT-TAG-01
@@ -1941,8 +1876,9 @@ properties:
   statement_formal: A rights-holder account key is valid iff exactly 64 lowercase hexadecimal characters and comparisons use
     exact bytes, never case-insensitive matching.
   owning_obligation_ids:
-  - features/agents-in-chats.md#attention@L617-L619/1
-  - features/agents-in-chats.md#the-session-item@L371-L372/1
+  - features/agents-in-chats.md#attention@L617-L619/2
+  - features/agents-in-chats.md#the-session-item@L352-L352/3
+  - features/agents-in-chats.md#the-session-item@L371-L372/4
   model: protocol/agents.qnt
   property_module: properties/agents_properties.qnt
   config: tla/cfg/bounds.yaml
@@ -1953,7 +1889,7 @@ properties:
     over:
     - keys
     - comparisons
-    scope: bounded
+    scope: witness
   assumptions:
   - A-AGENTS
   negative_control: MUT-AGENT-KEY-01
@@ -1974,6 +1910,8 @@ properties:
   owning_obligation_ids:
   - features/agents-in-chats.md#item-types-and-their-fields@L182-L182/1
   - features/agents-in-chats.md#item-types-and-their-fields@L182-L184/2
+  - features/agents-in-chats.md#question@L278-L278/2
+  - features/agents-in-chats.md#rules-the-agent-applies@L588-L590/3
   model: protocol/agents.qnt
   property_module: properties/agents_properties.qnt
   config: tla/cfg/bounds.yaml
@@ -1984,7 +1922,7 @@ properties:
     over:
     - settings
     - option_lists
-    scope: bounded
+    scope: witness
   assumptions:
   - A-AGENTS
   negative_control: MUT-AGENT-SETTING-01
@@ -2018,17 +1956,18 @@ properties:
   - A-ORACLE-INDEP
   ambiguity_id: AMB-FORK-01
   negative_control: AMB-FORK-01
-  non_mutation_testable_justification: Ambiguity probe compares two independently implemented variants over generated inputs;
-    adequacy covered by variant perturbation self-test.
+  non_mutation_testable_justification: Ambiguity probe compares parameterized policy variants of the single reference oracle
+    over generated cases; variants are not independent implementations.
   reviewer_approved: true
-  expected_falsification: Variants differ in fork_epoch, eligibility, witness epochs and selected winner for a nested branch.
+  expected_falsification: Parameterized fork-epoch policy variants differ in eligibility and selected winner for a shared-prefix/nested-fork
+    boundary case.
   checker: ambiguity-check
   bounds_and_abstraction:
     constants:
       maxRewind: 5
       generatedCases: 200
-    soundness_note: Deterministic variant comparison; a witness difference is an ambiguity finding, an agree result is limited
-      to generated boundary cases.
+    soundness_note: Deterministic comparison of parameterized evaluator variants over generated boundary cases; agreement
+      is limited to those cases and difference is a specification ambiguity finding.
   status: active
   owner: oracle-author
   reviewer: independent-reviewer
@@ -2053,51 +1992,18 @@ properties:
   - A-ORACLE-INDEP
   ambiguity_id: AMB-TIP-01
   negative_control: AMB-TIP-01
-  non_mutation_testable_justification: Ambiguity probe compares independently implemented reference variants over generated
-    boundary cases.
+  non_mutation_testable_justification: Ambiguity probe compares parameterized policy variants of the single reference oracle
+    over generated cases; variants are not independent implementations.
   reviewer_approved: true
-  expected_falsification: Selected branch tip 15 vs previous tip 10 with app epoch 6 yields stale under selected tip and accepted
-    under previous tip.
+  expected_falsification: Selected branch tip vs pre-apply canonical tip yields stale vs accepted on an app epoch outside
+    the previous-tip window.
   checker: ambiguity-check
   bounds_and_abstraction:
     constants:
       appWindow: 5
       generatedCases: 200
-    soundness_note: Deterministic boundary comparison.
-  status: active
-  owner: oracle-author
-  reviewer: independent-reviewer
-- property_id: P-AMB-LOSING-01
-  title: Losing eligible-branch app messages invalidated versus deferred
-  kind: ambiguity
-  statement_formal: Immediate invalidation and eligibility-conditioned deferral of application messages on a losing eligible
-    branch produce the same eventual visibility and witness contribution.
-  owning_obligation_ids: []
-  model: oracle/variants/losing_branch_variants.py
-  property_module: oracle/variants/losing_branch_variants.py
-  config: tla/cfg/bounds.yaml
-  formal_predicate: compare_variants
-  expected_outcome: falsified
-  quantifiers:
-    over:
-    - app_messages
-    - losing_branches
-    - passes
-    scope: bounded
-  assumptions:
-  - A-ORACLE-INDEP
-  ambiguity_id: AMB-LOSING-01
-  negative_control: AMB-LOSING-01
-  non_mutation_testable_justification: Ambiguity probe compares independently implemented reference variants over generated
-    cases.
-  reviewer_approved: true
-  expected_falsification: Message decrypting only on eligible losing branch is invalidated immediately in one variant and
-    deferred in the other.
-  checker: ambiguity-check
-  bounds_and_abstraction:
-    constants:
-      generatedCases: 200
-    soundness_note: Deterministic variant comparison.
+    soundness_note: Deterministic comparison of parameterized evaluator variants over generated boundary cases; agreement
+      is limited to those cases and difference is a specification ambiguity finding.
   status: active
   owner: oracle-author
   reviewer: independent-reviewer
@@ -2121,16 +2027,17 @@ properties:
   - A-ORACLE-INDEP
   ambiguity_id: AMB-PAYLOAD-01
   negative_control: AMB-PAYLOAD-01
-  non_mutation_testable_justification: Ambiguity probe compares independently implemented decoders over generated boundary
-    payloads.
+  non_mutation_testable_justification: Ambiguity probe compares parameterized policy variants of the single reference oracle
+    over generated cases; variants are not independent implementations.
   reviewer_approved: true
-  expected_falsification: Non-canonical key order payload with valid NIP-01 id is a witness under lax decode and rejected
-    under byte-strict decode.
+  expected_falsification: Non-canonical key-order payload with valid id is accepted under semantic-lax parameterization and
+    rejected under byte-strict parameterization.
   checker: ambiguity-check
   bounds_and_abstraction:
     constants:
       generatedCases: 200
-    soundness_note: Deterministic variant comparison.
+    soundness_note: Deterministic comparison of parameterized evaluator variants over generated boundary cases; agreement
+      is limited to those cases and difference is a specification ambiguity finding.
   status: active
   owner: oracle-author
   reviewer: independent-reviewer
@@ -2156,63 +2063,28 @@ properties:
   - A-ORACLE-INDEP
   ambiguity_id: AMB-REINIT-01
   negative_control: AMB-REINIT-01
-  non_mutation_testable_justification: Ambiguity probe compares receiver-observable and creator-private staged-offer validity
-    variants.
+  non_mutation_testable_justification: Ambiguity probe compares parameterized policy variants of the single reference oracle
+    over generated cases; variants are not independent implementations.
   reviewer_approved: true
-  expected_falsification: Member with missing/invalid offer rejects while member with valid own offer accepts the same ReInit
-    commit.
+  expected_falsification: Member with missing/invalid staged offer rejects while creator-private staged-offer parameterization
+    accepts the same draft ReInit commit.
   checker: ambiguity-check
   bounds_and_abstraction:
     constants:
       generatedCases: 100
-    soundness_note: Draft feature; deterministic variant comparison.
+    soundness_note: Deterministic comparison of parameterized evaluator variants over generated boundary cases; agreement
+      is limited to those cases and difference is a specification ambiguity finding.
   status: draft
   owner: oracle-author
   reviewer: independent-reviewer
-- property_id: P-AMB-WITNESS-01
-  title: Unbounded witness manufacture versus restricted witness timing
-  kind: ambiguity
-  statement_formal: Allowing post-fork witness messages and requiring pre-fork witness timing produce the same quorum and
-    effective-depth outcomes for generated branches.
-  owning_obligation_ids: []
-  model: oracle/variants/witness_manufacture_variants.py
-  property_module: oracle/variants/witness_manufacture_variants.py
-  config: tla/cfg/bounds.yaml
-  formal_predicate: compare_variants
-  expected_outcome: falsified
-  quantifiers:
-    over:
-    - branches
-    - witnesses
-    - accounts
-    - fork_times
-    scope: bounded
-  assumptions:
-  - A-CONV-POLICY
-  - A-ORACLE-INDEP
-  ambiguity_id: AMB-WITNESS-01
-  negative_control: AMB-WITNESS-01
-  non_mutation_testable_justification: Ambiguity probe compares post-fork-permitted and pre-fork-required witness policy variants.
-  reviewer_approved: true
-  expected_falsification: Two post-fork witnesses give quorum and depth override in unrestricted variant and none in restricted
-    variant.
-  checker: ambiguity-check
-  bounds_and_abstraction:
-    constants:
-      quorumSenders: 2
-      generatedCases: 100
-    soundness_note: Deterministic variant comparison.
-  status: active
-  owner: oracle-author
-  reviewer: independent-reviewer
 - property_id: P-CONF-TRACE-01
-  title: Conformance trace validator classifies matching, deviance, gap, ambiguity and contract violations
-  kind: implementation-conformance
-  statement_formal: 'Valid traces replay through the specification model and compare observable projections; conforming traces
-    are classified matched, deviant traces implementation_deviance with a minimized witness, unrepresentable valid traces
-    model_gap, variant-disagreement specification_ambiguity, and schema/privacy/summary omissions adapter_contract_violation.
-
-    '
+  title: Reference oracle self-test traces classify matching, defect fixtures, gap, ambiguity and contract violations
+  kind: reference-oracle-self-test
+  statement_formal: Reference-generated traces replay through the same reference oracle and compare observable projections;
+    conforming reference traces are classified matched, synthetic defect-mode fixtures implementation_deviance with a minimized
+    witness, unrepresentable valid traces model_gap, variant-disagreement specification_ambiguity, and schema/privacy/summary
+    omissions adapter_contract_violation. This is a self-test of the trace validator and reference oracle only; no live implementation
+    adapter is exercised.
   owning_obligation_ids: []
   model: oracle/spec-ref/reference.py
   property_module: conformance/validate_trace.py
@@ -2228,18 +2100,19 @@ properties:
   assumptions:
   - A-TRACE-REDACTION
   - A-ORACLE-INDEP
-  expected_falsification: A conforming trace is misclassified, a deviant trace is accepted as matched, or an omitted observation
-    does not raise an adapter contract violation.
+  expected_falsification: A conforming reference trace is misclassified, a synthetic defect fixture is accepted as matched,
+    or an omitted observation does not raise an adapter contract violation.
   negative_control: REGRESSION-M-01-DEVIANT
-  non_mutation_testable_justification: Implementation conformance property is tested by negative-control traces and adapter
-    defect modes in conformance self-tests.
+  non_mutation_testable_justification: Reference-oracle self-test property is tested by synthetic negative-control traces
+    and fixture defect modes in conformance self-tests; it is not implementation conformance evidence.
   reviewer_approved: true
-  checker: implementation-conformance
+  checker: reference-oracle-self-test
   bounds_and_abstraction:
     constants:
       corpusCases: 100
       shrinkDepth: 20
-    soundness_note: Trace replay checks implementation match for the declared subset and corpus; not a proof of the implementation.
+    soundness_note: Trace replay self-tests the reference oracle, validator and synthetic defect fixtures on the declared
+      corpus; no Rust/Kotlin/Swift/TypeScript implementation is exercised and this is not a proof of any implementation.
   status: active
   owner: adapter-owner
   reviewer: independent-evaluator

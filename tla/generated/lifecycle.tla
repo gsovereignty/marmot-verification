@@ -2,493 +2,500 @@
 
 EXTENDS Integers, Sequences, FiniteSets, TLC, Apalache, Variants
 
-VARIABLE
-  (*
-    @type: Bool;
-  *)
-  disbanding
+(*
+  @type: (((Int -> Set(Int)), Int, Int) => (Int -> Set(Int)));
+*)
+addEdge(edges_163, src_163, dst_163) ==
+  IF src_163 \in DOMAIN edges_163
+  THEN LET (*@type: (() => (Int -> Set(Int))); *) __quint_var0 == edges_163 IN
+  LET (*@type: (() => Set(Int)); *) __quint_var1 == DOMAIN __quint_var0 IN
+  [
+    __quint_var2 \in {src_163} \union __quint_var1 |->
+      IF __quint_var2 = src_163
+      THEN edges_163[src_163] \union {dst_163}
+      ELSE (__quint_var0)[__quint_var2]
+  ]
+  ELSE LET (*@type: (() => (Int -> Set(Int))); *) __quint_var3 == edges_163 IN
+  LET (*@type: (() => Set(Int)); *) __quint_var4 == DOMAIN __quint_var3 IN
+  [
+    __quint_var5 \in {src_163} \union __quint_var4 |->
+      IF __quint_var5 = src_163 THEN {dst_163} ELSE (__quint_var3)[__quint_var5]
+  ]
 
 VARIABLE
   (*
-    @type: Bool;
+    @type: { candidate_kind: Str, canonical_epoch: Int, group_disbanded_rows: Int, last_from: Int, last_present_added: Bool, last_present_duplicate: Bool, last_to: Int, leaf_removal_outcomes: Int, lifecycle: Int, member_removal_rows: Int, member_rows_suppressed: Int, observed_edges: (Int -> Set(Int)), pending_commit: Bool, presentation_attempts: Int, recovering_observable: Bool, recovering_observed: Bool, suppressed_duplicates: Int, terminal: Bool, terminal_epoch: Int, terminal_lifecycle: Int };
   *)
-  reinitializing
-
-VARIABLE
-  (*
-    @type: Bool;
-  *)
-  removed
-
-VARIABLE
-  (*
-    @type: Int;
-  *)
-  canonicalEpoch
-
-VARIABLE
-  (*
-    @type: Bool;
-  *)
-  everTerminal
-
-VARIABLE
-  (*
-    @type: Int;
-  *)
-  lifecycle
-
-VARIABLE
-  (*
-    @type: Int;
-  *)
-  recoveryReason
-
-VARIABLE
-  (*
-    @type: Int;
-  *)
-  membershipNext
+  s
 
 (*
   @type: (() => Int);
 *)
-maxEpoch == 2
-
-VARIABLE
-  (*
-    @type: Int;
-  *)
-  convStatus
-
-VARIABLE
-  (*
-    @type: Bool;
-  *)
-  pendingCommit
-
-VARIABLE
-  (*
-    @type: Bool;
-  *)
-  leaving
+Stable == 0
 
 (*
-  @type: (() => Bool);
+  @type: (() => Int);
 *)
-prepareCommit ==
-  lifecycle = 0
-    /\ convStatus = 2
-    /\ ~leaving
-    /\ ~disbanding
-    /\ ~reinitializing
-    /\ ~removed
-    /\ lifecycle' := 1
-    /\ pendingCommit' := TRUE
-    /\ convStatus' := 2
-    /\ canonicalEpoch' := canonicalEpoch
-    /\ leaving' := leaving
-    /\ disbanding' := disbanding
-    /\ reinitializing' := reinitializing
-    /\ removed' := removed
-    /\ everTerminal' := everTerminal
-    /\ recoveryReason' := recoveryReason
-    /\ membershipNext' := membershipNext
+PendingPublish == 1
 
 (*
-  @type: (() => Bool);
+  @type: (() => Int);
 *)
-confirmPublish ==
-  lifecycle = 1
-    /\ pendingCommit
-    /\ lifecycle' := 2
-    /\ convStatus' := 2
-    /\ canonicalEpoch' := canonicalEpoch
-    /\ pendingCommit' := pendingCommit
-    /\ leaving' := leaving
-    /\ disbanding' := disbanding
-    /\ reinitializing' := reinitializing
-    /\ removed' := removed
-    /\ everTerminal' := everTerminal
-    /\ recoveryReason' := recoveryReason
-    /\ membershipNext' := membershipNext
+Recovering == 3
 
 (*
-  @type: (() => Bool);
+  @type: (() => Int);
 *)
-failPublish ==
-  lifecycle = 1
-    /\ pendingCommit
-    /\ lifecycle' := 0
-    /\ pendingCommit' := FALSE
-    /\ convStatus' := 2
-    /\ canonicalEpoch' := canonicalEpoch
-    /\ leaving' := leaving
-    /\ disbanding' := disbanding
-    /\ reinitializing' := reinitializing
-    /\ removed' := removed
-    /\ everTerminal' := everTerminal
-    /\ recoveryReason' := recoveryReason
-    /\ membershipNext' := membershipNext
+Unrecoverable == 4
 
 (*
-  @type: (() => Bool);
+  @type: (() => Int);
 *)
-applyLocal ==
-  lifecycle = 2
-    /\ pendingCommit
-    /\ canonicalEpoch < maxEpoch
-    /\ lifecycle' := 0
-    /\ pendingCommit' := FALSE
-    /\ convStatus' := 2
-    /\ canonicalEpoch' := canonicalEpoch + 1
-    /\ leaving' := leaving
-    /\ disbanding' := disbanding
-    /\ reinitializing' := reinitializing
-    /\ removed' := removed
-    /\ everTerminal' := everTerminal
-    /\ recoveryReason' := recoveryReason
-    /\ membershipNext' := membershipNext
+Merging == 2
 
 (*
-  @type: (() => Bool);
+  @type: (() => Int);
 *)
-detectFork ==
-  lifecycle = 0
-    /\ convStatus = 2
-    /\ pendingCommit = FALSE
-    /\ lifecycle' := 3
-    /\ convStatus' := 0
-    /\ recoveryReason' := 1
-    /\ canonicalEpoch' := canonicalEpoch
-    /\ pendingCommit' := pendingCommit
-    /\ leaving' := leaving
-    /\ disbanding' := disbanding
-    /\ reinitializing' := reinitializing
-    /\ removed' := removed
-    /\ everTerminal' := everTerminal
-    /\ membershipNext' := membershipNext
+Disbanded == 5
 
 (*
-  @type: (() => Bool);
+  @type: (() => Int);
 *)
-admitTerminalCandidate ==
-  lifecycle = 0
-    /\ convStatus = 2
-    /\ pendingCommit = FALSE
-    /\ ~removed
-    /\ lifecycle' := 3
-    /\ convStatus' := 0
-    /\ recoveryReason' := 2
-    /\ canonicalEpoch' := canonicalEpoch
-    /\ pendingCommit' := pendingCommit
-    /\ leaving' := leaving
-    /\ disbanding' := disbanding
-    /\ reinitializing' := reinitializing
-    /\ removed' := removed
-    /\ everTerminal' := everTerminal
-    /\ membershipNext' := membershipNext
+Reinitialized == 6
 
 (*
-  @type: (() => Bool);
+  @type: ((Int, Int) => Bool);
 *)
-blockRecovering ==
-  (lifecycle = 0 \/ lifecycle = 3)
-    /\ convStatus /= 3
-    /\ convStatus' := 3
-    /\ lifecycle' := lifecycle
-    /\ canonicalEpoch' := canonicalEpoch
-    /\ pendingCommit' := pendingCommit
-    /\ leaving' := leaving
-    /\ disbanding' := disbanding
-    /\ reinitializing' := reinitializing
-    /\ removed' := removed
-    /\ everTerminal' := everTerminal
-    /\ recoveryReason' := recoveryReason
-    /\ membershipNext' := membershipNext
+isLegalTransition(src_117, dst_117) ==
+  (((((src_117 = Stable
+              /\ ((dst_117 = PendingPublish \/ dst_117 = Recovering)
+                \/ dst_117 = Unrecoverable))
+            \/ (src_117 = PendingPublish
+              /\ ((dst_117 = Merging \/ dst_117 = Stable)
+                \/ dst_117 = Unrecoverable)))
+          \/ (src_117 = Merging /\ (dst_117 = Stable \/ dst_117 = Unrecoverable)))
+        \/ (src_117 = Recovering
+          /\ (((dst_117 = Stable \/ dst_117 = Disbanded)
+              \/ dst_117 = Reinitialized)
+            \/ dst_117 = Unrecoverable)))
+      \/ (src_117 = Unrecoverable /\ dst_117 = Stable))
+    \/ ((src_117 = Disbanded \/ src_117 = Reinitialized) /\ dst_117 = src_117)
 
 (*
-  @type: (() => Bool);
+  @type: ((Int) => Bool);
 *)
-resumeBlocked ==
-  lifecycle = 3
-    /\ convStatus = 3
-    /\ convStatus' := 0
-    /\ lifecycle' := lifecycle
-    /\ canonicalEpoch' := canonicalEpoch
-    /\ pendingCommit' := pendingCommit
-    /\ leaving' := leaving
-    /\ disbanding' := disbanding
-    /\ reinitializing' := reinitializing
-    /\ removed' := removed
-    /\ everTerminal' := everTerminal
-    /\ recoveryReason' := recoveryReason
-    /\ membershipNext' := membershipNext
-
-(*
-  @type: (() => Bool);
-*)
-selectContinue ==
-  lifecycle = 3
-    /\ (convStatus = 0 \/ convStatus = 1)
-    /\ canonicalEpoch < maxEpoch
-    /\ lifecycle' := 0
-    /\ convStatus' := 2
-    /\ canonicalEpoch' := canonicalEpoch + 1
-    /\ reinitializing' := FALSE
-    /\ recoveryReason' := 0
-    /\ pendingCommit' := pendingCommit
-    /\ leaving' := leaving
-    /\ disbanding' := disbanding
-    /\ removed' := removed
-    /\ everTerminal' := everTerminal
-    /\ membershipNext' := membershipNext
-
-(*
-  @type: (() => Bool);
-*)
-selectDisband ==
-  lifecycle = 3
-    /\ (convStatus = 0 \/ convStatus = 1)
-    /\ lifecycle' := 5
-    /\ convStatus' := 2
-    /\ everTerminal' := TRUE
-    /\ reinitializing' := FALSE
-    /\ recoveryReason' := 0
-    /\ canonicalEpoch' := canonicalEpoch
-    /\ pendingCommit' := pendingCommit
-    /\ leaving' := leaving
-    /\ disbanding' := disbanding
-    /\ removed' := removed
-    /\ membershipNext' := membershipNext
-
-(*
-  @type: (() => Bool);
-*)
-selectReinit ==
-  lifecycle = 3
-    /\ (convStatus = 0 \/ convStatus = 1)
-    /\ lifecycle' := 6
-    /\ convStatus' := 2
-    /\ everTerminal' := TRUE
-    /\ reinitializing' := FALSE
-    /\ recoveryReason' := 0
-    /\ canonicalEpoch' := canonicalEpoch
-    /\ pendingCommit' := pendingCommit
-    /\ leaving' := leaving
-    /\ disbanding' := disbanding
-    /\ removed' := removed
-    /\ membershipNext' := membershipNext
+isTerminalLifecycle(l_129) == l_129 = Disbanded \/ l_129 = Reinitialized
 
 (*
   @type: (() => Bool);
 *)
 init ==
-  lifecycle = 0
-    /\ convStatus = 2
-    /\ pendingCommit = FALSE
-    /\ leaving = FALSE
-    /\ disbanding = FALSE
-    /\ reinitializing = FALSE
-    /\ removed = FALSE
-    /\ canonicalEpoch = 0
-    /\ everTerminal = FALSE
-    /\ recoveryReason = 0
-    /\ membershipNext = 0
+  s
+      = [lifecycle |-> Stable,
+        candidate_kind |-> "",
+        recovering_observable |-> FALSE,
+        recovering_observed |-> FALSE,
+        canonical_epoch |-> 1,
+        pending_commit |-> FALSE,
+        terminal |-> FALSE,
+        terminal_lifecycle |-> 0,
+        terminal_epoch |-> 0,
+        last_from |-> -1,
+        last_to |-> -1,
+        observed_edges |-> SetAsFun({}),
+        group_disbanded_rows |-> 0,
+        member_removal_rows |-> 0,
+        member_rows_suppressed |-> 0,
+        leaf_removal_outcomes |-> 0,
+        presentation_attempts |-> 0,
+        suppressed_duplicates |-> 0,
+        last_present_duplicate |-> FALSE,
+        last_present_added |-> FALSE]
+
+(*
+  @type: (() => Bool);
+*)
+observeRecovering ==
+  s["lifecycle"] = Recovering
+    /\ s["recovering_observable"]
+    /\ s'
+      := [
+        [
+          [ s EXCEPT !["recovering_observed"] = TRUE ] EXCEPT
+            !["last_present_duplicate"] = FALSE
+        ] EXCEPT
+          !["last_present_added"] = FALSE
+      ]
+
+(*
+  @type: (() => Bool);
+*)
+preparePublish ==
+  s["lifecycle"] = Stable
+    /\ ~(s["terminal"])
+    /\ s'
+      := [
+        [
+          [
+            [
+              [
+                [
+                  [ s EXCEPT !["last_from"] = Stable ] EXCEPT
+                    !["last_to"] = PendingPublish
+                ] EXCEPT
+                  !["observed_edges"] =
+                    addEdge(s["observed_edges"], (Stable), (PendingPublish))
+              ] EXCEPT
+                !["lifecycle"] = PendingPublish
+            ] EXCEPT
+              !["pending_commit"] = TRUE
+          ] EXCEPT
+            !["last_present_duplicate"] = FALSE
+        ] EXCEPT
+          !["last_present_added"] = FALSE
+      ]
+
+(*
+  @type: (() => Bool);
+*)
+confirmPublish ==
+  s["lifecycle"] = PendingPublish
+    /\ ~(s["terminal"])
+    /\ s["pending_commit"]
+    /\ s'
+      := [
+        [
+          [
+            [
+              [
+                [ s EXCEPT !["last_from"] = PendingPublish ] EXCEPT
+                  !["last_to"] = Merging
+              ] EXCEPT
+                !["observed_edges"] =
+                  addEdge(s["observed_edges"], (PendingPublish), (Merging))
+            ] EXCEPT
+              !["lifecycle"] = Merging
+          ] EXCEPT
+            !["last_present_duplicate"] = FALSE
+        ] EXCEPT
+          !["last_present_added"] = FALSE
+      ]
+
+(*
+  @type: (() => Bool);
+*)
+failPublish ==
+  s["lifecycle"] = PendingPublish
+    /\ ~(s["terminal"])
+    /\ s'
+      := [
+        [
+          [
+            [
+              [
+                [
+                  [ s EXCEPT !["last_from"] = PendingPublish ] EXCEPT
+                    !["last_to"] = Stable
+                ] EXCEPT
+                  !["observed_edges"] =
+                    addEdge(s["observed_edges"], (PendingPublish), (Stable))
+              ] EXCEPT
+                !["lifecycle"] = Stable
+            ] EXCEPT
+              !["pending_commit"] = FALSE
+          ] EXCEPT
+            !["last_present_duplicate"] = FALSE
+        ] EXCEPT
+          !["last_present_added"] = FALSE
+      ]
+
+(*
+  @type: (() => Bool);
+*)
+applyLocal ==
+  s["lifecycle"] = Merging
+    /\ ~(s["terminal"])
+    /\ s["pending_commit"]
+    /\ s'
+      := [
+        [
+          [
+            [
+              [
+                [
+                  [
+                    [ s EXCEPT !["last_from"] = Merging ] EXCEPT
+                      !["last_to"] = Stable
+                  ] EXCEPT
+                    !["observed_edges"] =
+                      addEdge(s["observed_edges"], (Merging), (Stable))
+                ] EXCEPT
+                  !["lifecycle"] = Stable
+              ] EXCEPT
+                !["pending_commit"] = FALSE
+            ] EXCEPT
+              !["canonical_epoch"] = s["canonical_epoch"] + 1
+          ] EXCEPT
+            !["last_present_duplicate"] = FALSE
+        ] EXCEPT
+          !["last_present_added"] = FALSE
+      ]
 
 (*
   @type: (() => Bool);
 *)
 enterUnrecoverable ==
-  (((lifecycle = 0 \/ lifecycle = 1) \/ lifecycle = 2) \/ lifecycle = 3)
-    /\ lifecycle' := 4
-    /\ convStatus' := 3
-    /\ pendingCommit' := FALSE
-    /\ recoveryReason' := 3
-    /\ canonicalEpoch' := canonicalEpoch
-    /\ leaving' := leaving
-    /\ disbanding' := disbanding
-    /\ reinitializing' := reinitializing
-    /\ removed' := removed
-    /\ everTerminal' := everTerminal
-    /\ membershipNext' := membershipNext
+  (((s["lifecycle"] = Stable \/ s["lifecycle"] = PendingPublish)
+        \/ s["lifecycle"] = Merging)
+      \/ s["lifecycle"] = Recovering)
+    /\ ~(s["terminal"])
+    /\ s'
+      := [
+        [
+          [
+            [
+              [
+                [
+                  [
+                    [
+                      [ s EXCEPT !["last_from"] = s["lifecycle"] ] EXCEPT
+                        !["last_to"] = Unrecoverable
+                    ] EXCEPT
+                      !["observed_edges"] =
+                        addEdge(s["observed_edges"], s["lifecycle"], (Unrecoverable))
+                  ] EXCEPT
+                    !["lifecycle"] = Unrecoverable
+                ] EXCEPT
+                  !["pending_commit"] = FALSE
+              ] EXCEPT
+                !["recovering_observable"] = FALSE
+            ] EXCEPT
+              !["candidate_kind"] = ""
+          ] EXCEPT
+            !["last_present_duplicate"] = FALSE
+        ] EXCEPT
+          !["last_present_added"] = FALSE
+      ]
 
 (*
   @type: (() => Bool);
 *)
-repairVerified ==
-  lifecycle = 4
-    /\ lifecycle' := 0
-    /\ convStatus' := 2
-    /\ pendingCommit' := FALSE
-    /\ recoveryReason' := 0
-    /\ canonicalEpoch' := canonicalEpoch
-    /\ leaving' := leaving
-    /\ disbanding' := disbanding
-    /\ reinitializing' := reinitializing
-    /\ removed' := removed
-    /\ everTerminal' := everTerminal
-    /\ membershipNext' := membershipNext
+repairUnrecoverable ==
+  s["lifecycle"] = Unrecoverable
+    /\ ~(s["terminal"])
+    /\ s'
+      := [
+        [
+          [
+            [
+              [
+                [ s EXCEPT !["last_from"] = Unrecoverable ] EXCEPT
+                  !["last_to"] = Stable
+              ] EXCEPT
+                !["observed_edges"] =
+                  addEdge(s["observed_edges"], (Unrecoverable), (Stable))
+            ] EXCEPT
+              !["lifecycle"] = Stable
+          ] EXCEPT
+            !["last_present_duplicate"] = FALSE
+        ] EXCEPT
+          !["last_present_added"] = FALSE
+      ]
 
 (*
   @type: (() => Bool);
 *)
-enterLeaving ==
-  ~pendingCommit
-    /\ (lifecycle = 0 \/ lifecycle = 3)
-    /\ ~leaving
-    /\ ~removed
-    /\ leaving' := TRUE
-    /\ lifecycle' := lifecycle
-    /\ convStatus' := convStatus
-    /\ pendingCommit' := pendingCommit
-    /\ disbanding' := disbanding
-    /\ reinitializing' := reinitializing
-    /\ removed' := removed
-    /\ canonicalEpoch' := canonicalEpoch
-    /\ everTerminal' := everTerminal
-    /\ recoveryReason' := recoveryReason
-    /\ membershipNext' := membershipNext
+terminalNoop ==
+  s["terminal"]
+    /\ s'
+      := [
+        [
+          [ s EXCEPT !["last_from"] = s["lifecycle"] ] EXCEPT
+            !["last_to"] = s["lifecycle"]
+        ] EXCEPT
+          !["observed_edges"] =
+            addEdge(s["observed_edges"], s["lifecycle"], s["lifecycle"])
+      ]
+
+(*
+  @type: ((Str) => Bool);
+*)
+admitCandidate(kind_281) ==
+  LET (*@type: (() => Int); *) nextLifecycle == Recovering IN
+  s["lifecycle"] = Stable
+    /\ ~(s["terminal"])
+    /\ ~(s["pending_commit"])
+    /\ ((kind_281 = "fork" \/ kind_281 = "disband") \/ kind_281 = "reinit")
+    /\ nextLifecycle = Recovering
+    /\ s'
+      := [
+        [
+          [
+            [
+              [
+                [
+                  [
+                    [
+                      [ s EXCEPT !["last_from"] = Stable ] EXCEPT
+                        !["last_to"] = nextLifecycle
+                    ] EXCEPT
+                      !["observed_edges"] =
+                        addEdge(s["observed_edges"], (Stable), (nextLifecycle))
+                  ] EXCEPT
+                    !["lifecycle"] = nextLifecycle
+                ] EXCEPT
+                  !["candidate_kind"] = kind_281
+              ] EXCEPT
+                !["recovering_observable"] = TRUE
+            ] EXCEPT
+              !["recovering_observed"] = FALSE
+          ] EXCEPT
+            !["last_present_duplicate"] = FALSE
+        ] EXCEPT
+          !["last_present_added"] = FALSE
+      ]
 
 (*
   @type: (() => Bool);
 *)
-enterDisbanding ==
-  ~pendingCommit
-    /\ ~everTerminal
-    /\ ~disbanding
-    /\ disbanding' := TRUE
-    /\ lifecycle' := lifecycle
-    /\ convStatus' := convStatus
-    /\ pendingCommit' := pendingCommit
-    /\ leaving' := leaving
-    /\ reinitializing' := reinitializing
-    /\ removed' := removed
-    /\ canonicalEpoch' := canonicalEpoch
-    /\ everTerminal' := everTerminal
-    /\ recoveryReason' := recoveryReason
-    /\ membershipNext' := membershipNext
+selectContinue ==
+  LET (*@type: (() => Int); *) destination == Stable IN
+  s["lifecycle"] = Recovering
+    /\ s["recovering_observable"]
+    /\ s'
+      := [
+        [
+          [
+            [
+              [
+                [
+                  [
+                    [ s EXCEPT !["last_from"] = Recovering ] EXCEPT
+                      !["last_to"] = destination
+                  ] EXCEPT
+                    !["observed_edges"] =
+                      addEdge(s["observed_edges"], (Recovering), (destination))
+                ] EXCEPT
+                  !["lifecycle"] = destination
+              ] EXCEPT
+                !["recovering_observable"] = FALSE
+            ] EXCEPT
+              !["candidate_kind"] = ""
+          ] EXCEPT
+            !["last_present_duplicate"] = FALSE
+        ] EXCEPT
+          !["last_present_added"] = FALSE
+      ]
 
 (*
   @type: (() => Bool);
 *)
-enterReinitializing ==
-  ~pendingCommit
-    /\ ~everTerminal
-    /\ ~reinitializing
-    /\ ~removed
-    /\ reinitializing' := TRUE
-    /\ lifecycle' := lifecycle
-    /\ convStatus' := convStatus
-    /\ pendingCommit' := pendingCommit
-    /\ leaving' := leaving
-    /\ disbanding' := disbanding
-    /\ removed' := removed
-    /\ canonicalEpoch' := canonicalEpoch
-    /\ everTerminal' := everTerminal
-    /\ recoveryReason' := recoveryReason
-    /\ membershipNext' := membershipNext
+selectTerminal ==
+  LET (*
+    @type: (() => Int);
+  *)
+  target == IF s["candidate_kind"] = "disband" THEN Disbanded ELSE Reinitialized
+  IN
+  s["lifecycle"] = Recovering
+    /\ s["recovering_observable"]
+    /\ (s["candidate_kind"] = "disband" \/ s["candidate_kind"] = "reinit")
+    /\ (target = Disbanded \/ target = Reinitialized)
+    /\ s'
+      := [
+        [
+          [
+            [
+              [
+                [
+                  [
+                    [
+                      [
+                        [
+                          [ s EXCEPT !["last_from"] = Recovering ] EXCEPT
+                            !["last_to"] = target
+                        ] EXCEPT
+                          !["observed_edges"] =
+                            addEdge(s["observed_edges"], (Recovering), (target))
+                      ] EXCEPT
+                        !["lifecycle"] = target
+                    ] EXCEPT
+                      !["recovering_observable"] = FALSE
+                  ] EXCEPT
+                    !["terminal"] = TRUE
+                ] EXCEPT
+                  !["terminal_lifecycle"] = target
+              ] EXCEPT
+                !["terminal_epoch"] = s["canonical_epoch"]
+            ] EXCEPT
+              !["candidate_kind"] = ""
+          ] EXCEPT
+            !["last_present_duplicate"] = FALSE
+        ] EXCEPT
+          !["last_present_added"] = FALSE
+      ]
 
 (*
-  @type: (() => Bool);
+  @type: ((Bool, Int) => Bool);
 *)
-markRemoved ==
-  lifecycle /= 5
-    /\ ~pendingCommit
-    /\ ~removed
-    /\ removed' := TRUE
-    /\ leaving' := FALSE
-    /\ lifecycle' := lifecycle
-    /\ convStatus' := convStatus
-    /\ pendingCommit' := pendingCommit
-    /\ disbanding' := disbanding
-    /\ reinitializing' := reinitializing
-    /\ canonicalEpoch' := canonicalEpoch
-    /\ everTerminal' := everTerminal
-    /\ recoveryReason' := recoveryReason
-    /\ membershipNext' := membershipNext
-
-(*
-  @type: (() => Bool);
-*)
-LegalConvergenceStatus ==
-  (lifecycle = 0 \/ lifecycle = 3 => convStatus \in { 0, 1, 2, 3 })
-    /\ (lifecycle = 1 \/ lifecycle = 2 => convStatus = 2)
-    /\ (lifecycle = 4 => convStatus = 3)
-    /\ (lifecycle = 5 \/ lifecycle = 6 => convStatus = 2)
-
-(*
-  @type: (() => Bool);
-*)
-PendingShape == pendingCommit => lifecycle = 1 \/ lifecycle = 2
-
-(*
-  @type: (() => Bool);
-*)
-PendingStatesHaveObligation == lifecycle = 1 \/ lifecycle = 2 => pendingCommit
-
-(*
-  @type: (() => Bool);
-*)
-OutboundBlockedByGates ==
-  (((leaving \/ disbanding) \/ reinitializing) \/ removed) \/ convStatus /= 2
-    => ~pendingCommit
-
-(*
-  @type: (() => Bool);
-*)
-TerminalAbsorbing == everTerminal => lifecycle = 5 \/ lifecycle = 6
-
-(*
-  @type: (() => Bool);
-*)
-TerminalIsSettled ==
-  lifecycle = 5 \/ lifecycle = 6 => convStatus = 2 /\ ~pendingCommit
-
-(*
-  @type: (() => Bool);
-*)
-UnrecoverableShape == lifecycle = 4 => convStatus = 3 /\ ~pendingCommit
-
-(*
-  @type: (() => Bool);
-*)
-RemovedIsInactive == removed => ~pendingCommit /\ ~leaving
+presentDisband(localRemoved_810, memberRows_810) ==
+  LET (*@type: (() => Bool); *) duplicate == s["group_disbanded_rows"] > 0 IN
+  s["lifecycle"] = Disbanded
+    /\ s["terminal"]
+    /\ memberRows_810 >= 0
+    /\ memberRows_810 <= 4
+    /\ s'
+      := [
+        [
+          [
+            [
+              [
+                [
+                  [ s EXCEPT !["last_present_duplicate"] = duplicate ] EXCEPT
+                    !["last_present_added"] = ~duplicate
+                ] EXCEPT
+                  !["presentation_attempts"] = s["presentation_attempts"] + 1
+              ] EXCEPT
+                !["suppressed_duplicates"] =
+                  IF duplicate
+                  THEN s["suppressed_duplicates"] + 1
+                  ELSE s["suppressed_duplicates"]
+            ] EXCEPT
+              !["group_disbanded_rows"] =
+                IF duplicate
+                THEN s["group_disbanded_rows"]
+                ELSE s["group_disbanded_rows"] + 1
+          ] EXCEPT
+            !["member_rows_suppressed"] =
+              IF duplicate
+              THEN s["member_rows_suppressed"]
+              ELSE s["member_rows_suppressed"] + memberRows_810
+        ] EXCEPT
+          !["leaf_removal_outcomes"] =
+            IF duplicate
+            THEN s["leaf_removal_outcomes"]
+            ELSE s["leaf_removal_outcomes"]
+              + (IF localRemoved_810 THEN 1 ELSE 0)
+      ]
 
 (*
   @type: (() => Bool);
 *)
 step ==
-  prepareCommit
+  admitCandidate("fork")
+    \/ admitCandidate("disband")
+    \/ admitCandidate("reinit")
+    \/ observeRecovering
+    \/ selectContinue
+    \/ selectTerminal
+    \/ preparePublish
     \/ confirmPublish
     \/ failPublish
     \/ applyLocal
-    \/ detectFork
-    \/ admitTerminalCandidate
-    \/ blockRecovering
-    \/ resumeBlocked
-    \/ selectContinue
-    \/ selectDisband
-    \/ selectReinit
     \/ enterUnrecoverable
-    \/ repairVerified
-    \/ enterLeaving
-    \/ enterDisbanding
-    \/ enterReinitializing
-    \/ markRemoved
-
-(*
-  @type: (() => Bool);
-*)
-AllInvariants ==
-  LegalConvergenceStatus
-    /\ PendingShape
-    /\ PendingStatesHaveObligation
-    /\ OutboundBlockedByGates
-    /\ TerminalAbsorbing
-    /\ TerminalIsSettled
-    /\ UnrecoverableShape
-    /\ RemovedIsInactive
+    \/ repairUnrecoverable
+    \/ terminalNoop
+    \/ presentDisband(TRUE, 2)
+    \/ presentDisband(FALSE, 1)
 
 (*
   @type: (() => Bool);

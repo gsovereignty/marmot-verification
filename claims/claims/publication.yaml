@@ -23,28 +23,18 @@ claims:
   normative: true
   owner: formal-lead
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by: []
   evidence:
-  - class: model-checked-bounded
-    model: protocol/publication.qnt
-    config: tla/cfg/M1/publication.cfg
-    bounds:
-      kind: finite-explicit-state + bounded-symbolic
-      tlc: exhaustive full finite state space
-      apalache_length: 10
-      fairness: none required for safety; paired negative control for liveness where stated
-    manifest: evidence/C-PUB-01/run-2026-12-30/manifest.json
-    manifest_hash: 921da0cc5fd521618c9082f23401a7a9e982719ba579d1f52f716afb3e20d171
-    witness:
-    - WitnessPreparedAndConfirmed
-    - WitnessApplyOnce
-    negative_control: MUT-PUB-01
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
-    reviewer: independent-reviewer
-  needs_reverification: false
-  updated_at: '2026-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: formal-lead
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml
 - id: C-PUB-02
   statement: An uncertain or attempted publication obligation survives restart with stable identity and is never silently
     replaced or forgotten.
@@ -66,29 +56,18 @@ claims:
   normative: true
   owner: formal-lead
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by: []
   evidence:
-  - class: model-checked-bounded
-    model: protocol/publication.qnt
-    config: tla/cfg/M1/publication.cfg
-    bounds:
-      kind: finite-explicit-state + bounded-symbolic
-      tlc: exhaustive full finite state space
-      apalache_length: 10
-      fairness: none required for safety; paired negative control for liveness where stated
-    manifest: evidence/C-PUB-02/run-2026-12-30/manifest.json
-    manifest_hash: accbb33bfa263b1f56974e47a55c1d80d55fcb3d9cad54bd49948ec9f57ffc90
-    witness:
-    - WitnessRestartPreservesUncertain
-    negative_control:
-    - MUT-PUB-02
-    - MUT-PUB-04
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
-    reviewer: independent-reviewer
-  needs_reverification: false
-  updated_at: '2026-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: formal-lead
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml
 - id: C-PUB-03
   statement: A stable effective output identity is emitted at most once and every applied commit has an accounted observer
     effect.
@@ -108,27 +87,18 @@ claims:
   normative: true
   owner: formal-lead
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by: []
   evidence:
-  - class: model-checked-bounded
-    model: protocol/publication.qnt
-    config: tla/cfg/M1/publication.cfg
-    bounds:
-      kind: finite-explicit-state + bounded-symbolic
-      tlc: exhaustive full finite state space
-      apalache_length: 10
-      fairness: none required for safety; paired negative control for liveness where stated
-    manifest: evidence/C-PUB-03/run-2026-12-30/manifest.json
-    manifest_hash: 0d8e2d073e0ddf3038c3deb3ffd0916d32f4850fa4960697583c2e578f7866ee
-    witness:
-    - WitnessApplyOnce
-    negative_control: MUT-PUB-03
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
-    reviewer: independent-reviewer
-  needs_reverification: false
-  updated_at: '2026-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: formal-lead
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml
 - id: C-PUB-04
   statement: The exposed canonical projection matches the applied canonical commit and never exposes an unapplied commit or
     a mixed projection.
@@ -150,27 +120,18 @@ claims:
   normative: true
   owner: formal-lead
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by: []
   evidence:
-  - class: model-checked-bounded
-    model: protocol/publication.qnt
-    config: tla/cfg/M1/publication.cfg
-    bounds:
-      kind: finite-explicit-state + bounded-symbolic
-      tlc: exhaustive full finite state space
-      apalache_length: 10
-      fairness: none required for safety; paired negative control for liveness where stated
-    manifest: evidence/C-PUB-04/run-2026-12-30/manifest.json
-    manifest_hash: a5e6c44ab015abbcc63cefd25c97b8bcb5676708abea86c44c1ae313749f370b
-    witness:
-    - WitnessApplyOnce
-    negative_control: MUT-PUB-05
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
-    reviewer: independent-reviewer
-  needs_reverification: false
-  updated_at: '2026-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: formal-lead
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml
 - id: C-WELCOME-01
   statement: After epoch 1 is canonical, Welcome delivery obligations are independent per invitee, deduplicated, retryable
     after failure, and do not mutate canonical state; no Welcome is delivered before canonical epoch 1.
@@ -194,27 +155,15 @@ claims:
   normative: true
   owner: formal-lead
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by: []
   evidence:
-  - class: model-checked-bounded
-    model: protocol/welcome.qnt
-    config: tla/cfg/M1/welcome.cfg
-    bounds:
-      kind: finite-explicit-state + bounded-symbolic
-      tlc: exhaustive full finite state space
-      apalache_length: 10
-      fairness: none required for safety; paired negative control for liveness where stated
-    manifest: evidence/C-WELCOME-01/run-2026-12-30/manifest.json
-    manifest_hash: 53e668850082561f69755c8a2f049ac8cbc4c083189291bbaf49f3dc9b03fca8
-    witness:
-    - WitnessSeparateObligations
-    - WitnessFailThenRetry
-    - WitnessBothDelivered
-    - WitnessRestartPreservesObligation
-    negative_control: MUT-WELCOME-01
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
-    reviewer: independent-reviewer
-  needs_reverification: false
-  updated_at: '2026-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: formal-lead
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml

@@ -237,8 +237,9 @@ def _reexecution_md(manifest: dict) -> str:
         "",
         "No network access is required or permitted. Provide the pinned offline tool bundle matching",
         "`toolchain/offline-manifest.json` (Python 3.15.2 with PyYAML, Node 26.5.0, Quint 0.35.1,",
-        "OpenJDK 21 at `jdk-21/bin/java`, TLC 1.7.4 at `tlc/tla2tools-v1.7.4.jar`, Apalache 0.62.4",
-        "at `apalache-0.62.4/apalache/bin/apalache-mc`, plus optional Lean/Tamarin/Maude/Z3 components)",
+        "OpenJDK 21 at `jdk-21/bin/java`, Apalache 0.62.4 at `apalache-0.62.4/apalache/bin/apalache-mc`",
+        "(used for Quint-to-TLA+ compilation; legacy TLC configs are retired-not-evidence), plus",
+        "optional Lean/Tamarin/Maude/Z3 components)",
         "and point `MARMOT_FORMAL_TOOLS` at it. Verify hashes before running:",
         "",
         "```sh",
@@ -248,11 +249,13 @@ def _reexecution_md(manifest: dict) -> str:
         "",
         "## Verify the release bundle structure and replay evidence",
         "",
-        "Structural verification checks hashes, manifests, clean source checkout, inputs and replays",
-        "counterexample traces without modifying sources:",
+        "Verification checks hashes, manifests, clean source checkout, inputs, replays",
+        "counterexample traces, and by default re-executes the complete verification from the",
+        "embedded clean source snapshot (use --no-reexecute only for inspection; that is not",
         "",
         "```sh",
-        "python3 source/scripts/release_bundle.py --check --bundle . --json",
+        "python3 source/scripts/release_bundle.py --check --bundle . --json  # reexecutes by default",
+        "python3 source/scripts/release_bundle.py --check --bundle . --no-reexecute --json  # structural only, not authoritative",
         "```",
         "",
         "## Re-execute the complete verification from the pinned source snapshot",
@@ -262,8 +265,8 @@ def _reexecution_md(manifest: dict) -> str:
         f"python3 scripts/verify_all.py --mode verify --baseline {b.get('spec_commit')} --offline --json",
         "```",
         "",
-        "This re-runs all property witnesses, TLC/Apalache/liveness model checks with exact explored",
-        "states and bounds, ambiguity probes, conformance corpus, regression ledger, mutation gate, oracle",
+        "This re-runs all property witnesses, bounded invariant simulation, TLA+ drift checks,",
+        "ambiguity probes, conformance corpus, regression ledger, mutation gate, oracle",
         "known answers, bounds/toolchain/validator checks and regenerates the report in a temporary",
         "directory. The normalized report digest and outcome counts must match the values above.",
         "",
@@ -416,6 +419,12 @@ def build_release(root: Path, evidence: Path, out_dir: Path, baseline: str = "HE
             "verify_evidence": "cd source && python3 scripts/verify_all.py --mode verify-evidence --bundle ../evidence --offline --json",
             "check_release": "python3 source/scripts/release_bundle.py --check --bundle . --json",
         },
+        "integrity": {
+            "scheme": "sha256-manifest",
+            "signed": False,
+            "signature": None,
+            "limitation": "Self-consistent SHA-256 hashes only; no digital signature. A fully consistent rewrite of files and manifest cannot be detected structurally; integrity relies on independent re-execution (release_bundle.py --check default) or an external signature.",
+        },
         "non_claims": report.get("non_claims") or [],
     }
     (out_dir / "REEXECUTION.md").write_text(_reexecution_md(manifest), encoding="utf-8")
@@ -444,7 +453,7 @@ def build_release(root: Path, evidence: Path, out_dir: Path, baseline: str = "HE
     }
 
 
-def check_release(bundle: Path, reexecute: bool = False):
+def check_release(bundle: Path, reexecute: bool = True):
     bundle = Path(bundle)
     errors = []
     manifest_path = bundle / "manifest.json"
@@ -455,6 +464,9 @@ def check_release(bundle: Path, reexecute: bool = False):
         errors.append("release manifest schema_version/bundle_kind invalid")
     if bm.get("normalization") != NORMALIZATION:
         errors.append("release manifest normalization invalid")
+    integ = bm.get("integrity")
+    if not isinstance(integ, dict) or integ.get("scheme") != "sha256-manifest" or integ.get("signed") is not False or not integ.get("limitation"):
+        errors.append("release manifest integrity declaration invalid (must state sha256-manifest, signed=false, limitation)")
     listed = {f["path"]: f for f in bm.get("files") or []}
     actual = {}
     for p in sorted(bundle.rglob("*")):
@@ -518,6 +530,8 @@ def check_release(bundle: Path, reexecute: bool = False):
         "bundle_kind": bm.get("bundle_kind"),
         "file_count": len(actual),
         "reexecuted": bool(reexecute),
+        "signed": bool((bm.get("integrity") or {}).get("signed", False)),
+        "integrity_limitation": (bm.get("integrity") or {}).get("limitation"),
         "report_digest": bm.get("report_digest"),
         "errors": errors,
     }
@@ -531,11 +545,12 @@ def main(argv=None):
     ap.add_argument("--baseline", default="HEAD")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--bundle")
-    ap.add_argument("--reexecute", action="store_true")
+    ap.add_argument("--reexecute", action="store_true", help="compatibility flag; re-execution is the default")
+    ap.add_argument("--no-reexecute", action="store_true", help="structural checks only (not authoritative)")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
     if args.check:
-        res = check_release(Path(args.bundle or "."), reexecute=args.reexecute)
+        res = check_release(Path(args.bundle or "."), reexecute=(not args.no_reexecute))
     else:
         if not args.evidence_bundle or not args.out_dir:
             ap.error("--evidence-bundle and --out-dir required unless --check")

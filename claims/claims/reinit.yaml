@@ -30,34 +30,19 @@ claims:
   normative: false
   owner: formal-model-engineer
   reviewer: independent-reviewer
-  status: proposed
+  status: deprecated
   blocked_by:
   - protocol-core/reinit.md is draft; adoption required before active guarantee
   evidence:
-  - class: model-checked-bounded
-    model: protocol/reinit.qnt
-    config: tla/cfg/M3/reinit.cfg
-    bounds:
-      kind: finite-explicit-state + bounded-symbolic
-      tlc: exhaustive full finite state space
-      apalache_length: 10
-      fairness: none required for safety; paired negative control for liveness where stated
-    manifest: evidence/C-REINIT-01/run-2026-12-30/manifest.json
-    manifest_hash: 279563adb048f5032329ec4797819c41d49d61cc88b0e0e8033cf81f17be76d1
-    witness:
-    - WitnessRejectDeviceGroup
-    - WitnessRejectDowngrade
-    - WitnessSelectPhase1
-    - WitnessInstallGnew
-    - WitnessAbortNoPartialGnew
-    - WitnessRestartPreservesInfo
-    negative_control: MUT-REINIT-01
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
-    reviewer: independent-reviewer
-    note: Draft-only bounded model; does not support an active guarantee.
-  needs_reverification: false
-  updated_at: '2026-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: formal-model-engineer
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml
 - id: C-REINIT-02
   statement: 'Draft ReInit model: accepted ReInit Welcome deduplication and durable restart do not install an accepted Welcome
     twice or resurrect erased resumption PSK material.'
@@ -81,27 +66,16 @@ claims:
   normative: false
   owner: formal-model-engineer
   reviewer: independent-reviewer
-  status: proposed
+  status: deprecated
   blocked_by:
   - protocol-core/reinit.md is draft; adoption required before active guarantee
   evidence:
-  - class: model-checked-bounded
-    model: protocol/reinit.qnt
-    config: tla/cfg/M3/reinit.cfg
-    bounds:
-      kind: finite-explicit-state + bounded-symbolic
-      tlc: exhaustive full finite state space
-      apalache_length: 10
-      fairness: none required for safety; paired negative control for liveness where stated
-    manifest: evidence/C-REINIT-02/run-2026-12-30/manifest.json
-    manifest_hash: 1588ceabaaa52d2a7af3300ef90b7ce601019e1ef7f705f0740764bbd55abd7b
-    witness:
-    - WitnessDuplicateWelcome
-    - WitnessRestartPreservesInfo
-    negative_control: MUT-REINIT-02
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
-    reviewer: independent-reviewer
-    note: Draft-only bounded model; does not support an active guarantee.
-  needs_reverification: false
-  updated_at: '2026-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: formal-model-engineer
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml

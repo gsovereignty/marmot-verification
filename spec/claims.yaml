@@ -15,7 +15,7 @@ claims:
   - protocol-core/convergence.md#eligibility@L271-L271/1
   - protocol-core/convergence.md#eligibility@L273-L273/2
   - protocol-core/convergence.md#guarantees-and-assumptions@L16-L18/1
-  - protocol-core/convergence.md#guarantees-and-assumptions@L24-L27/2
+  - protocol-core/convergence.md#guarantees-and-assumptions@L24-L27/3
   property_ids:
   - P-CONV-ORDER-01
   - P-CONV-AGREE-01
@@ -33,8 +33,9 @@ claims:
   reviewer: assurance-reviewer
   generated_result_ref: evaluation/report.json#/claims/C-CONV-ORDERING
 - claim_id: C-CONV-LIVENESS
-  statement: Under fair progress scheduling every client with pending known branches eventually settles and applies the selected
-    branch; unfair schedules produce a counterexample.
+  statement: Bounded-progress claim only — settled clients with pending known branches have applied their selected branch
+    under the convergence policy, bounded fair-scheduler witnesses reach settlement, and disabled progress does not settle.
+    No temporal liveness property is proved or checked by the active pipeline.
   obligation_ids:
   - protocol-core/convergence.md#applying-the-selected-branch@L386-L387/2
   - protocol-core/convergence.md#convergence-policy@L100-L101/11
@@ -53,8 +54,8 @@ claims:
   reviewer: assurance-reviewer
   generated_result_ref: evaluation/report.json#/claims/C-CONV-LIVENESS
 - claim_id: C-CONV-WITNESS
-  statement: Witness quorum, distinct-account counting, timing window and depth override follow the declared policy; post-fork
-    manufacture is reported separately as a finding.
+  statement: Witness quorum, distinct-account counting, branch-epoch window and depth override follow the declared policy;
+    witnesses are post-fork by definition.
   obligation_ids:
   - protocol-core/convergence.md#app-payload-witnesses@L288-L290/1
   - protocol-core/convergence.md#app-payload-witnesses@L315-L317/2
@@ -77,14 +78,13 @@ claims:
   generated_result_ref: evaluation/report.json#/claims/C-CONV-WITNESS
 - claim_id: C-CONV-FINDINGS
   statement: 'Architectural safety properties under evaluation: accepted admin removal cannot be reversed by self-update elongation,
-    bounded pass partitions preserve eventual result, post-fork witnesses cannot manufacture quorum, and canonical payload
-    decoding has one verdict. Falsification of any member is an architectural finding, not assurance.'
+    bounded pass partitions preserve eventual result, and payload decode modes have one verdict. Falsification of any member
+    is an architectural finding or model-level ambiguity observation, not assurance.'
   obligation_ids:
   - protocol-core/convergence.md#convergence-policy@L139-L140/19
   property_ids:
   - P-CONV-DEPTH-01
   - P-CONV-PART-01
-  - P-WIT-POSTFORK-01
   - P-PAY-AGREE-01
   relationship: all_hold
   assumptions:
@@ -98,6 +98,7 @@ claims:
   statement: Inbound missing-parent deferral, post-authentication terminal failures and stale classification follow retained-anchor
     and candidate-parent semantics per message.
   obligation_ids:
+  - protocol-core/inbound-processing.md#classification@L56-L57/3
   - protocol-core/inbound-processing.md#deferred-input@L82-L83/1
   - protocol-core/inbound-processing.md#deferred-input@L91-L92/2
   - protocol-core/inbound-processing.md#stale-input@L109-L109/2
@@ -143,11 +144,12 @@ claims:
   statement: Lifecycle transitions expose Recovering on admitted fork/disband/ReInit candidates, preserve terminal Disbanded/Reinitialized
     states and suppress duplicate presentation rows.
   obligation_ids:
+  - protocol-core/group-state.md#convergence-status@L206-L207/2
   - protocol-core/group-state.md#legal-transitions@L120-L121/1
   - protocol-core/group-state.md#legal-transitions@L128-L128/2
-  - protocol-core/group-state.md#legal-transitions@L131-L131/3
-  - protocol-core/group-state.md#legal-transitions@L140-L141/5
-  - protocol-core/group-state.md#legal-transitions@L141-L142/6
+  - protocol-core/group-state.md#legal-transitions@L131-L131/4
+  - protocol-core/group-state.md#legal-transitions@L140-L141/6
+  - protocol-core/group-state.md#legal-transitions@L141-L142/7
   - protocol-core/group-state.md#lifecycle-states@L34-L34/3
   - protocol-core/group-state.md#local-actions-during-convergence@L213-L214/2
   property_ids:
@@ -166,38 +168,7 @@ claims:
 - claim_id: C-REINIT
   statement: Draft ReInit offer binding/deadline, atomic PSK/offer erasure and Welcome predecessor guards conform to the draft
     specification. Draft evidence is not active normative assurance.
-  obligation_ids:
-  - app-components/group-reinit-v1.md#groupcontext-presence-and-immutability@L68-L69/1
-  - app-components/group-reinit-v1.md#groupcontext-presence-and-immutability@L70-L71/2
-  - app-components/group-reinit-v1.md#groupcontext-presence-and-immutability@L72-L75/3
-  - app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L106-L107/1
-  - app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L108-L112/2
-  - app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L113-L115/3
-  - app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@L116-L118/4
-  - app-components/group-reinit-v1.md#registry@L17-L18/1
-  - app-components/group-reinit-v1.md#wire-formats@L59-L59/2
-  - app-components/group-reinit-v1.md#wire-formats@L63-L63/5
-  - app-components/group-reinit-v1.md#wire-formats@L64-L64/7
-  - features/group-reinit.md#automatic-vs-manual-initiation@L50-L52/2
-  - features/group-reinit.md#reinit-keypackage-offer-kind-463@L152-L155/2
-  - features/group-reinit.md#reinit-keypackage-offer-kind-463@L155-L157/3
-  - features/group-reinit.md#reinit-keypackage-offer-kind-463@L163-L164/5
-  - features/group-reinit.md#reinit-keypackage-request-kind-462@L80-L83/5
-  - features/group-reinit.md#reinit-keypackage-request-kind-462@L85-L93/6
-  - features/group-reinit.md#uniform-per-leaf-mechanism@L25-L26/1
-  - protocol-core/reinit.md#non-reinit-welcomes-and-successor-id-guards@L202-L206/1
-  - protocol-core/reinit.md#phase-2@L106-L108/1
-  - protocol-core/reinit.md#phase-2@L113-L117/2
-  - protocol-core/reinit.md#pre-reinit-preparation-and-commit-invariants@L46-L48/4
-  - protocol-core/reinit.md#pre-reinit-preparation-and-commit-invariants@L48-L55/5
-  - protocol-core/reinit.md#pre-reinit-preparation-and-commit-invariants@L59-L71/6
-  - protocol-core/reinit.md#predecessor-psk-abandonment-deadline@L235-L236/1
-  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L175-L175/1
-  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L176-L177/2
-  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L179-L180/3
-  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L181-L182/4
-  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L183-L183/5
-  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes@L184-L185/6
+  obligation_ids: []
   property_ids:
   - P-REINIT-DEADLINE-01
   - P-REINIT-ATOMIC-01
@@ -222,14 +193,18 @@ claims:
   - app-components/admin-policy-v1.md#authorization@L84-L84/1
   - app-components/admin-policy-v1.md#authorization@L86-L86/2
   - app-components/admin-policy-v1.md#removal@L147-L148/1
-  - app-components/admin-policy-v1.md#removal@L154-L157/2
+  - app-components/admin-policy-v1.md#removal@L152-L154/2
+  - app-components/admin-policy-v1.md#removal@L154-L157/3
+  - app-components/admin-policy-v1.md#removal@L160-L161/4
+  - app-components/admin-policy-v1.md#validation@L68-L69/1
   - protocol-core/member-departure.md#accounts-with-several-devices@L35-L37/2
   - protocol-core/member-departure.md#behavior@L102-L104/13
-  - protocol-core/member-departure.md#behavior@L105-L107/14
-  - protocol-core/member-departure.md#behavior@L113-L115/16
-  - protocol-core/member-departure.md#behavior@L115-L116/17
-  - protocol-core/member-departure.md#behavior@L118-L121/18
-  - protocol-core/member-departure.md#behavior@L123-L125/20
+  - protocol-core/member-departure.md#behavior@L104-L104/14
+  - protocol-core/member-departure.md#behavior@L105-L107/15
+  - protocol-core/member-departure.md#behavior@L113-L115/17
+  - protocol-core/member-departure.md#behavior@L115-L116/18
+  - protocol-core/member-departure.md#behavior@L118-L121/19
+  - protocol-core/member-departure.md#behavior@L123-L125/21
   - protocol-core/member-departure.md#behavior@L50-L50/1
   - protocol-core/member-departure.md#behavior@L52-L52/2
   - protocol-core/member-departure.md#behavior@L56-L57/3
@@ -244,7 +219,7 @@ claims:
   - protocol-core/member-departure.md#realizing-removal@L213-L215/2
   - protocol-core/member-departure.md#realizing-removal@L239-L240/12
   - protocol-core/member-departure.md#realizing-removal@L246-L249/14
-  - protocol-core/member-departure.md#realizing-removal@L255-L256/15
+  - protocol-core/member-departure.md#realizing-removal@L255-L256/16
   - protocol-core/member-departure.md#removal-by-another-device-of-the-same-account@L180-L181/1
   - protocol-core/member-departure.md#removal-by-another-device-of-the-same-account@L189-L189/2
   - protocol-core/member-departure.md#selfremove-commits@L138-L139/1
@@ -268,8 +243,8 @@ claims:
   reviewer: assurance-reviewer
   generated_result_ref: evaluation/report.json#/claims/C-AUTHZ
 - claim_id: C-COMPONENTS
-  statement: Component activation requires support from every non-blank leaf, unknown data fails closed, and updates apply
-    deterministically once.
+  statement: Component activation requires support from every non-blank leaf, unknown required ids fail closed while unknown
+    unrequired entries are preserved opaquely without enabling a feature, and updates apply deterministically once.
   obligation_ids:
   - app-components/README.md#activation@L172-L173/1
   - app-components/README.md#activation@L173-L174/2
@@ -299,15 +274,16 @@ claims:
   - app-components/README.md#groupcontext-update-processing@L274-L275/2
   - app-components/README.md#groupcontext-update-processing@L278-L278/3
   - app-components/README.md#groupcontext-update-processing@L281-L281/5
+  - app-components/README.md#groupcontext-update-processing@L282-L284/6
   - app-components/README.md#negotiation@L113-L114/1
   - app-components/README.md#negotiation@L118-L119/2
   - app-components/README.md#negotiation@L121-L121/3
   - app-components/README.md#negotiation@L123-L124/4
   - app-components/README.md#opaque-groupcontext-updates@L378-L379/3
-  - app-components/README.md#placement@L104-L105/4
+  - app-components/README.md#placement@L104-L105/5
   - app-components/README.md#placement@L83-L83/1
-  - app-components/README.md#placement@L89-L90/2
-  - app-components/README.md#placement@L92-L92/3
+  - app-components/README.md#placement@L89-L90/3
+  - app-components/README.md#placement@L92-L92/4
   - app-components/README.md#resolved-direction@L500-L500/1
   - app-components/README.md#resolved-direction@L505-L505/3
   - app-components/README.md#telling-users-what-activation-waits-on@L204-L204/1
@@ -346,6 +322,7 @@ claims:
   obligation_ids:
   - foundation/application-messages.md#encoding@L56-L56/1
   - foundation/application-messages.md#encoding@L65-L66/2
+  - foundation/application-messages.md#message-edits-kind-1009@L133-L134/5
   - foundation/application-messages.md#message-kinds@L83-L83/1
   - foundation/application-messages.md#message-kinds@L85-L86/2
   - foundation/application-messages.md#message-kinds@L98-L99/4
@@ -388,12 +365,20 @@ claims:
   statement: Kind 9 repeated tag handling, rights-holder key validation and absent setting option semantics match agents-in-chats
     rules.
   obligation_ids:
-  - features/agents-in-chats.md#attention@L617-L619/1
+  - features/agents-in-chats.md#attention@L600-L602/1
+  - features/agents-in-chats.md#attention@L617-L619/2
+  - features/agents-in-chats.md#extension-items-in-subagent-threads@L668-L669/1
   - features/agents-in-chats.md#item-types-and-their-fields@L182-L182/1
   - features/agents-in-chats.md#item-types-and-their-fields@L182-L184/2
+  - features/agents-in-chats.md#question@L278-L278/2
+  - features/agents-in-chats.md#question@L283-L284/4
+  - features/agents-in-chats.md#rules-the-agent-applies@L588-L590/3
   - features/agents-in-chats.md#states@L158-L159/1
-  - features/agents-in-chats.md#tags@L132-L133/1
-  - features/agents-in-chats.md#the-session-item@L371-L372/1
+  - features/agents-in-chats.md#tags@L129-L130/2
+  - features/agents-in-chats.md#tags@L132-L133/3
+  - features/agents-in-chats.md#the-agent-s-words@L490-L491/1
+  - features/agents-in-chats.md#the-session-item@L352-L352/3
+  - features/agents-in-chats.md#the-session-item@L371-L372/4
   - features/agents-in-chats.md#unknown-unreadable-and-retired-shapes@L660-L663/3
   - features/agents-in-chats.md#where-an-item-sits@L467-L468/1
   - features/agents-in-chats.md#where-an-item-sits@L471-L472/2
@@ -410,15 +395,14 @@ claims:
   reviewer: assurance-reviewer
   generated_result_ref: evaluation/report.json#/claims/C-AGENTS
 - claim_id: C-AMBIGUITY
-  statement: Known specification ambiguities are probed by explicit competing-interpretation variants and reported as findings
-    where variants differ; disagreement is not hidden as uncovered. This is a proposed finding claim, not active assurance.
+  statement: Specification ambiguities are probed by explicit parameterized policy variants of the reference oracle and reported
+    as findings where variants differ; variants are not independent implementations. This is a proposed finding claim, not
+    active assurance.
   obligation_ids: []
   property_ids:
   - P-AMB-FORK-01
   - P-AMB-TIP-01
-  - P-AMB-LOSING-01
   - P-AMB-PAYLOAD-01
-  - P-AMB-WITNESS-01
   relationship: all_hold
   assumptions:
   - A-ORACLE-INDEP
@@ -443,8 +427,9 @@ claims:
   reviewer: independent-reviewer
   generated_result_ref: evaluation/report.json#/claims/C-AMBIGUITY-REINIT
 - claim_id: C-CONFORMANCE
-  statement: The trace validator and independent reference oracle classify matching, implementation deviance, model gaps,
-    specification ambiguity and adapter contract violations with minimized witnesses.
+  statement: The trace validator and reference oracle self-test trace-contract classification of matching, deviance, model
+    gaps, specification ambiguity and contract violations with minimized witnesses. This validates the self-oracle conformance
+    machinery only; it is not evidence about any Rust/Kotlin/Swift/TypeScript implementation.
   obligation_ids: []
   property_ids:
   - P-CONF-TRACE-01
@@ -452,7 +437,7 @@ claims:
   assumptions:
   - A-TRACE-REDACTION
   - A-ORACLE-INDEP
-  status: active
+  status: proposed
   result_policy: all_properties_required
   owner: adapter-owner
   reviewer: independent-evaluator

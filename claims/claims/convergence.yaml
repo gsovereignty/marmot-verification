@@ -24,30 +24,18 @@ claims:
   normative: true
   owner: formal-model-engineer
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by: []
   evidence:
-  - class: model-checked-bounded
-    model: protocol/convergence.qnt
-    config: tla/cfg/M2/convergence.cfg
-    bounds:
-      kind: finite-explicit-state + bounded-symbolic
-      tlc: exhaustive full finite state space
-      apalache_length: 3
-      fairness: none required for safety; paired negative control for liveness where stated
-    manifest: evidence/C-CONV-01/run-2026-12-30/manifest.json
-    manifest_hash: 092644e5f7a4ab4cf82910bef2e3b11ea56de003e72ee60891c5131a28c21561
-    witness:
-    - WitnessSelectionTieBreak
-    - WitnessQuorumBeatsPrivileged
-    - WitnessPriorityTieBreak
-    - WitnessHorizonExcludes
-    negative_control: MUT-CONV-01
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
-    reviewer: independent-reviewer
-  needs_reverification: false
-  updated_at: '2026-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: formal-model-engineer
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml
 - id: C-CONV-02
   statement: Selected branches are eligible inside the rollback horizon and retained anchor; witness boost is bounded; effective
     outputs never deliver a losing branch or pre-cutoff linear edge as settled canonical state.
@@ -72,29 +60,18 @@ claims:
   normative: true
   owner: formal-model-engineer
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by: []
   evidence:
-  - class: model-checked-bounded
-    model: protocol/convergence.qnt
-    config: tla/cfg/M2/convergence.cfg
-    bounds:
-      kind: finite-explicit-state + bounded-symbolic
-      tlc: exhaustive full finite state space
-      apalache_length: 3
-      fairness: none required for safety; paired negative control for liveness where stated
-    manifest: evidence/C-CONV-02/run-2026-12-30/manifest.json
-    manifest_hash: 743904fa3e84b64c55023a77fa54a10503f76a15d4793c97d08718e345166b8d
-    witness:
-    - WitnessHorizonExcludes
-    - WitnessQuorumBeatsPrivileged
-    - WitnessPriorityTieBreak
-    negative_control: MUT-CONV-02
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
-    reviewer: independent-reviewer
-  needs_reverification: false
-  updated_at: '2026-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: formal-model-engineer
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml
 - id: C-CONV-03
   statement: A convergence pass uses one non-restarted collection window with fixed cutoff, freezes the exact admitted batch,
     and resolves deterministically using only that frozen batch.
@@ -120,28 +97,18 @@ claims:
   normative: true
   owner: formal-model-engineer
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by: []
   evidence:
-  - class: model-checked-bounded
-    model: protocol/convergence.qnt
-    config: tla/cfg/M2/convergence.cfg
-    bounds:
-      kind: finite-explicit-state + bounded-symbolic
-      tlc: exhaustive full finite state space
-      apalache_length: 3
-      fairness: none required for safety; paired negative control for liveness where stated
-    manifest: evidence/C-CONV-03/run-2026-12-30/manifest.json
-    manifest_hash: 777114565a93f3617d438a0425d917a562691ffb40851410f2370f2347da46fa
-    witness:
-    - WitnessFrozenResolution
-    - WitnessSelectionTieBreak
-    negative_control: MUT-CONV-03
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
-    reviewer: independent-reviewer
-  needs_reverification: false
-  updated_at: '2026-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: formal-model-engineer
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml
 - id: C-CONV-04
   statement: Applying a selected branch updates canonical tip and lifecycle together; terminal Disbanded/Reinitialized selections
     move only to their terminal lifecycle and never apply a non-selected branch effect.
@@ -163,29 +130,18 @@ claims:
   normative: true
   owner: formal-model-engineer
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by: []
   evidence:
-  - class: model-checked-bounded
-    model: protocol/convergence.qnt
-    config: tla/cfg/M2/convergence.cfg
-    bounds:
-      kind: finite-explicit-state + bounded-symbolic
-      tlc: exhaustive full finite state space
-      apalache_length: 3
-      fairness: none required for safety; paired negative control for liveness where stated
-    manifest: evidence/C-CONV-04/run-2026-12-30/manifest.json
-    manifest_hash: f3f6b1515d9a6db59025887ae73a343269f8f1fb33af837b7725268abb94abd0
-    witness:
-    - WitnessSelectedApply
-    - WitnessDisbandTransition
-    - WitnessReinitTransition
-    negative_control: MUT-CONV-04
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
-    reviewer: independent-reviewer
-  needs_reverification: false
-  updated_at: '2026-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: formal-model-engineer
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml
 - id: C-CONV-05
   statement: The disputed fork_epoch scoring on batched prefixes/nested forks and u64::MAX saturation ties from mdk#5127 is
     under-specified and receives no normative guarantee.
@@ -203,14 +159,16 @@ claims:
   normative: true
   owner: formal-model-engineer
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by:
   - mdk#5127
   evidence:
   - class: uncovered
-    reason: Ambiguous batched-prefix/nested-fork scoring and u64::MAX saturation tie rule; abstract nondeterministic boundary
-      only in convergence.qnt; non-normative impl-current variant is regression-only.
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
     owner: formal-model-engineer
-    blocker: mdk#5127 spec decision and regression trace
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
   needs_reverification: true
-  updated_at: '2026-12-30'
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml

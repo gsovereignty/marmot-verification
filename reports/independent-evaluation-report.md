@@ -1,4 +1,18 @@
-# Independent Evaluation of the Marmot Protocol and Implementations
+# Independent Evaluation of the Marmot Protocol and Implementations — HISTORICAL RECORD
+
+> **Provenance and status limitations (superseded as assurance input).** This
+> evaluation record is dated 2026-12-30 and names no individual evaluator; it sits
+> in the same initial commit as the v2 artifacts it evaluates and is the source of
+> the repository's ambiguities and regression ledger. The MDK probe evidence under
+> `reports/evaluation-evidence/` records no implementation commit in the captured
+> files and cannot be reproduced from this repository alone (see
+> `reports/evaluation-evidence/README.md`). Findings below are retained as
+> historical inputs to the regression ledger, not as an independent third-party
+> attestation or current assurance. Remediation status is tracked in
+> `audit-remediation.md`; the legacy v1 claims register is deprecated and the
+> active pipeline reports current evidence via `scripts/verify_all.py`.
+
+# Original evaluation report
 
 Evaluation date: 2026-12-30
 Scope: Marmot specification, MDK, whitenoise Android/agents, and remaining White Noise clients at the repository states recorded below.

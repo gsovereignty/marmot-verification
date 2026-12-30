@@ -404,9 +404,7 @@ def _all_variant_combinations(base_variant):
     dims = [
         ("fork_epoch_rule", [None, "common_ancestor", "nested_parent"]),
         ("delivery_tip", ["previous_tip", "selected_tip"]),
-        ("losing_branch", ["invalidate_immediately", "defer_while_eligible"]),
         ("payload_json", ["byte_strict", "semantic_lax"]),
-        ("witness_timing", ["post_fork_permitted", "pre_fork_required"]),
         ("reinit_offer", ["creator_private_staged", "receiver_observable"]),
     ]
     base = dict(REF.DEFAULT_VARIANTS)

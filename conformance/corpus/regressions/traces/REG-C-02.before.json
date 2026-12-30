@@ -83,10 +83,10 @@
     "unreported": []
   },
   "header": {
-    "adapter_id": "whitenoise-android",
-    "adapter_version": "audit-3aec51d5395a",
-    "implementation_commit": "3aec51d5395a",
-    "implementation_tree_digest": "855c1b55f08fb7eb9c2d97425d4358da184a8f05cc595acbd6c4f13edc798847",
+    "adapter_id": "synthetic-defect-fixture",
+    "adapter_version": "synthetic-defect-1.0",
+    "implementation_commit": "synthetic-fixture",
+    "implementation_tree_digest": "synthetic-defect-fixture-tree",
     "model_revision": "formal-verification-spec-v2",
     "redaction_flags": {
       "identities_pseudonymized": true,
@@ -95,7 +95,7 @@
       "payload_plaintext_redacted": true,
       "synthetic_only": true
     },
-    "run_id": "run-6ae14c237dd6408d19f82223",
+    "run_id": "run-e99538bbc1f689e4f70c8d9a",
     "scenario_id": "REG-C-02-before",
     "scenario_seed": 0,
     "spec_commit": "2f213a42850c",

@@ -67,7 +67,8 @@
         "property-witnesses",
         "mutation-gate"
       ],
-      "hash_content": true
+      "hash_content": true,
+      "payload_path": "quint/node_modules"
     },
     {
       "name": "java",
@@ -84,7 +85,8 @@
         "apalache"
       ],
       "hash_content": true,
-      "version_source": "stderr"
+      "version_source": "stderr",
+      "payload_path": "jdk-21"
     },
     {
       "name": "lean",
@@ -113,7 +115,8 @@
       "required_for": [
         "apalache-bounded"
       ],
-      "hash_content": true
+      "hash_content": true,
+      "payload_path": "apalache-0.62.4/apalache"
     },
     {
       "name": "tlc",
@@ -139,7 +142,8 @@
       "required_for": [
         "tamarin-security"
       ],
-      "hash_content": true
+      "hash_content": true,
+      "payload_path": "tamarin/tamarin-prover/1.12.0"
     },
     {
       "name": "maude",
@@ -154,7 +158,8 @@
       "required_for": [
         "tamarin-security"
       ],
-      "hash_content": true
+      "hash_content": true,
+      "payload_path": "maude"
     },
     {
       "name": "z3",

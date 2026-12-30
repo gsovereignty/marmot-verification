@@ -56,18 +56,12 @@
       "nondeterminism_choices": {},
       "observation_status": "observed",
       "observations": {
-        "canonical_epoch": 9,
-        "canonical_state_projection_digest": "b51a9b233ebe2002a25146eb9205fe0006e06ec5a1530e7d54639ba1a8276678",
+        "canonical_epoch": 8,
+        "canonical_state_projection_digest": "f2506cd72ff016f7f51a05e56a673428368c10986faae52448f44e7248008ec0",
         "deferred": [],
         "delivered": [],
         "dispositions": {},
-        "event_records": [
-          {
-            "branch_id": "b1",
-            "epoch": 9,
-            "type": "group_state_changed"
-          }
-        ],
+        "event_records": [],
         "invalidated": [],
         "membership_admin_lifecycle_projection": {
           "admins": [
@@ -76,13 +70,14 @@
           "lifecycle": "Stable",
           "members": [
             "p_a0",
-            "p_a1"
+            "p_a1",
+            "p_a2"
           ]
         },
-        "selected_branch_digest": "60799eb29089f396fcde5286c6e1830601adf1c7c6a1049334f6701df998801c",
+        "selected_branch_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
         "stale": []
       },
-      "post_state_digest": "b51a9b233ebe2002a25146eb9205fe0006e06ec5a1530e7d54639ba1a8276678",
+      "post_state_digest": "f2506cd72ff016f7f51a05e56a673428368c10986faae52448f44e7248008ec0",
       "pre_state_digest": "f2506cd72ff016f7f51a05e56a673428368c10986faae52448f44e7248008ec0",
       "refusal_category": null,
       "semantic_inputs": {
@@ -121,14 +116,12 @@
           "witnesses": [
             {
               "branch_epoch": 3,
-              "created_after_fork": false,
               "message_id": "w1",
               "sender_account": "p_a0",
               "valid_payload": true
             },
             {
               "branch_epoch": 3,
-              "created_after_fork": false,
               "message_id": "w2",
               "sender_account": "p_a1",
               "valid_payload": true
@@ -143,15 +136,15 @@
       "nondeterminism_choices": {},
       "observation_status": "observed",
       "observations": {
-        "canonical_epoch": 9,
-        "canonical_state_projection_digest": "b51a9b233ebe2002a25146eb9205fe0006e06ec5a1530e7d54639ba1a8276678",
+        "canonical_epoch": 8,
+        "canonical_state_projection_digest": "f187f6516fad37a9dffe67e3f565267773ab7cca3fdec528f572aa9d5d87e60b",
         "deferred": [],
         "delivered": [],
         "dispositions": {},
         "event_records": [
           {
-            "branch_id": "b1",
-            "epoch": 9,
+            "branch_id": "b2",
+            "epoch": 8,
             "type": "group_state_changed"
           }
         ],
@@ -166,11 +159,11 @@
             "p_a1"
           ]
         },
-        "selected_branch_digest": "60799eb29089f396fcde5286c6e1830601adf1c7c6a1049334f6701df998801c",
+        "selected_branch_digest": "b43ec1b3a3bc8c94ba440294d1a66b6aa9d1fca0f79f182d1e7774e1ec9edc78",
         "stale": []
       },
-      "post_state_digest": "b51a9b233ebe2002a25146eb9205fe0006e06ec5a1530e7d54639ba1a8276678",
-      "pre_state_digest": "b51a9b233ebe2002a25146eb9205fe0006e06ec5a1530e7d54639ba1a8276678",
+      "post_state_digest": "f187f6516fad37a9dffe67e3f565267773ab7cca3fdec528f572aa9d5d87e60b",
+      "pre_state_digest": "f2506cd72ff016f7f51a05e56a673428368c10986faae52448f44e7248008ec0",
       "refusal_category": null,
       "semantic_inputs": {
         "branch": {
@@ -215,15 +208,15 @@
       "nondeterminism_choices": {},
       "observation_status": "observed",
       "observations": {
-        "canonical_epoch": 8,
-        "canonical_state_projection_digest": "f187f6516fad37a9dffe67e3f565267773ab7cca3fdec528f572aa9d5d87e60b",
+        "canonical_epoch": 9,
+        "canonical_state_projection_digest": "b51a9b233ebe2002a25146eb9205fe0006e06ec5a1530e7d54639ba1a8276678",
         "deferred": [],
         "delivered": [],
         "dispositions": {},
         "event_records": [
           {
-            "branch_id": "b2",
-            "epoch": 8,
+            "branch_id": "b1",
+            "epoch": 9,
             "type": "group_state_changed"
           }
         ],
@@ -238,11 +231,11 @@
             "p_a1"
           ]
         },
-        "selected_branch_digest": "b43ec1b3a3bc8c94ba440294d1a66b6aa9d1fca0f79f182d1e7774e1ec9edc78",
+        "selected_branch_digest": "60799eb29089f396fcde5286c6e1830601adf1c7c6a1049334f6701df998801c",
         "stale": []
       },
-      "post_state_digest": "f187f6516fad37a9dffe67e3f565267773ab7cca3fdec528f572aa9d5d87e60b",
-      "pre_state_digest": "b51a9b233ebe2002a25146eb9205fe0006e06ec5a1530e7d54639ba1a8276678",
+      "post_state_digest": "b51a9b233ebe2002a25146eb9205fe0006e06ec5a1530e7d54639ba1a8276678",
+      "pre_state_digest": "f187f6516fad37a9dffe67e3f565267773ab7cca3fdec528f572aa9d5d87e60b",
       "refusal_category": null,
       "semantic_inputs": {
         "pass_base": 8
@@ -256,13 +249,13 @@
         "admins": [
           "p_a0"
         ],
-        "epoch": 8,
+        "epoch": 9,
         "lifecycle": "Stable",
         "members": [
           "p_a0",
           "p_a1"
         ],
-        "selected_branch": "b2",
+        "selected_branch": "b1",
         "state_id": "s0"
       },
       "categories": {},
@@ -271,8 +264,8 @@
       "dispositions": {},
       "events": [
         {
-          "branch_id": "b2",
-          "epoch": 8,
+          "branch_id": "b1",
+          "epoch": 9,
           "type": "group_state_changed"
         }
       ],
@@ -284,15 +277,15 @@
     "dispositions": {},
     "invalidated": [],
     "stale": [],
-    "state_digest": "f187f6516fad37a9dffe67e3f565267773ab7cca3fdec528f572aa9d5d87e60b",
+    "state_digest": "b51a9b233ebe2002a25146eb9205fe0006e06ec5a1530e7d54639ba1a8276678",
     "unobserved_fields": [],
     "unreported": []
   },
   "header": {
-    "adapter_id": "mdk",
-    "adapter_version": "audit-a6431708cad3",
-    "implementation_commit": "a6431708cad3",
-    "implementation_tree_digest": "3415b30fcc6dd472d55a69e1e74cd263f0d81b3fc936b173b639065818718588",
+    "adapter_id": "synthetic-defect-fixture",
+    "adapter_version": "synthetic-defect-1.0",
+    "implementation_commit": "synthetic-fixture",
+    "implementation_tree_digest": "synthetic-defect-fixture-tree",
     "model_revision": "formal-verification-spec-v2",
     "redaction_flags": {
       "identities_pseudonymized": true,
@@ -301,7 +294,7 @@
       "payload_plaintext_redacted": true,
       "synthetic_only": true
     },
-    "run_id": "run-7fb13127d54ce5769f58ac71",
+    "run_id": "run-5d7a99a4948ac334b6ed7858",
     "scenario_id": "REG-M-02-before",
     "scenario_seed": 0,
     "spec_commit": "2f213a42850c",

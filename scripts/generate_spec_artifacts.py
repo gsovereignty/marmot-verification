@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate/refresh obligation, property-ownership and claim-obligation registries."""
 from __future__ import annotations
-import argparse, json
+import argparse, datetime, json
 from pathlib import Path
 import yaml
 from spec_registry import ROOT, SPEC, UPSTREAM_SPEC_URL, extract_obligations, compute_ownership, pinned_spec_source_commit, submodule_spec_url
@@ -41,20 +41,37 @@ def main():
         props_path: dump_yaml(properties_data),
         claims_path: dump_yaml(claims_data),
     }
+    # Enforce uncovered/expired review deadlines: expired uncovered obligations
+    # fail the registry gate instead of being silently carried forever.
+    as_of = datetime.date.today()
+    expired = []
+    for ob in obligations:
+        unc = ob.get("uncovered")
+        if isinstance(unc, dict) and unc.get("expiry"):
+            try:
+                exp = datetime.date.fromisoformat(str(unc["expiry"]))
+            except ValueError:
+                expired.append({"obligation_id": ob["obligation_id"], "expiry": unc.get("expiry"), "error": "invalid_expiry"})
+                continue
+            if exp < as_of:
+                expired.append({"obligation_id": ob["obligation_id"], "expiry": unc.get("expiry")})
     if args.check:
         stale = []
         for path, content in outputs.items():
             if not path.exists() or path.read_text() != content:
                 stale.append(str(path.relative_to(ROOT)))
-        if stale:
-            print(json.dumps({"ok": False, "stale": stale}))
+        if stale or expired:
+            print(json.dumps({"ok": False, "stale": stale, "expired_uncovered": expired[:20],
+                              "expired_count": len(expired)}, sort_keys=True))
             return 1
-        print(json.dumps({"ok": True, "counts": obligations_doc["counts"]}))
+        print(json.dumps({"ok": True, "counts": obligations_doc["counts"], "as_of": as_of.isoformat()}, sort_keys=True))
         return 0
     for path, content in outputs.items():
         path.write_text(content, encoding="utf-8")
-    print(json.dumps({"ok": True, "counts": obligations_doc["counts"], "written": [str(p.relative_to(ROOT)) for p in outputs]}))
-    return 0
+    print(json.dumps({"ok": not expired, "counts": obligations_doc["counts"],
+                      "as_of": as_of.isoformat(), "expired_uncovered": expired[:20], "expired_count": len(expired),
+                      "written": [str(p.relative_to(ROOT)) for p in outputs]}, sort_keys=True))
+    return 1 if expired else 0
 
 if __name__ == "__main__":
     raise SystemExit(main())

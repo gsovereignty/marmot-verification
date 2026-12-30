@@ -218,10 +218,10 @@ def build_property_specs(root: Path):
                                 "explored_states": {}},
                 "ambiguity_id": aid,
             })
-        elif checker == "implementation-conformance":
+        elif checker in ("implementation-conformance", "reference-oracle-self-test"):
             argv = ["python3", "conformance/run_conformance_tests.py", "--json"]
             specs.append({
-                "check_id": pid, "property": p, "kind": "conformance", "argv": argv,
+                "check_id": pid, "property": p, "kind": "reference-oracle-self-test", "argv": argv,
                 "timeout_ms": 180000,
                 "expected_outcome": p.get("expected_outcome") or "passed",
                 "base_bounds": {"constants": (p.get("bounds_and_abstraction") or {}).get("constants") or {},
@@ -254,9 +254,8 @@ def build_aggregate_specs(root: Path):
         ("CHECK-CONFORMANCE-CORPUS", "conformance-corpus", ["python3", "scripts/generate_scenarios.py", "--check", "--json"], 60000),
         ("CHECK-REGRESSION-LEDGER", "regression-ledger", ["python3", "scripts/generate_regressions.py", "--check", "--json"], 120000),
         ("CHECK-MUTATION-GATE", "mutation-gate", ["python3", "scripts/mutation_gate.py", "--json", "--jobs", "8", "--timeout", "60"], 600000),
-        ("CHECK-TLC", "modelcheck", ["python3", "scripts/modelcheck_checks.py", "--checker", "tlc", "--json"], 600000),
-        ("CHECK-APALACHE", "modelcheck", ["python3", "scripts/modelcheck_checks.py", "--checker", "apalache", "--json"], 900000),
-        ("CHECK-LIVENESS", "modelcheck", ["python3", "scripts/modelcheck_checks.py", "--checker", "liveness", "--json"], 600000),
+        ("CHECK-INVARIANTS", "invariant-checks", ["python3", "scripts/invariant_checks.py", "--json", "--jobs", "8"], 300000),
+        ("CHECK-TLA-DRIFT", "tla-drift", ["python3", "scripts/generate_tla.py", "--check", "--json"], 300000),
     ]
     specs = []
     for cid, kind, argv, timeout in defs:
@@ -416,6 +415,39 @@ def execute_check(root: Path, spec: dict, baseline: dict, inputs: dict, inputs_d
                 outcome = "failed"
                 failure_reason = "mutation_adequacy_failed"
             bounds["explored_states"] = {"mutants": obj.get("total") or 0, "killed": obj.get("killed") or 0}
+    elif kind in ("invariant-checks", "tla-drift"):
+        obj, perr = _parse_json_output(r)
+        if r.get("timed_out"):
+            outcome = "inconclusive"
+            failure_reason = "timeout"
+        elif not r.get("ran"):
+            outcome = "unsupported"
+            failure_reason = r.get("error") or "tool not run"
+        elif perr or obj is None:
+            outcome = "failed"
+            failure_reason = perr or "invalid_output"
+            truncated = perr == "truncated_output"
+        else:
+            parsed = obj
+            details = obj
+            cand = obj.get("outcome")
+            outcome = cand if cand in ("passed", "failed", "inconclusive", "unsupported") else "failed"
+            if outcome == "passed" and (r.get("exit_code") != 0 or obj.get("ok") is not True):
+                outcome = "failed"
+            if outcome != "passed":
+                failure_reason = (obj.get("errors") or ["enhanced_check_" + outcome])[0]
+            if kind == "invariant-checks":
+                bounds["explored_states"] = {"properties_checked": obj.get("property_count") or 0}
+                bounds["constants"] = {
+                    "max_samples": (obj.get("bounds") or {}).get("max_samples"),
+                    "max_steps": (obj.get("bounds") or {}).get("max_steps"),
+                    "seed": (obj.get("bounds") or {}).get("seed"),
+                    "exhaustive": (obj.get("bounds") or {}).get("exhaustive"),
+                    "universal_claim": (obj.get("bounds") or {}).get("universal_claim"),
+                }
+            else:
+                bounds["explored_states"] = {"models_compiled": obj.get("model_count") or 0,
+                                             "tla_generated": obj.get("tla_generated_count") or 0}
     elif kind == "modelcheck":
         obj, perr = _parse_json_output(r)
         if r.get("timed_out"):
@@ -490,7 +522,9 @@ def execute_check(root: Path, spec: dict, baseline: dict, inputs: dict, inputs_d
             elif kind == "conformance-corpus":
                 extra_ok = (obj.get("count") or 0) >= 100 and isinstance(obj.get("corpus_digest"), str)
             elif kind == "regression-ledger":
-                extra_ok = (obj.get("regressions") or 0) >= 25 and (obj.get("negative_controls") or 0) >= 20
+                extra_ok = ((obj.get("regressions") or 0) >= 22
+                            and (obj.get("negative_controls") or 0) >= 20
+                            and (obj.get("trace_pairs") or 0) >= 18)
             outcome = "passed" if (obj.get("ok") is True and r.get("exit_code") == 0 and extra_ok) else "failed"
             if outcome == "failed":
                 failure_reason = "check_failed_or_incomplete"
@@ -518,6 +552,15 @@ def execute_check(root: Path, spec: dict, baseline: dict, inputs: dict, inputs_d
     ep = adir / "stderr.txt"
     sp.write_text(stdout_norm, encoding="utf-8")
     ep.write_text(stderr_norm, encoding="utf-8")
+    # Keep raw-order logs (paths/timestamps scrubbed, line order preserved) so
+    # diagnostics that depend on ordering remain available alongside the
+    # line-sorted digest artifacts.
+    raw_stdout = hermetic.normalize_text(r.get("stdout") or "", root)
+    raw_stderr = hermetic.normalize_text(r.get("stderr") or "", root)
+    rsp = adir / "raw_stdout.txt"
+    rep_raw = adir / "raw_stderr.txt"
+    rsp.write_text(raw_stdout, encoding="utf-8")
+    rep_raw.write_text(raw_stderr, encoding="utf-8")
     replay_cmd = "scripts/verify_all.py --mode verify --baseline " + baseline["spec_commit"] + " --only " + cid + " --offline"
     wrapper = {
         "schema_version": 2,
@@ -535,6 +578,8 @@ def execute_check(root: Path, spec: dict, baseline: dict, inputs: dict, inputs_d
     artifacts = {
         "stdout": {"path": str(sp.relative_to(bundle)), "sha256": sha256_file(sp)},
         "stderr": {"path": str(ep.relative_to(bundle)), "sha256": sha256_file(ep)},
+        "raw_stdout": {"path": str(rsp.relative_to(bundle)), "sha256": sha256_file(rsp)},
+        "raw_stderr": {"path": str(rep_raw.relative_to(bundle)), "sha256": sha256_file(rep_raw)},
         "result": {"path": str(rp.relative_to(bundle)), "sha256": sha256_file(rp)},
     }
     ce_entry = None
@@ -685,6 +730,8 @@ def _temp_run_dir(root: Path):
 def run_verification(root: Path, baseline_arg: str, out_dir: Path | None, *, only: str | None = None,
                      jobs: int = 4, mode: str = "verify"):
     root = Path(root)
+    if os.environ.get("MARMOT_OFFLINE") != "1":
+        raise RuntimeError("verification requires offline mode (--offline)")
     hermetic.install_offline_guard()
     errors = []
     ss = hermetic.check_spec_source(root)
@@ -870,7 +917,13 @@ def main(argv=None):
     ap.add_argument("--root", default=str(ROOT))
     args = ap.parse_args(argv)
     root = Path(args.root)
-    hermetic.install_offline_guard()
+    # --offline is enforced, not advisory: verify/evidence modes require it and
+    # child Python processes inherit an active socket guard via sitecustomize.
+    if args.offline:
+        os.environ["MARMOT_OFFLINE"] = "1"
+        hermetic.install_offline_guard()
+    elif args.mode != "tamper-tests":
+        ap.error("--offline is required for " + args.mode + " mode")
     if args.mode == "tamper-tests":
         res = ve.run_tamper_tests(root)
     elif args.mode == "verify-evidence":

@@ -26,33 +26,18 @@ claims:
   normative: true
   owner: formal-model-engineer
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by: []
   evidence:
-  - class: model-checked-bounded
-    model: protocol/lifecycle.qnt
-    config: tla/cfg/M2/lifecycle.cfg
-    bounds:
-      kind: finite-explicit-state + bounded-symbolic
-      tlc: exhaustive full finite state space
-      apalache_length: 10
-      fairness: none required for safety; paired negative control for liveness where stated
-    manifest: evidence/C-LIFE-01/run-2026-12-30/manifest.json
-    manifest_hash: ec69d65e0dbe190539126a4fc895df8c044fc3cb4f10836ba94493c7a4a6d814
-    witness:
-    - WitnessPending
-    - WitnessMerging
-    - WitnessFailPublish
-    - WitnessLeaving
-    - WitnessDisbanding
-    - WitnessReinitializing
-    - WitnessRemoved
-    negative_control: MUT-LIFE-01
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
-    reviewer: independent-reviewer
-  needs_reverification: false
-  updated_at: '2026-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: formal-model-engineer
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml
 - id: C-LIFE-02
   statement: Terminal Disbanded/Reinitialized states are absorbing and settled; Unrecoverable has the required shape and only
     a verified repair path returns to Stable; a removed local copy is inactive.
@@ -76,28 +61,15 @@ claims:
   normative: true
   owner: formal-model-engineer
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by: []
   evidence:
-  - class: model-checked-bounded
-    model: protocol/lifecycle.qnt
-    config: tla/cfg/M2/lifecycle.cfg
-    bounds:
-      kind: finite-explicit-state + bounded-symbolic
-      tlc: exhaustive full finite state space
-      apalache_length: 10
-      fairness: none required for safety; paired negative control for liveness where stated
-    manifest: evidence/C-LIFE-02/run-2026-12-30/manifest.json
-    manifest_hash: 28b366b675be88b0664e2a32a3acf74ecd94e6902c8cc4623e139e27ff30a357
-    witness:
-    - WitnessDisband
-    - WitnessReinit
-    - WitnessUnrecoverable
-    - WitnessRepair
-    - WitnessRemoved
-    negative_control: MUT-LIFE-02
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
-    reviewer: independent-reviewer
-  needs_reverification: false
-  updated_at: '2026-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: formal-model-engineer
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml

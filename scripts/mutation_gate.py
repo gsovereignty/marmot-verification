@@ -72,6 +72,22 @@ def run_witness(quint: str, tmp: Path, prop_module: str, witness_run: str, timeo
         return {"ran": False, "exit_code": None, "stdout": "", "stderr": str(exc), "timed_out": False}
 
 
+def run_typecheck(quint: str, tmp: Path, prop_module: str, timeout=60):
+    cmd = [quint, "typecheck", prop_module]
+    try:
+        try:
+            import hermetic
+            env = hermetic.subprocess_env()
+        except Exception:
+            env = os.environ.copy()
+        cp = subprocess.run(cmd, cwd=str(tmp), capture_output=True, text=True, timeout=timeout, env=env)
+        return {"ran": True, "exit_code": cp.returncode, "stdout": cp.stdout, "stderr": cp.stderr, "timed_out": False}
+    except subprocess.TimeoutExpired as exc:
+        return {"ran": True, "exit_code": None, "stdout": exc.stdout or "", "stderr": exc.stderr or "", "timed_out": True}
+    except Exception as exc:
+        return {"ran": False, "exit_code": None, "stdout": "", "stderr": str(exc), "timed_out": False}
+
+
 def witness_passed(res):
     if res["timed_out"] or not res["ran"]:
         return False
@@ -87,12 +103,16 @@ def run_one(root: Path, quint: str, mutant: dict, prop: dict, timeout=60):
     target = mutant["target_model"]
     prop_module = prop["property_module"]
     witness = prop.get("witness_run")
+    is_falsified_finding = (prop.get("expected_outcome") or "passed") == "falsified"
     record = {
         "mutant_id": mid,
         "expected_violating_property": prop["property_id"],
         "target_model": target,
         "witness_run": witness,
+        "control_kind": "model-repair-control" if is_falsified_finding else "property-mutant",
         "killed": False,
+        "invalid": False,
+        "typecheck": None,
         "outcome": "inconclusive",
         "detail": None,
     }
@@ -124,6 +144,25 @@ def run_one(root: Path, quint: str, mutant: dict, prop: dict, timeout=60):
             record["detail"] = f"property module missing: {prop_module}"
             record["outcome"] = "failed"
             return record
+        # A mutant that fails to parse/typecheck is not evidence of a killed
+        # property; classify it separately and fail the gate.
+        tc = run_typecheck(quint, tmp, prop_module, timeout=timeout)
+        record["typecheck"] = {"ran": tc["ran"], "exit_code": tc["exit_code"],
+                               "timed_out": tc["timed_out"],
+                               "stderr_tail": (tc["stderr"] or "")[-300:]}
+        if tc["timed_out"]:
+            record["outcome"] = "inconclusive"
+            record["detail"] = "mutant typecheck timeout"
+            return record
+        if not tc["ran"]:
+            record["outcome"] = "failed"
+            record["detail"] = "mutant typecheck tool error"
+            return record
+        if tc["exit_code"] != 0:
+            record["outcome"] = "invalid_mutant"
+            record["invalid"] = True
+            record["detail"] = "mutant failed typecheck (not counted as killed)"
+            return record
         r = run_witness(quint, tmp, prop_module, witness, timeout=timeout)
         passed = witness_passed(r)
         if r["timed_out"]:
@@ -136,15 +175,17 @@ def run_one(root: Path, quint: str, mutant: dict, prop: dict, timeout=60):
             record["outcome"] = "survived"
             record["detail"] = "mutant witness run still passed"
         else:
-            # Witness failed -> mutant killed, but ensure failure is a genuine test failure marker.
+            # Typecheck passed, witness failed: require an explicit failure/exit marker.
             blob = (r["stdout"] or "") + (r["stderr"] or "")
-            if r["exit_code"] not in (0, 1, 2, 3) and "failed" not in blob.lower():
+            has_failure_marker = ("failed" in blob.lower() or "failing" in blob.lower()
+                                  or "violated" in blob.lower() or "error" in blob.lower())
+            if r["exit_code"] not in (0, 1, 2, 3) or not has_failure_marker:
                 record["outcome"] = "failed"
-                record["detail"] = f"unexpected exit {r['exit_code']}"
+                record["detail"] = f"no genuine test failure marker (exit {r['exit_code']})"
             else:
                 record["outcome"] = "killed"
                 record["killed"] = True
-                record["detail"] = "witness failed on mutant"
+                record["detail"] = "witness failed on typechecked mutant"
     return record
 
 
@@ -247,7 +288,19 @@ def main(argv=None):
     records = [r for r in records if r]
     killed = [r for r in records if r["killed"]]
     survived = [r for r in records if r["outcome"] == "survived"]
+    invalid = [r for r in records if r["outcome"] == "invalid_mutant"]
     failed = [r for r in records if r["outcome"] in ("failed", "inconclusive")]
+    control_kinds = {}
+    for r in records:
+        k = r.get("control_kind") or "property-mutant"
+        d = control_kinds.setdefault(k, {"total": 0, "killed": 0, "survived": 0, "invalid": 0})
+        d["total"] += 1
+        if r["killed"]:
+            d["killed"] += 1
+        if r["outcome"] == "survived":
+            d["survived"] += 1
+        if r["outcome"] == "invalid_mutant":
+            d["invalid"] += 1
     per_prop = {}
     for r in records:
         d = per_prop.setdefault(r["expected_violating_property"], {"total": 0, "killed": 0})
@@ -255,15 +308,23 @@ def main(argv=None):
         d["killed"] += 1 if r["killed"] else 0
     for d in per_prop.values():
         d["score"] = round(d["killed"] / d["total"], 4) if d["total"] else 0.0
-    ok = (not survived) and (not failed) and not unresolved_prop and len(records) == len(mutants)
+    ok = ((not survived) and (not failed) and (not invalid)
+          and not unresolved_prop and len(records) == len(mutants)
+          and len(killed) == len(records))
     res = {
         "schema_version": 1,
         "ok": ok,
         "total": len(records),
         "killed": len(killed),
         "survived": [r["mutant_id"] for r in survived],
+        "invalid_mutants": [r["mutant_id"] for r in invalid],
         "failed": [r["mutant_id"] for r in failed],
         "unresolved_property_mutants": unresolved_prop,
+        "control_kinds": dict(sorted(control_kinds.items())),
+        "equivalent_mutants": {
+            "declared": [],
+            "note": "No equivalent-mutant waiver is accepted: each mutant must typecheck and make its bound witness fail, except model-repair controls for expected-falsified findings.",
+        },
         "per_property": dict(sorted(per_prop.items())),
         "mutants": sorted(records, key=lambda x: x["mutant_id"]),
         "baseline_witnesses": len(baseline),
@@ -273,7 +334,7 @@ def main(argv=None):
     if args.json:
         print(json.dumps(res, indent=2, sort_keys=True))
     else:
-        print(json.dumps({k: res[k] for k in ("ok", "total", "killed", "survived", "failed")}, sort_keys=True))
+        print(json.dumps({k: res[k] for k in ("ok", "total", "killed", "survived", "invalid_mutants", "failed")}, sort_keys=True))
         for r in records:
             if not r["killed"]:
                 print("NOT KILLED", r["mutant_id"], r["outcome"], r.get("detail"))

@@ -25,10 +25,10 @@ import spec_registry  # noqa: E402
 SPEC = ROOT / "spec"
 
 ALLOWED_MODALITIES = {"MUST", "MUST NOT", "SHOULD", "SHOULD NOT", "MAY"}
-ALLOWED_KINDS = {"safety", "liveness", "relational", "refinement", "ambiguity", "mutation", "implementation-conformance"}
-ALLOWED_SCOPES = {"bounded", "inductive", "proof", "trace-replay"}
+ALLOWED_KINDS = {"safety", "liveness", "relational", "refinement", "ambiguity", "mutation", "implementation-conformance", "reference-oracle-self-test"}
+ALLOWED_SCOPES = {"bounded", "witness", "inductive", "proof", "trace-replay"}
 ALLOWED_OUTCOMES = {"passed", "falsified", "failed", "inconclusive", "unsupported", "skipped", "uncovered"}
-ALLOWED_CHECKERS = {"tlc", "apalache", "quint", "lean", "tlaps", "trace-validation", "implementation-conformance", "ambiguity-check"}
+ALLOWED_CHECKERS = {"tlc", "apalache", "quint", "lean", "tlaps", "trace-validation", "implementation-conformance", "reference-oracle-self-test", "ambiguity-check"}
 ALLOWED_PROP_STATUS = {"active", "draft", "proposed"}
 ALLOWED_CLAIM_STATUS = {"active", "draft", "proposed", "deprecated"}
 ALLOWED_RELATIONSHIPS = {"all_hold", "any", "conditional"}
@@ -118,8 +118,10 @@ def check_property_body(name: str, body: str, kind: str, errors: list, pid: str,
     if re.search(r"\bMap\s*\(", code_body) and not has_state:
         errors.append({"code": "STATIC_PROPERTY", "ref": pid, "message": f"{name} is a static map assertion"})
     if kind == "liveness":
-        if re.search(r"eventually\s*\(", code_body):
-            # only reject trivial checked above; require fairness-sensitive state reference
+        if re.search(r"eventually\s*\(\s*(?:true|false|-?\d+\s*[<>]=?\s*-?\d+)\s*\)", code_body, re.I):
+            errors.append({"code": "TRIVIAL_LIVENESS", "ref": pid, "message": f"{name} liveness uses trivial eventually"})
+        if re.search(r"\beventually\s*\(", code_body):
+            # Require a fairness/progress or declared-observation reference.
             if "progressEnabled" not in code_body and "fair" not in code_body.lower() and not liveness_keys:
                 errors.append({"code": "TRIVIAL_LIVENESS", "ref": pid, "message": f"{name} liveness does not reference fairness/progress premise"})
 
@@ -342,7 +344,9 @@ def validate_bundle(root: Path, docs: dict, *, check_registry_drift: bool = True
                 exp = unc.get("expiry")
                 if exp:
                     try:
-                        _dt.date.fromisoformat(str(exp))
+                        exp_date = _dt.date.fromisoformat(str(exp))
+                        if exp_date < _dt.date.today():
+                            add("EXPIRED_UNCOVERED", f"uncovered obligation {oid} expired on {exp}", oid)
                     except ValueError:
                         add("UNCOVERED_FIELDS", f"uncovered obligation {oid} expiry invalid: {exp}", oid)
         for pid in pids:
@@ -451,14 +455,14 @@ def validate_bundle(root: Path, docs: dict, *, check_registry_drift: bool = True
                 approved = bool(p.get("reviewer_approved")) and bool(p.get("non_mutation_testable_justification"))
                 if not approved:
                     add("MUTATION_COVERAGE", f"active ambiguity property {pid} lacks reviewer-approved justification", pid)
-        elif checker == "implementation-conformance":
+        elif checker in ("implementation-conformance", "reference-oracle-self-test"):
             nc = p.get("negative_control")
             if not nc or nc not in nc_by_id:
-                add("NEGATIVE_CONTROL", f"conformance property {pid} negative_control {nc} not found", pid)
+                add("NEGATIVE_CONTROL", f"oracle self-test property {pid} negative_control {nc} not found", pid)
             if p.get("status") == "active":
                 approved = bool(p.get("reviewer_approved")) and bool(p.get("non_mutation_testable_justification"))
                 if not approved:
-                    add("MUTATION_COVERAGE", f"active conformance property {pid} lacks reviewer-approved justification", pid)
+                    add("MUTATION_COVERAGE", f"active oracle self-test property {pid} lacks reviewer-approved justification", pid)
         # static statement hints
         if p.get("status") == "active" and kind == "liveness":
             if not p.get("expected_falsification") or not p.get("fairness_premise"):
@@ -554,11 +558,11 @@ def validate_bundle(root: Path, docs: dict, *, check_registry_drift: bool = True
                 if ob and ob.get("status") == "draft":
                     add("UNSUPPORTED_CLAIM", f"active claim {cid} references draft obligation {oid} without conditional status", cid)
             # universal wording over bounded properties
-            bounded_props = [prop_by_id[pid] for pid in cprops if pid in prop_by_id and (prop_by_id[pid].get("quantifiers") or {}).get("scope") == "bounded"]
+            bounded_props = [prop_by_id[pid] for pid in cprops if pid in prop_by_id and (prop_by_id[pid].get("quantifiers") or {}).get("scope") in ("bounded", "witness")]
             if bounded_props and UNIVERSAL_RE.search(c.get("statement", "") or ""):
                 add("UNSUPPORTED_CLAIM", f"active claim {cid} uses unbounded wording while depending on bounded properties", cid)
             non_ob_props = [prop_by_id.get(pid) for pid in cprops]
-            if not cobs and not all(p and p.get("kind") in {"ambiguity", "implementation-conformance"} for p in non_ob_props):
+            if not cobs and not all(p and p.get("kind") in {"ambiguity", "implementation-conformance", "reference-oracle-self-test"} for p in non_ob_props):
                 add("UNSUPPORTED_CLAIM", f"active claim {cid} owns no obligations", cid)
 
     summary = {
@@ -686,8 +690,27 @@ def run_self_tests(root: Path, docs: dict):
         p["formal_predicate"] = "P_STATIC_TEST"
     expect_reject("static map property", static_prop, "STATIC_PROPERTY")
 
+    def liveness_fixture(d):
+        """Return a liveness property fixture without relying on an active
+        liveness property existing in the current registry (temporal liveness
+        is not part of the active verification pipeline)."""
+        props = d["properties"]["properties"]
+        for x in props:
+            if x.get("kind") == "liveness":
+                return x
+        base = next(x for x in props if x.get("checker") == "quint" and x.get("kind") == "safety")
+        p = copy.deepcopy(base)
+        p["property_id"] = "P-SELFTEST-LIVENESS"
+        p["kind"] = "liveness"
+        p["status"] = "draft"
+        p["fairness_premise"] = "weak fairness premise (self-test fixture)"
+        p["liveness_observation"] = p.get("formal_predicate")
+        p["owning_obligation_ids"] = []
+        props.append(p)
+        return p
+
     def trivial_liveness(d, tx):
-        p = next(x for x in d["properties"]["properties"] if x["kind"] == "liveness")
+        p = liveness_fixture(d)
         mod = p["property_module"]
         base = tx.get(mod) or (root / mod).read_text()
         t = base.rsplit("}", 1)[0] + "\n  val P_LIVE_TRIVIAL = eventually(true)\n}\n"
@@ -696,12 +719,12 @@ def run_self_tests(root: Path, docs: dict):
     expect_reject("trivial liveness", trivial_liveness, "TRIVIAL_LIVENESS")
 
     def missing_fairness(d, tx):
-        p = next(x for x in d["properties"]["properties"] if x["kind"] == "liveness")
+        p = liveness_fixture(d)
         p["fairness_premise"] = ""
     expect_reject("liveness missing fairness premise", missing_fairness, "TRIVIAL_LIVENESS")
 
     def unfair_nc(d, tx):
-        p = next(x for x in d["properties"]["properties"] if x["kind"] == "liveness")
+        p = liveness_fixture(d)
         for m in d["mutants"]["mutants"]:
             if m["mutant_id"] == p["negative_control"]:
                 m["mutation"] = "irrelevant change"

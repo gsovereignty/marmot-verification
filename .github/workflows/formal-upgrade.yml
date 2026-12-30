@@ -1,10 +1,9 @@
 name: formal-upgrade
 
-# Manual toolchain upgrade / security review campaign. Skips with an explicit
-# notice when both pinned toolchain repository variables are unset; otherwise
-# fails closed unless the candidate checkout is clean, the pinned offline
-# toolchain archive verifies (including JDK 21, TLC 1.7.4 and Apalache 0.62.4),
-# and the full verification + independent evidence re-execution succeed.
+# Manual toolchain upgrade / security review campaign. Fails closed when the
+# pinned toolchain repository variables are unset or the archive fails to
+# verify (including JDK 21 and Apalache 0.62.4); succeeds only when the
+# candidate checkout is clean and full verification + independent re-execution succeed.
 
 on:
   workflow_dispatch:
@@ -35,25 +34,19 @@ jobs:
     outputs:
       configured: ${{ steps.check.outputs.configured }}
     steps:
-      - name: Check repository toolchain variables
+      - name: Require repository toolchain variables
         id: check
         env:
           TOOLCHAIN_URL: ${{ vars.MARMOT_FORMAL_TOOLS_URL }}
           TOOLCHAIN_SHA256: ${{ vars.MARMOT_FORMAL_TOOLS_SHA256 }}
         run: |
           set -euo pipefail
-          if [ -n "${TOOLCHAIN_URL:-}" ] && [ -n "${TOOLCHAIN_SHA256:-}" ]; then
-            echo "configured=true" >> "${GITHUB_OUTPUT}"
-            echo "Pinned hermetic toolchain repository variables are configured."
-            exit 0
+          if [ -z "${TOOLCHAIN_URL:-}" ] || [ -z "${TOOLCHAIN_SHA256:-}" ]; then
+            echo "ERROR: repository variables MARMOT_FORMAL_TOOLS_URL and MARMOT_FORMAL_TOOLS_SHA256 are required; upgrade verification fails closed instead of skipping." >&2
+            exit 1
           fi
-          echo "configured=false" >> "${GITHUB_OUTPUT}"
-          echo "::notice title=Full verification skipped::Repository variables MARMOT_FORMAL_TOOLS_URL and MARMOT_FORMAL_TOOLS_SHA256 are not configured; full verification jobs are skipped. The required formal-pr gate still runs."
-          {
-            echo "## Upgrade verification skipped"
-            echo ""
-            echo "Repository variables MARMOT_FORMAL_TOOLS_URL and MARMOT_FORMAL_TOOLS_SHA256 are not configured. Full verification jobs were skipped. Configure both variables with a pinned offline toolchain archive to enable this workflow; configured archives are verified and fail closed when missing or altered. The required formal-pr gate still runs."
-          } >> "${GITHUB_STEP_SUMMARY}"
+          echo "configured=true" >> "${GITHUB_OUTPUT}"
+          echo "Pinned hermetic toolchain repository variables are configured."
 
   upgrade-verification:
     name: Toolchain upgrade full verification and rollback record

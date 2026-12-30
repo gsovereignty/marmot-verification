@@ -93,10 +93,10 @@
     "unreported": []
   },
   "header": {
-    "adapter_id": "mdk",
-    "adapter_version": "conforming-conforming-fixture",
-    "implementation_commit": "conforming-fixture",
-    "implementation_tree_digest": "36fa4a99f37d0f1ba1589d8da2bfbbc029a1c817eda87d674a8cd2f14aebb3e7",
+    "adapter_id": "reference-conforming-adapter",
+    "adapter_version": "1.0.0",
+    "implementation_commit": "reference-model",
+    "implementation_tree_digest": "reference-oracle-tree",
     "model_revision": "formal-verification-spec-v2",
     "redaction_flags": {
       "identities_pseudonymized": true,
@@ -105,7 +105,7 @@
       "payload_plaintext_redacted": true,
       "synthetic_only": true
     },
-    "run_id": "run-36d04c044f7566dba95f1bf6",
+    "run_id": "run-4f3952cc366f6b5eaf9fd489",
     "scenario_id": "REG-M-09-after",
     "scenario_seed": 0,
     "spec_commit": "2f213a42850c",

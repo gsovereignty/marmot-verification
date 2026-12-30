@@ -1,404 +1,454 @@
 schema_version: 1
 mutants:
-  - mutant_id: MUT-CONV-DEPTH-01
-    target_model: protocol/convergence.qnt
-    mutation: "Disallow all-self-update branches in eligibility (blocks the self-update reversal finding)."
-    expected_violating_property: P-CONV-DEPTH-01
-    expected_counterexample_class: "Self-update elongation branch becomes ineligible and finding witness fails"
-    must_be_killed: true
-    patches:
-      - search: "ids.filter(id => eligibleBranch(branchMap.get(id), base, anchor))"
-        replace: "ids.filter(id => eligibleBranch(branchMap.get(id), base, anchor) and not(branchMap.get(id).all_self_update))"
-  - mutant_id: MUT-CONV-PART-01
-    target_model: protocol/convergence.qnt
-    mutation: "Pin pass_base to retained anchor instead of local canonical tip."
-    expected_violating_property: P-CONV-PART-01
-    expected_counterexample_class: "Partition divergence witness no longer diverges"
-    must_be_killed: true
-    patches:
-      - search: "cl.with(\"pass_base\", cl.tip_epoch).with(\"phase\", 1)"
-        replace: "cl.with(\"pass_base\", cl.retained_anchor).with(\"phase\", 1)"
-  - mutant_id: MUT-CONV-AGREE-01
-    target_model: protocol/convergence.qnt
-    mutation: "Second client resolves a different branch when frozen input has multiple branches."
-    expected_violating_property: P-CONV-AGREE-01
-    expected_counterexample_class: "Two clients with equal base and frozen input select different branches"
-    must_be_killed: true
-    patches:
-      - search: "pure def modelWinner(cl: Client, branchMap: int -> Branch): int =\n    selectWinnerAt(branchMap, cl.frozen, cl.pass_base, cl.retained_anchor)"
-        replace: "pure def modelWinner(cl: Client, branchMap: int -> Branch): int =\n    if (cl.id == \"c2\" and cl.frozen.size() > 1) cl.frozen.fold(0, (acc, id) => if (id > acc) id else acc) else selectWinnerAt(branchMap, cl.frozen, cl.pass_base, cl.retained_anchor)"
-  - mutant_id: MUT-CONV-ORDER-01
-    target_model: protocol/convergence.qnt
-    mutation: "Reverse privileged-before-ordinary tie-break direction."
-    expected_violating_property: P-CONV-ORDER-01
-    expected_counterexample_class: "Tie-break selects ordinary branch instead of privileged branch"
-    must_be_killed: true
-    patches:
-      - search: "a.tip_priority < b.tip_priority"
-        replace: "a.tip_priority > b.tip_priority"
-  - mutant_id: MUT-CONV-FORK-01
-    target_model: protocol/convergence.qnt
-    mutation: "Derive fork_epoch from shared prefix minimum instead of divergence epoch."
-    expected_violating_property: P-CONV-FORK-01
-    expected_counterexample_class: "fork_epoch differs from divergence_epoch on shared-prefix branch"
-    must_be_killed: true
-    patches:
-      - search: "pure def forkEpochRule(spec: BranchSpec): int = spec.divergence_epoch"
-        replace: "pure def forkEpochRule(spec: BranchSpec): int = spec.prefix_min_epoch"
-  - mutant_id: MUT-CONV-PARENT-01
-    target_model: protocol/convergence.qnt
-    mutation: "Classify missing-parent candidate authentication failure as terminal invalidated."
-    expected_violating_property: P-CONV-PARENT-01
-    expected_counterexample_class: "Missing-parent commit terminalized before parent arrival"
-    must_be_killed: true
-    patches:
-      - search: "pure def missingParentDisposition(c: Commit): str =\n    if (not(c.parent_present)) Deferred"
-        replace: "pure def missingParentDisposition(c: Commit): str =\n    if (not(c.parent_present)) Invalidated"
-  - mutant_id: MUT-CONV-CLOCK-01
-    target_model: protocol/convergence.qnt
-    mutation: "Disable application delivery past-epoch window check."
-    expected_violating_property: P-CONV-CLOCK-01
-    expected_counterexample_class: "Expired application message delivered relative to selected tip"
-    must_be_killed: true
-    patches:
-      - search: "if (selectedBranch.tip_epoch - m.mls_epoch > AppPayloadPastEpochLimit) Stale"
-        replace: "if (false) Stale"
-  - mutant_id: MUT-CONV-SOURCE-EPOCH-01
-    target_model: protocol/convergence.qnt
-    mutation: "Use fork_epoch instead of authenticated source_epoch for deferred expiry."
-    expected_violating_property: P-CONV-SOURCE-EPOCH-01
-    expected_counterexample_class: "Deferred expiry verdict differs when source_epoch != fork_epoch"
-    must_be_killed: true
-    patches:
-      - search: "pure def deferredExpiredRule(clientTip: int, c: Commit): bool =\n    clientTip - c.source_epoch > MaxRewind"
-        replace: "pure def deferredExpiredRule(clientTip: int, c: Commit): bool =\n    clientTip - c.fork_epoch > MaxRewind"
-  - mutant_id: MUT-CONV-DISP-01
-    target_model: protocol/convergence.qnt
-    mutation: "Defer application messages decrypting only on losing eligible branch instead of invalidating."
-    expected_violating_property: P-CONV-DISP-01
-    expected_counterexample_class: "Losing branch app message deferred instead of invalidated"
-    must_be_killed: true
-    patches:
-      - search: "else if (losingBranchDecrypts(cl, m, branchMap)) Invalidated"
-        replace: "else if (losingBranchDecrypts(cl, m, branchMap)) Deferred"
-  - mutant_id: MUT-CONV-LIVE-01
-    target_model: protocol/convergence.qnt
-    mutation: "Disable progress fairness premise at initialization (unfair schedule negative control)."
-    expected_violating_property: P-CONV-LIVE-01
-    expected_counterexample_class: "Fair progress actions disabled so liveness witness cannot settle"
-    must_be_killed: true
-    patches:
-      - search: "progressEnabled: true"
-        replace: "progressEnabled: false"
-  - mutant_id: MUT-WIT-QUORUM-01
-    target_model: protocol/app_witness.qnt
-    mutation: "Require two qualifying epochs instead of configured quorum epochs."
-    expected_violating_property: P-WIT-QUORUM-01
-    expected_counterexample_class: "Two-sender epoch fails to meet quorum"
-    must_be_killed: true
-    patches:
-      - search: "qualifyingEpochsRule(b, msgs) >= WitnessQuorumEpochs"
-        replace: "qualifyingEpochsRule(b, msgs) >= WitnessQuorumEpochs + 1"
-  - mutant_id: MUT-WIT-DISTINCT-01
-    target_model: protocol/app_witness.qnt
-    mutation: "Count sender leaves as distinct witness identities instead of account identities."
-    expected_violating_property: P-WIT-DISTINCT-01
-    expected_counterexample_class: "Two leaves of one account satisfy two-account quorum"
-    must_be_killed: true
-    patches:
-      - search: ".map(mid => msgs.get(mid).sender_account)"
-        replace: ".map(mid => if (msgs.get(mid).sender_leaf == 0) \"L0\" else \"L1\")"
-  - mutant_id: MUT-WIT-WINDOW-01
-    target_model: protocol/app_witness.qnt
-    mutation: "Count witnesses at fork_epoch as in-window."
-    expected_violating_property: P-WIT-WINDOW-01
-    expected_counterexample_class: "Witness at fork_epoch counted toward quorum"
-    must_be_killed: true
-    patches:
-      - search: "w.branch_epoch > b.fork_epoch and b.tip_epoch - w.branch_epoch <= AppPayloadPastEpochLimit"
-        replace: "w.branch_epoch >= b.fork_epoch and b.tip_epoch - w.branch_epoch <= AppPayloadPastEpochLimit"
-  - mutant_id: MUT-WIT-POSTFORK-01
-    target_model: protocol/app_witness.qnt
-    mutation: "Reject post-fork witnesses in qualifying account filter (restricts post-fork manufacture)."
-    expected_violating_property: P-WIT-POSTFORK-01
-    expected_counterexample_class: "Post-fork witnesses no longer reach quorum in finding run"
-    must_be_killed: true
-    patches:
-      - search: "w.valid_payload and w.branch == b.id and w.branch_epoch == ep and"
-        replace: "w.valid_payload and not(w.created_after_fork) and w.branch == b.id and w.branch_epoch == ep and"
-  - mutant_id: MUT-INB-DEFER-01
-    target_model: protocol/inbound.qnt
-    mutation: "Classify missing-parent messages as invalidated terminal."
-    expected_violating_property: P-INB-DEFER-01
-    expected_counterexample_class: "Missing-parent message terminalized as invalidated"
-    must_be_killed: true
-    patches:
-      - search: "else if (not(m.parent_present) or not(m.parent_auth_ok)) Deferred"
-        replace: "else if (not(m.parent_present) or not(m.parent_auth_ok)) Invalidated"
-  - mutant_id: MUT-INB-AUTH-01
-    target_model: protocol/inbound.qnt
-    mutation: "Classify authorization failure after parent authentication as deferred."
-    expected_violating_property: P-INB-AUTH-01
-    expected_counterexample_class: "Authorization failure deferred instead of terminal"
-    must_be_killed: true
-    patches:
-      - search: "else if (not(m.authz_ok)) AuthorizationFailed"
-        replace: "else if (not(m.authz_ok)) Deferred"
-  - mutant_id: MUT-INB-STALE-01
-    target_model: protocol/inbound.qnt
-    mutation: "Disable source_epoch below anchor stale classification."
-    expected_violating_property: P-INB-STALE-01
-    expected_counterexample_class: "Message below retained anchor accepted instead of stale"
-    must_be_killed: true
-    patches:
-      - search: "else if (m.source_epoch < anchor) Stale"
-        replace: "else if (m.source_epoch < anchor and false) Stale"
-  - mutant_id: MUT-RET-SOURCE-EPOCH-01
-    target_model: protocol/retained_history.qnt
-    mutation: "Use fork_epoch instead of source_epoch in deferred expiry."
-    expected_violating_property: P-RET-ANCHOR-01
-    expected_counterexample_class: "Deferred commit becomes stale early when fork_epoch is older than source_epoch"
-    must_be_killed: true
-    patches:
-      - search: "tip - c.source_epoch > MaxRewind"
-        replace: "tip - c.fork_epoch > MaxRewind"
-  - mutant_id: MUT-RET-APPWIN-01
-    target_model: protocol/retained_history.qnt
-    mutation: "Use pre-apply previous tip as delivery window reference."
-    expected_violating_property: P-RET-APPWIN-01
-    expected_counterexample_class: "Application message outside selected-tip window is delivered using previous tip"
-    must_be_killed: true
-    patches:
-      - search: "pure def deliveryReferenceTip(selectedTip: int, previousTip: int): int =\n    selectedTip"
-        replace: "pure def deliveryReferenceTip(selectedTip: int, previousTip: int): int =\n    previousTip"
-  - mutant_id: MUT-RET-RECLASS-01
-    target_model: protocol/retained_history.qnt
-    mutation: "Do not update deferred commit dispositions on tip advance."
-    expected_violating_property: P-RET-RECLASS-01
-    expected_counterexample_class: "Deferred commit removed from deferred set but disposition remains deferred"
-    must_be_killed: true
-    patches:
-      - search: ".with(\"dispositions\", newDisp)"
-        replace: ".with(\"dispositions\", s.dispositions)"
-  - mutant_id: MUT-LIFE-RECOVER-01
-    target_model: protocol/lifecycle.qnt
-    mutation: "Candidate admission jumps directly to Stable instead of observable Recovering."
-    expected_violating_property: P-LIFE-RECOVER-01
-    expected_counterexample_class: "Recovering never observable after candidate admission"
-    must_be_killed: true
-    patches:
-      - search: "val nextLifecycle = Recovering"
-        replace: "val nextLifecycle = Stable"
-  - mutant_id: MUT-LIFE-TERM-01
-    target_model: protocol/lifecycle.qnt
-    mutation: "Do not mark lifecycle terminal on selectTerminal."
-    expected_violating_property: P-LIFE-TERM-01
-    expected_counterexample_class: "Disbanded lifecycle retains non-terminal marker"
-    must_be_killed: true
-    patches:
-      - search: ".with(\"terminal\", true)"
-        replace: ".with(\"terminal\", false)"
-  - mutant_id: MUT-LIFE-TRANS-01
-    target_model: protocol/lifecycle.qnt
-    mutation: "Record an illegal Recovering->PendingPublish transition in selectContinue."
-    expected_violating_property: P-LIFE-TRANS-01
-    expected_counterexample_class: "Illegal transition pair observed"
-    must_be_killed: true
-    patches:
-      - search: "val destination = Stable"
-        replace: "val destination = PendingPublish"
-  - mutant_id: MUT-LIFE-SUPPRESS-01
-    target_model: protocol/lifecycle.qnt
-    mutation: "Never detect duplicate presentation rows."
-    expected_violating_property: P-LIFE-SUPPRESS-01
-    expected_counterexample_class: "Duplicate presentation row added instead of suppressed"
-    must_be_killed: true
-    patches:
-      - search: "val duplicate = s.presented_rows.contains(rowId)"
-        replace: "val duplicate = false"
-  - mutant_id: MUT-REINIT-DEADLINE-01
-    target_model: protocol/reinit.qnt
-    mutation: "Include unstaged offers in primary creator staged offer filter."
-    expected_violating_property: P-REINIT-DEADLINE-01
-    expected_counterexample_class: "Deadline includes unselectable unstaged offer"
-    must_be_killed: true
-    patches:
-      - search: "if (st.primary_creator) o.staged else"
-        replace: "if (st.primary_creator) true else"
-  - mutant_id: MUT-REINIT-ATOMIC-01
-    target_model: protocol/reinit.qnt
-    mutation: "Fail to erase resumption PSK on G_new install."
-    expected_violating_property: P-REINIT-ATOMIC-01
-    expected_counterexample_class: "G_new installed with PSK still present"
-    must_be_killed: true
-    patches:
-      - search: ".with(\"gnew_installed\", true)\n        .with(\"psk_present\", false)"
-        replace: ".with(\"gnew_installed\", true)\n        .with(\"psk_present\", true)"
-  - mutant_id: MUT-REINIT-WELCOME-01
-    target_model: protocol/reinit.qnt
-    mutation: "Treat Disbanded predecessor mismatch as ordinary join."
-    expected_violating_property: P-REINIT-WELCOME-01
-    expected_counterexample_class: "Disbanded predecessor external non-ReInit Welcome accepted as ordinary join"
-    must_be_killed: true
-    patches:
-      - search: "else if (st.old_status == \"Disbanded\" and w.has_0x8010 and w.old_group_matches_disbanded) \"ReInitPredecessorMismatch\""
-        replace: "else if (st.old_status == \"Disbanded\" and w.has_0x8010 and w.old_group_matches_disbanded) \"ordinary_join\""
-  - mutant_id: MUT-AUTHZ-SELF-01
-    target_model: protocol/authz.qnt
-    mutation: "Allow active admin sender in SelfRemove proposal."
-    expected_violating_property: P-AUTHZ-AUTH-01
-    expected_counterexample_class: "Admin SelfRemove accepted"
-    must_be_killed: true
-    patches:
-      - search: "not(c.sender.in(c.source_admins)) and"
-        replace: "true and"
-  - mutant_id: MUT-AUTHZ-SOURCE-EPOCH-01
-    target_model: protocol/authz.qnt
-    mutation: "Check committer admin status against current admins instead of authenticated source_epoch admin set."
-    expected_violating_property: P-AUTHZ-AUTH-01
-    expected_counterexample_class: "Privileged commit accepted by member not admin in source-epoch state but admin in current state"
-    must_be_killed: true
-    patches:
-      - search: "(not(isPrivileged(c.kind)) or c.committer.in(c.source_admins))"
-        replace: "(not(isPrivileged(c.kind)) or c.committer.in(admins))"
-  - mutant_id: MUT-AUTHZ-DISBAND-01
-    target_model: protocol/authz.qnt
-    mutation: "Accept standalone disband lifecycle proposal shape."
-    expected_violating_property: P-AUTHZ-AUTH-01
-    expected_counterexample_class: "Standalone disband proposal accepted"
-    must_be_killed: true
-    patches:
-      - search: "(c.shape == \"inline\" and\n         c.lifecycle_required"
-        replace: "(c.shape != \"by_reference\" and\n         c.lifecycle_required"
-  - mutant_id: MUT-AUTHZ-COUPLE-01
-    target_model: protocol/authz.qnt
-    mutation: "Remove does not drop target from admins."
-    expected_violating_property: P-AUTHZ-COUPLE-01
-    expected_counterexample_class: "Removed admin remains in admins while absent from members"
-    must_be_killed: true
-    patches:
-      - search: "else if (c.kind == \"grant\") s.admins.union(Set(c.target))\n      else if (c.kind == \"remove\") s.admins.exclude(Set(c.target))"
-        replace: "else if (c.kind == \"grant\") s.admins.union(Set(c.target))\n      else if (c.kind == \"remove\") s.admins"
-  - mutant_id: MUT-AUTHZ-DISP-01
-    target_model: protocol/authz.qnt
-    mutation: "Invert accepted and rejected commit dispositions."
-    expected_violating_property: P-AUTHZ-DISP-01
-    expected_counterexample_class: "Disposition disagrees with applied effect set"
-    must_be_killed: true
-    patches:
-      - search: "s.dispositions.put(c.id, if (ok) Accepted else AuthorizationFailed)"
-        replace: "s.dispositions.put(c.id, if (ok) AuthorizationFailed else Accepted)"
-  - mutant_id: MUT-AUTHZ-TERMINAL-01
-    target_model: protocol/authz.qnt
-    mutation: "Allow commits after terminal lifecycle."
-    expected_violating_property: P-AUTHZ-TERMINAL-01
-    expected_counterexample_class: "Commit accepted after Disbanded terminal state"
-    must_be_killed: true
-    patches:
-      - search: "    all {\n      not(terminal),\n      c.source_epoch == epoch,"
-        replace: "    all {\n      true,\n      c.source_epoch == epoch,"
-  - mutant_id: MUT-COMP-ELIG-01
-    target_model: protocol/components.qnt
-    mutation: "Activation eligibility uses exists instead of forall over non-blank leaves."
-    expected_violating_property: P-COMP-ACT-01
-    expected_counterexample_class: "Component activates with only one leaf supporting it"
-    must_be_killed: true
-    patches:
-      - search: "nonBlankLeaves(st.support, st.leaves).forall(l => st.support.get(l).contains(id))"
-        replace: "nonBlankLeaves(st.support, st.leaves).exists(l => st.support.get(l).contains(id))"
-  - mutant_id: MUT-COMP-UNKNOWN-01
-    target_model: protocol/components.qnt
-    mutation: "Unknown component update bypasses fail-closed category."
-    expected_violating_property: P-COMP-UNKNOWN-01
-    expected_counterexample_class: "Unknown component update not classified unknown_fail_closed"
-    must_be_killed: true
-    patches:
-      - search: "if (not(u.component.in(Registered))) \"unknown_fail_closed\""
-        replace: "if (false) \"unknown_fail_closed\""
-  - mutant_id: MUT-COMP-DET-01
-    target_model: protocol/components.qnt
-    mutation: "Treat duplicate update id as a fresh update."
-    expected_violating_property: P-COMP-DET-01
-    expected_counterexample_class: "Duplicate update reapplied instead of ignored"
-    must_be_killed: true
-    patches:
-      - search: "else if (st.applied_updates.contains(u.id)) \"duplicate_ignored\""
-        replace: "else if (st.applied_updates.contains(u.id)) \"updated\""
-  - mutant_id: MUT-PAY-CANON-01
-    target_model: protocol/payload_encoding.qnt
-    mutation: "Strict decoding ignores canonical byte flags (accepts noncanonical bytes)."
-    expected_violating_property: P-PAY-CANON-01
-    expected_counterexample_class: "Noncanonical payload accepted under strict mode"
-    must_be_killed: true
-    patches:
-      - search: "p.order_canonical and p.whitespace_canonical and p.escape_canonical and p.numeric_canonical and\n    p.bytes_equal_reencoding and not(p.duplicate_keys) and not(p.has_sig) and"
-        replace: "not(p.duplicate_keys) and not(p.has_sig) and"
-  - mutant_id: MUT-PAY-DUP-01
-    target_model: protocol/payload_encoding.qnt
-    mutation: "Accept duplicate JSON keys as valid canonical payload."
-    expected_violating_property: P-PAY-STRUCT-01
-    expected_counterexample_class: "Duplicate-key payload accepted"
-    must_be_killed: true
-    patches:
-      - search: "if (p.duplicate_keys) \"invalid_duplicate_key\""
-        replace: "if (false) \"invalid_duplicate_key\""
-      - search: "p.bytes_equal_reencoding and not(p.duplicate_keys) and not(p.has_sig) and"
-        replace: "p.bytes_equal_reencoding and not(p.has_sig) and"
-      - search: "not(p.duplicate_keys) and not(p.has_sig) and not(p.unknown_top_level) and"
-        replace: "not(p.has_sig) and not(p.unknown_top_level) and"
-  - mutant_id: MUT-PAY-WITNESS-01
-    target_model: protocol/payload_encoding.qnt
-    mutation: "Allow witness counting under lax decode mode."
-    expected_violating_property: P-PAY-WITNESS-01
-    expected_counterexample_class: "Noncanonical payload counted as witness in lax mode"
-    must_be_killed: true
-    patches:
-      - search: "acceptedRule(mode, p) and mode == \"strict\""
-        replace: "acceptedRule(mode, p)"
-  - mutant_id: MUT-PAY-AGREE-01
-    target_model: protocol/payload_encoding.qnt
-    mutation: "Make strict decoding identical to lax decoding so modes agree."
-    expected_violating_property: P-PAY-AGREE-01
-    expected_counterexample_class: "Noncanonical payload no longer separates strict and lax modes"
-    must_be_killed: true
-    patches:
-      - search: "p.order_canonical and p.whitespace_canonical and p.escape_canonical and p.numeric_canonical and\n    p.bytes_equal_reencoding and not(p.duplicate_keys) and not(p.has_sig) and"
-        replace: "not(p.duplicate_keys) and not(p.has_sig) and"
-  - mutant_id: MUT-AGENT-TAG-01
-    target_model: protocol/agents.qnt
-    mutation: "Treat one or more phase tags as single phase tag."
-    expected_violating_property: P-AGENT-TAG-01
-    expected_counterexample_class: "Repeated phase tag classified as commentary"
-    must_be_killed: true
-    patches:
-      - search: "tagCount(m.tags, \"phase\") == 1"
-        replace: "tagCount(m.tags, \"phase\") >= 1"
-      - search: "if (tagCount(tags, name) == 1)"
-        replace: "if (tagCount(tags, name) >= 1)"
-  - mutant_id: MUT-AGENT-KEY-01
-    target_model: protocol/agents.qnt
-    mutation: "Accept case-insensitively compared account key."
-    expected_violating_property: P-AGENT-KEY-01
-    expected_counterexample_class: "Case-insensitive key accepted as valid"
-    must_be_killed: true
-    patches:
-      - search: "if (keyValidRule(k) and k.exact_compare) \"valid_key\" else \"invalid_key\""
-        replace: "if (keyValidRule(k)) \"valid_key\" else \"invalid_key\""
-  - mutant_id: MUT-AGENT-SETTING-01
-    target_model: protocol/agents.qnt
-    mutation: "Fabricate hardcoded harness setting options when absent."
-    expected_violating_property: P-AGENT-SETTING-01
-    expected_counterexample_class: "Absent setting options display fabricated codex/claude options"
-    must_be_killed: true
-    patches:
-      - search: ".with(\"presented\", if (st.options_present) st.options else Set())"
-        replace: ".with(\"presented\", if (st.options_present) st.options else Set(\"codex\", \"claude\"))"
-  - mutant_id: MUT-CONV-WITNESS-01
-    target_model: protocol/app_witness.qnt
-    mutation: "Require one more qualifying epoch than configured quorum (weakens witness policy)."
-    expected_violating_property: P-CONV-WITNESS-01
-    expected_counterexample_class: "Two-sender witness epoch fails to meet quorum"
-    must_be_killed: true
-    patches:
-      - search: "qualifyingEpochsRule(b, msgs) >= WitnessQuorumEpochs"
-        replace: "qualifyingEpochsRule(b, msgs) >= WitnessQuorumEpochs + 1"
+- mutant_id: MUT-CONV-DEPTH-01
+  target_model: protocol/convergence.qnt
+  mutation: Disallow all-self-update branches in eligibility (blocks the self-update
+    reversal finding).
+  expected_violating_property: P-CONV-DEPTH-01
+  expected_counterexample_class: Self-update elongation branch becomes ineligible
+    and finding witness fails
+  must_be_killed: true
+  patches:
+  - search: ids.filter(id => branchMap.keys().contains(id) and eligibleBranch(branchMap.get(id),
+      base, anchor))
+    replace: ids.filter(id => branchMap.keys().contains(id) and eligibleBranch(branchMap.get(id),
+      base, anchor) and not(branchMap.get(id).all_self_update))
+- mutant_id: MUT-CONV-PART-01
+  target_model: protocol/convergence.qnt
+  mutation: Pin pass_base to retained anchor instead of local canonical tip.
+  expected_violating_property: P-CONV-PART-01
+  expected_counterexample_class: Partition divergence witness no longer diverges
+  must_be_killed: true
+  patches:
+  - search: cl.with("pass_base", cl.tip_epoch).with("phase", 1)
+    replace: cl.with("pass_base", cl.retained_anchor).with("phase", 1)
+- mutant_id: MUT-CONV-AGREE-01
+  target_model: protocol/convergence.qnt
+  mutation: Second client resolves a different branch when frozen input has multiple
+    branches.
+  expected_violating_property: P-CONV-AGREE-01
+  expected_counterexample_class: Two clients with equal base and frozen input select
+    different branches
+  must_be_killed: true
+  patches:
+  - search: "pure def modelWinner(cl: Client, branchMap: int -> Branch): int =\n \
+      \   selectWinnerAt(branchMap, cl.frozen, cl.pass_base, cl.retained_anchor)"
+    replace: "pure def modelWinner(cl: Client, branchMap: int -> Branch): int =\n\
+      \    if (cl.id == \"c2\" and cl.frozen.size() > 1) cl.frozen.fold(0, (acc, id)\
+      \ => if (id > acc) id else acc) else selectWinnerAt(branchMap, cl.frozen, cl.pass_base,\
+      \ cl.retained_anchor)"
+- mutant_id: MUT-CONV-ORDER-01
+  target_model: protocol/convergence.qnt
+  mutation: Reverse privileged-before-ordinary tie-break direction.
+  expected_violating_property: P-CONV-ORDER-01
+  expected_counterexample_class: Tie-break selects ordinary branch instead of privileged
+    branch
+  must_be_killed: true
+  patches:
+  - search: a.tip_priority < b.tip_priority
+    replace: a.tip_priority > b.tip_priority
+- mutant_id: MUT-CONV-FORK-01
+  target_model: protocol/convergence.qnt
+  mutation: Set branch fork_epoch to the base epoch instead of the divergence epoch.
+  expected_violating_property: P-CONV-FORK-01
+  expected_counterexample_class: Branch fork_epoch collapses to base and no longer
+    matches canonical prefix length
+  must_be_killed: true
+  patches:
+  - search: 'fork_epoch: spec.fork_epoch,'
+    replace: 'fork_epoch: spec.base,'
+- mutant_id: MUT-CONV-PARENT-01
+  target_model: protocol/convergence.qnt
+  mutation: Classify missing-parent candidate authentication failure as terminal invalidated.
+  expected_violating_property: P-CONV-PARENT-01
+  expected_counterexample_class: Missing-parent commit terminalized before parent
+    arrival
+  must_be_killed: true
+  patches:
+  - search: if (cl.tip_epoch - c.source_epoch > MaxRewind) Stale else Deferred
+    replace: if (cl.tip_epoch - c.source_epoch > MaxRewind) Stale else Invalidated
+- mutant_id: MUT-CONV-CLOCK-01
+  target_model: protocol/convergence.qnt
+  mutation: Disable application delivery past-epoch window check.
+  expected_violating_property: P-CONV-CLOCK-01
+  expected_counterexample_class: Expired application message delivered relative to
+    selected tip
+  must_be_killed: true
+  patches:
+  - search: if (selectedBranch.tip_epoch - m.mls_epoch > AppPayloadPastEpochLimit)
+      Stale
+    replace: if (false) Stale
+- mutant_id: MUT-CONV-SOURCE-EPOCH-01
+  target_model: protocol/convergence.qnt
+  mutation: Use fork_epoch instead of authenticated source_epoch for deferred expiry.
+  expected_violating_property: P-CONV-SOURCE-EPOCH-01
+  expected_counterexample_class: Deferred expiry verdict differs when source_epoch
+    != fork_epoch
+  must_be_killed: true
+  patches:
+  - search: cl.tip_epoch - c.source_epoch > MaxRewind
+    replace: cl.tip_epoch - c.fork_epoch > MaxRewind
+  - search: newTip - commits.get(cid).source_epoch > MaxRewind
+    replace: newTip - commits.get(cid).fork_epoch > MaxRewind
+- mutant_id: MUT-CONV-DISP-01
+  target_model: protocol/convergence.qnt
+  mutation: Defer application messages decrypting only on losing eligible branch instead
+    of invalidating.
+  expected_violating_property: P-CONV-DISP-01
+  expected_counterexample_class: Losing branch app message deferred instead of invalidated
+  must_be_killed: true
+  patches:
+  - search: else if (losingBranchDecrypts(cl, m, branchMap)) Invalidated
+    replace: else if (losingBranchDecrypts(cl, m, branchMap)) Deferred
+- mutant_id: MUT-CONV-LIVE-01
+  target_model: protocol/convergence.qnt
+  mutation: Disable progress fairness premise at initialization (unfair schedule negative
+    control).
+  expected_violating_property: P-CONV-LIVE-01
+  expected_counterexample_class: Fair progress actions disabled so liveness witness
+    cannot settle
+  must_be_killed: true
+  patches:
+  - search: 'progressEnabled: true'
+    replace: 'progressEnabled: false'
+- mutant_id: MUT-WIT-QUORUM-01
+  target_model: protocol/app_witness.qnt
+  mutation: Require two qualifying epochs instead of configured quorum epochs.
+  expected_violating_property: P-WIT-QUORUM-01
+  expected_counterexample_class: Two-sender epoch fails to meet quorum
+  must_be_killed: true
+  patches:
+  - search: qualifyingEpochsRule(b, msgs) >= WitnessQuorumEpochs
+    replace: qualifyingEpochsRule(b, msgs) >= WitnessQuorumEpochs + 1
+- mutant_id: MUT-WIT-DISTINCT-01
+  target_model: protocol/app_witness.qnt
+  mutation: Count sender leaves as distinct witness identities instead of account
+    identities.
+  expected_violating_property: P-WIT-DISTINCT-01
+  expected_counterexample_class: Two leaves of one account satisfy two-account quorum
+  must_be_killed: true
+  patches:
+  - search: .map(mid => msgs.get(mid).sender_account)
+    replace: .map(mid => if (msgs.get(mid).sender_leaf == 0) "L0" else "L1")
+- mutant_id: MUT-WIT-WINDOW-01
+  target_model: protocol/app_witness.qnt
+  mutation: Count witnesses at fork_epoch as in-window.
+  expected_violating_property: P-WIT-WINDOW-01
+  expected_counterexample_class: Witness at fork_epoch counted toward quorum
+  must_be_killed: true
+  patches:
+  - search: "        w.valid_payload and w.branch == b.id and w.branch_epoch == ep\
+      \ and\n        w.branch_epoch > b.fork_epoch and w.branch_epoch <= b.tip_epoch\
+      \ and"
+    replace: "        w.valid_payload and w.branch == b.id and w.branch_epoch == ep\
+      \ and\n        w.branch_epoch >= b.fork_epoch and w.branch_epoch <= b.tip_epoch\
+      \ and"
+  - search: "    w.valid_payload and w.branch == b.id and w.branch_epoch > b.fork_epoch\
+      \ and\n    w.branch_epoch <= b.tip_epoch and b.tip_epoch - w.branch_epoch <=\
+      \ AppPayloadPastEpochLimit"
+    replace: "    w.valid_payload and w.branch == b.id and w.branch_epoch >= b.fork_epoch\
+      \ and\n    w.branch_epoch <= b.tip_epoch and b.tip_epoch - w.branch_epoch <=\
+      \ AppPayloadPastEpochLimit"
+- mutant_id: MUT-INB-DEFER-01
+  target_model: protocol/inbound.qnt
+  mutation: Classify missing-parent messages as invalidated terminal.
+  expected_violating_property: P-INB-DEFER-01
+  expected_counterexample_class: Missing-parent message terminalized as invalidated
+  must_be_killed: true
+  patches:
+  - search: else if (not(m.parent_present) or not(m.parent_auth_ok)) Deferred
+    replace: else if (not(m.parent_present) or not(m.parent_auth_ok)) Invalidated
+- mutant_id: MUT-INB-AUTH-01
+  target_model: protocol/inbound.qnt
+  mutation: Classify authorization failure after parent authentication as deferred.
+  expected_violating_property: P-INB-AUTH-01
+  expected_counterexample_class: Authorization failure deferred instead of terminal
+  must_be_killed: true
+  patches:
+  - search: else if (not(m.authz_ok)) AuthorizationFailed
+    replace: else if (not(m.authz_ok)) Deferred
+- mutant_id: MUT-INB-STALE-01
+  target_model: protocol/inbound.qnt
+  mutation: Disable source_epoch below anchor stale classification.
+  expected_violating_property: P-INB-STALE-01
+  expected_counterexample_class: Message below retained anchor accepted instead of
+    stale
+  must_be_killed: true
+  patches:
+  - search: else if (m.source_epoch < anchor) Stale
+    replace: else if (m.source_epoch < anchor and false) Stale
+- mutant_id: MUT-RET-SOURCE-EPOCH-01
+  target_model: protocol/retained_history.qnt
+  mutation: Use fork_epoch instead of source_epoch in deferred expiry.
+  expected_violating_property: P-RET-ANCHOR-01
+  expected_counterexample_class: Deferred commit becomes stale early when fork_epoch
+    is older than source_epoch
+  must_be_killed: true
+  patches:
+  - search: tip - c.source_epoch > MaxRewind
+    replace: tip - c.fork_epoch > MaxRewind
+- mutant_id: MUT-RET-APPWIN-01
+  target_model: protocol/retained_history.qnt
+  mutation: Use pre-apply previous tip as delivery window reference.
+  expected_violating_property: P-RET-APPWIN-01
+  expected_counterexample_class: Application message outside selected-tip window is
+    delivered using previous tip
+  must_be_killed: true
+  patches:
+  - search: "pure def deliveryReferenceTip(selectedTip: int, previousTip: int): int\
+      \ =\n    selectedTip"
+    replace: "pure def deliveryReferenceTip(selectedTip: int, previousTip: int): int\
+      \ =\n    previousTip"
+- mutant_id: MUT-RET-RECLASS-01
+  target_model: protocol/retained_history.qnt
+  mutation: Do not update deferred commit dispositions on tip advance.
+  expected_violating_property: P-RET-RECLASS-01
+  expected_counterexample_class: Deferred commit removed from deferred set but disposition
+    remains deferred
+  must_be_killed: true
+  patches:
+  - search: '    st.with("dispositions", newlyStale.fold(st.dispositions, (acc, id)
+      => acc.put(id, Stale)))'
+    replace: '    st.with("dispositions", st.dispositions)'
+- mutant_id: MUT-LIFE-RECOVER-01
+  target_model: protocol/lifecycle.qnt
+  mutation: Candidate admission jumps directly to Stable instead of observable Recovering.
+  expected_violating_property: P-LIFE-RECOVER-01
+  expected_counterexample_class: Recovering never observable after candidate admission
+  must_be_killed: true
+  patches:
+  - search: val nextLifecycle = Recovering
+    replace: val nextLifecycle = Stable
+- mutant_id: MUT-LIFE-TERM-01
+  target_model: protocol/lifecycle.qnt
+  mutation: Do not mark lifecycle terminal on selectTerminal.
+  expected_violating_property: P-LIFE-TERM-01
+  expected_counterexample_class: Disbanded lifecycle retains non-terminal marker
+  must_be_killed: true
+  patches:
+  - search: .with("terminal", true)
+    replace: .with("terminal", false)
+- mutant_id: MUT-LIFE-TRANS-01
+  target_model: protocol/lifecycle.qnt
+  mutation: Record an illegal Recovering->PendingPublish transition in selectContinue.
+  expected_violating_property: P-LIFE-TRANS-01
+  expected_counterexample_class: Illegal transition pair observed
+  must_be_killed: true
+  patches:
+  - search: val destination = Stable
+    replace: val destination = PendingPublish
+- mutant_id: MUT-LIFE-SUPPRESS-01
+  target_model: protocol/lifecycle.qnt
+  mutation: Never detect duplicate presentation rows.
+  expected_violating_property: P-LIFE-SUPPRESS-01
+  expected_counterexample_class: Duplicate presentation row added instead of suppressed
+  must_be_killed: true
+  patches:
+  - search: val duplicate = s.group_disbanded_rows > 0
+    replace: val duplicate = false
+- mutant_id: MUT-REINIT-DEADLINE-01
+  target_model: protocol/reinit.qnt
+  mutation: Include unstaged offers in primary creator staged offer filter.
+  expected_violating_property: P-REINIT-DEADLINE-01
+  expected_counterexample_class: Deadline includes unselectable unstaged offer
+  must_be_killed: true
+  patches:
+  - search: if (st.primary_creator) o.staged else
+    replace: if (st.primary_creator) true else
+- mutant_id: MUT-REINIT-ATOMIC-01
+  target_model: protocol/reinit.qnt
+  mutation: Fail to erase resumption PSK on G_new install.
+  expected_violating_property: P-REINIT-ATOMIC-01
+  expected_counterexample_class: G_new installed with PSK still present
+  must_be_killed: true
+  patches:
+  - search: ".with(\"gnew_installed\", true)\n        .with(\"psk_present\", false)"
+    replace: ".with(\"gnew_installed\", true)\n        .with(\"psk_present\", true)"
+- mutant_id: MUT-REINIT-WELCOME-01
+  target_model: protocol/reinit.qnt
+  mutation: Treat Disbanded predecessor mismatch as ordinary join.
+  expected_violating_property: P-REINIT-WELCOME-01
+  expected_counterexample_class: Disbanded predecessor external non-ReInit Welcome
+    accepted as ordinary join
+  must_be_killed: true
+  patches:
+  - search: else if (oldStatus == "Disbanded" and w.has_0x8010 and w.old_group_matches_disbanded)
+      "ReInitPredecessorMismatch"
+    replace: else if (oldStatus == "Disbanded" and w.has_0x8010 and w.old_group_matches_disbanded)
+      "ordinary_join"
+- mutant_id: MUT-AUTHZ-SELF-01
+  target_model: protocol/authz.qnt
+  mutation: Allow active admin sender in SelfRemove proposal.
+  expected_violating_property: P-AUTHZ-AUTH-01
+  expected_counterexample_class: Admin SelfRemove accepted
+  must_be_killed: true
+  patches:
+  - search: not(c.sender.in(st.admins)) and
+    replace: true and
+- mutant_id: MUT-AUTHZ-SOURCE-EPOCH-01
+  target_model: protocol/authz.qnt
+  mutation: Check privileged commits against membership instead of the authenticated
+    admin set.
+  expected_violating_property: P-AUTHZ-AUTH-01
+  expected_counterexample_class: Privileged enable_disband commit accepted by a non-admin
+    member
+  must_be_killed: true
+  patches:
+  - search: '    val admin = c.committer.in(st.admins)'
+    replace: '    val admin = c.committer.in(st.members)'
+- mutant_id: MUT-AUTHZ-DISBAND-01
+  target_model: protocol/authz.qnt
+  mutation: Accept standalone disband lifecycle proposal shape.
+  expected_violating_property: P-AUTHZ-AUTH-01
+  expected_counterexample_class: Standalone disband proposal accepted
+  must_be_killed: true
+  patches:
+  - search: c.shape == "inline" and
+    replace: c.shape != "by_reference" and
+- mutant_id: MUT-AUTHZ-COUPLE-01
+  target_model: protocol/authz.qnt
+  mutation: Do not drop admins whose account is no longer in membership.
+  expected_violating_property: P-AUTHZ-COUPLE-01
+  expected_counterexample_class: Removed admin remains in admins while absent from
+    members
+  must_be_killed: true
+  patches:
+  - search: val baseAdmins = st.admins.filter(a => newMembers.contains(a))
+    replace: val baseAdmins = st.admins
+- mutant_id: MUT-AUTHZ-DISP-01
+  target_model: protocol/authz.qnt
+  mutation: Invert accepted and rejected commit dispositions.
+  expected_violating_property: P-AUTHZ-DISP-01
+  expected_counterexample_class: Disposition disagrees with applied effect set
+  must_be_killed: true
+  patches:
+  - search: if (ok and not(terminalCandidate)) Accepted else if (ok) Deferred else
+      AuthorizationFailed
+    replace: if (ok and not(terminalCandidate)) AuthorizationFailed else if (ok) Deferred
+      else Accepted
+- mutant_id: MUT-AUTHZ-TERMINAL-01
+  target_model: protocol/authz.qnt
+  mutation: Allow commits after terminal lifecycle.
+  expected_violating_property: P-AUTHZ-TERMINAL-01
+  expected_counterexample_class: Commit accepted after Disbanded terminal state
+  must_be_killed: true
+  patches:
+  - search: "      not(st.terminal),\n      st.pending_terminal_id == 0,"
+    replace: "      true,\n      st.pending_terminal_id == 0,"
+- mutant_id: MUT-COMP-ELIG-01
+  target_model: protocol/components.qnt
+  mutation: Activation eligibility uses exists instead of forall over non-blank leaves.
+  expected_violating_property: P-COMP-ACT-01
+  expected_counterexample_class: Component activates with only one leaf supporting
+    it
+  must_be_killed: true
+  patches:
+  - search: nonBlankLeaves(st).forall(l => st.support.keys().contains(l) and st.support.get(l).contains(id))
+    replace: nonBlankLeaves(st).exists(l => st.support.keys().contains(l) and st.support.get(l).contains(id))
+- mutant_id: MUT-COMP-UNKNOWN-01
+  target_model: protocol/components.qnt
+  mutation: Treat unknown unrequired component updates as ordinary updates instead
+    of opaque-preserved.
+  expected_violating_property: P-COMP-UNKNOWN-01
+  expected_counterexample_class: Unknown unrequired component update classified updated
+    instead of opaque_updated
+  must_be_killed: true
+  patches:
+  - search: if (st.required.contains(u.component)) "unsupported_requirement" else
+      "opaque_updated"
+    replace: if (st.required.contains(u.component)) "unsupported_requirement" else
+      "updated"
+- mutant_id: MUT-COMP-DET-01
+  target_model: protocol/components.qnt
+  mutation: Apply duplicate-component operations in one Commit instead of rejecting
+    the Commit.
+  expected_violating_property: P-COMP-DET-01
+  expected_counterexample_class: Commit with two operations on one component mutates
+    entries and records outcomes
+  must_be_killed: true
+  patches:
+  - search: val duplicate = components.size() < ops.keys().size()
+    replace: val duplicate = false
+- mutant_id: MUT-PAY-CANON-01
+  target_model: protocol/payload_encoding.qnt
+  mutation: Strict decoding ignores canonical byte flags (accepts noncanonical bytes).
+  expected_violating_property: P-PAY-CANON-01
+  expected_counterexample_class: Noncanonical payload accepted under strict mode
+  must_be_killed: true
+  patches:
+  - search: "  pure def bytesCanonical(p: RawPayload): bool =\n    p.top_level ==\
+      \ RequiredMembers and p.whitespace_count == 0 and\n    p.escape_style == 0 and\
+      \ p.numeric_style == 0"
+    replace: "  pure def bytesCanonical(p: RawPayload): bool =\n    true"
+- mutant_id: MUT-PAY-DUP-01
+  target_model: protocol/payload_encoding.qnt
+  mutation: Accept duplicate JSON keys as valid canonical payload.
+  expected_violating_property: P-PAY-STRUCT-01
+  expected_counterexample_class: Duplicate-key payload accepted
+  must_be_killed: true
+  patches:
+  - search: not(duplicateKeys(p)) and not(hasSig(p)) and not(unknownTopLevel(p)) and
+    replace: not(hasSig(p)) and not(unknownTopLevel(p)) and
+  - search: if (duplicateKeys(p)) "invalid_duplicate_key"
+    replace: if (false) "invalid_duplicate_key"
+- mutant_id: MUT-PAY-WITNESS-01
+  target_model: protocol/payload_encoding.qnt
+  mutation: Allow witness counting under lax decode mode.
+  expected_violating_property: P-PAY-WITNESS-01
+  expected_counterexample_class: Noncanonical payload counted as witness in lax mode
+  must_be_killed: true
+  patches:
+  - search: "  pure def witnessCountsRule(p: RawPayload): bool =\n    strictAccepted(p)"
+    replace: "  pure def witnessCountsRule(p: RawPayload): bool =\n    laxAccepted(p)"
+- mutant_id: MUT-PAY-AGREE-01
+  target_model: protocol/payload_encoding.qnt
+  mutation: Make lax decoding require strict canonical acceptance so both modes agree.
+  expected_violating_property: P-PAY-AGREE-01
+  expected_counterexample_class: Noncanonical payload accepted by neither mode; strict
+    and lax policies agree
+  must_be_killed: true
+  patches:
+  - search: "  pure def laxAccepted(p: RawPayload): bool =\n    structuralAccepted(p)"
+    replace: "  pure def laxAccepted(p: RawPayload): bool =\n    strictAccepted(p)"
+- mutant_id: MUT-AGENT-TAG-01
+  target_model: protocol/agents.qnt
+  mutation: Treat one or more phase tags as single phase tag.
+  expected_violating_property: P-AGENT-TAG-01
+  expected_counterexample_class: Repeated phase tag classified as commentary
+  must_be_killed: true
+  patches:
+  - search: tagCount(m.tags, "phase") == 1
+    replace: tagCount(m.tags, "phase") >= 1
+  - search: if (tagCount(tags, name) == 1)
+    replace: if (tagCount(tags, name) >= 1)
+- mutant_id: MUT-AGENT-KEY-01
+  target_model: protocol/agents.qnt
+  mutation: Accept case-insensitively compared account key.
+  expected_violating_property: P-AGENT-KEY-01
+  expected_counterexample_class: Case-insensitive key accepted as valid
+  must_be_killed: true
+  patches:
+  - search: if (keyValidRule(k) and k.exact_compare) "valid_key" else "invalid_key"
+    replace: if (keyValidRule(k)) "valid_key" else "invalid_key"
+- mutant_id: MUT-AGENT-SETTING-01
+  target_model: protocol/agents.qnt
+  mutation: Fabricate hardcoded harness setting options when absent.
+  expected_violating_property: P-AGENT-SETTING-01
+  expected_counterexample_class: Absent setting options display fabricated codex/claude
+    options
+  must_be_killed: true
+  patches:
+  - search: "  pure def settingOptionsRule(st: Setting): Set[str] =\n    if (st.options_present)\
+      \ st.options else Set()"
+    replace: "  pure def settingOptionsRule(st: Setting): Set[str] =\n    if (st.options_present)\
+      \ st.options else Set(\"codex\", \"claude\")"
+- mutant_id: MUT-CONV-WITNESS-01
+  target_model: protocol/app_witness.qnt
+  mutation: Require one more qualifying epoch than configured quorum (weakens witness
+    policy).
+  expected_violating_property: P-CONV-WITNESS-01
+  expected_counterexample_class: Two-sender witness epoch fails to meet quorum
+  must_be_killed: true
+  patches:
+  - search: qualifyingEpochsRule(b, msgs) >= WitnessQuorumEpochs
+    replace: qualifyingEpochsRule(b, msgs) >= WitnessQuorumEpochs + 1

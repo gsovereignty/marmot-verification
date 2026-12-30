@@ -21,14 +21,15 @@ module app_witness {
     witnesses: Set[int]
   }
 
+  // Witnesses are post-fork by definition: branch_epoch must be strictly after
+  // fork_epoch. There is no separate creation-timing flag.
   type WMsg = {
     id: int,
     sender_account: str,
     sender_leaf: int,
     branch: int,
     branch_epoch: int,
-    valid_payload: bool,
-    created_after_fork: bool
+    valid_payload: bool
   }
 
   type WState = {
@@ -52,7 +53,8 @@ module app_witness {
       .filter(mid => {
         val w = msgs.get(mid)
         w.valid_payload and w.branch == b.id and w.branch_epoch == ep and
-        w.branch_epoch > b.fork_epoch and b.tip_epoch - w.branch_epoch <= AppPayloadPastEpochLimit
+        w.branch_epoch > b.fork_epoch and w.branch_epoch <= b.tip_epoch and
+        b.tip_epoch - w.branch_epoch <= AppPayloadPastEpochLimit
       })
       .map(mid => msgs.get(mid).sender_account)
 
@@ -97,14 +99,14 @@ module app_witness {
       s' = s.with("branches", s.branches.put(id, {
         id: id, fork_epoch: forkEp, tip_epoch: tipEp, depth: depth,
         eligible: eligible, all_self_update: selfOnly, witnesses: Set()
-      }))
+      })).with("nextId", if (id >= s.nextId) id + 1 else s.nextId)
     }
 
   action addCommit(c: WCommit): bool = all {
     s.branches.keys().contains(c.branch),
     not(s.commits.keys().contains(c.id)),
     c.epoch > s.branches.get(c.branch).fork_epoch,
-    s' = s.with("commits", s.commits.put(c.id, c))
+    s' = s.with("commits", s.commits.put(c.id, c)).with("nextId", if (c.id >= s.nextId) c.id + 1 else s.nextId)
   }
 
   action addWitnessMsg(w: WMsg): bool = {
@@ -115,6 +117,20 @@ module app_witness {
       not(s.msgs.keys().contains(w.id)),
       s' = s.with("msgs", s.msgs.put(w.id, w))
         .with("branches", s.branches.put(w.branch, b.with("witnesses", b.witnesses.union(Set(w.id)))))
+        .with("nextId", if (w.id >= s.nextId) w.id + 1 else s.nextId)
+    }
+  }
+
+  action addRandomBranch = {
+    val bid = s.nextId
+    nondet forkEp = Set(1, 2, 3, 4, 5).oneOf()
+    nondet tipEp = (forkEp + 1).to(forkEp + 4).oneOf()
+    nondet depth = Set(1, 2, 3, 4).oneOf()
+    nondet eligible = Set(true, false).oneOf()
+    nondet selfOnly = Set(true, false).oneOf()
+    all {
+      s.nextId < 300,
+      addBranch(bid, forkEp, tipEp, depth, eligible, selfOnly)
     }
   }
 
@@ -125,18 +141,14 @@ module app_witness {
     nondet leaf = Set(0, 1, 2).oneOf()
     nondet ep = (b.fork_epoch).to(b.tip_epoch + 2).oneOf()
     nondet valid = Set(true, false).oneOf()
-    nondet afterFork = Set(true, false).oneOf()
-    addWitnessMsg({
-      id: s.nextId, sender_account: acct, sender_leaf: leaf, branch: bid,
-      branch_epoch: ep, valid_payload: valid, created_after_fork: afterFork
-    })
-  }
-
-  action addAccountCollation = {
-    nondet bid = s.branches.keys().oneOf()
-    val b = s.branches.get(bid)
-    addWitnessMsg({ id: s.nextId, sender_account: "a0", sender_leaf: 0, branch: bid, branch_epoch: b.tip_epoch, valid_payload: true, created_after_fork: true })
-    .then(addWitnessMsg({ id: s.nextId, sender_account: "a0", sender_leaf: 1, branch: bid, branch_epoch: b.tip_epoch, valid_payload: true, created_after_fork: true }))
+    all {
+      s.branches.keys().size() > 0,
+      s.nextId < 600,
+      addWitnessMsg({
+        id: s.nextId, sender_account: acct, sender_leaf: leaf, branch: bid,
+        branch_epoch: ep, valid_payload: valid
+      })
+    }
   }
 
   action selectBranch(bid: int): bool = all {
@@ -155,5 +167,5 @@ module app_witness {
     selectBranch(bid)
   }
 
-  action step = any { addRandomWitness, applySelected, selectRandom }
+  action step = any { addRandomBranch, addRandomWitness, selectRandom, applySelected }
 }

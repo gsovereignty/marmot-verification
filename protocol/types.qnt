@@ -24,6 +24,7 @@ module types {
   pure val BeyondAnchor = "BeyondAnchor"
   pure val AuthorizationFailed = "authorization_failed"
   pure val MissingParent = "missing_parent_deferred"
+  pure val MissingRetainedAnchor = "MissingRetainedAnchor"
 
   pure val Privileged = 0
   pure val Ordinary = 1
@@ -72,9 +73,7 @@ module types {
     result_members: Set[str],
     result_admins: Set[str],
     result_lifecycle: int,
-    canonical_prefix_len: int,
-    divergence_epoch: int,
-    prefix_min_epoch: int
+    canonical_prefix_len: int
   }
 
   type AppMessage = {
@@ -83,8 +82,7 @@ module types {
     sender: str,
     leaf: int,
     payload_ok: bool,
-    decryptable_states: Set[int],
-    created_after_fork: bool
+    decryptable_states: Set[int]
   }
 
   type Client = {
@@ -99,6 +97,7 @@ module types {
     pass_base: int,
     phase: int,
     frozen: Set[int],
+    frozen_branches: int -> Branch,
     selected: int,
     dispositions: int -> str,
     delivered: Set[int],

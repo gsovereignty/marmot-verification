@@ -31,20 +31,24 @@ module inbound {
 
   var s: InboundState
 
+  // Pre-convergence categories never receive a convergence disposition.
+  // invalid_signature and authorization_failed are terminal pre-convergence
+  // rejections once the candidate parent is authenticated.
   pure def classifyMessage(m: Msg, anchor: int, tip: int): str =
     if (m.malformed) "invalid_encoding"
     else if (not(m.group_known)) "unknown_group"
-    else if (m.duplicate or m.own_echo) "duplicate"
+    else if (m.duplicate) "duplicate"
+    else if (m.own_echo) "own_echo"
     else if (m.source_epoch < anchor) Stale
     else if (not(m.parent_present) or not(m.parent_auth_ok)) Deferred
-    else if (not(m.sender_sig_ok)) Invalidated
+    else if (not(m.sender_sig_ok)) "invalid_signature"
     else if (not(m.authz_ok)) AuthorizationFailed
     else Accepted
 
-  pure def isRejection(c: str): bool =
-    c == "invalid_encoding" or c == "unknown_group" or c == "duplicate"
+  pure def isDisposition(c: str): bool =
+    c == Accepted or c == Deferred or c == Stale or c == Invalidated
 
-  pure def isDisposition(c: str): bool = not(isRejection(c))
+  pure def isRejection(c: str): bool = not(isDisposition(c))
 
   action init = all {
     s' = {
@@ -97,7 +101,7 @@ module inbound {
         .with("rejections", if (isRejection(c)) s.rejections.put(id, c) else s.rejections)
         .with("accepted", if (c == Accepted) s.accepted.union(Set(id)) else s.accepted.exclude(Set(id)))
         .with("stale", if (c == Stale) s.stale.union(Set(id)) else s.stale.exclude(Set(id)))
-        .with("invalidated", if (c == Invalidated or c == AuthorizationFailed) s.invalidated.union(Set(id)) else s.invalidated.exclude(Set(id)))
+        .with("invalidated", if (c == Invalidated) s.invalidated.union(Set(id)) else s.invalidated.exclude(Set(id)))
         .with("deferred", if (c == Deferred) s.deferred.union(Set(id)) else s.deferred.exclude(Set(id)))
         .with("canonicalMutations", if (c == Accepted) s.canonicalMutations + 1 else s.canonicalMutations)
     }

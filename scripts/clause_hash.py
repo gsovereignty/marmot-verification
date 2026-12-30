@@ -12,7 +12,7 @@ from formal_common import ROOT, FORMAL, SPEC_SOURCE, sha256_bytes, write_yaml, r
 
 INCLUDE_DIRS = ['foundation', 'protocol-core', 'app-components', 'transports', 'features']
 ROOT_DOCS = ['README.md', 'principles.md', 'layout.md', 'security-considerations.md', 'changes.md']
-MUST_RE = re.compile(r'\bMUST(?: NOT)?\b')
+MUST_RE = re.compile(r'\bMUST(?: NOT)?\b', re.I)
 HEADING_RE = re.compile(r'^(#{1,6})\s+(.*?)\s*#*\s*$')
 
 def slugify(text: str) -> str:
@@ -29,8 +29,6 @@ def doc_status(rel: str, text: str) -> str:
         return 'non-normative'
     if rel.startswith('ideas/'):
         return 'non-normative'
-    if rel in ('security-considerations.md', 'layout.md', 'principles.md', 'changes.md', 'README.md'):
-        return 'non-normative'
     head = '\n'.join(text.splitlines()[:30])
     m = re.search(r'(?im)^Status:\s*(.+)$', head)
     if not m:
@@ -39,6 +37,10 @@ def doc_status(rel: str, text: str) -> str:
     if 'draft' in st:
         return 'draft'
     if st.startswith('adopted'):
+        return 'normative'
+    # Retired ready-to-use previews remain normative for existing groups that
+    # still require them; the upstream text explicitly keeps these rules active.
+    if st.startswith('retired') and 'supported' in st:
         return 'normative'
     return 'non-normative'
 

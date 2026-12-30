@@ -1,6 +1,8 @@
 -- Lean 4.33.1 self-contained proof target for C-LEAN-01 (selector total order).
--- Assumptions: symbolic branch policy fields are integers/naturals; distinct branch
--- identities provide the final stable tie-break. No crypto/computational claim.
+-- Assumptions: symbolic branch fields follow exactly the six upstream comparison
+-- criteria (effective depth, quorum, witness score, priority, committer, digest).
+-- No extra tie-break field is invented; equal keys mean identical modeled branch
+-- fields. No crypto/computational claim.
 
 def cmpInt (a b : Int) : Ordering :=
   if a < b then .lt else if b < a then .gt else .eq
@@ -157,7 +159,6 @@ theorem lex_eq_imp_eq {xs ys : List Int} (h : lex xs ys = .eq) : xs = ys := by
           · simp [hab] at h
 
 structure Branch where
-  id : Nat
   effectiveDepth : Nat
   quorum : Bool
   score : Nat
@@ -166,14 +167,14 @@ structure Branch where
   digest : Nat
   deriving DecidableEq, Repr
 
+-- Exactly the six upstream branch-selection comparison criteria, in order.
 def key (b : Branch) : List Int :=
   [-(b.effectiveDepth : Int),
    (if b.quorum then (0 : Int) else 1),
    -(b.score : Int),
    (b.priority : Int),
    (b.committer : Int),
-   (b.digest : Int),
-   (b.id : Int)]
+   (b.digest : Int)]
 
 def better (a b : Branch) : Bool := lex (key a) (key b) == .lt
 
@@ -192,13 +193,12 @@ theorem better_asymm {a b : Branch} (h : better a b = true) : better b a = false
 theorem key_eq_imp_eq {a b : Branch} (h : key a = key b) : a = b := by
   unfold key at h
   simp at h
-  rcases h with ⟨hd, hq, hs, hp, hc, hg, hi⟩
+  rcases h with ⟨hd, hq, hs, hp, hc, hg⟩
   have hdepth : a.effectiveDepth = b.effectiveDepth := by omega
   have hscore : a.score = b.score := by omega
   have hprio : a.priority = b.priority := by omega
   have hcomm : a.committer = b.committer := by omega
   have hdig : a.digest = b.digest := by omega
-  have hid : a.id = b.id := by omega
   have hquorum : a.quorum = b.quorum := by
     cases ha : a.quorum <;> cases hb : b.quorum <;> simp [ha, hb] at hq ⊢
   cases a; cases b; simp_all

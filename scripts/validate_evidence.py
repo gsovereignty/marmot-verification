@@ -31,16 +31,15 @@ SCHEMA_VERSION = 2
 BUNDLE_KIND = "marmot-formal-evaluation-evidence"
 AGGREGATE_CHECK_IDS = [
     "CHECK-AMBIGUITY",
-    "CHECK-APALACHE",
     "CHECK-BOUNDS",
     "CHECK-CONFORMANCE-CORPUS",
+    "CHECK-INVARIANTS",
     "CHECK-MODEL-TYPECHECK",
     "CHECK-MUTATION-GATE",
     "CHECK-ORACLE-KAT",
     "CHECK-REGISTRY",
     "CHECK-REGRESSION-LEDGER",
-    "CHECK-LIVENESS",
-    "CHECK-TLC",
+    "CHECK-TLA-DRIFT",
     "CHECK-TOOLCHAIN",
     "CHECK-VALIDATOR",
     "CHECK-VALIDATOR-SELFTEST",
@@ -230,9 +229,9 @@ def _validate_manifest_schema(m: dict, cid: str, errors: list):
         if outcome != r.get("expected_outcome"):
             errors.append(f"manifest {cid}: outcome {outcome} != expected_outcome {r.get('expected_outcome')}")
     arts = m.get("artifacts") or {}
-    if not isinstance(arts, dict) or not {"stdout", "stderr", "result"}.issubset(set(arts.keys())):
-        errors.append(f"manifest {cid}: artifacts missing stdout/stderr/result")
-    elif not set(arts.keys()).issubset({"stdout", "stderr", "result", "counterexample"}):
+    if not isinstance(arts, dict) or not {"stdout", "stderr", "raw_stdout", "raw_stderr", "result"}.issubset(set(arts.keys())):
+        errors.append(f"manifest {cid}: artifacts missing stdout/stderr/raw_stdout/raw_stderr/result")
+    elif not set(arts.keys()).issubset({"stdout", "stderr", "result", "counterexample", "raw_stdout", "raw_stderr"}):
         errors.append(f"manifest {cid}: unknown artifact keys")
     if m.get("normalization") != NORMALIZATION:
         errors.append(f"manifest {cid}: normalization list invalid")
@@ -281,8 +280,84 @@ def _validate_result_artifact(bundle: Path, m: dict, cid: str, errors: list):
             errors.append(f"manifest {cid}: self-attested pass contradicts checker ok=false")
         if isinstance(details, dict) and details.get("truncated") is True:
             errors.append(f"manifest {cid}: truncated checker output cannot pass")
-        if cid in MODELCHECK_IDS:
+        if cid == "CHECK-INVARIANTS":
+            _validate_invariants_result(details, m, errors)
+        elif cid == "CHECK-TLA-DRIFT":
+            _validate_tla_result(details, m, errors)
+        elif cid in MODELCHECK_IDS:
             _validate_modelcheck_result(cid, details, m, errors)
+
+
+def _validate_invariants_result(details: dict, m: dict, errors: list):
+    cid = "CHECK-INVARIANTS"
+    if not isinstance(details, dict):
+        errors.append(f"manifest {cid}: invariant details missing")
+        return
+    if details.get("checker") != "quint-run-invariant":
+        errors.append(f"manifest {cid}: invariant checker invalid")
+    if details.get("evidence_class") != "bounded-simulation-invariant":
+        errors.append(f"manifest {cid}: invariant evidence_class invalid")
+    if details.get("ok") is not True or details.get("outcome") != "passed":
+        errors.append(f"manifest {cid}: invariant details not passing")
+    b = details.get("bounds") or {}
+    if b.get("exhaustive") is not False or b.get("universal_claim") is not False:
+        errors.append(f"manifest {cid}: bounded simulation must be non-exhaustive and non-universal")
+    for key in ("max_samples", "max_steps", "seed", "timeout_ms"):
+        if not isinstance(b.get(key), int) or b.get(key) <= 0:
+            errors.append(f"manifest {cid}: invariant bounds.{key} invalid")
+    results = details.get("results")
+    if not isinstance(results, dict) or not results:
+        errors.append(f"manifest {cid}: invariant results missing/empty")
+        return
+    if details.get("property_count") != len(results):
+        errors.append(f"manifest {cid}: invariant property_count mismatch")
+    if details.get("expected_outcome_mismatches"):
+        errors.append(f"manifest {cid}: invariant expected_outcome_mismatches non-empty")
+    if details.get("violations_unexpected"):
+        errors.append(f"manifest {cid}: unexpected invariant violations recorded")
+    if details.get("errors"):
+        errors.append(f"manifest {cid}: invariant errors recorded")
+    for pid, r in results.items():
+        if not isinstance(r, dict):
+            errors.append(f"manifest {cid}: property {pid} result invalid")
+            continue
+        if r.get("outcome") not in ("passed", "falsified"):
+            errors.append(f"manifest {cid}: property {pid} outcome {r.get('outcome')} invalid for passing check")
+        if r.get("outcome") != r.get("expected_outcome"):
+            errors.append(f"manifest {cid}: property {pid} outcome does not match expected")
+        if r.get("expected_outcome") == "passed" and r.get("violation") is True:
+            errors.append(f"manifest {cid}: property {pid} passed with violation=true")
+
+
+def _validate_tla_result(details: dict, m: dict, errors: list):
+    cid = "CHECK-TLA-DRIFT"
+    if not isinstance(details, dict):
+        errors.append(f"manifest {cid}: TLA drift details missing")
+        return
+    if details.get("checker") != "quint-compile-tlaplus":
+        errors.append(f"manifest {cid}: TLA checker invalid")
+    if details.get("ok") is not True or details.get("outcome") != "passed":
+        errors.append(f"manifest {cid}: TLA drift details not passing")
+    models = details.get("models")
+    if not isinstance(models, dict) or not models:
+        errors.append(f"manifest {cid}: TLA models missing/empty")
+        return
+    if details.get("model_count") != len(models):
+        errors.append(f"manifest {cid}: model_count mismatch")
+    if details.get("tla_generated_count") != len(models):
+        errors.append(f"manifest {cid}: tla_generated_count mismatch")
+    if details.get("errors"):
+        errors.append(f"manifest {cid}: TLA drift errors recorded")
+    for name, md in models.items():
+        if not isinstance(md, dict):
+            errors.append(f"manifest {cid}: model {name} record invalid")
+            continue
+        if md.get("compiled") is not True:
+            errors.append(f"manifest {cid}: model {name} not compiled")
+        if md.get("drift") is not False:
+            errors.append(f"manifest {cid}: model {name} drift not false")
+        if md.get("compiled_sha256") != md.get("committed_sha256"):
+            errors.append(f"manifest {cid}: model {name} compiled/committed hash mismatch")
 
 
 MODELCHECK_IDS = ("CHECK-TLC", "CHECK-APALACHE", "CHECK-LIVENESS")
@@ -571,8 +646,8 @@ def validate_bundle_structure(root: Path, bundle: Path, *, verify_against_tree: 
                 continue
             if digest_bytes(ap) != art.get("sha256"):
                 errors.append(f"check {cid}: artifact {aname} hash mismatch")
-        # per-artifact content
-        for aname in ("stdout", "stderr"):
+        # per-artifact content (sorted digest logs and raw-order diagnostic logs)
+        for aname in ("stdout", "stderr", "raw_stdout", "raw_stderr"):
             art = arts.get(aname) or {}
             ap = bundle / (art.get("path") or "")
             if ap.is_file():
@@ -829,6 +904,9 @@ def _write_check(bundle: Path, root: Path, cid: str, baseline: dict, tc_digest: 
         p = adir / (name + ".txt")
         p.write_text(hermetic.normalize_lines(content, root, sort_lines=True), encoding="utf-8")
         arts[name] = {"path": str(p.relative_to(bundle)), "sha256": digest_bytes(p)}
+        rp_raw = adir / ("raw_" + name + ".txt")
+        rp_raw.write_text(hermetic.normalize_text(content, root), encoding="utf-8")
+        arts["raw_" + name] = {"path": str(rp_raw.relative_to(bundle)), "sha256": digest_bytes(rp_raw)}
     wrapper = {
         "schema_version": 2,
         "check_or_property_id": cid,
@@ -1003,6 +1081,18 @@ def run_tamper_tests(root: Path = ROOT):
             p.write_text("tampered evidence\n", encoding="utf-8")
         mutate("tampered evidence artifact rejected", t_evidence)
 
+        def t_raw_log(d):
+            p = d / "artifacts" / "T-CHECK-1" / "raw_stdout.txt"
+            p.write_text("tampered raw diagnostic log\n", encoding="utf-8")
+        mutate("tampered raw diagnostic log rejected", t_raw_log)
+
+        def t_missing_raw_log(d):
+            p = d / "checks" / "T-CHECK-1.json"
+            m = load_json(p)
+            del m["artifacts"]["raw_stderr"]
+            dump_json(p, m)
+        mutate("missing raw diagnostic log rejected", t_missing_raw_log)
+
         # 2. altered source/input hash
         def t_source(d):
             p = d / "checks" / "T-CHECK-1.json"
@@ -1156,6 +1246,19 @@ def run_tamper_tests(root: Path = ROOT):
             dump_json(rp, r)
         mutate("tampered report rejected", t_report)
 
+        # 16b. fully consistent rewrite of report + hashes/run_id must still fail
+        # semantic cross-checks (independent re-execution is the defence for a
+        # rewrite that is consistent all the way through source and evidence).
+        def t_consistent_report(d):
+            rp = d / "report.json"
+            r = load_json(rp)
+            r["summary"]["total_checks"] = 99
+            dump_json(rp, r)
+            bm = load_json(d / "manifest.json")
+            bm["report"]["json"]["sha256"] = digest_bytes(rp)
+            dump_json(d / "manifest.json", bm)
+        mutate("consistent report rewrite rejected", t_consistent_report, refresh=True)
+
         # 17. deterministic report across different temp directories
         b1 = _copy_bundle(base, Path(td) / "det-a")
         b2 = _copy_bundle(base, Path(td) / "det-b")
@@ -1281,6 +1384,20 @@ def run_tamper_tests(root: Path = ROOT):
             )
             record("offline guard blocks network access", blocked_dns and blocked_conn and poisoned,
                    f"dns_blocked={blocked_dns} conn_blocked={blocked_conn} env_poisoned={poisoned}")
+            # Child Python processes inherit the sitecustomize socket guard.
+            child_env = hermetic.subprocess_env({"MARMOT_OFFLINE": "1", "NO_NETWORK": "1"})
+            py_res, _ = hermetic.resolve_tool_path("python3", root)
+            child_code = ("import socket\n"
+                          "try:\n"
+                          "    socket.getaddrinfo('example.com', 80)\n"
+                          "    print('CONNECTED')\n"
+                          "except OSError as exc:\n"
+                          "    print(type(exc).__name__)\n")
+            cp = subprocess.run([str(py_res), "-c", child_code], capture_output=True, text=True,
+                                env=child_env, timeout=30)
+            child_blocked = cp.returncode == 0 and "OfflineError" in cp.stdout
+            record("offline guard active in child Python process", child_blocked,
+                   f"rc={cp.returncode} stdout={cp.stdout.strip()!r} stderr={cp.stderr[-200:]!r}")
         except Exception as exc:
             record("offline guard test", False, f"{type(exc).__name__}: {exc}")
 

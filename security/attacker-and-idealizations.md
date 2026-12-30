@@ -1,4 +1,13 @@
-# Attacker model and idealizations
+# Attacker model and idealizations — HISTORICAL / NON-ASSURANCE RECORD
+
+> **Status note (2026-12-31 remediation).** This record belongs to the legacy v1
+> security milestone. Legacy claims `C-SEC-01/02/03` and `C-LEAN-01..03` are now
+> `status: deprecated` (0 active) in `claims/claims/*.yaml`; their legacy `evidence/`
+> paths are gitignored and absent in clean checkouts. `C-SEC-01` is draft/non-normative
+> because `spec-source/features/device-pairing.md` is `Status: draft` and fully
+> uncovered. Tamarin and Lean results are manual, out-of-band artifacts outside
+> `verify_all.py` and do not count as active assurance; the descriptions below remain
+> as historical attacker/idealization documentation, not current proof claims.
 
 Date: 2026-12-30 (UTC). Scope: the three Tamarin theories under `security/`. This record is part of T5.1 and the D11 criterion 5 evidence. It states exactly what each symbolic theory assumes, what it proves, and what it does not establish. Symbolic machine-checked results are `proved-under-assumptions` only; they never imply computational, post-quantum or metadata-privacy security.
 

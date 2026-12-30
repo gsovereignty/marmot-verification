@@ -1,4 +1,4 @@
-// Generative group lifecycle, observability, terminality and presentation suppression model.
+// Generative group lifecycle, observability, terminality, Unrecoverable repair and disband presentation suppression.
 module lifecycle {
   import types.* from "./types"
 
@@ -15,8 +15,11 @@ module lifecycle {
     last_from: int,
     last_to: int,
     observed_edges: int -> Set[int],
-    presented_rows: Set[int],
-    row_attempts: int,
+    group_disbanded_rows: int,
+    member_removal_rows: int,
+    member_rows_suppressed: int,
+    leaf_removal_outcomes: int,
+    presentation_attempts: int,
     suppressed_duplicates: int,
     last_present_duplicate: bool,
     last_present_added: bool
@@ -25,10 +28,12 @@ module lifecycle {
   var s: LState
 
   pure def isLegalTransition(src: int, dst: int): bool =
-    (src == Stable and (dst == PendingPublish or dst == Recovering)) or
-    (src == PendingPublish and (dst == Merging or dst == Stable)) or
-    (src == Merging and dst == Stable) or
-    (src == Recovering and (dst == Stable or dst == Disbanded or dst == Reinitialized))
+    (src == Stable and (dst == PendingPublish or dst == Recovering or dst == Unrecoverable)) or
+    (src == PendingPublish and (dst == Merging or dst == Stable or dst == Unrecoverable)) or
+    (src == Merging and (dst == Stable or dst == Unrecoverable)) or
+    (src == Recovering and (dst == Stable or dst == Disbanded or dst == Reinitialized or dst == Unrecoverable)) or
+    (src == Unrecoverable and dst == Stable) or
+    ((src == Disbanded or src == Reinitialized) and dst == src)
 
   pure def isTerminalLifecycle(l: int): bool =
     l == Disbanded or l == Reinitialized
@@ -41,7 +46,8 @@ module lifecycle {
     s' = {
       lifecycle: Stable, candidate_kind: "", recovering_observable: false, recovering_observed: false,
       canonical_epoch: 1, pending_commit: false, terminal: false, terminal_lifecycle: 0, terminal_epoch: 0,
-      last_from: -1, last_to: -1, observed_edges: Map(), presented_rows: Set(), row_attempts: 0,
+      last_from: -1, last_to: -1, observed_edges: Map(), group_disbanded_rows: 0, member_removal_rows: 0,
+      member_rows_suppressed: 0, leaf_removal_outcomes: 0, presentation_attempts: 0,
       suppressed_duplicates: 0, last_present_duplicate: false, last_present_added: false
     }
   }
@@ -161,15 +167,48 @@ module lifecycle {
       .with("last_present_added", false)
   }
 
-  action presentRow(rowId: int): bool = {
-    val duplicate = s.presented_rows.contains(rowId)
+  action enterUnrecoverable: bool = all {
+    (s.lifecycle == Stable or s.lifecycle == PendingPublish or s.lifecycle == Merging or s.lifecycle == Recovering),
+    not(s.terminal),
+    s' = s.with("last_from", s.lifecycle)
+      .with("last_to", Unrecoverable)
+      .with("observed_edges", addEdge(s.observed_edges, s.lifecycle, Unrecoverable))
+      .with("lifecycle", Unrecoverable)
+      .with("pending_commit", false)
+      .with("recovering_observable", false)
+      .with("candidate_kind", "")
+      .with("last_present_duplicate", false)
+      .with("last_present_added", false)
+  }
+
+  action repairUnrecoverable: bool = all {
+    s.lifecycle == Unrecoverable,
+    not(s.terminal),
+    s' = s.with("last_from", Unrecoverable)
+      .with("last_to", Stable)
+      .with("observed_edges", addEdge(s.observed_edges, Unrecoverable, Stable))
+      .with("lifecycle", Stable)
+      .with("last_present_duplicate", false)
+      .with("last_present_added", false)
+  }
+
+  // When a selected disband Commit removes the local leaf, the client emits one
+  // group_disbanded row, suppresses member/admin removal presentation rows for
+  // the same Commit, and still records the leaf-scoped removal evidence.
+  action presentDisband(localRemoved: bool, memberRows: int): bool = {
+    val duplicate = s.group_disbanded_rows > 0
     all {
-      rowId >= 0,
+      s.lifecycle == Disbanded,
+      s.terminal,
+      memberRows >= 0,
+      memberRows <= 4,
       s' = s.with("last_present_duplicate", duplicate)
         .with("last_present_added", not(duplicate))
-        .with("presented_rows", if (duplicate) s.presented_rows else s.presented_rows.union(Set(rowId)))
-        .with("row_attempts", s.row_attempts + 1)
+        .with("presentation_attempts", s.presentation_attempts + 1)
         .with("suppressed_duplicates", if (duplicate) s.suppressed_duplicates + 1 else s.suppressed_duplicates)
+        .with("group_disbanded_rows", if (duplicate) s.group_disbanded_rows else s.group_disbanded_rows + 1)
+        .with("member_rows_suppressed", if (duplicate) s.member_rows_suppressed else s.member_rows_suppressed + memberRows)
+        .with("leaf_removal_outcomes", if (duplicate) s.leaf_removal_outcomes else s.leaf_removal_outcomes + (if (localRemoved) 1 else 0))
     }
   }
 
@@ -182,6 +221,8 @@ module lifecycle {
   action step = any {
     admitCandidate("fork"), admitCandidate("disband"), admitCandidate("reinit"),
     observeRecovering, selectContinue, selectTerminal,
-    preparePublish, confirmPublish, failPublish, applyLocal, terminalNoop
+    preparePublish, confirmPublish, failPublish, applyLocal,
+    enterUnrecoverable, repairUnrecoverable, terminalNoop,
+    presentDisband(true, 2), presentDisband(false, 1)
   }
 }

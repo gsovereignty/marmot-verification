@@ -12,13 +12,19 @@ module inbound_properties {
       else true
     })
 
-  // Once candidate parent authentication identifies the parent, signature/authorization failure is terminal.
+  // Once candidate parent authentication identifies the parent, signature or
+  // authorization failure is a terminal pre-convergence rejection with no
+  // convergence disposition (never invalidated/deferred/stale).
   val P_INB_AUTH_01 =
     s.messages.keys().forall(id => {
       val m = s.messages.get(id)
-      if (s.dispositions.keys().contains(id) and not(m.malformed) and m.group_known and not(m.duplicate) and not(m.own_echo) and
+      if ((s.dispositions.keys().contains(id) or s.rejections.keys().contains(id)) and
+          not(m.malformed) and m.group_known and not(m.duplicate) and not(m.own_echo) and
           not(m.source_epoch < s.anchor) and m.parent_present and m.parent_auth_ok and (not(m.sender_sig_ok) or not(m.authz_ok)))
-        (s.dispositions.get(id) == Invalidated or s.dispositions.get(id) == AuthorizationFailed) and s.invalidated.contains(id) and not(s.deferred.contains(id))
+        not(s.dispositions.keys().contains(id)) and
+        s.rejections.keys().contains(id) and
+        (s.rejections.get(id) == "invalid_signature" or s.rejections.get(id) == AuthorizationFailed) and
+        not(s.invalidated.contains(id)) and not(s.deferred.contains(id)) and not(s.accepted.contains(id))
       else true
     })
 
@@ -46,7 +52,7 @@ module inbound_properties {
   run PropertyWitness_P_INB_AUTH_01 = init
     .then(arrive({ id: 2, group_known: true, malformed: false, duplicate: false, own_echo: false, source_epoch: 6, parent_present: true, parent_auth_ok: true, sender_sig_ok: true, authz_ok: false }))
     .then(ingest(2))
-    .expect(P_INB_AUTH_01 and s.dispositions.get(2) == AuthorizationFailed)
+    .expect(P_INB_AUTH_01 and s.rejections.get(2) == AuthorizationFailed and not(s.dispositions.keys().contains(2)))
 
   run PropertyWitness_P_INB_STALE_01 = init
     .then(arrive({ id: 3, group_known: true, malformed: false, duplicate: false, own_echo: false, source_epoch: 0, parent_present: true, parent_auth_ok: true, sender_sig_ok: true, authz_ok: true }))

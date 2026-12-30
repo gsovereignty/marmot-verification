@@ -21,20 +21,18 @@ claims:
   normative: true
   owner: formal-lead
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by: []
   evidence:
-  - class: implementation-tested
-    adapter: neutral-contract-suite + MDK/Rust adapter + Android/TypeScript fallback adapter
-    contract_suite: conformance/contract_test.py
-    negative_control: NC-CONF-01
-    manifest: evidence/C-CONF-01/run-2026-12-30/manifest.json
-    manifest_hash: ebc6f49d3acf341faa39da5a019b0e227e4d793acc4a7062fb58e87ca817e525
-    reviewer: independent-reviewer
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
-  needs_reverification: false
-  updated_at: '2026-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: formal-lead
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml
 - id: C-CONF-02
   statement: Two independent implementation adapters pass the neutral conformance contract tests on synthetic model-generated
     traces and each fails deliberate negative-control defect traces.
@@ -57,20 +55,18 @@ claims:
   normative: true
   owner: formal-lead
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by: []
   evidence:
-  - class: implementation-tested
-    adapter: mdk/formal/adapter (Rust) + whitenoise-android/formal/adapter-ts (TypeScript fallback per ADR-005)
-    contract_suite: conformance/contract_test.py
-    negative_control: NC-CONF-02
-    manifest: evidence/C-CONF-02/run-2026-12-30/manifest.json
-    manifest_hash: ff89e84d7e00ccf509027a411a60f4383bd8c22ad9f28ff0a7681454f8f93e65
-    reviewer: independent-reviewer
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
-  needs_reverification: false
-  updated_at: '2026-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: formal-lead
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml
 - id: C-ENC-01
   statement: The published suite-slot derivation vector (d_primary = 0x11*32, ciphersuite 0x0020) matches the specified canonical
     SHA-256 preimage and output; codec verification remains out of v1 scope.
@@ -91,17 +87,15 @@ claims:
   normative: true
   owner: formal-model-engineer
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by: []
   evidence:
-  - class: implementation-tested
-    adapter: byte-vector-differential script (conformance/corpora/slot_derivation_vector.json)
-    contract_suite: conformance/codec_vectors_test.py
-    negative_control: NC-ENC-01
-    manifest: evidence/C-ENC-01/run-2026-12-30/manifest.json
-    manifest_hash: 6ee5d9bf74a40505b2b8ed46412d47d4966db08dab60cd1fd00afc9509205893
-    reviewer: independent-reviewer
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
-  needs_reverification: false
-  updated_at: '2026-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: formal-model-engineer
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml

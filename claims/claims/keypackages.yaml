@@ -27,29 +27,18 @@ claims:
   normative: true
   owner: formal-model-engineer
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by: []
   evidence:
-  - class: model-checked-bounded
-    model: protocol/keypackages.qnt
-    config: tla/cfg/M3/keypackages.cfg
-    bounds:
-      kind: finite-explicit-state + bounded-symbolic
-      tlc: exhaustive full finite state space
-      apalache_length: 10
-      fairness: none required for safety; paired negative control for liveness where stated
-    manifest: evidence/C-KP-01/run-2026-12-30/manifest.json
-    manifest_hash: dc82ef96b190eca8e6185bd3d53e980906d463cd3010cb7727f37ada0d138fdf
-    witness:
-    - WitnessPublishPrimary
-    - WitnessRejectWrongOwner
-    - WitnessRejectMissingComponent
-    negative_control: MUT-KP-01
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
-    reviewer: independent-reviewer
-  needs_reverification: false
-  updated_at: '2026-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: formal-model-engineer
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml
 - id: C-KP-02
   statement: A KeyPackage is consumed at most once per publication generation; reuse is rejected; replacement/refresh keeps
     superseded packages acceptable under the grace rules; consumed/replacement states do not permit double consumption.
@@ -74,29 +63,18 @@ claims:
   normative: true
   owner: formal-model-engineer
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by: []
   evidence:
-  - class: model-checked-bounded
-    model: protocol/keypackages.qnt
-    config: tla/cfg/M3/keypackages.cfg
-    bounds:
-      kind: finite-explicit-state + bounded-symbolic
-      tlc: exhaustive full finite state space
-      apalache_length: 10
-      fairness: none required for safety; paired negative control for liveness where stated
-    manifest: evidence/C-KP-02/run-2026-12-30/manifest.json
-    manifest_hash: 0d6bc085b77d6eb2e8c16ee4f97007a714fa0f56333e3bae3c659f0d3615adf3
-    witness:
-    - WitnessConsumeOnce
-    - WitnessRejectReuse
-    - WitnessRefresh
-    negative_control: MUT-KP-02
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
-    reviewer: independent-reviewer
-  needs_reverification: false
-  updated_at: '2026-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: formal-model-engineer
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml
 - id: C-KP-03
   statement: 'Open KeyPackage lifecycle items (#411 automatic eviction/last-resort removal ambiguity and #413/#562 PQ expansion)
     are not promoted to active guarantees; remaining lifecycle/draft obligations stay uncovered.'
@@ -119,14 +97,17 @@ claims:
   normative: true
   owner: formal-model-engineer
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by:
   - '#411'
   - '#413/#562'
   evidence:
   - class: uncovered
-    reason: Open owning-surface decisions on eviction/last-resort lifecycle and PQ upgrade scope.
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
     owner: formal-model-engineer
-    blocker: '#411; #413/#562'
-  needs_reverification: false
-  updated_at: '2026-12-30'
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml

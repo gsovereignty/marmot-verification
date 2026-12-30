@@ -34,6 +34,29 @@ def digest_obj(obj):
     return hashlib.sha256(canonical_json(obj).encode("utf-8")).hexdigest()
 
 
+def tree_digest(path: Path) -> dict:
+    """Deterministic content digest of a tool payload directory tree."""
+    path = Path(path)
+    entries = []
+    file_count = 0
+    for dirpath, dirnames, filenames in os.walk(path, followlinks=False):
+        dirnames.sort()
+        filenames.sort()
+        for name in filenames:
+            p = Path(dirpath) / name
+            rel = str(p.relative_to(path)).replace("\\", "/")
+            if p.is_symlink():
+                entries.append([rel, "symlink", os.readlink(p)])
+            else:
+                entries.append([rel, "file", sha256_file(p)])
+                file_count += 1
+    return {
+        "sha256": digest_obj(entries),
+        "file_count": file_count,
+        "entry_count": len(entries),
+    }
+
+
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as fh:
@@ -219,6 +242,29 @@ def check_toolchain(root: Path = ROOT, env=None, include_optional: bool = True):
                 errors.append(f"tool hash error: {name}")
             records.append(rec)
             continue
+        # Content-pin the full bundled payload tree when declared, so a
+        # launcher-only hash cannot stand in for the JDK/jar/node_modules.
+        payload_rel = entry.get("payload_path")
+        if payload_rel:
+            rec["payload_path"] = payload_rel
+            if broot is not None and (broot / payload_rel).exists():
+                payload_dir = (broot / payload_rel).resolve()
+                try:
+                    pd = tree_digest(payload_dir)
+                    rec["payload_sha256"] = pd["sha256"]
+                    rec["payload_file_count"] = pd["file_count"]
+                except Exception as exc:
+                    rec["status"] = "payload_hash_error"
+                    rec["detail"] = type(exc).__name__
+                    if entry.get("required"):
+                        errors.append(f"tool payload hash error: {name}")
+                    records.append(rec)
+                    continue
+            elif entry.get("required"):
+                errors.append(f"required tool payload missing: {name} ({payload_rel})")
+                rec["status"] = "payload_missing"
+                records.append(rec)
+                continue
         vc = _version_check(entry, resolved, env, root)
         rec["version"] = vc.get("version") or entry.get("version_prefix")
         if vc["status"] != "ok":
@@ -238,6 +284,10 @@ def check_toolchain(root: Path = ROOT, env=None, include_optional: bool = True):
             elif rec["sha256"] != pinned.get("sha256"):
                 errors.append(f"tool hash mismatch vs offline manifest: {name}")
                 rec["status"] = "hash_mismatch"
+            elif pinned.get("payload_path") and (rec.get("payload_path") != pinned.get("payload_path")
+                                                  or rec.get("payload_sha256") != pinned.get("payload_sha256")):
+                errors.append(f"tool payload hash/path mismatch vs offline manifest: {name}")
+                rec["status"] = "payload_hash_mismatch"
         elif man is not None and entry.get("required") and rec["status"] != "ok":
             pass
         records.append(rec)
@@ -253,7 +303,8 @@ def check_toolchain(root: Path = ROOT, env=None, include_optional: bool = True):
         "descriptor_sha256": digest_obj(desc),
         "manifest_sha256": digest_obj(man) if man else None,
         "required_tools": sorted(
-            [{k: r[k] for k in ("name", "required", "status", "version", "sha256")} for r in records if r["required"]],
+            [{k: r.get(k) for k in ("name", "required", "status", "version", "sha256",
+                                     "payload_path", "payload_sha256", "payload_file_count")} for r in records if r["required"]],
             key=lambda x: x["name"],
         ),
     }
@@ -292,13 +343,20 @@ def write_manifest(root: Path = ROOT, env=None):
             rel = "ENV:" + str(entry.get("env_override"))
         else:
             rel = "PATH:" + str(entry.get("command") or entry["name"])
-        comps.append({
+        comp = {
             "name": entry["name"],
             "version": entry.get("version_prefix"),
             "environment_relpath": rel.replace("\\", "/"),
             "sha256": sha256_file(real),
             "required": bool(entry.get("required")),
-        })
+        }
+        payload_rel = entry.get("payload_path")
+        if payload_rel and broot is not None and (broot / payload_rel).exists():
+            pd = tree_digest((broot / payload_rel).resolve())
+            comp["payload_path"] = payload_rel
+            comp["payload_sha256"] = pd["sha256"]
+            comp["payload_file_count"] = pd["file_count"]
+        comps.append(comp)
     man = {
         "schema_version": 2,
         "environment_id": desc["environment_id"],
@@ -326,14 +384,27 @@ def subprocess_env(env=None, root: Path = ROOT):
     env = env or os.environ
     out = dict(env)
     out.update(desc.get("normalized_env") or {})
-    # Offline guard: invalidate proxies so accidental network access fails rather than succeeds.
+    # Offline guard: invalidate external proxies so accidental network access
+    # fails rather than succeeds. Loopback stays direct so local tool servers
+    # (Quint -> Apalache gRPC on localhost) still work offline.
+    out.pop("grpc_proxy", None)
     out["http_proxy"] = "http://127.0.0.1:9"
     out["https_proxy"] = "http://127.0.0.1:9"
     out["HTTP_PROXY"] = "http://127.0.0.1:9"
     out["HTTPS_PROXY"] = "http://127.0.0.1:9"
     out["ALL_PROXY"] = "http://127.0.0.1:9"
-    out["NO_PROXY"] = ""
+    out["NO_PROXY"] = "localhost,127.0.0.1,::1"
+    out["no_proxy"] = "localhost,127.0.0.1,::1"
+    out["no_grpc_proxy"] = "localhost,127.0.0.1,::1"
     out["PYTHONDONTWRITEBYTECODE"] = "1"
+    # Install the offline guard in every child Python process (via
+    # sitecustomize) when offline mode is requested through the environment.
+    if out.get("MARMOT_OFFLINE") == "1" or os.environ.get("MARMOT_OFFLINE") == "1":
+        guard_dir = str((root / "scripts" / "_offline_guard").resolve())
+        existing = out.get("PYTHONPATH") or ""
+        parts = [p for p in existing.split(os.pathsep) if p]
+        if guard_dir not in parts:
+            out["PYTHONPATH"] = os.pathsep.join([guard_dir] + parts)
     _apply_java_env(out, root, env)
     return out
 
@@ -551,8 +622,10 @@ def install_offline_guard():
         raise OfflineError("network access is disabled in offline verification mode")
     try:
         socket.socket.connect = blocked  # type: ignore[assignment]
+        socket.socket.connect_ex = blocked  # type: ignore[assignment]
         socket.create_connection = blocked  # type: ignore[assignment]
         socket.getaddrinfo = blocked  # type: ignore[assignment]
+        socket.gethostbyname = blocked  # type: ignore[assignment]
     except Exception:
         pass
 

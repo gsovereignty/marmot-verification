@@ -302,7 +302,7 @@
     "adapter_id": "reference-conforming-adapter",
     "adapter_version": "1.0.0",
     "implementation_commit": "reference-model",
-    "implementation_tree_digest": "2c9c23ce1832a4dc1ef2787d2be6f18c2bec54ed48d5d543e39367c23e9698e1",
+    "implementation_tree_digest": "not-applicable:reference-oracle-or-fixture",
     "model_revision": "formal-verification-spec-v2",
     "redaction_flags": {
       "identities_pseudonymized": true,

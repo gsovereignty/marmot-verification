@@ -1,4 +1,14 @@
 #!/usr/bin/env python3
+# RETIRED legacy entrypoint; kept only for historical reference.
+import json as _json, sys as _sys
+if __name__ == "__main__":
+    _msg = {"ok": False, "status": "retired", "script": "scripts/check_frozen_fallback.py", "replacement": "scripts/hermetic.py --json",
+            "error": "This legacy v1 entrypoint is retired and is not authoritative evidence; use scripts/hermetic.py --json."}
+    if "--json" in _sys.argv:
+        print(_json.dumps(_msg, sort_keys=True))
+    else:
+        print("RETIRED: " + _msg["error"], file=_sys.stderr)
+    raise SystemExit(2)
 """Fallback check: verify frozen generated TLA+ directly with pinned TLC.
 
 This script deliberately never invokes Quint or Apalache. It checks that the

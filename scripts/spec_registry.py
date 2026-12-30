@@ -36,7 +36,7 @@ def pinned_spec_source_commit(root: Path = ROOT) -> str:
             if re.fullmatch(r"[0-9a-f]{40}", commit):
                 return commit
     raise RuntimeError("spec-source gitlink not found in git index; run git submodule update --init --recursive")
-MODAL_RE = re.compile(r"\b(MUST NOT|MUST|SHOULD NOT|SHOULD|MAY)\b")
+MODAL_RE = re.compile(r"\b(MUST NOT|MUST|SHOULD NOT|SHOULD|MAY)\b", re.IGNORECASE)
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
 FENCE_RE = re.compile(r"^\s*```")
 BULLET_RE = re.compile(r"^\s*(?:[-*+]|\d+\.)\s+")
@@ -118,10 +118,10 @@ def blocks_from_section(section):
     for offset, line in enumerate(section["lines"]):
         lineno = section["start_line"] + offset
         if FENCE_RE.match(line):
+            # Keep the content lines inside fenced blocks (they carry normative
+            # field rules in some upstream tables) but not the fence markers.
             flush()
             in_fence = not in_fence
-            continue
-        if in_fence:
             continue
         if HEADING_RE.match(line):
             flush()
@@ -218,22 +218,68 @@ def extract_obligations():
             idx = 0
             for block in blocks_from_section(body_section):
                 for sent in sentences_from_block(block):
-                    m = MODAL_RE.search(sent["text"])
-                    if not m:
+                    modal_matches = list(MODAL_RE.finditer(sent["text"]))
+                    if not modal_matches:
                         continue
+                    m = modal_matches[0]
                     idx += 1
                     matched_props = set()
-                    for rule in rules:
+                    matched_rule_indices = []
+                    for ridx, rule in enumerate(rules):
                         if rule["path_re"].search(doc_path) and rule["sentence_re"].search(sent["text"]):
                             matched_props.update(rule["property_ids"])
+                            matched_rule_indices.append(ridx)
                     unknown = matched_props - property_ids
                     if unknown:
                         raise ValueError(f"review maps unknown properties {sorted(unknown)} on {doc_path}")
-                    mapped = sorted(matched_props)
+                    matched = sorted(matched_props)
+                    # Draft-document obligations are never counted as mapped
+                    # coverage or active assurance; keep candidate property ids
+                    # only as a non-authoritative hint inside the uncovered block.
+                    is_draft = status == "draft"
+                    if is_draft:
+                        mapped = []
+                        disposition = "uncovered"
+                    else:
+                        mapped = matched
+                        disposition = "mapped" if mapped else "uncovered"
+                    modalities = [x.group(1).upper() for x in modal_matches]
                     ob_id = (
                         f"{doc_path}#{section['anchor']}@L{sent['start_line']}-L{sent['end_line']}/{idx}"
                     )
                     before = sent["text"][:m.start()].strip()
+                    if disposition == "mapped":
+                        uncovered = None
+                        mapping = {
+                            "method": "keyword-regex",
+                            "rule_indices": matched_rule_indices,
+                            "reviewed": False,
+                            "review_status": "heuristic-unreviewed",
+                            "assurance_counted": False,
+                        }
+                    else:
+                        if is_draft:
+                            uncovered = {
+                                "reason": "Draft-document obligation is not counted as mapped coverage or active normative assurance.",
+                                "owner": f"{doc_path.split('/')[0]}-owner",
+                                "blocker": "draft feature requires promotion to adopted plus dedicated executable model/property review",
+                                "expiry": review["default_uncovered"]["expiry"],
+                                "candidate_property_ids": matched,
+                            }
+                        else:
+                            uncovered = {
+                                "reason": review["default_uncovered"]["reason"],
+                                "owner": f"{doc_path.split('/')[0]}-owner",
+                                "blocker": review["default_uncovered"]["blocker"],
+                                "expiry": review["default_uncovered"]["expiry"],
+                            }
+                        mapping = {
+                            "method": "keyword-regex" if matched_rule_indices else None,
+                            "rule_indices": matched_rule_indices,
+                            "reviewed": False,
+                            "review_status": "unmapped" if not matched_rule_indices else "draft-excluded",
+                            "assurance_counted": False,
+                        }
                     record = {
                         "obligation_id": ob_id,
                         "source": {
@@ -243,19 +289,17 @@ def extract_obligations():
                             "line_range": [sent["start_line"], sent["end_line"]],
                             "sentence_sha256": sha256_text(sent["text"]),
                         },
-                        "modality": m.group(1),
+                        "modality": m.group(1).upper(),
+                        "modalities": modalities,
+                        "modal_count": len(modalities),
                         "subject": before[-120:] if before else section["anchor"],
                         "condition": "",
                         "requirement": sent["text"],
                         "status": status,
-                        "disposition": "mapped" if mapped else "uncovered",
+                        "disposition": disposition,
                         "property_ids": mapped,
-                        "uncovered": None if mapped else {
-                            "reason": review["default_uncovered"]["reason"],
-                            "owner": f"{doc_path.split('/')[0]}-owner",
-                            "blocker": review["default_uncovered"]["blocker"],
-                            "expiry": review["default_uncovered"]["expiry"],
-                        },
+                        "mapping": mapping,
+                        "uncovered": uncovered,
                         "updated_at": "2026-12-30",
                     }
                     obligations.append(record)

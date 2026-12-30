@@ -3,7 +3,8 @@ module agents {
   import types.* from "./types"
 
   type Tag = { name: str, value: str, has_extra: bool }
-  type Kind9 = { id: int, tags: Set[Tag], declared_commentary: bool }
+  // Tags are an ordered list: repeated tag names and identical duplicates are preserved.
+  type Kind9 = { id: int, tags: List[Tag], declared_commentary: bool }
   type KeyInfo = { id: int, length: int, lowercase_hex: bool, exact_compare: bool, validated: bool }
   type Setting = { id: int, options_present: bool, options: Set[str], presented: Set[str] }
 
@@ -17,15 +18,12 @@ module agents {
 
   var s: AState
 
-  pure def tagsNamed(tags: Set[Tag], name: str): Set[Tag] =
-    tags.filter(t => t.name == name)
+  pure def tagCount(tags: List[Tag], name: str): int =
+    tags.foldl(0, (acc, t) => if (t.name == name) acc + 1 else acc)
 
-  pure def tagCount(tags: Set[Tag], name: str): int =
-    tagsNamed(tags, name).size()
-
-  pure def singleValue(tags: Set[Tag], name: str): str =
+  pure def singleValue(tags: List[Tag], name: str): str =
     if (tagCount(tags, name) == 1)
-      tagsNamed(tags, name).fold("", (acc, t) => t.value)
+      tags.foldl("", (acc, t) => if (t.name == name) t.value else acc)
     else ""
 
   pure def isCommentaryRule(m: Kind9): bool =
@@ -72,7 +70,7 @@ module agents {
 
   action addSetting(st: Setting): bool = all {
     not(s.settings.keys().contains(st.id)),
-    s' = s.with("settings", s.settings.put(st.id, st))
+    s' = s.with("settings", s.settings.put(st.id, st.with("presented", settingOptionsRule(st))))
       .with("nextId", if (st.id >= s.nextId) st.id + 1 else s.nextId)
   }
 
@@ -80,28 +78,37 @@ module agents {
     val st = s.settings.get(id)
     all {
       s.settings.keys().contains(id),
-      s' = s.with("settings", s.settings.put(id, st.with("presented", if (st.options_present) st.options else Set())))
+      s' = s.with("settings", s.settings.put(id, st.with("presented", settingOptionsRule(st))))
         .with("outcomes", s.outcomes.put(2000 + id, if (st.options_present) "options_presented" else "options_absent"))
     }
   }
 
   action addRandomKind9 = {
-    nondet phaseCount = Set(0, 1, 2).oneOf()
+    nondet phaseCount = Set(0, 1, 2, 3).oneOf()
     nondet phaseVal = Set("commentary", "final", "").oneOf()
     nondet phaseExtra = Set(true, false).oneOf()
     nondet turnCount = Set(0, 1, 2).oneOf()
-    val tags: Set[Tag] =
+    val turnTag: Tag = { name: "turn", value: "1", has_extra: false }
+    val phaseTag: Tag = { name: "phase", value: phaseVal, has_extra: phaseExtra }
+    val finalTag: Tag = { name: "phase", value: "final", has_extra: true }
+    val tags: List[Tag] =
       if (phaseCount == 0)
-        if (turnCount == 0) Set() else Set({ name: "turn", value: "1", has_extra: false })
+        if (turnCount == 0) List()
+        else if (turnCount == 1) List(turnTag)
+        else List(turnTag, turnTag)
       else if (phaseCount == 1)
-        Set({ name: "phase", value: phaseVal, has_extra: phaseExtra }, { name: "turn", value: "1", has_extra: false })
+        if (turnCount == 0) List(phaseTag)
+        else if (turnCount == 1) List(phaseTag, turnTag)
+        else List(phaseTag, turnTag, turnTag)
+      else if (phaseCount == 2)
+        List(phaseTag, phaseTag)
       else
-        Set({ name: "phase", value: "commentary", has_extra: false }, { name: "phase", value: "commentary", has_extra: false })
+        List(phaseTag, finalTag)
     all {
       s.nextId < 500,
       addKind9({ id: s.nextId, tags: tags, declared_commentary: false })
     }
   }
 
-  action step = any { addRandomKind9, classifyKind9(s.nextId - 1), presentSetting(s.nextId - 1) }
+  action step = any { addRandomKind9, classifyKind9(s.nextId - 1) }
 }

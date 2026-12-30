@@ -152,14 +152,20 @@ def apply_defect_mode(trace, defect_mode, scenario=None, variant_selection=None)
     if variant_selection:
         vsel.update(variant_selection)
 
-    if defect_mode in ("M-02", "M-03", "M-10"):
+    if defect_mode == "M-03":
+        _, ev = _last_obs(trace)
+        disp = ev["observations"].get("dispositions", {})
+        inv = [k for k, v in disp.items() if v == "invalidated"]
+        if not inv:
+            return trace
+        return _mutate_disposition(trace, inv[0], "deferred", new_event_type="app_deferred", category="losing_branch_deferred")
+
+    if defect_mode in ("M-02", "M-10"):
         if sc is None:
             raise ValueError("scenario required for defect mode " + defect_mode)
         buggy = dict(vsel)
         if defect_mode in ("M-02",):
             buggy["fork_epoch_rule"] = "nested_parent"
-        elif defect_mode == "M-03":
-            buggy["losing_branch"] = "defer_while_eligible"
         elif defect_mode == "M-10":
             buggy["delivery_tip"] = "previous_tip"
         res = REF.process(sc, buggy)

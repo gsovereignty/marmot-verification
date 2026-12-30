@@ -1,4 +1,14 @@
 #!/usr/bin/env python3
+# RETIRED legacy entrypoint; kept only for historical reference.
+import json as _json, sys as _sys
+if __name__ == "__main__":
+    _msg = {"ok": False, "status": "retired", "script": "scripts/build_bundles.py", "replacement": "scripts/verify_all.py --mode write-evidence + scripts/release_bundle.py",
+            "error": "This legacy v1 entrypoint is retired and is not authoritative evidence; use scripts/verify_all.py --mode write-evidence + scripts/release_bundle.py."}
+    if "--json" in _sys.argv:
+        print(_json.dumps(_msg, sort_keys=True))
+    else:
+        print("RETIRED: " + _msg["error"], file=_sys.stderr)
+    raise SystemExit(2)
 """Build (or verify with --check) immutable SHA-256 milestone bundles M0..M6."""
 from __future__ import annotations
 import argparse, datetime as dt, glob, json, sys

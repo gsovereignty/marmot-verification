@@ -94,10 +94,10 @@
     "unreported": []
   },
   "header": {
-    "adapter_id": "mdk",
-    "adapter_version": "audit-a6431708cad3",
-    "implementation_commit": "a6431708cad3",
-    "implementation_tree_digest": "3415b30fcc6dd472d55a69e1e74cd263f0d81b3fc936b173b639065818718588",
+    "adapter_id": "synthetic-defect-fixture",
+    "adapter_version": "synthetic-defect-1.0",
+    "implementation_commit": "synthetic-fixture",
+    "implementation_tree_digest": "synthetic-defect-fixture-tree",
     "model_revision": "formal-verification-spec-v2",
     "redaction_flags": {
       "identities_pseudonymized": true,
@@ -106,7 +106,7 @@
       "payload_plaintext_redacted": true,
       "synthetic_only": true
     },
-    "run_id": "run-2a58890eca509c98afebf19b",
+    "run_id": "run-9c40a79ed24c2d4e3b30b4ec",
     "scenario_id": "REG-M-07-before",
     "scenario_seed": 0,
     "spec_commit": "2f213a42850c",

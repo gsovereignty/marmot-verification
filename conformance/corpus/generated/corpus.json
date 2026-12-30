@@ -1702,14 +1702,12 @@
             "witnesses": [
               {
                 "branch_epoch": 5,
-                "created_after_fork": false,
                 "message_id": "w1",
                 "sender_account": "p_a0",
                 "valid_payload": true
               },
               {
                 "branch_epoch": 5,
-                "created_after_fork": false,
                 "message_id": "w2",
                 "sender_account": "p_a1",
                 "valid_payload": true
@@ -1805,14 +1803,12 @@
             "witnesses": [
               {
                 "branch_epoch": 6,
-                "created_after_fork": false,
                 "message_id": "w1",
                 "sender_account": "p_a0",
                 "valid_payload": true
               },
               {
                 "branch_epoch": 6,
-                "created_after_fork": false,
                 "message_id": "w2",
                 "sender_account": "p_a1",
                 "valid_payload": true
@@ -1908,14 +1904,12 @@
             "witnesses": [
               {
                 "branch_epoch": 7,
-                "created_after_fork": false,
                 "message_id": "w1",
                 "sender_account": "p_a0",
                 "valid_payload": true
               },
               {
                 "branch_epoch": 7,
-                "created_after_fork": false,
                 "message_id": "w2",
                 "sender_account": "p_a1",
                 "valid_payload": true
@@ -2011,14 +2005,12 @@
             "witnesses": [
               {
                 "branch_epoch": 8,
-                "created_after_fork": false,
                 "message_id": "w1",
                 "sender_account": "p_a0",
                 "valid_payload": true
               },
               {
                 "branch_epoch": 8,
-                "created_after_fork": false,
                 "message_id": "w2",
                 "sender_account": "p_a1",
                 "valid_payload": true
@@ -2114,14 +2106,12 @@
             "witnesses": [
               {
                 "branch_epoch": 9,
-                "created_after_fork": false,
                 "message_id": "w1",
                 "sender_account": "p_a0",
                 "valid_payload": true
               },
               {
                 "branch_epoch": 9,
-                "created_after_fork": false,
                 "message_id": "w2",
                 "sender_account": "p_a1",
                 "valid_payload": true
@@ -2217,14 +2207,12 @@
             "witnesses": [
               {
                 "branch_epoch": 6,
-                "created_after_fork": false,
                 "message_id": "w1",
                 "sender_account": "p_a0",
                 "valid_payload": true
               },
               {
                 "branch_epoch": 6,
-                "created_after_fork": false,
                 "message_id": "w2",
                 "sender_account": "p_a0",
                 "valid_payload": true
@@ -2320,14 +2308,12 @@
             "witnesses": [
               {
                 "branch_epoch": 6,
-                "created_after_fork": true,
                 "message_id": "w1",
                 "sender_account": "p_a0",
                 "valid_payload": true
               },
               {
                 "branch_epoch": 6,
-                "created_after_fork": true,
                 "message_id": "w2",
                 "sender_account": "p_a1",
                 "valid_payload": true
@@ -2423,14 +2409,12 @@
             "witnesses": [
               {
                 "branch_epoch": 6,
-                "created_after_fork": false,
                 "message_id": "w1",
                 "sender_account": "p_a0",
                 "valid_payload": false
               },
               {
                 "branch_epoch": 6,
-                "created_after_fork": false,
                 "message_id": "w2",
                 "sender_account": "p_a1",
                 "valid_payload": false
@@ -2526,14 +2510,12 @@
             "witnesses": [
               {
                 "branch_epoch": 5,
-                "created_after_fork": false,
                 "message_id": "w1",
                 "sender_account": "p_a0",
                 "valid_payload": true
               },
               {
                 "branch_epoch": 5,
-                "created_after_fork": false,
                 "message_id": "w2",
                 "sender_account": "p_a1",
                 "valid_payload": true
@@ -5513,7 +5495,7 @@
     {
       "case_id": "message_category_malformed",
       "classification_hint": "convergence",
-      "expected_projection_digest": "8438287f1263a37bf787b6d056c2d3177d4f5e24d50a75d42590c60da9273c56",
+      "expected_projection_digest": "656a8ae6524baf18f381283010379db6a5121bc9e9cf62198780e9677d567cdb",
       "scenario": {
         "branches": [
           {
@@ -5579,7 +5561,7 @@
     {
       "case_id": "message_category_duplicate",
       "classification_hint": "convergence",
-      "expected_projection_digest": "b5123ebac2c6504b143a326222c490f7a99efbd6525dbcb8908bbe162e5ccd3c",
+      "expected_projection_digest": "d7af7afd96c5c9b9ebdb37b15a822304453e5d3b9040081755fca7a73db65720",
       "scenario": {
         "branches": [
           {
@@ -5645,7 +5627,7 @@
     {
       "case_id": "message_category_unknown_group",
       "classification_hint": "convergence",
-      "expected_projection_digest": "1813879796b177130d8f830a14eae87131991486800cce8a0bc1fd27edfd7daf",
+      "expected_projection_digest": "a2824cbc3f75ef6306d56ab9398e38a885b17fa301f120f19820454b4e8e57dc",
       "scenario": {
         "branches": [
           {
@@ -5711,7 +5693,7 @@
     {
       "case_id": "message_category_own_echo",
       "classification_hint": "convergence",
-      "expected_projection_digest": "6882176b0c5a9d0ff6fe484218dbeb9855db68dbeb3c5f56724e216c247b8fe4",
+      "expected_projection_digest": "0dbf61c9422e6afd592eea7c668515d5983454f1fc333e9f983312b9b194ba9d",
       "scenario": {
         "branches": [
           {
@@ -5777,7 +5759,7 @@
     {
       "case_id": "message_category_authz_fail",
       "classification_hint": "convergence",
-      "expected_projection_digest": "cc111745866c16815ffa8e3a2b063cd4f4af7d8339b669996f36e47e0a501699",
+      "expected_projection_digest": "e6f8794ead4f48da2e1cda46ed8b3a9cb44af9f84a733fb7ada923d66c8ddcbf",
       "scenario": {
         "branches": [
           {
@@ -5843,7 +5825,7 @@
     {
       "case_id": "message_category_sig_fail",
       "classification_hint": "convergence",
-      "expected_projection_digest": "cc111745866c16815ffa8e3a2b063cd4f4af7d8339b669996f36e47e0a501699",
+      "expected_projection_digest": "eea94b2ab81b412a310d629cbcf3e2c8e31f399342bbac58c4998647f88ddab8",
       "scenario": {
         "branches": [
           {
@@ -7103,14 +7085,12 @@
             "witnesses": [
               {
                 "branch_epoch": 3,
-                "created_after_fork": false,
                 "message_id": "w1",
                 "sender_account": "p_a0",
                 "valid_payload": true
               },
               {
                 "branch_epoch": 3,
-                "created_after_fork": false,
                 "message_id": "w2",
                 "sender_account": "p_a1",
                 "valid_payload": true
@@ -7175,7 +7155,7 @@
       "seed": 0
     }
   ],
-  "corpus_digest": "9da23ee25845a98d555798b8cc824b750b7fbccf161859f0110e036e217b279b",
+  "corpus_digest": "14ec6aad07cbbb3b0b39ee0a09699df936de434269dce8270b7d140384df6bf5",
   "count": 122,
   "generator_version": "scenarios-v2.0",
   "schema_version": 2,

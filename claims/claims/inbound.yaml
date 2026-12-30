@@ -31,32 +31,15 @@ claims:
   normative: true
   owner: formal-model-engineer
   reviewer: independent-reviewer
-  status: active
+  status: deprecated
   blocked_by: []
   evidence:
-  - class: model-checked-bounded
-    model: protocol/inbound.qnt
-    config: tla/cfg/M2/inbound.cfg
-    bounds:
-      kind: finite-explicit-state + bounded-symbolic
-      tlc: exhaustive full finite state space
-      apalache_length: 10
-      fairness: none required for safety; paired negative control for liveness where stated
-    manifest: evidence/C-INB-01/run-2026-12-30/manifest.json
-    manifest_hash: 057cdbd8d88f6101de46c4984b8d20d22c870a1a20fec1ce2ff1987ee3e30964
-    witness:
-    - WitnessAcceptOnce
-    - WitnessDuplicateNoSecondApply
-    - WitnessDeferredThenParent
-    - WitnessStaleNoMutation
-    - WitnessMalformedRejected
-    - WitnessUnknownGroup
-    - WitnessTransportDeferredNoDupMarker
-    - WitnessResourceRefused
-    - WitnessGateBlocksMutation
-    negative_control: MUT-INB-01
-    last_verified: '2026-12-30'
-    expires_at: '2027-12-30'
-    reviewer: independent-reviewer
-  needs_reverification: false
-  updated_at: '2026-12-30'
+  - class: uncovered
+    reason: Historical v1 claim register entry retired; the legacy evidence/ directory is gitignored and absent in a clean
+      checkout, so the formerly referenced evidence is not active assurance. Current evidence and claims are generated under
+      spec/claims.yaml and evaluation/report.json by verify_all.py.
+    owner: formal-model-engineer
+    blocker: Legacy v1 claim retired; use the v2 verification pipeline
+  needs_reverification: true
+  updated_at: '2026-12-31'
+  superseded_by: spec/claims.yaml
