@@ -121,7 +121,10 @@ def run_one(root: Path, prop: dict, defaults: dict, quint_hint: str | None):
         record["outcome"] = "passed"
         return record
     record["outcome"] = "failed"
+    excerpt = ((r.get("stderr") or "").strip()[-600:] or (r.get("stdout") or "").strip()[-600:]).strip()
     record["error"] = "quint did not emit a parsed invariant verdict"
+    if excerpt:
+        record["error"] += f"; output excerpt: {excerpt}"
     return record
 
 
