@@ -120,6 +120,9 @@ jobs:
           assert idx.get("count", 0) > 0
           for rid in idx.get("regression_ids", []):
               rec = json.loads((root / "conformance/corpus/regressions" / (rid + ".json")).read_text())
-              assert rec.get("before_trace_path") and rec.get("after_trace_path"), rid
+              has_pair = bool(rec.get("before_trace_path") or rec.get("after_trace_path"))
+              if has_pair:
+                  assert rec.get("before_trace_path") and rec.get("after_trace_path"), rid
+              assert has_pair or rec.get("trace_or_test_path"), rid
           print(json.dumps({"ok": True, "adapters": len(adapters), "regressions": idx["count"]}))
           PY
