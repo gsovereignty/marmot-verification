@@ -568,12 +568,18 @@ def main(argv=None):
         print(json.dumps(res, indent=2 if args.json else None, sort_keys=True))
         return 0
     res = check_toolchain()
+    ss = check_spec_source()
+    combined = dict(res)
+    combined["spec_source"] = ss
+    combined["ok"] = bool(res.get("ok")) and ss["ok"]
+    combined["errors"] = list(res.get("errors") or []) + list(ss.get("errors") or [])
     if args.json:
-        print(json.dumps(res, indent=2, sort_keys=True))
+        print(json.dumps(combined, indent=2, sort_keys=True))
     else:
-        print(json.dumps({"ok": res["ok"], "toolchain_digest": res["toolchain_digest"],
-                          "errors": res["errors"], "tools": [{k: t[k] for k in ("name", "status", "required")} for t in res["tools"]]}, indent=2))
-    return 0 if res["ok"] else 1
+        print(json.dumps({"ok": combined["ok"], "toolchain_digest": combined["toolchain_digest"],
+                          "errors": combined["errors"], "spec_source": ss,
+                          "tools": [{k: t[k] for k in ("name", "status", "required")} for t in combined["tools"]]}, indent=2))
+    return 0 if combined["ok"] else 1
 
 
 if __name__ == "__main__":
