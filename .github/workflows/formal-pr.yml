@@ -48,7 +48,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m pip install --disable-pip-version-check --no-cache-dir pyyaml==6.0.4
-          npm install --global quint@0.35.1
+          npm install --global @informalsystems/quint@0.35.1
           python3 - <<'PY'
           import json, subprocess
           expected = {"python3": "3.15.2", "node": "v26.5.0", "quint": "0.35.1"}
