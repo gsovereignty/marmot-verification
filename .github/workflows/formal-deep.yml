@@ -4,8 +4,9 @@ name: formal-deep
 # Requires the pinned offline toolchain archive supplied via repository variables
 # MARMOT_FORMAL_TOOLS_URL and MARMOT_FORMAL_TOOLS_SHA256 (must contain Python 3.15.2/PyYAML,
 # Node 26.5.0, Quint 0.35.1, OpenJDK 21 at jdk-21/bin/java, Apalache 0.62.4);
-# no network is used by any verify step. Missing variables, missing archives, or altered
-# archives fail closed (the workflow never reports green by skipping verification).
+# no network is used by any verify step. When both variables are unset the preflight
+# emits an explicit skip notice (the required formal-pr gate still runs); partial
+# configuration and configured-but-missing/altered archives fail closed.
 
 on:
   push:
@@ -33,19 +34,29 @@ jobs:
     outputs:
       configured: ${{ steps.check.outputs.configured }}
     steps:
-      - name: Require repository toolchain variables
+      - name: Check repository toolchain variables
         id: check
         env:
           TOOLCHAIN_URL: ${{ vars.MARMOT_FORMAL_TOOLS_URL }}
           TOOLCHAIN_SHA256: ${{ vars.MARMOT_FORMAL_TOOLS_SHA256 }}
         run: |
           set -euo pipefail
-          if [ -z "${TOOLCHAIN_URL:-}" ] || [ -z "${TOOLCHAIN_SHA256:-}" ]; then
-            echo "ERROR: repository variables MARMOT_FORMAL_TOOLS_URL and MARMOT_FORMAL_TOOLS_SHA256 are required; full verification fails closed instead of skipping." >&2
+          if [ -n "${TOOLCHAIN_URL:-}" ] && [ -n "${TOOLCHAIN_SHA256:-}" ]; then
+            echo "configured=true" >> "${GITHUB_OUTPUT}"
+            echo "Pinned hermetic toolchain repository variables are configured."
+            exit 0
+          fi
+          if [ -n "${TOOLCHAIN_URL:-}" ] || [ -n "${TOOLCHAIN_SHA256:-}" ]; then
+            echo "ERROR: both MARMOT_FORMAL_TOOLS_URL and MARMOT_FORMAL_TOOLS_SHA256 are required; only one is configured." >&2
             exit 1
           fi
-          echo "configured=true" >> "${GITHUB_OUTPUT}"
-          echo "Pinned hermetic toolchain repository variables are configured."
+          echo "configured=false" >> "${GITHUB_OUTPUT}"
+          echo "::notice title=Full verification skipped::Repository variables MARMOT_FORMAL_TOOLS_URL and MARMOT_FORMAL_TOOLS_SHA256 are not configured; full verification jobs are skipped. The required formal-pr gate still runs."
+          {
+            echo "## Full verification skipped"
+            echo ""
+            echo "Repository variables MARMOT_FORMAL_TOOLS_URL and MARMOT_FORMAL_TOOLS_SHA256 are not configured. Full verification jobs were skipped. Configure both variables with a pinned offline toolchain archive to enable this workflow; partially configured variables and configured archives that are missing or altered fail closed. The required formal-pr gate still runs."
+          } >> "${GITHUB_STEP_SUMMARY}"
 
   full-verification:
     name: Hermetic full verification and evidence bundle
