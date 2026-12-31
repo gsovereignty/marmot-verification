@@ -254,7 +254,7 @@ def build_aggregate_specs(root: Path):
         ("CHECK-AMBIGUITY", "ambiguity-all", ["python3", "scripts/ambiguity_check.py", "--all", "--offline", "--json"], 180000),
         ("CHECK-CONFORMANCE-CORPUS", "conformance-corpus", ["python3", "scripts/generate_scenarios.py", "--check", "--json"], 60000),
         ("CHECK-REGRESSION-LEDGER", "regression-ledger", ["python3", "scripts/generate_regressions.py", "--check", "--json"], 120000),
-        ("CHECK-MUTATION-GATE", "mutation-gate", ["python3", "scripts/mutation_gate.py", "--json", "--jobs", "8", "--timeout", "60"], 600000),
+        ("CHECK-MUTATION-GATE", "mutation-gate", ["python3", "scripts/mutation_gate.py", "--json", "--jobs", "8", "--timeout", "60"], 1800000),
         ("CHECK-INVARIANTS", "invariant-checks", ["python3", "scripts/invariant_checks.py", "--json", "--jobs", "8"], 2400000),
         ("CHECK-TLA-DRIFT", "tla-drift", ["python3", "scripts/generate_tla.py", "--check", "--json"], 300000),
     ]

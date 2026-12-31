@@ -1422,3 +1422,29 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
   0; 15 properties explicitly labelled observations.
 - Full `invariant_checks.py` and `verify_all.py` from the clean committed
   tree are run next at the Phase 3 exit gate.
+
+### Phase 3 exit gate
+
+- Ran the full `scripts/invariant_checks.py --json --jobs 8` from clean
+  committed HEAD `75c7f89`: outcome `passed` over 353 registered Quint
+  properties across all declared seeds (7, 11, 20261231): 351 passed, 2
+  expected-falsified findings reproduced (`P-CONV-DEPTH-01`,
+  `P-CONV-PART-01`), 0 unexpected violations, 0 expected-outcome mismatches,
+  0 errors; every non-vacuity predicate reached.
+- `scripts/mutation_gate.py` result for the full registry: 355/355 mutants
+  killed (0 survived/invalid/failed).
+- `generate_spec_artifacts.py`: all 665 `verified` normative obligations are
+  owned by a property; 0 verified-unowned; 0 normative uncovered; 0 untriaged
+  normative. `coverage_report.py`: 0 properties without an owning obligation
+  and no observation label; 15 properties explicitly labelled observations
+  with upstream citations and reasons.
+- `property_checks.py --json --self-test`: all validator self-tests pass;
+  `validate_bounds.py`: 30 models / 353 mapped properties; `model_typecheck.py`:
+  60 modules pass.
+- Increased the `CHECK-MUTATION-GATE` aggregate timeout in
+  `scripts/verify_all.py` from 600000 ms to 1800000 ms because the growing
+  mutant set (355) takes about 13 minutes at `--jobs 8`; this is an
+  operational timeout for the same gate, not a lowered assurance check.
+- `verify_all.py --mode verify --baseline HEAD --offline --json` is run from
+  the clean committed tree after this ledger update; its result is recorded
+  below when complete.
