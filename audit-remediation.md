@@ -1575,3 +1575,62 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
 - Property registry scope/checker updates, inductive invariant checks,
   liveness wrappers and evidence-class cross-validation remain for subsequent
   work items.
+
+### Work item 21: Phase 4 TLA liveness checks
+
+**Changes**
+
+- Added `scripts/liveness_checks.py` and registered it in `scripts/verify_all.py`
+  as aggregate check `CHECK-LIVENESS` (timeout 1800000 ms), plus a per-property
+  `liveness-property` check for the nine active liveness properties. No retired
+  script was revived.
+- Added `tla/cfg/liveness.yaml` (schema version 1, checker
+  `tlc-paired-fair-unfair-liveness`, `universal_claim: false`,
+  `bounded_evidence: true`) with three cases: `publication` (3 properties),
+  `inbound` (3 properties) and `convergence` (3 properties). Each case extends
+  a committed `tla/generated/*.tla` model with a thin wrapper under
+  `tla/properties/` defining explicit weak fairness (`FairSpec`) and an
+  otherwise identical unfair specification (`UnfairSpec`). Every property is
+  checked once with fairness (expected pass over the complete finite reachable
+  state space) and once without (expected temporal counterexample as paired
+  non-vacuity control).
+- Completed `tla/properties/PublicationLiveness.tla`,
+  `tla/properties/ConvergenceLiveness.tla` and added
+  `tla/properties/InboundLiveness.tla`; added or updated paired fair/unfair
+  TLC configs under `tla/cfg/M1/` and `tla/cfg/M2/`; registered
+  `A-FAIR-PUBLICATION` and related fairness assumptions in
+  `spec/assumptions.yaml`; added the nine liveness properties to
+  `spec/properties.yaml`.
+- Wired validation and reporting: `scripts/validate_evidence.py` validates
+  liveness config coverage, case records, paired run metrics, complete state
+  space markers, tool versions, expected unfair counterexamples, per-property
+  partial manifests, and summary counts; `scripts/property_checks.py` validates
+  the liveness registry/config bindings and adds self-tests;
+  `scripts/report.py` renders liveness results; `scripts/validate_bounds.py`
+  and `scripts/affected_claims.py` cover the new config and fairness inputs.
+
+**Validation state**
+
+- `python3 scripts/liveness_checks.py --json`: `ok: true`, outcome
+  `passed`, `partial: false`, 9 properties across 3 cases (9 passed, 0 failed,
+  0 inconclusive) with every unfair control reporting its expected temporal
+  counterexample under TLC `tla2tools 1.7.4` / `TLC2 Version 2.19` and
+  `openjdk 21.0.12`; no timeouts or errors.
+- `python3 scripts/validate_evidence.py --self-test --json` and
+  `python3 scripts/property_checks.py --json` pass; Python scripts compile.
+- Full gate at commit `45761a6` (clean committed tree):
+  `python3 scripts/verify_all.py --mode verify --baseline HEAD --offline --json`
+  exited 0 with `ok: true`, `partial: false`, 382 checks,
+  outcomes `passed: 378`, `falsified: 4`, zero expected-outcome mismatches and
+  zero errors; `report_digest`
+  `3bddfe40875b95b771de0270d99718e120e06a7089ee08f14cae8f2e287284ce`,
+  `bundle_manifest_digest`
+  `de58851c81b13bc1a851501ba814c06116c94ac13815ff652be96c40bbafa5bc`.
+
+**Not done in this work item**
+
+- Finite-slice conditional liveness observations are not unbounded liveness
+  proofs and do not count as assurance. Evidence-class relabeling,
+  cross-validation of claimed classes against tool results, and core-safety
+  mapping with supporting theorems remain for the next work item.
+
