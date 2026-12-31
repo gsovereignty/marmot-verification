@@ -95,8 +95,29 @@ def validate(root: Path = ROOT):
     if not isinstance(models, dict) or not models:
         errors.append("bounds.models must be a non-empty mapping")
         models = {}
+    liveness_pids = {
+        p.get("property_id") for p in props
+        if isinstance(p, dict) and p.get("checker") == "tlc"
+        and (p.get("quantifiers") or {}).get("scope") == "liveness"
+    }
+    liveness_doc = {}
+    lpath = root / "tla" / "cfg" / "liveness.yaml"
+    if lpath.is_file():
+        liveness_doc = yaml.safe_load(lpath.read_text(encoding="utf-8")) or {}
+    liveness_models = sorted((liveness_doc.get("cases") or {}).keys())
+    if liveness_pids and not lpath.is_file():
+        errors.append("liveness properties registered but tla/cfg/liveness.yaml missing")
+    elif lpath.is_file():
+        import sys as _sys
+        if str(HERE) not in _sys.path:
+            _sys.path.insert(0, str(HERE))
+        import liveness_checks as _lv
+        for e in _lv.validate_config(root, liveness_doc, props_doc):
+            errors.append(f"liveness config: {e.get('message')}")
     by_model_props = {}
     for p in props:
+        if p.get("property_id") in liveness_pids:
+            continue
         rel = p.get("model") or ""
         if rel.startswith("protocol/") and rel.endswith(".qnt"):
             by_model_props.setdefault(rel.split("/")[-1][:-4], set()).add(p.get("property_id"))
@@ -166,8 +187,9 @@ def validate(root: Path = ROOT):
             errors.append(f"model {name} property mapping drift: {sorted(set(m.get('property_ids') or []))} != {sorted(expected)}")
 
     for p in props:
-        if p.get("config") != "tla/cfg/bounds.yaml":
-            errors.append(f"property {p.get('property_id')} config must reference tla/cfg/bounds.yaml")
+        if p.get("property_id") not in liveness_pids:
+            if p.get("config") != "tla/cfg/bounds.yaml":
+                errors.append(f"property {p.get('property_id')} config must reference tla/cfg/bounds.yaml")
         rel = p.get("model") or ""
         if p.get("checker") == "quint" and rel.startswith("protocol/"):
             name = rel.split("/")[-1][:-4]
@@ -184,8 +206,9 @@ def validate(root: Path = ROOT):
         "mapped_property_count": len(mapped_all),
         "constants_checked": constants_checked,
         "retired_legacy_modelchecking": retired.get("status"),
-        "liveness_model_count": 0,
-        "liveness_models": [],
+        "liveness_model_count": len(liveness_models),
+        "liveness_models": liveness_models,
+        "liveness_property_count": len(liveness_pids),
     }
 
 

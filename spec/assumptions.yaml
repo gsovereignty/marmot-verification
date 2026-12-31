@@ -177,6 +177,21 @@ assumptions:
     scope: "Nostr transport envelope authentication, tag trust, relay URL policy, group-message key/kdf/nonce/decrypt/evidence, outer decryption candidates/failure/refused, expiration, inbox relays, welcome delivery/reinit/kind 444/pairing, validation-before-peeling, dedup and order-evidence properties; bounded simulation only."
     justification: "Covers every verified clause in transports/nostr.md L56-L346, L636-L637 and L963-L999 over finite symbolic templates and 26 recorded event branches; NIP-01/NIP-44/NIP-59 cryptography and byte encodings, MLS parsing, relay networking and UI are abstracted."
     owner: spec-model-author
+  - assumption_id: A-FAIR-PUBLICATION
+    description: "Publication liveness assumes weak fairness of attemptPublish, ackSuccess, applyConfirmed and observeEffect on the generated publication model and eventual availability of transport acknowledgement for attemptable obligations; UnfairSpec removes fairness as the paired negative control."
+    scope: "P-PUB-LIVENESS-01, P-PUB-LIVENESS-02 and P-PUB-LIVENESS-03 finite-slice TLC liveness observations."
+    justification: "Upstream protocol-core/publish-lifecycle.md L54-L62, L96-L97 and L107-L110 condition progress on acknowledged acceptance or the failure path; only fair scheduling is claimed to progress and the unfair configuration must produce a temporal counterexample."
+    owner: spec-model-author
+  - assumption_id: A-FAIR-INBOUND
+    description: "Inbound liveness assumes weak fairness of Arrive1, Arrive2, Ingest1, Ingest2 and Parent2 for a malformed message and a parent-missing message whose authenticated parent later arrives; UnfairSpec removes fairness as the paired negative control."
+    scope: "P-INB-LIVENESS-01, P-INB-LIVENESS-02 and P-INB-LIVENESS-03 finite-slice TLC liveness observations."
+    justification: "Upstream protocol-core/inbound-processing.md L51-L52 requires malformed input to fail closed, L57-L58 keeps parent-missing input deferred until authentication, and L91-L92 requires retry once missing state becomes available; only fair scheduling is claimed to progress."
+    owner: spec-model-author
+  - assumption_id: A-FAIR-CONVERGENCE
+    description: "Convergence liveness observations assume weak fairness of DeliverStep, FairAdvance1, FairAdvance2, Apply1 and Apply2 over the declared two-client two-branch slice with closed input after fair delivery and progressEnabled true; UnfairSpec removes fairness as the paired negative control."
+    scope: "P-CONV-LIVENESS-02, P-CONV-LIVENESS-03 and P-CONV-LIVENESS-04 finite-slice TLC liveness observations."
+    justification: "Upstream protocol-core/convergence.md L21-L27 conditions convergence liveness on input closure, continued execution, retained state, deferred-work revisit and sufficient resources, with L29-L31 non-applicability conditions; SelectionMatchesPolicy ties projection selection to generated modelWinner and only fair scheduling is claimed to progress."
+    owner: spec-model-author
   - assumption_id: A-NOSTR-TRANSPORT-DELIVERY
     description: "KeyPackage event content/authorship/signature/private-key flags, client tag count/validity flags, app_components id presence and LeafNode validation flags, slot identity/timestamp/tie-break relations, slot-id canonical/derived/random/derivation flags, slot cleanup/shared-device flags, slot-order equivalence/decoded-i-tag flags, welcome mixed-commit delivery flags, decode failure stages and unmatched-trial flags, publish fanout acknowledgement/restart/rotation flags, reply kinds and exact-event id/signature flags, 0x8014 selection/fail-closed/transitional/receiver-policy flags, kind 5 deletion coverage flags, subscription kind/h-filter/relay flags, and wire-size threshold/0xf2e1 flags with welcome envelopes are symbolic over finite event templates; NIP-01/NIP-44/NIP-59 cryptography and serialization, HPKE, MLS parsing, relay networking, clocks and UI are abstracted."
     scope: "Nostr KeyPackage publication, slot ids/newest/dedup/order, mixed Commit and decode failure, publish fanout and acknowledgement, 0x8014 selection/failclosed/transitional/receiver policies, slot deletion, subscriptions, and wire-size tree source properties; bounded simulation only."

@@ -1,0 +1,115 @@
+schema_version: 1
+description: >-
+  Paired fair/unfair TLC liveness checking on TLA+ compiled from protocol/*.qnt.
+  Each case extends a committed generated TLA+ model with a thin wrapper under
+  tla/properties/ that defines explicit weak fairness (FairSpec) and an
+  otherwise identical unfair specification (UnfairSpec). Every listed property
+  is checked once under FairSpec (expected pass) and once under UnfairSpec
+  (expected temporal counterexample, paired non-vacuity control). TLC runs on
+  the complete finite state space reachable from each wrapper's declared
+  initial condition; timeouts and missing markers are inconclusive, never
+  passes. This is finite-slice conditional liveness evidence, not an unbounded
+  liveness proof.
+checker: tlc-paired-fair-unfair-liveness
+universal_claim: false
+bounded_evidence: true
+defaults:
+  timeout_ms: 120000
+  heap_mb: 2048
+cases:
+  publication:
+    model: protocol/publication.qnt
+    generated_tla: tla/generated/publication.tla
+    wrapper: tla/properties/PublicationLiveness.tla
+    fair_config: tla/cfg/M1/publication-liveness-fair.cfg
+    unfair_config: tla/cfg/M1/publication-liveness-unfair.cfg
+    fairness_premise: >-
+      Weak fairness of attemptPublish, ackSuccess, applyConfirmed and
+      observeEffect on the generated publication state machine, assuming
+      transport acknowledgement delivery is eventually available for an
+      attemptable obligation; UnfairSpec removes all fairness.
+    assumption: A-FAIR-PUBLICATION
+    invariant: AllInvariants
+    constants: {}
+    timeout_ms: 120000
+    heap_mb: 2048
+    soundness_note: >-
+      TLC explores the complete finite state space reachable from the generated
+      q_init under explicit weak fairness (and without fairness for the paired
+      control). It observes the conditional progress clauses of
+      protocol-core/publish-lifecycle.md L54-L62, L96-L97 and L107-L110:
+      acknowledged publication releases pending state, failure discards pending
+      state, and an unresolved obligation remains pending. It is not an
+      unbounded liveness proof and does not assume unconditional success.
+    properties:
+      - property_id: P-PUB-LIVENESS-01
+        name: EventuallyEffectObserved
+      - property_id: P-PUB-LIVENESS-02
+        name: EventuallyConfirmed
+      - property_id: P-PUB-LIVENESS-03
+        name: EventuallyPublicationTerminal
+  inbound:
+    model: protocol/inbound.qnt
+    generated_tla: tla/generated/inbound.tla
+    wrapper: tla/properties/InboundLiveness.tla
+    fair_config: tla/cfg/M2/inbound-liveness-fair.cfg
+    unfair_config: tla/cfg/M2/inbound-liveness-unfair.cfg
+    fairness_premise: >-
+      Weak fairness of Arrive1, Arrive2, Ingest1, Ingest2 and Parent2 for one
+      malformed message and one parent-missing message whose authenticated
+      parent later arrives; UnfairSpec removes all fairness.
+    assumption: A-FAIR-INBOUND
+    constants: {}
+    timeout_ms: 60000
+    heap_mb: 2048
+    soundness_note: >-
+      TLC explores the complete finite state space of the two-message slice from
+      the generated init under explicit weak fairness and without fairness. It
+      observes protocol-core/inbound-processing.md L51-L52 (malformed fails
+      closed), L57-L58 (deferral while parent may arrive, terminal outcome once
+      the candidate parent authenticates) and L91-L92 (deferred input retried
+      when missing state becomes available). It covers only this finite slice
+      and is not an unbounded liveness proof.
+    properties:
+      - property_id: P-INB-LIVENESS-01
+        name: Eventually1Classified
+      - property_id: P-INB-LIVENESS-02
+        name: Eventually2Classified
+      - property_id: P-INB-LIVENESS-03
+        name: Eventually2Retried
+  convergence:
+    model: protocol/convergence.qnt
+    generated_tla: tla/generated/convergence.tla
+    wrapper: tla/properties/ConvergenceLiveness.tla
+    fair_config: tla/cfg/M2/convergence-liveness-fair.cfg
+    unfair_config: tla/cfg/M2/convergence-liveness-unfair.cfg
+    fairness_premise: >-
+      Weak fairness of DeliverStep, FairAdvance1, FairAdvance2, Apply1 and
+      Apply2 over the two-client two-branch finite slice with progressEnabled
+      true; UnfairSpec removes all fairness.
+    assumption: A-FAIR-CONVERGENCE
+    invariant: SelectionMatchesPolicy
+    constants:
+      clients: 2
+      branches: 2
+    timeout_ms: 180000
+    heap_mb: 2048
+    soundness_note: >-
+      TLC explores the complete finite state space reachable from the declared
+      two-client/two-branch LivenessInit slice under explicit weak fairness and
+      without fairness. SelectionMatchesPolicy is checked in both configs and
+      ties the wrapper's branch selection to generated modelWinner on every
+      reachable frozen batch. LivenessApply projects generated doApply over
+      empty commit/app-message pools, omitting observer-only classify fields;
+      all liveness-relevant state fields follow the generated model. This
+      observes the conditional guarantee of protocol-core/convergence.md
+      L21-L27 (and L37-L40) for the finite slice only; it is not an unbounded
+      convergence proof and the liveness guarantee remains inapplicable under
+      L29-L31 conditions.
+    properties:
+      - property_id: P-CONV-LIVENESS-02
+        name: EventuallyInputClosed
+      - property_id: P-CONV-LIVENESS-03
+        name: EventuallyConvergedAfterQuiescence
+      - property_id: P-CONV-LIVENESS-04
+        name: EventuallyConverged

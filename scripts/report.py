@@ -24,7 +24,7 @@ ASSURANCE_EVIDENCE_CLASSES = {"proved-under-assumptions", "model-checked-bounded
 NON_CLAIMS = [
     "A passing 'quint' property check executes one hand-written trace witness and evaluates the predicate at that trace's final state; it is trace-witness evidence, not model checking and not assurance.",
     "CHECK-INVARIANTS runs quotient 'quint run --invariant' bounded random simulation over each model's step relation (finite sample/step budget, deterministic seed). No violation found is bounded-simulation-invariant evidence, not an exhaustive or universal proof, and it does not count as assurance.",
-    "TLA+ under tla/generated is compile-checked for drift against protocol/*.qnt (CHECK-TLA-DRIFT). Legacy M1-M4 TLC/Apalache/liveness configurations under tla/cfg/M* are retired and are not run. CHECK-BOUNDED-MODELCHECK runs bounded Apalache on Quint and TLC focused finding wrappers declared in tla/cfg/modelcheck.yaml; bounded results carry no universal claim and are not unbounded proofs.",
+    "TLA+ under tla/generated is compile-checked for drift against protocol/*.qnt (CHECK-TLA-DRIFT). Legacy hand-written M1-M4 TLC/Apalache configurations under tla/cfg/M* are retired and are not evidence. CHECK-BOUNDED-MODELCHECK runs bounded Apalache on Quint and TLC focused finding wrappers declared in tla/cfg/modelcheck.yaml; bounded results carry no universal claim and are not unbounded proofs. CHECK-LIVENESS runs paired fair/unfair TLC liveness on compiled TLA+ declared in tla/cfg/liveness.yaml over finite declared slices; the properties are conditional on explicit fairness premises, the unfair controls must produce temporal counterexamples, and these finite-slice observations are not unbounded liveness proofs and do not count as assurance.",
     "The reference-oracle self-test validates the repository's reference oracle and adapter classification contracts against generated traces; no live MDK/Android/iOS/TypeScript implementation is exercised, so this is not implementation conformance evidence.",
     "Evidence bundles use self-consistent SHA-256 hashes only; they are not digitally signed. Re-execution (verify-all/verify-evidence and release-bundle --check default) is the integrity defence against a fully consistent rewrite.",
     "Lean/Tamarin results carry explicit assumptions and are outside the active verify_all pipeline; computational/post-quantum security and metadata privacy remain outside scope unless separately specified and proved.",
@@ -59,6 +59,8 @@ def evidence_class_for_property(p: dict) -> str:
     # on a simulation or witness property never upgrades its evidence class.
     if scope in ("proof", "inductive") and checker in ("lean", "tlaps"):
         return "proved-under-assumptions"
+    if checker == "tlc" and scope == "liveness":
+        return "model-checked-liveness"
     if checker == "quint":
         return "trace-witness"
     return "unclassified"
@@ -117,6 +119,54 @@ def _bounded_simulation_section(bundle: Path, manifests: dict):
         "expected_outcome_mismatches": details.get("expected_outcome_mismatches") or [],
         "errors": details.get("errors") or [],
         "results": details.get("results") or {},
+    }
+
+
+def _liveness_section(bundle: Path, manifests: dict):
+    m = manifests.get("CHECK-LIVENESS")
+    if not m:
+        return None
+    res = _read_result(bundle, m) or {}
+    details = res.get("details") if isinstance(res.get("details"), dict) else {}
+    rows = {}
+    for cname, crec in sorted((details.get("cases") or {}).items()):
+        if not isinstance(crec, dict):
+            continue
+        for prec in crec.get("properties") or []:
+            if not isinstance(prec, dict):
+                continue
+            rows[prec.get("property_id")] = {
+                "case": cname,
+                "name": prec.get("name"),
+                "formal_predicate": prec.get("formal_predicate"),
+                "outcome": prec.get("outcome"),
+                "expected_outcome": prec.get("expected_outcome"),
+                "tool": prec.get("tool"),
+                "version": prec.get("version"),
+                "model": prec.get("model"),
+                "property_module": prec.get("property_module"),
+                "config": prec.get("config"),
+                "unfair_config": prec.get("unfair_config"),
+                "fair": prec.get("fair"),
+                "unfair": prec.get("unfair"),
+                "fairness_premise": crec.get("fairness_premise"),
+                "assumption": crec.get("assumption"),
+                "invariant": crec.get("invariant"),
+                "soundness_note": crec.get("soundness_note"),
+            }
+    return {
+        "check_id": "CHECK-LIVENESS",
+        "outcome": (m.get("result") or {}).get("outcome"),
+        "expected_outcome": (m.get("result") or {}).get("expected_outcome"),
+        "checker": details.get("checker"),
+        "universal_claim": details.get("universal_claim"),
+        "bounded_evidence": details.get("bounded_evidence"),
+        "config": details.get("config"),
+        "tools": details.get("tools") or {},
+        "property_count": details.get("property_count"),
+        "summary": details.get("summary") or {},
+        "errors": details.get("errors") or [],
+        "results": rows,
     }
 
 
@@ -537,6 +587,11 @@ def build_report(root: Path = ROOT, bundle: Path | None = None, baseline: dict |
     model_checking = None
     bounded_invariant_simulation = _bounded_simulation_section(bundle, manifests)
     bounded_modelcheck = _bounded_modelcheck_section(bundle, manifests)
+    liveness = _liveness_section(bundle, manifests)
+    if liveness:
+        for pid, row in (liveness.get("results") or {}).items():
+            if pid in prop_reports:
+                prop_reports[pid]["liveness"] = row
     lean_proofs = _lean_proofs_section(bundle, manifests)
     tla_generation = _tla_generation_section(bundle, manifests)
 
@@ -663,6 +718,7 @@ def build_report(root: Path = ROOT, bundle: Path | None = None, baseline: dict |
         "model_checking": model_checking,
         "bounded_invariant_simulation": bounded_invariant_simulation,
         "bounded_modelcheck": bounded_modelcheck,
+        "liveness": liveness,
         "lean_proofs": lean_proofs,
         "tla_generation": tla_generation,
         "counterexamples": sorted(counterexamples, key=lambda x: (x["property_id"], x["path"])),
@@ -793,6 +849,33 @@ def _render_bounded_evidence(lines, report: dict):
                      "the generated TLA+ to the declared depth. Timeouts or out-of-memory results are "
                      "inconclusive and never passes.")
         lines.append("")
+    liv = report.get("liveness")
+    if liv:
+        lines.append("## Paired fair/unfair TLC liveness (finite-slice, conditional)")
+        lines.append("")
+        lines.append(f"- Check: CHECK-LIVENESS outcome `{liv.get('outcome')}` (expected `{liv.get('expected_outcome')}`)")
+        lines.append(f"- Checker: `{liv.get('checker')}`; config `{liv.get('config')}`; "
+                     f"universal_claim={liv.get('universal_claim')}; bounded_evidence={liv.get('bounded_evidence')}")
+        tools = liv.get("tools") or {}
+        lines.append(f"- Tools: tlc `{(tools.get('tlc') or {}).get('version')}`, "
+                     f"java `{(tools.get('java') or {}).get('version')}`")
+        lines.append(f"- Properties checked: {liv.get('property_count')}; summary: {liv.get('summary')}")
+        lines.append(f"- Errors: {liv.get('errors') or 'none'}")
+        lines.append("")
+        lines.append("| Property | Case | Outcome | Fair | Unfair | Distinct states | Fairness premise |")
+        lines.append("|---|---|---|---|---|---|---|")
+        for pid, row in sorted((liv.get("results") or {}).items()):
+            fair = row.get("fair") if isinstance(row.get("fair"), dict) else {}
+            unfair = row.get("unfair") if isinstance(row.get("unfair"), dict) else {}
+            lines.append(f"| {pid} | {row.get('case')} | {row.get('outcome')} | "
+                         f"{fair.get('outcome')} | {unfair.get('outcome')} | "
+                         f"{fair.get('distinct_states')} | {row.get('assumption')}: {row.get('fairness_premise')} |")
+        lines.append("")
+        lines.append("Each property is checked under an explicit weak-fairness specification (expected pass "
+                     "over the complete reachable finite state space) and an otherwise identical unfair "
+                     "configuration (expected temporal counterexample as non-vacuity control). These are "
+                     "finite-slice conditional liveness observations, not unbounded liveness proofs or assurance.")
+        lines.append("")
     lp = report.get("lean_proofs")
     if lp:
         lines.append("## Unbounded Lean proofs")
@@ -863,8 +946,9 @@ def render_markdown(report: dict, root_bundle_prefix: str = "") -> str:
     lines.append("")
     lines.append("## Evidence classes and outcomes")
     lines.append("")
-    lines.append("- Evidence classes: proved-under-assumptions, trace-witness, bounded-simulation-invariant, "
-                 "reference-oracle-self-test, trace-validated, ambiguity-probe, uncovered.")
+    lines.append("- Evidence classes: proved-under-assumptions, model-checked-bounded, model-checked-liveness, "
+                 "trace-witness, bounded-simulation-invariant, reference-oracle-self-test, trace-validated, "
+                 "ambiguity-probe, uncovered.")
     lines.append("- Outcomes: passed, falsified (reported defect), failed, inconclusive, unsupported, skipped, uncovered.")
     lines.append("- Timeouts, skipped checks, unsupported checks, truncated exploration and missing summaries never count as passed.")
     lines.append("- No active claim counts as assurance: registered Quint checks are trace witnesses plus non-exhaustive bounded simulation; reference-oracle self-tests exercise no live implementation.")
@@ -986,11 +1070,12 @@ def render_assurance_case(report: dict) -> str:
                  "`passed` and whose owned obligations are all verified. Outcomes are kept separate "
                  "from evidence classes:")
     lines.append("")
-    lines.append("- Evidence classes: proved-under-assumptions, trace-witness, bounded-simulation-invariant, "
-                 "reference-oracle-self-test, trace-validated, ambiguity-probe, uncovered.")
+    lines.append("- Evidence classes: proved-under-assumptions, model-checked-bounded, model-checked-liveness, "
+                 "trace-witness, bounded-simulation-invariant, reference-oracle-self-test, trace-validated, "
+                 "ambiguity-probe, uncovered.")
     lines.append("- Outcomes: passed, falsified (reported defect), failed, inconclusive, unsupported, "
                  "skipped, uncovered.")
-    lines.append("- Counts as assurance is false unless a claim is backed by proved-under-assumptions or exhaustive model-checked-bounded evidence; trace witnesses, bounded simulation, ambiguity probes and reference-oracle self-tests are not assurance.")
+    lines.append("- Counts as assurance is false unless a claim is backed by proved-under-assumptions or exhaustive model-checked-bounded evidence; trace witnesses, bounded simulation, paired finite-slice liveness observations, ambiguity probes and reference-oracle self-tests are not assurance.")
     lines.append("- Falsified properties are architectural/implementation findings, not assurance.")
     lines.append("- Timeouts, skipped checks, unsupported tools, truncated explorations and missing "
                  "summaries are never counted as passed.")

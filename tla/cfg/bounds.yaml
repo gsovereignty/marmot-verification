@@ -1,7 +1,8 @@
 schema_version: 3
 description: Explicit bounds, model mappings and abstraction soundness notes for the active bounded-simulation and
   TLA-drift pipeline. TLA+ under tla/generated is compiled from protocol/*.qnt; legacy hand-written TLC/Apalache/liveness
-  configurations are retired and are not evidence.
+  configurations are retired and are not evidence. Active paired fair/unfair liveness checks are declared separately in
+  tla/cfg/liveness.yaml and are finite-slice conditional observations, not bounds-simulation properties.
 bounds_reduction_policy:
   silent_downgrade_forbidden: true
   universal_claim_requires_proof_scope: true
@@ -802,7 +803,8 @@ retired_legacy_modelchecking:
   evidence_claimed: false
   reason: Legacy tla/cfg TLC/Apalache/liveness checks ran hand-written TLA+ that no longer matched protocol/*.qnt
     and did not evaluate any registered property predicate. They are removed from verify_all.py and report.py. TLA+
-    is now compiled from Quint and checked for byte drift by CHECK-TLA-DRIFT; registered predicates are checked
-    as bounded simulation invariants by CHECK-INVARIANTS.
+    is now compiled from Quint and checked for byte drift by CHECK-TLA-DRIFT; registered simulation predicates are
+    checked as bounded simulation invariants by CHECK-INVARIANTS; active liveness is checked on generated TLA+ with
+    paired fair/unfair configs declared in tla/cfg/liveness.yaml by CHECK-LIVENESS.
   legacy_config_dir: tla/cfg/
 

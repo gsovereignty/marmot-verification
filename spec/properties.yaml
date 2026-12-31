@@ -14401,3 +14401,345 @@ properties:
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
+- property_id: P-PUB-LIVENESS-01
+  title: 'Fair publication observation: an outstanding observer effect is eventually observed'
+  kind: liveness
+  statement_formal: 'Observation, not an upstream obligation owner: under weak fairness of attemptPublish, ackSuccess, applyConfirmed
+    and observeEffect with eventual transport acknowledgement availability, whenever effectPending /= 0 the pending effect
+    is eventually observed so effectPending = 0 (protocol-core/publish-lifecycle.md L54-L62).'
+  owning_obligation_ids: []
+  model: protocol/publication.qnt
+  property_module: tla/properties/PublicationLiveness.tla
+  config: tla/cfg/M1/publication-liveness-fair.cfg
+  formal_predicate: EventuallyEffectObserved
+  liveness_observation: EventuallyEffectObserved
+  unfair_config: tla/cfg/M1/publication-liveness-unfair.cfg
+  expected_outcome: passed
+  quantifiers:
+    over: &id001
+    - fair_publication_schedules
+    - publication_states
+    scope: liveness
+  assumptions:
+  - A-FAIR-PUBLICATION
+  negative_control: tla/cfg/M1/publication-liveness-unfair.cfg
+  expected_falsification: An unfair run can stutter with effectPending /= 0 forever instead of running observeEffect.
+  fairness_premise: Weak fairness of attemptPublish, ackSuccess, applyConfirmed and observeEffect on the generated publication
+    state machine, assuming transport acknowledgement delivery is eventually available for an attemptable obligation; UnfairSpec
+    removes all fairness.
+  checker: tlc
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: TLC explores the complete finite publication state space from generated q_init under explicit weak fairness
+      and without fairness (paired control); observes the conditional publish-lifecycle.md L54-L62, L96-L97 and L107-L110
+      progress clauses. Finite-slice observation only, not an unbounded liveness proof or assurance.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+  observation: true
+  observation_note: Finite-slice conditional liveness observation under an explicit weak-fairness premise (paired fair/unfair
+    TLC); it owns no obligation and is not counted as assurance.
+- property_id: P-PUB-LIVENESS-02
+  title: 'Fair publication observation: an attemptable pending publication is eventually confirmed'
+  kind: liveness
+  statement_formal: 'Observation, not an upstream obligation owner: under weak fairness of attemptPublish, ackSuccess, applyConfirmed
+    and observeEffect with eventual transport acknowledgement availability, whenever lifecycle = 1 and attemptPossible holds,
+    lifecycle eventually becomes 2 (protocol-core/publish-lifecycle.md L54-L58). The no-attempt failure path is covered by
+    P-PUB-LIVENESS-03.'
+  owning_obligation_ids: []
+  model: protocol/publication.qnt
+  property_module: tla/properties/PublicationLiveness.tla
+  config: tla/cfg/M1/publication-liveness-fair.cfg
+  formal_predicate: EventuallyConfirmed
+  liveness_observation: EventuallyConfirmed
+  unfair_config: tla/cfg/M1/publication-liveness-unfair.cfg
+  expected_outcome: passed
+  quantifiers:
+    over: *id001
+    scope: liveness
+  assumptions:
+  - A-FAIR-PUBLICATION
+  negative_control: tla/cfg/M1/publication-liveness-unfair.cfg
+  expected_falsification: An unfair run can leave lifecycle = 1 with attemptPossible true forever by never executing ackSuccess.
+  fairness_premise: Weak fairness of attemptPublish, ackSuccess, applyConfirmed and observeEffect on the generated publication
+    state machine, assuming transport acknowledgement delivery is eventually available for an attemptable obligation; UnfairSpec
+    removes all fairness.
+  checker: tlc
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: TLC explores the complete finite publication state space from generated q_init under explicit weak fairness
+      and without fairness (paired control); observes the conditional publish-lifecycle.md L54-L62, L96-L97 and L107-L110
+      progress clauses. Finite-slice observation only, not an unbounded liveness proof or assurance.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+  observation: true
+  observation_note: Finite-slice conditional liveness observation under an explicit weak-fairness premise (paired fair/unfair
+    TLC); it owns no obligation and is not counted as assurance.
+- property_id: P-PUB-LIVENESS-03
+  title: 'Fair publication observation: every pending publish obligation eventually reaches terminal idle state'
+  kind: liveness
+  statement_formal: 'Observation, not an upstream obligation owner: under weak fairness of attemptPublish, ackSuccess, applyConfirmed
+    and observeEffect with eventual transport acknowledgement availability, whenever pendingCommit /= -1 the obligation eventually
+    resolves to lifecycle = 0 and pendingCommit = -1 through confirmation/apply or the failure path (protocol-core/publish-lifecycle.md
+    L54-L62, L96-L97, L107-L110).'
+  owning_obligation_ids: []
+  model: protocol/publication.qnt
+  property_module: tla/properties/PublicationLiveness.tla
+  config: tla/cfg/M1/publication-liveness-fair.cfg
+  formal_predicate: EventuallyPublicationTerminal
+  liveness_observation: EventuallyPublicationTerminal
+  unfair_config: tla/cfg/M1/publication-liveness-unfair.cfg
+  expected_outcome: passed
+  quantifiers:
+    over: *id001
+    scope: liveness
+  assumptions:
+  - A-FAIR-PUBLICATION
+  negative_control: tla/cfg/M1/publication-liveness-unfair.cfg
+  expected_falsification: An unfair run can leave pendingCommit /= -1 forever by stuttering before any attempt, acknowledgement
+    or failure step.
+  fairness_premise: Weak fairness of attemptPublish, ackSuccess, applyConfirmed and observeEffect on the generated publication
+    state machine, assuming transport acknowledgement delivery is eventually available for an attemptable obligation; UnfairSpec
+    removes all fairness.
+  checker: tlc
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: TLC explores the complete finite publication state space from generated q_init under explicit weak fairness
+      and without fairness (paired control); observes the conditional publish-lifecycle.md L54-L62, L96-L97 and L107-L110
+      progress clauses. Finite-slice observation only, not an unbounded liveness proof or assurance.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+  observation: true
+  observation_note: Finite-slice conditional liveness observation under an explicit weak-fairness premise (paired fair/unfair
+    TLC); it owns no obligation and is not counted as assurance.
+- property_id: P-INB-LIVENESS-01
+  title: 'Fair inbound observation: malformed message 1 is eventually classified'
+  kind: liveness
+  statement_formal: 'Observation, not an upstream obligation owner: once malformed message 1 is admitted (1 in DOMAIN s.messages),
+    under weak fairness of arrival, ingestion and parent-arrival steps it eventually receives a disposition or rejection in
+    the finite two-message slice (protocol-core/inbound-processing.md L51-L52).'
+  owning_obligation_ids: []
+  model: protocol/inbound.qnt
+  property_module: tla/properties/InboundLiveness.tla
+  config: tla/cfg/M2/inbound-liveness-fair.cfg
+  formal_predicate: Eventually1Classified
+  liveness_observation: Eventually1Classified
+  unfair_config: tla/cfg/M2/inbound-liveness-unfair.cfg
+  expected_outcome: passed
+  quantifiers:
+    over: &id002
+    - fair_inbound_schedules
+    - inbound_states
+    scope: liveness
+  assumptions:
+  - A-FAIR-INBOUND
+  negative_control: tla/cfg/M2/inbound-liveness-unfair.cfg
+  expected_falsification: An unfair run can leave malformed message 1 admitted but absent from dispositions and rejections
+    by never executing Ingest1.
+  fairness_premise: Weak fairness of Arrive1, Arrive2, Ingest1, Ingest2 and Parent2 for one malformed message and one parent-missing
+    message whose authenticated parent later arrives; UnfairSpec removes all fairness.
+  checker: tlc
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: TLC explores the complete finite two-message inbound state space from generated init under explicit weak
+      fairness and without fairness (paired control); observes inbound-processing.md L51-L52, L57-L58 and L91-L92. Finite-slice
+      observation only, not an unbounded liveness proof or assurance.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+  observation: true
+  observation_note: Finite-slice conditional liveness observation under an explicit weak-fairness premise (paired fair/unfair
+    TLC); it owns no obligation and is not counted as assurance.
+- property_id: P-INB-LIVENESS-02
+  title: 'Fair inbound observation: parent-missing message 2 is eventually classified after its parent arrives'
+  kind: liveness
+  statement_formal: 'Observation, not an upstream obligation owner: once parent-missing message 2 is admitted, under weak
+    fairness of arrival, ingestion and parent-arrival steps including arrival of its authenticated parent, message 2 eventually
+    receives a disposition or rejection in the finite two-message slice (protocol-core/inbound-processing.md L57-L58).'
+  owning_obligation_ids: []
+  model: protocol/inbound.qnt
+  property_module: tla/properties/InboundLiveness.tla
+  config: tla/cfg/M2/inbound-liveness-fair.cfg
+  formal_predicate: Eventually2Classified
+  liveness_observation: Eventually2Classified
+  unfair_config: tla/cfg/M2/inbound-liveness-unfair.cfg
+  expected_outcome: passed
+  quantifiers:
+    over: *id002
+    scope: liveness
+  assumptions:
+  - A-FAIR-INBOUND
+  negative_control: tla/cfg/M2/inbound-liveness-unfair.cfg
+  expected_falsification: An unfair run can leave parent-missing message 2 unclassified forever by never executing Ingest2
+    or Parent2.
+  fairness_premise: Weak fairness of Arrive1, Arrive2, Ingest1, Ingest2 and Parent2 for one malformed message and one parent-missing
+    message whose authenticated parent later arrives; UnfairSpec removes all fairness.
+  checker: tlc
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: TLC explores the complete finite two-message inbound state space from generated init under explicit weak
+      fairness and without fairness (paired control); observes inbound-processing.md L51-L52, L57-L58 and L91-L92. Finite-slice
+      observation only, not an unbounded liveness proof or assurance.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+  observation: true
+  observation_note: Finite-slice conditional liveness observation under an explicit weak-fairness premise (paired fair/unfair
+    TLC); it owns no obligation and is not counted as assurance.
+- property_id: P-INB-LIVENESS-03
+  title: 'Fair inbound observation: deferred message 2 is eventually retried once its parent is available'
+  kind: liveness
+  statement_formal: 'Observation, not an upstream obligation owner: in the finite two-message slice, whenever parent-missing
+    message 2 is deferred, under weak fairness of ingestion and parent-arrival steps it eventually leaves the deferred set
+    (protocol-core/inbound-processing.md L57-L58, L91-L92).'
+  owning_obligation_ids: []
+  model: protocol/inbound.qnt
+  property_module: tla/properties/InboundLiveness.tla
+  config: tla/cfg/M2/inbound-liveness-fair.cfg
+  formal_predicate: Eventually2Retried
+  liveness_observation: Eventually2Retried
+  unfair_config: tla/cfg/M2/inbound-liveness-unfair.cfg
+  expected_outcome: passed
+  quantifiers:
+    over: *id002
+    scope: liveness
+  assumptions:
+  - A-FAIR-INBOUND
+  negative_control: tla/cfg/M2/inbound-liveness-unfair.cfg
+  expected_falsification: An unfair run can leave message 2 in s.deferred forever by never delivering its authenticated parent.
+  fairness_premise: Weak fairness of Arrive1, Arrive2, Ingest1, Ingest2 and Parent2 for one malformed message and one parent-missing
+    message whose authenticated parent later arrives; UnfairSpec removes all fairness.
+  checker: tlc
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: TLC explores the complete finite two-message inbound state space from generated init under explicit weak
+      fairness and without fairness (paired control); observes inbound-processing.md L51-L52, L57-L58 and L91-L92. Finite-slice
+      observation only, not an unbounded liveness proof or assurance.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+  observation: true
+  observation_note: Finite-slice conditional liveness observation under an explicit weak-fairness premise (paired fair/unfair
+    TLC); it owns no obligation and is not counted as assurance.
+- property_id: P-CONV-LIVENESS-02
+  title: 'Fair convergence observation: closed input is eventually reached from the two-branch slice'
+  kind: liveness
+  statement_formal: 'Observation, not an upstream obligation owner: in the declared two-client two-branch slice with c1 initially
+    missing branch 100, under weak fairness of DeliverStep input eventually closes so every client knows every branch (<>InputClosed),
+    matching the closed-input premise of protocol-core/convergence.md L21-L24.'
+  owning_obligation_ids: []
+  model: protocol/convergence.qnt
+  property_module: tla/properties/ConvergenceLiveness.tla
+  config: tla/cfg/M2/convergence-liveness-fair.cfg
+  formal_predicate: EventuallyInputClosed
+  liveness_observation: EventuallyInputClosed
+  unfair_config: tla/cfg/M2/convergence-liveness-unfair.cfg
+  expected_outcome: passed
+  quantifiers:
+    over: &id003
+    - fair_convergence_schedules
+    - convergence_slice_states
+    scope: liveness
+  assumptions:
+  - A-FAIR-CONVERGENCE
+  negative_control: tla/cfg/M2/convergence-liveness-unfair.cfg
+  expected_falsification: An unfair run can stutter before deliverRandom supplies branch 100 to c1, so InputClosed never holds.
+  fairness_premise: Weak fairness of DeliverStep, FairAdvance1, FairAdvance2, Apply1 and Apply2 over the two-client two-branch
+    finite slice with progressEnabled true; UnfairSpec removes all fairness.
+  checker: tlc
+  bounds_and_abstraction:
+    constants:
+      clients: 2
+      branches: 2
+    soundness_note: TLC explores the complete finite state space reachable from the declared two-client/two-branch LivenessInit
+      slice under explicit weak fairness and without fairness (paired control). SelectionMatchesPolicy is checked in both
+      configs and ties wrapper branch selection to generated modelWinner on every reachable frozen batch; LivenessApply projects
+      generated doApply over empty pools. Observes convergence.md L21-L27 and L37-L40 for the finite slice only; not an unbounded
+      proof or assurance.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+  observation: true
+  observation_note: Finite-slice conditional liveness observation under an explicit weak-fairness premise (paired fair/unfair
+    TLC); it owns no obligation and is not counted as assurance.
+- property_id: P-CONV-LIVENESS-03
+  title: 'Fair convergence observation: after input closes, fair execution eventually reaches equivalent canonical state'
+  kind: liveness
+  statement_formal: 'Observation, not an upstream obligation owner: in the declared finite two-client/two-branch slice under
+    the same policy, after InputClosed holds, weak fairness of fairAdvance and apply steps eventually reaches Converged (phase
+    0, settled, full_pass and equal canonical branch for every client), matching protocol-core/convergence.md L24-L27.'
+  owning_obligation_ids: []
+  model: protocol/convergence.qnt
+  property_module: tla/properties/ConvergenceLiveness.tla
+  config: tla/cfg/M2/convergence-liveness-fair.cfg
+  formal_predicate: EventuallyConvergedAfterQuiescence
+  liveness_observation: EventuallyConvergedAfterQuiescence
+  unfair_config: tla/cfg/M2/convergence-liveness-unfair.cfg
+  expected_outcome: passed
+  quantifiers:
+    over: *id003
+    scope: liveness
+  assumptions:
+  - A-FAIR-CONVERGENCE
+  negative_control: tla/cfg/M2/convergence-liveness-unfair.cfg
+  expected_falsification: An unfair run can reach InputClosed and then stutter without fair advancement or apply, so Converged
+    is never reached.
+  fairness_premise: Weak fairness of DeliverStep, FairAdvance1, FairAdvance2, Apply1 and Apply2 over the two-client two-branch
+    finite slice with progressEnabled true; UnfairSpec removes all fairness.
+  checker: tlc
+  bounds_and_abstraction:
+    constants:
+      clients: 2
+      branches: 2
+    soundness_note: TLC explores the complete finite state space reachable from the declared two-client/two-branch LivenessInit
+      slice under explicit weak fairness and without fairness (paired control). SelectionMatchesPolicy is checked in both
+      configs and ties wrapper branch selection to generated modelWinner on every reachable frozen batch; LivenessApply projects
+      generated doApply over empty pools. Observes convergence.md L21-L27 and L37-L40 for the finite slice only; not an unbounded
+      proof or assurance.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+  observation: true
+  observation_note: Finite-slice conditional liveness observation under an explicit weak-fairness premise (paired fair/unfair
+    TLC); it owns no obligation and is not counted as assurance.
+- property_id: P-CONV-LIVENESS-04
+  title: 'Fair convergence observation: a fair slice run eventually converges'
+  kind: liveness
+  statement_formal: 'Observation, not an upstream obligation owner: in the declared finite two-client/two-branch slice under
+    the same policy, weak fairness of delivery, fair advancement and apply steps eventually reaches equivalent canonical protocol
+    state (<>Converged), matching protocol-core/convergence.md L21-L27 and L37-L40 for this slice.'
+  owning_obligation_ids: []
+  model: protocol/convergence.qnt
+  property_module: tla/properties/ConvergenceLiveness.tla
+  config: tla/cfg/M2/convergence-liveness-fair.cfg
+  formal_predicate: EventuallyConverged
+  liveness_observation: EventuallyConverged
+  unfair_config: tla/cfg/M2/convergence-liveness-unfair.cfg
+  expected_outcome: passed
+  quantifiers:
+    over: *id003
+    scope: liveness
+  assumptions:
+  - A-FAIR-CONVERGENCE
+  negative_control: tla/cfg/M2/convergence-liveness-unfair.cfg
+  expected_falsification: An unfair run can stutter before any client applies a frozen pass, so Converged never holds.
+  fairness_premise: Weak fairness of DeliverStep, FairAdvance1, FairAdvance2, Apply1 and Apply2 over the two-client two-branch
+    finite slice with progressEnabled true; UnfairSpec removes all fairness.
+  checker: tlc
+  bounds_and_abstraction:
+    constants:
+      clients: 2
+      branches: 2
+    soundness_note: TLC explores the complete finite state space reachable from the declared two-client/two-branch LivenessInit
+      slice under explicit weak fairness and without fairness (paired control). SelectionMatchesPolicy is checked in both
+      configs and ties wrapper branch selection to generated modelWinner on every reachable frozen batch; LivenessApply projects
+      generated doApply over empty pools. Observes convergence.md L21-L27 and L37-L40 for the finite slice only; not an unbounded
+      proof or assurance.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+  observation: true
+  observation_note: Finite-slice conditional liveness observation under an explicit weak-fairness premise (paired fair/unfair
+    TLC); it owns no obligation and is not counted as assurance.

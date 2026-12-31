@@ -36,6 +36,7 @@ AGGREGATE_CHECK_IDS = [
     "CHECK-BOUNDED-MODELCHECK",
     "CHECK-BOUNDS",
     "CHECK-LEAN-PROOFS",
+    "CHECK-LIVENESS",
     "CHECK-CONFORMANCE-CORPUS",
     "CHECK-INVARIANTS",
     "CHECK-MODEL-TYPECHECK",
@@ -500,11 +501,16 @@ def _validate_result_artifact(bundle: Path, m: dict, cid: str, errors: list, roo
             _validate_bounded_modelcheck_result(details, m, errors, root or ROOT)
         elif cid == "CHECK-LEAN-PROOFS":
             _validate_lean_proofs_result(details, m, errors, root or ROOT)
+        elif cid == "CHECK-LIVENESS":
+            _validate_liveness_result(details, m, errors, root or ROOT)
         elif cid in MODELCHECK_IDS:
             _validate_modelcheck_result(cid, details, m, errors)
         pp = _properties_map(root or ROOT).get(cid)
         if isinstance(details, dict) and pp is not None and pp.get("checker") == "lean":
             _validate_lean_property_result(cid, details, errors, root or ROOT)
+        elif (isinstance(details, dict) and pp is not None and pp.get("checker") == "tlc"
+              and (pp.get("quantifiers") or {}).get("scope") == "liveness"):
+            _validate_liveness_property_result(cid, details, errors, root or ROOT)
 
 
 def _validate_invariants_result(details: dict, m: dict, errors: list):
@@ -774,6 +780,302 @@ def _validate_bounded_modelcheck_result(details: dict, m: dict, errors: list, ro
         errors.append(f"manifest {cid}: outcome_counts mismatch")
     if set(models.keys()) != observed_models:
         errors.append(f"manifest {cid}: models summary does not match result models")
+def _validation_liveness_properties(root: Path):
+    props_doc = yaml.safe_load((root / "spec" / "properties.yaml").read_text(encoding="utf-8")) or {}
+    props = props_doc.get("properties") or []
+    out = {}
+    for p in props:
+        if p.get("checker") == "tlc" and p.get("kind") == "liveness":
+            out[p["property_id"]] = p
+    return out, props_doc
+
+
+def _validate_liveness_tools(details: dict, errors: list, root: Path):
+    cid = "CHECK-LIVENESS"
+    tools = details.get("tools")
+    if not isinstance(tools, dict):
+        errors.append(f"manifest {cid}: liveness tools missing")
+        return
+    desc = hermetic.load_descriptor(root)
+    prefixes = {}
+    for t in desc.get("tools") or []:
+        if t.get("name") in ("tlc", "java"):
+            prefixes[t["name"]] = str(t.get("version_prefix") or "")
+    for tname in ("tlc", "java"):
+        t = tools.get(tname)
+        if not isinstance(t, dict):
+            errors.append(f"manifest {cid}: liveness tool {tname} missing")
+            continue
+        ver = t.get("version")
+        if not isinstance(ver, str) or not ver.strip() or ver.strip().lower() == "unknown":
+            errors.append(f"manifest {cid}: liveness tool {tname} version missing")
+            continue
+        pref = prefixes.get(tname) or ""
+        if pref and pref not in ver:
+            errors.append(f"manifest {cid}: liveness tool {tname} version {ver!r} lacks required prefix {pref!r}")
+
+
+def _validate_liveness_run(cid: str, pid: str, kind: str, run, expected_cfg: str, errors: list):
+    if not isinstance(run, dict):
+        errors.append(f"manifest {cid}: property {pid} {kind} result missing")
+        return
+    required = {"config", "specification", "outcome", "error", "returncode",
+                "states_generated", "distinct_states", "queue_states",
+                "complete_state_space", "no_error_found", "temporal_violated",
+                "counterexample_reported", "invariant_violated", "wall_time"}
+    if set(run.keys()) != required:
+        errors.append(f"manifest {cid}: property {pid} {kind} result key set invalid")
+        return
+    spec = "FairSpec" if kind == "fair" else "UnfairSpec"
+    if run.get("config") != expected_cfg:
+        errors.append(f"manifest {cid}: property {pid} {kind} config mismatch")
+    if run.get("specification") != spec:
+        errors.append(f"manifest {cid}: property {pid} {kind} specification mismatch")
+    if not isinstance(run.get("wall_time"), str) or not run["wall_time"].strip():
+        errors.append(f"manifest {cid}: property {pid} {kind} wall_time missing")
+    if run.get("error") is not None:
+        errors.append(f"manifest {cid}: property {pid} {kind} passing run records error {run.get('error')!r}")
+    sg, ds, qs = run.get("states_generated"), run.get("distinct_states"), run.get("queue_states")
+    if not isinstance(sg, int) or sg <= 0:
+        errors.append(f"manifest {cid}: property {pid} {kind} states_generated invalid")
+    if not isinstance(ds, int) or ds <= 0:
+        errors.append(f"manifest {cid}: property {pid} {kind} distinct_states invalid")
+    if not isinstance(qs, int) or qs < 0:
+        errors.append(f"manifest {cid}: property {pid} {kind} queue_states invalid")
+    for flag in ("complete_state_space", "no_error_found", "temporal_violated",
+                 "counterexample_reported", "invariant_violated"):
+        if not isinstance(run.get(flag), bool):
+            errors.append(f"manifest {cid}: property {pid} {kind} flag {flag} invalid")
+    rc = run.get("returncode")
+    if kind == "fair":
+        if run.get("outcome") != "passed":
+            errors.append(f"manifest {cid}: property {pid} fair outcome not passed")
+        if rc != 0:
+            errors.append(f"manifest {cid}: property {pid} fair returncode must be 0")
+        if run.get("complete_state_space") is not True:
+            errors.append(f"manifest {cid}: property {pid} fair lacks complete-state-space marker")
+        if run.get("no_error_found") is not True:
+            errors.append(f"manifest {cid}: property {pid} fair lacks no-error marker")
+        if run.get("temporal_violated") is not False or run.get("counterexample_reported") is not False:
+            errors.append(f"manifest {cid}: property {pid} fair contradicts temporal pass markers")
+        if run.get("invariant_violated") is not False:
+            errors.append(f"manifest {cid}: property {pid} fair reports invariant violation")
+        if qs != 0:
+            errors.append(f"manifest {cid}: property {pid} fair queue not empty")
+    else:
+        if run.get("outcome") != "expected_counterexample":
+            errors.append(f"manifest {cid}: property {pid} unfair outcome not expected_counterexample")
+        if rc != 13:
+            errors.append(f"manifest {cid}: property {pid} unfair returncode must be 13 (temporal violation)")
+        if run.get("complete_state_space") is not True:
+            errors.append(f"manifest {cid}: property {pid} unfair lacks complete-state-space marker")
+        if run.get("temporal_violated") is not True:
+            errors.append(f"manifest {cid}: property {pid} unfair lacks temporal-violation marker")
+        if run.get("counterexample_reported") is not True:
+            errors.append(f"manifest {cid}: property {pid} unfair lacks counterexample marker")
+        if run.get("no_error_found") is not False:
+            errors.append(f"manifest {cid}: property {pid} unfair incorrectly reports no error")
+        if run.get("invariant_violated") is not False:
+            errors.append(f"manifest {cid}: property {pid} unfair reports invariant violation")
+        if qs != 0:
+            errors.append(f"manifest {cid}: property {pid} unfair queue not empty")
+
+
+def _validate_liveness_case_record(cid: str, case_name: str, rec, cfg_case: dict,
+                                   defaults: dict, errors: list):
+    expected_timeout = int(cfg_case.get("timeout_ms") or defaults.get("timeout_ms") or 120000)
+    expected_heap = int(cfg_case.get("heap_mb") or defaults.get("heap_mb") or 2048)
+    expected = {
+        "model": cfg_case.get("model"),
+        "generated_tla": cfg_case.get("generated_tla"),
+        "wrapper": cfg_case.get("wrapper"),
+        "fair_config": cfg_case.get("fair_config"),
+        "unfair_config": cfg_case.get("unfair_config"),
+        "fairness_premise": cfg_case.get("fairness_premise"),
+        "assumption": cfg_case.get("assumption"),
+        "invariant": cfg_case.get("invariant"),
+        "constants": cfg_case.get("constants") or {},
+        "timeout_ms": expected_timeout,
+        "heap_mb": expected_heap,
+        "soundness_note": cfg_case.get("soundness_note"),
+        "properties": None,
+    }
+    if not isinstance(rec, dict) or set(rec.keys()) != set(expected.keys()):
+        errors.append(f"manifest {cid}: liveness case {case_name} key set invalid")
+        return
+    for key, val in expected.items():
+        if key == "properties":
+            continue
+        if rec.get(key) != val:
+            errors.append(f"manifest {cid}: liveness case {case_name} {key} disagrees with liveness config")
+
+
+def _validate_liveness_property_record(cid: str, pid: str, rec, p: dict, case_name: str,
+                                       cfg_case: dict, root: Path, errors: list):
+    expected_keys = {"property_id", "name", "formal_predicate", "model", "property_module",
+                     "config", "unfair_config", "expected_outcome", "outcome", "tool",
+                     "version", "fair", "unfair"}
+    if not isinstance(rec, dict) or set(rec.keys()) != expected_keys:
+        errors.append(f"manifest {cid}: liveness property {pid} result key set invalid")
+        return
+    checks = [
+        (rec.get("property_id") == pid, "property_id mismatch"),
+        (rec.get("name") == p.get("formal_predicate"), "name mismatch"),
+        (rec.get("formal_predicate") == p.get("formal_predicate"), "formal_predicate mismatch"),
+        (rec.get("model") == p.get("model"), "model mismatch"),
+        (rec.get("property_module") == p.get("property_module"), "property_module mismatch"),
+        (rec.get("config") == p.get("config"), "config mismatch"),
+        (rec.get("unfair_config") == p.get("unfair_config"), "unfair_config mismatch"),
+        (rec.get("expected_outcome") == "passed", "expected_outcome mismatch"),
+        (rec.get("outcome") == "passed", "outcome not passed"),
+        (rec.get("tool") == "tlc", "tool must be tlc"),
+    ]
+    for ok, msg in checks:
+        if not ok:
+            errors.append(f"manifest {cid}: liveness property {pid} {msg}")
+    ver = rec.get("version")
+    if not isinstance(ver, str) or not ver.strip() or "unknown" in ver.lower():
+        errors.append(f"manifest {cid}: liveness property {pid} version missing")
+    cfg_entry = next((e for e in (cfg_case.get("properties") or [])
+                      if e.get("property_id") == pid), None)
+    if cfg_entry is None or cfg_entry.get("name") != rec.get("name"):
+        errors.append(f"manifest {cid}: liveness property {pid} not matching liveness config case {case_name}")
+    _validate_liveness_run(cid, pid, "fair", rec.get("fair"), p.get("config"), errors)
+    _validate_liveness_run(cid, pid, "unfair", rec.get("unfair"), p.get("unfair_config"), errors)
+
+
+def _validate_liveness_result(details: dict, m: dict, errors: list, root: Path):
+    cid = "CHECK-LIVENESS"
+    if not isinstance(details, dict):
+        errors.append(f"manifest {cid}: liveness details missing")
+        return
+    if details.get("schema_version") != 1:
+        errors.append(f"manifest {cid}: liveness schema_version invalid")
+    if details.get("checker") != "tlc-paired-fair-unfair-liveness":
+        errors.append(f"manifest {cid}: liveness checker invalid")
+    if details.get("ok") is not True or details.get("outcome") != "passed":
+        errors.append(f"manifest {cid}: liveness details not passing")
+    if details.get("partial") is not False:
+        errors.append(f"manifest {cid}: partial liveness aggregate cannot pass")
+    if details.get("offline") is not True:
+        errors.append(f"manifest {cid}: liveness must be offline")
+    if details.get("universal_claim") is not False or details.get("bounded_evidence") is not True:
+        errors.append(f"manifest {cid}: liveness must be bounded evidence without universal claim")
+    if details.get("config") != "tla/cfg/liveness.yaml":
+        errors.append(f"manifest {cid}: liveness config path invalid")
+    if details.get("errors"):
+        errors.append(f"manifest {cid}: liveness errors recorded")
+    _validate_liveness_tools(details, errors, root)
+    props, props_doc = _validation_liveness_properties(root)
+    cfg = yaml.safe_load((root / "tla" / "cfg" / "liveness.yaml").read_text(encoding="utf-8")) or {}
+    import liveness_checks as lv
+    for e in lv.validate_config(root, cfg, props_doc):
+        errors.append(f"manifest {cid}: liveness config invalid: {e.get('message')}")
+    cfg_cases = cfg.get("cases") or {}
+    defaults = cfg.get("defaults") or {}
+    cases = details.get("cases")
+    if not isinstance(cases, dict) or not cases:
+        errors.append(f"manifest {cid}: liveness cases missing/empty")
+        return
+    if set(cases.keys()) != set(cfg_cases.keys()):
+        errors.append(f"manifest {cid}: liveness case set mismatch")
+    seen = set()
+    for case_name, crec in cases.items():
+        cfg_case = cfg_cases.get(case_name)
+        if not isinstance(crec, dict) or not isinstance(cfg_case, dict):
+            errors.append(f"manifest {cid}: liveness case {case_name} invalid")
+            continue
+        _validate_liveness_case_record(cid, case_name, crec, cfg_case, defaults, errors)
+        plist = crec.get("properties")
+        if not isinstance(plist, list) or not plist:
+            errors.append(f"manifest {cid}: liveness case {case_name} properties missing/empty")
+            continue
+        for rec in plist:
+            pid = rec.get("property_id") if isinstance(rec, dict) else None
+            if pid in seen:
+                errors.append(f"manifest {cid}: liveness property {pid} appears more than once")
+            seen.add(pid)
+            p = props.get(pid)
+            if p is None:
+                errors.append(f"manifest {cid}: liveness case {case_name} includes unknown/non-liveness property {pid}")
+                continue
+            _validate_liveness_property_record(cid, pid, rec, p, case_name, cfg_case, root, errors)
+    if seen != set(props.keys()):
+        errors.append(f"manifest {cid}: liveness property coverage mismatch: "
+                      f"missing={sorted(set(props) - seen)[:5]} extra={sorted(seen - set(props))[:5]}")
+    if details.get("property_count") != len(props):
+        errors.append(f"manifest {cid}: liveness property_count mismatch")
+    summary = details.get("summary")
+    if not isinstance(summary, dict):
+        errors.append(f"manifest {cid}: liveness summary missing")
+    else:
+        expected_summary = {"properties": len(props), "passed": len(props), "failed": 0,
+                            "inconclusive": 0, "cases": len(cfg_cases)}
+        if summary != expected_summary:
+            errors.append(f"manifest {cid}: liveness summary mismatch")
+
+
+def _validate_liveness_property_result(pid: str, details: dict, errors: list, root: Path):
+    cid = "CHECK-LIVENESS"
+    props, props_doc = _validation_liveness_properties(root)
+    p = props.get(pid)
+    if p is None:
+        errors.append(f"manifest {cid}: property {pid} is not a registered tlc liveness property")
+        return
+    if not isinstance(details, dict):
+        errors.append(f"manifest {cid}: liveness property {pid} details missing")
+        return
+    if details.get("schema_version") != 1:
+        errors.append(f"manifest {cid}: liveness property {pid} schema_version invalid")
+    if details.get("checker") != "tlc-paired-fair-unfair-liveness":
+        errors.append(f"manifest {cid}: liveness property {pid} checker invalid")
+    if details.get("ok") is not True or details.get("outcome") != "passed":
+        errors.append(f"manifest {cid}: liveness property {pid} details not passing")
+    if details.get("partial") is not True:
+        errors.append(f"manifest {cid}: liveness property check must be partial")
+    if details.get("offline") is not True:
+        errors.append(f"manifest {cid}: liveness property {pid} must be offline")
+    if details.get("universal_claim") is not False or details.get("bounded_evidence") is not True:
+        errors.append(f"manifest {cid}: liveness property {pid} must be bounded without universal claim")
+    if details.get("config") != "tla/cfg/liveness.yaml":
+        errors.append(f"manifest {cid}: liveness property {pid} config path invalid")
+    if details.get("errors"):
+        errors.append(f"manifest {cid}: liveness property {pid} errors recorded")
+    _validate_liveness_tools(details, errors, root)
+    cfg = yaml.safe_load((root / "tla" / "cfg" / "liveness.yaml").read_text(encoding="utf-8")) or {}
+    cfg_cases = cfg.get("cases") or {}
+    defaults = cfg.get("defaults") or {}
+    case_name = None
+    cfg_case = None
+    for cname, crec in cfg_cases.items():
+        if any(e.get("property_id") == pid for e in (crec.get("properties") or [])):
+            case_name, cfg_case = cname, crec
+            break
+    if cfg_case is None:
+        errors.append(f"manifest {cid}: liveness property {pid} not declared in liveness config")
+        return
+    cases = details.get("cases")
+    if not isinstance(cases, dict) or set(cases.keys()) != {case_name}:
+        errors.append(f"manifest {cid}: liveness property {pid} cases do not match its single case")
+        return
+    crec = cases.get(case_name)
+    _validate_liveness_case_record(cid, case_name, crec, cfg_case, defaults, errors)
+    if not isinstance(crec, dict):
+        return
+    plist = crec.get("properties")
+    if not isinstance(plist, list) or len(plist) != 1 or not isinstance(plist[0], dict) \
+            or plist[0].get("property_id") != pid:
+        errors.append(f"manifest {cid}: liveness property {pid} partial run must contain exactly that property")
+        return
+    _validate_liveness_property_record(cid, pid, plist[0], p, case_name, cfg_case, root, errors)
+    if details.get("property_count") != 1:
+        errors.append(f"manifest {cid}: liveness property {pid} property_count must be 1")
+    summary = details.get("summary")
+    expected_summary = {"properties": 1, "passed": 1, "failed": 0, "inconclusive": 0, "cases": 1}
+    if not isinstance(summary, dict) or summary != expected_summary:
+        errors.append(f"manifest {cid}: liveness property {pid} summary mismatch")
+
+
 def _validate_tla_result(details: dict, m: dict, errors: list):
     cid = "CHECK-TLA-DRIFT"
     if not isinstance(details, dict):
@@ -1942,6 +2244,103 @@ def run_tamper_tests(root: Path = ROOT):
                    f"valid_errors={ok_errs[:2]} bad_errors={len(bad_errs)}")
         except Exception as exc:
             record("modelcheck details validation test", False, f"{type(exc).__name__}: {exc}")
+
+        # 25. Active paired fair/unfair TLC liveness evidence validation and tampering
+        try:
+            import copy as _copy
+            import liveness_checks as _lv
+            props_doc = yaml.safe_load((root / "spec" / "properties.yaml").read_text(encoding="utf-8")) or {}
+            cfg = _lv._load_yaml(root / "tla" / "cfg" / "liveness.yaml")
+            defaults = cfg.get("defaults") or {}
+            props_by_id = {p["property_id"]: p for p in props_doc.get("properties") or []
+                           if p.get("checker") == "tlc" and p.get("kind") == "liveness"}
+            def _mk_run(cfg_rel, spec, fair):
+                return {
+                    "config": cfg_rel, "specification": spec,
+                    "outcome": "passed" if fair else "expected_counterexample",
+                    "error": None, "returncode": 0 if fair else 13,
+                    "states_generated": 10, "distinct_states": 5, "queue_states": 0,
+                    "complete_state_space": True, "no_error_found": bool(fair),
+                    "temporal_violated": (not fair), "counterexample_reported": (not fair),
+                    "invariant_violated": False, "wall_time": "elapsed: 0.100s",
+                }
+            cases = {}
+            total = 0
+            for cname, crec in (cfg.get("cases") or {}).items():
+                pouts = []
+                for entry in crec.get("properties") or []:
+                    pid = entry["property_id"]
+                    p = props_by_id[pid]
+                    pouts.append({
+                        "property_id": pid, "name": entry["name"],
+                        "formal_predicate": p["formal_predicate"], "model": p["model"],
+                        "property_module": p["property_module"], "config": p["config"],
+                        "unfair_config": p["unfair_config"], "expected_outcome": "passed",
+                        "outcome": "passed", "tool": "tlc", "version": "tla2tools 1.7.4",
+                        "fair": _mk_run(p["config"], "FairSpec", True),
+                        "unfair": _mk_run(p["unfair_config"], "UnfairSpec", False),
+                    })
+                    total += 1
+                cases[cname] = {
+                    "model": crec["model"], "generated_tla": crec["generated_tla"],
+                    "wrapper": crec["wrapper"], "fair_config": crec["fair_config"],
+                    "unfair_config": crec["unfair_config"],
+                    "fairness_premise": crec["fairness_premise"],
+                    "assumption": crec["assumption"], "invariant": crec.get("invariant"),
+                    "constants": crec.get("constants") or {},
+                    "timeout_ms": int(crec.get("timeout_ms") or defaults.get("timeout_ms") or 120000),
+                    "heap_mb": int(crec.get("heap_mb") or defaults.get("heap_mb") or 2048),
+                    "soundness_note": crec.get("soundness_note"),
+                    "properties": pouts,
+                }
+            liv_details = {
+                "schema_version": 1, "checker": _lv.CHECKER, "tool": "scripts/liveness_checks.py",
+                "ok": True, "outcome": "passed", "partial": False, "offline": True,
+                "universal_claim": False, "bounded_evidence": True,
+                "config": "tla/cfg/liveness.yaml",
+                "tools": {"tlc": {"version": "tla2tools 1.7.4", "command": "tlc2.TLC"},
+                          "java": {"version": "openjdk version 21.0.12", "command": "java"}},
+                "property_count": total,
+                "summary": {"properties": total, "passed": total, "failed": 0,
+                            "inconclusive": 0, "cases": len(cases)},
+                "cases": cases, "errors": [],
+            }
+            ok_errs = []
+            _validate_liveness_result(liv_details, {}, ok_errs, root)
+            bad_fair = _copy.deepcopy(liv_details)
+            first_case = next(iter(bad_fair["cases"]))
+            bad_fair["cases"][first_case]["properties"][0]["fair"]["queue_states"] = 1
+            bad_unfair = _copy.deepcopy(liv_details)
+            bad_unfair["cases"][first_case]["properties"][0]["unfair"]["counterexample_reported"] = False
+            bad_cover = _copy.deepcopy(liv_details)
+            bad_cover["cases"][first_case]["properties"].pop()
+            bad_summary = _copy.deepcopy(liv_details)
+            bad_summary["summary"]["passed"] = total - 1
+            bad_errs = []
+            _validate_liveness_result(bad_fair, {}, bad_errs, root)
+            _validate_liveness_result(bad_unfair, {}, bad_errs, root)
+            _validate_liveness_result(bad_cover, {}, bad_errs, root)
+            _validate_liveness_result(bad_summary, {}, bad_errs, root)
+            # Single-property partial check must pass for exactly its property.
+            pid0 = liv_details["cases"][first_case]["properties"][0]["property_id"]
+            partial_details = _copy.deepcopy(liv_details)
+            partial_details["partial"] = True
+            partial_details["property_count"] = 1
+            partial_details["cases"] = {first_case: _copy.deepcopy(liv_details["cases"][first_case])}
+            partial_details["cases"][first_case]["properties"] = [
+                _copy.deepcopy(liv_details["cases"][first_case]["properties"][0])]
+            partial_details["summary"] = {"properties": 1, "passed": 1, "failed": 0,
+                                         "inconclusive": 0, "cases": 1}
+            part_errs = []
+            _validate_liveness_property_result(pid0, partial_details, part_errs, root)
+            bad_part = _copy.deepcopy(partial_details)
+            bad_part["cases"][first_case]["properties"][0]["fair"]["outcome"] = "failed"
+            _validate_liveness_property_result(pid0, bad_part, bad_errs, root)
+            record("liveness fair/unfair/coverage tamper rejected",
+                   not ok_errs and not part_errs and len(bad_errs) >= 5,
+                   f"valid_errors={ok_errs[:2]} part_errors={part_errs[:2]} bad_errors={len(bad_errs)}")
+        except Exception as exc:
+            record("liveness details validation test", False, f"{type(exc).__name__}: {exc}")
 
     return {"schema_version": 2, "ok": not errors, "errors": errors, "tests": tests, "test_count": len(tests)}
 

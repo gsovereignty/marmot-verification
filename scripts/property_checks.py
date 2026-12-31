@@ -21,12 +21,13 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import spec_registry  # noqa: E402
+import liveness_checks  # noqa: E402
 
 SPEC = ROOT / "spec"
 
 ALLOWED_MODALITIES = {"MUST", "MUST NOT", "SHOULD", "SHOULD NOT", "MAY", "DECLARATIVE"}
 ALLOWED_KINDS = {"safety", "liveness", "relational", "refinement", "ambiguity", "mutation", "implementation-conformance", "reference-oracle-self-test"}
-ALLOWED_SCOPES = {"bounded", "witness", "inductive", "proof", "trace-replay"}
+ALLOWED_SCOPES = {"bounded", "witness", "inductive", "proof", "trace-replay", "liveness"}
 ALLOWED_OUTCOMES = {"passed", "falsified", "failed", "inconclusive", "unsupported", "skipped", "uncovered"}
 ALLOWED_DISPOSITIONS = {"verified", "tested", "inherited", "out-of-scope", "uncovered"}
 ALLOWED_TRIAGE_CLASSES = {"state-machine", "crypto", "encoding", "interop", "advisory", "meta"}
@@ -58,6 +59,8 @@ def load_docs(root: Path = ROOT):
         "review": load_yaml(spec / "obligations-review.yaml"),
         "negative_controls": load_yaml(root / "conformance" / "corpus" / "negative_controls.yaml")
         if (root / "conformance" / "corpus" / "negative_controls.yaml").exists() else {"negative_controls": []},
+        "liveness": load_yaml(root / "tla" / "cfg" / "liveness.yaml")
+        if (root / "tla" / "cfg" / "liveness.yaml").exists() else {},
     }
 
 
@@ -214,6 +217,10 @@ def validate_bundle(root: Path, docs: dict, *, check_registry_drift: bool = True
         q = p.get("quantifiers") or {}
         if q.get("scope") not in ALLOWED_SCOPES:
             add("SCHEMA", f"property {pid} invalid quantifier scope {q.get('scope')}", pid)
+        if q.get("scope") == "liveness" and not (p.get("checker") == "tlc" and p.get("kind") == "liveness"):
+            add("SCHEMA", f"property {pid} declares liveness scope but is not a tlc liveness property", pid)
+        if p.get("checker") == "tlc" and not (p.get("kind") == "liveness" and q.get("scope") == "liveness"):
+            add("SCHEMA", f"property {pid} checker tlc requires kind liveness and liveness scope", pid)
         if not q.get("over"):
             add("SCHEMA", f"property {pid} missing quantifiers.over", pid)
         ba = p.get("bounds_and_abstraction") or {}
@@ -231,6 +238,12 @@ def validate_bundle(root: Path, docs: dict, *, check_registry_drift: bool = True
                 add("SCHEMA", f"property {pid} is labelled observation but owns obligations", pid)
         elif isinstance(p.get("owning_obligation_ids"), list) and not p.get("owning_obligation_ids"):
             add("UNOWNED_PROPERTY", f"property {pid} has no owning obligation and is not labelled an observation", pid)
+
+    if "liveness" in docs or any(
+            p.get("checker") == "tlc" or (p.get("quantifiers") or {}).get("scope") == "liveness"
+            for p in properties):
+        errors.extend(liveness_checks.validate_config(
+            root, docs.get("liveness") or {}, properties, file_texts=file_texts))
 
     ass_by_id = {}
     for a in assumptions:
@@ -541,6 +554,11 @@ def validate_bundle(root: Path, docs: dict, *, check_registry_drift: bool = True
                 approved = bool(p.get("reviewer_approved")) and bool(p.get("non_mutation_testable_justification"))
                 if not approved:
                     add("MUTATION_COVERAGE", f"active oracle self-test property {pid} lacks reviewer-approved justification", pid)
+        elif checker == "tlc":
+            # TLC liveness bindings (wrapper, paired fair/unfair configs, fairness
+            # premise, negative-control unfair config) are validated centrally by
+            # liveness_checks.validate_config above.
+            pass
         # static statement hints
         if p.get("status") == "active" and kind == "liveness":
             if not p.get("expected_falsification") or not p.get("fairness_premise"):
@@ -784,13 +802,11 @@ def run_self_tests(root: Path, docs: dict):
     expect_reject("static map property", static_prop, "STATIC_PROPERTY")
 
     def liveness_fixture(d):
-        """Return a liveness property fixture without relying on an active
-        liveness property existing in the current registry (temporal liveness
-        is not part of the active verification pipeline)."""
+        """Return a Quint-checked liveness property fixture for triviality,
+        missing-fairness and unfair-negative-control self-tests. It always
+        derives from a Quint safety property so the TLC liveness registry is
+        never mutated in place."""
         props = d["properties"]["properties"]
-        for x in props:
-            if x.get("kind") == "liveness":
-                return x
         base = next(x for x in props if x.get("checker") == "quint" and x.get("kind") == "safety")
         p = copy.deepcopy(base)
         p["property_id"] = "P-SELFTEST-LIVENESS"
@@ -825,6 +841,30 @@ def run_self_tests(root: Path, docs: dict):
                 m["mutation"] = "irrelevant change"
                 m["expected_counterexample_class"] = "irrelevant class"
     expect_reject("liveness unfair negative control missing", unfair_nc, "TRIVIAL_LIVENESS")
+
+    def tlc_live_prop(d):
+        return next(x for x in d["properties"]["properties"]
+                    if x.get("checker") == "tlc" and x.get("kind") == "liveness")
+
+    def tlc_missing_fairness(d, tx):
+        p = tlc_live_prop(d)
+        mod = p["property_module"]
+        base = tx.get(mod) or (root / mod).read_text()
+        tx[mod] = base.replace("WF_vars(", "WF_disabled(")
+    expect_reject("tlc liveness missing weak fairness", tlc_missing_fairness, "LIVENESS_CONFIG")
+
+    def tlc_unfair_property_missing(d, tx):
+        p = tlc_live_prop(d)
+        cfg_rel = p["unfair_config"]
+        base = tx.get(cfg_rel) or (root / cfg_rel).read_text()
+        lines = [ln for ln in base.splitlines() if not ln.strip().startswith("PROPERTY ")]
+        tx[cfg_rel] = "\n".join(lines) + "\n"
+    expect_reject("tlc liveness unfair config missing property list", tlc_unfair_property_missing, "LIVENESS_CONFIG")
+
+    def tlc_wrong_scope(d, tx):
+        p = tlc_live_prop(d)
+        p["quantifiers"]["scope"] = "proof"
+    expect_reject("tlc liveness with proof scope rejected", tlc_wrong_scope, "SCHEMA")
 
     def unsupported_claim(d, tx):
         c = next(x for x in d["claims"]["claims"] if x["status"] == "active")

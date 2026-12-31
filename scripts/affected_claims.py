@@ -235,6 +235,19 @@ def compute_affected(root: Path, changed, registry=None):
             if p.get("checker") == "quint":
                 touch_property(p["property_id"], "bounds/exploration configuration changed")
 
+    # liveness configs and wrappers affect the tlc liveness properties
+    liveness_paths = {"tla/cfg/liveness.yaml"}
+    for p in props:
+        if p.get("checker") == "tlc" and p.get("kind") == "liveness":
+            for key in ("property_module", "config", "unfair_config"):
+                if p.get(key):
+                    liveness_paths.add(p.get(key))
+    for path in changed:
+        if path in liveness_paths:
+            for p in props:
+                if p.get("checker") == "tlc" and p.get("kind") == "liveness":
+                    touch_property(p["property_id"], f"liveness wrapper/config changed: {path}")
+
     # ambiguity variants / ambiguity registry
     for path in changed:
         if path.startswith("oracle/variants/"):
@@ -322,6 +335,8 @@ def compute_affected(root: Path, changed, registry=None):
         elif _match(path, GLOBAL_INFRA_PATTERNS) or _match(path, IMPLEMENTATION_PATTERNS):
             mapped_paths.add(path)
         elif path.startswith("oracle/") or path.startswith("conformance/") or path in REGS or path.startswith("tla/cfg/"):
+            mapped_paths.add(path)
+        elif path.startswith("tla/properties/") or path.startswith("tla/generated/") or path.startswith("tla/support/"):
             mapped_paths.add(path)
     unmapped = sorted(p for p in changed if p not in mapped_paths)
 
