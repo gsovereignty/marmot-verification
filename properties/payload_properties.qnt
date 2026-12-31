@@ -1,112 +1,137 @@
+// Properties for the Marmot app payload decoder.
+// Upstream: spec-source/foundation/application-messages.md "Encoding" L52-66.
+// The predicates below state the upstream rule as occurrence counts over the received
+// member list plus a hand-computed id known-answer table; they do not call the model's
+// decode functions (decodeRule/acceptedRule/duplicateKeys/...).
 module payload_properties {
   import types.* from "../protocol/types"
   import payload_encoding.* from "../protocol/payload_encoding"
 
-  pure val TCanonicalKeys: List[str] = List("content", "created_at", "id", "kind", "pubkey", "tags")
-  pure val TRequired: Set[str] = Set("content", "created_at", "id", "kind", "pubkey", "tags")
+  // application-messages.md L54-55: exactly these six members, each once, nothing else.
+  pure def occurrences(p: RawPayload, name: str): int =
+    p.top_level.select(k => k == name).length()
 
-  pure def tMembers(p: RawPayload): Set[str] =
-    p.top_level.foldl(Set(), (acc, k) => acc.union(Set(k)))
-
-  pure def tDup(p: RawPayload): bool = p.top_level.length() != tMembers(p).size()
-  pure def tSig(p: RawPayload): bool = tMembers(p).contains("sig")
-  pure def tUnknown(p: RawPayload): bool = tMembers(p).exists(k => not(TRequired.contains(k)) and k != "sig")
-  pure def tMissing(p: RawPayload): bool = not(TRequired.subseteq(tMembers(p)))
-  pure def tIdMatch(p: RawPayload): bool =
-    p.claimed_id == p.pubkey_len * 31 + p.created_at * 7 + p.kind * 13 + p.content_len * 17
-  pure def tStruct(p: RawPayload): bool =
-    not(tMissing(p)) and p.pubkey_len == 64 and p.created_at >= 0 and p.kind >= 0
-  pure def tBytesCanonical(p: RawPayload): bool =
-    p.top_level == TCanonicalKeys and p.whitespace_count == 0 and p.escape_style == 0 and p.numeric_style == 0
-
-  pure def expectedStrict(p: RawPayload): bool =
-    not(tDup(p)) and not(tSig(p)) and not(tUnknown(p)) and tStruct(p) and tIdMatch(p) and tBytesCanonical(p)
-
-  pure def expectedLax(p: RawPayload): bool =
-    not(tDup(p)) and not(tSig(p)) and not(tUnknown(p)) and tStruct(p) and tIdMatch(p)
-
-  pure def expectedDecode(mode: str, p: RawPayload): bool =
-    if (mode == "byte_strict") expectedStrict(p) else expectedLax(p)
-
-  pure def mkPayload(id: int, memberList: List[str], idOk: bool, ws: int, esc: int, num: int,
-                     pubLen: int, contentLen: int, createdAt: int, kind: int): RawPayload = {
-    val baseId = pubLen * 31 + createdAt * 7 + kind * 13 + contentLen * 17
-    {
-      id: id, top_level: memberList, claimed_id: if (idOk) baseId else baseId + 1,
-      content_len: contentLen, pubkey_len: pubLen, created_at: createdAt, kind: kind,
-      whitespace_count: ws, escape_style: esc, numeric_style: num
-    }
+  pure def exactlyTheSixMembers(p: RawPayload): bool = and {
+    p.top_level.length() == 6,
+    occurrences(p, "id") == 1,
+    occurrences(p, "pubkey") == 1,
+    occurrences(p, "created_at") == 1,
+    occurrences(p, "kind") == 1,
+    occurrences(p, "tags") == 1,
+    occurrences(p, "content") == 1
   }
 
-  pure val CanonicalKeys: List[str] = List("content", "created_at", "id", "kind", "pubkey", "tags")
-  pure val NonCanonicalKeys: List[str] = List("id", "pubkey", "created_at", "kind", "tags", "content")
-  pure val DuplicateKeys: List[str] = List("content", "created_at", "id", "id", "kind", "pubkey", "tags")
-  pure val SigKeys: List[str] = List("content", "created_at", "id", "kind", "pubkey", "tags", "sig")
+  // Known-answer table for the abstract event id (hand computed, pubkey length 64):
+  // key (created_at, kind, content_len) -> id.
+  pure val IdKnownAnswers: (int, int, int) -> int = Map(
+    (0, 9, 0) -> 2101, (0, 9, 2) -> 2135, (0, 9, 5) -> 2186,
+    (0, 1, 0) -> 1997, (0, 1, 2) -> 2031, (0, 1, 5) -> 2082,
+    (5, 9, 0) -> 2136, (5, 9, 2) -> 2170, (5, 9, 5) -> 2221,
+    (5, 1, 0) -> 2032, (5, 1, 2) -> 2066, (5, 1, 5) -> 2117
+  )
 
-  // Structured/forbidden-member/id checks and canonical byte equality on state-selecting decoding.
-  // Dispositions are checked against the decoder mode recorded when each payload was decoded.
+  pure def idIsTheKnownAnswer(p: RawPayload): bool = {
+    val key = (p.created_at, p.kind, p.content_len)
+    p.pubkey_len == 64 and IdKnownAnswers.keys().contains(key) and IdKnownAnswers.get(key) == p.claimed_id
+  }
+
+  pure def upstreamWellFormed(p: RawPayload): bool =
+    exactlyTheSixMembers(p) and idIsTheKnownAnswer(p)
+
+  pure def nonNip01Spelling(p: RawPayload): bool =
+    p.top_level != List("id", "pubkey", "created_at", "kind", "tags", "content") and
+    p.whitespace_count + p.escape_style + p.numeric_style > 0
+
+  // P-PAY-CANON-01. application-messages.md L58-66: the reject list is closed and
+  // canonical JSON is deferred to future kinds, so a well-formed payload is accepted
+  // whatever its member order / whitespace / escape / numeric spelling, and two
+  // payloads that differ only in spelling never receive different verdicts.
   val P_PAY_CANON_01 =
+    s.dispositions.keys().forall(pid =>
+      upstreamWellFormed(s.payloads.get(pid)) implies
+        (s.decoded.contains(pid) and not(s.rejected.contains(pid)) and s.dispositions.get(pid) == "accepted")) and
+    s.dispositions.keys().forall(a => s.dispositions.keys().forall(b => {
+      val pa = s.payloads.get(a)
+      val pb = s.payloads.get(b)
+      val sameValue = and {
+        pa.top_level.length() == pb.top_level.length(),
+        pa.top_level.indices().forall(i => occurrences(pb, pa.top_level[i]) == occurrences(pa, pa.top_level[i])),
+        pa.claimed_id == pb.claimed_id, pa.content_len == pb.content_len, pa.pubkey_len == pb.pubkey_len,
+        pa.created_at == pb.created_at, pa.kind == pb.kind
+      }
+      sameValue implies (s.decoded.contains(a) == s.decoded.contains(b))
+    }))
+
+  val NV_P_PAY_CANON_01 =
+    s.decoded.exists(pid => nonNip01Spelling(s.payloads.get(pid)))
+
+  // P-PAY-STRUCT-01. application-messages.md L58-63: a payload with a `sig` member, an
+  // unknown member, a duplicate key or a non-matching id is never decoded.
+  val P_PAY_STRUCT_01 =
+    s.decoded.forall(pid => s.payloads.keys().contains(pid) and upstreamWellFormed(s.payloads.get(pid))) and
     s.dispositions.keys().forall(pid => {
       val p = s.payloads.get(pid)
-      val mode = s.decodeModes.get(pid)
-      val dec = expectedDecode(mode, p)
-      (s.decoded.contains(pid) == dec) and
-      (s.decoded.contains(pid) implies (s.dispositions.get(pid) == "accepted_canonical" or s.dispositions.get(pid) == "accepted_semantic")) and
-      (mode == "byte_strict" and s.decoded.contains(pid) implies expectedStrict(p)) and
-      (not(s.decoded.contains(pid)) implies not(s.delivered.contains(pid)) and not(s.witnessCounted.contains(pid)))
-    }) and
-    s.decoded.forall(pid => s.dispositions.keys().contains(pid)) and
-    s.rejected.forall(pid => s.dispositions.keys().contains(pid))
-
-  // Duplicate keys, sig, unknown top-level members, structural/id failure are always rejected, in either mode.
-  val P_PAY_STRUCT_01 =
-    s.payloads.keys().forall(pid => {
-      val p = s.payloads.get(pid)
-      if (s.dispositions.keys().contains(pid)) {
-        if (tDup(p) or tSig(p) or tUnknown(p) or not(tStruct(p)) or not(tIdMatch(p)))
-          not(s.decoded.contains(pid)) and s.rejected.contains(pid)
-        else true
-      } else true
+      (occurrences(p, "sig") > 0 implies s.dispositions.get(pid) == "invalid_sig_member" or s.dispositions.get(pid) == "invalid_duplicate_key") and
+      (not(upstreamWellFormed(p)) implies s.rejected.contains(pid))
     })
 
-  // Witness counting and delivery require state-selecting canonical decoding.
+  val NV_P_PAY_STRUCT_01 =
+    s.rejected.exists(pid => exactlyTheSixMembers(s.payloads.get(pid))) and
+    s.rejected.exists(pid => occurrences(s.payloads.get(pid), "sig") > 0)
+
+  // P-PAY-WITNESS-01. Only payloads the decoder accepted (hence upstream-well-formed)
+  // are delivered or counted as app witnesses; rejected payloads never are.
   val P_PAY_WITNESS_01 =
-    s.witnessCounted.forall(pid => s.payloads.keys().contains(pid) and expectedStrict(s.payloads.get(pid)) and s.decoded.contains(pid)) and
-    s.delivered.forall(pid => s.payloads.keys().contains(pid) and s.decodeModes.keys().contains(pid) and
-      expectedDecode(s.decodeModes.get(pid), s.payloads.get(pid)) and s.decoded.contains(pid)) and
-    s.decoded.forall(pid => s.dispositions.keys().contains(pid))
+    s.witnessCounted.union(s.delivered).forall(pid =>
+      s.decoded.contains(pid) and not(s.rejected.contains(pid)) and upstreamWellFormed(s.payloads.get(pid)))
 
-  // Known protocol finding P-05: strict canonical decoding and lax semantic decoding disagree on noncanonical bytes.
-  val P_PAY_AGREE_01 =
-    s.payloads.keys().forall(pid => {
-      val p = s.payloads.get(pid)
-      strictAccepted(p) iff laxAccepted(p)
-    })
+  val NV_P_PAY_WITNESS_01 =
+    s.witnessCounted.size() > 0 and s.delivered.size() > 0 and s.rejected.size() > 0
 
+  pure def mkPayload(id: int, memberList: List[str], claimed: int, ws: int, esc: int, num: int,
+                     contentLen: int, createdAt: int, kind: int): RawPayload = {
+    id: id, top_level: memberList, claimed_id: claimed,
+    content_len: contentLen, pubkey_len: 64, created_at: createdAt, kind: kind,
+    whitespace_count: ws, escape_style: esc, numeric_style: num
+  }
+
+  pure val Nip01Keys: List[str] = List("id", "pubkey", "created_at", "kind", "tags", "content")
+  pure val SortedKeys: List[str] = List("content", "created_at", "id", "kind", "pubkey", "tags")
+  pure val ShuffledKeys: List[str] = List("tags", "kind", "content", "id", "created_at", "pubkey")
+  pure val DuplicateKeys: List[str] = List("id", "pubkey", "created_at", "kind", "tags", "content", "id")
+  pure val SigKeys: List[str] = List("id", "pubkey", "created_at", "kind", "tags", "content", "sig")
+  pure val UnknownKeys: List[str] = List("id", "pubkey", "created_at", "kind", "tags", "content", "x-unknown")
+  pure val MissingKeys: List[str] = List("id", "pubkey", "created_at", "kind", "content")
+
+  // Same value in three spellings: all accepted (2170 is the known answer for (5, 9, 2)).
   run PropertyWitness_P_PAY_CANON_01 = init
-    .then(addPayload(mkPayload(1, CanonicalKeys, true, 0, 0, 0, 64, 2, 5, 9)))
-    .then(addPayload(mkPayload(2, NonCanonicalKeys, true, 0, 0, 0, 64, 2, 5, 9)))
-    .then(decodePayload(1)).then(decodePayload(2)).then(useAsWitness(1))
-    .expect(P_PAY_CANON_01 and s.decoded.contains(1) and s.rejected.contains(2) and s.witnessCounted.contains(1))
+    .then(addPayload(mkPayload(1, Nip01Keys, 2170, 0, 0, 0, 2, 5, 9)))
+    .then(addPayload(mkPayload(2, SortedKeys, 2170, 1, 0, 0, 2, 5, 9)))
+    .then(addPayload(mkPayload(3, ShuffledKeys, 2170, 1, 1, 1, 2, 5, 9)))
+    .then(decodePayload(1)).then(decodePayload(2)).then(decodePayload(3))
+    .expect(P_PAY_CANON_01 and NV_P_PAY_CANON_01 and s.decoded == Set(1, 2, 3) and s.rejected == Set() and
+      s.dispositions.get(3) == "accepted" and decodeRule(s.payloads.get(2)) == "accepted")
 
   run PropertyWitness_P_PAY_STRUCT_01 = init
-    .then(addPayload(mkPayload(1, DuplicateKeys, true, 0, 0, 0, 64, 2, 5, 9)))
-    .then(addPayload(mkPayload(2, SigKeys, true, 0, 0, 0, 64, 2, 5, 9)))
-    .then(addPayload(mkPayload(3, CanonicalKeys, false, 0, 0, 0, 64, 2, 5, 9)))
-    .then(addPayload(mkPayload(4, CanonicalKeys, true, 0, 0, 0, 4, 2, 5, 9)))
-    .then(setMode("semantic_lax"))
+    .then(addPayload(mkPayload(1, DuplicateKeys, 2170, 0, 0, 0, 2, 5, 9)))
+    .then(addPayload(mkPayload(2, SigKeys, 2170, 0, 0, 0, 2, 5, 9)))
+    .then(addPayload(mkPayload(3, Nip01Keys, 2171, 0, 0, 0, 2, 5, 9)))
+    .then(addPayload(mkPayload(4, UnknownKeys, 2170, 0, 0, 0, 2, 5, 9)))
+    .then(addPayload(mkPayload(5, MissingKeys, 2170, 0, 0, 0, 2, 5, 9)))
+    .then(addPayload(mkPayload(6, Nip01Keys, 2170, 0, 0, 0, 2, 5, 9)))
     .then(decodePayload(1)).then(decodePayload(2)).then(decodePayload(3)).then(decodePayload(4))
-    .expect(P_PAY_STRUCT_01 and s.rejected.contains(1) and s.rejected.contains(2) and s.rejected.contains(3) and s.rejected.contains(4))
+    .then(decodePayload(5)).then(decodePayload(6))
+    .expect(P_PAY_STRUCT_01 and NV_P_PAY_STRUCT_01 and s.rejected == Set(1, 2, 3, 4, 5) and s.decoded == Set(6) and
+      s.dispositions.get(1) == "invalid_duplicate_key" and s.dispositions.get(2) == "invalid_sig_member" and
+      s.dispositions.get(3) == "invalid_event_id" and s.dispositions.get(4) == "invalid_unknown_member" and
+      s.dispositions.get(5) == "invalid_missing_member")
 
+  // The sorted-order, whitespace-bearing payload is a valid witness; the sig-bearing one is not.
   run PropertyWitness_P_PAY_WITNESS_01 = init
-    .then(addPayload(mkPayload(1, CanonicalKeys, true, 0, 0, 0, 64, 2, 5, 9)))
-    .then(addPayload(mkPayload(2, NonCanonicalKeys, true, 0, 0, 0, 64, 2, 5, 9)))
-    .then(setMode("semantic_lax")).then(decodePayload(1)).then(decodePayload(2)).then(deliver(1)).then(deliver(2))
-    .then(setMode("byte_strict")).then(useAsWitness(1))
-    .then(setMode("semantic_lax")).then(useAsWitness(2))
-    .expect(P_PAY_WITNESS_01 and s.witnessCounted.contains(1) and not(s.witnessCounted.contains(2)) and s.delivered.contains(2))
-
-  run Finding_P_PAY_AGREE_01 = init
-    .then(addPayload(mkPayload(1, NonCanonicalKeys, true, 0, 0, 0, 64, 2, 5, 9)))
-    .expect(not(P_PAY_AGREE_01))
+    .then(addPayload(mkPayload(1, SortedKeys, 2170, 1, 1, 0, 2, 5, 9)))
+    .then(addPayload(mkPayload(2, SigKeys, 2170, 0, 0, 0, 2, 5, 9)))
+    .then(decodePayload(1)).then(decodePayload(2))
+    .then(useAsWitness(1)).then(useAsWitness(2)).then(deliver(1))
+    .expect(P_PAY_WITNESS_01 and NV_P_PAY_WITNESS_01 and s.witnessCounted == Set(1) and s.delivered == Set(1) and
+      witnessCountsRule(s.payloads.get(1)) and not(witnessCountsRule(s.payloads.get(2))))
 }

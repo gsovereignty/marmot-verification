@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # RETIRED legacy entrypoint; kept only for historical reference.
+from __future__ import annotations
 import json as _json, sys as _sys
 if __name__ == "__main__":
     _msg = {"ok": False, "status": "retired", "script": "scripts/export_claims.py", "replacement": "spec/claims.yaml + verify_all.py --mode write-evidence",
@@ -10,7 +11,6 @@ if __name__ == "__main__":
         print("RETIRED: " + _msg["error"], file=_sys.stderr)
     raise SystemExit(2)
 """Export the complete claim register with computed artifact hashes (no secrets)."""
-from __future__ import annotations
 import datetime as dt, glob, json, sys
 from collections import Counter
 from pathlib import Path

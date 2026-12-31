@@ -1,28 +1,31 @@
-// Generative app-payload witness, account/leaf identity and timing model.
+// Generative app-payload witness scoring and branch selection model.
+// Upstream: spec-source/protocol-core/convergence.md
+//  - L253-257: raw_commit_depth is the number of valid commits from fork_epoch to
+//    tip_epoch; branch epochs are fork_epoch < e <= tip_epoch;
+//  - L283-296: witness validity, post-fork only, retained window measured from the
+//    candidate tip, counted by distinct Marmot account per branch epoch;
+//  - L298-325: epoch_witness_score, app_witness_score, witness_quorum_met,
+//    effective_commit_depth;
+//  - L332-339: the six ordered selection criteria.
 module app_witness {
   import types.* from "./types"
-
-  type WCommit = {
-    id: int,
-    branch: int,
-    author: str,
-    author_leaf: int,
-    epoch: int,
-    self_update: bool
-  }
 
   type WBranch = {
     id: int,
     fork_epoch: int,
     tip_epoch: int,
-    depth: int,
+    // eligibility (rollback horizon, retained anchor) is owned by the convergence model
     eligible: bool,
-    all_self_update: bool,
+    // Privileged (0) or Ordinary (1), convergence.md L241-249
+    tip_priority: int,
+    // abstract total order over the tip committer's account key / the tip digest
+    tip_committer: int,
+    tip_digest: int,
     witnesses: Set[int]
   }
 
   // Witnesses are post-fork by definition: branch_epoch must be strictly after
-  // fork_epoch. There is no separate creation-timing flag.
+  // fork_epoch. sender_leaf is the MLS leaf that sent it; only the account counts.
   type WMsg = {
     id: int,
     sender_account: str,
@@ -32,13 +35,29 @@ module app_witness {
     valid_payload: bool
   }
 
+  // What the selection computed for one candidate, with the witness ids it looked at.
+  type Score = {
+    branch: int,
+    fork_epoch: int,
+    tip_epoch: int,
+    raw_depth: int,
+    quorum: bool,
+    score: int,
+    effective_depth: int,
+    tip_priority: int,
+    tip_committer: int,
+    tip_digest: int,
+    witness_ids: Set[int]
+  }
+
+  type Selection = { candidates: Set[int], scores: int -> Score, winner: int }
+
   type WState = {
     branches: int -> WBranch,
-    commits: int -> WCommit,
     msgs: int -> WMsg,
     nextId: int,
     selected: int,
-    applied: int
+    selections: List[Selection]
   }
 
   var s: WState
@@ -46,6 +65,9 @@ module app_witness {
   pure def wBranchEpochs(b: WBranch): Set[int] = (b.fork_epoch + 1).to(b.tip_epoch)
 
   pure val WAccounts = Set("a0", "a1", "a2", "a3")
+
+  // convergence.md L255: one valid commit per epoch from fork_epoch to tip_epoch.
+  pure def rawDepthRule(b: WBranch): int = b.tip_epoch - b.fork_epoch
 
   pure def qualifyingAccountsAt(b: WBranch, msgs: int -> WMsg, ep: int): Set[str] =
     b.witnesses
@@ -73,41 +95,41 @@ module app_witness {
     qualifyingEpochsRule(b, msgs) >= WitnessQuorumEpochs
 
   pure def effectiveDepthRule(b: WBranch, msgs: int -> WMsg): int =
-    b.depth + (if (quorumMetRule(b, msgs)) MaxWitnessOverrideDepth else 0)
+    rawDepthRule(b) + (if (quorumMetRule(b, msgs)) MaxWitnessOverrideDepth else 0)
 
-  pure def witnessCountsRule(b: WBranch, msgs: int -> WMsg, mid: int): bool = {
-    val w = msgs.get(mid)
-    b.witnesses.contains(mid) and msgs.keys().contains(mid) and
-    w.valid_payload and w.branch == b.id and w.branch_epoch > b.fork_epoch and
-    w.branch_epoch <= b.tip_epoch and b.tip_epoch - w.branch_epoch <= AppPayloadPastEpochLimit
+  pure def scoreOf(b: WBranch, msgs: int -> WMsg): Score = {
+    branch: b.id, fork_epoch: b.fork_epoch, tip_epoch: b.tip_epoch,
+    raw_depth: rawDepthRule(b), quorum: quorumMetRule(b, msgs), score: witnessScoreRule(b, msgs),
+    effective_depth: effectiveDepthRule(b, msgs), tip_priority: b.tip_priority,
+    tip_committer: b.tip_committer, tip_digest: b.tip_digest, witness_ids: b.witnesses
   }
 
-  pure def selectedBranch(): WBranch =
-    if (s.selected != 0 and s.branches.keys().contains(s.selected)) s.branches.get(s.selected)
-    else { id: 0, fork_epoch: 0, tip_epoch: 0, depth: 0, eligible: false, all_self_update: false, witnesses: Set() }
+  // convergence.md L334-339, in order: higher effective depth; quorum beats no quorum;
+  // higher witness score; lower tip_priority (privileged first); lower tip_committer;
+  // lower tip_digest.
+  pure def beats(a: Score, b: Score): bool =
+    if (a.effective_depth != b.effective_depth) a.effective_depth > b.effective_depth
+    else if (a.quorum != b.quorum) a.quorum
+    else if (a.score != b.score) a.score > b.score
+    else if (a.tip_priority != b.tip_priority) a.tip_priority < b.tip_priority
+    else if (a.tip_committer != b.tip_committer) a.tip_committer < b.tip_committer
+    else a.tip_digest < b.tip_digest
 
   action init = all {
-    s' = { branches: Map(), commits: Map(), msgs: Map(), nextId: 100, selected: 0, applied: 0 }
+    s' = { branches: Map(), msgs: Map(), nextId: 100, selected: 0, selections: List() }
   }
 
-  action addBranch(id: int, forkEp: int, tipEp: int, depth: int, eligible: bool, selfOnly: bool): bool =
+  action addBranch(id: int, forkEp: int, tipEp: int, eligible: bool, priority: int, committer: int): bool =
     all {
       not(s.branches.keys().contains(id)),
       forkEp >= 1,
       tipEp > forkEp,
-      depth >= 1,
+      priority == Privileged or priority == Ordinary,
       s' = s.with("branches", s.branches.put(id, {
-        id: id, fork_epoch: forkEp, tip_epoch: tipEp, depth: depth,
-        eligible: eligible, all_self_update: selfOnly, witnesses: Set()
+        id: id, fork_epoch: forkEp, tip_epoch: tipEp, eligible: eligible,
+        tip_priority: priority, tip_committer: committer, tip_digest: id, witnesses: Set()
       })).with("nextId", if (id >= s.nextId) id + 1 else s.nextId)
     }
-
-  action addCommit(c: WCommit): bool = all {
-    s.branches.keys().contains(c.branch),
-    not(s.commits.keys().contains(c.id)),
-    c.epoch > s.branches.get(c.branch).fork_epoch,
-    s' = s.with("commits", s.commits.put(c.id, c)).with("nextId", if (c.id >= s.nextId) c.id + 1 else s.nextId)
-  }
 
   action addWitnessMsg(w: WMsg): bool = {
     val b = s.branches.get(w.branch)
@@ -115,57 +137,56 @@ module app_witness {
       s.branches.keys().contains(w.branch),
       w.sender_account.in(WAccounts),
       not(s.msgs.keys().contains(w.id)),
+      not(s.branches.keys().contains(w.id)),
       s' = s.with("msgs", s.msgs.put(w.id, w))
         .with("branches", s.branches.put(w.branch, b.with("witnesses", b.witnesses.union(Set(w.id)))))
         .with("nextId", if (w.id >= s.nextId) w.id + 1 else s.nextId)
     }
   }
 
+  // Score every eligible branch and select the one no other candidate beats.
+  action selectBest: bool = {
+    val candidates = s.branches.keys().filter(bid => s.branches.get(bid).eligible)
+    val scores: int -> Score = candidates.mapBy(bid => scoreOf(s.branches.get(bid), s.msgs))
+    val winners = candidates.filter(bid => candidates.forall(o => o == bid or beats(scores.get(bid), scores.get(o))))
+    val winner = winners.fold(0, (acc, bid) => bid)
+    all {
+      candidates.size() > 0,
+      winners.size() == 1,
+      s' = s.with("selected", winner)
+        .with("selections", s.selections.append({ candidates: candidates, scores: scores, winner: winner }))
+    }
+  }
+
   action addRandomBranch = {
     val bid = s.nextId
-    nondet forkEp = Set(1, 2, 3, 4, 5).oneOf()
-    nondet tipEp = (forkEp + 1).to(forkEp + 4).oneOf()
-    nondet depth = Set(1, 2, 3, 4).oneOf()
-    nondet eligible = Set(true, false).oneOf()
-    nondet selfOnly = Set(true, false).oneOf()
+    nondet forkEp = Set(4, 5).oneOf()
+    nondet span = Set(1, 2, 3, 7).oneOf()
+    nondet eligibleDraw = 0.to(3).oneOf()
+    nondet priority = Set(Privileged, Ordinary).oneOf()
+    nondet committer = Set(1, 2).oneOf()
     all {
       s.nextId < 300,
-      addBranch(bid, forkEp, tipEp, depth, eligible, selfOnly)
+      addBranch(bid, forkEp, forkEp + span, eligibleDraw > 0, priority, committer)
     }
   }
 
   action addRandomWitness = {
-    nondet bid = s.branches.keys().oneOf()
-    val b = s.branches.get(bid)
+    // 0 is never a branch id; the union keeps the draw total before any branch exists
+    nondet bid = s.branches.keys().union(Set(0)).oneOf()
     nondet acct = WAccounts.oneOf()
     nondet leaf = Set(0, 1, 2).oneOf()
-    nondet ep = (b.fork_epoch).to(b.tip_epoch + 2).oneOf()
-    nondet valid = Set(true, false).oneOf()
+    nondet offset = Set(0, 1, 2, 3).oneOf()
+    nondet validDraw = 0.to(3).oneOf()
     all {
-      s.branches.keys().size() > 0,
+      s.branches.keys().contains(bid),
       s.nextId < 600,
       addWitnessMsg({
         id: s.nextId, sender_account: acct, sender_leaf: leaf, branch: bid,
-        branch_epoch: ep, valid_payload: valid
+        branch_epoch: s.branches.get(bid).fork_epoch + offset, valid_payload: validDraw > 0
       })
     }
   }
 
-  action selectBranch(bid: int): bool = all {
-    s.branches.keys().contains(bid),
-    s.branches.get(bid).eligible,
-    s' = s.with("selected", bid)
-  }
-
-  action applySelected = all {
-    s.selected != 0,
-    s' = s.with("applied", s.selected)
-  }
-
-  action selectRandom = {
-    nondet bid = s.branches.keys().oneOf()
-    selectBranch(bid)
-  }
-
-  action step = any { addRandomBranch, addRandomWitness, selectRandom, applySelected }
+  action step = any { addRandomBranch, addRandomWitness, addRandomWitness, selectBest }
 }

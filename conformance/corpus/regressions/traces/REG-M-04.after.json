@@ -116,12 +116,34 @@
               "digest": 5,
               "id": "b1c4",
               "priority": "privileged"
+            },
+            {
+              "author": "p_a0",
+              "digest": 6,
+              "id": "b1c5",
+              "priority": "privileged"
+            },
+            {
+              "author": "p_a0",
+              "digest": 7,
+              "id": "b1c6",
+              "priority": "privileged"
+            },
+            {
+              "author": "p_a0",
+              "digest": 8,
+              "id": "b1c7",
+              "priority": "privileged"
+            },
+            {
+              "author": "p_a0",
+              "digest": 9,
+              "id": "b1c8",
+              "priority": "privileged"
             }
           ],
-          "divergence_epoch": 6,
           "fork_epoch": 6,
           "id": "b1",
-          "prefix_min_epoch": 6,
           "result_admins": [
             "p_a0"
           ],
@@ -131,7 +153,7 @@
             "p_a1"
           ],
           "tip_committer": "p_a0",
-          "tip_digest": 1,
+          "tip_digest": 9,
           "tip_epoch": 15,
           "tip_priority": "privileged",
           "witnesses": []
@@ -189,9 +211,7 @@
           ],
           "id": "a1",
           "kind": "app",
-          "mls_epoch": 9,
-          "payload_canonical": true,
-          "payload_valid": true
+          "mls_epoch": 9
         }
       },
       "step_index": 2
@@ -319,10 +339,7 @@
       "convergence"
     ],
     "toolchain_digest": "40e348921cec1350f019e92f963cb8242faff63390e190d829593a15da93aeb7",
-    "unsupported_observations": [],
-    "variant_selection": {
-      "delivery_tip": "selected_tip"
-    }
+    "unsupported_observations": []
   },
   "schema_version": "2.0"
 }

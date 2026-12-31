@@ -1,4 +1,16 @@
-# Second independent adapter report — TypeScript fallback (ADR-005)
+# Second independent adapter report — TypeScript fallback (ADR-005) — SUPERSEDED / HISTORICAL RECORD
+
+> **SUPERSEDED / HISTORICAL — NOT CURRENT EVIDENCE.** This is a legacy v1 milestone
+> record kept for history only. Evidence classes and statuses printed below
+> (`model-checked-bounded`, `proved-under-assumptions`, `implementation-tested`,
+> "active", "pass") describe the retired v1 claim register: the legacy claims are
+> `status: deprecated` (0 active) in `claims/claims/*.yaml`, the cited `evidence/`
+> directory is gitignored and absent from clean checkouts, TLC/Apalache/Lean/Tamarin
+> runs are not part of `scripts/verify_all.py`, and no implementation adapter is
+> exercised by this repository (the conformance suite is a reference-oracle
+> self-test). Nothing in this file is current assurance or implementation
+> conformance evidence. Current status: `spec/claims.yaml`,
+> `reports/coverage-report.md` and `audit-remediation.md`.
 
 Date: 2026-12-30 (UTC). Evidence class: `implementation-tested` only (C-CONF-02); never a proof of Android/Kotlin, MDK or the protocol.
 

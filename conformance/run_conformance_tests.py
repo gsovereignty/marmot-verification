@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
-"""Conformance self-tests: generated corpus, negative controls, regression ledger,
-adapter defect modes, validator classifications, privacy and shrinking.
+"""Reference-oracle self-tests: generated corpus, negative controls, regression ledger,
+synthetic defect modes, validator classifications, privacy and shrinking.
+
+No implementation is exercised: every trace is produced by the reference oracle
+(optionally with a synthetic defect applied) and replayed through the same oracle.
 
 Deterministic and read-only. A conforming trace must classify matched; every
 negative control and defect-mode regression must be rejected with the declared
@@ -24,6 +27,8 @@ sys.path.insert(0, str(HERE / "adapters"))
 import scenarios  # noqa: E402
 import validate_trace as vt  # noqa: E402
 import defect_modes as dm  # noqa: E402
+sys.path.insert(0, str(ROOT / "oracle" / "spec-ref"))
+import independent_checker as ind  # noqa: E402
 
 CORPUS_PATH = HERE / "corpus" / "generated" / "corpus.json"
 NEG_YAML = HERE / "corpus" / "negative_controls.yaml"
@@ -57,7 +62,8 @@ def _independence_check():
 def run(root: Path = ROOT):
     errors = []
     classifications = {}
-    counts = {"corpus": 0, "negative_controls": 0, "regression_pairs": 0, "defect_modes": 0}
+    counts = {"corpus": 0, "cross_checked": 0, "negative_controls": 0, "regression_pairs": 0, "defect_modes": 0,
+              "variant_selection_controls": 0}
 
     def note_class(c):
         classifications[c] = classifications.get(c, 0) + 1
@@ -84,6 +90,14 @@ def run(root: Path = ROOT):
             errors.append(f"corpus case {rec['case_id']} misclassified {res['classification']}: {res['reasons'][:2]}")
         if trace["final_state"].get("state_digest") != rec.get("expected_projection_digest"):
             errors.append(f"corpus case {rec['case_id']} digest mismatch with oracle expectation")
+        if "variant_selection" in trace["header"]:
+            errors.append(f"corpus case {rec['case_id']} selects a variant")
+        if not sc.get("domain"):
+            # Table-driven cross-check of selection and dispositions (separate statement of the rules).
+            counts["cross_checked"] += 1
+            xerrs = ind.cross_check(sc, scenarios.REF.process(sc))
+            if xerrs:
+                errors.append(f"corpus case {rec['case_id']} fails independent cross-check: {xerrs[:2]}")
 
     # 3. Negative controls
     neg_doc = yaml.safe_load(NEG_YAML.read_text(encoding="utf-8"))
@@ -124,6 +138,8 @@ def run(root: Path = ROOT):
                     errors.append(f"{rid}: missing {path_key} {rec[path_key]}")
                     continue
                 trace = load_json(tp)
+                if "variant_selection" in trace.get("header", {}):
+                    errors.append(f"{rid}: {path_key} selects an interpretation variant")
                 res = vt.validate_trace(trace, model_path="protocol/convergence.qnt", shrink=True)
                 counts["regression_pairs"] += 1
                 note_class(res["classification"])
@@ -232,7 +248,7 @@ def run(root: Path = ROOT):
     for i in range(1, 15):
         if f"M-{i:02d}" not in source_findings:
             errors.append(f"missing M-{i:02d} regression representation")
-    for tag in ("C-01", "C-02", "C-03", "P-01", "P-04", "P-05", "P-06"):
+    for tag in ("C-01", "C-02", "C-03", "P-01", "P-05", "P-06"):
         if tag not in source_findings:
             errors.append(f"missing {tag} regression representation")
 
@@ -240,15 +256,15 @@ def run(root: Path = ROOT):
     case_map = {c["case_id"]: c["scenario"] for c in scenarios.boundary_cases()}
     mode_matrix = [
         ("M-01", "missing_parent_arrival_0", None),
-        ("M-02", "fork_epoch_shared_prefix_boundary", {"fork_epoch_rule": "common_ancestor"}),
+        ("M-02", "fork_epoch_shared_prefix_boundary", None),
         ("M-03", "losing_branch_b2", None),
-        ("M-04", "app_window_6", {"delivery_tip": "selected_tip"}),
+        ("M-04", "app_window_6", None),
         ("M-05", "deferred_reclass_tip_7", None),
         ("M-06", "lifecycle_proposal_disband_standalone", None),
         ("M-07", "lifecycle_proposal_enable_disband_by_reference", None),
         ("M-08", "lifecycle_transition_fork_continue", None),
-        ("M-09", "reinit_offer_case_2", {"reinit_offer": "creator_private_staged"}),
-        ("M-10", "app_window_6", {"delivery_tip": "selected_tip"}),
+        ("M-09", "reinit_offer_case_2", None),
+        ("M-10", "app_window_6", None),
         ("M-11", "deferred_reclass_tip_9", None),
         ("M-12", "authz_self_remove_committer_is_sender", None),
         ("M-13", "welcome_case_0", None),
@@ -272,8 +288,45 @@ def run(root: Path = ROOT):
             errors.append(f"defect mode {mode} accepted as matched")
         if dres["classification"] == "adapter_contract_violation":
             errors.append(f"defect mode {mode} produced schema/contract violation instead of behavioral rejection: {dres['reasons'][:2]}")
-        if dres["classification"] not in ("implementation_deviance", "specification_ambiguity", "model_gap"):
-            errors.append(f"defect mode {mode} classified unsupported/invalid: {dres['classification']}")
+        if dres["classification"] != "implementation_deviance":
+            errors.append(f"defect mode {mode} not classified implementation_deviance: {dres['classification']}")
+        cres = vt.validate_trace(conform, model_path="protocol/convergence.qnt", shrink=False)
+        if cres["classification"] != "matched":
+            errors.append(f"defect probe {mode}: conforming trace classified {cres['classification']}")
+        if conform["final_state"] == deviant["final_state"]:
+            errors.append(f"defect mode {mode} did not change the observed result")
+
+    # 8b. Variant selection can never yield `matched`.
+    #  - every registered variant value, selected on a self-consistent trace -> specification_ambiguity
+    #  - withdrawn / unknown variant keys or values -> adapter_contract_violation
+    #  - the M-02 upstream-rule scenario under the withdrawn fork_epoch_rule -> adapter_contract_violation
+    probe_cases = {"payload_json": "payload_noncanonical_bytes", "reinit_offer": "reinit_offer_case_1"}
+    for key in sorted(scenarios.REF.VARIANT_AMBIGUITY):
+        for value in sorted(scenarios.REF.ALLOWED_VARIANT_VALUES[key]):
+            tr = scenarios.scenario_to_trace(case_map[probe_cases[key]], scenario_id=f"probe-variant-{key}-{value}",
+                                             seed=0, variant_selection={key: value})
+            vres = vt.validate_trace(tr, model_path="protocol/convergence.qnt", shrink=True)
+            counts["variant_selection_controls"] += 1
+            note_class(vres["classification"])
+            if vres["classification"] != "specification_ambiguity" or vres["ok"] or vres.get("outcome") == "passed":
+                errors.append(f"trace selecting {key}={value} classified {vres['classification']} (must be specification_ambiguity)")
+            if not any(r.startswith("specification_ambiguity:trace_selects_variant:") for r in vres.get("reasons", [])):
+                errors.append(f"trace selecting {key}={value} lacks trace_selects_variant reason")
+    plain = scenarios.scenario_to_trace(case_map["fork_epoch_shared_prefix_boundary"], scenario_id="probe-variant-plain", seed=0)
+    for bad_vs in ({"fork_epoch_rule": "common_ancestor"}, {"fork_epoch_rule": "nested_parent"},
+                   {"delivery_tip": "previous_tip"}, {"delivery_tip": "selected_tip"},
+                   {"witness_timing": "pre_fork_required"}, {"losing_branch": "defer_while_eligible"},
+                   {"payload_json": "unregistered_value"}):
+        tr = copy.deepcopy(plain)
+        tr["header"]["variant_selection"] = bad_vs
+        vres = vt.validate_trace(tr, model_path="protocol/convergence.qnt", shrink=False)
+        counts["variant_selection_controls"] += 1
+        if vres["classification"] != "adapter_contract_violation":
+            errors.append(f"trace selecting non-registered variant {bad_vs} classified {vres['classification']}")
+    # The upstream rule decides the M-02 scenario: the branch that diverged inside the horizon wins.
+    m02 = scenarios.REF.process(scenarios.pseudonymize_scenario(case_map["fork_epoch_shared_prefix_boundary"]))
+    if m02["selection"]["winner"] != "b1" or m02["selection"]["branches"]["b1"]["fork_epoch"] != 6:
+        errors.append(f"M-02 scenario: oracle does not use the divergence epoch: {m02['selection']}")
 
     # P-01: model finding represented by model property/mutant; defect mode must not silently match for reversal scenario
     rev_sc = case_map.get("branch_self_update_reversal")

@@ -23,14 +23,14 @@
   "regression_id": "REG-M-07",
   "source_finding": "M-07",
   "specification_obligations": [
-    "app-components/admin-policy-v1.md#active-admins@L37-L38/1",
-    "app-components/admin-policy-v1.md#admin-gated-actions@L110-L113/1",
-    "app-components/admin-policy-v1.md#admin-gated-actions@L129-L129/2",
-    "app-components/admin-policy-v1.md#admin-gated-actions@L133-L133/3",
     "app-components/admin-policy-v1.md#admin-gated-actions@L134-L134/4",
     "app-components/admin-policy-v1.md#authorization@L84-L84/1",
     "app-components/admin-policy-v1.md#authorization@L86-L86/2",
-    "app-components/admin-policy-v1.md#removal@L147-L148/1"
+    "app-components/group-lifecycle-v1.md#disband-update-and-commit-shape@L57-L59/1",
+    "protocol-core/member-departure.md#behavior@L52-L52/2",
+    "protocol-core/member-departure.md#behavior@L69-L69/6",
+    "protocol-core/member-departure.md#selfremove-commits@L138-L139/1",
+    "protocol-core/member-departure.md#selfremove-commits@L138-L139/1.2"
   ],
   "trace_or_test_path": "conformance/corpus/regressions/traces/REG-M-07.before.json"
 }

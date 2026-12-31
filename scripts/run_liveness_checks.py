@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # RETIRED legacy entrypoint; kept only for historical reference.
+from __future__ import annotations
 import json as _json, sys as _sys
 if __name__ == "__main__":
     _msg = {"ok": False, "status": "retired", "script": "scripts/run_liveness_checks.py", "replacement": "scripts/invariant_checks.py (temporal liveness retired from active pipeline)",
@@ -10,7 +11,6 @@ if __name__ == "__main__":
         print("RETIRED: " + _msg["error"], file=_sys.stderr)
     raise SystemExit(2)
 """Run paired fair/unfair conditional-liveness checks (D11 criterion 3)."""
-from __future__ import annotations
 import datetime as dt, json, os, shutil, subprocess, sys, tempfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))

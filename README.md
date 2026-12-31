@@ -60,7 +60,7 @@ python3 scripts/verify_all.py --mode verify --baseline <commit> --offline --json
 # Regenerate evidence deliberately outside the tree, plus evaluation report and assurance case
 python3 scripts/verify_all.py --mode write-evidence --baseline <commit> --offline \
   --out-dir /tmp/evidence-bundle --evaluation-dir /tmp/evaluation \
-  --assurance-case-out assurance-case.md --json
+  --assurance-case-out /tmp/evaluation/assurance-case.md --json
 
 # Verify a released evidence bundle by full independent re-execution
 python3 scripts/verify_all.py --mode verify-evidence --bundle /tmp/evidence-bundle --offline --json

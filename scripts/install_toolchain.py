@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # RETIRED legacy entrypoint; kept only for historical reference.
+from __future__ import annotations
 import json as _json, sys as _sys
 if __name__ == "__main__":
     _msg = {"ok": False, "status": "retired", "script": "scripts/install_toolchain.py", "replacement": "scripts/hermetic.py + pinned offline toolchain archive",
@@ -13,7 +14,6 @@ if __name__ == "__main__":
 
 Local runs already have the toolchain; this script supports CI provisioning.
 """
-from __future__ import annotations
 import argparse, hashlib, os, subprocess, sys, urllib.request
 from pathlib import Path
 from formal_common import FORMAL, read_yaml, sha256_file

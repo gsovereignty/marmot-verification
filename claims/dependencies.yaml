@@ -10,7 +10,7 @@ claims:
     - protocol-core/group-messaging.md
     models:
     - protocol/authz.qnt
-    - properties/authz.qnt
+    - properties/authz_properties.qnt
     configs:
     - tla/cfg/M3/authz.cfg
     - tla/cfg/bounds.yaml
@@ -42,7 +42,7 @@ claims:
     - app-components/account-devices-v1.md
     models:
     - protocol/authz.qnt
-    - properties/authz.qnt
+    - properties/authz_properties.qnt
     configs:
     - tla/cfg/M3/authz.cfg
     - tla/cfg/bounds.yaml
@@ -191,7 +191,7 @@ claims:
     - protocol-core/convergence.md
     models:
     - protocol/convergence.qnt
-    - properties/convergence.qnt
+    - properties/convergence_properties.qnt
     configs:
     - tla/cfg/M2/convergence.cfg
     - tla/cfg/bounds.yaml
@@ -219,7 +219,7 @@ claims:
     - protocol-core/retained-history.md
     models:
     - protocol/convergence.qnt
-    - properties/convergence.qnt
+    - properties/convergence_properties.qnt
     configs:
     - tla/cfg/M2/convergence.cfg
     - tla/cfg/bounds.yaml
@@ -246,7 +246,7 @@ claims:
     - protocol-core/durability.md
     models:
     - protocol/convergence.qnt
-    - properties/convergence.qnt
+    - properties/convergence_properties.qnt
     configs:
     - tla/cfg/M2/convergence.cfg
     - tla/cfg/bounds.yaml
@@ -273,7 +273,7 @@ claims:
     - protocol-core/group-state.md
     models:
     - protocol/convergence.qnt
-    - properties/convergence.qnt
+    - properties/convergence_properties.qnt
     configs:
     - tla/cfg/M2/convergence.cfg
     - tla/cfg/bounds.yaml
@@ -436,7 +436,7 @@ claims:
     - app-components/group-lifecycle-v1.md
     models:
     - protocol/lifecycle.qnt
-    - properties/lifecycle.qnt
+    - properties/lifecycle_properties.qnt
     configs:
     - tla/cfg/M2/lifecycle.cfg
     - tla/cfg/bounds.yaml
@@ -464,7 +464,7 @@ claims:
     - protocol-core/member-departure.md
     models:
     - protocol/lifecycle.qnt
-    - properties/lifecycle.qnt
+    - properties/lifecycle_properties.qnt
     configs:
     - tla/cfg/M2/lifecycle.cfg
     - tla/cfg/bounds.yaml
@@ -617,7 +617,7 @@ claims:
     - protocol-core/reinit.md
     models:
     - protocol/reinit.qnt
-    - properties/reinit.qnt
+    - properties/reinit_properties.qnt
     configs:
     - tla/cfg/M3/reinit.cfg
     - tla/cfg/bounds.yaml
@@ -646,7 +646,7 @@ claims:
     - protocol-core/durability.md
     models:
     - protocol/reinit.qnt
-    - properties/reinit.qnt
+    - properties/reinit_properties.qnt
     configs:
     - tla/cfg/M3/reinit.cfg
     - tla/cfg/bounds.yaml
@@ -672,7 +672,7 @@ claims:
     - protocol-core/group-state.md
     models:
     - protocol/retained_history.qnt
-    - properties/retained_history.qnt
+    - properties/retained_properties.qnt
     configs:
     - tla/cfg/M2/retained_history.cfg
     - tla/cfg/bounds.yaml
@@ -699,7 +699,7 @@ claims:
     - protocol-core/inbound-processing.md
     models:
     - protocol/retained_history.qnt
-    - properties/retained_history.qnt
+    - properties/retained_properties.qnt
     configs:
     - tla/cfg/M2/retained_history.cfg
     - tla/cfg/bounds.yaml

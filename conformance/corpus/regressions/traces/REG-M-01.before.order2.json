@@ -54,15 +54,15 @@
       "nondeterminism_choices": {},
       "observation_status": "observed",
       "observations": {
-        "canonical_epoch": 9,
-        "canonical_state_projection_digest": "b51a9b233ebe2002a25146eb9205fe0006e06ec5a1530e7d54639ba1a8276678",
+        "canonical_epoch": 8,
+        "canonical_state_projection_digest": "bdd4d319dfc954ae1eedef0a80d156ba29d26d2a961c0e3cf25fede97a337447",
         "deferred": [],
         "delivered": [],
         "dispositions": {},
         "event_records": [
           {
             "branch_id": "b1",
-            "epoch": 9,
+            "epoch": 8,
             "type": "group_state_changed"
           }
         ],
@@ -80,7 +80,7 @@
         "selected_branch_digest": "60799eb29089f396fcde5286c6e1830601adf1c7c6a1049334f6701df998801c",
         "stale": []
       },
-      "post_state_digest": "b51a9b233ebe2002a25146eb9205fe0006e06ec5a1530e7d54639ba1a8276678",
+      "post_state_digest": "bdd4d319dfc954ae1eedef0a80d156ba29d26d2a961c0e3cf25fede97a337447",
       "pre_state_digest": "f2506cd72ff016f7f51a05e56a673428368c10986faae52448f44e7248008ec0",
       "refusal_category": null,
       "semantic_inputs": {
@@ -90,14 +90,12 @@
             {
               "author": "p_a0",
               "digest": 1,
-              "id": "b1c0",
+              "id": "A0",
               "priority": "privileged"
             }
           ],
-          "divergence_epoch": 5,
-          "fork_epoch": 5,
+          "fork_epoch": 7,
           "id": "b1",
-          "prefix_min_epoch": 5,
           "result_admins": [
             "p_a0"
           ],
@@ -108,7 +106,7 @@
           ],
           "tip_committer": "p_a0",
           "tip_digest": 1,
-          "tip_epoch": 9,
+          "tip_epoch": 8,
           "tip_priority": "privileged",
           "witnesses": []
         }
@@ -116,84 +114,12 @@
       "step_index": 1
     },
     {
-      "action_name": "add_branch",
-      "nondeterminism_choices": {},
-      "observation_status": "observed",
-      "observations": {
-        "canonical_epoch": 9,
-        "canonical_state_projection_digest": "e9801e4bcd5006880cb2b295dfe91d5c9aff218f2a3ed56862722419297d859d",
-        "deferred": [],
-        "delivered": [],
-        "dispositions": {},
-        "event_records": [
-          {
-            "branch_id": "b2",
-            "epoch": 9,
-            "type": "group_state_changed"
-          }
-        ],
-        "invalidated": [],
-        "membership_admin_lifecycle_projection": {
-          "admins": [
-            "p_a0"
-          ],
-          "lifecycle": "Stable",
-          "members": [
-            "p_a0",
-            "p_a1"
-          ]
-        },
-        "selected_branch_digest": "b43ec1b3a3bc8c94ba440294d1a66b6aa9d1fca0f79f182d1e7774e1ec9edc78",
-        "stale": []
-      },
-      "post_state_digest": "e9801e4bcd5006880cb2b295dfe91d5c9aff218f2a3ed56862722419297d859d",
-      "pre_state_digest": "b51a9b233ebe2002a25146eb9205fe0006e06ec5a1530e7d54639ba1a8276678",
-      "refusal_category": null,
-      "semantic_inputs": {
-        "branch": {
-          "base_state": "s0",
-          "commits": [
-            {
-              "author": "p_a1",
-              "digest": 2,
-              "id": "b2c0",
-              "priority": "ordinary"
-            },
-            {
-              "author": "p_a1",
-              "digest": 3,
-              "id": "b2c1",
-              "priority": "ordinary"
-            }
-          ],
-          "divergence_epoch": 5,
-          "fork_epoch": 5,
-          "id": "b2",
-          "prefix_min_epoch": 5,
-          "result_admins": [
-            "p_a0"
-          ],
-          "result_lifecycle": "Stable",
-          "result_members": [
-            "p_a0",
-            "p_a1"
-          ],
-          "tip_committer": "p_a1",
-          "tip_digest": 2,
-          "tip_epoch": 9,
-          "tip_priority": "ordinary",
-          "witnesses": []
-        }
-      },
-      "step_index": 2
-    },
-    {
       "action_name": "add_message",
       "nondeterminism_choices": {},
       "observation_status": "observed",
       "observations": {
-        "canonical_epoch": 9,
-        "canonical_state_projection_digest": "0a66e241e0e9265e39eb16870955fe66f9caab06fb09f684e251c7f3f7f305d7",
+        "canonical_epoch": 8,
+        "canonical_state_projection_digest": "5dd48bae2bf9530cdf0096adf203abfeb9bf8bacf4420d41ea1bfc591c97b1fd",
         "deferred": [
           "B1"
         ],
@@ -208,8 +134,8 @@
             "type": "input_deferred"
           },
           {
-            "branch_id": "b2",
-            "epoch": 9,
+            "branch_id": "b1",
+            "epoch": 8,
             "type": "group_state_changed"
           }
         ],
@@ -224,34 +150,32 @@
             "p_a1"
           ]
         },
-        "selected_branch_digest": "b43ec1b3a3bc8c94ba440294d1a66b6aa9d1fca0f79f182d1e7774e1ec9edc78",
+        "selected_branch_digest": "60799eb29089f396fcde5286c6e1830601adf1c7c6a1049334f6701df998801c",
         "stale": []
       },
-      "post_state_digest": "0a66e241e0e9265e39eb16870955fe66f9caab06fb09f684e251c7f3f7f305d7",
-      "pre_state_digest": "e9801e4bcd5006880cb2b295dfe91d5c9aff218f2a3ed56862722419297d859d",
+      "post_state_digest": "5dd48bae2bf9530cdf0096adf203abfeb9bf8bacf4420d41ea1bfc591c97b1fd",
+      "pre_state_digest": "bdd4d319dfc954ae1eedef0a80d156ba29d26d2a961c0e3cf25fede97a337447",
       "refusal_category": null,
       "semantic_inputs": {
         "message": {
           "authz_ok": true,
-          "branch_id": "b2",
-          "fork_epoch": 6,
           "id": "B1",
           "kind": "commit",
           "parent_auth_ok": false,
           "parent_present": false,
           "sender_sig_ok": true,
-          "source_epoch": 7
+          "source_epoch": 8
         }
       },
-      "step_index": 3
+      "step_index": 2
     },
     {
       "action_name": "add_message",
       "nondeterminism_choices": {},
       "observation_status": "observed",
       "observations": {
-        "canonical_epoch": 9,
-        "canonical_state_projection_digest": "e96a1e34a3a3643afdda2bddd1c96e89c7c4d504a92cf1f02fcadba5843d5408",
+        "canonical_epoch": 8,
+        "canonical_state_projection_digest": "6738b3b580d87b29d504394ecc28141daa95065a8c1cafa54076ea1dec73466b",
         "deferred": [
           "B0",
           "B1"
@@ -273,8 +197,8 @@
             "type": "input_deferred"
           },
           {
-            "branch_id": "b2",
-            "epoch": 9,
+            "branch_id": "b1",
+            "epoch": 8,
             "type": "group_state_changed"
           }
         ],
@@ -289,34 +213,32 @@
             "p_a1"
           ]
         },
-        "selected_branch_digest": "b43ec1b3a3bc8c94ba440294d1a66b6aa9d1fca0f79f182d1e7774e1ec9edc78",
+        "selected_branch_digest": "60799eb29089f396fcde5286c6e1830601adf1c7c6a1049334f6701df998801c",
         "stale": []
       },
-      "post_state_digest": "e96a1e34a3a3643afdda2bddd1c96e89c7c4d504a92cf1f02fcadba5843d5408",
-      "pre_state_digest": "0a66e241e0e9265e39eb16870955fe66f9caab06fb09f684e251c7f3f7f305d7",
+      "post_state_digest": "6738b3b580d87b29d504394ecc28141daa95065a8c1cafa54076ea1dec73466b",
+      "pre_state_digest": "5dd48bae2bf9530cdf0096adf203abfeb9bf8bacf4420d41ea1bfc591c97b1fd",
       "refusal_category": null,
       "semantic_inputs": {
         "message": {
           "authz_ok": true,
-          "branch_id": "b2",
-          "fork_epoch": 5,
           "id": "B0",
           "kind": "commit",
           "parent_auth_ok": false,
           "parent_present": false,
           "sender_sig_ok": true,
-          "source_epoch": 6
+          "source_epoch": 7
         }
       },
-      "step_index": 4
+      "step_index": 3
     },
     {
       "action_name": "add_message",
       "nondeterminism_choices": {},
       "observation_status": "observed",
       "observations": {
-        "canonical_epoch": 9,
-        "canonical_state_projection_digest": "57a8b8fa9207bacfb01f09e00e46545cb4572ba607a3855615357feea96b3cb4",
+        "canonical_epoch": 8,
+        "canonical_state_projection_digest": "aed35dc69209b924e32fb3ab4d31e42babb3401e9032c49718d7c56c5380e64c",
         "deferred": [
           "B0",
           "B1"
@@ -343,8 +265,8 @@
             "type": "group_input_accepted"
           },
           {
-            "branch_id": "b2",
-            "epoch": 9,
+            "branch_id": "b1",
+            "epoch": 8,
             "type": "group_state_changed"
           }
         ],
@@ -359,34 +281,32 @@
             "p_a1"
           ]
         },
-        "selected_branch_digest": "b43ec1b3a3bc8c94ba440294d1a66b6aa9d1fca0f79f182d1e7774e1ec9edc78",
+        "selected_branch_digest": "60799eb29089f396fcde5286c6e1830601adf1c7c6a1049334f6701df998801c",
         "stale": []
       },
-      "post_state_digest": "57a8b8fa9207bacfb01f09e00e46545cb4572ba607a3855615357feea96b3cb4",
-      "pre_state_digest": "e96a1e34a3a3643afdda2bddd1c96e89c7c4d504a92cf1f02fcadba5843d5408",
+      "post_state_digest": "aed35dc69209b924e32fb3ab4d31e42babb3401e9032c49718d7c56c5380e64c",
+      "pre_state_digest": "6738b3b580d87b29d504394ecc28141daa95065a8c1cafa54076ea1dec73466b",
       "refusal_category": null,
       "semantic_inputs": {
         "message": {
           "authz_ok": true,
-          "branch_id": "b1",
-          "fork_epoch": 5,
           "id": "A0",
           "kind": "commit",
           "parent_auth_ok": true,
           "parent_present": true,
           "sender_sig_ok": true,
-          "source_epoch": 6
+          "source_epoch": 7
         }
       },
-      "step_index": 5
+      "step_index": 4
     },
     {
       "action_name": "resolve",
       "nondeterminism_choices": {},
       "observation_status": "observed",
       "observations": {
-        "canonical_epoch": 9,
-        "canonical_state_projection_digest": "57a8b8fa9207bacfb01f09e00e46545cb4572ba607a3855615357feea96b3cb4",
+        "canonical_epoch": 8,
+        "canonical_state_projection_digest": "aed35dc69209b924e32fb3ab4d31e42babb3401e9032c49718d7c56c5380e64c",
         "deferred": [
           "B0"
         ],
@@ -412,8 +332,8 @@
             "type": "group_input_accepted"
           },
           {
-            "branch_id": "b2",
-            "epoch": 9,
+            "branch_id": "b1",
+            "epoch": 8,
             "type": "group_state_changed"
           }
         ],
@@ -430,16 +350,16 @@
             "p_a1"
           ]
         },
-        "selected_branch_digest": "b43ec1b3a3bc8c94ba440294d1a66b6aa9d1fca0f79f182d1e7774e1ec9edc78",
+        "selected_branch_digest": "60799eb29089f396fcde5286c6e1830601adf1c7c6a1049334f6701df998801c",
         "stale": []
       },
-      "post_state_digest": "57a8b8fa9207bacfb01f09e00e46545cb4572ba607a3855615357feea96b3cb4",
-      "pre_state_digest": "57a8b8fa9207bacfb01f09e00e46545cb4572ba607a3855615357feea96b3cb4",
+      "post_state_digest": "aed35dc69209b924e32fb3ab4d31e42babb3401e9032c49718d7c56c5380e64c",
+      "pre_state_digest": "aed35dc69209b924e32fb3ab4d31e42babb3401e9032c49718d7c56c5380e64c",
       "refusal_category": null,
       "semantic_inputs": {
         "pass_base": 8
       },
-      "step_index": 6
+      "step_index": 5
     }
   ],
   "final_state": {
@@ -448,13 +368,13 @@
         "admins": [
           "p_a0"
         ],
-        "epoch": 9,
+        "epoch": 8,
         "lifecycle": "Stable",
         "members": [
           "p_a0",
           "p_a1"
         ],
-        "selected_branch": "b2",
+        "selected_branch": "b1",
         "state_id": "s0"
       },
       "categories": {
@@ -488,8 +408,8 @@
           "type": "group_input_accepted"
         },
         {
-          "branch_id": "b2",
-          "epoch": 9,
+          "branch_id": "b1",
+          "epoch": 8,
           "type": "group_state_changed"
         }
       ],
@@ -509,7 +429,7 @@
       "B1"
     ],
     "stale": [],
-    "state_digest": "57a8b8fa9207bacfb01f09e00e46545cb4572ba607a3855615357feea96b3cb4",
+    "state_digest": "aed35dc69209b924e32fb3ab4d31e42babb3401e9032c49718d7c56c5380e64c",
     "unobserved_fields": [],
     "unreported": []
   },

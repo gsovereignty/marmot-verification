@@ -194,8 +194,12 @@ def validate_bundle(root: Path, docs: dict, *, check_registry_drift: bool = True
             add("SCHEMA", f"property {pid} invalid status {p.get('status')}", pid)
         if p.get("checker") not in ALLOWED_CHECKERS:
             add("SCHEMA", f"property {pid} unsupported checker {p.get('checker')}", pid)
-        if p.get("expected_outcome") not in ALLOWED_OUTCOMES:
-            add("SCHEMA", f"property {pid} invalid expected_outcome {p.get('expected_outcome')}", pid)
+        # A registered expectation of failed/unsupported/skipped would let a
+        # check that never ran be reported as matching its expectation.
+        if p.get("expected_outcome") not in ("passed", "falsified"):
+            add("SCHEMA", f"property {pid} invalid expected_outcome {p.get('expected_outcome')} (only passed or falsified)", pid)
+        if p.get("checker") == "quint" and (p.get("quantifiers") or {}).get("scope") in ("proof", "inductive"):
+            add("SCHEMA", f"property {pid} declares proof scope for a simulation/witness checker", pid)
         q = p.get("quantifiers") or {}
         if q.get("scope") not in ALLOWED_SCOPES:
             add("SCHEMA", f"property {pid} invalid quantifier scope {q.get('scope')}", pid)

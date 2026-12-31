@@ -99,6 +99,13 @@ def main(argv=None):
     ]
     all_ok = True
     claims = []
+    unknown = sorted(set(args.claim) - {c[0] for c in configs})
+    if unknown:
+        # An unknown claim id must not pass with zero claims executed.
+        obj = {"schema_version": 1, "ok": False, "available": True, "status": "failed", "tool": "tamarin",
+               "error": "unknown claim id(s): " + ", ".join(unknown), "claims": [], "run_id": run_id}
+        print(json.dumps(obj, indent=2, sort_keys=True) if args.json else obj["error"])
+        return 2
     for cid, rel_theory, timeout, chunks_n, scope in configs:
         if args.claim and cid not in args.claim:
             continue

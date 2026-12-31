@@ -22,10 +22,6 @@
   "property_id": "P-AGENT-KEY-01",
   "regression_id": "REG-C-02",
   "source_finding": "C-02",
-  "specification_obligations": [
-    "features/agents-in-chats.md#attention@L617-L619/2",
-    "features/agents-in-chats.md#the-session-item@L352-L352/3",
-    "features/agents-in-chats.md#the-session-item@L371-L372/4"
-  ],
+  "specification_obligations": [],
   "trace_or_test_path": "conformance/corpus/regressions/traces/REG-C-02.before.json"
 }

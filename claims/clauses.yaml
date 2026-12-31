@@ -1,6 +1,20 @@
 schema_version: 1
 generated_by: scripts/generate_registries.py
 clauses:
+- ref: foundation/README.md#marmot-foundation@sha256:d75ceaca31f4dbf1d64d2fcaf14ff0ca9408340452a6c7cee0a52178d6a2bbca
+  path: foundation/README.md
+  anchor: marmot-foundation
+  heading: Marmot foundation
+  status: normative
+  sha256: d75ceaca31f4dbf1d64d2fcaf14ff0ca9408340452a6c7cee0a52178d6a2bbca
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 2
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: foundation-owner
+  blocker: M5 coverage audit / owning surface review
 - ref: foundation/account-identity-proof-v1.md#account-identity-proof-v1@sha256:b79b56708bcc7d460c1607e08314061dd314c29d0fc022cec41dbc30c9363fc3
   path: foundation/account-identity-proof-v1.md
   anchor: account-identity-proof-v1
@@ -10,6 +24,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 12
+  keyword_count: 1
   claims: []
   disposition: non-normative
 - ref: foundation/account-identity-proof-v1.md#extension-payload@sha256:ae3d34e75fa21b3760d56dffc86c407b76b4e134ffb662af4284e502e9e3f365
@@ -21,6 +36,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 41
+  keyword_count: 1
   claims: []
   disposition: non-normative
 - ref: foundation/account-identity-proof-v1.md#required-capabilities@sha256:0eac69f1b7816094333ee275e0955d7dcdf86a8861919b55a82e61aef38ab48a
@@ -33,6 +49,7 @@ clauses:
   must_line_numbers:
   - 102
   - 105
+  keyword_count: 2
   claims: []
   disposition: non-normative
 - ref: foundation/account-identity-proof-v1.md#validation@sha256:966884190bd1979a95c3c405e33774fb00d9e25a717176a596302de6a668a637
@@ -46,6 +63,7 @@ clauses:
   - 109
   - 123
   - 124
+  keyword_count: 3
   claims: []
   disposition: non-normative
 - ref: foundation/application-messages.md#shape@sha256:e69de140eb7a48d0cb26ca13d398693a0cf35f210a0a05470f628a152ac54732
@@ -59,6 +77,7 @@ clauses:
   - 37
   - 38
   - 45
+  keyword_count: 3
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -74,6 +93,7 @@ clauses:
   must_line_numbers:
   - 56
   - 66
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -90,6 +110,7 @@ clauses:
   - 70
   - 72
   - 73
+  keyword_count: 3
   claims:
   - C-ID-01
   disposition: mapped
@@ -103,6 +124,7 @@ clauses:
   must_line_numbers:
   - 83
   - 98
+  keyword_count: 4
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -119,6 +141,7 @@ clauses:
   - 105
   - 126
   - 134
+  keyword_count: 7
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -134,6 +157,21 @@ clauses:
   must_line_numbers:
   - 156
   - 163
+  keyword_count: 6
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: foundation-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: foundation/application-messages.md#relationship-to-transport-events@sha256:08e7639308290afa67b25d684c78b8a6923c3a2f874d330d49e01c14686ca0bf
+  path: foundation/application-messages.md
+  anchor: relationship-to-transport-events
+  heading: Relationship to transport events
+  status: normative
+  sha256: 08e7639308290afa67b25d684c78b8a6923c3a2f874d330d49e01c14686ca0bf
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -145,10 +183,10 @@ clauses:
   heading: Authorization proofs
   status: normative
   sha256: fa5389ae9fa2f4ea8fb66a88ab45e5502e379bd8340c3f4ee06fdf0d0eff8d44
-  must_count: 2
+  must_count: 1
   must_line_numbers:
   - 8
-  - 11
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -163,6 +201,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 34
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -174,12 +213,12 @@ clauses:
   heading: Proof-class event
   status: normative
   sha256: 2f5d19ac84d081a588abe2c4c9c62aef7553bd64bf4e4d68b95284d18d603d61
-  must_count: 4
+  must_count: 3
   must_line_numbers:
   - 39
-  - 45
   - 49
   - 53
+  keyword_count: 3
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -195,6 +234,7 @@ clauses:
   must_line_numbers:
   - 84
   - 87
+  keyword_count: 3
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -209,6 +249,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 104
+  keyword_count: 1
   claims:
   - C-SEC-01
   disposition: mapped
@@ -222,6 +263,7 @@ clauses:
   must_line_numbers:
   - 112
   - 115
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -236,6 +278,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 5
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -253,6 +296,7 @@ clauses:
   - 36
   - 37
   - 40
+  keyword_count: 5
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -268,6 +312,7 @@ clauses:
   must_line_numbers:
   - 47
   - 51
+  keyword_count: 2
   claims:
   - C-ENC-01
   disposition: mapped
@@ -280,6 +325,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 69
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -297,6 +343,21 @@ clauses:
   - 85
   - 89
   - 94
+  keyword_count: 4
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: foundation-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: foundation/canonical-encoding.md#upstream-tls-and-mls-bytes@sha256:66ce3bf76017e9d6ba82b7ebb4abe90bf72e46bf60f82d38939df9f5a3a7d7df
+  path: foundation/canonical-encoding.md
+  anchor: upstream-tls-and-mls-bytes
+  heading: Upstream TLS and MLS bytes
+  status: normative
+  sha256: 66ce3bf76017e9d6ba82b7ebb4abe90bf72e46bf60f82d38939df9f5a3a7d7df
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -311,20 +372,21 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 110
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
   owner: foundation-owner
   blocker: M5 coverage audit / owning surface review
-- ref: foundation/canonical-encoding.md#media-type-canonicalization@sha256:237472de35168edd3d3583e71ae7809e164468634bd15158df251922c19ae8b2
+- ref: foundation/canonical-encoding.md#sorting-and-duplicates@sha256:e1a08facb41ce0bc1244eecf09756891b0d46e3333f83f70c1579d0b3968b8f2
   path: foundation/canonical-encoding.md
-  anchor: media-type-canonicalization
-  heading: Media type canonicalization
+  anchor: sorting-and-duplicates
+  heading: Sorting and duplicates
   status: normative
-  sha256: 237472de35168edd3d3583e71ae7809e164468634bd15158df251922c19ae8b2
-  must_count: 1
-  must_line_numbers:
-  - 127
+  sha256: e1a08facb41ce0bc1244eecf09756891b0d46e3333f83f70c1579d0b3968b8f2
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -340,6 +402,7 @@ clauses:
   must_line_numbers:
   - 150
   - 152
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -355,6 +418,21 @@ clauses:
   must_line_numbers:
   - 156
   - 165
+  keyword_count: 5
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: foundation-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: foundation/conformance.md#canonical-snapshot@sha256:3574ee1d1c8166d315eaed57dc250abb7516ff0d03873fd9fcd834afff9b832b
+  path: foundation/conformance.md
+  anchor: canonical-snapshot
+  heading: Canonical snapshot
+  status: normative
+  sha256: 3574ee1d1c8166d315eaed57dc250abb7516ff0d03873fd9fcd834afff9b832b
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -371,6 +449,7 @@ clauses:
   - 49
   - 50
   - 89
+  keyword_count: 4
   claims:
   - C-CONF-01
   - C-CONF-02
@@ -385,9 +464,38 @@ clauses:
   must_line_numbers:
   - 111
   - 113
+  keyword_count: 2
   claims:
   - C-CONF-01
   disposition: mapped
+- ref: foundation/errors.md#results-and-rejections@sha256:ec7ef52c817518c9957679ceae34801e7ca6b07f465622deeea9b88818d45f09
+  path: foundation/errors.md
+  anchor: results-and-rejections
+  heading: Results and rejections
+  status: normative
+  sha256: ec7ef52c817518c9957679ceae34801e7ca6b07f465622deeea9b88818d45f09
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: foundation-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: foundation/errors.md#input-categories@sha256:44571b29457a6c0545a9635a69e62d100cd84c8b842628090710b41aec8b96c9
+  path: foundation/errors.md
+  anchor: input-categories
+  heading: Input categories
+  status: normative
+  sha256: 44571b29457a6c0545a9635a69e62d100cd84c8b842628090710b41aec8b96c9
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: foundation-owner
+  blocker: M5 coverage audit / owning surface review
 - ref: foundation/errors.md#dispositions@sha256:d6e71b3e656ff2faba4fafd74cfab6804933f153e0f45f5f931e5feed2e3ea5e
   path: foundation/errors.md
   anchor: dispositions
@@ -397,6 +505,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 71
+  keyword_count: 3
   claims:
   - C-CONF-02
   disposition: mapped
@@ -409,6 +518,21 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 134
+  keyword_count: 1
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: foundation-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: foundation/identity.md#accounts-and-members@sha256:1417103be8551758ed766a2af74d13ccbf3024d252a7258b0bd3881b43b35c5e
+  path: foundation/identity.md
+  anchor: accounts-and-members
+  heading: Accounts and members
+  status: normative
+  sha256: 1417103be8551758ed766a2af74d13ccbf3024d252a7258b0bd3881b43b35c5e
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -423,6 +547,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 29
+  keyword_count: 1
   claims:
   - C-ID-01
   - C-SEC-01
@@ -436,6 +561,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 46
+  keyword_count: 1
   claims:
   - C-ID-01
   disposition: mapped
@@ -449,6 +575,7 @@ clauses:
   must_line_numbers:
   - 53
   - 57
+  keyword_count: 2
   claims:
   - C-ID-01
   disposition: mapped
@@ -464,6 +591,7 @@ clauses:
   - 74
   - 80
   - 84
+  keyword_count: 7
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -478,6 +606,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 97
+  keyword_count: 2
   claims:
   - C-PRIV-01
   disposition: mapped
@@ -490,6 +619,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 34
+  keyword_count: 1
   claims:
   - C-KP-01
   disposition: mapped
@@ -503,6 +633,7 @@ clauses:
   must_line_numbers:
   - 58
   - 74
+  keyword_count: 3
   claims:
   - C-KP-01
   disposition: mapped
@@ -519,6 +650,7 @@ clauses:
   - 129
   - 130
   - 132
+  keyword_count: 6
   claims:
   - C-ENC-01
   - C-KP-01
@@ -532,10 +664,39 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 146
+  keyword_count: 5
   claims:
   - C-KP-01
   - C-KP-02
   disposition: mapped
+- ref: foundation/key-packages.md#a-publication-the-device-did-not-make@sha256:c09e0e6b6d2f6c82b580de6b2190cb89dd154d716d5ee30ea8f3d6f5ec29bc69
+  path: foundation/key-packages.md
+  anchor: a-publication-the-device-did-not-make
+  heading: A publication the device did not make
+  status: normative
+  sha256: c09e0e6b6d2f6c82b580de6b2190cb89dd154d716d5ee30ea8f3d6f5ec29bc69
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 7
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: foundation-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: foundation/key-packages.md#stopping-publication@sha256:aceaacab85bf0b9b67e5e515f63686b96a1c94ad7cad7f0346c89d1082f99a52
+  path: foundation/key-packages.md
+  anchor: stopping-publication
+  heading: Stopping publication
+  status: normative
+  sha256: aceaacab85bf0b9b67e5e515f63686b96a1c94ad7cad7f0346c89d1082f99a52
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 3
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: foundation-owner
+  blocker: M5 coverage audit / owning surface review
 - ref: foundation/key-packages.md#selection-and-lifecycle@sha256:59c5a23785e9afacc9f33316098a920b72e0af81e0f8117138a2a925d0791a92
   path: foundation/key-packages.md
   anchor: selection-and-lifecycle
@@ -557,6 +718,7 @@ clauses:
   - 304
   - 306
   - 323
+  keyword_count: 20
   claims:
   - C-KP-02
   - C-KP-03
@@ -572,10 +734,25 @@ clauses:
   must_line_numbers:
   - 335
   - 338
+  keyword_count: 2
   claims:
   - C-KP-02
   - C-KP-03
   disposition: mapped
+- ref: foundation/mls-protocol.md#mls-protocol@sha256:e8830c378c1f6e87d3b514fe226f4633c251fdd6ec8baa262650345e21e52dab
+  path: foundation/mls-protocol.md
+  anchor: mls-protocol
+  heading: MLS protocol
+  status: normative
+  sha256: e8830c378c1f6e87d3b514fe226f4633c251fdd6ec8baa262650345e21e52dab
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: foundation-owner
+  blocker: M5 coverage audit / owning surface review
 - ref: foundation/mls-protocol.md#ciphersuite-profile@sha256:2a2aa155ba0f615c4eba5dc299cc4cbde82f408d7103b34be1909ea15794b1b6
   path: foundation/mls-protocol.md
   anchor: ciphersuite-profile
@@ -586,6 +763,7 @@ clauses:
   must_line_numbers:
   - 17
   - 40
+  keyword_count: 3
   claims:
   - C-CRYPTO-01
   disposition: mapped
@@ -599,6 +777,7 @@ clauses:
   must_line_numbers:
   - 45
   - 52
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -614,6 +793,21 @@ clauses:
   must_line_numbers:
   - 76
   - 77
+  keyword_count: 2
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: foundation-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: foundation/mls-protocol.md#app-components@sha256:649d874f07b6c1c3500145d1dcd1f54e16f86331cb05386d8219c6412c972a1f
+  path: foundation/mls-protocol.md
+  anchor: app-components
+  heading: App components
+  status: normative
+  sha256: 649d874f07b6c1c3500145d1dcd1f54e16f86331cb05386d8219c6412c972a1f
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -628,6 +822,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 106
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -650,6 +845,7 @@ clauses:
   - 131
   - 139
   - 140
+  keyword_count: 10
   claims:
   - C-CRYPTO-01
   disposition: mapped
@@ -659,10 +855,10 @@ clauses:
   heading: Upstream MLS extension draft ids
   status: normative
   sha256: eea6ea40fb646eb9dc87552338b04313e7029a23eb7fe9f8745bf6be8c5810aa
-  must_count: 2
+  must_count: 1
   must_line_numbers:
-  - 73
   - 79
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -678,6 +874,7 @@ clauses:
   must_line_numbers:
   - 87
   - 98
+  keyword_count: 3
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -692,6 +889,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 112
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -709,6 +907,21 @@ clauses:
   - 220
   - 222
   - 227
+  keyword_count: 5
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: foundation-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: foundation/registries.md#exporter-labels@sha256:72be9c42b79e342c9fc5200d5e6f34ec1f161470dd533c7b6c9fd953fa5f3908
+  path: foundation/registries.md
+  anchor: exporter-labels
+  heading: Exporter labels
+  status: normative
+  sha256: 72be9c42b79e342c9fc5200d5e6f34ec1f161470dd533c7b6c9fd953fa5f3908
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -723,6 +936,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 28
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -737,6 +951,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 39
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -752,6 +967,7 @@ clauses:
   must_line_numbers:
   - 43
   - 48
+  keyword_count: 4
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -766,6 +982,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 55
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -780,6 +997,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 82
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -791,11 +1009,11 @@ clauses:
   heading: Guarantees and assumptions
   status: normative
   sha256: d76a6208a126203cf984982f8afc16b322761739de242b6c8340dea2cfd94170
-  must_count: 3
+  must_count: 2
   must_line_numbers:
   - 17
-  - 21
   - 25
+  keyword_count: 2
   claims:
   - C-CONV-01
   - C-SEC-02
@@ -826,6 +1044,7 @@ clauses:
   - 144
   - 158
   - 160
+  keyword_count: 23
   claims:
   - C-CONV-01
   - C-CONV-03
@@ -840,6 +1059,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 167
+  keyword_count: 1
   claims:
   - C-CONV-03
   - C-CONV-05
@@ -855,6 +1075,7 @@ clauses:
   - 198
   - 209
   - 231
+  keyword_count: 4
   claims:
   - C-CONV-01
   - C-CONV-03
@@ -870,6 +1091,7 @@ clauses:
   must_line_numbers:
   - 271
   - 273
+  keyword_count: 2
   claims:
   - C-CONV-01
   - C-CONV-02
@@ -884,6 +1106,7 @@ clauses:
   must_line_numbers:
   - 288
   - 327
+  keyword_count: 3
   claims:
   - C-APP-01
   - C-CONV-02
@@ -898,6 +1121,7 @@ clauses:
   must_line_numbers:
   - 348
   - 351
+  keyword_count: 2
   claims:
   - C-CONV-01
   - C-CONV-02
@@ -914,6 +1138,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 378
+  keyword_count: 1
   claims:
   - C-CONV-01
   - C-CONV-05
@@ -932,12 +1157,27 @@ clauses:
   - 430
   - 439
   - 441
+  keyword_count: 6
   claims:
   - C-APP-01
   - C-CONV-02
   - C-CONV-04
   - C-LEAN-02
   disposition: mapped
+- ref: protocol-core/durability.md#durability-and-restart@sha256:5b3e4b4b7efdf6eb9a19c956589341b9f5a3d4243f36d6910319febd55183186
+  path: protocol-core/durability.md
+  anchor: durability-and-restart
+  heading: Durability and restart
+  status: normative
+  sha256: 5b3e4b4b7efdf6eb9a19c956589341b9f5a3d4243f36d6910319febd55183186
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: protocol-core-owner
+  blocker: M5 coverage audit / owning surface review
 - ref: protocol-core/durability.md#recoverable-protocol-facts@sha256:b2cdd2bf3419f0159622fd42c71caade5257ad9a5b1c30f92c3ffe71c546eebc
   path: protocol-core/durability.md
   anchor: recoverable-protocol-facts
@@ -947,6 +1187,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 23
+  keyword_count: 2
   claims:
   - C-PUB-02
   disposition: mapped
@@ -962,6 +1203,7 @@ clauses:
   - 61
   - 64
   - 67
+  keyword_count: 4
   claims:
   - C-PUB-02
   - C-PUB-04
@@ -983,6 +1225,7 @@ clauses:
   - 87
   - 91
   - 95
+  keyword_count: 9
   claims:
   - C-PUB-01
   disposition: mapped
@@ -999,6 +1242,7 @@ clauses:
   - 110
   - 112
   - 116
+  keyword_count: 7
   claims:
   - C-CONV-03
   disposition: mapped
@@ -1012,6 +1256,7 @@ clauses:
   must_line_numbers:
   - 121
   - 149
+  keyword_count: 4
   claims:
   - C-PUB-03
   - C-PUB-04
@@ -1026,6 +1271,7 @@ clauses:
   must_line_numbers:
   - 172
   - 179
+  keyword_count: 3
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -1045,6 +1291,7 @@ clauses:
   - 205
   - 215
   - 219
+  keyword_count: 6
   claims:
   - C-PUB-03
   - C-WELCOME-01
@@ -1059,6 +1306,7 @@ clauses:
   must_line_numbers:
   - 47
   - 56
+  keyword_count: 5
   claims:
   - C-AUTH-01
   disposition: mapped
@@ -1071,6 +1319,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 68
+  keyword_count: 1
   claims:
   - C-PUB-01
   disposition: mapped
@@ -1083,6 +1332,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 78
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -1097,6 +1347,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 5
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -1124,6 +1375,7 @@ clauses:
   - 56
   - 64
   - 65
+  keyword_count: 15
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -1150,6 +1402,7 @@ clauses:
   - 108
   - 110
   - 114
+  keyword_count: 15
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -1164,6 +1417,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 126
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -1178,6 +1432,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 144
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -1192,6 +1447,21 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 155
+  keyword_count: 1
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: protocol-core-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: protocol-core/group-state.md#group-state@sha256:700b874a516d11ebd2978fd9610af6beb8df3673531fb145b63a204d836a0b2d
+  path: protocol-core/group-state.md
+  anchor: group-state
+  heading: Group state
+  status: normative
+  sha256: 700b874a516d11ebd2978fd9610af6beb8df3673531fb145b63a204d836a0b2d
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -1207,6 +1477,7 @@ clauses:
   must_line_numbers:
   - 26
   - 35
+  keyword_count: 4
   claims:
   - C-LIFE-01
   - C-LIFE-02
@@ -1223,6 +1494,7 @@ clauses:
   - 131
   - 134
   - 141
+  keyword_count: 6
   claims:
   - C-CONV-04
   - C-LIFE-01
@@ -1238,6 +1510,7 @@ clauses:
   must_line_numbers:
   - 158
   - 159
+  keyword_count: 4
   claims:
   - C-LIFE-02
   - C-RET-01
@@ -1251,6 +1524,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 184
+  keyword_count: 1
   claims:
   - C-LIFE-01
   disposition: mapped
@@ -1264,6 +1538,7 @@ clauses:
   must_line_numbers:
   - 212
   - 220
+  keyword_count: 3
   claims:
   - C-LIFE-01
   disposition: mapped
@@ -1278,6 +1553,7 @@ clauses:
   - 30
   - 32
   - 35
+  keyword_count: 3
   claims:
   - C-CONF-02
   - C-INB-01
@@ -1291,6 +1567,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 51
+  keyword_count: 1
   claims:
   - C-INB-01
   disposition: mapped
@@ -1305,6 +1582,7 @@ clauses:
   - 72
   - 76
   - 77
+  keyword_count: 5
   claims:
   - C-INB-01
   disposition: mapped
@@ -1317,6 +1595,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 91
+  keyword_count: 2
   claims:
   - C-INB-01
   disposition: mapped
@@ -1330,6 +1609,7 @@ clauses:
   must_line_numbers:
   - 96
   - 109
+  keyword_count: 2
   claims:
   - C-INB-01
   - C-RET-02
@@ -1343,6 +1623,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 137
+  keyword_count: 1
   claims:
   - C-CONF-01
   - C-INB-01
@@ -1356,6 +1637,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 152
+  keyword_count: 1
   claims:
   - C-APP-01
   - C-INB-01
@@ -1369,6 +1651,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 19
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -1384,6 +1667,7 @@ clauses:
   must_line_numbers:
   - 44
   - 45
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -1402,6 +1686,7 @@ clauses:
   - 72
   - 76
   - 79
+  keyword_count: 6
   claims:
   - C-WELCOME-01
   disposition: mapped
@@ -1416,6 +1701,7 @@ clauses:
   - 123
   - 126
   - 145
+  keyword_count: 6
   claims:
   - C-WELCOME-01
   disposition: mapped
@@ -1428,6 +1714,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 164
+  keyword_count: 3
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -1443,6 +1730,7 @@ clauses:
   must_line_numbers:
   - 184
   - 188
+  keyword_count: 4
   claims:
   - C-WELCOME-01
   disposition: mapped
@@ -1456,6 +1744,7 @@ clauses:
   must_line_numbers:
   - 31
   - 36
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -1480,6 +1769,7 @@ clauses:
   - 114
   - 123
   - 125
+  keyword_count: 21
   claims:
   - C-AUTH-02
   - C-LIFE-01
@@ -1497,9 +1787,24 @@ clauses:
   - 156
   - 160
   - 175
+  keyword_count: 9
   claims:
   - C-AUTH-02
   disposition: mapped
+- ref: protocol-core/member-departure.md#removal-by-another-device-of-the-same-account@sha256:3ecf1ade97a44053841deca0dfd517d457d2aa237ed73e60c9aac1c4422fb28e
+  path: protocol-core/member-departure.md
+  anchor: removal-by-another-device-of-the-same-account
+  heading: Removal by another device of the same account
+  status: normative
+  sha256: 3ecf1ade97a44053841deca0dfd517d457d2aa237ed73e60c9aac1c4422fb28e
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 2
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: protocol-core-owner
+  blocker: M5 coverage audit / owning surface review
 - ref: protocol-core/member-departure.md#realizing-removal@sha256:4079dfa8e41adf0a651f0aa485c870bb6a6ef6763d0584518febddfd718fbc4d
   path: protocol-core/member-departure.md
   anchor: realizing-removal
@@ -1519,6 +1824,7 @@ clauses:
   - 240
   - 242
   - 247
+  keyword_count: 15
   claims:
   - C-AUTH-02
   - C-LIFE-02
@@ -1532,6 +1838,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 9
+  keyword_count: 1
   claims:
   - C-PUB-01
   disposition: mapped
@@ -1547,6 +1854,7 @@ clauses:
   - 57
   - 61
   - 68
+  keyword_count: 7
   claims:
   - C-PUB-01
   - C-PUB-02
@@ -1563,6 +1871,7 @@ clauses:
   must_line_numbers:
   - 16
   - 17
+  keyword_count: 2
   claims:
   - C-REINIT-01
   disposition: mapped
@@ -1579,6 +1888,7 @@ clauses:
   - 28
   - 29
   - 36
+  keyword_count: 6
   claims:
   - C-REINIT-01
   disposition: mapped
@@ -1597,6 +1907,7 @@ clauses:
   - 52
   - 54
   - 59
+  keyword_count: 9
   claims:
   - C-REINIT-01
   - C-SEC-03
@@ -1612,6 +1923,7 @@ clauses:
   - 107
   - 114
   - 115
+  keyword_count: 3
   claims:
   - C-REINIT-01
   - C-REINIT-02
@@ -1631,6 +1943,7 @@ clauses:
   - 181
   - 183
   - 184
+  keyword_count: 7
   claims:
   - C-REINIT-01
   - C-REINIT-02
@@ -1644,6 +1957,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 204
+  keyword_count: 1
   claims:
   - C-REINIT-02
   disposition: mapped
@@ -1656,6 +1970,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 235
+  keyword_count: 1
   claims:
   - C-REINIT-01
   disposition: mapped
@@ -1668,6 +1983,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 14
+  keyword_count: 1
   claims:
   - C-CONV-02
   - C-LEAN-03
@@ -1682,6 +1998,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 43
+  keyword_count: 2
   claims:
   - C-RET-01
   disposition: mapped
@@ -1695,6 +2012,7 @@ clauses:
   must_line_numbers:
   - 53
   - 55
+  keyword_count: 3
   claims:
   - C-LEAN-03
   - C-RET-01
@@ -1709,6 +2027,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 79
+  keyword_count: 2
   claims:
   - C-LEAN-03
   - C-RET-02
@@ -1723,6 +2042,7 @@ clauses:
   must_line_numbers:
   - 94
   - 97
+  keyword_count: 3
   claims:
   - C-RET-01
   disposition: mapped
@@ -1735,6 +2055,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 49
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -1749,6 +2070,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 71
+  keyword_count: 1
   claims:
   - C-COMP-01
   disposition: mapped
@@ -1758,11 +2080,11 @@ clauses:
   heading: Placement
   status: normative
   sha256: b38ce597673d147b75b77ccb407605a8dafe9af359e0467d6b7f43bb39529467
-  must_count: 3
+  must_count: 2
   must_line_numbers:
-  - 84
   - 89
   - 104
+  keyword_count: 4
   claims:
   - C-COMP-01
   disposition: mapped
@@ -1780,6 +2102,7 @@ clauses:
   - 121
   - 123
   - 124
+  keyword_count: 6
   claims:
   - C-COMP-01
   - C-KP-01
@@ -1795,6 +2118,7 @@ clauses:
   - 147
   - 149
   - 151
+  keyword_count: 8
   claims:
   - C-COMP-01
   disposition: mapped
@@ -1811,9 +2135,24 @@ clauses:
   - 178
   - 196
   - 198
+  keyword_count: 6
   claims:
   - C-COMP-01
   disposition: mapped
+- ref: app-components/README.md#telling-users-what-activation-waits-on@sha256:8deeecd3c28c681ed85b7676bdc6c18e1f5ee58211d56fc182b4a7af98e1eb31
+  path: app-components/README.md
+  anchor: telling-users-what-activation-waits-on
+  heading: Telling users what activation waits on
+  status: normative
+  sha256: 8deeecd3c28c681ed85b7676bdc6c18e1f5ee58211d56fc182b4a7af98e1eb31
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 4
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: components-owner
+  blocker: M5 coverage audit / owning surface review
 - ref: app-components/README.md#common-rules@sha256:a35ca954e71067b667813ab9ba9e27816cebcf0c2387ae6ba313b56f16bf3dba
   path: app-components/README.md
   anchor: common-rules
@@ -1828,6 +2167,7 @@ clauses:
   - 245
   - 247
   - 251
+  keyword_count: 6
   claims:
   - C-AUTH-01
   - C-COMP-01
@@ -1843,6 +2183,7 @@ clauses:
   - 261
   - 274
   - 278
+  keyword_count: 4
   claims:
   - C-COMP-02
   disposition: mapped
@@ -1855,6 +2196,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 309
+  keyword_count: 2
   claims:
   - C-COMP-02
   disposition: mapped
@@ -1876,6 +2218,7 @@ clauses:
   - 358
   - 362
   - 364
+  keyword_count: 10
   claims:
   - C-AUTH-01
   - C-COMP-02
@@ -1892,23 +2235,10 @@ clauses:
   - 377
   - 379
   - 382
+  keyword_count: 4
   claims:
   - C-COMP-02
   disposition: mapped
-- ref: app-components/README.md#conformance-cases@sha256:5a1e341a6ba3c3d0e7f6d51be69d8eb22361764859a3efcf684c090f2c8624bf
-  path: app-components/README.md
-  anchor: conformance-cases
-  heading: Conformance cases
-  status: normative
-  sha256: 5a1e341a6ba3c3d0e7f6d51be69d8eb22361764859a3efcf684c090f2c8624bf
-  must_count: 1
-  must_line_numbers:
-  - 389
-  claims: []
-  disposition: uncovered
-  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
-  owner: components-owner
-  blocker: M5 coverage audit / owning surface review
 - ref: app-components/README.md#default-groupcontext-authorization@sha256:6ac67702b3376202569761ba8385bc7e65c4a68cb1b30febf1b9efa5bcb09375
   path: app-components/README.md
   anchor: default-groupcontext-authorization
@@ -1918,6 +2248,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 423
+  keyword_count: 3
   claims:
   - C-AUTH-01
   disposition: mapped
@@ -1930,6 +2261,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 503
+  keyword_count: 3
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -1945,6 +2277,7 @@ clauses:
   must_line_numbers:
   - 31
   - 32
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -1959,6 +2292,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 63
+  keyword_count: 1
   claims:
   - C-AUTH-01
   disposition: mapped
@@ -1972,6 +2306,7 @@ clauses:
   must_line_numbers:
   - 81
   - 82
+  keyword_count: 4
   claims:
   - C-AUTH-01
   disposition: mapped
@@ -1984,6 +2319,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 109
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -2000,6 +2336,21 @@ clauses:
   - 156
   - 159
   - 164
+  keyword_count: 5
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: components-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: app-components/account-devices-v1.md#activation-in-an-existing-group@sha256:21bebf571243f05a5d7e5dcafa91dd9f182844da28dafcfc9ed44f298ca7aa0a
+  path: app-components/account-devices-v1.md
+  anchor: activation-in-an-existing-group
+  heading: Activation in an existing group
+  status: normative
+  sha256: 21bebf571243f05a5d7e5dcafa91dd9f182844da28dafcfc9ed44f298ca7aa0a
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 4
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -2014,6 +2365,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 208
+  keyword_count: 1
   claims:
   - C-AUTH-02
   disposition: mapped
@@ -2026,6 +2378,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 20
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -2043,6 +2396,7 @@ clauses:
   - 68
   - 71
   - 73
+  keyword_count: 4
   claims:
   - C-ID-01
   disposition: mapped
@@ -2056,6 +2410,7 @@ clauses:
   must_line_numbers:
   - 77
   - 80
+  keyword_count: 4
   claims:
   - C-ID-01
   disposition: mapped
@@ -2071,6 +2426,7 @@ clauses:
   - 96
   - 97
   - 100
+  keyword_count: 5
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -2087,6 +2443,7 @@ clauses:
   - 108
   - 116
   - 121
+  keyword_count: 3
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -2102,6 +2459,7 @@ clauses:
   must_line_numbers:
   - 132
   - 140
+  keyword_count: 2
   claims:
   - C-ID-01
   - C-SEC-01
@@ -2117,6 +2475,7 @@ clauses:
   must_line_numbers:
   - 197
   - 206
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -2132,6 +2491,7 @@ clauses:
   must_line_numbers:
   - 18
   - 24
+  keyword_count: 2
   claims: []
   disposition: draft
 - ref: app-components/account-identity-proof-v3.md#classical-signing-event-kind-490@sha256:3c69807570da29f519adc00fea3e3374d1f50ffdf96c6310a7e0cd74c229f13e
@@ -2145,6 +2505,7 @@ clauses:
   - 48
   - 76
   - 77
+  keyword_count: 3
   claims: []
   disposition: draft
 - ref: app-components/account-identity-proof-v3.md#post-quantum-tbs-accountidentityproofv3tbs@sha256:6b64a1e6859d3ce4fcdb55e3bb3f9ecd2e8d812f381738fcf4f9e238c321c9cc
@@ -2160,6 +2521,7 @@ clauses:
   - 88
   - 96
   - 97
+  keyword_count: 5
   claims: []
   disposition: draft
 - ref: app-components/account-identity-proof-v3.md#key-management-production-and-reuse@sha256:7c463d05624269eb800b34875698971f10a981d0ae138e4844d028c6df56077a
@@ -2173,6 +2535,7 @@ clauses:
   - 101
   - 103
   - 116
+  keyword_count: 6
   claims: []
   disposition: draft
 - ref: app-components/account-identity-proof-v3.md#account-seed-transfer-kind-478@sha256:59dd9c277f5fd0961b7f6880c79be8ad9f0617d127133f292eab171446f62662
@@ -2185,6 +2548,7 @@ clauses:
   must_line_numbers:
   - 128
   - 129
+  keyword_count: 2
   claims: []
   disposition: draft
 - ref: app-components/account-identity-proof-v3.md#receiving@sha256:fa969a20b59a64551d805ac6e7844007eb80fd47dc098dcbda2e658cb83dad7b
@@ -2196,6 +2560,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 170
+  keyword_count: 2
   claims: []
   disposition: draft
 - ref: app-components/account-identity-proof-v3.md#group-requirement-invariant@sha256:4bfe46cb92456db5145220a7ec415f699e48e07b9ce0c7b7cc3097bfbda6cad1
@@ -2207,6 +2572,18 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 217
+  keyword_count: 1
+  claims: []
+  disposition: draft
+- ref: app-components/account-identity-proof-v3.md#new-group-creation@sha256:db4f10772539c6e55335aa5b0c587d834b6f2e97fd83cb3a683a75722fa89a4b
+  path: app-components/account-identity-proof-v3.md
+  anchor: new-group-creation
+  heading: New group creation
+  status: draft
+  sha256: db4f10772539c6e55335aa5b0c587d834b6f2e97fd83cb3a683a75722fa89a4b
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: app-components/account-identity-proof-v3.md#enabling-0x8011-in-an-existing-0x8009-group@sha256:840fbb752777e74b27dfa0b71cff3fa0bd43b6fc9a3d6d7c4d791a3ca604835b
@@ -2215,12 +2592,11 @@ clauses:
   heading: Enabling `0x8011` in an existing `0x8009` group
   status: draft
   sha256: 840fbb752777e74b27dfa0b71cff3fa0bd43b6fc9a3d6d7c4d791a3ca604835b
-  must_count: 4
+  must_count: 2
   must_line_numbers:
   - 237
-  - 239
   - 240
-  - 241
+  keyword_count: 4
   claims: []
   disposition: draft
 - ref: app-components/account-identity-proof-v3.md#anti-downgrade@sha256:46bc36370940ff401d84b2582fa1f381ccc0cb98dd50639a45148cb558e09f53
@@ -2233,6 +2609,7 @@ clauses:
   must_line_numbers:
   - 261
   - 262
+  keyword_count: 2
   claims: []
   disposition: draft
 - ref: app-components/account-identity-proof-v3.md#lifecycle-authorization-and-removal@sha256:506e618a1b43dea59075e0aa628eaac893445ea1528d07c820b0613d548b22bd
@@ -2247,6 +2624,7 @@ clauses:
   - 273
   - 274
   - 276
+  keyword_count: 5
   claims: []
   disposition: draft
 - ref: app-components/account-identity-proof-v3.md#deterministic-mls-validation@sha256:3725eb762cc5f73132023d0f2fa3726a030f85206eadf3a5abc0a1366058ecfb
@@ -2264,6 +2642,7 @@ clauses:
   - 302
   - 303
   - 306
+  keyword_count: 7
   claims: []
   disposition: draft
 - ref: app-components/account-identity-proof-v3.md#pre-compromise-peer-pinning-outside-mls-validation@sha256:2bac4ee102465fe3a1dc1ad57adfd90dfc6ed1dc04dd361ba5d7764c8d11179b
@@ -2277,6 +2656,7 @@ clauses:
   - 329
   - 332
   - 336
+  keyword_count: 3
   claims: []
   disposition: draft
 - ref: app-components/account-identity-proof-v3.md#migration-from-v2@sha256:2bc947254615bedbb10b2385f1ad4bd93d7aed6fd18794e28b19ac7af257cebd
@@ -2288,6 +2668,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 554
+  keyword_count: 2
   claims: []
   disposition: draft
 - ref: app-components/admin-policy-v1.md#active-admins@sha256:2bbc3d7c47322a7e37733dbe0f830c55ca8f1133c87fd2c6a87102e5c3e8f32c
@@ -2299,9 +2680,24 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 37
+  keyword_count: 1
   claims:
   - C-AUTH-01
   disposition: mapped
+- ref: app-components/admin-policy-v1.md#authorization@sha256:7cd722f0f3e89dbdbdf516b60f20530cef0edae8814e238b18913529c70b79b8
+  path: app-components/admin-policy-v1.md
+  anchor: authorization
+  heading: Authorization
+  status: normative
+  sha256: 7cd722f0f3e89dbdbdf516b60f20530cef0edae8814e238b18913529c70b79b8
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 2
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: components-owner
+  blocker: M5 coverage audit / owning surface review
 - ref: app-components/admin-policy-v1.md#admin-gated-actions@sha256:c6165e54ca91d85947c3aced5d90ffeff6f99f0ae8f73931b5d9e46e931ed5b5
   path: app-components/admin-policy-v1.md
   anchor: admin-gated-actions
@@ -2311,6 +2707,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 134
+  keyword_count: 4
   claims:
   - C-AUTH-01
   disposition: mapped
@@ -2320,12 +2717,12 @@ clauses:
   heading: Removal
   status: normative
   sha256: 101bf0af61f2fd2946993b4f7e5aa1dff77729f892917ac767404bb8706e6d0e
-  must_count: 4
+  must_count: 3
   must_line_numbers:
   - 147
   - 154
-  - 161
   - 162
+  keyword_count: 3
   claims:
   - C-AUTH-02
   disposition: mapped
@@ -2338,6 +2735,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 10
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -2355,6 +2753,7 @@ clauses:
   - 24
   - 25
   - 27
+  keyword_count: 4
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -2370,6 +2769,7 @@ clauses:
   must_line_numbers:
   - 38
   - 39
+  keyword_count: 3
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -2385,6 +2785,7 @@ clauses:
   must_line_numbers:
   - 51
   - 55
+  keyword_count: 4
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -2399,6 +2800,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 67
+  keyword_count: 3
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -2415,6 +2817,35 @@ clauses:
   - 124
   - 127
   - 129
+  keyword_count: 4
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: components-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: app-components/agent-text-stream-quic-v1.md#authorization@sha256:2b85b46e5f6e9adf838f51885086a7b5d7cf4fa150b750460e5869567ec878f6
+  path: app-components/agent-text-stream-quic-v1.md
+  anchor: authorization
+  heading: Authorization
+  status: normative
+  sha256: 2b85b46e5f6e9adf838f51885086a7b5d7cf4fa150b750460e5869567ec878f6
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 2
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: components-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: app-components/agent-text-stream-quic-v1.md#removal@sha256:05e263611d963a9e72a7e8992874472a2e3fad79c96cd40e238b30f8ea3c6467
+  path: app-components/agent-text-stream-quic-v1.md
+  anchor: removal
+  heading: Removal
+  status: normative
+  sha256: 05e263611d963a9e72a7e8992874472a2e3fad79c96cd40e238b30f8ea3c6467
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -2429,6 +2860,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 26
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: app-components/device-roster-v1.md#state@sha256:941d43db9854fb7b8b2b3fdc9f772a1ae9a987dc2c10a8637731688eba5ebaca
@@ -2441,6 +2873,7 @@ clauses:
   must_line_numbers:
   - 110
   - 160
+  keyword_count: 4
   claims: []
   disposition: draft
 - ref: app-components/device-roster-v1.md#update@sha256:4fc21f70d3c60a09e60d37ebc74ef1012c8ceffc5ce86c050a41db2c51e5649e
@@ -2452,6 +2885,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 234
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: app-components/device-roster-v1.md#requirement@sha256:c2b58feb52da962b677db29260a85e1d00ed2d68d67a3554056c4cb4b9dbeb53
@@ -2463,6 +2897,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 288
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: app-components/device-roster-v1.md#authorization@sha256:7be13c76e6ece37b9d0b56915e984d03c3057d9e4ed1fdb6e534786ec726cad2
@@ -2475,6 +2910,7 @@ clauses:
   must_line_numbers:
   - 300
   - 301
+  keyword_count: 4
   claims: []
   disposition: draft
 - ref: app-components/device-roster-v1.md#security-considerations@sha256:6cba380dc950e5e86be36fc4df27a233fa2becf9d98ac1d0ee240bec92b4bfd2
@@ -2486,17 +2922,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 324
-  claims: []
-  disposition: draft
-- ref: app-components/device-roster-v1.md#migration@sha256:58bc60a000b0cdd36be5744485b701efde8cfd14c0dfa3b00ad19b695946b592
-  path: app-components/device-roster-v1.md
-  anchor: migration
-  heading: Migration
-  status: draft
-  sha256: 58bc60a000b0cdd36be5744485b701efde8cfd14c0dfa3b00ad19b695946b592
-  must_count: 1
-  must_line_numbers:
-  - 423
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: app-components/device-tag-v1.md#registry@sha256:c009a9b0cc6355aa2d57da549e5dde13f3ac9d8d2d6559d4b2d75058966fd2fe
@@ -2508,6 +2934,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 25
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: app-components/device-tag-v1.md#producing-tags@sha256:41d2213a15ee1d1bba72aa3fe9383f134a8a47dfb1de591f39dff2c714894286
@@ -2521,6 +2948,7 @@ clauses:
   - 85
   - 88
   - 93
+  keyword_count: 5
   claims: []
   disposition: draft
 - ref: app-components/device-tag-v1.md#validity@sha256:4e08cb32f5f97bb41e3b9d5b88d2c7c501f1ee230810c9fa52b097d1728d1a28
@@ -2532,6 +2960,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 153
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: app-components/device-tag-v1.md#lifecycle@sha256:3c15afd1a4b330e5a6767a01b54de6f7828010c51b509e0c979bcf5ac2f7546b
@@ -2543,6 +2972,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 159
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: app-components/group-avatar-url-v1.md#validation@sha256:01fac3452001898943aded5ff764764b49bcf4dfc2091868fabc3a03395566d8
@@ -2557,6 +2987,63 @@ clauses:
   - 57
   - 72
   - 78
+  keyword_count: 4
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: components-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: app-components/group-avatar-url-v1.md#coexistence-and-precedence@sha256:fef19c1957ec90930aa70ae1987548325d1f7cb231f826ad0aedc3d6435263de
+  path: app-components/group-avatar-url-v1.md
+  anchor: coexistence-and-precedence
+  heading: Coexistence and precedence
+  status: normative
+  sha256: fef19c1957ec90930aa70ae1987548325d1f7cb231f826ad0aedc3d6435263de
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 2
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: components-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: app-components/group-avatar-url-v1.md#authorization@sha256:d853c203ecd55cb9458fe6a230dbb72cc344ba51d610208ba8b6536cede8d16a
+  path: app-components/group-avatar-url-v1.md
+  anchor: authorization
+  heading: Authorization
+  status: normative
+  sha256: d853c203ecd55cb9458fe6a230dbb72cc344ba51d610208ba8b6536cede8d16a
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 2
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: components-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: app-components/group-avatar-url-v1.md#removal@sha256:835ff44711b26acc72624f9c46bd481acab61c0fe42170f204cfc9dbdd443048
+  path: app-components/group-avatar-url-v1.md
+  anchor: removal
+  heading: Removal
+  status: normative
+  sha256: 835ff44711b26acc72624f9c46bd481acab61c0fe42170f204cfc9dbdd443048
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: components-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: app-components/group-blossom-image-v1.md#registry@sha256:872245d796a4a99e3ac1c2f361936df25f04c82791046e0cf1d4617b12b78773
+  path: app-components/group-blossom-image-v1.md
+  anchor: registry
+  heading: Registry
+  status: normative
+  sha256: 872245d796a4a99e3ac1c2f361936df25f04c82791046e0cf1d4617b12b78773
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -2575,6 +3062,7 @@ clauses:
   - 86
   - 87
   - 98
+  keyword_count: 5
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -2589,6 +3077,35 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 116
+  keyword_count: 1
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: components-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: app-components/group-blossom-image-v1.md#authorization@sha256:afe84a93f319379c88be585397f61a29c4184bb24bfbc53830b06cadb19b04d6
+  path: app-components/group-blossom-image-v1.md
+  anchor: authorization
+  heading: Authorization
+  status: normative
+  sha256: afe84a93f319379c88be585397f61a29c4184bb24bfbc53830b06cadb19b04d6
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 2
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: components-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: app-components/group-blossom-image-v1.md#removal@sha256:ec6838901cd61e93843fc02f424fbb76518ba5463573f4effe95480bcb49c188
+  path: app-components/group-blossom-image-v1.md
+  anchor: removal
+  heading: Removal
+  status: normative
+  sha256: ec6838901cd61e93843fc02f424fbb76518ba5463573f4effe95480bcb49c188
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -2604,6 +3121,7 @@ clauses:
   must_line_numbers:
   - 37
   - 46
+  keyword_count: 3
   claims: []
   disposition: non-normative
 - ref: app-components/group-encrypted-media-v1.md#validation@sha256:43ab5030dcd0b22168d59d8abd7226bfe8349fece0a94210fbc44361e2a8b2f6
@@ -2618,6 +3136,18 @@ clauses:
   - 87
   - 92
   - 94
+  keyword_count: 4
+  claims: []
+  disposition: non-normative
+- ref: app-components/group-encrypted-media-v1.md#authorization@sha256:5abe8c5d9aa99cb01054a426ee20c1aaa0d5f79eb989734400b8073138b1c9f5
+  path: app-components/group-encrypted-media-v1.md
+  anchor: authorization
+  heading: Authorization
+  status: non-normative
+  sha256: 5abe8c5d9aa99cb01054a426ee20c1aaa0d5f79eb989734400b8073138b1c9f5
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 2
   claims: []
   disposition: non-normative
 - ref: app-components/group-encrypted-media-v1.md#removal@sha256:9aeeeeceae466829060b9f309b4d346dfc48e725ec3299cce5b2357a1e63bf15
@@ -2629,6 +3159,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 109
+  keyword_count: 3
   claims: []
   disposition: non-normative
 - ref: app-components/group-encrypted-media-v1.md#migration@sha256:d6ff744598f0492ac768360dab6d6e473bd6543bb75ffeb9a02c11ed6ce36d93
@@ -2640,6 +3171,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 115
+  keyword_count: 1
   claims: []
   disposition: non-normative
 - ref: app-components/group-encrypted-media-v2.md#state@sha256:6c283abf1fcdb83dce2e622af1c26c3df8c1fdf1ad674c7a329c2d6cf6cec570
@@ -2652,6 +3184,7 @@ clauses:
   must_line_numbers:
   - 37
   - 48
+  keyword_count: 3
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -2668,6 +3201,21 @@ clauses:
   - 88
   - 90
   - 95
+  keyword_count: 3
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: components-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: app-components/group-encrypted-media-v2.md#authorization@sha256:e77b1bb1eca941fafa95286dc332fab5a5f9b07f67e585926be0312b8e14fc99
+  path: app-components/group-encrypted-media-v2.md
+  anchor: authorization
+  heading: Authorization
+  status: normative
+  sha256: e77b1bb1eca941fafa95286dc332fab5a5f9b07f67e585926be0312b8e14fc99
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -2682,6 +3230,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 114
+  keyword_count: 3
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -2696,6 +3245,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 119
+  keyword_count: 3
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -2710,6 +3260,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 52
+  keyword_count: 3
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -2724,10 +3275,25 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 57
+  keyword_count: 1
   claims:
   - C-AUTH-02
   - C-LIFE-01
   disposition: mapped
+- ref: app-components/group-lifecycle-v1.md#convergence-and-realization@sha256:c7d798b03f7a0bcb11fc20bde03c55b07ee64a742082183192d1bf56fbb96815
+  path: app-components/group-lifecycle-v1.md
+  anchor: convergence-and-realization
+  heading: Convergence and realization
+  status: normative
+  sha256: c7d798b03f7a0bcb11fc20bde03c55b07ee64a742082183192d1bf56fbb96815
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: components-owner
+  blocker: M5 coverage audit / owning surface review
 - ref: app-components/group-profile-v1.md#state@sha256:448d04e931e618b8964966a3faafbacc496f9683d8b442dc888de40d371865af
   path: app-components/group-profile-v1.md
   anchor: state
@@ -2737,6 +3303,49 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 23
+  keyword_count: 1
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: components-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: app-components/group-profile-v1.md#validation@sha256:977e553519af88b34da8dd8c467483e6a161b77b2a973f9ab623e7d15843c8b8
+  path: app-components/group-profile-v1.md
+  anchor: validation
+  heading: Validation
+  status: normative
+  sha256: 977e553519af88b34da8dd8c467483e6a161b77b2a973f9ab623e7d15843c8b8
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: components-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: app-components/group-profile-v1.md#authorization@sha256:144b027879a827a23826c4c1dab0ddaf6d661d78657688fae1e90174ccb21fc2
+  path: app-components/group-profile-v1.md
+  anchor: authorization
+  heading: Authorization
+  status: normative
+  sha256: 144b027879a827a23826c4c1dab0ddaf6d661d78657688fae1e90174ccb21fc2
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 2
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: components-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: app-components/group-profile-v1.md#removal@sha256:cb69d785efd6d1fc74f6ac59e768a2ca9bd2f7bd36a8ebc280e5499d7f0312fe
+  path: app-components/group-profile-v1.md
+  anchor: removal
+  heading: Removal
+  status: normative
+  sha256: cb69d785efd6d1fc74f6ac59e768a2ca9bd2f7bd36a8ebc280e5499d7f0312fe
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -2751,6 +3360,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 18
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: app-components/group-reinit-v1.md#wire-formats@sha256:2f0e9f71c1a25003ae18a3afe8fdb25a38e46509a662f63e595538e955bb0960
@@ -2768,6 +3378,7 @@ clauses:
   - 61
   - 63
   - 64
+  keyword_count: 7
   claims: []
   disposition: draft
 - ref: app-components/group-reinit-v1.md#groupcontext-presence-and-immutability@sha256:6742ccc42a0572bc4ad96c6d6b1082de0a1cacc8408e7ccdc161f38e8a6b5307
@@ -2781,6 +3392,7 @@ clauses:
   - 68
   - 70
   - 74
+  keyword_count: 3
   claims: []
   disposition: draft
 - ref: app-components/group-reinit-v1.md#predecessor-leaf-proof-reinitleafproofv1@sha256:93539061e124884428e255c3145c8a6c50f67026a3f84baebec1c8ba3e423626
@@ -2796,6 +3408,7 @@ clauses:
   - 110
   - 114
   - 117
+  keyword_count: 5
   claims: []
   disposition: draft
 - ref: app-components/group-reinit-v1.md#negotiation-and-presence@sha256:c79928b6e4bc5e04e1b73e4d7425c898306b02708d94f763ec2d02005d02db32
@@ -2807,6 +3420,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 123
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: app-components/leaf-instance-v1.md#registry@sha256:d1a6404aead5a1d6f31e1f04ba3e58e1bc95d217801ed8c6a2a30fe6ce6e244c
@@ -2819,6 +3433,7 @@ clauses:
   must_line_numbers:
   - 19
   - 21
+  keyword_count: 2
   claims: []
   disposition: draft
 - ref: app-components/leaf-instance-v1.md#component-data@sha256:8954ce0acd68c0da731c8a14959eee72b86834c2a91ef482b4e9528bd485c49c
@@ -2830,6 +3445,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 37
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: app-components/leaf-instance-v1.md#lifecycle-and-production@sha256:10126530a0a0ace49bf0e3a0b2fb4ecbbf229f7aee3a17400344aa37385a7194
@@ -2843,6 +3459,7 @@ clauses:
   - 50
   - 65
   - 67
+  keyword_count: 3
   claims: []
   disposition: draft
 - ref: app-components/leaf-instance-v1.md#validity@sha256:b6c63b7a16c6f5f4cebe0e07e48f2e267fbdb15987bbc94e63fa8aa2e4283ad4
@@ -2856,6 +3473,7 @@ clauses:
   - 72
   - 75
   - 78
+  keyword_count: 3
   claims: []
   disposition: draft
 - ref: app-components/leaf-instance-v1.md#authorization-and-removal@sha256:3534ef9790acf24cdfa02a6cb6aaaaa9dad625646e8a42ca29808d8f3e7c0640
@@ -2867,6 +3485,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 89
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: app-components/message-retention-v1.md#state@sha256:0b6bbc195385d1bd7326ca04acf89464a8c1ed30b6fcd16783eb34cf77b26d2d
@@ -2878,6 +3497,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 44
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -2893,6 +3513,35 @@ clauses:
   must_line_numbers:
   - 60
   - 62
+  keyword_count: 3
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: components-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: app-components/message-retention-v1.md#authorization@sha256:92bec7370adcdde286e19a489e995499a20475a685e36625cc92f865bcd554f0
+  path: app-components/message-retention-v1.md
+  anchor: authorization
+  heading: Authorization
+  status: normative
+  sha256: 92bec7370adcdde286e19a489e995499a20475a685e36625cc92f865bcd554f0
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 2
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: components-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: app-components/message-retention-v1.md#removal@sha256:1147a4b716578588efc5b2d1fb03a590f6f9dd07f5439620835255e8f99c7308
+  path: app-components/message-retention-v1.md
+  anchor: removal
+  heading: Removal
+  status: normative
+  sha256: 1147a4b716578588efc5b2d1fb03a590f6f9dd07f5439620835255e8f99c7308
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -2907,6 +3556,21 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 28
+  keyword_count: 2
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: components-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: app-components/nostr-routing-v1.md#update@sha256:3065d08b46ae2677011550274c1709221caee0f7dbb0a52b9fc8519349fabb5d
+  path: app-components/nostr-routing-v1.md
+  anchor: update
+  heading: Update
+  status: normative
+  sha256: 3065d08b46ae2677011550274c1709221caee0f7dbb0a52b9fc8519349fabb5d
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -2923,6 +3587,7 @@ clauses:
   - 50
   - 56
   - 59
+  keyword_count: 5
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -2937,6 +3602,21 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 101
+  keyword_count: 3
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: components-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: app-components/nostr-routing-v1.md#authorization@sha256:9d2f7055ddec73d3c893abce0c72adee5f80637943284ab8b8e6846335eeaded
+  path: app-components/nostr-routing-v1.md
+  anchor: authorization
+  heading: Authorization
+  status: normative
+  sha256: 9d2f7055ddec73d3c893abce0c72adee5f80637943284ab8b8e6846335eeaded
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -2951,6 +3631,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 117
+  keyword_count: 3
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -2966,6 +3647,7 @@ clauses:
   must_line_numbers:
   - 126
   - 130
+  keyword_count: 3
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -2981,6 +3663,7 @@ clauses:
   must_line_numbers:
   - 20
   - 22
+  keyword_count: 2
   claims: []
   disposition: draft
 - ref: app-components/nostr-welcome-wrap-key-v1.md#component-data@sha256:7c904b040481aea20d2922598d0f42a9071f56e814fa94b52145b984bcb0ca18
@@ -2995,6 +3678,7 @@ clauses:
   - 46
   - 47
   - 48
+  keyword_count: 5
   claims: []
   disposition: draft
 - ref: app-components/nostr-welcome-wrap-key-v1.md#key-generation-and-independence@sha256:6b5960ce95f5498bb3f5dbe7e590a925e75c856fb95cdfe8c90c65a20694a007
@@ -3011,6 +3695,7 @@ clauses:
   - 69
   - 71
   - 77
+  keyword_count: 6
   claims: []
   disposition: draft
 - ref: app-components/nostr-welcome-wrap-key-v1.md#negotiation-and-presence@sha256:75fb8159da6fdc26eff8a4986c3edbe71f9b9f0039a8d7ab0bcab6dd7a934713
@@ -3023,6 +3708,7 @@ clauses:
   must_line_numbers:
   - 97
   - 111
+  keyword_count: 3
   claims: []
   disposition: draft
 - ref: app-components/nostr-welcome-wrap-key-v1.md#lifecycle-replacement-and-deletion-bounds@sha256:c88b90847653c4937b9ff6a1932716ffb0779cfa3310ad4af801a318520cb0c3
@@ -3038,6 +3724,7 @@ clauses:
   - 125
   - 128
   - 130
+  keyword_count: 7
   claims: []
   disposition: draft
 - ref: app-components/nostr-welcome-wrap-key-v1.md#authorization-and-removal@sha256:e5c03c55b638df7f9261038a01a9338d163a198349fe82c5b484220d6eb6ba37
@@ -3049,6 +3736,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 134
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: app-components/nostr-welcome-wrap-key-v1.md#validation@sha256:6c13503d3f0c66cbc507a61c063f424776bd48f7aad1dc0e72780143c1193679
@@ -3061,6 +3749,7 @@ clauses:
   must_line_numbers:
   - 143
   - 146
+  keyword_count: 2
   claims: []
   disposition: draft
 - ref: transports/README.md#transport-document-checklist@sha256:9ccee069f85582b878f509a7e30823726e7fe3b0d30b908bac72cdcad39a9750
@@ -3069,11 +3758,11 @@ clauses:
   heading: Transport document checklist
   status: normative
   sha256: 9ccee069f85582b878f509a7e30823726e7fe3b0d30b908bac72cdcad39a9750
-  must_count: 3
+  must_count: 2
   must_line_numbers:
-  - 19
   - 22
   - 42
+  keyword_count: 3
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3088,6 +3777,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 55
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3103,6 +3793,7 @@ clauses:
   must_line_numbers:
   - 41
   - 42
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3122,6 +3813,7 @@ clauses:
   - 52
   - 53
   - 57
+  keyword_count: 8
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3142,6 +3834,7 @@ clauses:
   - 90
   - 91
   - 95
+  keyword_count: 7
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3164,6 +3857,7 @@ clauses:
   - 138
   - 142
   - 153
+  keyword_count: 12
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3186,6 +3880,7 @@ clauses:
   - 184
   - 185
   - 190
+  keyword_count: 11
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3201,6 +3896,21 @@ clauses:
   must_line_numbers:
   - 199
   - 204
+  keyword_count: 3
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: transport-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: transports/nostr.md#account-inbox-relays@sha256:a38486b2e1adbd54aae595d5603d41986b979598dad2861db91256734ae1c32b
+  path: transports/nostr.md
+  anchor: account-inbox-relays
+  heading: Account inbox relays
+  status: normative
+  sha256: a38486b2e1adbd54aae595d5603d41986b979598dad2861db91256734ae1c32b
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3216,6 +3926,7 @@ clauses:
   must_line_numbers:
   - 275
   - 277
+  keyword_count: 3
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3239,6 +3950,21 @@ clauses:
   - 344
   - 348
   - 349
+  keyword_count: 11
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: transport-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: transports/nostr.md#keypackage-wrap-key-0x8014@sha256:b0bc998ba09a24e5931ce828d9e443506320db51188a65c3ddb1ead83de3ac8a
+  path: transports/nostr.md
+  anchor: keypackage-wrap-key-0x8014
+  heading: KeyPackage wrap key (`0x8014`)
+  status: normative
+  sha256: b0bc998ba09a24e5931ce828d9e443506320db51188a65c3ddb1ead83de3ac8a
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3257,6 +3983,7 @@ clauses:
   - 390
   - 401
   - 420
+  keyword_count: 5
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3278,6 +4005,7 @@ clauses:
   - 556
   - 557
   - 565
+  keyword_count: 11
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3292,6 +4020,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 584
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3307,6 +4036,7 @@ clauses:
   must_line_numbers:
   - 634
   - 636
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3322,6 +4052,7 @@ clauses:
   must_line_numbers:
   - 649
   - 650
+  keyword_count: 3
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3349,6 +4080,7 @@ clauses:
   - 730
   - 747
   - 748
+  keyword_count: 18
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3363,6 +4095,21 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 791
+  keyword_count: 2
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: transport-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: transports/nostr.md#subscriptions-and-fetch-rules@sha256:736cf59d9f12a3ca88df14fcfbfe03a1a8c5297436f3387365c53907a4c0b526
+  path: transports/nostr.md
+  anchor: subscriptions-and-fetch-rules
+  heading: Subscriptions and fetch rules
+  status: normative
+  sha256: 736cf59d9f12a3ca88df14fcfbfe03a1a8c5297436f3387365c53907a4c0b526
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3378,6 +4125,7 @@ clauses:
   must_line_numbers:
   - 927
   - 953
+  keyword_count: 4
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3398,6 +4146,7 @@ clauses:
   - 975
   - 981
   - 987
+  keyword_count: 7
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3413,6 +4162,7 @@ clauses:
   must_line_numbers:
   - 993
   - 999
+  keyword_count: 3
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3428,6 +4178,7 @@ clauses:
   must_line_numbers:
   - 1042
   - 1045
+  keyword_count: 3
   claims:
   - C-PRIV-01
   disposition: mapped
@@ -3440,6 +4191,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 11
+  keyword_count: 1
   claims: []
   disposition: non-normative
 - ref: features/README.md#feature-specs@sha256:4d0d46551ca534539833b76c09c04cf98323660660aa90329d7bfe84c501f721
@@ -3451,6 +4203,35 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 8
+  keyword_count: 2
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: feature-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: features/README.md#relationship-to-app-components@sha256:121128b7510b593f22354a929aaea057007499b530a3d45ecefa83ba09acd173
+  path: features/README.md
+  anchor: relationship-to-app-components
+  heading: Relationship to app components
+  status: normative
+  sha256: 121128b7510b593f22354a929aaea057007499b530a3d45ecefa83ba09acd173
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: feature-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: features/README.md#feature-document-checklist@sha256:13eaf2159fb46f264636a15124f54ecf7d70daa5f420131bd650eea48c7d7adc
+  path: features/README.md
+  anchor: feature-document-checklist
+  heading: Feature document checklist
+  status: normative
+  sha256: 13eaf2159fb46f264636a15124f54ecf7d70daa5f420131bd650eea48c7d7adc
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3472,6 +4253,7 @@ clauses:
   - 264
   - 268
   - 271
+  keyword_count: 8
   claims: []
   disposition: draft
 - ref: features/account-sync.md#messages@sha256:1c18cf798a60c409072334f963a4b0973e9f1a342a9813b70d4fa6461203080b
@@ -3484,6 +4266,29 @@ clauses:
   must_line_numbers:
   - 319
   - 320
+  keyword_count: 2
+  claims: []
+  disposition: draft
+- ref: features/account-sync.md#sending@sha256:83fe7ea750e5574bcdf76a9ec08fbd34a39ca89fc8d90a5e23125ff9ae1131c6
+  path: features/account-sync.md
+  anchor: sending
+  heading: Sending
+  status: draft
+  sha256: 83fe7ea750e5574bcdf76a9ec08fbd34a39ca89fc8d90a5e23125ff9ae1131c6
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 3
+  claims: []
+  disposition: draft
+- ref: features/account-sync.md#broadcasts@sha256:78219c68b0ca066be8e668e35163fa3aedbd25649c9afa49022d5f8885c5ad69
+  path: features/account-sync.md
+  anchor: broadcasts
+  heading: Broadcasts
+  status: draft
+  sha256: 78219c68b0ca066be8e668e35163fa3aedbd25649c9afa49022d5f8885c5ad69
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/account-sync.md#history-keys@sha256:be1a22006bd27ba36c6be1e04b84e9eff8666b8cfd48cd48a5217c6378f15318
@@ -3495,6 +4300,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 415
+  keyword_count: 2
   claims: []
   disposition: draft
 - ref: features/account-sync.md#history-bundles@sha256:e33b5249db0689d9f1eca10fdc37737f6fd4b4240ae8e04f2481fe943f6d5fcd
@@ -3503,9 +4309,31 @@ clauses:
   heading: History bundles
   status: draft
   sha256: e33b5249db0689d9f1eca10fdc37737f6fd4b4240ae8e04f2481fe943f6d5fcd
-  must_count: 1
-  must_line_numbers:
-  - 498
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 2
+  claims: []
+  disposition: draft
+- ref: features/account-sync.md#history-deliveries@sha256:853d0b3fd1db3c4aae7895f60a27bddce85bb60272f267f0727817d6dfb8cb7b
+  path: features/account-sync.md
+  anchor: history-deliveries
+  heading: History deliveries
+  status: draft
+  sha256: 853d0b3fd1db3c4aae7895f60a27bddce85bb60272f267f0727817d6dfb8cb7b
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 2
+  claims: []
+  disposition: draft
+- ref: features/account-sync.md#recovery-key@sha256:06a8e6c9b26576a10406df2121368c70b275fd0fc9cb40aa5ea9c9a224c3aa70
+  path: features/account-sync.md
+  anchor: recovery-key
+  heading: Recovery key
+  status: draft
+  sha256: 06a8e6c9b26576a10406df2121368c70b275fd0fc9cb40aa5ea9c9a224c3aa70
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/account-sync.md#recovery-key-v1-legacy-restore-and-unreplaced-v1-keys@sha256:ffe77e174ba210dea4dc48ba4bd1238462cf7bdc4405d6c3b9d0c4629fc66e2e
@@ -3518,6 +4346,7 @@ clauses:
   must_line_numbers:
   - 841
   - 842
+  keyword_count: 2
   claims: []
   disposition: draft
 - ref: features/account-sync.md#the-accounts-recovery-key@sha256:f97adf1a7934c784d4293158561bae9429000b421dda5a6ee914497a4f750fbf
@@ -3529,6 +4358,18 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 874
+  keyword_count: 1
+  claims: []
+  disposition: draft
+- ref: features/account-sync.md#writing-backups@sha256:ba276957a1ab484e5bb9a62a5854f5fab9ffbc94cb457c5769acfd9f53b61e91
+  path: features/account-sync.md
+  anchor: writing-backups
+  heading: Writing backups
+  status: draft
+  sha256: ba276957a1ab484e5bb9a62a5854f5fab9ffbc94cb457c5769acfd9f53b61e91
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/account-sync.md#restoring-history-from-backups@sha256:e0ab525e5b2d1bf878ba5b559837c97d4f41442fec3942d9bf8ce30acdb79995
@@ -3540,6 +4381,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 1247
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/account-sync.md#continuity-across-reinit@sha256:485775763ed5fc8125ebbf9ec857a61fbbb1328f1bd5593705fe2dd55a71a122
@@ -3552,6 +4394,7 @@ clauses:
   must_line_numbers:
   - 1272
   - 1275
+  keyword_count: 4
   claims: []
   disposition: draft
 - ref: features/account-sync.md#security-considerations@sha256:f139de30c61996c7473debe43a7df757db9db0061d8b427126e7e10723cc5886
@@ -3564,6 +4407,7 @@ clauses:
   must_line_numbers:
   - 1296
   - 1347
+  keyword_count: 2
   claims: []
   disposition: draft
 - ref: features/agents-in-chats.md#terms@sha256:e9fab8a29b1e4296a86b57244c2c6cec90d3d6a2e965d1fdbd5405a65232aee9
@@ -3575,6 +4419,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 59
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3589,6 +4434,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 97
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3604,6 +4450,21 @@ clauses:
   must_line_numbers:
   - 132
   - 134
+  keyword_count: 2
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: feature-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: features/agents-in-chats.md#states@sha256:732d7dc21444fe9ed1120e585cbfe616818ee480e41642154310a435bc74855d
+  path: features/agents-in-chats.md
+  anchor: states
+  heading: States
+  status: normative
+  sha256: 732d7dc21444fe9ed1120e585cbfe616818ee480e41642154310a435bc74855d
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3618,6 +4479,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 168
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3632,6 +4494,21 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 182
+  keyword_count: 2
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: feature-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: features/agents-in-chats.md#message@sha256:db227ccc1df6eea95e5541343847547be2c75470c3812661f9f3111bdb4c311b
+  path: features/agents-in-chats.md
+  anchor: message
+  heading: message
+  status: normative
+  sha256: db227ccc1df6eea95e5541343847547be2c75470c3812661f9f3111bdb4c311b
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3646,6 +4523,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 274
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3661,6 +4539,7 @@ clauses:
   must_line_numbers:
   - 329
   - 338
+  keyword_count: 3
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3675,6 +4554,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 372
+  keyword_count: 3
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3689,6 +4569,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 408
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3704,6 +4585,7 @@ clauses:
   must_line_numbers:
   - 423
   - 425
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3719,6 +4601,7 @@ clauses:
   must_line_numbers:
   - 434
   - 435
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3733,6 +4616,21 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 446
+  keyword_count: 5
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: feature-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: features/agents-in-chats.md#where-an-item-sits@sha256:d8e14da9fc22ce06bee3d48798c58fffcfddad7dd739ba910de113ab4eca08ab
+  path: features/agents-in-chats.md
+  anchor: where-an-item-sits
+  heading: Where an item sits
+  status: normative
+  sha256: d8e14da9fc22ce06bee3d48798c58fffcfddad7dd739ba910de113ab4eca08ab
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3748,6 +4646,7 @@ clauses:
   must_line_numbers:
   - 553
   - 572
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3762,6 +4661,21 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 584
+  keyword_count: 1
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: feature-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: features/agents-in-chats.md#attention@sha256:1097dd52303b7a09fb8b7dff8425429c8b9a1f3676016bbc1c67f78c0de2b11c
+  path: features/agents-in-chats.md
+  anchor: attention
+  heading: Attention
+  status: normative
+  sha256: 1097dd52303b7a09fb8b7dff8425429c8b9a1f3676016bbc1c67f78c0de2b11c
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3776,6 +4690,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 628
+  keyword_count: 4
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3791,6 +4706,7 @@ clauses:
   must_line_numbers:
   - 655
   - 661
+  keyword_count: 3
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3806,6 +4722,7 @@ clauses:
   must_line_numbers:
   - 747
   - 756
+  keyword_count: 5
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -3822,6 +4739,7 @@ clauses:
   - 31
   - 33
   - 35
+  keyword_count: 3
   claims: []
   disposition: draft
 - ref: features/content-moderation.md#admin-deletion-kind-4891@sha256:f06ffae303b67c6a5a61ebf2a5df065bdbecd56510e69a436b8398d8d9bff949
@@ -3836,6 +4754,7 @@ clauses:
   - 51
   - 54
   - 60
+  keyword_count: 5
   claims: []
   disposition: draft
 - ref: features/content-moderation.md#authorization-and-existing-protocol-rules@sha256:cea5205fc0d0e32b47091eac18e3fa2d0e7199d05b23530440fdb24d975e7600
@@ -3853,6 +4772,7 @@ clauses:
   - 79
   - 85
   - 86
+  keyword_count: 7
   claims: []
   disposition: draft
 - ref: features/content-moderation.md#continuity-across-reinit@sha256:f44f53415441efd0e71b0c5f9a6db81e0a7d00fa73bd160fa018f77516b2f652
@@ -3864,6 +4784,18 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 105
+  keyword_count: 1
+  claims: []
+  disposition: draft
+- ref: features/device-group.md#surfaces@sha256:75b546b257b47440f8d279b1152014c477c66a6c07b3dd456eb399f40b0cef10
+  path: features/device-group.md
+  anchor: surfaces
+  heading: Surfaces
+  status: draft
+  sha256: 75b546b257b47440f8d279b1152014c477c66a6c07b3dd456eb399f40b0cef10
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/device-group.md#link-profile@sha256:f5e36676c94327b72bae6ceda228331c9a0d704a18d76911b10a6f581f15e5b1
@@ -3872,7 +4804,7 @@ clauses:
   heading: Link profile
   status: draft
   sha256: f5e36676c94327b72bae6ceda228331c9a0d704a18d76911b10a6f581f15e5b1
-  must_count: 8
+  must_count: 7
   must_line_numbers:
   - 64
   - 65
@@ -3881,7 +4813,7 @@ clauses:
   - 74
   - 81
   - 82
-  - 84
+  keyword_count: 7
   claims: []
   disposition: draft
 - ref: features/device-group.md#creating-the-device-group@sha256:8bd64c0a2fcdd62775547a1aff8dd908757cde984b356b9d48e1d94d77d82a9c
@@ -3893,6 +4825,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 110
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/device-group.md#trust@sha256:dd40284ea1dae5032f6bcc456a0b625edf97a878bf8587dcf839eec84ff03391
@@ -3904,6 +4837,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 138
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/device-group.md#before-answering@sha256:cf1e2f483dab8a83f8f2b876d318e6005c55783528750cb6166ff0b158f45102
@@ -3915,6 +4849,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 158
+  keyword_count: 3
   claims: []
   disposition: draft
 - ref: features/device-group.md#approving@sha256:a12f1f0f416288a1bec5fa19604cf895f07489cc9cbc24aa07ea10ff9b1b0488
@@ -3929,6 +4864,7 @@ clauses:
   - 187
   - 200
   - 224
+  keyword_count: 5
   claims: []
   disposition: draft
 - ref: features/device-group.md#joining@sha256:3359b93f5fab49075a9de45682f4342681d08ca0a851693c9b5c11be08da9c71
@@ -3940,6 +4876,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 244
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/device-group.md#explicit-local-reset@sha256:6cdf7bbb43a83b77d01631cebea4aceebc53d7f3e1b71ad100748106eb168421
@@ -3953,6 +4890,7 @@ clauses:
   - 290
   - 292
   - 304
+  keyword_count: 6
   claims: []
   disposition: draft
 - ref: features/device-group.md#a-link-that-is-not-taken-up@sha256:465c82f5957e4207cd814aaee31e89557a808ebd97435c0b5a3cff72dd94c840
@@ -3964,6 +4902,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 346
+  keyword_count: 2
   claims: []
   disposition: draft
 - ref: features/device-group.md#private-sibling-add-admission@sha256:a0f82d1c460456cbec435d75da9e8d8fa060cd9e6f3cc1b391fbb78fe5964ea9
@@ -3975,6 +4914,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 371
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/device-group.md#adding-the-new-device-to-chats@sha256:5bcbbd97667b128521f72768bac5620864758f6e9207ef3b9aaf3bb29d9d5a27
@@ -3983,9 +4923,20 @@ clauses:
   heading: Adding the new device to chats
   status: draft
   sha256: 5bcbbd97667b128521f72768bac5620864758f6e9207ef3b9aaf3bb29d9d5a27
-  must_count: 1
-  must_line_numbers:
-  - 437
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
+  claims: []
+  disposition: draft
+- ref: features/device-group.md#post-link-chat-inventory-kind-477@sha256:e0ef0631e9fc63d33e7442b80b8445806ab1d2f9f6a467a39d898fbc87d7d760
+  path: features/device-group.md
+  anchor: post-link-chat-inventory-kind-477
+  heading: Post-link chat inventory (kind 477)
+  status: draft
+  sha256: e0ef0631e9fc63d33e7442b80b8445806ab1d2f9f6a467a39d898fbc87d7d760
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 3
   claims: []
   disposition: draft
 - ref: features/device-group.md#filling-a-missing-chat@sha256:680dbfff8c900ca8d13d7f5e7c97fafe05b673f6cadfaf13cdcb9deb70b722e0
@@ -3997,6 +4948,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 546
+  keyword_count: 4
   claims: []
   disposition: draft
 - ref: features/device-group.md#gap-fill-claims-kind-458@sha256:d9ae5a029a5ea8d1c366ae467844d06e3520d69c2255bc57f9c6ed8a3be7e7d9
@@ -4005,12 +4957,11 @@ clauses:
   heading: Gap-fill claims (kind 458)
   status: draft
   sha256: d9ae5a029a5ea8d1c366ae467844d06e3520d69c2255bc57f9c6ed8a3be7e7d9
-  must_count: 4
+  must_count: 2
   must_line_numbers:
   - 581
   - 591
-  - 601
-  - 603
+  keyword_count: 2
   claims: []
   disposition: draft
 - ref: features/device-group.md#creating-a-chat@sha256:af3a13debc3165b4e621f8541447f2566a46570e3140d404048da53014e568e6
@@ -4019,11 +4970,11 @@ clauses:
   heading: Creating a chat
   status: draft
   sha256: af3a13debc3165b4e621f8541447f2566a46570e3140d404048da53014e568e6
-  must_count: 3
+  must_count: 2
   must_line_numbers:
   - 611
   - 621
-  - 624
+  keyword_count: 4
   claims: []
   disposition: draft
 - ref: features/device-group.md#upgrading-a-chat-group-with-linked-siblings-reinit@sha256:2eaeee210eeb2171d13a0f89d140e466bd082ec1bfc1ed1a0d7e9e84375f5717
@@ -4037,6 +4988,7 @@ clauses:
   - 653
   - 654
   - 657
+  keyword_count: 3
   claims: []
   disposition: draft
 - ref: features/device-group.md#joining-and-becoming-made@sha256:9b77b51a3f197d339b6c2ff9d51a8a740e24307032f5dfefc0b5d640ec437376
@@ -4048,6 +5000,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 704
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/device-group.md#failure@sha256:9d58d4030eaeec25637a698f4a136fb2914bb33be86fc08351cb01144c8f5789
@@ -4059,6 +5012,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 721
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/device-group.md#what-it-brings@sha256:b3882147d32c4aec91c2a93cf2020bbc9e04133096db0536b1dd1fa34f2dd3d6
@@ -4070,6 +5024,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 745
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/device-group.md#old-group-work@sha256:d5c9afacc31223721b1f6c6037e6d97444c209de40b60829dc7a136b415c25f7
@@ -4083,6 +5038,7 @@ clauses:
   - 789
   - 791
   - 801
+  keyword_count: 3
   claims: []
   disposition: draft
 - ref: features/device-group.md#keeping-it-out-of-sight@sha256:c8473e9b5eb46e18f84e19b025095648150b186d6d7a997afa3b4a93c01b07e4
@@ -4095,6 +5051,7 @@ clauses:
   must_line_numbers:
   - 809
   - 810
+  keyword_count: 2
   claims: []
   disposition: draft
 - ref: features/device-group.md#evidence@sha256:7b90bfb06bca597e9a6091f9695ac661298619b4778c150c8073b45ef4dfe7f6
@@ -4107,6 +5064,7 @@ clauses:
   must_line_numbers:
   - 832
   - 838
+  keyword_count: 7
   claims: []
   disposition: draft
 - ref: features/device-group.md#already-signed-in-or-new@sha256:b8549d5ae182ce5ed8b7cc90db0f056c1ab40481fb70e983b59357fd7ef2c04a
@@ -4118,6 +5076,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 912
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/device-group.md#answers@sha256:d9a1f0aa9b3790497b64c5285642e86ff5c19865c3181df754508bc5203f5d14
@@ -4129,6 +5088,29 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 953
+  keyword_count: 2
+  claims: []
+  disposition: draft
+- ref: features/device-group.md#a-previously-linked-slot-missing-from-this-roster@sha256:8fe72a288e21105609d2a88f95dabba9fe2aa437836ab4c9884971864976eaaf
+  path: features/device-group.md
+  anchor: a-previously-linked-slot-missing-from-this-roster
+  heading: A previously linked slot missing from this roster
+  status: draft
+  sha256: 8fe72a288e21105609d2a88f95dabba9fe2aa437836ab4c9884971864976eaaf
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
+  claims: []
+  disposition: draft
+- ref: features/device-group.md#any-one-devices-answer@sha256:b3cf12dccc4bab606e686759ec6654ad2237f297f67c094c3173c724bb629c61
+  path: features/device-group.md
+  anchor: any-one-devices-answer
+  heading: Any one device's answer
+  status: draft
+  sha256: b3cf12dccc4bab606e686759ec6654ad2237f297f67c094c3173c724bb629c61
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/device-group.md#matching-leaves-to-devices@sha256:c09ef7c08854a321710961a1562a5e8aa602d8ffca280cdfa0e0530d3f62f1ee
@@ -4140,6 +5122,40 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 1020
+  keyword_count: 1
+  claims: []
+  disposition: draft
+- ref: features/device-group.md#the-removal-commit@sha256:dfc4386b03b63767950cf69f57a32acdd6a552cfb286520b17c53416e3243d80
+  path: features/device-group.md
+  anchor: the-removal-commit
+  heading: The removal Commit
+  status: draft
+  sha256: dfc4386b03b63767950cf69f57a32acdd6a552cfb286520b17c53416e3243d80
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
+  claims: []
+  disposition: draft
+- ref: features/device-group.md#devices-the-roster-no-longer-lists@sha256:8506c4bdcfc71d165624ea8b22c1f1e077712a64c7823d8558ba07ac99491ae0
+  path: features/device-group.md
+  anchor: devices-the-roster-no-longer-lists
+  heading: Devices the roster no longer lists
+  status: draft
+  sha256: 8506c4bdcfc71d165624ea8b22c1f1e077712a64c7823d8558ba07ac99491ae0
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
+  claims: []
+  disposition: draft
+- ref: features/device-group.md#removing-it-from-chats@sha256:4f812c4a59376851179baaee9828c5341084fb2af9a848eeaa48dc0834a03538
+  path: features/device-group.md
+  anchor: removing-it-from-chats
+  heading: Removing it from chats
+  status: draft
+  sha256: 4f812c4a59376851179baaee9828c5341084fb2af9a848eeaa48dc0834a03538
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/device-group.md#through-its-siblings@sha256:f68b83112c3023e82649fd173adea78808b998578767923734517dfffefa4a9d
@@ -4151,6 +5167,18 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 1244
+  keyword_count: 1
+  claims: []
+  disposition: draft
+- ref: features/device-group.md#its-siblings@sha256:3dd688684fb5d25c1734917d2576113ecb17534c980da0b843b26c38a4a12865
+  path: features/device-group.md
+  anchor: its-siblings
+  heading: Its siblings
+  status: draft
+  sha256: 3dd688684fb5d25c1734917d2576113ecb17534c980da0b843b26c38a4a12865
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/device-group.md#slot-announcements@sha256:6985816d7d227ba327809a46be4f2292c53c82c7a95f7521187ec7103772c88b
@@ -4159,7 +5187,7 @@ clauses:
   heading: Slot announcements
   status: draft
   sha256: 6985816d7d227ba327809a46be4f2292c53c82c7a95f7521187ec7103772c88b
-  must_count: 7
+  must_count: 6
   must_line_numbers:
   - 1304
   - 1307
@@ -4167,7 +5195,7 @@ clauses:
   - 1323
   - 1324
   - 1325
-  - 1331
+  keyword_count: 10
   claims: []
   disposition: draft
 - ref: features/device-group.md#the-warning@sha256:9a11e87941df40edd39d32c3904fa57c21a8dfecf329888b75b7ba3ea982e96d
@@ -4179,6 +5207,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 1388
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/device-group.md#issuing@sha256:ae67d772f65cebd7f7a77f36ad8c2fd9dcae9d4e40b54af5dc2e532690666a80
@@ -4192,6 +5221,7 @@ clauses:
   - 1413
   - 1422
   - 1440
+  keyword_count: 5
   claims: []
   disposition: draft
 - ref: features/device-group.md#messages@sha256:e00597f32e038fe86aa73906ca955bf88563ac0243184f01abf5f7a4476f74ca
@@ -4203,6 +5233,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 1482
+  keyword_count: 5
   claims: []
   disposition: draft
 - ref: features/device-group.md#receiving@sha256:3216b85940a00803d48703b0cfe9911a06a53c754fa0de793241d3c2f1a9f14b
@@ -4214,6 +5245,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 1567
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/device-group.md#message@sha256:75227db21d4c5ab6b7fe51771cedc9d96fc0d0e4295285befc35a40c030c8e11
@@ -4226,6 +5258,7 @@ clauses:
   must_line_numbers:
   - 1695
   - 1697
+  keyword_count: 2
   claims: []
   disposition: draft
 - ref: features/device-group.md#choosing-the-version@sha256:fcc445bb2a029d47314713a20b342bae8e0d428d0d236b83c6635a145b810060
@@ -4238,6 +5271,7 @@ clauses:
   must_line_numbers:
   - 1710
   - 1714
+  keyword_count: 2
   claims: []
   disposition: draft
 - ref: features/device-group.md#sending-forwarded-fields@sha256:d5bf14899d9d5a9ef172c57f8dacfb524c1c6b1dd8fc6ea7b6024d4f096433c0
@@ -4249,6 +5283,18 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 1722
+  keyword_count: 1
+  claims: []
+  disposition: draft
+- ref: features/device-group.md#receiving-forwarded-fields@sha256:eab53adc6e6c4700cae3d14eb870618c2b4bced4fe05e819133691c5ef827ea7
+  path: features/device-group.md
+  anchor: receiving-forwarded-fields
+  heading: Receiving forwarded fields
+  status: draft
+  sha256: eab53adc6e6c4700cae3d14eb870618c2b4bced4fe05e819133691c5ef827ea7
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/device-group.md#sending-a-sibling-welcome@sha256:07b7f1c9e6bfb5a0bf3e9e01c8d1887c5e314b3801c2b756ab57f1dd0e0efd39
@@ -4261,6 +5307,7 @@ clauses:
   must_line_numbers:
   - 1785
   - 1797
+  keyword_count: 2
   claims: []
   disposition: draft
 - ref: features/device-group.md#resending-a-published-sibling-welcome@sha256:18ff9b8d3eb0ebcf47eac3c3e8a240ce5e9b4d8b0c0de4f2d699d4afb82af164
@@ -4273,6 +5320,7 @@ clauses:
   must_line_numbers:
   - 1837
   - 1844
+  keyword_count: 4
   claims: []
   disposition: draft
 - ref: features/device-group.md#receiving-a-sibling-welcome@sha256:96bca30d92baae57602deef9f72915a38125625461e1bc814b1fbf479c545044
@@ -4284,6 +5332,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 1876
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/device-group.md#device-settings@sha256:61e20041c9e1ad91bb5e391719d90b2862bc6d10d1229d71aa0789cd4cd50e7e
@@ -4295,6 +5344,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 1922
+  keyword_count: 2
   claims: []
   disposition: draft
 - ref: features/device-group.md#labels-clients-and-platforms@sha256:7853882722153bf8fe3e15263012c6e11d4e6b42893dd3ac7c1f315f2cd73268
@@ -4303,7 +5353,7 @@ clauses:
   heading: Labels, clients and platforms
   status: draft
   sha256: 7853882722153bf8fe3e15263012c6e11d4e6b42893dd3ac7c1f315f2cd73268
-  must_count: 12
+  must_count: 11
   must_line_numbers:
   - 1948
   - 1953
@@ -4316,7 +5366,7 @@ clauses:
   - 1999
   - 2005
   - 2009
-  - 2011
+  keyword_count: 15
   claims: []
   disposition: draft
 - ref: features/device-group.md#heartbeats@sha256:c38bd1b211632c4fe434318ca38f922becf26a5c519a253059538bebaf78191e
@@ -4328,6 +5378,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 2057
+  keyword_count: 2
   claims: []
   disposition: draft
 - ref: features/device-group.md#inactive-devices@sha256:2529b2057f6199e32c0c60ccb5bd4766c68c326a401db956f8d4a3c7c3ef2797
@@ -4339,6 +5390,18 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 2074
+  keyword_count: 2
+  claims: []
+  disposition: draft
+- ref: features/device-group.md#marking-and-removing-inactive-devices@sha256:610e266d22d4924f37c6e17ea9e364d0a14e92a7b1be624c9ce3b14af6fffe79
+  path: features/device-group.md
+  anchor: marking-and-removing-inactive-devices
+  heading: Marking and removing inactive devices
+  status: draft
+  sha256: 610e266d22d4924f37c6e17ea9e364d0a14e92a7b1be624c9ce3b14af6fffe79
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 2
   claims: []
   disposition: draft
 - ref: features/device-pairing.md#messages@sha256:90360205604c4220b1803680f84d92081073adb2bf174a6a49622962de45de0c
@@ -4351,6 +5414,7 @@ clauses:
   must_line_numbers:
   - 84
   - 86
+  keyword_count: 2
   claims: []
   disposition: draft
 - ref: features/device-pairing.md#cancel@sha256:cfa64780788587b1a9cf94768c364bdeda1c6376abb913f9441b8cb16f21fe88
@@ -4362,6 +5426,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 143
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/device-pairing.md#keys@sha256:0b1b06df7798d71a389a7fc888e319196e995cebf18c85df5831f4f67d69ed42
@@ -4373,6 +5438,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 156
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/device-pairing.md#confirmations@sha256:a533df7b3ba405d67b3083c277064274a3d38a2ef404d45913ced7a0536513a0
@@ -4384,6 +5450,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 228
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/device-pairing.md#new-device@sha256:a28cedbf0176de15ba994bd1e87e66bbe3e11e8a5eb15801fd19c4f21fcb4a97
@@ -4397,6 +5464,7 @@ clauses:
   - 234
   - 247
   - 248
+  keyword_count: 3
   claims: []
   disposition: draft
 - ref: features/device-pairing.md#existing-device@sha256:4d1d307ff225609b539c3b180573cc0dd73d385354c5bc6ee5d9f17a2c97b987
@@ -4410,6 +5478,7 @@ clauses:
   - 262
   - 263
   - 284
+  keyword_count: 5
   claims: []
   disposition: draft
 - ref: features/device-pairing.md#competing-requests@sha256:7f61f51e3f96cb2dc762115f5bec4627adae92d8fa6202cb1921d1e010367320
@@ -4421,6 +5490,18 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 307
+  keyword_count: 3
+  claims: []
+  disposition: draft
+- ref: features/device-pairing.md#rate-limit@sha256:d698fc8b88f5d6806858b2c5801a0623c4d8cfc448eaf3da8a9853e49e0c1c68
+  path: features/device-pairing.md
+  anchor: rate-limit
+  heading: Rate limit
+  status: draft
+  sha256: d698fc8b88f5d6806858b2c5801a0623c4d8cfc448eaf3da8a9853e49e0c1c68
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/device-pairing.md#every-session@sha256:bc542d41b50be9fbab648417dceac6437715e867b6f1ae6e60a7a8b24ab7b043
@@ -4432,6 +5513,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 341
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/device-pairing.md#security-considerations@sha256:6075115a94ce311bfa85bf5127f9b01b7b69cea2a0839f10bbeb4259a7cac276
@@ -4440,10 +5522,21 @@ clauses:
   heading: Security considerations
   status: draft
   sha256: 6075115a94ce311bfa85bf5127f9b01b7b69cea2a0839f10bbeb4259a7cac276
-  must_count: 2
+  must_count: 1
   must_line_numbers:
-  - 348
   - 352
+  keyword_count: 2
+  claims: []
+  disposition: draft
+- ref: features/device-pairing.md#appendix-a-emoji-table@sha256:9b68e826ddc8d28a0b4f926e2a185cdf27817cb3c7bfbcb68a89b49e56ad2eb1
+  path: features/device-pairing.md
+  anchor: appendix-a-emoji-table
+  heading: 'Appendix A: Emoji table'
+  status: draft
+  sha256: 9b68e826ddc8d28a0b4f926e2a185cdf27817cb3c7bfbcb68a89b49e56ad2eb1
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/encrypted-media-v1.md#version@sha256:6343d64d1ee4fcf050a46de89c683ca163f940715eb52aa064931287a27bf500
@@ -4455,6 +5548,29 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 19
+  keyword_count: 1
+  claims: []
+  disposition: non-normative
+- ref: features/encrypted-media-v1.md#message-shape@sha256:7ee51e4bc5c84a8c856c3cbef6ace3798846a46e617d13d0f22edf43d4579d4f
+  path: features/encrypted-media-v1.md
+  anchor: message-shape
+  heading: Message Shape
+  status: non-normative
+  sha256: 7ee51e4bc5c84a8c856c3cbef6ace3798846a46e617d13d0f22edf43d4579d4f
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
+  claims: []
+  disposition: non-normative
+- ref: features/encrypted-media-v1.md#locator-kinds@sha256:f9f01b3fffea18582d3cf5120ecd7fdce0626f0ab0524739c8e86d6718a59aba
+  path: features/encrypted-media-v1.md
+  anchor: locator-kinds
+  heading: Locator Kinds
+  status: non-normative
+  sha256: f9f01b3fffea18582d3cf5120ecd7fdce0626f0ab0524739c8e86d6718a59aba
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 2
   claims: []
   disposition: non-normative
 - ref: features/encrypted-media-v1.md#media-type-canonicalization@sha256:210511412b64dc0b6a71cf4349dc285ffc4cf73d971f282d18812618d1e89b3a
@@ -4466,6 +5582,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 71
+  keyword_count: 1
   claims: []
   disposition: non-normative
 - ref: features/encrypted-media-v1.md#key-derivation@sha256:74087ebd113bf3948cd5559bc1243326c1f015f868c6eda7e88fa1ba0d4a486d
@@ -4479,6 +5596,7 @@ clauses:
   - 92
   - 93
   - 95
+  keyword_count: 5
   claims: []
   disposition: non-normative
 - ref: features/encrypted-media-v1.md#validation@sha256:bb820e06a1c28ae5159f9a806cf6874d2f4c1a051d04c7817c8ea149e3b97547
@@ -4491,6 +5609,18 @@ clauses:
   must_line_numbers:
   - 117
   - 118
+  keyword_count: 2
+  claims: []
+  disposition: non-normative
+- ref: features/encrypted-media-v1.md#migration@sha256:ec496092baa903951d3bd5ac9c0707fb47340876f69d7bbeb38f49c3a6abd1dc
+  path: features/encrypted-media-v1.md
+  anchor: migration
+  heading: Migration
+  status: non-normative
+  sha256: ec496092baa903951d3bd5ac9c0707fb47340876f69d7bbeb38f49c3a6abd1dc
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: non-normative
 - ref: features/encrypted-media.md#current-version@sha256:d7343ef7fd8d80fc13f10f165f8a98c8e10d0db09d440a2e06aa55df1f293bd7
@@ -4503,6 +5633,35 @@ clauses:
   must_line_numbers:
   - 25
   - 26
+  keyword_count: 2
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: feature-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: features/encrypted-media.md#message-shape@sha256:27589b2323958490e34707dcd47fa637e5b5ceca6e1777d33b63342ae8795739
+  path: features/encrypted-media.md
+  anchor: message-shape
+  heading: Message Shape
+  status: normative
+  sha256: 27589b2323958490e34707dcd47fa637e5b5ceca6e1777d33b63342ae8795739
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: feature-owner
+  blocker: M5 coverage audit / owning surface review
+- ref: features/encrypted-media.md#locator-kinds@sha256:650cdf451829565f73a85c87280df031bf812facc2d7fd764d42a742ed3e1247
+  path: features/encrypted-media.md
+  anchor: locator-kinds
+  heading: Locator Kinds
+  status: normative
+  sha256: 650cdf451829565f73a85c87280df031bf812facc2d7fd764d42a742ed3e1247
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -4518,6 +5677,7 @@ clauses:
   must_line_numbers:
   - 82
   - 86
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -4533,6 +5693,7 @@ clauses:
   must_line_numbers:
   - 91
   - 92
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -4549,6 +5710,7 @@ clauses:
   - 114
   - 115
   - 117
+  keyword_count: 5
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -4564,6 +5726,7 @@ clauses:
   must_line_numbers:
   - 134
   - 135
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -4583,6 +5746,7 @@ clauses:
   - 166
   - 170
   - 181
+  keyword_count: 6
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -4597,6 +5761,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 194
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -4611,6 +5776,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 9
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/group-reinit.md#uniform-per-leaf-mechanism@sha256:b171481834d74f300546bcc7ee7c9b6e72b14c2e3486a7c2d0d04bb6212db0ce
@@ -4622,6 +5788,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 25
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/group-reinit.md#initiation-and-readiness@sha256:15169e8a62c100c878aa6a51db59cfb0ab6323ef090cdf7bb437e5a580f09d54
@@ -4634,6 +5801,18 @@ clauses:
   must_line_numbers:
   - 41
   - 42
+  keyword_count: 2
+  claims: []
+  disposition: draft
+- ref: features/group-reinit.md#automatic-vs-manual-initiation@sha256:15c6550ea1dfc75e676e2756f45df02d4121cafaf9feb54f61f1602a4bc04745
+  path: features/group-reinit.md
+  anchor: automatic-vs-manual-initiation
+  heading: Automatic vs. manual initiation
+  status: draft
+  sha256: 15c6550ea1dfc75e676e2756f45df02d4121cafaf9feb54f61f1602a4bc04745
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 3
   claims: []
   disposition: draft
 - ref: features/group-reinit.md#in-group-keypackage-collection@sha256:91af2e7d1fbb474ccb0cfbce1ad2c53cf81801243eb9e4bbc0271727ced8a48c
@@ -4645,6 +5824,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 59
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/group-reinit.md#reinit-keypackage-request-kind-462@sha256:b7598f80b6c7052d664a756d79028df937146a0eb384f8c36a9288645a218517
@@ -4662,6 +5842,7 @@ clauses:
   - 78
   - 80
   - 90
+  keyword_count: 8
   claims: []
   disposition: draft
 - ref: features/group-reinit.md#reinit-keypackage-offer-kind-463@sha256:d164a6861499531ac3715c90252ad7d594edba02e96e8abe2343914610988f78
@@ -4681,6 +5862,18 @@ clauses:
   - 156
   - 162
   - 163
+  keyword_count: 9
+  claims: []
+  disposition: draft
+- ref: features/group-reinit.md#delivery-and-post-join-continuity@sha256:468b0b8cb4b66103b9e1195e313c4b24c54b77900ac4eec46fdc9712632098b6
+  path: features/group-reinit.md
+  anchor: delivery-and-post-join-continuity
+  heading: Delivery and post-join continuity
+  status: draft
+  sha256: 468b0b8cb4b66103b9e1195e313c4b24c54b77900ac4eec46fdc9712632098b6
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#push-notifications@sha256:a2d38c9fc201da7053f9c40313adfe10e40baf0e53805b9a0a467a6e68d7bb34
@@ -4692,6 +5885,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 9
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#behavior@sha256:40d16178b897f1370a8cb8e0adcb632e11dfe7e8589ec6946791339aab25ca3b
@@ -4703,6 +5897,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 41
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#notification-servers@sha256:2eb4f5c1e82625c41c43ed1309e8df1757aacbfb6f8b24b1967c1eeb7b8d30f6
@@ -4714,6 +5909,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 66
+  keyword_count: 2
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#token-encryption@sha256:21f1d68dd896be5f9531327892eaa0265e42ee01d9a76124c008844897803bd7
@@ -4725,6 +5921,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 88
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#push-v1-token-encryption-marmot-push-v1-adopted@sha256:994b3ce55ec102f4b0c7981ed646c91ccd8d4646d8075951e1ca71dd3f8b5ba5
@@ -4737,6 +5934,7 @@ clauses:
   must_line_numbers:
   - 165
   - 166
+  keyword_count: 2
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#token-fingerprint@sha256:848241ef06c3d19b6115b015d8a13c3b95b733796a0a72c6ae3f958b1178c846
@@ -4750,6 +5948,7 @@ clauses:
   - 176
   - 198
   - 210
+  keyword_count: 3
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#token-gossip-event-shapes@sha256:bf25e69b15d1e45712a9e81a97cc9189fafdb011071286c1232e451aeb494020
@@ -4762,6 +5961,7 @@ clauses:
   must_line_numbers:
   - 246
   - 248
+  keyword_count: 2
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#push-v2-token-entries-marmot-push-v2-draft@sha256:6b92482047138beabde8df0394a5996a9b00eff5872deee46c33362901cb297c
@@ -4779,6 +5979,7 @@ clauses:
   - 297
   - 299
   - 304
+  keyword_count: 7
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#push-v1-token-entries-marmot-push-v1-adopted@sha256:6b77e74d69c8da9960856301a0e3ab6ddfa4852bcd216600e3baa92562dcae02
@@ -4793,6 +5994,7 @@ clauses:
   - 347
   - 353
   - 356
+  keyword_count: 4
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#signing-and-verification-rules@sha256:ff57acb82632092b3d21a4076563927879ab8384732672629ea47dd8d335a31e
@@ -4806,6 +6008,7 @@ clauses:
   - 452
   - 457
   - 475
+  keyword_count: 4
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#canonical-record-bytes@sha256:c974838085f4d502256352f56abc3c42c169311d75ce0ed53919169ef22620bf
@@ -4817,6 +6020,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 540
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#current-owner-proof-signing-event@sha256:008111e9c1945522a0797b7c1f5eb280781e414bdd9815482ef295e0e375910f
@@ -4830,6 +6034,7 @@ clauses:
   - 603
   - 615
   - 624
+  keyword_count: 3
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#removal-signing-test-vector@sha256:7d4136c3a155634408073baef63a14e53cba31e90b827076476a6972b1d2f8d6
@@ -4844,6 +6049,7 @@ clauses:
   - 643
   - 644
   - 652
+  keyword_count: 4
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#current-and-legacy-group-verification@sha256:afee9daf287c6aa39d6320a52fd4f835e5ad4be62be871ff3db6c77ed43d1118
@@ -4859,6 +6065,7 @@ clauses:
   - 671
   - 680
   - 686
+  keyword_count: 6
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#request-update-and-announce-kind-447@sha256:809206a9a118ea6734815bf460754a025ee7a5acc4fe4a153bacd768387d0640
@@ -4871,6 +6078,7 @@ clauses:
   must_line_numbers:
   - 719
   - 725
+  keyword_count: 3
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#list-response-kind-448@sha256:5237e93182049d27b8a618d962b300598a48b3a8effb5e70845a2547872c7b0e
@@ -4882,6 +6090,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 754
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#removal-kind-449@sha256:69e184e657c6c271170dd5451df544a08a2e9a60cd56fa23c517d3af80dbaa12
@@ -4890,11 +6099,11 @@ clauses:
   heading: Removal (kind 449)
   status: draft
   sha256: 69e184e657c6c271170dd5451df544a08a2e9a60cd56fa23c517d3af80dbaa12
-  must_count: 3
+  must_count: 2
   must_line_numbers:
   - 798
   - 805
-  - 828
+  keyword_count: 2
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#record-state@sha256:c7618aec96ca82afca086fd536715f58e799befa243f86ca74d6295921d3ae66
@@ -4906,6 +6115,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 847
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#record-key-and-ordering-primitive@sha256:e439c15066e9dd982213a0a1d351677d70c65ea32517eb029a5083eb3c45256d
@@ -4917,6 +6127,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 875
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#removal-and-tombstones@sha256:d0fc890dfce5dc6fa828125d26b36ff7d37c7a909d7e902d1821b993cd359d2f
@@ -4928,6 +6139,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 901
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#canonical-membership-reconciliation-and-cleanup@sha256:b27ceb382625f1b415881fc70b993e3c8fcf5c0132ca5596b8fa79b1904a4c7f
@@ -4943,6 +6155,7 @@ clauses:
   - 939
   - 941
   - 942
+  keyword_count: 5
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#best-effort-revocation@sha256:9d752e423580ba18aa7029de1d4934ed8749e4998b45f528573edf69d4b0a776
@@ -4954,6 +6167,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 975
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#snapshot-on-add@sha256:7ebe18a9b013ec946f51778b4b2aeb61bcf8884020bdd02b7c59fdac587b467e
@@ -4965,6 +6179,18 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 1001
+  keyword_count: 4
+  claims: []
+  disposition: draft
+- ref: features/push-notifications.md#announce@sha256:9f2c97ec43bfa714eda02bba5fbafc72148d7dde827e9154adff4e924988e3fc
+  path: features/push-notifications.md
+  anchor: announce
+  heading: Announce
+  status: draft
+  sha256: 9f2c97ec43bfa714eda02bba5fbafc72148d7dde827e9154adff4e924988e3fc
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#repair@sha256:8e2c76448a512c1e4d778e88f6a7a52db84c79ab2dcb62b964ce5ad67a50571a
@@ -4977,6 +6203,18 @@ clauses:
   must_line_numbers:
   - 1088
   - 1105
+  keyword_count: 4
+  claims: []
+  disposition: draft
+- ref: features/push-notifications.md#event-size@sha256:e33d8f0d6338f1fc61180fd47c562f96b8dcda66f85c93f4546ce11ef8a5d5a0
+  path: features/push-notifications.md
+  anchor: event-size
+  heading: Event size
+  status: draft
+  sha256: e33d8f0d6338f1fc61180fd47c562f96b8dcda66f85c93f4546ce11ef8a5d5a0
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#timing-values@sha256:da698593ee5d64d03b611b03894bc10154a24db16ecafed16ba44c96f76ba02a
@@ -4988,6 +6226,18 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 1152
+  keyword_count: 1
+  claims: []
+  disposition: draft
+- ref: features/push-notifications.md#mixed-versions@sha256:47ddc01c513ae2b10f9fa894e5007c9589798c9e7febdcf3e28882fe78672632
+  path: features/push-notifications.md
+  anchor: mixed-versions
+  heading: Mixed versions
+  status: draft
+  sha256: 47ddc01c513ae2b10f9fa894e5007c9589798c9e7febdcf3e28882fe78672632
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#capability-advertisement@sha256:4ec9414c978f369b2c27aeaa9cc5fda38e96bb6a187f84390cc145564935f7d8
@@ -4999,6 +6249,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 1195
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#coexistence-anti-downgrade-and-migration-from-v1@sha256:2f0824d0a5d0c08fe0aba29f16332344eeabfa5fd5449feb410a05d156f80f6e
@@ -5013,6 +6264,7 @@ clauses:
   - 1209
   - 1230
   - 1231
+  keyword_count: 7
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#replay-and-freshness@sha256:5d23c48f035c70b7fee80f791af48113063a88da869a8b79ed29414fde241ddf
@@ -5026,6 +6278,7 @@ clauses:
   - 1266
   - 1267
   - 1273
+  keyword_count: 6
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#server-retention@sha256:aa83d6a1506dcf49d055e87035df1270de19848fa82ddd731326b754b3a690ed
@@ -5037,6 +6290,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 1293
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#padding-and-batching@sha256:ac244ccc5313f684163b1dc9aff6f3b5506acd75999d753f0c2714749b8b8a71
@@ -5049,6 +6303,7 @@ clauses:
   must_line_numbers:
   - 1300
   - 1317
+  keyword_count: 3
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#validation@sha256:2ca20b7a95e5f501895ec60fc4939b629a706d6a12441ae79b2c13e96dfba138
@@ -5060,6 +6315,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 1323
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#advisory-push-hygiene-versus-protocol-invalid-group-data@sha256:0c42c60fe4653e32efd2a010931227edb42a168ffe5c40a00e4638892be47131
@@ -5072,6 +6328,7 @@ clauses:
   must_line_numbers:
   - 1349
   - 1372
+  keyword_count: 2
   claims: []
   disposition: draft
 - ref: features/push-notifications.md#status-and-interop-surface@sha256:c0f20633e17841c8d633b94a6cf831ba906f8eeab354b6af653910926ec66273
@@ -5084,6 +6341,7 @@ clauses:
   must_line_numbers:
   - 1380
   - 1396
+  keyword_count: 2
   claims: []
   disposition: draft
 - ref: features/ratchet-tree-reference.md#choosing-the-tree-source@sha256:da7da2ab092bdee5c7e236c3da80d3b43e1cdb7618321eb551722873faac806a
@@ -5097,6 +6355,7 @@ clauses:
   - 58
   - 66
   - 74
+  keyword_count: 6
   claims: []
   disposition: draft
 - ref: features/ratchet-tree-reference.md#reference@sha256:42d66bc10051b0e163ce4f2a251654081c55d91dbf49b64bd5ed66c0a22fe53d
@@ -5109,6 +6368,7 @@ clauses:
   must_line_numbers:
   - 102
   - 109
+  keyword_count: 2
   claims: []
   disposition: draft
 - ref: features/ratchet-tree-reference.md#blob@sha256:10f907c0224c7a7d53c1f9dbc5e45aadd8e568fc6e819b2237f1ae583f6a7214
@@ -5122,6 +6382,7 @@ clauses:
   - 138
   - 139
   - 154
+  keyword_count: 3
   claims: []
   disposition: draft
 - ref: features/ratchet-tree-reference.md#upload@sha256:46e3225d7b842f864ed10b6aef6fcf7d33b039b3bde3806ecbbe620c704b7856
@@ -5135,6 +6396,7 @@ clauses:
   - 165
   - 167
   - 172
+  keyword_count: 3
   claims: []
   disposition: draft
 - ref: features/ratchet-tree-reference.md#availability-and-lifetime@sha256:95505cc0ea4b5482b085ad140c279e01f4a726a7e41b0fab05438b4403a1f074
@@ -5146,6 +6408,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 183
+  keyword_count: 4
   claims: []
   disposition: draft
 - ref: features/ratchet-tree-reference.md#fetching-and-verification@sha256:3172ebd43f1c0ae582526f226956fd2600c1341ec0822e4fdce2e86dc6c52393
@@ -5160,6 +6423,7 @@ clauses:
   - 224
   - 226
   - 227
+  keyword_count: 4
   claims: []
   disposition: draft
 - ref: features/ratchet-tree-reference.md#failures@sha256:1aa3e43aabf408a91d963410c92351517115da2c97f5d808bb622ea3c1d8e9a1
@@ -5172,6 +6436,18 @@ clauses:
   must_line_numbers:
   - 263
   - 268
+  keyword_count: 2
+  claims: []
+  disposition: draft
+- ref: features/ratchet-tree-reference.md#privacy@sha256:7b6c334e08c09d271181df8938abf14865bf763ea654eabd6968dedcb5c7fa06
+  path: features/ratchet-tree-reference.md
+  anchor: privacy
+  heading: Privacy
+  status: draft
+  sha256: 7b6c334e08c09d271181df8938abf14865bf763ea654eabd6968dedcb5c7fa06
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: draft
 - ref: README.md#what-is-marmot@sha256:c14db4c483b9cc70c85aa1cc21982a8cc82a2e35d304c692fb4e498df4df3435
@@ -5183,6 +6459,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 25
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -5197,6 +6474,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 71
+  keyword_count: 3
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -5211,6 +6489,21 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 18
+  keyword_count: 3
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: formal-lead
+  blocker: M5 coverage audit / owning surface review
+- ref: principles.md#organize-the-spec-by-surfaces-not-by-mip-history@sha256:4421e5ab1d48827222f3dc33f4eef14328b4daae603b658133cd04d38b5f1c00
+  path: principles.md
+  anchor: organize-the-spec-by-surfaces-not-by-mip-history
+  heading: Organize the spec by surfaces, not by MIP history
+  status: normative
+  sha256: 4421e5ab1d48827222f3dc33f4eef14328b4daae603b658133cd04d38b5f1c00
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -5226,6 +6519,7 @@ clauses:
   must_line_numbers:
   - 50
   - 53
+  keyword_count: 3
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -5241,6 +6535,7 @@ clauses:
   must_line_numbers:
   - 63
   - 72
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -5257,6 +6552,7 @@ clauses:
   - 82
   - 86
   - 87
+  keyword_count: 4
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -5271,6 +6567,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 109
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -5285,6 +6582,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 130
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -5299,6 +6597,35 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 140
+  keyword_count: 3
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: formal-lead
+  blocker: M5 coverage audit / owning surface review
+- ref: principles.md#make-errors-part-of-interop-when-they-affect-behavior@sha256:583bcdef4d1862c58f8840d878de7bbf1ffd60c792713731419dd0b5c0a871e2
+  path: principles.md
+  anchor: make-errors-part-of-interop-when-they-affect-behavior
+  heading: Make errors part of interop when they affect behavior
+  status: normative
+  sha256: 583bcdef4d1862c58f8840d878de7bbf1ffd60c792713731419dd0b5c0a871e2
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 2
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: formal-lead
+  blocker: M5 coverage audit / owning surface review
+- ref: principles.md#write-for-implementation-and-tests@sha256:ed9fb62416d371c299f8ab4c3a93694617943ee06de76fac96ff3b018331a4c6
+  path: principles.md
+  anchor: write-for-implementation-and-tests
+  heading: Write for implementation and tests
+  status: normative
+  sha256: ed9fb62416d371c299f8ab4c3a93694617943ee06de76fac96ff3b018331a4c6
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 3
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -5313,6 +6640,35 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 176
+  keyword_count: 1
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: formal-lead
+  blocker: M5 coverage audit / owning surface review
+- ref: layout.md#foundation@sha256:e972e407c1da2a14c5605a34d1e3390fe2c3ed1d0b7c20166e78afcf7e48bf11
+  path: layout.md
+  anchor: foundation
+  heading: Foundation
+  status: normative
+  sha256: e972e407c1da2a14c5605a34d1e3390fe2c3ed1d0b7c20166e78afcf7e48bf11
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: formal-lead
+  blocker: M5 coverage audit / owning surface review
+- ref: layout.md#app-components@sha256:23af962bf762971872f5afc236c444f1730a95bf8be969283737cec5aa60513d
+  path: layout.md
+  anchor: app-components
+  heading: App Components
+  status: normative
+  sha256: 23af962bf762971872f5afc236c444f1730a95bf8be969283737cec5aa60513d
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -5327,6 +6683,7 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 154
+  keyword_count: 2
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -5341,6 +6698,21 @@ clauses:
   must_count: 1
   must_line_numbers:
   - 170
+  keyword_count: 2
+  claims: []
+  disposition: uncovered
+  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
+  owner: formal-lead
+  blocker: M5 coverage audit / owning surface review
+- ref: layout.md#mip-coverage@sha256:ed8e6659c33c5f8924b70b01a6584d357bff374d39047c455b6ec2d24e7992fa
+  path: layout.md
+  anchor: mip-coverage
+  heading: MIP Coverage
+  status: normative
+  sha256: ed8e6659c33c5f8924b70b01a6584d357bff374d39047c455b6ec2d24e7992fa
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
   disposition: uncovered
   reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
@@ -5350,483 +6722,57 @@ clauses:
   path: security-considerations.md
   anchor: assumptions
   heading: Assumptions
-  status: draft
+  status: non-normative
   sha256: 7dea0ad47b8caa8036c13b6ec4f2c05ee0808568ab0d57375f5483c5f9d7faa5
   must_count: 1
   must_line_numbers:
   - 72
+  keyword_count: 2
   claims: []
-  disposition: draft
-- ref: security-considerations.md#t9-preview-brokers-and-group-shared-stream-keys@sha256:04ccc8328299fdd1fc6335bab5466e99256f47e31d7015b7a46439ee913cc1e4
-  path: security-considerations.md
-  anchor: t9-preview-brokers-and-group-shared-stream-keys
-  heading: T9. Preview brokers and group-shared stream keys
-  status: draft
-  sha256: 04ccc8328299fdd1fc6335bab5466e99256f47e31d7015b7a46439ee913cc1e4
-  must_count: 1
-  must_line_numbers:
-  - 325
-  claims: []
-  disposition: draft
-- ref: security-considerations.md#sc-005-ip-based-membership-inference@sha256:8375d397dbe36745c0998ff50024cde7462326a686ac2da8931aac4ea745df43
-  path: security-considerations.md
-  anchor: sc-005-ip-based-membership-inference
-  heading: SC-005. IP-based membership inference
-  status: draft
-  sha256: 8375d397dbe36745c0998ff50024cde7462326a686ac2da8931aac4ea745df43
-  must_count: 1
-  must_line_numbers:
-  - 527
-  claims: []
-  disposition: draft
-- ref: security-considerations.md#sc-015-authorized-terminal-disband-and-invalid-attempts-to-destroy-state@sha256:66d0ce8d83b3ad138d7147c56b26602e586ffabd461e556054e845cf493543f8
-  path: security-considerations.md
-  anchor: sc-015-authorized-terminal-disband-and-invalid-attempts-to-destroy-state
-  heading: SC-015. Authorized terminal disband and invalid attempts to destroy state
-  status: draft
-  sha256: 66d0ce8d83b3ad138d7147c56b26602e586ffabd461e556054e845cf493543f8
-  must_count: 1
-  must_line_numbers:
-  - 721
-  claims: []
-  disposition: draft
-- ref: security-considerations.md#sc-017-rapid-valid-state-changes-prevent-progress-or-exhaust-clients@sha256:bcb6e71c615bc787371d4c30c9edb340080e663e98f5cd7641ef45745372a48c
-  path: security-considerations.md
-  anchor: sc-017-rapid-valid-state-changes-prevent-progress-or-exhaust-clients
-  heading: SC-017. Rapid valid state changes prevent progress or exhaust clients
-  status: draft
-  sha256: bcb6e71c615bc787371d4c30c9edb340080e663e98f5cd7641ef45745372a48c
-  must_count: 1
-  must_line_numbers:
-  - 768
-  claims: []
-  disposition: draft
-- ref: security-considerations.md#sc-022-temporary-memory-only-key-extraction@sha256:ba191b8c79269e9e7125b44044c25a069e0b8b0e1b3a96646cf091d86216fae6
-  path: security-considerations.md
-  anchor: sc-022-temporary-memory-only-key-extraction
-  heading: SC-022. Temporary memory-only key extraction
-  status: draft
-  sha256: ba191b8c79269e9e7125b44044c25a069e0b8b0e1b3a96646cf091d86216fae6
-  must_count: 1
-  must_line_numbers:
-  - 873
-  claims: []
-  disposition: draft
-- ref: security-considerations.md#sc-034-replay-under-new-outer-event-identities@sha256:af5b8035b30f978b769376e71b48bf1c4afa8343e3d3b5daca795cce39af0966
-  path: security-considerations.md
-  anchor: sc-034-replay-under-new-outer-event-identities
-  heading: SC-034. Replay under new outer event identities
-  status: draft
-  sha256: af5b8035b30f978b769376e71b48bf1c4afa8343e3d3b5daca795cce39af0966
-  must_count: 1
-  must_line_numbers:
-  - 1124
-  claims: []
-  disposition: draft
-- ref: security-considerations.md#sc-046-break-or-misuse-of-the-selected-mls-cryptography@sha256:44665e947107544d0051fdaaa4289d439311ef58f10b4071b925d4d74e709d47
-  path: security-considerations.md
-  anchor: sc-046-break-or-misuse-of-the-selected-mls-cryptography
-  heading: SC-046. Break or misuse of the selected MLS cryptography
-  status: draft
-  sha256: 44665e947107544d0051fdaaa4289d439311ef58f10b4071b925d4d74e709d47
-  must_count: 1
-  must_line_numbers:
-  - 1373
-  claims: []
-  disposition: draft
+  disposition: non-normative
 - ref: security-considerations.md#sc-049-cryptographic-migration-splits-compatibility-or-overstates-protection@sha256:4df7e1db39e14dd37cb2b074a8542e922feb2f3524600fc41f3cbbcbc604f297
   path: security-considerations.md
   anchor: sc-049-cryptographic-migration-splits-compatibility-or-overstates-protection
   heading: SC-049. Cryptographic migration splits compatibility or overstates protection
-  status: draft
+  status: non-normative
   sha256: 4df7e1db39e14dd37cb2b074a8542e922feb2f3524600fc41f3cbbcbc604f297
   must_count: 1
   must_line_numbers:
   - 1467
+  keyword_count: 2
   claims: []
-  disposition: draft
-- ref: security-considerations.md#sc-053-ambiguous-or-wrong-tlsmarmot-canonical-encoding@sha256:94305909d7835ca9aec38f634aec198fa27d104e0d9adc9d901e89fbd3070930
-  path: security-considerations.md
-  anchor: sc-053-ambiguous-or-wrong-tlsmarmot-canonical-encoding
-  heading: SC-053. Ambiguous or wrong TLS/Marmot canonical encoding
-  status: draft
-  sha256: 94305909d7835ca9aec38f634aec198fa27d104e0d9adc9d901e89fbd3070930
-  must_count: 1
-  must_line_numbers:
-  - 1562
-  claims: []
-  disposition: draft
+  disposition: non-normative
 - ref: security-considerations.md#sc-074-incomplete-push-snapshots-or-hostile-announces-suppress-repair-or-amplify-replies@sha256:bf38b58a22cbe199837907e3ebaa74751aef81a3a6c03fd5e3aed9d3e0b4b20f
   path: security-considerations.md
   anchor: sc-074-incomplete-push-snapshots-or-hostile-announces-suppress-repair-or-amplify-replies
   heading: SC-074. Incomplete push snapshots or hostile announces suppress repair or amplify replies
-  status: draft
+  status: non-normative
   sha256: bf38b58a22cbe199837907e3ebaa74751aef81a3a6c03fd5e3aed9d3e0b4b20f
-  must_count: 1
-  must_line_numbers:
-  - 1995
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
-  disposition: draft
+  disposition: non-normative
 - ref: security-considerations.md#sc-085-removed-device-push-records-reappear-while-the-account-still-has-another-leaf@sha256:03fafb937c46fda8acc65cc9cc842849a26b6da6f6fa959b5f1bcc8f54c6aad5
   path: security-considerations.md
   anchor: sc-085-removed-device-push-records-reappear-while-the-account-still-has-another-leaf
   heading: SC-085. Removed-device push records reappear while the account still has another leaf
-  status: draft
+  status: non-normative
   sha256: 03fafb937c46fda8acc65cc9cc842849a26b6da6f6fa959b5f1bcc8f54c6aad5
-  must_count: 1
-  must_line_numbers:
-  - 2187
+  must_count: 0
+  must_line_numbers: []
+  keyword_count: 1
   claims: []
-  disposition: draft
+  disposition: non-normative
 - ref: security-considerations.md#sc-087-downgrade-creator-substitution-or-roster-drift-across-group-reinit@sha256:0f1dd701a80b0f1d3b2d7acd3f24b9bf1474201c98d508e2d40635ce00d769ad
   path: security-considerations.md
   anchor: sc-087-downgrade-creator-substitution-or-roster-drift-across-group-reinit
   heading: SC-087. Downgrade, creator substitution, or roster drift across group ReInit
-  status: draft
+  status: non-normative
   sha256: 0f1dd701a80b0f1d3b2d7acd3f24b9bf1474201c98d508e2d40635ce00d769ad
-  must_count: 3
+  must_count: 1
   must_line_numbers:
-  - 2282
-  - 2285
   - 2304
+  keyword_count: 2
   claims: []
-  disposition: draft
-- ref: changes.md#2026-12-13-post-quantum-first-links-for-upgraded-devices@sha256:ad6200d2a0d3766da8c66ef85ac425f72bff153ae3bb1b20ef0a00a0c8dfe5d9
-  path: changes.md
-  anchor: 2026-12-13-post-quantum-first-links-for-upgraded-devices
-  heading: '2026-12-13: Post-quantum first links for upgraded devices'
-  status: normative
-  sha256: ad6200d2a0d3766da8c66ef85ac425f72bff153ae3bb1b20ef0a00a0c8dfe5d9
-  must_count: 2
-  must_line_numbers:
-  - 43
-  - 48
-  claims: []
-  disposition: uncovered
-  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
-  owner: formal-lead
-  blocker: M5 coverage audit / owning surface review
-- ref: changes.md#2026-12-09-post-quantum-welcome-outer-envelopes-via-nip-59-kind-442-0x8014@sha256:bff7f8157bc824a5d859170d45d6c3893b2a098c6fa4db0c41f2532420550a69
-  path: changes.md
-  anchor: 2026-12-09-post-quantum-welcome-outer-envelopes-via-nip-59-kind-442-0x8014
-  heading: '2026-12-09: Post-quantum Welcome outer envelopes via NIP-59 `kind 442` (`0x8014`)'
-  status: normative
-  sha256: bff7f8157bc824a5d859170d45d6c3893b2a098c6fa4db0c41f2532420550a69
-  must_count: 2
-  must_line_numbers:
-  - 192
-  - 195
-  claims: []
-  disposition: uncovered
-  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
-  owner: formal-lead
-  blocker: M5 coverage audit / owning surface review
-- ref: changes.md#2026-12-06-welcomes-can-carry-the-ratchet-tree-by-reference-exporter-keyed-including-sibling-welcomes@sha256:0c28ad5843bf605cb2911552d447eb8991e1e18efe0be2e7d30e7af4140bd9c5
-  path: changes.md
-  anchor: 2026-12-06-welcomes-can-carry-the-ratchet-tree-by-reference-exporter-keyed-including-sibling-welcomes
-  heading: '2026-12-06: Welcomes can carry the ratchet tree by reference (exporter-keyed, including sibling
-    Welcomes)'
-  status: normative
-  sha256: 0c28ad5843bf605cb2911552d447eb8991e1e18efe0be2e7d30e7af4140bd9c5
-  must_count: 1
-  must_line_numbers:
-  - 413
-  claims: []
-  disposition: uncovered
-  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
-  owner: formal-lead
-  blocker: M5 coverage audit / owning surface review
-- ref: changes.md#2026-12-06-multi-ciphersuite-profile-and-provisional-hybrid-post-quantum-suite-0x0020@sha256:02d0fe9110fcc850ee36f5409ca1e1e485afd4ef67a27bbcf09f11fd161f854b
-  path: changes.md
-  anchor: 2026-12-06-multi-ciphersuite-profile-and-provisional-hybrid-post-quantum-suite-0x0020
-  heading: '2026-12-06: Multi-ciphersuite profile and provisional hybrid post-quantum suite 0x0020'
-  status: normative
-  sha256: 02d0fe9110fcc850ee36f5409ca1e1e485afd4ef67a27bbcf09f11fd161f854b
-  must_count: 1
-  must_line_numbers:
-  - 430
-  claims: []
-  disposition: uncovered
-  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
-  owner: formal-lead
-  blocker: M5 coverage audit / owning surface review
-- ref: changes.md#2026-11-21-agent-text-streams-over-quic-are-retired@sha256:ff75ddc42f3da1982b323395cb42294eaf862a5679ca1d9c692a10080c2f901d
-  path: changes.md
-  anchor: 2026-11-21-agent-text-streams-over-quic-are-retired
-  heading: '2026-11-21: Agent text streams over QUIC are retired'
-  status: normative
-  sha256: ff75ddc42f3da1982b323395cb42294eaf862a5679ca1d9c692a10080c2f901d
-  must_count: 1
-  must_line_numbers:
-  - 605
-  claims: []
-  disposition: uncovered
-  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
-  owner: formal-lead
-  blocker: M5 coverage audit / owning surface review
-- ref: changes.md#2026-11-17-nostr-payloads-use-nip-44s-extended-length-format-relays-should-take-2-mib-events@sha256:8003139a91af3f9512a4adb9bbf2c20f33152e57dae76faf288e55f634f22521
-  path: changes.md
-  anchor: 2026-11-17-nostr-payloads-use-nip-44s-extended-length-format-relays-should-take-2-mib-events
-  heading: '2026-11-17: Nostr payloads use NIP-44''s extended length format; relays should take 2 MiB
-    events'
-  status: normative
-  sha256: 8003139a91af3f9512a4adb9bbf2c20f33152e57dae76faf288e55f634f22521
-  must_count: 2
-  must_line_numbers:
-  - 650
-  - 651
-  claims: []
-  disposition: uncovered
-  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
-  owner: formal-lead
-  blocker: M5 coverage audit / owning surface review
-- ref: changes.md#2026-11-15-a-relay-that-returns-the-exact-event-acknowledges-it@sha256:d91fe5ae95525d925f27767f0ef38cc1af1716daf1036d301616e98af05f0b59
-  path: changes.md
-  anchor: 2026-11-15-a-relay-that-returns-the-exact-event-acknowledges-it
-  heading: '2026-11-15: A relay that returns the exact event acknowledges it'
-  status: normative
-  sha256: d91fe5ae95525d925f27767f0ef38cc1af1716daf1036d301616e98af05f0b59
-  must_count: 1
-  must_line_numbers:
-  - 681
-  claims: []
-  disposition: uncovered
-  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
-  owner: formal-lead
-  blocker: M5 coverage audit / owning surface review
-- ref: changes.md#2026-11-09-a-departing-admin-enters-leaving-before-its-step-down@sha256:7ba21dc42acf474f357ee2214fa92cc44bca4a25bc070ccc469b7d6eb84a34bf
-  path: changes.md
-  anchor: 2026-11-09-a-departing-admin-enters-leaving-before-its-step-down
-  heading: '2026-11-09: A departing admin enters Leaving before its step-down'
-  status: normative
-  sha256: 7ba21dc42acf474f357ee2214fa92cc44bca4a25bc070ccc469b7d6eb84a34bf
-  must_count: 2
-  must_line_numbers:
-  - 693
-  - 702
-  claims: []
-  disposition: uncovered
-  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
-  owner: formal-lead
-  blocker: M5 coverage audit / owning surface review
-- ref: changes.md#2026-11-08-repeated-step-down-blocked-leave-and-cancel@sha256:336e92992d83f0a2c60bfb835e1431922fdafde21fb99aa0a96bfa8be9749dbd
-  path: changes.md
-  anchor: 2026-11-08-repeated-step-down-blocked-leave-and-cancel
-  heading: '2026-11-08: Repeated step-down, blocked leave and Cancel'
-  status: normative
-  sha256: 336e92992d83f0a2c60bfb835e1431922fdafde21fb99aa0a96bfa8be9749dbd
-  must_count: 3
-  must_line_numbers:
-  - 728
-  - 729
-  - 735
-  claims: []
-  disposition: uncovered
-  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
-  owner: formal-lead
-  blocker: M5 coverage audit / owning surface review
-- ref: changes.md#2026-11-02-invitation-decisions-for-a-shared-admission@sha256:e04add97228c2c19237fa4d061d0713a4eb090fd29e4ad920003d80bf550cfe9
-  path: changes.md
-  anchor: 2026-11-02-invitation-decisions-for-a-shared-admission
-  heading: '2026-11-02: Invitation decisions for a shared admission'
-  status: normative
-  sha256: e04add97228c2c19237fa4d061d0713a4eb090fd29e4ad920003d80bf550cfe9
-  must_count: 1
-  must_line_numbers:
-  - 845
-  claims: []
-  disposition: uncovered
-  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
-  owner: formal-lead
-  blocker: M5 coverage audit / owning surface review
-- ref: changes.md#2026-11-02-edit-linked-device-settings-with-user-edit-recovery@sha256:9e394a8c8a1aa5f5f20b7254e6b761f62f712e074b94fc3c15a353d0d542c779
-  path: changes.md
-  anchor: 2026-11-02-edit-linked-device-settings-with-user-edit-recovery
-  heading: '2026-11-02: Edit linked-device settings with user-edit recovery'
-  status: normative
-  sha256: 9e394a8c8a1aa5f5f20b7254e6b761f62f712e074b94fc3c15a353d0d542c779
-  must_count: 2
-  must_line_numbers:
-  - 915
-  - 920
-  claims: []
-  disposition: uncovered
-  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
-  owner: formal-lead
-  blocker: M5 coverage audit / owning surface review
-- ref: changes.md#2026-10-31-compromise-handling-narrowed-to-the-own-slot-warning-draft@sha256:b420235b62da49bb6c68060fd0b82b8253a11c35be09d8a5b8e6e6ec2e776606
-  path: changes.md
-  anchor: 2026-10-31-compromise-handling-narrowed-to-the-own-slot-warning-draft
-  heading: '2026-10-31: Compromise handling narrowed to the own-slot warning (draft)'
-  status: normative
-  sha256: b420235b62da49bb6c68060fd0b82b8253a11c35be09d8a5b8e6e6ec2e776606
-  must_count: 1
-  must_line_numbers:
-  - 1223
-  claims: []
-  disposition: uncovered
-  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
-  owner: formal-lead
-  blocker: M5 coverage audit / owning surface review
-- ref: changes.md#2026-10-31-a-device-removed-from-a-group-its-account-stays-in@sha256:4fe85c7d34131f124c9cfb37b61e7bcdfa6073e6277b969831878ec3d5dd9be1
-  path: changes.md
-  anchor: 2026-10-31-a-device-removed-from-a-group-its-account-stays-in
-  heading: '2026-10-31: A device removed from a group its account stays in'
-  status: normative
-  sha256: 4fe85c7d34131f124c9cfb37b61e7bcdfa6073e6277b969831878ec3d5dd9be1
-  must_count: 1
-  must_line_numbers:
-  - 1243
-  claims: []
-  disposition: uncovered
-  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
-  owner: formal-lead
-  blocker: M5 coverage audit / owning surface review
-- ref: changes.md#2026-10-30-devices-renaming-client-and-platform-heartbeats-and-inactive-devices-draft@sha256:1a2f3489362ed1ba6989c93dd34e88b4a2d1d43fee4f71d12aed45faa3f2bf23
-  path: changes.md
-  anchor: 2026-10-30-devices-renaming-client-and-platform-heartbeats-and-inactive-devices-draft
-  heading: '2026-10-30: Devices: renaming, client and platform, heartbeats and inactive devices (draft)'
-  status: normative
-  sha256: 1a2f3489362ed1ba6989c93dd34e88b4a2d1d43fee4f71d12aed45faa3f2bf23
-  must_count: 1
-  must_line_numbers:
-  - 1298
-  claims: []
-  disposition: uncovered
-  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
-  owner: formal-lead
-  blocker: M5 coverage audit / owning surface review
-- ref: changes.md#2026-10-30-sibling-welcomes-draft@sha256:cbff768ae3c691be74981127bc4e91506a4492b39cfacb905f9963bfc21bd794
-  path: changes.md
-  anchor: 2026-10-30-sibling-welcomes-draft
-  heading: '2026-10-30: Sibling Welcomes (draft)'
-  status: normative
-  sha256: cbff768ae3c691be74981127bc4e91506a4492b39cfacb905f9963bfc21bd794
-  must_count: 1
-  must_line_numbers:
-  - 1332
-  claims: []
-  disposition: uncovered
-  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
-  owner: formal-lead
-  blocker: M5 coverage audit / owning surface review
-- ref: changes.md#2026-10-29-linking-a-device-into-the-device-group-draft@sha256:0e4619f5266dcfd7dfb92a38d0117c1c6e335820d4ab4fdbb814c6517fe8ecba
-  path: changes.md
-  anchor: 2026-10-29-linking-a-device-into-the-device-group-draft
-  heading: '2026-10-29: Linking a device into the device group (draft)'
-  status: normative
-  sha256: 0e4619f5266dcfd7dfb92a38d0117c1c6e335820d4ab4fdbb814c6517fe8ecba
-  must_count: 1
-  must_line_numbers:
-  - 1481
-  claims: []
-  disposition: uncovered
-  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
-  owner: formal-lead
-  blocker: M5 coverage audit / owning surface review
-- ref: changes.md#2026-10-28-device-roster-component-and-device-group-draft@sha256:215f4ea090381c3607e4f262ff7064c9477820b660f1987b894f16d9205e2071
-  path: changes.md
-  anchor: 2026-10-28-device-roster-component-and-device-group-draft
-  heading: '2026-10-28: Device roster component and device group (draft)'
-  status: normative
-  sha256: 215f4ea090381c3607e4f262ff7064c9477820b660f1987b894f16d9205e2071
-  must_count: 2
-  must_line_numbers:
-  - 1538
-  - 1539
-  claims: []
-  disposition: uncovered
-  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
-  owner: formal-lead
-  blocker: M5 coverage audit / owning surface review
-- ref: changes.md#2026-10-26-senders-pad-every-push-trigger@sha256:64b19dcd7172751dfa38ebb8ea30c139198d0a92f512a1484fb43af5b442df7f
-  path: changes.md
-  anchor: 2026-10-26-senders-pad-every-push-trigger
-  heading: '2026-10-26: Senders pad every push trigger'
-  status: normative
-  sha256: 64b19dcd7172751dfa38ebb8ea30c139198d0a92f512a1484fb43af5b442df7f
-  must_count: 2
-  must_line_numbers:
-  - 1594
-  - 1600
-  claims: []
-  disposition: uncovered
-  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
-  owner: formal-lead
-  blocker: M5 coverage audit / owning surface review
-- ref: changes.md#2026-10-26-devices-can-add-and-remove-their-own-accounts-leaves@sha256:46c49294f5e7ef640a25c59cd8c3f9923df321749340fedb75fc3c76803d7e61
-  path: changes.md
-  anchor: 2026-10-26-devices-can-add-and-remove-their-own-accounts-leaves
-  heading: '2026-10-26: Devices can add and remove their own account''s leaves'
-  status: normative
-  sha256: 46c49294f5e7ef640a25c59cd8c3f9923df321749340fedb75fc3c76803d7e61
-  must_count: 4
-  must_line_numbers:
-  - 1618
-  - 1619
-  - 1625
-  - 1627
-  claims: []
-  disposition: uncovered
-  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
-  owner: formal-lead
-  blocker: M5 coverage audit / owning surface review
-- ref: changes.md#2026-10-19-several-devices-per-account@sha256:6023351581b7fe410a67f5df5c37d07878ed32938bacb03b1c342135ae2483c6
-  path: changes.md
-  anchor: 2026-10-19-several-devices-per-account
-  heading: '2026-10-19: Several devices per account'
-  status: normative
-  sha256: 6023351581b7fe410a67f5df5c37d07878ed32938bacb03b1c342135ae2483c6
-  must_count: 3
-  must_line_numbers:
-  - 1641
-  - 1645
-  - 1646
-  claims: []
-  disposition: uncovered
-  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
-  owner: formal-lead
-  blocker: M5 coverage audit / owning surface review
-- ref: changes.md#2026-10-16-replaced-keypackage-init-keys-outlive-replacement-by-24-hours@sha256:369e65a9cd8b6fbcea86b15ed32c54d83a7b7be0ed012768f1b24aa9ac42d4d4
-  path: changes.md
-  anchor: 2026-10-16-replaced-keypackage-init-keys-outlive-replacement-by-24-hours
-  heading: '2026-10-16: Replaced KeyPackage init keys outlive replacement by 24 hours'
-  status: normative
-  sha256: 369e65a9cd8b6fbcea86b15ed32c54d83a7b7be0ed012768f1b24aa9ac42d4d4
-  must_count: 1
-  must_line_numbers:
-  - 1658
-  claims: []
-  disposition: uncovered
-  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
-  owner: formal-lead
-  blocker: M5 coverage audit / owning surface review
-- ref: changes.md#2026-08-13-durability-and-restart-contract@sha256:6e4341bb527690601fecc0e6b04202a8cbe6e23b4df6fc8a63b1f5741ed22383
-  path: changes.md
-  anchor: 2026-08-13-durability-and-restart-contract
-  heading: '2026-08-13: Durability and restart contract'
-  status: normative
-  sha256: 6e4341bb527690601fecc0e6b04202a8cbe6e23b4df6fc8a63b1f5741ed22383
-  must_count: 1
-  must_line_numbers:
-  - 1706
-  claims: []
-  disposition: uncovered
-  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
-  owner: formal-lead
-  blocker: M5 coverage audit / owning surface review
-- ref: changes.md#2026-07-30-convergence-assurance-and-deferred-input@sha256:db807fd8fc2e9bdb5b76883c6ae0b78da9326c85b390b356b4cc37373153b020
-  path: changes.md
-  anchor: 2026-07-30-convergence-assurance-and-deferred-input
-  heading: '2026-07-30: Convergence assurance and deferred input'
-  status: normative
-  sha256: db807fd8fc2e9bdb5b76883c6ae0b78da9326c85b390b356b4cc37373153b020
-  must_count: 2
-  must_line_numbers:
-  - 1720
-  - 1721
-  claims: []
-  disposition: uncovered
-  reason: Normative clause not modeled in active v1 slices; retained as explicit uncovered obligation.
-  owner: formal-lead
-  blocker: M5 coverage audit / owning surface review
+  disposition: non-normative

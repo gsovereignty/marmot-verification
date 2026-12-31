@@ -19,9 +19,11 @@
     "after": "reference-model",
     "before": "synthetic-fixture"
   },
-  "property_id": "P-AMB-TIP-01",
+  "property_id": "P-RET-APPWIN-01",
   "regression_id": "REG-M-10",
   "source_finding": "M-10",
-  "specification_obligations": [],
+  "specification_obligations": [
+    "protocol-core/retained-history.md#app-payload-retention@L79-L79/1"
+  ],
   "trace_or_test_path": "conformance/corpus/regressions/traces/REG-M-10.before.json"
 }

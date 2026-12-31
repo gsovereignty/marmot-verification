@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # RETIRED legacy entrypoint; kept only for historical reference.
+from __future__ import annotations
 import json as _json, sys as _sys
 if __name__ == "__main__":
     _msg = {"ok": False, "status": "retired", "script": "scripts/meta_verify.py", "replacement": "scripts/verify_all.py + scripts/validate_evidence.py",
@@ -10,7 +11,6 @@ if __name__ == "__main__":
         print("RETIRED: " + _msg["error"], file=_sys.stderr)
     raise SystemExit(2)
 """Meta-verifier: missing/skip/timeout/unsupported/inconclusive never pass."""
-from __future__ import annotations
 import argparse, json, sys
 from pathlib import Path
 from formal_common import FORMAL, load_claims

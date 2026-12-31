@@ -7,10 +7,14 @@ bounds_reduction_policy:
   universal_claim_requires_proof_scope: true
   violation_outcome: failed
 invariant_defaults:
-  max_samples: 400
-  max_steps: 12
+  max_samples: 2000
+  max_steps: 20
   seed: 7
-  timeout_ms: 60000
+  seeds:
+  - 7
+  - 11
+  - 20261231
+  timeout_ms: 300000
   exhaustive: false
   universal_claim: false
 models:
@@ -21,8 +25,8 @@ models:
     checker: quint-bounded-simulation
     constants: {}
     bounds:
-      max_samples: 400
-      max_steps: 12
+      max_samples: 2000
+      max_steps: 20
     timeout_ms: 120000
     property_ids: []
     abstraction_soundness_note: Bounded simulation of publication eligibility and confirmation ordering; non-exhaustive
@@ -34,8 +38,8 @@ models:
     checker: quint-bounded-simulation
     constants: {}
     bounds:
-      max_samples: 400
-      max_steps: 12
+      max_samples: 2000
+      max_steps: 20
     timeout_ms: 120000
     property_ids: []
     abstraction_soundness_note: Bounded simulation of Welcome commit ordering; non-exhaustive random exploration, not
@@ -48,8 +52,8 @@ models:
     constants:
       lifecycle_states: 7
     bounds:
-      max_samples: 400
-      max_steps: 12
+      max_samples: 2000
+      max_steps: 20
     timeout_ms: 120000
     property_ids:
     - P-LIFE-RECOVER-01
@@ -66,8 +70,8 @@ models:
     constants:
       MaxRewind: 5
     bounds:
-      max_samples: 400
-      max_steps: 12
+      max_samples: 2000
+      max_steps: 20
     timeout_ms: 120000
     property_ids:
     - P-INB-AUTH-01
@@ -85,8 +89,8 @@ models:
       clients: 2
       Accounts: 4
     bounds:
-      max_samples: 400
-      max_steps: 12
+      max_samples: 2000
+      max_steps: 20
     timeout_ms: 120000
     property_ids:
     - P-CONV-AGREE-01
@@ -110,8 +114,8 @@ models:
       MaxRewind: 5
       AppPayloadPastEpochLimit: 5
     bounds:
-      max_samples: 400
-      max_steps: 12
+      max_samples: 2000
+      max_steps: 20
     timeout_ms: 120000
     property_ids:
     - P-RET-ANCHOR-01
@@ -130,8 +134,8 @@ models:
       WitnessQuorumEpochs: 1
       WAccounts: 4
     bounds:
-      max_samples: 400
-      max_steps: 12
+      max_samples: 2000
+      max_steps: 20
     timeout_ms: 120000
     property_ids:
     - P-CONV-WITNESS-01
@@ -147,8 +151,8 @@ models:
     checker: quint-bounded-simulation
     constants: {}
     bounds:
-      max_samples: 400
-      max_steps: 12
+      max_samples: 2000
+      max_steps: 20
     timeout_ms: 120000
     property_ids: []
     abstraction_soundness_note: Finite identity/leaf binding slice over pinned identity model.
@@ -161,8 +165,8 @@ models:
       classical: 1
       pq: 32
     bounds:
-      max_samples: 400
-      max_steps: 12
+      max_samples: 2000
+      max_steps: 20
     timeout_ms: 120000
     property_ids: []
     abstraction_soundness_note: Finite KeyPackage suite-slot slice.
@@ -174,8 +178,8 @@ models:
     constants:
       Accounts: 4
     bounds:
-      max_samples: 400
-      max_steps: 12
+      max_samples: 2000
+      max_steps: 20
     timeout_ms: 120000
     property_ids:
     - P-AUTHZ-AUTH-01
@@ -192,8 +196,8 @@ models:
     constants:
       Registered: 3
     bounds:
-      max_samples: 400
-      max_steps: 12
+      max_samples: 2000
+      max_steps: 20
     timeout_ms: 120000
     property_ids:
     - P-COMP-ACT-01
@@ -210,8 +214,8 @@ models:
       Classical: 1
       PQ: 32
     bounds:
-      max_samples: 400
-      max_steps: 12
+      max_samples: 2000
+      max_steps: 20
     timeout_ms: 120000
     draft: true
     property_ids:
@@ -227,11 +231,10 @@ models:
     checker: quint-bounded-simulation
     constants: {}
     bounds:
-      max_samples: 400
-      max_steps: 12
+      max_samples: 2000
+      max_steps: 20
     timeout_ms: 120000
     property_ids:
-    - P-PAY-AGREE-01
     - P-PAY-CANON-01
     - P-PAY-STRUCT-01
     - P-PAY-WITNESS-01
@@ -244,8 +247,8 @@ models:
     checker: quint-bounded-simulation
     constants: {}
     bounds:
-      max_samples: 400
-      max_steps: 12
+      max_samples: 2000
+      max_steps: 20
     timeout_ms: 120000
     property_ids:
     - P-AGENT-KEY-01

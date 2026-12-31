@@ -2,7 +2,7 @@
 
 Target audit: `marmot-verification-audit.md` (audited commit `79153c60fc43fd6b9cb632cfa87742a6fcb8eaf3`, upstream pin `2f213a42850c67d60b731e7b6a6c2161bdc13956`).
 
-Remediation date: 2026-12-31. The remediation changes are present in the working tree; no commits or pushes were made to the real repository. `verify_all.py` requires a clean tree matched to the baseline commit, so full verification runs were executed on a temporary copy with the current working tree committed only inside that copy.
+Remediation date: 2026-12-31. This first-round ledger was written before the changes were committed; they are now committed to `main`. See "Second-round remediation" at the end for the response to `marmot-verification-reaudit.md`, which supersedes any conflicting statement above. `verify_all.py` requires a clean tree matched to the baseline commit, so full verification runs were executed on a temporary copy with the current working tree committed only inside that copy.
 
 Status values:
 
@@ -228,3 +228,44 @@ python3 scripts/run_tamarin_mutation_controls.py --claim C-SEC-03 --json
 ```
 
 Expected final results are recorded in "Current authoritative result summary"; digests are generated per clean snapshot and should be read from the produced evidence bundle/report.
+
+## Second-round remediation (response to `marmot-verification-reaudit.md`)
+
+Date: 2026-12-31. Numbers below come from the verification run recorded in the commit that adds this section.
+
+### Models and properties
+
+| Area | Re-audit finding | Change |
+|---|---|---|
+| Convergence | Canonical suffix never a candidate; both selection branches `Accepted`; `step` omitted passes, messages, parents and sweeps; rejection categories stored as dispositions; ghost fields; properties copied the model's functions | `protocol/convergence.qnt` rewritten. Chains fork from a real canonical chain and the current canonical suffix always competes. Dispositions are accepted / deferred / stale / invalidated; invalid signature, authorization failure and invalid encoding are rejection categories with no disposition. `step` contains every action. Properties in `properties/convergence_properties.qnt` are stated over recorded state using shared commit paths and one integer ranking key; they do not call the model's comparator or eligibility function. |
+| `P-CONV-PART-01` | Reported `passed`; independent simulation violated it | Registered `expected_outcome: falsified`. Two clients that receive the same two chains in different orders end quiescent on different canonical chains, because the rollback-horizon rule (`convergence.md` L265-279) is applied against a pass base that the first adopted chain has already moved. This is a result about this model of L139-142 and L265-279 and is recorded for upstream review, not as a confirmed upstream defect. The unrestricted simulation does not reach the state at the declared bounds, so a restricted schedule (`initPartition` / `partitionStep`, a subset of `step` behaviours) is registered for it. |
+| `P-CONV-DEPTH-01` | Single-candidate witness with free flags | Two-candidate witness: the canonical suffix carrying a privileged removal loses to a longer self-update-only chain. Kept as an observation; upstream L153-155 does not guarantee otherwise. |
+| Payload | Alphabetical key order invented; `P-PAY-AGREE-01` false by definition | Invented rule and decode modes removed; `P-PAY-AGREE-01` and its mutant withdrawn. |
+| Authz, components, retained history, lifecycle, agents, app witness, inbound, reinit | Rules that contradict or are absent from upstream, unreachable actions, properties that cannot fail | Models and property modules rewritten; every action is in `step`; one model fault found and fixed on the way (reinit kept the PSK when settling at the deadline). |
+| Vacuity | Several properties held only because their premise was unreachable | Each simulated property registers a `nonvacuity_predicate`; the pipeline fails a passing property whose predicate is not reached. |
+| Stale stubs | `properties/{authz,convergence,lifecycle,reinit,retained_history}.qnt` did not typecheck | Deleted; legacy references repointed. |
+
+### Oracle, conformance, extractor
+
+- Oracle disposition and depth rules corrected with upstream line citations; the independent checker is a separate table-driven implementation; known-answer citations are checked against `spec-source`.
+- `AMB-FORK-01` and `AMB-TIP-01` withdrawn as not ambiguous upstream, with their properties and variants. `AMB-PAYLOAD-01` and `AMB-REINIT-01` remain.
+- `REG-M-02` inversion fixed; selecting a registered variant can no longer be classified `matched`.
+- Extractor counts only uppercase BCP-14 keywords, one obligation per occurrence; `changes.md` excluded. Mapping rules are exact phrases with a match ceiling. Totals: 1470 obligations, 946 normative, 524 draft, 41 mapped, 1429 uncovered (was 1571 / 207 mapped). The drop in mapped obligations is the removal of token-level false matches.
+- `C-RETAINED` and `C-AGENTS` now own no mapped obligation and are demoted to `draft`.
+
+### Pipeline
+
+- Simulation bounds raised to 2000 samples x 20 steps on seeds 7, 11 and 20261231, with floors enforced by `validate_bounds.py`; evidence validation requires a no-violation result on every seed and a reached non-vacuity predicate.
+- Evidence class `proved-under-assumptions` requires a proof checker; a YAML scope label no longer grants it. `expected_outcome` may only be `passed` or `falsified`.
+- Mutation gate counts a kill only for a failed expectation (QNT508 / QNT511 / QNT513), not for an evaluation error.
+- Retired scripts no longer crash with a `SyntaxError`; an unknown Tamarin `--claim` fails; `verify_all.py --only` output is marked `partial`; the README evidence command writes outside the tree.
+
+### Not fixed
+
+- No exhaustive or symbolic model checking. All Quint evidence is bounded random simulation plus concrete witnesses; no property counts as proved.
+- 1429 of 1470 extracted obligations are uncovered; all 41 mappings are `reviewed: false`.
+- The oracle does not synthesize the retained canonical suffix as a candidate.
+- Conformance exercises the reference oracle against itself; no implementation is tested.
+- Some properties restate upstream decision tables (components, reinit Welcome) or use a known-answer table (payload id) rather than an independent derivation.
+- The offline guard covers Python processes only; CI deep jobs still pin macOS tool hashes.
+- Legacy `protocol/mutants/*.qnt` and `claims/` target earlier model text and are not evidence.

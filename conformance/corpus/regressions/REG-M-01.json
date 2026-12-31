@@ -15,7 +15,7 @@
   "expected_classification_before": "implementation_deviance",
   "implementation_expected_after_fix": "pass",
   "implementation_expected_before_fix": "fail",
-  "minimized_prefix_events_before": 7,
+  "minimized_prefix_events_before": 6,
   "model_default_property_result": "pass",
   "model_expected_result": "pass",
   "pinned_commits": {

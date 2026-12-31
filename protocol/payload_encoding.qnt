@@ -1,30 +1,34 @@
-// Canonical JSON / Nostr-shaped Marmot app payload decoding model.
-// Payloads carry their decoded structural representation (ordered top-level members,
-// raw whitespace/escape/number spellings, claimed id and content) and the decoder
-// derives canonical re-encoding and id matching from that representation.
+// Nostr-shaped Marmot app payload decoding model.
+// Upstream: spec-source/foundation/application-messages.md "Encoding" (L52-66).
+// A payload is one JSON object with exactly the members id, pubkey, created_at, kind,
+// tags, content and no others. Decoders MUST reject: a `sig` member, an unknown
+// top-level member, duplicate object keys, an id mismatch. Canonical JSON for the
+// payload bytes is NOT required (L65-66 defers it to future message kinds), so member
+// order, whitespace, escape spelling and numeric spelling are carried in the raw
+// payload only so that properties can show they never influence the verdict.
 module payload_encoding {
   import types.* from "./types"
 
   type RawPayload = {
     id: int,
+    // top-level member names in the order they appear in the received bytes
     top_level: List[str],
     claimed_id: int,
     content_len: int,
     pubkey_len: int,
     created_at: int,
     kind: int,
+    // serialization spelling of the received bytes (non-normative for decoding)
     whitespace_count: int,
     escape_style: int,
     numeric_style: int
   }
 
   type PState = {
-    mode: str,
     payloads: int -> RawPayload,
     decoded: Set[int],
     rejected: Set[int],
     dispositions: int -> str,
-    decodeModes: int -> str,
     witnessCounted: Set[int],
     delivered: Set[int],
     nextId: int
@@ -32,75 +36,61 @@ module payload_encoding {
 
   var s: PState
 
-  pure val RequiredMembers: List[str] = List("content", "created_at", "id", "kind", "pubkey", "tags")
-  pure val RequiredSet: Set[str] = Set("content", "created_at", "id", "kind", "pubkey", "tags")
+  // application-messages.md L54-55: exactly these members and no others.
+  pure val RequiredSet: Set[str] = Set("id", "pubkey", "created_at", "kind", "tags", "content")
 
   pure def topLevelSet(p: RawPayload): Set[str] =
     p.top_level.foldl(Set(), (acc, k) => acc.union(Set(k)))
 
+  // application-messages.md L62: duplicate object keys.
   pure def duplicateKeys(p: RawPayload): bool =
     p.top_level.length() != topLevelSet(p).size()
 
+  // application-messages.md L60: a `sig` member.
   pure def hasSig(p: RawPayload): bool = topLevelSet(p).contains("sig")
 
+  // application-messages.md L61: an unknown top-level member.
   pure def unknownTopLevel(p: RawPayload): bool =
     topLevelSet(p).exists(k => not(RequiredSet.contains(k)) and k != "sig")
 
+  // application-messages.md L54-55: "exactly the members ... and no others".
   pure def missingRequired(p: RawPayload): bool =
     not(RequiredSet.subseteq(topLevelSet(p)))
 
-  pure def pubkeyShapeOk(p: RawPayload): bool =
-    p.pubkey_len == 64
-
-  pure def semanticallyValid(p: RawPayload): bool =
-    not(missingRequired(p)) and pubkeyShapeOk(p) and p.created_at >= 0 and p.kind >= 0
-
+  // Abstract stand-in for the canonical Nostr event id of [0, pubkey, created_at, kind,
+  // tags, content] (application-messages.md L31-35). It depends on member VALUES only,
+  // never on the spelling of the received bytes.
   pure def modelEventId(p: RawPayload): int =
     p.pubkey_len * 31 + p.created_at * 7 + p.kind * 13 + p.content_len * 17
 
+  // application-messages.md L63: id must match the canonical Nostr event id.
   pure def idMatches(p: RawPayload): bool =
     p.claimed_id == modelEventId(p)
 
-  pure def bytesCanonical(p: RawPayload): bool =
-    p.top_level == RequiredMembers and p.whitespace_count == 0 and
-    p.escape_style == 0 and p.numeric_style == 0
-
-  pure def structuralAccepted(p: RawPayload): bool =
-    not(duplicateKeys(p)) and not(hasSig(p)) and not(unknownTopLevel(p)) and
-    semanticallyValid(p) and idMatches(p)
-
-  pure def strictAccepted(p: RawPayload): bool =
-    structuralAccepted(p) and bytesCanonical(p)
-
-  pure def laxAccepted(p: RawPayload): bool =
-    structuralAccepted(p)
-
-  pure def decodeRule(mode: str, p: RawPayload): str =
+  // Normative decode rule. application-messages.md L52-66: the four MUST-reject
+  // conditions plus the exact member set. Nothing about member order, whitespace,
+  // escape style or numeric style may cause rejection.
+  pure def decodeRule(p: RawPayload): str =
     if (duplicateKeys(p)) "invalid_duplicate_key"
     else if (hasSig(p)) "invalid_sig_member"
     else if (unknownTopLevel(p)) "invalid_unknown_member"
-    else if (not(semanticallyValid(p))) "invalid_structure"
+    else if (missingRequired(p)) "invalid_missing_member"
     else if (not(idMatches(p))) "invalid_event_id"
-    else if (mode == "byte_strict" and not(bytesCanonical(p))) "invalid_noncanonical_bytes"
-    else if (mode == "semantic_lax") "accepted_semantic"
-    else "accepted_canonical"
+    else "accepted"
 
-  pure def acceptedRule(mode: str, p: RawPayload): bool =
-    decodeRule(mode, p) == "accepted_canonical" or decodeRule(mode, p) == "accepted_semantic"
+  pure def acceptedRule(p: RawPayload): bool =
+    decodeRule(p) == "accepted"
 
+  // protocol-core/convergence.md "App witness": a witness is a valid app message, so a
+  // payload counts exactly when the normative decoder accepts it.
   pure def witnessCountsRule(p: RawPayload): bool =
-    strictAccepted(p)
+    acceptedRule(p)
 
   action init = all {
     s' = {
-      mode: "byte_strict", payloads: Map(), decoded: Set(), rejected: Set(), dispositions: Map(),
-      decodeModes: Map(), witnessCounted: Set(), delivered: Set(), nextId: 1
+      payloads: Map(), decoded: Set(), rejected: Set(), dispositions: Map(),
+      witnessCounted: Set(), delivered: Set(), nextId: 1
     }
-  }
-
-  action setMode(mode: str): bool = all {
-    mode == "byte_strict" or mode == "semantic_lax",
-    s' = s.with("mode", mode)
   }
 
   action addPayload(p: RawPayload): bool = all {
@@ -111,12 +101,11 @@ module payload_encoding {
 
   action decodePayload(id: int): bool = {
     val p = s.payloads.get(id)
-    val outcome = decodeRule(s.mode, p)
-    val accepted = acceptedRule(s.mode, p)
+    val outcome = decodeRule(p)
+    val accepted = acceptedRule(p)
     all {
       s.payloads.keys().contains(id),
       s' = s.with("dispositions", s.dispositions.put(id, outcome))
-        .with("decodeModes", s.decodeModes.put(id, s.mode))
         .with("decoded", if (accepted) s.decoded.union(Set(id)) else s.decoded.exclude(Set(id)))
         .with("rejected", if (accepted) s.rejected.exclude(Set(id)) else s.rejected.union(Set(id)))
     }
@@ -126,7 +115,7 @@ module payload_encoding {
     val p = s.payloads.get(id)
     all {
       s.payloads.keys().contains(id),
-      s.decoded.contains(id),
+      s.dispositions.keys().contains(id),
       s' = s.with("witnessCounted", if (witnessCountsRule(p)) s.witnessCounted.union(Set(id)) else s.witnessCounted)
     }
   }
@@ -135,28 +124,29 @@ module payload_encoding {
     val p = s.payloads.get(id)
     all {
       s.payloads.keys().contains(id),
-      s.decoded.contains(id),
-      acceptedRule(s.mode, p),
+      s.dispositions.keys().contains(id),
+      acceptedRule(p),
       s' = s.with("delivered", s.delivered.union(Set(id)))
     }
   }
 
   action addRandomPayload = {
-    nondet shapeVariant = Set(0, 1, 2, 3, 4, 5).oneOf()
+    nondet shapeVariant = Set(0, 1, 2, 3, 4, 5, 6).oneOf()
     nondet ws = Set(0, 1).oneOf()
     nondet esc = Set(0, 1).oneOf()
     nondet num = Set(0, 1).oneOf()
     nondet idDelta = Set(0, 1).oneOf()
-    nondet pubLen = Set(64, 4).oneOf()
+    nondet pubLen = Set(64).oneOf()
     nondet contentLen = Set(0, 2, 5).oneOf()
     nondet createdAt = Set(0, 5).oneOf()
     nondet kind = Set(9, 1).oneOf()
     val memberNames: List[str] =
-      if (shapeVariant == 0) RequiredMembers
-      else if (shapeVariant == 1) List("id", "pubkey", "created_at", "kind", "tags", "content")
+      if (shapeVariant == 0) List("id", "pubkey", "created_at", "kind", "tags", "content")
+      else if (shapeVariant == 1) List("content", "created_at", "id", "kind", "pubkey", "tags")
       else if (shapeVariant == 2) List("content", "created_at", "id", "id", "kind", "pubkey", "tags")
       else if (shapeVariant == 3) List("content", "created_at", "id", "kind", "pubkey", "tags", "sig")
       else if (shapeVariant == 4) List("content", "created_at", "id", "kind", "pubkey", "tags", "x-unknown")
+      else if (shapeVariant == 5) List("tags", "kind", "content", "id", "created_at", "pubkey")
       else List("id", "pubkey", "created_at", "kind", "content")
     val baseId = pubLen * 31 + createdAt * 7 + kind * 13 + contentLen * 17
     val p: RawPayload = {
@@ -177,5 +167,9 @@ module payload_encoding {
     }
   }
 
-  action step = any { addRandomPayload, decodePayload(s.nextId - 1), setMode("byte_strict"), setMode("semantic_lax") }
+  action step = {
+    nondet back = Set(1, 2, 3).oneOf()
+    val id = s.nextId - back
+    any { addRandomPayload, decodePayload(id), useAsWitness(id), deliver(id) }
+  }
 }

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # RETIRED legacy entrypoint; kept only for historical reference.
+from __future__ import annotations
 import json as _json, sys as _sys
 if __name__ == "__main__":
     _msg = {"ok": False, "status": "retired", "script": "scripts/check_toolchain.py", "replacement": "scripts/hermetic.py --json",
@@ -10,7 +11,6 @@ if __name__ == "__main__":
         print("RETIRED: " + _msg["error"], file=_sys.stderr)
     raise SystemExit(2)
 """Verify pinned tool paths, versions and recorded SHA-256 digests."""
-from __future__ import annotations
 import argparse, os, re, subprocess, sys
 from pathlib import Path
 from formal_common import FORMAL, read_yaml, sha256_file

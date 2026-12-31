@@ -1,10 +1,25 @@
 #!/usr/bin/env python3
 """Independent semantic reference for the Marmot protocol convergence core.
 
-Owned independently of MDK and all implementation adapters. Standard library
-only; no imports from implementation repositories. Deterministic for a given
-input and variant selection. Ambiguous cases require explicit variant keys;
-unknown/unsupported variant values raise rather than silently choosing.
+Owned independently of all implementation adapters. Standard library only; no
+imports from implementation repositories. Deterministic for a given input and
+variant selection.
+
+Every rule below cites the upstream clause (spec-source/, read-only) it states.
+Only two interpretation switches remain, one per still-registered genuine
+ambiguity in spec/ambiguities.yaml (AMB-PAYLOAD-01, AMB-REINIT-01). Unknown or
+withdrawn variant keys raise rather than silently choosing. The defaults are
+the readings upstream states directly:
+
+* payload_json = "semantic_lax": foundation/application-messages.md L56-L66
+  lists exactly four reject conditions (sig member, unknown top-level member,
+  duplicate object keys, id mismatch) and defers canonical JSON to future
+  message kinds; key order and whitespace do not cause rejection.
+* fork_epoch is the divergence epoch only (protocol-core/convergence.md L236);
+  there is no fork-epoch variant.
+* The delivery window reference tip is the canonical tip of the selected
+  branch (protocol-core/retained-history.md L76; convergence.md L383-L390,
+  L398-L399); there is no delivery-tip variant.
 """
 from __future__ import annotations
 
@@ -21,18 +36,24 @@ DEFAULT_POLICY = {
 }
 
 DEFAULT_VARIANTS = {
-    "fork_epoch_rule": None,
-    "delivery_tip": "selected_tip",
-    "payload_json": "byte_strict",
+    "payload_json": "semantic_lax",
     "reinit_offer": "creator_private_staged",
 }
 
 ALLOWED_VARIANT_VALUES = {
-    "fork_epoch_rule": {None, "common_ancestor", "nested_parent"},
-    "delivery_tip": {"previous_tip", "selected_tip"},
     "payload_json": {"byte_strict", "semantic_lax"},
     "reinit_offer": {"creator_private_staged", "receiver_observable"},
 }
+
+# Variant key -> the registered ambiguity it belongs to (spec/ambiguities.yaml).
+VARIANT_AMBIGUITY = {
+    "payload_json": "AMB-PAYLOAD-01",
+    "reinit_offer": "AMB-REINIT-01",
+}
+
+
+class ScenarioError(ValueError):
+    """The scenario describes a state upstream's definitions make impossible."""
 
 
 def canonical_json(obj) -> str:
@@ -61,6 +82,7 @@ def _variant(variant):
 
 
 def _priority(branch):
+    # convergence.md L339, L372: privileged < ordinary.
     p = branch.get("tip_priority")
     if p is None:
         commits = branch.get("commits") or []
@@ -78,66 +100,116 @@ def _committer(branch):
     return c or ""
 
 
+def digest_number(value):
+    """Order key for a tip digest (convergence.md L346-L347: byte order).
+
+    Integers compare numerically. A string of 64 hex characters is the 32
+    digest bytes; a decimal string is an abstract small digest. Digests are
+    never compared as text of differing width.
+    """
+    if isinstance(value, bool):
+        raise ScenarioError(f"tip_digest must be an integer or digest string, got {value!r}")
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str):
+        s = value.strip().lower()
+        if re.fullmatch(r"[0-9]+", s) and len(s) != 64:
+            return int(s)
+        if re.fullmatch(r"[0-9a-f]+", s):
+            return int(s, 16)
+    raise ScenarioError(f"tip_digest must be an integer or digest string, got {value!r}")
+
+
 def _digest_value(branch):
     d = branch.get("tip_digest")
     if d is None:
         commits = branch.get("commits") or []
         d = commits[-1].get("digest") if commits else 0
-    return d if isinstance(d, int) else str(d)
+    return digest_number(0 if d is None else d)
 
 
-def branch_fork_epoch(branch, variant):
-    rule = variant.get("fork_epoch_rule")
-    if rule == "common_ancestor":
-        # earliest epoch in the candidate path shared with canonical retained history
-        return branch.get("prefix_min_epoch", branch.get("fork_epoch", branch.get("divergence_epoch")))
-    if rule == "nested_parent":
-        # parent candidate state epoch for a nested branch (canonical prefix excluded)
-        return branch.get("divergence_epoch", branch.get("fork_epoch", branch.get("prefix_min_epoch")))
-    if "fork_epoch" in branch and branch["fork_epoch"] is not None:
-        return branch["fork_epoch"]
-    return branch.get("divergence_epoch", 0)
+def branch_fork_epoch(branch):
+    """convergence.md L236: the epoch where the branch diverged from retained
+    canonical state. `divergence_epoch` is accepted as a synonym; no other
+    reading is implemented."""
+    fork = branch.get("fork_epoch")
+    div = branch.get("divergence_epoch")
+    if fork is None:
+        fork = div
+    elif div is not None and int(div) != int(fork):
+        raise ScenarioError(f"branch {branch.get('id')}: fork_epoch {fork} != divergence_epoch {div}")
+    if fork is None:
+        raise ScenarioError(f"branch {branch.get('id')}: fork_epoch missing")
+    return int(fork)
 
 
-def eligible_branch(branch, base_epoch, anchor, policy, variant):
-    fork = branch_fork_epoch(branch, variant)
+def raw_commit_depth(branch):
+    """convergence.md L255-L258: raw_commit_depth is the number of valid
+    commits from fork_epoch to tip_epoch, and the branch epochs are the epochs
+    strictly greater than fork_epoch and at most tip_epoch. Each commit advances
+    exactly one epoch, so the depth is tip_epoch - fork_epoch. A branch whose
+    listed commits disagree with its epochs, or that has no commit, is not a
+    possible candidate."""
+    fork = branch_fork_epoch(branch)
+    if branch.get("tip_epoch") is None:
+        raise ScenarioError(f"branch {branch.get('id')}: tip_epoch missing")
+    depth = int(branch["tip_epoch"]) - fork
+    if depth < 1:
+        raise ScenarioError(f"branch {branch.get('id')}: tip_epoch {branch['tip_epoch']} must exceed fork_epoch {fork}")
+    commits = branch.get("commits")
+    if commits is not None and len(commits) != depth:
+        raise ScenarioError(
+            f"branch {branch.get('id')}: {len(commits)} commits listed but tip_epoch - fork_epoch = {depth}")
+    return depth
+
+
+def eligible_branch(branch, base_epoch, anchor, policy):
+    # convergence.md L265-L273: inside the rollback horizon relative to the
+    # frozen pass base, and no state older than the retained anchor.
+    fork = branch_fork_epoch(branch)
     return fork >= anchor and fork <= base_epoch and (base_epoch - fork) <= policy["max_rewind_commits"]
 
 
-def _branch_epochs(branch, fork_epoch):
-    tip = branch.get("tip_epoch", fork_epoch)
-    return range(int(fork_epoch) + 1, int(tip) + 1)
+def _witness_valid(w, variant):
+    # convergence.md L283-L287: complete payload checks, not decryption alone.
+    if not w.get("valid_payload", True):
+        return False
+    if variant["payload_json"] == "byte_strict" and w.get("payload_canonical") is False:
+        return False
+    return True
 
 
-def _qualifying_accounts(branch, epoch, policy, variant):
+def _qualifying_accounts(branch, epoch, variant):
+    # convergence.md L292-L297: distinct Marmot sender identity per branch epoch.
     accounts = set()
     for w in branch.get("witnesses") or []:
-        if not w.get("valid_payload", True):
+        if not _witness_valid(w, variant):
             continue
         if int(w.get("branch_epoch", -1)) != int(epoch):
             continue
-        # Witnesses are post-fork by definition (branch_epoch > fork_epoch); no extra timing flag.
         accounts.add(str(w.get("sender_account")))
     return accounts
 
 
-def witness_summary(branch, policy, variant):
-    fork = branch_fork_epoch(branch, variant)
-    tip = int(branch.get("tip_epoch", fork))
+def witness_summary(branch, policy, variant=None):
+    variant = _variant(variant)
+    fork = branch_fork_epoch(branch)
+    raw_depth = raw_commit_depth(branch)
+    tip = int(branch["tip_epoch"])
     per_epoch = {}
     score = 0
     qualifying_epochs = 0
-    limit = tip - policy["app_payload_past_epoch_limit"]
-    for ep in _branch_epochs(branch, fork):
-        if ep < limit:
+    # Branch epochs: fork_epoch < e <= tip_epoch (L258); witness window uses the
+    # candidate tip as reference tip (L288-L290, retained-history.md L73-L77).
+    for ep in range(fork + 1, tip + 1):
+        if tip - ep > policy["app_payload_past_epoch_limit"]:
             continue
-        n = len(_qualifying_accounts(branch, ep, policy, variant))
+        n = len(_qualifying_accounts(branch, ep, variant))
         per_epoch[ep] = n
         if n >= policy["witness_quorum_senders_per_epoch"]:
             qualifying_epochs += 1
         score += min(n, policy["witness_quorum_senders_per_epoch"])
     quorum = qualifying_epochs >= policy["witness_quorum_epochs"]
-    raw_depth = len(branch.get("commits") or [])
     effective = raw_depth + (policy["max_witness_override_depth"] if quorum else 0)
     return {
         "fork_epoch": fork,
@@ -149,7 +221,8 @@ def witness_summary(branch, policy, variant):
     }
 
 
-def _better(a, b, policy, variant):
+def _better(a, b):
+    # convergence.md L334-L339, in order.
     sa = a["summary"]
     sb = b["summary"]
     if sa["effective_depth"] != sb["effective_depth"]:
@@ -176,13 +249,13 @@ def select_branch(scenario, variant=None):
     infos = []
     for b in scenario.get("branches") or []:
         summary = witness_summary(b, policy, v)
-        elig = eligible_branch(b, base, anchor, policy, v)
+        elig = eligible_branch(b, base, anchor, policy)
         infos.append({"id": b.get("id"), "branch": b, "summary": summary, "eligible": elig})
     eligible = [i for i in infos if i["eligible"]]
     winner = None
     best = None
     for info in eligible:
-        if best is None or _better(info, best, policy, v):
+        if best is None or _better(info, best):
             best = info
     if best is not None:
         winner = best["id"]
@@ -209,14 +282,58 @@ def select_branch(scenario, variant=None):
     }
 
 
-def _ref_tip_for_delivery(scenario, selection, variant):
-    canonical = scenario.get("canonical") or {}
-    prev = int(scenario.get("pass_base", canonical.get("tip_epoch", 0)))
-    if variant["delivery_tip"] == "previous_tip":
-        return prev
-    if selection.get("winner_tip_epoch") is not None:
-        return int(selection["winner_tip_epoch"])
-    return prev
+# foundation/application-messages.md L56-L61: the four structural reject
+# conditions. (message flag, value that triggers rejection, reason)
+PAYLOAD_REJECT_RULES = (
+    ("payload_has_sig", True, "sig_member"),
+    ("payload_unknown_member", True, "unknown_top_level_member"),
+    ("payload_duplicate_keys", True, "duplicate_object_keys"),
+    ("payload_id_matches", False, "id_mismatch"),
+    # Legacy aggregate flag: one of the four conditions holds, unspecified which.
+    ("payload_valid", False, "structural_reject"),
+)
+
+
+def payload_reject_reason(msg, variant):
+    """Return why the decoder rejects this payload, or None.
+
+    Default reading: exactly the four conditions of application-messages.md
+    L56-L61; canonical JSON is deferred to future message kinds (L65-L66), so
+    key order and whitespace (`payload_canonical: false`) do not reject. Under
+    the AMB-PAYLOAD-01 variant `byte_strict` (canonical-encoding.md L84-L85
+    applied to app payloads) non-canonical bytes are rejected as well.
+    """
+    for flag, bad, reason in PAYLOAD_REJECT_RULES:
+        if flag in msg and bool(msg[flag]) is bad:
+            return reason
+    if variant["payload_json"] == "byte_strict" and msg.get("payload_canonical") is False:
+        return "noncanonical_bytes"
+    return None
+
+
+def _later_pass_eligible(branch, anchor, live_tip, policy):
+    # convergence.md L275-L279: a losing branch remains eligible for a later
+    # pass while its fork_epoch is inside the rollback horizon measured from
+    # the live canonical tip and its state is at or after the retained anchor.
+    fork = branch_fork_epoch(branch)
+    return fork >= anchor and fork <= live_tip and (live_tip - fork) <= policy["max_rewind_commits"]
+
+
+def _owning_branches(msg, kind, commit_branch):
+    """Branches whose commit path contains (commit) or consumes (proposal) msg."""
+    owners = set()
+    if kind == "commit":
+        if msg.get("id") in commit_branch:
+            owners.add(commit_branch[msg["id"]])
+        elif msg.get("branch_id") is not None:
+            owners.add(msg["branch_id"])
+    else:
+        for cid in msg.get("consumed_by") or []:
+            if cid in commit_branch:
+                owners.add(commit_branch[cid])
+        for bid in msg.get("consumed_by_branches") or []:
+            owners.add(bid)
+    return owners
 
 
 def _classify(scenario, selection, variant):
@@ -234,7 +351,14 @@ def _classify(scenario, selection, variant):
         for c in b.get("commits") or []:
             if "id" in c:
                 commit_branch[c["id"]] = b.get("id")
-    ref_tip = _ref_tip_for_delivery(scenario, selection, v)
+    # The canonical tip after applying the selected branch. Dispositions are
+    # computed as part of the selected branch's projection (convergence.md
+    # L383-L390), and delivery uses "the canonical tip epoch"
+    # (retained-history.md L76).
+    live_tip = selection.get("winner_tip_epoch")
+    if live_tip is None:
+        live_tip = canonical_tip
+    live_tip = int(live_tip)
     dispositions = {}
     categories = {}
     events = []
@@ -248,6 +372,9 @@ def _classify(scenario, selection, variant):
         kind = msg.get("kind", "app")
         disp = None
         cat = None
+        detail = None
+        # errors.md L46-L55: branch-independent gates and local admission checks
+        # produce a rejection category and no convergence disposition.
         if msg.get("malformed"):
             disp, cat = None, "invalid_encoding"
         elif not msg.get("group_known", True):
@@ -259,65 +386,95 @@ def _classify(scenario, selection, variant):
         elif kind in ("commit", "proposal"):
             source_epoch = int(msg.get("source_epoch", 0))
             if source_epoch < anchor:
+                # convergence.md L402-L403; errors.md L98.
                 disp, cat = "stale", "BeyondAnchor"
             elif not msg.get("parent_present", True) or not msg.get("parent_auth_ok", True):
+                # errors.md L57-L60; convergence.md L212-L226 (expiry uses the
+                # client's current canonical tip and the authenticated source epoch).
                 if canonical_tip - source_epoch > policy["max_rewind_commits"]:
                     disp, cat = "stale", "deferred_expired"
                 else:
                     disp, cat = "deferred", "missing_parent_deferred"
             elif not msg.get("sender_sig_ok", True):
-                # Terminal MLS authentication failure: pre-convergence category, no disposition.
+                # errors.md L60-L61: terminal, no convergence disposition.
                 disp, cat = None, "invalid_signature"
             elif not msg.get("authz_ok", True):
-                # Parent-relative authorization failure: pre-convergence category, no disposition.
+                # errors.md L63-L68: terminal, no convergence disposition.
                 disp, cat = None, "authorization_failed"
             else:
-                fork = int(msg.get("fork_epoch", source_epoch))
-                if fork < anchor or fork > pass_base or (pass_base - fork) > policy["max_rewind_commits"]:
-                    disp, cat = "stale", "outside_rollback_horizon"
-                else:
-                    bid = commit_branch.get(mid)
-                    if bid is not None and bid != winner:
-                        # Commits retained only on a non-selected eligible branch are deferred
-                        # while that branch can still participate, and stale once permanently
-                        # ineligible under the live canonical tip.
-                        losing_branch = branch_by_id.get(bid) or {}
-                        losing_fork = branch_fork_epoch(losing_branch, v)
-                        live_tip = selection.get("winner_tip_epoch")
-                        if live_tip is None:
-                            live_tip = canonical_tip
-                        if (losing_fork < anchor or losing_fork > pass_base or
-                                int(live_tip) - losing_fork > policy["max_rewind_commits"]):
-                            disp, cat = "stale", "outside_rollback_horizon"
-                        else:
-                            disp, cat = "deferred", "losing_branch_deferred"
-                    else:
-                        disp, cat = "accepted", "accepted"
-        else:
-            if not msg.get("payload_valid", True):
-                disp, cat = "invalidated", "invalid_payload"
-            elif msg.get("payload_canonical") is False and v["payload_json"] == "byte_strict":
-                disp, cat = "invalidated", "noncanonical_json"
-            else:
-                dset = set(msg.get("decryptable_states") or [])
-                mls_epoch = int(msg.get("mls_epoch", canonical_tip))
-                winner_decrypt = msg.get("decryptable_on_canonical", False) or (winner is not None and winner in dset)
-                losing = [bid for bid in elig_ids if bid != winner and bid in dset]
-                if winner_decrypt:
-                    if mls_epoch > ref_tip:
-                        disp, cat = "deferred", "future_epoch"
-                    elif ref_tip - mls_epoch > policy["app_payload_past_epoch_limit"]:
-                        disp, cat = "stale", "BeyondAppRetention"
-                    else:
-                        disp, cat = "accepted", "accepted"
-                elif losing:
-                    # App messages decrypting only on losing branches are always invalidated
-                    # (convergence.md "Applying the selected branch"; errors.md disposition table).
-                    disp, cat = "invalidated", "losing_branch_invalidated"
-                elif winner is None and winner in dset:
+                owners = _owning_branches(msg, kind, commit_branch)
+                unknown = [o for o in owners if o not in branch_by_id]
+                if unknown:
+                    raise ScenarioError(f"message {mid}: unknown branch {unknown[0]}")
+                if winner is not None and winner in owners:
+                    # convergence.md L392, L395: selected path / consumed by selected commits.
                     disp, cat = "accepted", "accepted"
+                elif owners:
+                    # convergence.md L393-L394 (commits) and L396-L397 (proposals):
+                    # deferred while the non-selected branch can still participate
+                    # in a later pass, stale once permanently ineligible (L275-L279).
+                    if any(_later_pass_eligible(branch_by_id[o], anchor, live_tip, policy) for o in owners):
+                        disp, cat = "deferred", "losing_branch_deferred"
+                    else:
+                        disp, cat = "stale", "outside_rollback_horizon"
+                elif kind == "commit":
+                    # No branch attribution: a commit on the retained canonical
+                    # path shared by every candidate. Its own fork point must
+                    # still be inside the horizon (inbound-processing.md L102-L104).
+                    fork = int(msg.get("fork_epoch", source_epoch))
+                    if fork < anchor or fork > pass_base or (pass_base - fork) > policy["max_rewind_commits"]:
+                        disp, cat = "stale", "outside_rollback_horizon"
+                    else:
+                        disp, cat = "accepted", "accepted"
                 else:
-                    disp, cat = "invalidated", "undecryptable"
+                    # A proposal no commit has consumed is not part of, or
+                    # consumed by, the selected branch (errors.md L39), so it
+                    # is not accepted. It stays deferred while a commit at its
+                    # epoch could still consume it and is stale once the
+                    # canonical tip has passed its epoch (errors.md L40-L42).
+                    if source_epoch < live_tip:
+                        disp, cat = "stale", "proposal_epoch_passed"
+                    else:
+                        disp, cat = "deferred", "proposal_unconsumed"
+        else:
+            dset = set(msg.get("decryptable_states") or [])
+            mls_epoch = int(msg.get("mls_epoch", canonical_tip))
+            on_selected = bool(msg.get("decryptable_on_canonical", False)) or (winner is not None and winner in dset)
+            on_losing = [bid for bid in sorted(elig_ids, key=str) if bid != winner and bid in dset]
+            on_ineligible = [bid for bid in dset if bid in branch_by_id and bid not in elig_ids]
+            outside_window = live_tip - mls_epoch > policy["app_payload_past_epoch_limit"]
+            reject = payload_reject_reason(msg, v) if (on_selected or on_losing or on_ineligible) else None
+            if on_selected:
+                if mls_epoch > live_tip:
+                    # retained-history.md L81-L82.
+                    disp, cat = "deferred", "future_epoch"
+                elif outside_window:
+                    # retained-history.md L79; convergence.md L402.
+                    disp, cat = "stale", "BeyondAppRetention"
+                elif reject:
+                    # application-messages.md L56-L61: decoders MUST reject.
+                    # errors.md L18, L43, L75-L76, L81-L82: a rejection category, not a
+                    # disposition; `invalidated` is reserved for losing-branch
+                    # messages and nothing is delivered.
+                    disp, cat, detail = None, "invalid_encoding", reject
+                else:
+                    # convergence.md L398-L399.
+                    disp, cat = "accepted", "accepted"
+            elif reject:
+                disp, cat, detail = None, "invalid_encoding", reject
+            elif on_losing:
+                # convergence.md L400-L401; errors.md L43.
+                disp, cat = "invalidated", "losing_branch_invalidated"
+            elif on_ineligible:
+                # convergence.md L277-L278: retained-only inputs of a permanently
+                # ineligible branch become stale.
+                disp, cat = "stale", "ineligible_branch_only"
+            elif outside_window:
+                disp, cat = "stale", "BeyondAppRetention"
+            else:
+                # No retained state decrypts it and it has not expired:
+                # retained-history.md L81-L82; errors.md L40-L41.
+                disp, cat = "deferred", "no_decrypting_state"
         dispositions[mid] = disp
         categories[mid] = cat
         if disp == "accepted":
@@ -329,7 +486,7 @@ def _classify(scenario, selection, variant):
                 events.append({"type": "group_input_accepted", "message_id": mid})
         elif disp == "invalidated":
             invalidated.append(mid)
-            events.append({"type": "app_invalidated" if kind == "app" else "input_invalidated", "message_id": mid, "category": cat})
+            events.append({"type": "app_invalidated", "message_id": mid, "category": cat})
         elif disp == "stale":
             stale.append(mid)
             events.append({"type": "app_stale" if kind == "app" else "input_stale", "message_id": mid, "category": cat})
@@ -337,7 +494,10 @@ def _classify(scenario, selection, variant):
             deferred.append(mid)
             events.append({"type": "app_deferred" if kind == "app" else "input_deferred", "message_id": mid, "category": cat})
         elif disp is None and cat is not None:
-            events.append({"type": "input_rejected", "message_id": mid, "category": cat})
+            ev = {"type": "input_rejected", "message_id": mid, "category": cat}
+            if detail:
+                ev["reason"] = detail
+            events.append(ev)
     if winner is not None:
         events.append({"type": "group_state_changed", "branch_id": winner, "epoch": selection.get("winner_tip_epoch")})
     return {

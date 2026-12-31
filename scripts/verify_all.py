@@ -254,7 +254,7 @@ def build_aggregate_specs(root: Path):
         ("CHECK-CONFORMANCE-CORPUS", "conformance-corpus", ["python3", "scripts/generate_scenarios.py", "--check", "--json"], 60000),
         ("CHECK-REGRESSION-LEDGER", "regression-ledger", ["python3", "scripts/generate_regressions.py", "--check", "--json"], 120000),
         ("CHECK-MUTATION-GATE", "mutation-gate", ["python3", "scripts/mutation_gate.py", "--json", "--jobs", "8", "--timeout", "60"], 600000),
-        ("CHECK-INVARIANTS", "invariant-checks", ["python3", "scripts/invariant_checks.py", "--json", "--jobs", "8"], 300000),
+        ("CHECK-INVARIANTS", "invariant-checks", ["python3", "scripts/invariant_checks.py", "--json", "--jobs", "8"], 2400000),
         ("CHECK-TLA-DRIFT", "tla-drift", ["python3", "scripts/generate_tla.py", "--check", "--json"], 300000),
     ]
     specs = []
@@ -442,6 +442,7 @@ def execute_check(root: Path, spec: dict, baseline: dict, inputs: dict, inputs_d
                     "max_samples": (obj.get("bounds") or {}).get("max_samples"),
                     "max_steps": (obj.get("bounds") or {}).get("max_steps"),
                     "seed": (obj.get("bounds") or {}).get("seed"),
+                    "seeds": (obj.get("bounds") or {}).get("seeds"),
                     "exhaustive": (obj.get("bounds") or {}).get("exhaustive"),
                     "universal_claim": (obj.get("bounds") or {}).get("universal_claim"),
                 }
@@ -853,6 +854,9 @@ def run_verification(root: Path, baseline_arg: str, out_dir: Path | None, *, onl
         ok = (not errors) and (not mismatches)
         summary = {
             "ok": ok,
+            # A single-check replay is not a verification verdict for the tree.
+            "partial": bool(only),
+            "scope": ("single check " + only + "; not a full verification") if only else "full",
             "mode": mode,
             "baseline": baseline,
             "toolchain_digest": toolchain_digest,

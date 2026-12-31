@@ -16,7 +16,7 @@ import scenarios  # noqa: E402
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--count", type=int, default=100)
+    ap.add_argument("--count", type=int, default=180)
     ap.add_argument("--out-dir", default=str(ROOT / "conformance" / "corpus" / "generated"))
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--json", action="store_true")

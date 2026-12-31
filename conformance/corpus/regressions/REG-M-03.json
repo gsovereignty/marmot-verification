@@ -23,11 +23,8 @@
   "regression_id": "REG-M-03",
   "source_finding": "M-03",
   "specification_obligations": [
-    "protocol-core/convergence.md#applying-the-selected-branch@L384-L385/1",
-    "protocol-core/convergence.md#applying-the-selected-branch@L429-L432/4",
-    "protocol-core/convergence.md#candidate-branches@L226-L226/3",
-    "protocol-core/convergence.md#guarantees-and-assumptions@L16-L18/1",
-    "protocol-core/convergence.md#guarantees-and-assumptions@L24-L27/3"
+    "protocol-core/inbound-processing.md#delivered-app-payloads@L152-L153/1",
+    "protocol-core/retained-history.md#late-commits@L53-L54/2"
   ],
   "trace_or_test_path": "conformance/corpus/regressions/traces/REG-M-03.before.json"
 }

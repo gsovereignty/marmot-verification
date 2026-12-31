@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""AMB-REINIT-01: creator-private staged offers vs receiver-observable offer validity."""
+"""AMB-REINIT-01 (draft): creator-private staged offers vs receiver-observable offer validity.
+
+creator_private_staged: protocol-core/reinit.md L48-L50.
+receiver_observable:    protocol-core/reinit.md L258-L259.
+"""
 from __future__ import annotations
 from _common import compare_ambiguity
 

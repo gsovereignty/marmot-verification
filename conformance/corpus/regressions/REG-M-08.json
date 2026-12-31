@@ -23,14 +23,7 @@
   "regression_id": "REG-M-08",
   "source_finding": "M-08",
   "specification_obligations": [
-    "protocol-core/group-state.md#convergence-status@L206-L207/2",
-    "protocol-core/group-state.md#legal-transitions@L120-L121/1",
-    "protocol-core/group-state.md#legal-transitions@L128-L128/2",
-    "protocol-core/group-state.md#legal-transitions@L131-L131/4",
-    "protocol-core/group-state.md#legal-transitions@L140-L141/6",
-    "protocol-core/group-state.md#legal-transitions@L141-L142/7",
-    "protocol-core/group-state.md#lifecycle-states@L34-L34/3",
-    "protocol-core/group-state.md#local-actions-during-convergence@L213-L214/2"
+    "protocol-core/convergence.md#fork-detection@L167-L168/1"
   ],
   "trace_or_test_path": "conformance/corpus/regressions/traces/REG-M-08.before.json"
 }

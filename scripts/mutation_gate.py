@@ -179,9 +179,20 @@ def run_one(root: Path, quint: str, mutant: dict, prop: dict, timeout=60):
             blob = (r["stdout"] or "") + (r["stderr"] or "")
             has_failure_marker = ("failed" in blob.lower() or "failing" in blob.lower()
                                   or "violated" in blob.lower() or "error" in blob.lower())
+            # A kill is a witness expectation that stops holding: QNT508
+            # (assert), QNT511 (expect) or QNT513 (a step's guard is false).
+            # Any other runtime error (missing map key, out-of-bounds, ...)
+            # means the mutant broke evaluation, which says nothing about
+            # whether the property detects the behavioural change.
+            codes = set(re.findall(r"QNT\d{3}", blob))
+            expectation_codes = {"QNT508", "QNT511", "QNT513"}
             if r["exit_code"] not in (0, 1, 2, 3) or not has_failure_marker:
                 record["outcome"] = "failed"
                 record["detail"] = f"no genuine test failure marker (exit {r['exit_code']})"
+            elif codes - expectation_codes or not (codes & expectation_codes):
+                record["outcome"] = "failed"
+                record["detail"] = ("witness stopped on a runtime error, not an expectation failure: "
+                                    + (", ".join(sorted(codes)) or "no QNT code"))
             else:
                 record["outcome"] = "killed"
                 record["killed"] = True

@@ -1,0 +1,298 @@
+{
+  "events": [
+    {
+      "action_name": "init",
+      "nondeterminism_choices": {},
+      "observation_status": "observed",
+      "observations": {
+        "canonical_epoch": 8,
+        "canonical_state_projection_digest": "f2506cd72ff016f7f51a05e56a673428368c10986faae52448f44e7248008ec0",
+        "deferred": [],
+        "delivered": [],
+        "dispositions": {},
+        "event_records": [],
+        "invalidated": [],
+        "membership_admin_lifecycle_projection": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ]
+        },
+        "selected_branch_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "stale": []
+      },
+      "post_state_digest": "f2506cd72ff016f7f51a05e56a673428368c10986faae52448f44e7248008ec0",
+      "pre_state_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "refusal_category": null,
+      "semantic_inputs": {
+        "canonical": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1",
+            "p_a2"
+          ],
+          "state_id": "s0",
+          "tip_epoch": 8
+        },
+        "pass_base": 8,
+        "policy": {},
+        "retained_anchor": 3
+      },
+      "step_index": 0
+    },
+    {
+      "action_name": "add_branch",
+      "nondeterminism_choices": {},
+      "observation_status": "observed",
+      "observations": {
+        "canonical_epoch": 9,
+        "canonical_state_projection_digest": "b51a9b233ebe2002a25146eb9205fe0006e06ec5a1530e7d54639ba1a8276678",
+        "deferred": [],
+        "delivered": [],
+        "dispositions": {},
+        "event_records": [
+          {
+            "branch_id": "b1",
+            "epoch": 9,
+            "type": "group_state_changed"
+          }
+        ],
+        "invalidated": [],
+        "membership_admin_lifecycle_projection": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1"
+          ]
+        },
+        "selected_branch_digest": "60799eb29089f396fcde5286c6e1830601adf1c7c6a1049334f6701df998801c",
+        "stale": []
+      },
+      "post_state_digest": "b51a9b233ebe2002a25146eb9205fe0006e06ec5a1530e7d54639ba1a8276678",
+      "pre_state_digest": "f2506cd72ff016f7f51a05e56a673428368c10986faae52448f44e7248008ec0",
+      "refusal_category": null,
+      "semantic_inputs": {
+        "branch": {
+          "base_state": "s0",
+          "commits": [
+            {
+              "author": "p_a0",
+              "digest": 1,
+              "id": "b1c0",
+              "priority": "privileged"
+            }
+          ],
+          "fork_epoch": 8,
+          "id": "b1",
+          "result_admins": [
+            "p_a0"
+          ],
+          "result_lifecycle": "Stable",
+          "result_members": [
+            "p_a0",
+            "p_a1"
+          ],
+          "tip_committer": "p_a0",
+          "tip_digest": 1,
+          "tip_epoch": 9,
+          "tip_priority": "privileged",
+          "witnesses": []
+        }
+      },
+      "step_index": 1
+    },
+    {
+      "action_name": "add_message",
+      "nondeterminism_choices": {},
+      "observation_status": "observed",
+      "observations": {
+        "canonical_epoch": 9,
+        "canonical_state_projection_digest": "133776dd7dcee63a0df3e1bae7afbbd66f6055a39d02834c2c56049020b43745",
+        "deferred": [],
+        "delivered": [
+          "a1"
+        ],
+        "dispositions": {
+          "a1": "accepted"
+        },
+        "event_records": [
+          {
+            "message_id": "a1",
+            "type": "app_delivered"
+          },
+          {
+            "branch_id": "b1",
+            "epoch": 9,
+            "type": "group_state_changed"
+          }
+        ],
+        "invalidated": [],
+        "membership_admin_lifecycle_projection": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1"
+          ]
+        },
+        "selected_branch_digest": "60799eb29089f396fcde5286c6e1830601adf1c7c6a1049334f6701df998801c",
+        "stale": []
+      },
+      "post_state_digest": "133776dd7dcee63a0df3e1bae7afbbd66f6055a39d02834c2c56049020b43745",
+      "pre_state_digest": "b51a9b233ebe2002a25146eb9205fe0006e06ec5a1530e7d54639ba1a8276678",
+      "refusal_category": null,
+      "semantic_inputs": {
+        "message": {
+          "decryptable_states": [
+            "b1"
+          ],
+          "id": "a1",
+          "kind": "app",
+          "mls_epoch": 9,
+          "payload_canonical": false
+        }
+      },
+      "step_index": 2
+    },
+    {
+      "action_name": "resolve",
+      "nondeterminism_choices": {},
+      "observation_status": "observed",
+      "observations": {
+        "canonical_epoch": 9,
+        "canonical_state_projection_digest": "133776dd7dcee63a0df3e1bae7afbbd66f6055a39d02834c2c56049020b43745",
+        "deferred": [],
+        "delivered": [
+          "a1"
+        ],
+        "dispositions": {
+          "a1": "accepted"
+        },
+        "event_records": [
+          {
+            "message_id": "a1",
+            "type": "app_delivered"
+          },
+          {
+            "branch_id": "b1",
+            "epoch": 9,
+            "type": "group_state_changed"
+          }
+        ],
+        "invalidated": [],
+        "membership_admin_lifecycle_projection": {
+          "admins": [
+            "p_a0"
+          ],
+          "lifecycle": "Stable",
+          "members": [
+            "p_a0",
+            "p_a1"
+          ]
+        },
+        "selected_branch_digest": "60799eb29089f396fcde5286c6e1830601adf1c7c6a1049334f6701df998801c",
+        "stale": []
+      },
+      "post_state_digest": "133776dd7dcee63a0df3e1bae7afbbd66f6055a39d02834c2c56049020b43745",
+      "pre_state_digest": "133776dd7dcee63a0df3e1bae7afbbd66f6055a39d02834c2c56049020b43745",
+      "refusal_category": null,
+      "semantic_inputs": {
+        "pass_base": 8
+      },
+      "step_index": 3
+    }
+  ],
+  "final_state": {
+    "canonical_projection": {
+      "canonical": {
+        "admins": [
+          "p_a0"
+        ],
+        "epoch": 9,
+        "lifecycle": "Stable",
+        "members": [
+          "p_a0",
+          "p_a1"
+        ],
+        "selected_branch": "b1",
+        "state_id": "s0"
+      },
+      "categories": {
+        "a1": "accepted"
+      },
+      "deferred": [],
+      "delivered": [
+        "a1"
+      ],
+      "dispositions": {
+        "a1": "accepted"
+      },
+      "events": [
+        {
+          "message_id": "a1",
+          "type": "app_delivered"
+        },
+        {
+          "branch_id": "b1",
+          "epoch": 9,
+          "type": "group_state_changed"
+        }
+      ],
+      "invalidated": [],
+      "stale": []
+    },
+    "deferred": [],
+    "delivered": [
+      "a1"
+    ],
+    "dispositions": {
+      "a1": "accepted"
+    },
+    "invalidated": [],
+    "stale": [],
+    "state_digest": "133776dd7dcee63a0df3e1bae7afbbd66f6055a39d02834c2c56049020b43745",
+    "unobserved_fields": [],
+    "unreported": []
+  },
+  "header": {
+    "adapter_id": "reference-conforming-adapter",
+    "adapter_version": "1.0.0",
+    "implementation_commit": "reference-model",
+    "implementation_tree_digest": "not-applicable:reference-oracle-or-fixture",
+    "model_revision": "formal-verification-spec-v2",
+    "redaction_flags": {
+      "identities_pseudonymized": true,
+      "keys_and_signatures_redacted": true,
+      "live_ingestion": false,
+      "payload_plaintext_redacted": true,
+      "synthetic_only": true
+    },
+    "run_id": "run-69869896296f3deea91313e9",
+    "scenario_id": "neg-variant-selected-default",
+    "scenario_seed": 0,
+    "spec_commit": "2f213a42850c",
+    "supported_features": [
+      "convergence"
+    ],
+    "toolchain_digest": "40e348921cec1350f019e92f963cb8242faff63390e190d829593a15da93aeb7",
+    "unsupported_observations": [],
+    "variant_selection": {
+      "payload_json": "semantic_lax"
+    }
+  },
+  "schema_version": "2.0"
+}

@@ -68,6 +68,18 @@ def validate(root: Path = ROOT):
     for key in ("max_samples", "max_steps", "seed", "timeout_ms"):
         if not isinstance(inv.get(key), int) or inv.get(key) <= 0:
             errors.append(f"invariant_defaults.{key} must be a positive integer")
+    # Floors: a bound small enough to hide violations is not accepted.
+    MIN_SAMPLES, MIN_STEPS, MIN_SEEDS = 1000, 15, 3
+    if isinstance(inv.get("max_samples"), int) and inv["max_samples"] < MIN_SAMPLES:
+        errors.append(f"invariant_defaults.max_samples must be at least {MIN_SAMPLES}")
+    if isinstance(inv.get("max_steps"), int) and inv["max_steps"] < MIN_STEPS:
+        errors.append(f"invariant_defaults.max_steps must be at least {MIN_STEPS}")
+    seeds = inv.get("seeds")
+    if (not isinstance(seeds, list) or len(set(seeds)) < MIN_SEEDS
+            or not all(isinstance(x, int) and x > 0 for x in seeds)):
+        errors.append(f"invariant_defaults.seeds must list at least {MIN_SEEDS} distinct positive integers")
+    elif inv.get("seed") != seeds[0]:
+        errors.append("invariant_defaults.seed must equal the first entry of invariant_defaults.seeds")
     if inv.get("exhaustive") is not False:
         errors.append("invariant_defaults.exhaustive must be false (bounded simulation is non-exhaustive)")
     if inv.get("universal_claim") is not False:
@@ -111,8 +123,10 @@ def validate(root: Path = ROOT):
             for key in ("max_samples", "max_steps"):
                 if not isinstance(bounds.get(key), int) or bounds.get(key) <= 0:
                     errors.append(f"model {name} bounds.{key} must be a positive integer")
-                elif isinstance(inv.get(key), int) and bounds[key] > inv[key]:
-                    errors.append(f"model {name} bounds.{key} exceeds invariant_defaults.{key}")
+                elif isinstance(inv.get(key), int) and bounds[key] != inv[key]:
+                    # invariant_checks.py runs every model at invariant_defaults; a
+                    # different per-model figure would misreport what was executed.
+                    errors.append(f"model {name} bounds.{key} must equal invariant_defaults.{key}")
         if not isinstance(m.get("timeout_ms"), int) or m.get("timeout_ms") <= 0:
             errors.append(f"model {name} timeout_ms must be positive integer")
         if not isinstance(m.get("property_ids"), list):

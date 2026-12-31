@@ -23,7 +23,7 @@
   "regression_id": "REG-M-05",
   "source_finding": "M-05",
   "specification_obligations": [
-    "protocol-core/convergence.md#convergence-policy@L119-L120/14"
+    "protocol-core/convergence.md#candidate-branches@L226-L226/3"
   ],
   "trace_or_test_path": "conformance/corpus/regressions/traces/REG-M-05.before.json"
 }

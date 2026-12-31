@@ -12,7 +12,7 @@
   "expected_classification_before": "implementation_deviance",
   "implementation_expected_after_fix": "pass",
   "implementation_expected_before_fix": "fail",
-  "minimized_prefix_events_before": 4,
+  "minimized_prefix_events_before": 5,
   "model_default_property_result": "pass",
   "model_expected_result": "pass",
   "pinned_commits": {
@@ -22,9 +22,6 @@
   "property_id": "P-CONV-FORK-01",
   "regression_id": "REG-M-02",
   "source_finding": "M-02",
-  "specification_obligations": [
-    "protocol-core/convergence.md#convergence-policy@L51-L51/2",
-    "protocol-core/convergence.md#eligibility@L271-L271/1"
-  ],
+  "specification_obligations": [],
   "trace_or_test_path": "conformance/corpus/regressions/traces/REG-M-02.before.json"
 }

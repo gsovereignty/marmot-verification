@@ -160,16 +160,31 @@ def apply_defect_mode(trace, defect_mode, scenario=None, variant_selection=None)
             return trace
         return _mutate_disposition(trace, inv[0], "deferred", new_event_type="app_deferred", category="losing_branch_deferred")
 
-    if defect_mode in ("M-02", "M-10"):
+    if defect_mode == "M-02":
+        # Defect: the horizon is measured from the minimum epoch of the shared canonical prefix
+        # instead of the divergence epoch (convergence.md L236), so a branch that diverged inside
+        # the horizon is wrongly dropped and another branch is selected.
         if sc is None:
             raise ValueError("scenario required for defect mode " + defect_mode)
-        buggy = dict(vsel)
-        if defect_mode in ("M-02",):
-            buggy["fork_epoch_rule"] = "nested_parent"
-        elif defect_mode == "M-10":
-            buggy["delivery_tip"] = "previous_tip"
-        res = REF.process(sc, buggy)
-        return _apply_buggy_result(trace, res)
+        policy = dict(REF.DEFAULT_POLICY, **(sc.get("policy") or {}))
+        base = sc.get("pass_base", (sc.get("canonical") or {}).get("tip_epoch", 0))
+        buggy_sc = copy.deepcopy(sc)
+        buggy_sc["branches"] = [b for b in buggy_sc.get("branches") or []
+                                if base - b.get("prefix_min_epoch", b["fork_epoch"]) <= policy["max_rewind_commits"]]
+        if len(buggy_sc["branches"]) == len(sc.get("branches") or []):
+            return trace
+        return _apply_buggy_result(trace, REF.process(buggy_sc, vsel or None))
+
+    if defect_mode == "M-10":
+        # Defect: the delivery window is measured from the pre-apply canonical tip instead of the
+        # selected branch's tip (retained-history.md L76; convergence.md L383-L390), so an app
+        # message that is stale under the selected tip is delivered.
+        _, ev = _last_obs(trace)
+        stale_ids = [k for k, v in ev["observations"].get("dispositions", {}).items() if v == "stale"]
+        if not stale_ids:
+            return trace
+        return _mutate_disposition(trace, stale_ids[0], "accepted", new_event_type="app_delivered",
+                                   category="pre_apply_tip_window")
 
     if defect_mode == "M-01":
         msgs = [m for m in (sc or {}).get("messages", []) if m.get("kind") == "commit" and (not m.get("parent_present", True) or not m.get("parent_auth_ok", True))]

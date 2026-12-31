@@ -118,6 +118,13 @@ def main(argv=None):
     env['MAUDE_LIB'] = str(maude.parent)
     all_ok = True
     claims = []
+    unknown = sorted(set(args.claim) - {'C-SEC-03', 'C-SEC-02'})
+    if unknown:
+        # An unknown claim id must not pass with zero controls executed.
+        obj = {"schema_version": 1, "ok": False, "available": True, "status": "failed", "tool": "tamarin",
+               "error": "unknown claim id(s): " + ", ".join(unknown), "claims": []}
+        print(json.dumps(obj, indent=2, sort_keys=True) if args.json else obj["error"])
+        return 2
     for claim_id, theory_rel, muts_fn in [
         ('C-SEC-03', REINIT, reinit_mutants),
         ('C-SEC-02', CONV, conv_mutants),

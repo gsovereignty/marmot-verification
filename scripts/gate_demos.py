@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # RETIRED legacy entrypoint; kept only for historical reference.
+from __future__ import annotations
 import json as _json, sys as _sys
 if __name__ == "__main__":
     _msg = {"ok": False, "status": "retired", "script": "scripts/gate_demos.py", "replacement": "scripts/verify_all.py --mode tamper-tests",
@@ -15,7 +16,6 @@ Runs real gate scripts and negative controls; exits non-zero if any expected
 behavior is not observed. Any temporary file mutation is restored in finally
 and verified by SHA-256.
 """
-from __future__ import annotations
 import json, os, shutil, subprocess, sys, tempfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))

@@ -1,4 +1,16 @@
-# M3 — Identity, authorization, components, KeyPackages and ReInit (S3/S4)
+# M3 — Identity, authorization, components, KeyPackages and ReInit (S3/S4) — SUPERSEDED / HISTORICAL RECORD
+
+> **SUPERSEDED / HISTORICAL — NOT CURRENT EVIDENCE.** This is a legacy v1 milestone
+> record kept for history only. Evidence classes and statuses printed below
+> (`model-checked-bounded`, `proved-under-assumptions`, `implementation-tested`,
+> "active", "pass") describe the retired v1 claim register: the legacy claims are
+> `status: deprecated` (0 active) in `claims/claims/*.yaml`, the cited `evidence/`
+> directory is gitignored and absent from clean checkouts, TLC/Apalache/Lean/Tamarin
+> runs are not part of `scripts/verify_all.py`, and no implementation adapter is
+> exercised by this repository (the conformance suite is a reference-oracle
+> self-test). Nothing in this file is current assurance or implementation
+> conformance evidence. Current status: `spec/claims.yaml`,
+> `reports/coverage-report.md` and `audit-remediation.md`.
 
 Date: 2026-12-30 (UTC). S3 active claims are `model-checked-bounded`; S4 ReInit claims are proposed/draft (`C-REINIT-01`, `C-REINIT-02`, `C-SEC-03`) and cannot support active guarantees until protocol adoption. Model actions are atomic only at declared contract boundaries.
 

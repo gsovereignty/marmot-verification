@@ -1,0 +1,122 @@
+{
+  "events": [
+    {
+      "action_name": "reinit_validate",
+      "nondeterminism_choices": {},
+      "observation_status": "observed",
+      "observations": {
+        "canonical_epoch": 0,
+        "canonical_state_projection_digest": "ee5d6de29291edc92499901fc518fb4aee73927d5e7dd742fe6285d4e24a217b",
+        "deferred": [],
+        "delivered": [],
+        "dispositions": {
+          "reinit": "invalid"
+        },
+        "event_records": [
+          {
+            "reason": "required_8011_absent",
+            "type": "reinit_offer",
+            "valid": false
+          }
+        ],
+        "invalidated": [],
+        "membership_admin_lifecycle_projection": {
+          "admins": [],
+          "lifecycle": "Stable",
+          "members": []
+        },
+        "selected_branch_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "stale": []
+      },
+      "post_state_digest": "ee5d6de29291edc92499901fc518fb4aee73927d5e7dd742fe6285d4e24a217b",
+      "pre_state_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "refusal_category": null,
+      "semantic_inputs": {
+        "abandonment_deadline_passed": false,
+        "new_extensions_ok": true,
+        "observable_required_8011": false,
+        "receiver_own_offer_authenticated": true,
+        "staged_offers": [
+          {
+            "creator_private": true,
+            "leaf_node_8011_valid": true,
+            "old_leaf_bound": true
+          }
+        ],
+        "welcome_predecessor_ok": true
+      },
+      "step_index": 0
+    }
+  ],
+  "final_state": {
+    "canonical_projection": {
+      "canonical": {
+        "admins": [],
+        "epoch": 0,
+        "lifecycle": "Stable",
+        "members": [],
+        "selected_branch": null,
+        "state_id": "reinit_offer"
+      },
+      "deferred": [],
+      "delivered": [],
+      "dispositions": {
+        "reinit": "invalid"
+      },
+      "domain": "reinit_offer",
+      "domain_events": [
+        {
+          "reason": "required_8011_absent",
+          "type": "reinit_offer",
+          "valid": false
+        }
+      ],
+      "events": [
+        {
+          "reason": "required_8011_absent",
+          "type": "reinit_offer",
+          "valid": false
+        }
+      ],
+      "invalidated": [],
+      "stale": []
+    },
+    "deferred": [],
+    "delivered": [],
+    "dispositions": {
+      "reinit": "invalid"
+    },
+    "invalidated": [],
+    "stale": [],
+    "state_digest": "ee5d6de29291edc92499901fc518fb4aee73927d5e7dd742fe6285d4e24a217b",
+    "unobserved_fields": [],
+    "unreported": []
+  },
+  "header": {
+    "adapter_id": "reference-conforming-adapter",
+    "adapter_version": "1.0.0",
+    "implementation_commit": "reference-model",
+    "implementation_tree_digest": "not-applicable:reference-oracle-or-fixture",
+    "model_revision": "formal-verification-spec-v2",
+    "redaction_flags": {
+      "identities_pseudonymized": true,
+      "keys_and_signatures_redacted": true,
+      "live_ingestion": false,
+      "payload_plaintext_redacted": true,
+      "synthetic_only": true
+    },
+    "run_id": "run-78fb098dcc7b6362bba4f496",
+    "scenario_id": "neg-variant-selected-reinit",
+    "scenario_seed": 0,
+    "spec_commit": "2f213a42850c",
+    "supported_features": [
+      "reinit"
+    ],
+    "toolchain_digest": "40e348921cec1350f019e92f963cb8242faff63390e190d829593a15da93aeb7",
+    "unsupported_observations": [],
+    "variant_selection": {
+      "reinit_offer": "receiver_observable"
+    }
+  },
+  "schema_version": "2.0"
+}

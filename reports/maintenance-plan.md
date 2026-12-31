@@ -1,4 +1,16 @@
-# Maintenance plan, ownership and handover
+# Maintenance plan, ownership and handover — SUPERSEDED / HISTORICAL RECORD
+
+> **SUPERSEDED / HISTORICAL — NOT CURRENT EVIDENCE.** This is a legacy v1 milestone
+> record kept for history only. Evidence classes and statuses printed below
+> (`model-checked-bounded`, `proved-under-assumptions`, `implementation-tested`,
+> "active", "pass") describe the retired v1 claim register: the legacy claims are
+> `status: deprecated` (0 active) in `claims/claims/*.yaml`, the cited `evidence/`
+> directory is gitignored and absent from clean checkouts, TLC/Apalache/Lean/Tamarin
+> runs are not part of `scripts/verify_all.py`, and no implementation adapter is
+> exercised by this repository (the conformance suite is a reference-oracle
+> self-test). Nothing in this file is current assurance or implementation
+> conformance evidence. Current status: `spec/claims.yaml`,
+> `reports/coverage-report.md` and `audit-remediation.md`.
 
 Date: 2026-12-30 (UTC). Resolves T6.1-T6.4/T6.6. The plan is active for local operations; external GitHub enablement/notifications are maintainer actions.
 

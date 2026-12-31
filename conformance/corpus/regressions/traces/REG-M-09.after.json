@@ -113,10 +113,7 @@
       "reinit"
     ],
     "toolchain_digest": "40e348921cec1350f019e92f963cb8242faff63390e190d829593a15da93aeb7",
-    "unsupported_observations": [],
-    "variant_selection": {
-      "reinit_offer": "creator_private_staged"
-    }
+    "unsupported_observations": []
   },
   "schema_version": "2.0"
 }

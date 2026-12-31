@@ -23,7 +23,8 @@
   "regression_id": "REG-M-04",
   "source_finding": "M-04",
   "specification_obligations": [
-    "protocol-core/convergence.md#convergence-policy@L119-L120/14"
+    "protocol-core/convergence.md#app-payload-witnesses@L288-L290/1",
+    "protocol-core/retained-history.md#app-payload-retention@L79-L79/1"
   ],
   "trace_or_test_path": "conformance/corpus/regressions/traces/REG-M-04.before.json"
 }

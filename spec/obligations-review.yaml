@@ -1,4 +1,19 @@
-schema_version: 1
+schema_version: 2
+# Heuristic obligation -> property candidate mapping. NOT a review record.
+#
+# Every rule names one upstream document and one exact, case-sensitive,
+# word-bounded phrase taken from the sentence it is meant to match (the `note`
+# gives the upstream line when the rule was written). scripts/spec_registry.py
+# rejects a rule that matches no sentence or more than `max_matches` sentences
+# (default 1), so a rule cannot silently spread over a document. There are no
+# family-wide rules: a rule lists only the properties whose statement is about
+# that sentence.
+#
+# A matched obligation is `disposition: mapped` with `mapping.reviewed: false`
+# and `mapping.assurance_counted: false`. Nobody has reviewed these pairings;
+# "mapped" means "a property exists that may bear on this sentence", nothing
+# more. Obligations in draft documents are never mapped (candidates only).
+# Properties with no matching sentence simply own no obligations.
 default_owner: spec-maintainers
 default_uncovered:
   reason: "Normative requirement is not yet mechanized in the executable model slices; tracked as an explicit uncovered obligation and never counted as assurance."
@@ -6,98 +21,167 @@ default_uncovered:
   expiry: "2027-06-30"
 rules:
   - path_regex: "^protocol-core/convergence\\.md$"
-    sentence_regex: "fork_epoch|fork epoch|diverged|fork and still be eligible|outside that horizon"
-    property_ids: [P-CONV-FORK-01]
-  - path_regex: "^protocol-core/convergence\\.md$"
-    sentence_regex: "parent|authorization failure|transport-provided parent"
-    property_ids: [P-CONV-PARENT-01]
-  - path_regex: "^protocol-core/convergence\\.md$"
-    sentence_regex: "witness|quorum"
-    property_ids: [P-CONV-WITNESS-01, P-WIT-QUORUM-01, P-WIT-DISTINCT-01, P-WIT-WINDOW-01]
-  - path_regex: "^protocol-core/convergence\\.md$"
-    sentence_regex: "source_epoch|source epoch|expir|clock|deferred commit"
-    property_ids: [P-CONV-CLOCK-01, P-CONV-SOURCE-EPOCH-01]
-  - path_regex: "^protocol-core/convergence\\.md$"
-    sentence_regex: "disposition|stale|invalidat|losing|withdraw|defer|deferred"
-    property_ids: [P-CONV-DISP-01]
-  - path_regex: "^protocol-core/convergence\\.md$"
-    sentence_regex: "same retained anchor|same convergence policy|safety|arrival order|local scheduling|device speed|frozen authenticated"
+    sentence_regex: "\\bsame retained anchor, use the same convergence policy\\b"
     property_ids: [P-CONV-AGREE-01]
+    note: "L16 same anchor+policy+batch select the same branch"
   - path_regex: "^protocol-core/convergence\\.md$"
-    sentence_regex: "partition|divid|bounded passes|eventual canonical"
-    property_ids: [P-CONV-PART-01]
+    sentence_regex: "\\bresolve the same frozen batch differently\\b"
+    property_ids: [P-CONV-AGREE-01]
+    note: "L119 device speed must not change resolution"
   - path_regex: "^protocol-core/convergence\\.md$"
-    sentence_regex: "select|winner|comparison|comparison order|tie|priority|eligib|effective_commit_depth|raw_commit_depth|commit depth"
-    property_ids: [P-CONV-ORDER-01, P-CONV-AGREE-01]
-  - path_regex: "^protocol-core/convergence\\.md$"
-    sentence_regex: "appl|settle|delay|quiescen|deadline|progress"
+    sentence_regex: "\\bMUST eventually reach equivalent canonical protocol state\\b"
     property_ids: [P-CONV-LIVE-01]
+    note: "L24 eventual convergence; property is a bounded safety check only"
+  - path_regex: "^protocol-core/convergence\\.md$"
+    sentence_regex: "\\bacross different bounded passes MUST NOT change the eventual canonical result\\b"
+    property_ids: [P-CONV-PART-01]
+    note: "L139 pass partitioning"
+  - path_regex: "^protocol-core/convergence\\.md$"
+    sentence_regex: "\\bMUST NOT enter candidate validity or the branch score\\b"
+    property_ids: [P-CONV-ORDER-01]
+    note: "L136 arrival time not an input"
+  - path_regex: "^protocol-core/convergence\\.md$"
+    sentence_regex: "\\bMUST NOT participate in branch selection\\b"
+    property_ids: [P-CONV-ORDER-01]
+    note: "L351 arrival order not an input"
+  - path_regex: "^protocol-core/convergence\\.md$"
+    sentence_regex: "\\bcurrent absence of that parent\\b"
+    property_ids: [P-CONV-PARENT-01]
+    note: "L209 missing parent is not terminal"
+  - path_regex: "^protocol-core/convergence\\.md$"
+    sentence_regex: "\\bMUST NOT trust transport-provided parent metadata\\b"
+    property_ids: [P-CONV-PARENT-01]
+    note: "L231"
+  - path_regex: "^protocol-core/convergence\\.md$"
+    sentence_regex: "\\breclassifies the Commit as stale\\b"
+    property_ids: [P-CONV-SOURCE-EPOCH-01, P-RET-RECLASS-01]
+    note: "L226 deferred-commit expiry"
+  - path_regex: "^protocol-core/convergence\\.md$"
+    sentence_regex: "\\bA witness MUST also be inside the retained app-payload window\\b"
+    property_ids: [P-WIT-WINDOW-01, P-CONV-CLOCK-01]
+    note: "L288 witness window uses candidate tip"
+  - path_regex: "^protocol-core/convergence\\.md$"
+    sentence_regex: "\\bnumber of branch epochs that MUST meet sender quorum\\b"
+    property_ids: [P-WIT-QUORUM-01]
+    note: "L60"
+  - path_regex: "^protocol-core/convergence\\.md$"
+    sentence_regex: "\\bmaximum commit-depth boost a branch MAY receive from witness quorum\\b"
+    property_ids: [P-CONV-WITNESS-01]
+    note: "L61 bounded override"
+  - path_regex: "^protocol-core/convergence\\.md$"
+    sentence_regex: "\\bMUST NOT let a branch beat an arbitrarily longer valid commit branch\\b"
+    property_ids: [P-CONV-WITNESS-01]
+    note: "L327"
+  - path_regex: "^protocol-core/convergence\\.md$"
+    sentence_regex: "\\bMUST enter `Recovering` and open a bounded convergence pass\\b"
+    property_ids: [P-LIFE-RECOVER-01]
+    note: "L167"
   - path_regex: "^protocol-core/inbound-processing\\.md$"
-    sentence_regex: "stale|older|retained history|BeyondAnchor"
-    property_ids: [P-INB-STALE-01]
+    sentence_regex: "\\bdecrypts only on a losing branch MUST be reported as invalidated\\b"
+    property_ids: [P-CONV-DISP-01]
+    note: "L152"
   - path_regex: "^protocol-core/inbound-processing\\.md$"
-    sentence_regex: "parent|defer|missing"
+    sentence_regex: "\\bDeferred input MUST be retried\\b"
     property_ids: [P-INB-DEFER-01]
+    note: "L91"
   - path_regex: "^protocol-core/inbound-processing\\.md$"
-    sentence_regex: "signature|authorization|authoriz|authz|authenticat|identity"
-    property_ids: [P-INB-AUTH-01]
+    sentence_regex: "\\bMAY defer recovered Marmot protocol input\\b"
+    property_ids: [P-INB-DEFER-01]
+    note: "L82"
+  - path_regex: "^protocol-core/inbound-processing\\.md$"
+    sentence_regex: "\\bInput that cannot affect the group MUST receive a stale disposition\\b"
+    property_ids: [P-INB-STALE-01]
+    note: "L96"
+  - path_regex: "^protocol-core/inbound-processing\\.md$"
+    sentence_regex: "\\bStale input MUST NOT mutate canonical group state\\b"
+    property_ids: [P-INB-STALE-01]
+    note: "L109"
   - path_regex: "^protocol-core/retained-history\\.md$"
-    sentence_regex: "anchor|retained history|beyond|stale"
-    property_ids: [P-RET-ANCHOR-01]
+    sentence_regex: "\\bolder than the retained anchor, the commit MUST receive a stale disposition\\b"
+    property_ids: [P-RET-ANCHOR-01, P-INB-STALE-01, P-CONV-DISP-01]
+    note: "L53 BeyondAnchor"
   - path_regex: "^protocol-core/retained-history\\.md$"
-    sentence_regex: "application|payload|window|delivery"
-    property_ids: [P-RET-APPWIN-01]
-  - path_regex: "^protocol-core/retained-history\\.md$"
-    sentence_regex: "defer|reclass|expir|late commit|prun"
-    property_ids: [P-RET-RECLASS-01]
-  - path_regex: "^protocol-core/group-state\\.md$"
-    sentence_regex: "lifecycle|Recovering|Stable|Disbanded|Reinitialized|terminal|present|Merging|PendingPublish"
-    property_ids: [P-LIFE-RECOVER-01, P-LIFE-TERM-01, P-LIFE-TRANS-01, P-LIFE-SUPPRESS-01]
-  - path_regex: "^app-components/group-lifecycle-v1\\.md$"
-    sentence_regex: "enable|required|0x800c"
-    property_ids: [P-AUTHZ-AUTH-01, P-COMP-ACT-01, P-COMP-UNKNOWN-01]
-  - path_regex: "^app-components/group-lifecycle-v1\\.md$"
-    sentence_regex: "disband|inline|standalone|by-reference|terminal|Recovering"
-    property_ids: [P-AUTHZ-AUTH-01, P-AUTHZ-TERMINAL-01, P-LIFE-TERM-01]
-  - path_regex: "^protocol-core/reinit\\.md$"
-    sentence_regex: "offer|deadline|abandon|new_extensions|old_leaf|resumption_psk"
-    property_ids: [P-REINIT-DEADLINE-01, P-REINIT-ATOMIC-01]
-  - path_regex: "^protocol-core/reinit\\.md$"
-    sentence_regex: "Welcome|predecessor|0x8010|old_group_id|epoch 1|Epoch 1"
-    property_ids: [P-REINIT-WELCOME-01]
-  - path_regex: "^features/group-reinit\\.md$"
-    sentence_regex: "offer|deadline|abandon|new_extensions|old_leaf|staged"
-    property_ids: [P-REINIT-DEADLINE-01, P-REINIT-ATOMIC-01]
-  - path_regex: "^features/group-reinit\\.md$"
-    sentence_regex: "Welcome|predecessor|0x8010|epoch 1|Epoch 1"
-    property_ids: [P-REINIT-WELCOME-01]
-  - path_regex: "^app-components/group-reinit-v1\\.md$"
-    sentence_regex: "offer|deadline|abandon|new_extensions|old_leaf|Welcome|predecessor|0x8010"
-    property_ids: [P-REINIT-DEADLINE-01, P-REINIT-WELCOME-01, P-REINIT-ATOMIC-01]
+    sentence_regex: "\\boutside the retained app-payload window MUST expire\\b"
+    property_ids: [P-RET-APPWIN-01, P-CONV-CLOCK-01]
+    note: "L79"
   - path_regex: "^protocol-core/member-departure\\.md$"
-    sentence_regex: "SelfRemove|committer|leaving|admin|source-epoch|source epoch|removal"
-    property_ids: [P-AUTHZ-AUTH-01, P-AUTHZ-COUPLE-01, P-AUTHZ-DISP-01, P-AUTHZ-TERMINAL-01]
+    sentence_regex: "\\bMUST NOT synthesize a separate member-removal row\\b"
+    property_ids: [P-LIFE-SUPPRESS-01]
+    note: "L239"
+  - path_regex: "^protocol-core/member-departure\\.md$"
+    sentence_regex: "\\bA non-admin member MAY self-remove\\b"
+    property_ids: [P-AUTHZ-AUTH-01]
+    note: "L52"
+  - path_regex: "^protocol-core/member-departure\\.md$"
+    sentence_regex: "\\bThe leaving member MUST NOT commit its own SelfRemove proposal\\b"
+    property_ids: [P-AUTHZ-AUTH-01]
+    note: "L69"
+  - path_regex: "^protocol-core/member-departure\\.md$"
+    sentence_regex: "\\bA SelfRemove-only Commit MAY reference\\b"
+    property_ids: [P-AUTHZ-AUTH-01]
+    note: "L138 SelfRemove-only shape"
+  - path_regex: "^app-components/group-lifecycle-v1\\.md$"
+    sentence_regex: "\\bA disband update MUST be inline in the Commit that realizes it\\b"
+    property_ids: [P-AUTHZ-AUTH-01]
+    note: "L57"
+  - path_regex: "^app-components/group-lifecycle-v1\\.md$"
+    sentence_regex: "\\bOnce required, this component MUST remain present and required\\b"
+    property_ids: [P-AUTHZ-COUPLE-01]
+    note: "L52"
   - path_regex: "^app-components/admin-policy-v1\\.md$"
-    sentence_regex: "admin|SelfRemove|committer|source-epoch|source epoch|coupl|remove|grant|revoke"
-    property_ids: [P-AUTHZ-AUTH-01, P-AUTHZ-COUPLE-01, P-AUTHZ-DISP-01, P-AUTHZ-TERMINAL-01]
-  - path_regex: "^foundation/application-messages\\.md$"
-    sentence_regex: "duplicate|sig|unknown|canonical|JSON|id|payload|member"
-    property_ids: [P-PAY-CANON-01, P-PAY-STRUCT-01, P-PAY-WITNESS-01]
-  - path_regex: "^foundation/canonical-encoding\\.md$"
-    sentence_regex: "duplicate|sig|unknown|canonical|JSON|id|payload|re-encod|re-encoding|decode"
-    property_ids: [P-PAY-CANON-01, P-PAY-STRUCT-01, P-PAY-WITNESS-01]
-  - path_regex: "^features/agents-in-chats\\.md$"
-    sentence_regex: "repeated|tag|phase|turn|extra|element|second"
-    property_ids: [P-AGENT-TAG-01]
-  - path_regex: "^features/agents-in-chats\\.md$"
-    sentence_regex: "account key|66|64 lowercase|rights|holder|hexadecimal|case"
-    property_ids: [P-AGENT-KEY-01]
-  - path_regex: "^features/agents-in-chats\\.md$"
-    sentence_regex: "setting|options|absent|default empty|fabricat"
-    property_ids: [P-AGENT-SETTING-01]
+    sentence_regex: "\\bremoves an account's last member leaf MUST also remove that account's key from `admins`"
+    property_ids: [P-AUTHZ-COUPLE-01]
+    note: "L37"
+  - path_regex: "^app-components/admin-policy-v1\\.md$"
+    sentence_regex: "\\bOnly an active admin MAY (?:send a standalone admin policy update proposal|commit an admin policy update)\\b"
+    property_ids: [P-AUTHZ-AUTH-01]
+    max_matches: 2
+    note: "L84, L86"
+  - path_regex: "^app-components/admin-policy-v1\\.md$"
+    sentence_regex: "\\bthe committer of a SelfRemove proposal MUST NOT be the leaving member\\b"
+    property_ids: [P-AUTHZ-AUTH-01]
+    note: "L134"
   - path_regex: "^app-components/README\\.md$"
-    sentence_regex: "component|activation|required|unknown|update|support"
-    property_ids: [P-COMP-ACT-01, P-COMP-UNKNOWN-01, P-COMP-DET-01]
+    sentence_regex: "\\bdoes not support every required component id MUST NOT join the group\\b"
+    property_ids: [P-COMP-ACT-01]
+    note: "L121"
+  - path_regex: "^app-components/README\\.md$"
+    sentence_regex: "\\bThe replacement MUST still advertise every component id the group requires\\b"
+    property_ids: [P-COMP-ACT-01]
+    note: "L147"
+  - path_regex: "^app-components/README\\.md$"
+    sentence_regex: "\\bEvery non-blank resulting leaf, including each unchanged leaf, MUST advertise the id\\b"
+    property_ids: [P-COMP-ACT-01]
+    note: "L172"
+  - path_regex: "^app-components/README\\.md$"
+    sentence_regex: "\\bMUST reject an unsupported or forbidden requirement even if no entry exists\\b"
+    property_ids: [P-COMP-UNKNOWN-01]
+    note: "L352"
+  - path_regex: "^app-components/README\\.md$"
+    sentence_regex: "\\bUpdate rules MUST be deterministic\\b"
+    property_ids: [P-COMP-DET-01]
+    note: "L278"
   - path_regex: "^app-components/account-devices-v1\\.md$"
-    sentence_regex: "component|activation|required|unknown|update|support"
-    property_ids: [P-COMP-ACT-01, P-COMP-UNKNOWN-01, P-COMP-DET-01]
+    sentence_regex: "\\bevery current leaf in it MUST advertise `0x800d`"
+    property_ids: [P-COMP-ACT-01]
+    note: "L109"
+  - path_regex: "^foundation/application-messages\\.md$"
+    sentence_regex: "^Decoders MUST reject a payload that:"
+    property_ids: [P-PAY-STRUCT-01]
+    note: "L56 structural rejection list"
+  - path_regex: "^foundation/canonical-encoding\\.md$"
+    sentence_regex: "\\bMUST reject input whose bytes differ from the canonical re-encoding of the decoded value\\b"
+    property_ids: [P-PAY-CANON-01]
+    note: "L84"
+  - path_regex: "^foundation/canonical-encoding\\.md$"
+    sentence_regex: "\\bA decoder MUST NOT trim, case-fold, normalize, deduplicate, reorder\\b"
+    property_ids: [P-PAY-CANON-01]
+    note: "L85"
+  - path_regex: "^protocol-core/reinit\\.md$"
+    sentence_regex: "`ReInitInfo\\.resumption_psk_secret` MUST be bounded by\\b"
+    property_ids: [P-REINIT-ATOMIC-01]
+    note: "L235 draft"
+  - path_regex: "^protocol-core/reinit\\.md$"
+    sentence_regex: "\\buntrusted external non-`ReInit` `Welcome`s\\b"
+    property_ids: [P-REINIT-WELCOME-01]
+    note: "L202 draft"

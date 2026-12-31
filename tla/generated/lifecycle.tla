@@ -3,55 +3,120 @@
 EXTENDS Integers, Sequences, FiniteSets, TLC, Apalache, Variants
 
 (*
-  @type: (((Int -> Set(Int)), Int, Int) => (Int -> Set(Int)));
+  @type: (() => Str);
 *)
-addEdge(edges_163, src_163, dst_163) ==
-  IF src_163 \in DOMAIN edges_163
-  THEN LET (*@type: (() => (Int -> Set(Int))); *) __quint_var0 == edges_163 IN
-  LET (*@type: (() => Set(Int)); *) __quint_var1 == DOMAIN __quint_var0 IN
+LocalAccount == "me"
+
+(*
+  @type: (({ candidates: Set(Str), canonical_epoch: Int, epoch_events: Seq({ cause: Str, state: Int }), evidence: Set(Int), history: Seq({ candidates: Set(Str), cause: Str, dst: Int, src: Int }), lifecycle: Int, membership_outcomes: Set(Int), nextCommit: Int, notifications: Seq({ commit: Int, kind: Str }), pending_commit: Bool, presentation_runs: Int, realized: (Int -> { commit: Int, disband: Bool, local_removed: Bool, removed: Set(Str) }), retained: Set(Str), rows: Seq({ commit: Int, kind: Str, subject: Str }), terminal_epoch: Int, traffic: Seq({ kind: Str, outcome: Str, state: Int }) }, Int, Str) => { candidates: Set(Str), canonical_epoch: Int, epoch_events: Seq({ cause: Str, state: Int }), evidence: Set(Int), history: Seq({ candidates: Set(Str), cause: Str, dst: Int, src: Int }), lifecycle: Int, membership_outcomes: Set(Int), nextCommit: Int, notifications: Seq({ commit: Int, kind: Str }), pending_commit: Bool, presentation_runs: Int, realized: (Int -> { commit: Int, disband: Bool, local_removed: Bool, removed: Set(Str) }), retained: Set(Str), rows: Seq({ commit: Int, kind: Str, subject: Str }), terminal_epoch: Int, traffic: Seq({ kind: Str, outcome: Str, state: Int }) });
+*)
+moved(st_109, dst_109, cause_109) ==
   [
-    __quint_var2 \in {src_163} \union __quint_var1 |->
-      IF __quint_var2 = src_163
-      THEN edges_163[src_163] \union {dst_163}
-      ELSE (__quint_var0)[__quint_var2]
+    [
+      st_109 EXCEPT
+        !["history"] =
+          Append(st_109["history"], [src |-> st_109["lifecycle"],
+            dst |-> dst_109,
+            cause |-> cause_109,
+            candidates |-> st_109["candidates"]])
+    ] EXCEPT
+      !["lifecycle"] = dst_109
   ]
-  ELSE LET (*@type: (() => (Int -> Set(Int))); *) __quint_var3 == edges_163 IN
-  LET (*@type: (() => Set(Int)); *) __quint_var4 == DOMAIN __quint_var3 IN
+
+(*
+  @type: (({ candidates: Set(Str), canonical_epoch: Int, epoch_events: Seq({ cause: Str, state: Int }), evidence: Set(Int), history: Seq({ candidates: Set(Str), cause: Str, dst: Int, src: Int }), lifecycle: Int, membership_outcomes: Set(Int), nextCommit: Int, notifications: Seq({ commit: Int, kind: Str }), pending_commit: Bool, presentation_runs: Int, realized: (Int -> { commit: Int, disband: Bool, local_removed: Bool, removed: Set(Str) }), retained: Set(Str), rows: Seq({ commit: Int, kind: Str, subject: Str }), terminal_epoch: Int, traffic: Seq({ kind: Str, outcome: Str, state: Int }) }, Str) => { candidates: Set(Str), canonical_epoch: Int, epoch_events: Seq({ cause: Str, state: Int }), evidence: Set(Int), history: Seq({ candidates: Set(Str), cause: Str, dst: Int, src: Int }), lifecycle: Int, membership_outcomes: Set(Int), nextCommit: Int, notifications: Seq({ commit: Int, kind: Str }), pending_commit: Bool, presentation_runs: Int, realized: (Int -> { commit: Int, disband: Bool, local_removed: Bool, removed: Set(Str) }), retained: Set(Str), rows: Seq({ commit: Int, kind: Str, subject: Str }), terminal_epoch: Int, traffic: Seq({ kind: Str, outcome: Str, state: Int }) });
+*)
+bumped(st_137, cause_137) ==
   [
-    __quint_var5 \in {src_163} \union __quint_var4 |->
-      IF __quint_var5 = src_163 THEN {dst_163} ELSE (__quint_var3)[__quint_var5]
+    [ st_137 EXCEPT !["canonical_epoch"] = st_137["canonical_epoch"] + 1 ] EXCEPT
+      !["epoch_events"] =
+        Append(st_137["epoch_events"], [cause |-> cause_137,
+          state |-> st_137["lifecycle"]])
+  ]
+
+(*
+  @type: (({ candidates: Set(Str), canonical_epoch: Int, epoch_events: Seq({ cause: Str, state: Int }), evidence: Set(Int), history: Seq({ candidates: Set(Str), cause: Str, dst: Int, src: Int }), lifecycle: Int, membership_outcomes: Set(Int), nextCommit: Int, notifications: Seq({ commit: Int, kind: Str }), pending_commit: Bool, presentation_runs: Int, realized: (Int -> { commit: Int, disband: Bool, local_removed: Bool, removed: Set(Str) }), retained: Set(Str), rows: Seq({ commit: Int, kind: Str, subject: Str }), terminal_epoch: Int, traffic: Seq({ kind: Str, outcome: Str, state: Int }) }, { commit: Int, disband: Bool, local_removed: Bool, removed: Set(Str) }) => { candidates: Set(Str), canonical_epoch: Int, epoch_events: Seq({ cause: Str, state: Int }), evidence: Set(Int), history: Seq({ candidates: Set(Str), cause: Str, dst: Int, src: Int }), lifecycle: Int, membership_outcomes: Set(Int), nextCommit: Int, notifications: Seq({ commit: Int, kind: Str }), pending_commit: Bool, presentation_runs: Int, realized: (Int -> { commit: Int, disband: Bool, local_removed: Bool, removed: Set(Str) }), retained: Set(Str), rows: Seq({ commit: Int, kind: Str, subject: Str }), terminal_epoch: Int, traffic: Seq({ kind: Str, outcome: Str, state: Int }) });
+*)
+present(st_276, r_276) ==
+  LET (*
+    @type: (() => Bool);
+  *)
+  already == r_276["commit"] \in DOMAIN (st_276["realized"])
+  IN
+  LET (*
+    @type: (() => Seq({ commit: Int, kind: Str, subject: Str }));
+  *)
+  newRows ==
+    IF r_276["disband"]
+    THEN <<
+      [kind |-> "group_disbanded", commit |-> r_276["commit"], subject |-> ""]
+    >>
+    ELSE (LET (*
+      @type: ((Seq({ commit: Int, kind: Str, subject: Str }), Str) => Seq({ commit: Int, kind: Str, subject: Str }));
+    *)
+    __QUINT_LAMBDA0(acc_185, m_185) ==
+      Append(acc_185, [kind |-> "member_removed",
+        commit |-> r_276["commit"],
+        subject |-> m_185])
+    IN
+    ApaFoldSet(__QUINT_LAMBDA0, <<>>, r_276["removed"]))
+  IN
+  LET (*
+    @type: (() => { candidates: Set(Str), canonical_epoch: Int, epoch_events: Seq({ cause: Str, state: Int }), evidence: Set(Int), history: Seq({ candidates: Set(Str), cause: Str, dst: Int, src: Int }), lifecycle: Int, membership_outcomes: Set(Int), nextCommit: Int, notifications: Seq({ commit: Int, kind: Str }), pending_commit: Bool, presentation_runs: Int, realized: (Int -> { commit: Int, disband: Bool, local_removed: Bool, removed: Set(Str) }), retained: Set(Str), rows: Seq({ commit: Int, kind: Str, subject: Str }), terminal_epoch: Int, traffic: Seq({ kind: Str, outcome: Str, state: Int }) });
+  *)
+  base ==
+    [ st_276 EXCEPT !["presentation_runs"] = st_276["presentation_runs"] + 1 ]
+  IN
+  IF already
+  THEN base
+  ELSE [
+    [
+      [
+        [
+          [
+            (base) EXCEPT
+              !["realized"] =
+                LET (*
+                  @type: (() => (Int -> { commit: Int, disband: Bool, local_removed: Bool, removed: Set(Str) }));
+                *)
+                __quint_var0 == st_276["realized"]
+                IN
+                LET (*
+                  @type: (() => Set(Int));
+                *)
+                __quint_var1 == DOMAIN __quint_var0
+                IN
+                [
+                  __quint_var2 \in {r_276["commit"]} \union __quint_var1 |->
+                    IF __quint_var2 = r_276["commit"]
+                    THEN r_276
+                    ELSE (__quint_var0)[__quint_var2]
+                ]
+          ] EXCEPT
+            !["rows"] = st_276["rows"] \o newRows
+        ] EXCEPT
+          !["notifications"] =
+            IF r_276["local_removed"]
+            THEN Append(st_276["notifications"], [kind |-> "self-removed",
+              commit |-> r_276["commit"]])
+            ELSE st_276["notifications"]
+      ] EXCEPT
+        !["membership_outcomes"] =
+          IF r_276["local_removed"]
+          THEN st_276["membership_outcomes"] \union {r_276["commit"]}
+          ELSE st_276["membership_outcomes"]
+    ] EXCEPT
+      !["evidence"] =
+        IF r_276["local_removed"]
+        THEN st_276["evidence"] \union {r_276["commit"]}
+        ELSE st_276["evidence"]
   ]
 
 VARIABLE
   (*
-    @type: { candidate_kind: Str, canonical_epoch: Int, group_disbanded_rows: Int, last_from: Int, last_present_added: Bool, last_present_duplicate: Bool, last_to: Int, leaf_removal_outcomes: Int, lifecycle: Int, member_removal_rows: Int, member_rows_suppressed: Int, observed_edges: (Int -> Set(Int)), pending_commit: Bool, presentation_attempts: Int, recovering_observable: Bool, recovering_observed: Bool, suppressed_duplicates: Int, terminal: Bool, terminal_epoch: Int, terminal_lifecycle: Int };
+    @type: { candidates: Set(Str), canonical_epoch: Int, epoch_events: Seq({ cause: Str, state: Int }), evidence: Set(Int), history: Seq({ candidates: Set(Str), cause: Str, dst: Int, src: Int }), lifecycle: Int, membership_outcomes: Set(Int), nextCommit: Int, notifications: Seq({ commit: Int, kind: Str }), pending_commit: Bool, presentation_runs: Int, realized: (Int -> { commit: Int, disband: Bool, local_removed: Bool, removed: Set(Str) }), retained: Set(Str), rows: Seq({ commit: Int, kind: Str, subject: Str }), terminal_epoch: Int, traffic: Seq({ kind: Str, outcome: Str, state: Int }) };
   *)
   s
-
-(*
-  @type: (() => Int);
-*)
-Stable == 0
-
-(*
-  @type: (() => Int);
-*)
-PendingPublish == 1
-
-(*
-  @type: (() => Int);
-*)
-Recovering == 3
-
-(*
-  @type: (() => Int);
-*)
-Unrecoverable == 4
-
-(*
-  @type: (() => Int);
-*)
-Merging == 2
 
 (*
   @type: (() => Int);
@@ -64,27 +129,34 @@ Disbanded == 5
 Reinitialized == 6
 
 (*
-  @type: ((Int, Int) => Bool);
+  @type: (() => Int);
 *)
-isLegalTransition(src_117, dst_117) ==
-  (((((src_117 = Stable
-              /\ ((dst_117 = PendingPublish \/ dst_117 = Recovering)
-                \/ dst_117 = Unrecoverable))
-            \/ (src_117 = PendingPublish
-              /\ ((dst_117 = Merging \/ dst_117 = Stable)
-                \/ dst_117 = Unrecoverable)))
-          \/ (src_117 = Merging /\ (dst_117 = Stable \/ dst_117 = Unrecoverable)))
-        \/ (src_117 = Recovering
-          /\ (((dst_117 = Stable \/ dst_117 = Disbanded)
-              \/ dst_117 = Reinitialized)
-            \/ dst_117 = Unrecoverable)))
-      \/ (src_117 = Unrecoverable /\ dst_117 = Stable))
-    \/ ((src_117 = Disbanded \/ src_117 = Reinitialized) /\ dst_117 = src_117)
+Stable == 0
+
+(*
+  @type: (() => Int);
+*)
+Recovering == 3
+
+(*
+  @type: (() => Int);
+*)
+PendingPublish == 1
+
+(*
+  @type: (() => Int);
+*)
+Merging == 2
+
+(*
+  @type: (() => Int);
+*)
+Unrecoverable == 4
 
 (*
   @type: ((Int) => Bool);
 *)
-isTerminalLifecycle(l_129) == l_129 = Disbanded \/ l_129 = Reinitialized
+isTerminalLifecycle(l_77) == l_77 = Disbanded \/ l_77 = Reinitialized
 
 (*
   @type: (() => Bool);
@@ -92,121 +164,90 @@ isTerminalLifecycle(l_129) == l_129 = Disbanded \/ l_129 = Reinitialized
 init ==
   s
       = [lifecycle |-> Stable,
-        candidate_kind |-> "",
-        recovering_observable |-> FALSE,
-        recovering_observed |-> FALSE,
+        candidates |-> {},
+        retained |-> {},
         canonical_epoch |-> 1,
         pending_commit |-> FALSE,
-        terminal |-> FALSE,
-        terminal_lifecycle |-> 0,
-        terminal_epoch |-> 0,
-        last_from |-> -1,
-        last_to |-> -1,
-        observed_edges |-> SetAsFun({}),
-        group_disbanded_rows |-> 0,
-        member_removal_rows |-> 0,
-        member_rows_suppressed |-> 0,
-        leaf_removal_outcomes |-> 0,
-        presentation_attempts |-> 0,
-        suppressed_duplicates |-> 0,
-        last_present_duplicate |-> FALSE,
-        last_present_added |-> FALSE]
+        terminal_epoch |-> -1,
+        history |-> <<>>,
+        traffic |-> <<>>,
+        epoch_events |-> <<>>,
+        realized |-> SetAsFun({}),
+        rows |-> <<>>,
+        notifications |-> <<>>,
+        membership_outcomes |-> {},
+        evidence |-> {},
+        presentation_runs |-> 0,
+        nextCommit |-> 1]
 
 (*
   @type: (() => Bool);
 *)
-observeRecovering ==
-  s["lifecycle"] = Recovering
-    /\ s["recovering_observable"]
+admitRetained ==
+  s["lifecycle"] = Stable
+    /\ Cardinality(s["retained"]) > 0
     /\ s'
       := [
         [
-          [ s EXCEPT !["recovering_observed"] = TRUE ] EXCEPT
-            !["last_present_duplicate"] = FALSE
+          (moved(s, (Recovering), "retained")) EXCEPT
+            !["candidates"] = s["retained"]
         ] EXCEPT
-          !["last_present_added"] = FALSE
+          !["retained"] = {}
+      ]
+
+(*
+  @type: (() => Bool);
+*)
+selectContinue ==
+  s["lifecycle"] = Recovering
+    /\ "fork" \in s["candidates"]
+    /\ s'
+      := [
+        (moved((bumped(s, "branch_applied")), (Stable), "branch_selected")) EXCEPT
+          !["candidates"] = {}
       ]
 
 (*
   @type: (() => Bool);
 *)
 preparePublish ==
-  s["lifecycle"] = Stable
-    /\ ~(s["terminal"])
-    /\ s'
-      := [
+  s'
+      := (IF s["lifecycle"] = Stable
+      THEN [
         [
-          [
-            [
-              [
-                [
-                  [ s EXCEPT !["last_from"] = Stable ] EXCEPT
-                    !["last_to"] = PendingPublish
-                ] EXCEPT
-                  !["observed_edges"] =
-                    addEdge(s["observed_edges"], (Stable), (PendingPublish))
-              ] EXCEPT
-                !["lifecycle"] = PendingPublish
-            ] EXCEPT
-              !["pending_commit"] = TRUE
-          ] EXCEPT
-            !["last_present_duplicate"] = FALSE
+          (moved(s, (PendingPublish), "local_commit_prepared")) EXCEPT
+            !["pending_commit"] = TRUE
         ] EXCEPT
-          !["last_present_added"] = FALSE
+          !["traffic"] =
+            Append(s["traffic"], [kind |-> "local_commit",
+              state |-> s["lifecycle"],
+              outcome |-> "prepared"])
       ]
+      ELSE [
+        s EXCEPT
+          !["traffic"] =
+            Append(s["traffic"], [kind |-> "local_commit",
+              state |-> s["lifecycle"],
+              outcome |-> "rejected"])
+      ])
 
 (*
   @type: (() => Bool);
 *)
 confirmPublish ==
   s["lifecycle"] = PendingPublish
-    /\ ~(s["terminal"])
     /\ s["pending_commit"]
-    /\ s'
-      := [
-        [
-          [
-            [
-              [
-                [ s EXCEPT !["last_from"] = PendingPublish ] EXCEPT
-                  !["last_to"] = Merging
-              ] EXCEPT
-                !["observed_edges"] =
-                  addEdge(s["observed_edges"], (PendingPublish), (Merging))
-            ] EXCEPT
-              !["lifecycle"] = Merging
-          ] EXCEPT
-            !["last_present_duplicate"] = FALSE
-        ] EXCEPT
-          !["last_present_added"] = FALSE
-      ]
+    /\ s' := moved(s, (Merging), "publish_confirmed")
 
 (*
   @type: (() => Bool);
 *)
 failPublish ==
   s["lifecycle"] = PendingPublish
-    /\ ~(s["terminal"])
     /\ s'
       := [
-        [
-          [
-            [
-              [
-                [
-                  [ s EXCEPT !["last_from"] = PendingPublish ] EXCEPT
-                    !["last_to"] = Stable
-                ] EXCEPT
-                  !["observed_edges"] =
-                    addEdge(s["observed_edges"], (PendingPublish), (Stable))
-              ] EXCEPT
-                !["lifecycle"] = Stable
-            ] EXCEPT
-              !["pending_commit"] = FALSE
-          ] EXCEPT
-            !["last_present_duplicate"] = FALSE
-        ] EXCEPT
-          !["last_present_added"] = FALSE
+        (moved(s, (Stable), "publish_failed")) EXCEPT
+          !["pending_commit"] = FALSE
       ]
 
 (*
@@ -214,31 +255,11 @@ failPublish ==
 *)
 applyLocal ==
   s["lifecycle"] = Merging
-    /\ ~(s["terminal"])
     /\ s["pending_commit"]
     /\ s'
       := [
-        [
-          [
-            [
-              [
-                [
-                  [
-                    [ s EXCEPT !["last_from"] = Merging ] EXCEPT
-                      !["last_to"] = Stable
-                  ] EXCEPT
-                    !["observed_edges"] =
-                      addEdge(s["observed_edges"], (Merging), (Stable))
-                ] EXCEPT
-                  !["lifecycle"] = Stable
-              ] EXCEPT
-                !["pending_commit"] = FALSE
-            ] EXCEPT
-              !["canonical_epoch"] = s["canonical_epoch"] + 1
-          ] EXCEPT
-            !["last_present_duplicate"] = FALSE
-        ] EXCEPT
-          !["last_present_added"] = FALSE
+        (moved((bumped(s, "local_apply")), (Stable), "staged_commit_applied")) EXCEPT
+          !["pending_commit"] = FALSE
       ]
 
 (*
@@ -248,259 +269,149 @@ enterUnrecoverable ==
   (((s["lifecycle"] = Stable \/ s["lifecycle"] = PendingPublish)
         \/ s["lifecycle"] = Merging)
       \/ s["lifecycle"] = Recovering)
-    /\ ~(s["terminal"])
     /\ s'
       := [
         [
           [
-            [
-              [
-                [
-                  [
-                    [
-                      [ s EXCEPT !["last_from"] = s["lifecycle"] ] EXCEPT
-                        !["last_to"] = Unrecoverable
-                    ] EXCEPT
-                      !["observed_edges"] =
-                        addEdge(s["observed_edges"], s["lifecycle"], (Unrecoverable))
-                  ] EXCEPT
-                    !["lifecycle"] = Unrecoverable
-                ] EXCEPT
-                  !["pending_commit"] = FALSE
-              ] EXCEPT
-                !["recovering_observable"] = FALSE
-            ] EXCEPT
-              !["candidate_kind"] = ""
+            (moved(s, (Unrecoverable), "state_lost")) EXCEPT
+              !["pending_commit"] = FALSE
           ] EXCEPT
-            !["last_present_duplicate"] = FALSE
+            !["retained"] = s["retained"] \union s["candidates"]
         ] EXCEPT
-          !["last_present_added"] = FALSE
+          !["candidates"] = {}
       ]
 
 (*
   @type: (() => Bool);
 *)
 repairUnrecoverable ==
-  s["lifecycle"] = Unrecoverable
-    /\ ~(s["terminal"])
-    /\ s'
-      := [
-        [
-          [
-            [
-              [
-                [ s EXCEPT !["last_from"] = Unrecoverable ] EXCEPT
-                  !["last_to"] = Stable
-              ] EXCEPT
-                !["observed_edges"] =
-                  addEdge(s["observed_edges"], (Unrecoverable), (Stable))
-            ] EXCEPT
-              !["lifecycle"] = Stable
-          ] EXCEPT
-            !["last_present_duplicate"] = FALSE
-        ] EXCEPT
-          !["last_present_added"] = FALSE
-      ]
+  s["lifecycle"] = Unrecoverable /\ s' := moved(s, (Stable), "repaired")
 
 (*
-  @type: (() => Bool);
+  @type: ((Int) => Bool);
 *)
-terminalNoop ==
-  s["terminal"]
-    /\ s'
-      := [
+replayPresentation(commit_801) ==
+  commit_801 \in DOMAIN (s["realized"])
+    /\ s' := present(s, s["realized"][commit_801])
+
+(*
+  @type: ((Str, Set(Str), Bool) => Bool);
+*)
+selectTerminal(kind_525, removed_525, localRemoved_525) ==
+  LET (*
+    @type: (() => Int);
+  *)
+  target == IF kind_525 = "disband" THEN Disbanded ELSE Reinitialized
+  IN
+  LET (*
+    @type: (() => { candidates: Set(Str), canonical_epoch: Int, epoch_events: Seq({ cause: Str, state: Int }), evidence: Set(Int), history: Seq({ candidates: Set(Str), cause: Str, dst: Int, src: Int }), lifecycle: Int, membership_outcomes: Set(Int), nextCommit: Int, notifications: Seq({ commit: Int, kind: Str }), pending_commit: Bool, presentation_runs: Int, realized: (Int -> { commit: Int, disband: Bool, local_removed: Bool, removed: Set(Str) }), retained: Set(Str), rows: Seq({ commit: Int, kind: Str, subject: Str }), terminal_epoch: Int, traffic: Seq({ kind: Str, outcome: Str, state: Int }) });
+  *)
+  applied ==
+    [
+      [
         [
-          [ s EXCEPT !["last_from"] = s["lifecycle"] ] EXCEPT
-            !["last_to"] = s["lifecycle"]
+          (moved((bumped(s, "branch_applied")), (target), "branch_selected")) EXCEPT
+            !["candidates"] = {}
         ] EXCEPT
-          !["observed_edges"] =
-            addEdge(s["observed_edges"], s["lifecycle"], s["lifecycle"])
-      ]
+          !["terminal_epoch"] = s["canonical_epoch"] + 1
+      ] EXCEPT
+        !["nextCommit"] = s["nextCommit"] + 1
+    ]
+  IN
+  s["lifecycle"] = Recovering
+    /\ (kind_525 = "disband" \/ kind_525 = "reinit")
+    /\ kind_525 \in s["candidates"]
+    /\ s'
+      := (IF kind_525 = "disband"
+      THEN present((applied), [commit |-> s["nextCommit"],
+        disband |-> TRUE,
+        removed |-> removed_525,
+        local_removed |-> localRemoved_525])
+      ELSE applied)
 
 (*
   @type: ((Str) => Bool);
 *)
-admitCandidate(kind_281) ==
-  LET (*@type: (() => Int); *) nextLifecycle == Recovering IN
-  s["lifecycle"] = Stable
-    /\ ~(s["terminal"])
-    /\ ~(s["pending_commit"])
-    /\ ((kind_281 = "fork" \/ kind_281 = "disband") \/ kind_281 = "reinit")
-    /\ nextLifecycle = Recovering
+observeCandidate(kind_392) ==
+  ((kind_392 = "fork" \/ kind_392 = "disband") \/ kind_392 = "reinit")
     /\ s'
-      := [
-        [
-          [
-            [
-              [
-                [
-                  [
-                    [
-                      [ s EXCEPT !["last_from"] = Stable ] EXCEPT
-                        !["last_to"] = nextLifecycle
-                    ] EXCEPT
-                      !["observed_edges"] =
-                        addEdge(s["observed_edges"], (Stable), (nextLifecycle))
-                  ] EXCEPT
-                    !["lifecycle"] = nextLifecycle
-                ] EXCEPT
-                  !["candidate_kind"] = kind_281
-              ] EXCEPT
-                !["recovering_observable"] = TRUE
-            ] EXCEPT
-              !["recovering_observed"] = FALSE
-          ] EXCEPT
-            !["last_present_duplicate"] = FALSE
-        ] EXCEPT
-          !["last_present_added"] = FALSE
+      := (IF s["lifecycle"] = Stable
+      THEN [
+        (moved(s, (Recovering), kind_392)) EXCEPT
+          !["candidates"] = {kind_392}
       ]
+      ELSE IF s["lifecycle"] = Recovering
+      THEN [ s EXCEPT !["candidates"] = s["candidates"] \union {kind_392} ]
+      ELSE IF isTerminalLifecycle(s["lifecycle"])
+      THEN [
+        s EXCEPT
+          !["traffic"] =
+            Append(s["traffic"], [kind |-> "inbound",
+              state |-> s["lifecycle"],
+              outcome |-> "rejected"])
+      ]
+      ELSE [ s EXCEPT !["retained"] = s["retained"] \union {kind_392} ])
 
 (*
-  @type: (() => Bool);
+  @type: ((Set(Str)) => Bool);
 *)
-selectContinue ==
-  LET (*@type: (() => Int); *) destination == Stable IN
-  s["lifecycle"] = Recovering
-    /\ s["recovering_observable"]
-    /\ s'
-      := [
+inboundCommit(removed_719) ==
+  s'
+      := (IF s["lifecycle"] = Stable
+      THEN [
         [
-          [
-            [
-              [
-                [
-                  [
-                    [ s EXCEPT !["last_from"] = Recovering ] EXCEPT
-                      !["last_to"] = destination
-                  ] EXCEPT
-                    !["observed_edges"] =
-                      addEdge(s["observed_edges"], (Recovering), (destination))
-                ] EXCEPT
-                  !["lifecycle"] = destination
-              ] EXCEPT
-                !["recovering_observable"] = FALSE
-            ] EXCEPT
-              !["candidate_kind"] = ""
-          ] EXCEPT
-            !["last_present_duplicate"] = FALSE
+          (present((bumped(s, "inbound_linear")), [commit |-> s["nextCommit"],
+            disband |-> FALSE,
+            removed |-> removed_719,
+            local_removed |-> FALSE])) EXCEPT
+            !["traffic"] =
+              Append(s["traffic"], [kind |-> "inbound",
+                state |-> s["lifecycle"],
+                outcome |-> "applied"])
         ] EXCEPT
-          !["last_present_added"] = FALSE
+          !["nextCommit"] = s["nextCommit"] + 1
       ]
-
-(*
-  @type: (() => Bool);
-*)
-selectTerminal ==
-  LET (*
-    @type: (() => Int);
-  *)
-  target == IF s["candidate_kind"] = "disband" THEN Disbanded ELSE Reinitialized
-  IN
-  s["lifecycle"] = Recovering
-    /\ s["recovering_observable"]
-    /\ (s["candidate_kind"] = "disband" \/ s["candidate_kind"] = "reinit")
-    /\ (target = Disbanded \/ target = Reinitialized)
-    /\ s'
-      := [
-        [
-          [
-            [
-              [
-                [
-                  [
-                    [
-                      [
-                        [
-                          [ s EXCEPT !["last_from"] = Recovering ] EXCEPT
-                            !["last_to"] = target
-                        ] EXCEPT
-                          !["observed_edges"] =
-                            addEdge(s["observed_edges"], (Recovering), (target))
-                      ] EXCEPT
-                        !["lifecycle"] = target
-                    ] EXCEPT
-                      !["recovering_observable"] = FALSE
-                  ] EXCEPT
-                    !["terminal"] = TRUE
-                ] EXCEPT
-                  !["terminal_lifecycle"] = target
-              ] EXCEPT
-                !["terminal_epoch"] = s["canonical_epoch"]
-            ] EXCEPT
-              !["candidate_kind"] = ""
-          ] EXCEPT
-            !["last_present_duplicate"] = FALSE
-        ] EXCEPT
-          !["last_present_added"] = FALSE
+      ELSE IF isTerminalLifecycle(s["lifecycle"])
+      THEN [
+        s EXCEPT
+          !["traffic"] =
+            Append(s["traffic"], [kind |-> "inbound",
+              state |-> s["lifecycle"],
+              outcome |-> "rejected"])
       ]
-
-(*
-  @type: ((Bool, Int) => Bool);
-*)
-presentDisband(localRemoved_810, memberRows_810) ==
-  LET (*@type: (() => Bool); *) duplicate == s["group_disbanded_rows"] > 0 IN
-  s["lifecycle"] = Disbanded
-    /\ s["terminal"]
-    /\ memberRows_810 >= 0
-    /\ memberRows_810 <= 4
-    /\ s'
-      := [
-        [
-          [
-            [
-              [
-                [
-                  [ s EXCEPT !["last_present_duplicate"] = duplicate ] EXCEPT
-                    !["last_present_added"] = ~duplicate
-                ] EXCEPT
-                  !["presentation_attempts"] = s["presentation_attempts"] + 1
-              ] EXCEPT
-                !["suppressed_duplicates"] =
-                  IF duplicate
-                  THEN s["suppressed_duplicates"] + 1
-                  ELSE s["suppressed_duplicates"]
-            ] EXCEPT
-              !["group_disbanded_rows"] =
-                IF duplicate
-                THEN s["group_disbanded_rows"]
-                ELSE s["group_disbanded_rows"] + 1
-          ] EXCEPT
-            !["member_rows_suppressed"] =
-              IF duplicate
-              THEN s["member_rows_suppressed"]
-              ELSE s["member_rows_suppressed"] + memberRows_810
-        ] EXCEPT
-          !["leaf_removal_outcomes"] =
-            IF duplicate
-            THEN s["leaf_removal_outcomes"]
-            ELSE s["leaf_removal_outcomes"]
-              + (IF localRemoved_810 THEN 1 ELSE 0)
-      ]
-
-(*
-  @type: (() => Bool);
-*)
-step ==
-  admitCandidate("fork")
-    \/ admitCandidate("disband")
-    \/ admitCandidate("reinit")
-    \/ observeRecovering
-    \/ selectContinue
-    \/ selectTerminal
-    \/ preparePublish
-    \/ confirmPublish
-    \/ failPublish
-    \/ applyLocal
-    \/ enterUnrecoverable
-    \/ repairUnrecoverable
-    \/ terminalNoop
-    \/ presentDisband(TRUE, 2)
-    \/ presentDisband(FALSE, 1)
+      ELSE [
+        s EXCEPT
+          !["traffic"] =
+            Append(s["traffic"], [kind |-> "inbound",
+              state |-> s["lifecycle"],
+              outcome |-> "retained"])
+      ])
 
 (*
   @type: (() => Bool);
 *)
 q_init == init
+
+(*
+  @type: (() => Bool);
+*)
+step ==
+  \E kind \in { "fork", "disband", "reinit" }:
+    \E removed \in { {}, {"m1"}, { "m1", "m2" } }:
+      \E localRemoved \in { TRUE, FALSE }:
+        \E back \in { 1, 2 }:
+          observeCandidate(kind)
+            \/ admitRetained
+            \/ selectContinue
+            \/ selectTerminal(kind, removed, localRemoved)
+            \/ preparePublish
+            \/ confirmPublish
+            \/ failPublish
+            \/ applyLocal
+            \/ inboundCommit(removed)
+            \/ enterUnrecoverable
+            \/ repairUnrecoverable
+            \/ replayPresentation((s["nextCommit"] - back))
 
 (*
   @type: (() => Bool);

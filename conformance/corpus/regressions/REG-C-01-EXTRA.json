@@ -22,15 +22,6 @@
   "property_id": "P-AGENT-TAG-01",
   "regression_id": "REG-C-01-EXTRA",
   "source_finding": "C-01-extra",
-  "specification_obligations": [
-    "features/agents-in-chats.md#attention@L600-L602/1",
-    "features/agents-in-chats.md#extension-items-in-subagent-threads@L668-L669/1",
-    "features/agents-in-chats.md#question@L283-L284/4",
-    "features/agents-in-chats.md#states@L158-L159/1",
-    "features/agents-in-chats.md#tags@L129-L130/2",
-    "features/agents-in-chats.md#tags@L132-L133/3",
-    "features/agents-in-chats.md#the-agent-s-words@L490-L491/1",
-    "features/agents-in-chats.md#unknown-unreadable-and-retired-shapes@L660-L663/3"
-  ],
+  "specification_obligations": [],
   "trace_or_test_path": "conformance/corpus/regressions/traces/REG-C-01-EXTRA.before.json"
 }

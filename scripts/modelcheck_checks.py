@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # RETIRED legacy entrypoint; kept only for historical reference.
+from __future__ import annotations
 import json as _json, sys as _sys
 if __name__ == "__main__":
     _msg = {"ok": False, "status": "retired", "script": "scripts/modelcheck_checks.py", "replacement": "scripts/invariant_checks.py + scripts/generate_tla.py --check",
@@ -24,7 +25,6 @@ explored state counts, declared bounds, reduction soundness notes and outcomes.
 Timeouts, missing markers, truncated exploration, missing tools and bound
 exhaustion never pass.
 """
-from __future__ import annotations
 
 import argparse
 import json

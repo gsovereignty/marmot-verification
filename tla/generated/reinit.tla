@@ -18,77 +18,161 @@ PQ == 32
 MaxOfferLifetime == 7261200
 
 (*
-  @type: ((Int, Str, Bool, Bool, Bool, { epoch: Int, group_id_matches_new: Bool, has_0x8010: Bool, id: Int, non_reinit: Bool, old_group_matches_disbanded: Bool, trusted_handoff: Bool }) => Str);
+  @type: (((Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), Bool, Int) => Set(Int));
 *)
-welcomeDecision(phase_302, oldStatus_302, pendingSettle_302, infoPresent_302, pskPresent_302,
-w_302) ==
-  IF w_302["non_reinit"]
-  THEN IF w_302["trusted_handoff"]
-  THEN "trusted_handoff"
-  ELSE IF w_302["epoch"] < 1
-  THEN "ordinary_join"
-  ELSE IF pendingSettle_302
-  THEN "deferred_non_reinit"
-  ELSE IF (oldStatus_302 = "Disbanded" /\ w_302["has_0x8010"])
-    /\ w_302["old_group_matches_disbanded"]
-  THEN "ReInitPredecessorMismatch"
-  ELSE IF ((oldStatus_302 = "Reinitialized" /\ infoPresent_302)
-      /\ pskPresent_302)
-    /\ (w_302["group_id_matches_new"]
-      \/ (w_302["has_0x8010"] /\ w_302["old_group_matches_disbanded"]))
-  THEN "ReInitPredecessorMismatch"
-  ELSE "ordinary_join"
-  ELSE IF phase_302 = 2 \/ phase_302 = 1
-  THEN "reinit_welcome_candidate"
-  ELSE "reinit_welcome_unexpected"
-
-(*
-  @type: (({ abandonment_deadline: Int, accepted_welcomes: Set(Int), device_group: Bool, gnew_installed: Bool, last_outcome: Str, new_suite: Int, nextId: Int, now: Int, offer_not_after: Int, offer_not_after_present: Bool, offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), offers_erased: Bool, old_status: Str, old_suite: Int, old_terminal: Bool, outcomes: (Int -> Str), pending_settle: Bool, phase: Int, primary_creator: Bool, psk_present: Bool, reinit_info_present: Bool, reinit_settled_at: Int, welcomeContexts: (Int -> { old_status: Str, pending_settle: Bool, phase: Int, psk_present: Bool, reinit_info_present: Bool }), welcome_install_count: Int, welcomes: (Int -> { epoch: Int, group_id_matches_new: Bool, has_0x8010: Bool, id: Int, non_reinit: Bool, old_group_matches_disbanded: Bool, trusted_handoff: Bool }) }) => Set(Int));
-*)
-selectableOffers(st_122) ==
+selectableOffers(offers_127, creator_127, newSuite_127) ==
   {
-    oid_120 \in DOMAIN (st_122["offers"]):
+    oid_125 \in DOMAIN offers_127:
       LET (*
         @type: (() => { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool });
       *)
-      o == st_122["offers"][oid_120]
+      o == offers_127[oid_125]
       IN
-      IF st_122["primary_creator"]
+      IF creator_127
       THEN (o)["staged"]
-      ELSE ((o)["ciphersuite"] = st_122["new_suite"] /\ (o)["leaf_binding_ok"])
+      ELSE ((o)["ciphersuite"] = newSuite_127 /\ (o)["leaf_binding_ok"])
         /\ (o)["new_extensions_ok"]
   }
 
 (*
-  @type: (({ abandonment_deadline: Int, accepted_welcomes: Set(Int), device_group: Bool, gnew_installed: Bool, last_outcome: Str, new_suite: Int, nextId: Int, now: Int, offer_not_after: Int, offer_not_after_present: Bool, offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), offers_erased: Bool, old_status: Str, old_suite: Int, old_terminal: Bool, outcomes: (Int -> Str), pending_settle: Bool, phase: Int, primary_creator: Bool, psk_present: Bool, reinit_info_present: Bool, reinit_settled_at: Int, welcomeContexts: (Int -> { old_status: Str, pending_settle: Bool, phase: Int, psk_present: Bool, reinit_info_present: Bool }), welcome_install_count: Int, welcomes: (Int -> { epoch: Int, group_id_matches_new: Bool, has_0x8010: Bool, id: Int, non_reinit: Bool, old_group_matches_disbanded: Bool, trusted_handoff: Bool }) }, { epoch: Int, group_id_matches_new: Bool, has_0x8010: Bool, id: Int, non_reinit: Bool, old_group_matches_disbanded: Bool, trusted_handoff: Bool }) => Bool);
+  @type: (({ abandonment_deadline: Int, accepted_welcomes: Set(Int), ended_at: Int, gnew_installed: Bool, last_outcome: Str, lineage: Bool, log: Seq({ accepted_after: Set(Int), accepted_before: Set(Int), kind: Str, lineage_after: Bool, lineage_before: Bool, offers_after: Set(Int), offers_before: Set(Int), old_status_before: Str, outcome: Str, phase_before: Int, psk_after: Bool, psk_before: Bool, wid: Int }), new_suite: Int, nextId: Int, now: Int, offer_not_after: Int, offer_not_after_present: Bool, offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), old_status: Str, outcomes: (Int -> Str), pending_settle: Bool, phase: Int, primary_creator: Bool, psk_present: Bool, reinit_settled_at: Int, reinit_welcomes: (Int -> { binding_ok: Bool, digest: Int, epoch: Int, id: Int, predecessor_in_horizon: Bool }), settled_offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), welcome_install_count: Int, welcomes: (Int -> { group_id_matches_new: Bool, has_0x8010: Bool, id: Int, names_old_group: Bool, trusted_handoff: Bool }) }, { binding_ok: Bool, digest: Int, epoch: Int, id: Int, predecessor_in_horizon: Bool }) => Str);
 *)
-welcomeValidForInstall(st_351, w_351) ==
-  ((~(w_351["non_reinit"]) /\ st_351["phase"] = 2) /\ st_351["old_terminal"])
-    /\ st_351["reinit_info_present"]
+reinitWelcomeDecision(st_292, w_292) ==
+  IF w_292["epoch"] /= 1
+  THEN "invalid_encoding"
+  ELSE IF w_292["digest"] \in st_292["accepted_welcomes"]
+  THEN "duplicate"
+  ELSE IF st_292["old_status"] = "Recovering"
+  THEN "deferred"
+  ELSE IF st_292["old_status"] = "Stable"
+  THEN IF w_292["predecessor_in_horizon"]
+  THEN "deferred"
+  ELSE "ReInitPredecessorMismatch"
+  ELSE IF st_292["old_status"] = "Disbanded"
+    \/ st_292["old_status"] = "Unrecoverable"
+  THEN "ReInitPredecessorMismatch"
+  ELSE IF ~(st_292["psk_present"])
+  THEN "authorization_failed"
+  ELSE IF ~(w_292["binding_ok"])
+  THEN "ReInitPredecessorMismatch"
+  ELSE "installed"
+
+(*
+  @type: (({ abandonment_deadline: Int, accepted_welcomes: Set(Int), ended_at: Int, gnew_installed: Bool, last_outcome: Str, lineage: Bool, log: Seq({ accepted_after: Set(Int), accepted_before: Set(Int), kind: Str, lineage_after: Bool, lineage_before: Bool, offers_after: Set(Int), offers_before: Set(Int), old_status_before: Str, outcome: Str, phase_before: Int, psk_after: Bool, psk_before: Bool, wid: Int }), new_suite: Int, nextId: Int, now: Int, offer_not_after: Int, offer_not_after_present: Bool, offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), old_status: Str, outcomes: (Int -> Str), pending_settle: Bool, phase: Int, primary_creator: Bool, psk_present: Bool, reinit_settled_at: Int, reinit_welcomes: (Int -> { binding_ok: Bool, digest: Int, epoch: Int, id: Int, predecessor_in_horizon: Bool }), settled_offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), welcome_install_count: Int, welcomes: (Int -> { group_id_matches_new: Bool, has_0x8010: Bool, id: Int, names_old_group: Bool, trusted_handoff: Bool }) }, { group_id_matches_new: Bool, has_0x8010: Bool, id: Int, names_old_group: Bool, trusted_handoff: Bool }) => Str);
+*)
+welcomeDecision(st_353, w_353) ==
+  LET (*
+    @type: (() => Bool);
+  *)
+  namesTransition ==
+    w_353["group_id_matches_new"]
+      \/ (w_353["has_0x8010"] /\ w_353["names_old_group"])
+  IN
+  IF w_353["trusted_handoff"]
+  THEN "trusted_handoff"
+  ELSE IF st_353["pending_settle"] /\ namesTransition
+  THEN "deferred"
+  ELSE IF (st_353["old_status"] = "Disbanded" /\ w_353["has_0x8010"])
+    /\ w_353["names_old_group"]
+  THEN "ReInitPredecessorMismatch"
+  ELSE IF (st_353["old_status"] = "Reinitialized" /\ st_353["psk_present"])
+    /\ namesTransition
+  THEN "ReInitPredecessorMismatch"
+  ELSE "ordinary_join"
+
+(*
+  @type: (({ abandonment_deadline: Int, accepted_welcomes: Set(Int), ended_at: Int, gnew_installed: Bool, last_outcome: Str, lineage: Bool, log: Seq({ accepted_after: Set(Int), accepted_before: Set(Int), kind: Str, lineage_after: Bool, lineage_before: Bool, offers_after: Set(Int), offers_before: Set(Int), old_status_before: Str, outcome: Str, phase_before: Int, psk_after: Bool, psk_before: Bool, wid: Int }), new_suite: Int, nextId: Int, now: Int, offer_not_after: Int, offer_not_after_present: Bool, offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), old_status: Str, outcomes: (Int -> Str), pending_settle: Bool, phase: Int, primary_creator: Bool, psk_present: Bool, reinit_settled_at: Int, reinit_welcomes: (Int -> { binding_ok: Bool, digest: Int, epoch: Int, id: Int, predecessor_in_horizon: Bool }), settled_offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), welcome_install_count: Int, welcomes: (Int -> { group_id_matches_new: Bool, has_0x8010: Bool, id: Int, names_old_group: Bool, trusted_handoff: Bool }) }, Str, Int) => { abandonment_deadline: Int, accepted_welcomes: Set(Int), ended_at: Int, gnew_installed: Bool, last_outcome: Str, lineage: Bool, log: Seq({ accepted_after: Set(Int), accepted_before: Set(Int), kind: Str, lineage_after: Bool, lineage_before: Bool, offers_after: Set(Int), offers_before: Set(Int), old_status_before: Str, outcome: Str, phase_before: Int, psk_after: Bool, psk_before: Bool, wid: Int }), new_suite: Int, nextId: Int, now: Int, offer_not_after: Int, offer_not_after_present: Bool, offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), old_status: Str, outcomes: (Int -> Str), pending_settle: Bool, phase: Int, primary_creator: Bool, psk_present: Bool, reinit_settled_at: Int, reinit_welcomes: (Int -> { binding_ok: Bool, digest: Int, epoch: Int, id: Int, predecessor_in_horizon: Bool }), settled_offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), welcome_install_count: Int, welcomes: (Int -> { group_id_matches_new: Bool, has_0x8010: Bool, id: Int, names_old_group: Bool, trusted_handoff: Bool }) });
+*)
+abandoned(st_378, why_378, at_378) ==
+  [
+    [
+      [
+        [ [ st_378 EXCEPT !["phase"] = 4 ] EXCEPT !["psk_present"] = FALSE ] EXCEPT
+          !["offers"] = SetAsFun({})
+      ] EXCEPT
+        !["ended_at"] = at_378
+    ] EXCEPT
+      !["last_outcome"] = why_378
+  ]
+
+(*
+  @type: (({ abandonment_deadline: Int, accepted_welcomes: Set(Int), ended_at: Int, gnew_installed: Bool, last_outcome: Str, lineage: Bool, log: Seq({ accepted_after: Set(Int), accepted_before: Set(Int), kind: Str, lineage_after: Bool, lineage_before: Bool, offers_after: Set(Int), offers_before: Set(Int), old_status_before: Str, outcome: Str, phase_before: Int, psk_after: Bool, psk_before: Bool, wid: Int }), new_suite: Int, nextId: Int, now: Int, offer_not_after: Int, offer_not_after_present: Bool, offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), old_status: Str, outcomes: (Int -> Str), pending_settle: Bool, phase: Int, primary_creator: Bool, psk_present: Bool, reinit_settled_at: Int, reinit_welcomes: (Int -> { binding_ok: Bool, digest: Int, epoch: Int, id: Int, predecessor_in_horizon: Bool }), settled_offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), welcome_install_count: Int, welcomes: (Int -> { group_id_matches_new: Bool, has_0x8010: Bool, id: Int, names_old_group: Bool, trusted_handoff: Bool }) }, Str) => { abandonment_deadline: Int, accepted_welcomes: Set(Int), ended_at: Int, gnew_installed: Bool, last_outcome: Str, lineage: Bool, log: Seq({ accepted_after: Set(Int), accepted_before: Set(Int), kind: Str, lineage_after: Bool, lineage_before: Bool, offers_after: Set(Int), offers_before: Set(Int), old_status_before: Str, outcome: Str, phase_before: Int, psk_after: Bool, psk_before: Bool, wid: Int }), new_suite: Int, nextId: Int, now: Int, offer_not_after: Int, offer_not_after_present: Bool, offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), old_status: Str, outcomes: (Int -> Str), pending_settle: Bool, phase: Int, primary_creator: Bool, psk_present: Bool, reinit_settled_at: Int, reinit_welcomes: (Int -> { binding_ok: Bool, digest: Int, epoch: Int, id: Int, predecessor_in_horizon: Bool }), settled_offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), welcome_install_count: Int, welcomes: (Int -> { group_id_matches_new: Bool, has_0x8010: Bool, id: Int, names_old_group: Bool, trusted_handoff: Bool }) });
+*)
+installed(st_409, why_409) ==
+  [
+    [
+      [
+        [
+          [
+            [
+              [ st_409 EXCEPT !["phase"] = 3 ] EXCEPT
+                !["gnew_installed"] = TRUE
+            ] EXCEPT
+              !["psk_present"] = FALSE
+          ] EXCEPT
+            !["offers"] = SetAsFun({})
+        ] EXCEPT
+          !["lineage"] = TRUE
+      ] EXCEPT
+        !["ended_at"] = st_409["now"]
+    ] EXCEPT
+      !["last_outcome"] = why_409
+  ]
+
+(*
+  @type: (({ abandonment_deadline: Int, accepted_welcomes: Set(Int), ended_at: Int, gnew_installed: Bool, last_outcome: Str, lineage: Bool, log: Seq({ accepted_after: Set(Int), accepted_before: Set(Int), kind: Str, lineage_after: Bool, lineage_before: Bool, offers_after: Set(Int), offers_before: Set(Int), old_status_before: Str, outcome: Str, phase_before: Int, psk_after: Bool, psk_before: Bool, wid: Int }), new_suite: Int, nextId: Int, now: Int, offer_not_after: Int, offer_not_after_present: Bool, offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), old_status: Str, outcomes: (Int -> Str), pending_settle: Bool, phase: Int, primary_creator: Bool, psk_present: Bool, reinit_settled_at: Int, reinit_welcomes: (Int -> { binding_ok: Bool, digest: Int, epoch: Int, id: Int, predecessor_in_horizon: Bool }), settled_offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), welcome_install_count: Int, welcomes: (Int -> { group_id_matches_new: Bool, has_0x8010: Bool, id: Int, names_old_group: Bool, trusted_handoff: Bool }) }, { abandonment_deadline: Int, accepted_welcomes: Set(Int), ended_at: Int, gnew_installed: Bool, last_outcome: Str, lineage: Bool, log: Seq({ accepted_after: Set(Int), accepted_before: Set(Int), kind: Str, lineage_after: Bool, lineage_before: Bool, offers_after: Set(Int), offers_before: Set(Int), old_status_before: Str, outcome: Str, phase_before: Int, psk_after: Bool, psk_before: Bool, wid: Int }), new_suite: Int, nextId: Int, now: Int, offer_not_after: Int, offer_not_after_present: Bool, offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), old_status: Str, outcomes: (Int -> Str), pending_settle: Bool, phase: Int, primary_creator: Bool, psk_present: Bool, reinit_settled_at: Int, reinit_welcomes: (Int -> { binding_ok: Bool, digest: Int, epoch: Int, id: Int, predecessor_in_horizon: Bool }), settled_offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), welcome_install_count: Int, welcomes: (Int -> { group_id_matches_new: Bool, has_0x8010: Bool, id: Int, names_old_group: Bool, trusted_handoff: Bool }) }, Int, Str, Str) => { abandonment_deadline: Int, accepted_welcomes: Set(Int), ended_at: Int, gnew_installed: Bool, last_outcome: Str, lineage: Bool, log: Seq({ accepted_after: Set(Int), accepted_before: Set(Int), kind: Str, lineage_after: Bool, lineage_before: Bool, offers_after: Set(Int), offers_before: Set(Int), old_status_before: Str, outcome: Str, phase_before: Int, psk_after: Bool, psk_before: Bool, wid: Int }), new_suite: Int, nextId: Int, now: Int, offer_not_after: Int, offer_not_after_present: Bool, offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), old_status: Str, outcomes: (Int -> Str), pending_settle: Bool, phase: Int, primary_creator: Bool, psk_present: Bool, reinit_settled_at: Int, reinit_welcomes: (Int -> { binding_ok: Bool, digest: Int, epoch: Int, id: Int, predecessor_in_horizon: Bool }), settled_offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), welcome_install_count: Int, welcomes: (Int -> { group_id_matches_new: Bool, has_0x8010: Bool, id: Int, names_old_group: Bool, trusted_handoff: Bool }) });
+*)
+logged(before_489, after_489, wid_489, kind_489, outcome_489) ==
+  [
+    [
+      [
+        after_489 EXCEPT
+          !["log"] =
+            Append(before_489["log"], [wid |-> wid_489,
+              kind |-> kind_489,
+              outcome |-> outcome_489,
+              phase_before |-> before_489["phase"],
+              old_status_before |-> before_489["old_status"],
+              psk_before |-> before_489["psk_present"],
+              psk_after |-> after_489["psk_present"],
+              offers_before |-> DOMAIN (before_489["offers"]),
+              offers_after |-> DOMAIN (after_489["offers"]),
+              lineage_before |-> before_489["lineage"],
+              lineage_after |-> after_489["lineage"],
+              accepted_before |-> before_489["accepted_welcomes"],
+              accepted_after |-> after_489["accepted_welcomes"]])
+      ] EXCEPT
+        !["outcomes"] =
+          LET (*
+            @type: (() => (Int -> Str));
+          *)
+          __quint_var0 == before_489["outcomes"]
+          IN
+          LET (*
+            @type: (() => Set(Int));
+          *)
+          __quint_var1 == DOMAIN __quint_var0
+          IN
+          [
+            __quint_var2 \in {wid_489} \union __quint_var1 |->
+              IF __quint_var2 = wid_489
+              THEN outcome_489
+              ELSE (__quint_var0)[__quint_var2]
+          ]
+    ] EXCEPT
+      !["last_outcome"] = outcome_489
+  ]
 
 VARIABLE
   (*
-    @type: { abandonment_deadline: Int, accepted_welcomes: Set(Int), device_group: Bool, gnew_installed: Bool, last_outcome: Str, new_suite: Int, nextId: Int, now: Int, offer_not_after: Int, offer_not_after_present: Bool, offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), offers_erased: Bool, old_status: Str, old_suite: Int, old_terminal: Bool, outcomes: (Int -> Str), pending_settle: Bool, phase: Int, primary_creator: Bool, psk_present: Bool, reinit_info_present: Bool, reinit_settled_at: Int, welcomeContexts: (Int -> { old_status: Str, pending_settle: Bool, phase: Int, psk_present: Bool, reinit_info_present: Bool }), welcome_install_count: Int, welcomes: (Int -> { epoch: Int, group_id_matches_new: Bool, has_0x8010: Bool, id: Int, non_reinit: Bool, old_group_matches_disbanded: Bool, trusted_handoff: Bool }) };
+    @type: { abandonment_deadline: Int, accepted_welcomes: Set(Int), ended_at: Int, gnew_installed: Bool, last_outcome: Str, lineage: Bool, log: Seq({ accepted_after: Set(Int), accepted_before: Set(Int), kind: Str, lineage_after: Bool, lineage_before: Bool, offers_after: Set(Int), offers_before: Set(Int), old_status_before: Str, outcome: Str, phase_before: Int, psk_after: Bool, psk_before: Bool, wid: Int }), new_suite: Int, nextId: Int, now: Int, offer_not_after: Int, offer_not_after_present: Bool, offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), old_status: Str, outcomes: (Int -> Str), pending_settle: Bool, phase: Int, primary_creator: Bool, psk_present: Bool, reinit_settled_at: Int, reinit_welcomes: (Int -> { binding_ok: Bool, digest: Int, epoch: Int, id: Int, predecessor_in_horizon: Bool }), settled_offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), welcome_install_count: Int, welcomes: (Int -> { group_id_matches_new: Bool, has_0x8010: Bool, id: Int, names_old_group: Bool, trusted_handoff: Bool }) };
   *)
   s
 
 (*
-  @type: (({ abandonment_deadline: Int, accepted_welcomes: Set(Int), device_group: Bool, gnew_installed: Bool, last_outcome: Str, new_suite: Int, nextId: Int, now: Int, offer_not_after: Int, offer_not_after_present: Bool, offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), offers_erased: Bool, old_status: Str, old_suite: Int, old_terminal: Bool, outcomes: (Int -> Str), pending_settle: Bool, phase: Int, primary_creator: Bool, psk_present: Bool, reinit_info_present: Bool, reinit_settled_at: Int, welcomeContexts: (Int -> { old_status: Str, pending_settle: Bool, phase: Int, psk_present: Bool, reinit_info_present: Bool }), welcome_install_count: Int, welcomes: (Int -> { epoch: Int, group_id_matches_new: Bool, has_0x8010: Bool, id: Int, non_reinit: Bool, old_group_matches_disbanded: Bool, trusted_handoff: Bool }) }) => Bool);
+  @type: (() => Bool);
 *)
-reinitActive(st_80) == st_80["reinit_info_present"] /\ st_80["psk_present"]
-
-(*
-  @type: (({ abandonment_deadline: Int, accepted_welcomes: Set(Int), device_group: Bool, gnew_installed: Bool, last_outcome: Str, new_suite: Int, nextId: Int, now: Int, offer_not_after: Int, offer_not_after_present: Bool, offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), offers_erased: Bool, old_status: Str, old_suite: Int, old_terminal: Bool, outcomes: (Int -> Str), pending_settle: Bool, phase: Int, primary_creator: Bool, psk_present: Bool, reinit_info_present: Bool, reinit_settled_at: Int, welcomeContexts: (Int -> { old_status: Str, pending_settle: Bool, phase: Int, psk_present: Bool, reinit_info_present: Bool }), welcome_install_count: Int, welcomes: (Int -> { epoch: Int, group_id_matches_new: Bool, has_0x8010: Bool, id: Int, non_reinit: Bool, old_group_matches_disbanded: Bool, trusted_handoff: Bool }) }, { epoch: Int, group_id_matches_new: Bool, has_0x8010: Bool, id: Int, non_reinit: Bool, old_group_matches_disbanded: Bool, trusted_handoff: Bool }) => Str);
-*)
-welcomeDispositionRule(st_326, w_326) ==
-  welcomeDecision(st_326["phase"], st_326["old_status"], st_326[
-    "pending_settle"
-  ], st_326["reinit_info_present"], st_326["psk_present"], w_326)
-
-(*
-  @type: (({ abandonment_deadline: Int, accepted_welcomes: Set(Int), device_group: Bool, gnew_installed: Bool, last_outcome: Str, new_suite: Int, nextId: Int, now: Int, offer_not_after: Int, offer_not_after_present: Bool, offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), offers_erased: Bool, old_status: Str, old_suite: Int, old_terminal: Bool, outcomes: (Int -> Str), pending_settle: Bool, phase: Int, primary_creator: Bool, psk_present: Bool, reinit_info_present: Bool, reinit_settled_at: Int, welcomeContexts: (Int -> { old_status: Str, pending_settle: Bool, phase: Int, psk_present: Bool, reinit_info_present: Bool }), welcome_install_count: Int, welcomes: (Int -> { epoch: Int, group_id_matches_new: Bool, has_0x8010: Bool, id: Int, non_reinit: Bool, old_group_matches_disbanded: Bool, trusted_handoff: Bool }) }) => Bool);
-*)
-offerNotAfterPresentRule(st_132) == Cardinality((selectableOffers(st_132))) > 0
+dismissReinit == s["phase"] = 2 /\ s' := abandoned(s, "dismissed", s["now"])
 
 (*
   @type: (() => Bool);
@@ -96,27 +180,26 @@ offerNotAfterPresentRule(st_132) == Cardinality((selectableOffers(st_132))) > 0
 init ==
   s
       = [phase |-> 0,
-        old_suite |-> Classical,
         new_suite |-> PQ,
-        device_group |-> FALSE,
-        primary_creator |-> TRUE,
+        primary_creator |-> FALSE,
         pending_settle |-> FALSE,
-        old_terminal |-> FALSE,
-        reinit_info_present |-> FALSE,
         gnew_installed |-> FALSE,
         psk_present |-> FALSE,
-        offers_erased |-> FALSE,
-        reinit_settled_at |-> 0,
+        lineage |-> FALSE,
+        reinit_settled_at |-> -1,
         now |-> 0,
         offer_not_after_present |-> FALSE,
         offer_not_after |-> 0,
         abandonment_deadline |-> 0,
+        settled_offers |-> SetAsFun({}),
+        ended_at |-> -1,
         old_status |-> "Stable",
         offers |-> SetAsFun({}),
+        reinit_welcomes |-> SetAsFun({}),
         welcomes |-> SetAsFun({}),
-        welcomeContexts |-> SetAsFun({}),
         accepted_welcomes |-> {},
         welcome_install_count |-> 0,
+        log |-> <<>>,
         last_outcome |-> "initialized",
         outcomes |-> SetAsFun({}),
         nextId |-> 1]
@@ -124,8 +207,8 @@ init ==
 (*
   @type: (({ ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }) => Bool);
 *)
-addOffer(o_457) ==
-  ~(o_457["id"] \in DOMAIN (s["offers"]))
+addOffer(o_595) ==
+  ~(o_595["id"] \in DOMAIN (s["offers"]))
     /\ s["phase"] < 2
     /\ s'
       := [
@@ -135,322 +218,264 @@ addOffer(o_457) ==
               LET (*
                 @type: (() => (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }));
               *)
-              __quint_var0 == s["offers"]
+              __quint_var3 == s["offers"]
               IN
               LET (*
                 @type: (() => Set(Int));
               *)
-              __quint_var1 == DOMAIN __quint_var0
+              __quint_var4 == DOMAIN __quint_var3
               IN
               [
-                __quint_var2 \in {o_457["id"]} \union __quint_var1 |->
-                  IF __quint_var2 = o_457["id"]
-                  THEN o_457
-                  ELSE (__quint_var0)[__quint_var2]
+                __quint_var5 \in {o_595["id"]} \union __quint_var4 |->
+                  IF __quint_var5 = o_595["id"]
+                  THEN o_595
+                  ELSE (__quint_var3)[__quint_var5]
               ]
         ] EXCEPT
           !["nextId"] =
-            IF o_457["id"] >= s["nextId"] THEN o_457["id"] + 1 ELSE s["nextId"]
+            IF o_595["id"] >= s["nextId"] THEN o_595["id"] + 1 ELSE s["nextId"]
       ]
 
 (*
   @type: ((Int) => Bool);
 *)
-tick(delta_476) ==
-  delta_476 >= 0 /\ s' := [ s EXCEPT !["now"] = s["now"] + delta_476 ]
+tick(delta_645) ==
+  delta_645 >= 0
+    /\ s'
+      := (IF s["phase"] = 2 /\ s["now"] + delta_645 >= s["abandonment_deadline"]
+      THEN abandoned([ s EXCEPT !["now"] = s["now"] + delta_645 ], "abandoned", (s[
+        "now"
+      ]
+        + delta_645))
+      ELSE [ s EXCEPT !["now"] = s["now"] + delta_645 ])
 
 (*
-  @type: (() => Bool);
+  @type: ((Bool) => Bool);
 *)
-initiate ==
+observeReinit(asCreator_679) ==
   s["phase"] = 0
-    /\ ~(s["device_group"])
-    /\ s["primary_creator"]
-    /\ s["new_suite"] /= s["old_suite"]
-    /\ ~(s["gnew_installed"])
-    /\ s'
-      := [
-        [ [ s EXCEPT !["phase"] = 1 ] EXCEPT !["psk_present"] = TRUE ] EXCEPT
-          !["last_outcome"] = "gate_prepared"
-      ]
-
-(*
-  @type: (() => Bool);
-*)
-rejectDeviceGroup ==
-  (s["phase"] = 0 /\ s["device_group"])
-    /\ s' := [ s EXCEPT !["last_outcome"] = "rejected_device_group" ]
-
-(*
-  @type: (() => Bool);
-*)
-rejectDowngrade ==
-  (((s["phase"] = 0 /\ ~(s["device_group"])) /\ s["old_suite"] = PQ)
-      /\ s["new_suite"] = Classical)
-    /\ s' := [ s EXCEPT !["last_outcome"] = "rejected_downgrade" ]
-
-(*
-  @type: ((Str) => Bool);
-*)
-setOldStatus(status_663) ==
-  (((status_663 = "Stable" \/ status_663 = "Disbanded")
-        \/ status_663 = "Reinitialized")
-      \/ status_663 = "Unrecoverable")
-    /\ s' := [ s EXCEPT !["old_status"] = status_663 ]
-
-(*
-  @type: (() => Bool);
-*)
-abandonIfDue ==
-  ((s["phase"] = 2 /\ s["reinit_info_present"]) /\ ~(s["gnew_installed"]))
-    /\ s["now"] >= s["abandonment_deadline"]
+    /\ s["old_status"] = "Stable"
     /\ s'
       := [
         [
           [
             [
-              [ [ s EXCEPT !["phase"] = 4 ] EXCEPT !["psk_present"] = FALSE ] EXCEPT
-                !["reinit_info_present"] = FALSE
+              [ s EXCEPT !["phase"] = 1 ] EXCEPT
+                !["primary_creator"] = asCreator_679
             ] EXCEPT
-              !["offers_erased"] = TRUE
+              !["pending_settle"] = TRUE
           ] EXCEPT
-            !["offers"] = SetAsFun({})
+            !["old_status"] = "Recovering"
         ] EXCEPT
-          !["last_outcome"] = "abandoned"
+          !["last_outcome"] = "reinit_candidate_admitted"
       ]
 
 (*
   @type: (() => Bool);
 *)
-dismissReinit ==
-  ((s["phase"] = 2 /\ s["reinit_info_present"]) /\ ~(s["gnew_installed"]))
+reinitLoses ==
+  s["phase"] = 1
     /\ s'
       := [
         [
-          [
-            [
-              [ [ s EXCEPT !["phase"] = 4 ] EXCEPT !["psk_present"] = FALSE ] EXCEPT
-                !["reinit_info_present"] = FALSE
-            ] EXCEPT
-              !["offers_erased"] = TRUE
-          ] EXCEPT
-            !["offers"] = SetAsFun({})
+          [ [ s EXCEPT !["phase"] = 0 ] EXCEPT !["pending_settle"] = FALSE ] EXCEPT
+            !["old_status"] = "Stable"
         ] EXCEPT
-          !["last_outcome"] = "dismissed"
+          !["last_outcome"] = "reinit_lost"
       ]
 
 (*
-  @type: (({ epoch: Int, group_id_matches_new: Bool, has_0x8010: Bool, id: Int, non_reinit: Bool, old_group_matches_disbanded: Bool, trusted_handoff: Bool }) => Bool);
+  @type: (() => Bool);
 *)
-acceptReinitWelcome(w_832) ==
-  LET (*
-    @type: (() => Bool);
-  *)
-  already == w_832["id"] \in s["accepted_welcomes"]
-  IN
-  welcomeValidForInstall(s, w_832)
-    /\ w_832["id"] >= 0
+disbandOld ==
+  s["phase"] = 0
+    /\ s["old_status"] = "Stable"
     /\ s'
       := [
-        [
-          [
-            s EXCEPT
-              !["accepted_welcomes"] =
-                IF already
-                THEN s["accepted_welcomes"]
-                ELSE s["accepted_welcomes"] \union {w_832["id"]}
-          ] EXCEPT
-            !["welcome_install_count"] =
-              IF already
-              THEN s["welcome_install_count"]
-              ELSE s["welcome_install_count"] + 1
-        ] EXCEPT
-          !["last_outcome"] =
-            IF already
-            THEN "duplicate_welcome_ignored"
-            ELSE "reinit_welcome_installed"
+        [ s EXCEPT !["old_status"] = "Disbanded" ] EXCEPT
+          !["last_outcome"] = "old_disbanded"
       ]
 
 (*
-  @type: (({ epoch: Int, group_id_matches_new: Bool, has_0x8010: Bool, id: Int, non_reinit: Bool, old_group_matches_disbanded: Bool, trusted_handoff: Bool }) => Bool);
+  @type: (() => Bool);
 *)
-installGnew(w_909) ==
-  LET (*@type: (() => Bool); *) valid == welcomeValidForInstall(s, w_909) IN
-  LET (*
-    @type: (() => Bool);
-  *)
-  already == w_909["id"] \in s["accepted_welcomes"]
-  IN
-  valid
-    /\ ~already
-    /\ ((s["phase"] = 2 /\ s["old_terminal"]) /\ s["reinit_info_present"])
+loseOldState ==
+  s["phase"] = 0
+    /\ s["old_status"] = "Stable"
+    /\ s'
+      := [
+        [ s EXCEPT !["old_status"] = "Unrecoverable" ] EXCEPT
+          !["last_outcome"] = "old_unrecoverable"
+      ]
+
+(*
+  @type: (({ group_id_matches_new: Bool, has_0x8010: Bool, id: Int, names_old_group: Bool, trusted_handoff: Bool }) => Bool);
+*)
+processWelcome(w_1057) ==
+  LET (*@type: (() => Str); *) outcome == welcomeDecision(s, w_1057) IN
+  ~(w_1057["id"] \in DOMAIN (s["reinit_welcomes"]))
+    /\ (w_1057["id"] \in DOMAIN (s["welcomes"])
+      => s["welcomes"][w_1057["id"]] = w_1057
+        /\ s["outcomes"][w_1057["id"]] = "deferred")
     /\ s'
       := [
         [
-          [
-            [
+          (logged(s, s, w_1057["id"], "non_reinit", (outcome))) EXCEPT
+            !["welcomes"] =
+              LET (*
+                @type: (() => (Int -> { group_id_matches_new: Bool, has_0x8010: Bool, id: Int, names_old_group: Bool, trusted_handoff: Bool }));
+              *)
+              __quint_var6 == s["welcomes"]
+              IN
+              LET (*
+                @type: (() => Set(Int));
+              *)
+              __quint_var7 == DOMAIN __quint_var6
+              IN
               [
-                [
-                  [
-                    [
-                      [ s EXCEPT !["phase"] = 3 ] EXCEPT
-                        !["gnew_installed"] = TRUE
-                    ] EXCEPT
-                      !["psk_present"] = FALSE
-                  ] EXCEPT
-                    !["reinit_info_present"] = FALSE
-                ] EXCEPT
-                  !["offers_erased"] = TRUE
-              ] EXCEPT
-                !["offers"] = SetAsFun({})
-            ] EXCEPT
-              !["accepted_welcomes"] =
-                s["accepted_welcomes"] \union {w_909["id"]}
-          ] EXCEPT
-            !["welcome_install_count"] = s["welcome_install_count"] + 1
+                __quint_var8 \in {w_1057["id"]} \union __quint_var7 |->
+                  IF __quint_var8 = w_1057["id"]
+                  THEN w_1057
+                  ELSE (__quint_var6)[__quint_var8]
+              ]
         ] EXCEPT
-          !["last_outcome"] = "gnew_installed"
+          !["nextId"] =
+            IF w_1057["id"] >= s["nextId"]
+            THEN w_1057["id"] + 1
+            ELSE s["nextId"]
+      ]
+
+(*
+  @type: (((Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), Bool, Int) => Int);
+*)
+offerNotAfterRule(offers_185, creator_185, newSuite_185) ==
+  LET (*
+    @type: (() => Set(Int));
+  *)
+  times ==
+    {
+      (offers_185[oid_148]["not_after"]):
+        oid_148 \in selectableOffers(offers_185, creator_185, newSuite_185)
+    }
+  IN
+  IF creator_185
+  THEN (LET (*
+    @type: ((Int, Int) => Int);
+  *)
+  __QUINT_LAMBDA0(acc_168, x_168) ==
+    IF acc_168 = -1 \/ x_168 < acc_168 THEN x_168 ELSE acc_168
+  IN
+  ApaFoldSet(__QUINT_LAMBDA0, (-1), (times)))
+  ELSE (LET (*
+    @type: ((Int, Int) => Int);
+  *)
+  __QUINT_LAMBDA1(acc_181, x_181) == IF x_181 > acc_181 THEN x_181 ELSE acc_181
+  IN
+  ApaFoldSet(__QUINT_LAMBDA1, (-1), (times)))
+
+(*
+  @type: (() => Bool);
+*)
+creatorBuildGnew ==
+  LET (*
+    @type: (() => Set(Int));
+  *)
+  staged == selectableOffers(s["offers"], TRUE, s["new_suite"])
+  IN
+  LET (*
+    @type: (() => Bool);
+  *)
+  lapsed ==
+    \E oid_1082 \in staged: s["now"] > s["offers"][oid_1082]["not_after"]
+  IN
+  s["phase"] = 2
+    /\ s["primary_creator"]
+    /\ s'
+      := (IF lapsed
+      THEN abandoned(s, "phase2_aborted_offer_lapsed", s["now"])
+      ELSE installed(s, "gnew_built"))
+
+(*
+  @type: (({ binding_ok: Bool, digest: Int, epoch: Int, id: Int, predecessor_in_horizon: Bool }) => Bool);
+*)
+processReinitWelcome(w_971) ==
+  LET (*@type: (() => Str); *) outcome == reinitWelcomeDecision(s, w_971) IN
+  LET (*
+    @type: (() => { abandonment_deadline: Int, accepted_welcomes: Set(Int), ended_at: Int, gnew_installed: Bool, last_outcome: Str, lineage: Bool, log: Seq({ accepted_after: Set(Int), accepted_before: Set(Int), kind: Str, lineage_after: Bool, lineage_before: Bool, offers_after: Set(Int), offers_before: Set(Int), old_status_before: Str, outcome: Str, phase_before: Int, psk_after: Bool, psk_before: Bool, wid: Int }), new_suite: Int, nextId: Int, now: Int, offer_not_after: Int, offer_not_after_present: Bool, offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), old_status: Str, outcomes: (Int -> Str), pending_settle: Bool, phase: Int, primary_creator: Bool, psk_present: Bool, reinit_settled_at: Int, reinit_welcomes: (Int -> { binding_ok: Bool, digest: Int, epoch: Int, id: Int, predecessor_in_horizon: Bool }), settled_offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), welcome_install_count: Int, welcomes: (Int -> { group_id_matches_new: Bool, has_0x8010: Bool, id: Int, names_old_group: Bool, trusted_handoff: Bool }) });
+  *)
+  after ==
+    IF outcome = "installed"
+    THEN [
+      [
+        (installed(s, "gnew_installed")) EXCEPT
+          !["accepted_welcomes"] =
+            s["accepted_welcomes"] \union {w_971["digest"]}
+      ] EXCEPT
+        !["welcome_install_count"] = s["welcome_install_count"] + 1
+    ]
+    ELSE s
+  IN
+  ~(s["primary_creator"] /\ s["phase"] >= 1)
+    /\ ~(w_971["id"] \in DOMAIN (s["welcomes"]))
+    /\ (w_971["id"] \in DOMAIN (s["reinit_welcomes"])
+      => s["reinit_welcomes"][w_971["id"]] = w_971
+        /\ s["outcomes"][w_971["id"]] = "deferred")
+    /\ s'
+      := [
+        [
+          (logged(s, (after), w_971["id"], "reinit", (outcome))) EXCEPT
+            !["reinit_welcomes"] =
+              LET (*
+                @type: (() => (Int -> { binding_ok: Bool, digest: Int, epoch: Int, id: Int, predecessor_in_horizon: Bool }));
+              *)
+              __quint_var9 == s["reinit_welcomes"]
+              IN
+              LET (*
+                @type: (() => Set(Int));
+              *)
+              __quint_var10 == DOMAIN __quint_var9
+              IN
+              [
+                __quint_var11 \in {w_971["id"]} \union __quint_var10 |->
+                  IF __quint_var11 = w_971["id"]
+                  THEN w_971
+                  ELSE (__quint_var9)[__quint_var11]
+              ]
+        ] EXCEPT
+          !["nextId"] =
+            IF w_971["id"] >= s["nextId"] THEN w_971["id"] + 1 ELSE s["nextId"]
       ]
 
 (*
   @type: (() => Bool);
 *)
 randomOffer ==
-  \E cs \in { (Classical), (PQ) }:
-    \E staged \in { TRUE, FALSE }:
-      \E binding \in { TRUE, FALSE }:
-        \E ext \in { TRUE, FALSE }:
+  \E csDraw \in 0 .. 3:
+    \E stagedDraw \in 0 .. 2:
+      \E bindingDraw \in 0 .. 3:
+        \E extDraw \in 0 .. 3:
           \E na \in { 50, 100, 150, 200 }:
             s["nextId"] < 300
-              /\ s["phase"] < 2
               /\ addOffer([id |-> s["nextId"],
-                ciphersuite |-> cs,
-                staged |-> staged,
-                leaf_binding_ok |-> binding,
-                new_extensions_ok |-> ext,
+                ciphersuite |-> IF csDraw = 0 THEN Classical ELSE PQ,
+                staged |-> stagedDraw > 0,
+                leaf_binding_ok |-> bindingDraw > 0,
+                new_extensions_ok |-> extDraw > 0,
                 not_after |-> na])
 
 (*
-  @type: (() => Bool);
+  @type: (((Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), Bool, Int, Int) => Int);
 *)
-randomTick == \E delta \in { 0, 1, 50 }: tick(delta)
-
-(*
-  @type: (() => Bool);
-*)
-randomOldStatus ==
-  \E status \in { "Stable", "Disbanded", "Reinitialized", "Unrecoverable" }:
-    setOldStatus(status)
-
-(*
-  @type: (({ abandonment_deadline: Int, accepted_welcomes: Set(Int), device_group: Bool, gnew_installed: Bool, last_outcome: Str, new_suite: Int, nextId: Int, now: Int, offer_not_after: Int, offer_not_after_present: Bool, offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), offers_erased: Bool, old_status: Str, old_suite: Int, old_terminal: Bool, outcomes: (Int -> Str), pending_settle: Bool, phase: Int, primary_creator: Bool, psk_present: Bool, reinit_info_present: Bool, reinit_settled_at: Int, welcomeContexts: (Int -> { old_status: Str, pending_settle: Bool, phase: Int, psk_present: Bool, reinit_info_present: Bool }), welcome_install_count: Int, welcomes: (Int -> { epoch: Int, group_id_matches_new: Bool, has_0x8010: Bool, id: Int, non_reinit: Bool, old_group_matches_disbanded: Bool, trusted_handoff: Bool }) }) => Int);
-*)
-offerNotAfterRule(st_196) ==
-  IF ~(offerNotAfterPresentRule(st_196))
-  THEN 0
-  ELSE IF st_196["primary_creator"]
-  THEN (LET (*
-    @type: ((Int, Int) => Int);
-  *)
-  __QUINT_LAMBDA0(acc_169, x_169) == IF x_169 < acc_169 THEN x_169 ELSE acc_169
-  IN
-  ApaFoldSet(__QUINT_LAMBDA0, (MaxOfferLifetime + st_196["reinit_settled_at"]), {
-    (st_196["offers"][oid_154]["not_after"]):
-      oid_154 \in selectableOffers(st_196)
-  }))
-  ELSE (LET (*
-    @type: ((Int, Int) => Int);
-  *)
-  __QUINT_LAMBDA1(acc_192, x_192) == IF x_192 > acc_192 THEN x_192 ELSE acc_192
-  IN
-  ApaFoldSet(__QUINT_LAMBDA1, 0, {
-    (st_196["offers"][oid_181]["not_after"]):
-      oid_181 \in selectableOffers(st_196)
-  }))
-
-(*
-  @type: (({ epoch: Int, group_id_matches_new: Bool, has_0x8010: Bool, id: Int, non_reinit: Bool, old_group_matches_disbanded: Bool, trusted_handoff: Bool }) => Bool);
-*)
-processWelcome(w_773) ==
-  LET (*@type: (() => Str); *) disp == welcomeDispositionRule(s, w_773) IN
+abandonmentDeadlineRule(offers_224, creator_224, newSuite_224, settledAt_224) ==
+  LET (*@type: (() => Int); *) bound == settledAt_224 + MaxOfferLifetime IN
   LET (*
-    @type: (() => { old_status: Str, pending_settle: Bool, phase: Int, psk_present: Bool, reinit_info_present: Bool });
+    @type: (() => Int);
   *)
-  ctx ==
-    [phase |-> s["phase"],
-      old_status |-> s["old_status"],
-      pending_settle |-> s["pending_settle"],
-      reinit_info_present |-> s["reinit_info_present"],
-      psk_present |-> s["psk_present"]]
+  na == offerNotAfterRule(offers_224, creator_224, newSuite_224)
   IN
-  (\A k_705 \in DOMAIN (s["welcomes"]): k_705 /= w_773["id"])
-    /\ ~(w_773["id"] \in DOMAIN (s["outcomes"]))
-    /\ s'
-      := [
-        [
-          [
-            [
-              [
-                s EXCEPT
-                  !["outcomes"] =
-                    LET (*
-                      @type: (() => (Int -> Str));
-                    *)
-                    __quint_var3 == s["outcomes"]
-                    IN
-                    LET (*
-                      @type: (() => Set(Int));
-                    *)
-                    __quint_var4 == DOMAIN __quint_var3
-                    IN
-                    [
-                      __quint_var5 \in {w_773["id"]} \union __quint_var4 |->
-                        IF __quint_var5 = w_773["id"]
-                        THEN disp
-                        ELSE (__quint_var3)[__quint_var5]
-                    ]
-              ] EXCEPT
-                !["welcomes"] =
-                  LET (*
-                    @type: (() => (Int -> { epoch: Int, group_id_matches_new: Bool, has_0x8010: Bool, id: Int, non_reinit: Bool, old_group_matches_disbanded: Bool, trusted_handoff: Bool }));
-                  *)
-                  __quint_var6 == s["welcomes"]
-                  IN
-                  LET (*
-                    @type: (() => Set(Int));
-                  *)
-                  __quint_var7 == DOMAIN __quint_var6
-                  IN
-                  [
-                    __quint_var8 \in {w_773["id"]} \union __quint_var7 |->
-                      IF __quint_var8 = w_773["id"]
-                      THEN w_773
-                      ELSE (__quint_var6)[__quint_var8]
-                  ]
-            ] EXCEPT
-              !["welcomeContexts"] =
-                LET (*
-                  @type: (() => (Int -> { old_status: Str, pending_settle: Bool, phase: Int, psk_present: Bool, reinit_info_present: Bool }));
-                *)
-                __quint_var9 == s["welcomeContexts"]
-                IN
-                LET (*
-                  @type: (() => Set(Int));
-                *)
-                __quint_var10 == DOMAIN __quint_var9
-                IN
-                [
-                  __quint_var11 \in {w_773["id"]} \union __quint_var10 |->
-                    IF __quint_var11 = w_773["id"]
-                    THEN ctx
-                    ELSE (__quint_var9)[__quint_var11]
-                ]
-          ] EXCEPT
-            !["last_outcome"] = disp
-        ] EXCEPT
-          !["nextId"] =
-            IF w_773["id"] >= s["nextId"] THEN w_773["id"] + 1 ELSE s["nextId"]
-      ]
+  IF Cardinality((selectableOffers(offers_224, creator_224, newSuite_224))) = 0
+  THEN bound
+  ELSE IF na < bound THEN na ELSE bound
 
 (*
   @type: (() => Bool);
@@ -460,56 +485,30 @@ q_init == init
 (*
   @type: (() => Bool);
 *)
-randomWelcome ==
-  \E nonReinit \in { TRUE, FALSE }:
-    \E epoch \in { 0, 1, 2 }:
-      \E has8010 \in { TRUE, FALSE }:
-        \E disbandMatch \in { TRUE, FALSE }:
-          \E newMatch \in { TRUE, FALSE }:
-            \E trusted \in { TRUE, FALSE }:
-              s["nextId"] < 300
-                /\ processWelcome([id |-> s["nextId"],
-                  non_reinit |-> nonReinit,
-                  epoch |-> epoch,
-                  has_0x8010 |-> has8010,
-                  old_group_matches_disbanded |-> disbandMatch,
-                  group_id_matches_new |-> newMatch,
-                  trusted_handoff |-> trusted])
-
-(*
-  @type: (({ abandonment_deadline: Int, accepted_welcomes: Set(Int), device_group: Bool, gnew_installed: Bool, last_outcome: Str, new_suite: Int, nextId: Int, now: Int, offer_not_after: Int, offer_not_after_present: Bool, offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), offers_erased: Bool, old_status: Str, old_suite: Int, old_terminal: Bool, outcomes: (Int -> Str), pending_settle: Bool, phase: Int, primary_creator: Bool, psk_present: Bool, reinit_info_present: Bool, reinit_settled_at: Int, welcomeContexts: (Int -> { old_status: Str, pending_settle: Bool, phase: Int, psk_present: Bool, reinit_info_present: Bool }), welcome_install_count: Int, welcomes: (Int -> { epoch: Int, group_id_matches_new: Bool, has_0x8010: Bool, id: Int, non_reinit: Bool, old_group_matches_disbanded: Bool, trusted_handoff: Bool }) }) => Int);
-*)
-abandonmentDeadlineRule(st_223) ==
-  LET (*
-    @type: (() => Int);
-  *)
-  bound == st_223["reinit_settled_at"] + MaxOfferLifetime
-  IN
-  IF ~(offerNotAfterPresentRule(st_223))
-  THEN bound
-  ELSE LET (*@type: (() => Int); *) offerNa == offerNotAfterRule(st_223) IN
-  IF offerNa < bound THEN offerNa ELSE bound
-
-(*
-  @type: (() => Bool);
-*)
 settleReinit ==
-  LET (*@type: (() => Bool); *) present == offerNotAfterPresentRule(s) IN
-  LET (*@type: (() => Int); *) na == offerNotAfterRule(s) IN
+  LET (*
+    @type: (() => Bool);
+  *)
+  present ==
+    Cardinality((selectableOffers(s["offers"], s["primary_creator"], s[
+      "new_suite"
+    ])))
+      > 0
+  IN
   LET (*
     @type: (() => Int);
   *)
   deadline ==
-    IF ~present
-    THEN s["reinit_settled_at"] + MaxOfferLifetime
-    ELSE IF na < s["reinit_settled_at"] + MaxOfferLifetime
-    THEN na
-    ELSE s["reinit_settled_at"] + MaxOfferLifetime
+    abandonmentDeadlineRule(s["offers"], s["primary_creator"], s["new_suite"], s[
+      "now"
+    ])
   IN
-  s["phase"] = 1
-    /\ s["primary_creator"]
-    /\ s'
-      := [
+  LET (*
+    @type: (() => { abandonment_deadline: Int, accepted_welcomes: Set(Int), ended_at: Int, gnew_installed: Bool, last_outcome: Str, lineage: Bool, log: Seq({ accepted_after: Set(Int), accepted_before: Set(Int), kind: Str, lineage_after: Bool, lineage_before: Bool, offers_after: Set(Int), offers_before: Set(Int), old_status_before: Str, outcome: Str, phase_before: Int, psk_after: Bool, psk_before: Bool, wid: Int }), new_suite: Int, nextId: Int, now: Int, offer_not_after: Int, offer_not_after_present: Bool, offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), old_status: Str, outcomes: (Int -> Str), pending_settle: Bool, phase: Int, primary_creator: Bool, psk_present: Bool, reinit_settled_at: Int, reinit_welcomes: (Int -> { binding_ok: Bool, digest: Int, epoch: Int, id: Int, predecessor_in_horizon: Bool }), settled_offers: (Int -> { ciphersuite: Int, id: Int, leaf_binding_ok: Bool, new_extensions_ok: Bool, not_after: Int, staged: Bool }), welcome_install_count: Int, welcomes: (Int -> { group_id_matches_new: Bool, has_0x8010: Bool, id: Int, names_old_group: Bool, trusted_handoff: Bool }) });
+  *)
+  settled ==
+    [
+      [
         [
           [
             [
@@ -518,35 +517,99 @@ settleReinit ==
                   [
                     [
                       [ s EXCEPT !["phase"] = 2 ] EXCEPT
-                        !["old_terminal"] = TRUE
+                        !["old_status"] = "Reinitialized"
                     ] EXCEPT
-                      !["reinit_info_present"] = TRUE
+                      !["pending_settle"] = FALSE
                   ] EXCEPT
-                    !["old_status"] = "Reinitialized"
+                    !["psk_present"] = TRUE
                 ] EXCEPT
-                  !["pending_settle"] = FALSE
+                  !["reinit_settled_at"] = s["now"]
               ] EXCEPT
-                !["offer_not_after_present"] = present
+                !["settled_offers"] = s["offers"]
             ] EXCEPT
-              !["offer_not_after"] = na
+              !["offer_not_after_present"] = present
           ] EXCEPT
-            !["abandonment_deadline"] = deadline
+            !["offer_not_after"] =
+              IF present
+              THEN offerNotAfterRule(s["offers"], s["primary_creator"], s[
+                "new_suite"
+              ])
+              ELSE 0
         ] EXCEPT
-          !["last_outcome"] = "reinit_settled"
-      ]
+          !["abandonment_deadline"] = deadline
+      ] EXCEPT
+        !["last_outcome"] = "reinit_settled"
+    ]
+  IN
+  s["phase"] = 1
+    /\ s'
+      := (IF s["now"] >= deadline
+      THEN abandoned((settled), "abandoned", s["now"])
+      ELSE settled)
 
 (*
   @type: (() => Bool);
 *)
 step ==
-  randomOffer
-    \/ randomTick
-    \/ initiate
-    \/ settleReinit
-    \/ randomOldStatus
-    \/ randomWelcome
-    \/ abandonIfDue
-    \/ dismissReinit
+  \E delta \in { 1, 50, 100 }:
+    \E asCreator \in { TRUE, FALSE }:
+      \E back \in { 1, 2, 3 }:
+        \E fresh \in { TRUE, FALSE }:
+          \E digest \in { 7, 8 }:
+            \E epochDraw \in 0 .. 5:
+              \E inHorizon \in { TRUE, FALSE }:
+                \E bindingDraw \in 0 .. 3:
+                  \E has8010 \in { TRUE, FALSE }:
+                    \E namesOld \in { TRUE, FALSE }:
+                      \E newMatch \in { TRUE, FALSE }:
+                        \E trustedDraw \in 0 .. 5:
+                          LET (*
+                            @type: (() => Int);
+                          *)
+                          wid ==
+                            IF fresh THEN s["nextId"] ELSE s["nextId"] - back
+                          IN
+                          LET (*
+                            @type: (() => { binding_ok: Bool, digest: Int, epoch: Int, id: Int, predecessor_in_horizon: Bool });
+                          *)
+                          rw ==
+                            IF wid \in DOMAIN (s["reinit_welcomes"])
+                            THEN s["reinit_welcomes"][(wid)]
+                            ELSE [id |-> wid,
+                              digest |-> digest,
+                              epoch |-> IF epochDraw = 0 THEN 2 ELSE 1,
+                              predecessor_in_horizon |-> inHorizon,
+                              binding_ok |-> bindingDraw > 0]
+                          IN
+                          LET (*
+                            @type: (() => { group_id_matches_new: Bool, has_0x8010: Bool, id: Int, names_old_group: Bool, trusted_handoff: Bool });
+                          *)
+                          nw ==
+                            IF wid \in DOMAIN (s["welcomes"])
+                            THEN s["welcomes"][(wid)]
+                            ELSE [id |-> wid,
+                              has_0x8010 |-> has8010,
+                              names_old_group |-> namesOld,
+                              group_id_matches_new |-> newMatch,
+                              trusted_handoff |-> trustedDraw = 0]
+                          IN
+                          randomOffer
+                            \/ tick(delta)
+                            \/ observeReinit(asCreator)
+                            \/ reinitLoses
+                            \/ settleReinit
+                            \/ disbandOld
+                            \/ loseOldState
+                            \/ (s["nextId"] < 300
+                              /\ wid >= 1
+                              /\ ~(wid \in DOMAIN (s["offers"]))
+                              /\ processReinitWelcome((rw)))
+                            \/ (s["nextId"] < 300
+                              /\ wid >= 1
+                              /\ ~(wid \in DOMAIN (s["offers"]))
+                              /\ processWelcome((nw)))
+                            \/ creatorBuildGnew
+                            \/ dismissReinit
 
 (*
   @type: (() => Bool);

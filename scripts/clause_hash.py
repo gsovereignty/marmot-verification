@@ -1,9 +1,24 @@
 #!/usr/bin/env python3
 """Extract normative clauses and hash each heading-delimited clause section.
 
-A clause is a Markdown heading section whose body contains a normative
-MUST/MUST NOT line. Clause references have the form
-path#anchor@sha256:<full sha256>.
+A clause is a Markdown heading section whose body contains at least one
+BCP 14 keyword in its uppercase form (MUST, MUST NOT, REQUIRED, SHALL,
+SHALL NOT, SHOULD, SHOULD NOT, RECOMMENDED, MAY, OPTIONAL). Matching is
+case-sensitive: upstream's only keyword statement lists the uppercase forms
+(spec-source/features/agents-in-chats.md L59), so lowercase "must"/"may" is
+prose. A section with only SHOULD/MAY keywords is a clause too; there is no
+MUST gate. `must_count`/`must_line_numbers` count MUST / MUST NOT lines only.
+Clause references have the form path#anchor@sha256:<full sha256>.
+
+Document status (`doc_status`):
+  * "non-normative" anywhere in the Status line wins over every other word, so
+    "Status: non-normative; draft for maintainer security review." is
+    non-normative, not draft. Non-normative documents yield no normative or
+    draft obligations (scripts/spec_registry.py excludes them).
+  * otherwise "draft" -> draft, "adopted" -> normative, "retired ... supported"
+    -> normative, anything else (or no Status line) -> non-normative.
+  * changes.md is a changelog that restates other documents' rules; it is not
+    a candidate document at all.
 """
 from __future__ import annotations
 import argparse, hashlib, json, re, sys
@@ -11,8 +26,10 @@ from pathlib import Path
 from formal_common import ROOT, FORMAL, SPEC_SOURCE, sha256_bytes, write_yaml, read_yaml
 
 INCLUDE_DIRS = ['foundation', 'protocol-core', 'app-components', 'transports', 'features']
-ROOT_DOCS = ['README.md', 'principles.md', 'layout.md', 'security-considerations.md', 'changes.md']
-MUST_RE = re.compile(r'\bMUST(?: NOT)?\b', re.I)
+# changes.md (changelog) is deliberately excluded.
+ROOT_DOCS = ['README.md', 'principles.md', 'layout.md', 'security-considerations.md']
+MUST_RE = re.compile(r'\bMUST(?: NOT)?\b')
+KEYWORD_RE = re.compile(r'\b(?:MUST NOT|MUST|REQUIRED|SHALL NOT|SHALL|SHOULD NOT|SHOULD|RECOMMENDED|MAY|OPTIONAL)\b')
 HEADING_RE = re.compile(r'^(#{1,6})\s+(.*?)\s*#*\s*$')
 
 def slugify(text: str) -> str:
@@ -34,6 +51,10 @@ def doc_status(rel: str, text: str) -> str:
     if not m:
         return 'non-normative'
     st = m.group(1).strip().lower()
+    # Non-normative wins: "non-normative; draft for ... review" is not a draft
+    # of normative text.
+    if 'non-normative' in st:
+        return 'non-normative'
     if 'draft' in st:
         return 'draft'
     if st.startswith('adopted'):
@@ -76,7 +97,8 @@ def extract_clauses():
             end = headings[hpos + 1][0] if hpos + 1 < len(headings) else len(lines)
             body_lines = lines[line_idx + 1:end]
             must_pairs = [(line_idx + 1 + i + 1, l.strip()) for i, l in enumerate(body_lines) if MUST_RE.search(l)]
-            if not must_pairs:
+            keyword_lines = [line_idx + 1 + i + 1 for i, l in enumerate(body_lines) if KEYWORD_RE.search(l)]
+            if not keyword_lines:
                 continue
             base = slugify(title) or 'section'
             n = slug_counts.get(base, 0)
@@ -94,6 +116,7 @@ def extract_clauses():
                 'sha256': digest,
                 'must_count': len(must_pairs),
                 'must_line_numbers': [ln for ln, _ in must_pairs],
+                'keyword_count': len(keyword_lines),
             })
     return clauses
 
@@ -128,7 +151,7 @@ def main():
         print(f'wrote {len(out)} clauses to {cp}')
     else:
         for c in clauses:
-            print(f"{c['status']:13s} {c['ref']} ({c['must_count']} MUST lines)")
+            print(f"{c['status']:13s} {c['ref']} ({c['must_count']} MUST lines, {c['keyword_count']} keyword lines)")
     return 0
 
 if __name__ == '__main__':

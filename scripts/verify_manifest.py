@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # RETIRED legacy entrypoint; kept only for historical reference.
+from __future__ import annotations
 import json as _json, sys as _sys
 if __name__ == "__main__":
     _msg = {"ok": False, "status": "retired", "script": "scripts/verify_manifest.py", "replacement": "scripts/validate_evidence.py",
@@ -10,7 +11,6 @@ if __name__ == "__main__":
         print("RETIRED: " + _msg["error"], file=_sys.stderr)
     raise SystemExit(2)
 """Validate an evidence manifest schema, hashes, and completeness."""
-from __future__ import annotations
 import argparse, json, sys
 from pathlib import Path
 from formal_common import ROOT, sha256_file

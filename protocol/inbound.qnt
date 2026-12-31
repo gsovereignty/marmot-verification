@@ -1,4 +1,13 @@
 // Generative inbound classification model.
+// Upstream: spec-source/protocol-core/convergence.md
+//  - L205-210: a Commit with no authenticating retained parent stays deferred while its
+//    source epoch is inside or ahead of the rollback horizon; once the parent is
+//    authenticated a failed authorization is terminal; absence of the parent is never
+//    an authorization failure;
+//  - L212-226: deferred Commit expiry is epoch-based on the live canonical tip:
+//    canonical_tip_epoch - commit_source_epoch > max_rewind_commits;
+//  - L228-229: if the parent arrives first the Commit is replayed.
+// and protocol-core/retained-history.md L55-56 (older than the anchor -> stale).
 module inbound {
   import types.* from "./types"
 
@@ -21,15 +30,24 @@ module inbound {
     rejections: int -> str,
     accepted: Set[int],
     stale: Set[int],
-    invalidated: Set[int],
     deferred: Set[int],
+    // every message that has ever been deferred
+    was_deferred: Set[int],
+    // canonical tip epoch at the moment each message was last classified
+    ingest_tip: int -> int,
     anchor: int,
     tip_epoch: int,
+    // tip advances caused by an accepted linear Commit / by convergence elsewhere
     canonicalMutations: int,
+    externalAdvances: int,
     nextId: int
   }
 
   var s: InboundState
+
+  // convergence.md L219-221.
+  pure def deferredExpired(sourceEpoch: int, tip: int): bool =
+    tip - sourceEpoch > MaxRewind
 
   // Pre-convergence categories never receive a convergence disposition.
   // invalid_signature and authorization_failed are terminal pre-convergence
@@ -40,7 +58,8 @@ module inbound {
     else if (m.duplicate) "duplicate"
     else if (m.own_echo) "own_echo"
     else if (m.source_epoch < anchor) Stale
-    else if (not(m.parent_present) or not(m.parent_auth_ok)) Deferred
+    else if (not(m.parent_present) or not(m.parent_auth_ok))
+      (if (deferredExpired(m.source_epoch, tip)) Stale else Deferred)
     else if (not(m.sender_sig_ok)) "invalid_signature"
     else if (not(m.authz_ok)) AuthorizationFailed
     else Accepted
@@ -50,6 +69,14 @@ module inbound {
 
   pure def isRejection(c: str): bool = not(isDisposition(c))
 
+  // Epoch-based sweep of deferred input against the live canonical tip.
+  pure def sweepDeferred(st: InboundState, tip: int): InboundState = {
+    val expired = st.deferred.filter(id => deferredExpired(st.messages.get(id).source_epoch, tip))
+    st.with("dispositions", expired.fold(st.dispositions, (acc, id) => acc.put(id, Stale)))
+      .with("deferred", st.deferred.exclude(expired))
+      .with("stale", st.stale.union(expired))
+  }
+
   action init = all {
     s' = {
       messages: Map(),
@@ -57,71 +84,89 @@ module inbound {
       rejections: Map(),
       accepted: Set(),
       stale: Set(),
-      invalidated: Set(),
       deferred: Set(),
+      was_deferred: Set(),
+      ingest_tip: Map(),
       anchor: 1,
       tip_epoch: 6,
       canonicalMutations: 0,
+      externalAdvances: 0,
       nextId: 1
     }
   }
 
   action arrive(m: Msg): bool = all {
     not(s.messages.keys().contains(m.id)),
-    s' = s.with("messages", s.messages.put(m.id, m)),
+    s' = s.with("messages", s.messages.put(m.id, m))
+      .with("nextId", if (m.id >= s.nextId) m.id + 1 else s.nextId)
+  }
+
+  pure def classified(st: InboundState, id: int, m: Msg): InboundState = {
+    val c = classifyMessage(m, st.anchor, st.tip_epoch)
+    // an accepted Commit whose source epoch is the canonical tip advances it linearly
+    val linear = c == Accepted and m.source_epoch == st.tip_epoch
+    val newTip = if (linear) st.tip_epoch + 1 else st.tip_epoch
+    val recorded = st
+      .with("dispositions", if (isDisposition(c)) st.dispositions.put(id, c)
+        else st.dispositions.keys().exclude(Set(id)).fold(Map(), (acc, k) => acc.put(k, st.dispositions.get(k))))
+      .with("rejections", if (isRejection(c)) st.rejections.put(id, c) else st.rejections)
+      .with("accepted", if (c == Accepted) st.accepted.union(Set(id)) else st.accepted)
+      .with("stale", if (c == Stale) st.stale.union(Set(id)) else st.stale)
+      .with("deferred", if (c == Deferred) st.deferred.union(Set(id)) else st.deferred.exclude(Set(id)))
+      .with("was_deferred", if (c == Deferred) st.was_deferred.union(Set(id)) else st.was_deferred)
+      .with("ingest_tip", st.ingest_tip.put(id, st.tip_epoch))
+      .with("canonicalMutations", if (linear) st.canonicalMutations + 1 else st.canonicalMutations)
+      .with("tip_epoch", newTip)
+    if (linear) sweepDeferred(recorded, newTip) else recorded
+  }
+
+  // First classification of an arrived message.
+  action ingest(id: int): bool = all {
+    s.messages.keys().contains(id),
+    not(s.dispositions.keys().contains(id)),
+    not(s.rejections.keys().contains(id)),
+    s' = classified(s, id, s.messages.get(id))
+  }
+
+  // The missing parent of a deferred Commit arrives (authenticated or not) and the
+  // Commit is replayed (convergence.md L228-229). Only deferred input can be revived;
+  // stale and rejected input is terminal.
+  action parentArrives(id: int, authenticated: bool): bool = {
+    val m = s.messages.get(id).with("parent_present", true).with("parent_auth_ok", authenticated)
+    all {
+      s.deferred.contains(id),
+      s' = classified(s.with("messages", s.messages.put(id, m)), id, m)
+    }
+  }
+
+  // The canonical tip advances for another reason (a selected branch was applied).
+  action advanceTip(newTip: int): bool = all {
+    newTip > s.tip_epoch,
+    s' = sweepDeferred(s.with("tip_epoch", newTip).with("externalAdvances", s.externalAdvances + (newTip - s.tip_epoch)), newTip)
   }
 
   action arriveRandom = {
-    nondet groupKnown = Set(true, false).oneOf()
-    nondet malformed = Set(true, false).oneOf()
-    nondet dup = Set(true, false).oneOf()
-    nondet echo = Set(true, false).oneOf()
-    nondet sourceEp = Set(0, 1, 4, 5, 6, 7).oneOf()
+    nondet bad = 0.to(11).oneOf()
+    nondet sourceEp = Set(0, 1, 4, 5, 6, 7, 8).oneOf()
     nondet parentPresent = Set(true, false).oneOf()
-    nondet parentAuth = Set(true, false).oneOf()
-    nondet sigOk = Set(true, false).oneOf()
-    nondet authzOk = Set(true, false).oneOf()
+    nondet sigDraw = 0.to(3).oneOf()
+    nondet authzDraw = 0.to(2).oneOf()
     val m = {
-      id: s.nextId, group_known: groupKnown, malformed: malformed, duplicate: dup, own_echo: echo,
-      source_epoch: sourceEp, parent_present: parentPresent, parent_auth_ok: parentAuth,
-      sender_sig_ok: sigOk, authz_ok: authzOk
+      id: s.nextId, group_known: bad != 0, malformed: bad == 1, duplicate: bad == 2, own_echo: bad == 3,
+      source_epoch: sourceEp, parent_present: parentPresent, parent_auth_ok: parentPresent,
+      sender_sig_ok: sigDraw > 0, authz_ok: authzDraw > 0
     }
     all {
       s.nextId < 100,
-      s' = s.with("messages", s.messages.put(s.nextId, m)).with("nextId", s.nextId + 1)
+      arrive(m)
     }
   }
 
-  action ingest(id: int): bool = {
-    val m = s.messages.get(id)
-    val c = classifyMessage(m, s.anchor, s.tip_epoch)
-    all {
-      s.messages.keys().contains(id),
-      s' = s.with("dispositions", if (isDisposition(c)) s.dispositions.put(id, c) else s.dispositions)
-        .with("rejections", if (isRejection(c)) s.rejections.put(id, c) else s.rejections)
-        .with("accepted", if (c == Accepted) s.accepted.union(Set(id)) else s.accepted.exclude(Set(id)))
-        .with("stale", if (c == Stale) s.stale.union(Set(id)) else s.stale.exclude(Set(id)))
-        .with("invalidated", if (c == Invalidated) s.invalidated.union(Set(id)) else s.invalidated.exclude(Set(id)))
-        .with("deferred", if (c == Deferred) s.deferred.union(Set(id)) else s.deferred.exclude(Set(id)))
-        .with("canonicalMutations", if (c == Accepted) s.canonicalMutations + 1 else s.canonicalMutations)
-    }
+  action step = {
+    nondet back = Set(1, 2, 3).oneOf()
+    nondet authDraw = 0.to(3).oneOf()
+    nondet delta = Set(1, 2).oneOf()
+    val id = s.nextId - back
+    any { arriveRandom, ingest(id), parentArrives(id, authDraw > 0), advanceTip(s.tip_epoch + delta) }
   }
-
-  action ingestNext = {
-    nondet id = s.messages.keys().filter(k => not(s.dispositions.keys().contains(k)) and not(s.rejections.keys().contains(k))).oneOf()
-    ingest(id)
-  }
-
-  action updateParent(id: int, present: bool, authenticated: bool, authzOk: bool): bool = {
-    val m = s.messages.get(id)
-    all {
-      s.messages.keys().contains(id),
-      s' = s.with("messages", s.messages.put(id, m
-        .with("parent_present", present).with("parent_auth_ok", authenticated).with("authz_ok", authzOk)
-        .with("sender_sig_ok", true).with("malformed", false).with("duplicate", false).with("own_echo", false)
-        .with("group_known", true)))
-    }
-  }
-
-  action step = any { arriveRandom, ingestNext }
 }

@@ -15,10 +15,10 @@ Date: 2026-12-30 (UTC). Scope: retained and expanded Tamarin symbolic theories, 
 
 ## Outcomes
 
-| Theory | Claim | Class / status | Lemmas | Tasks | Duration | Result | Mutation controls |
+| Theory | Claim | Legacy v1 class / status (historical, not current) | Lemmas | Tasks | Duration | Result | Mutation controls |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `security/pairing/device_pairing_v1.spthy` | C-SEC-01 | `proved-under-assumptions`, active | 21/21 | 1 | 193.5s | passed | 13/13 local controls killed (12 unique mutations from retained MDK harness; baseline 21/21 verified in 188.2s; no timeouts) |
-| `security/tamarin/distributed_convergence_v0.spthy` | C-SEC-02 | `proved-under-assumptions`, active | 74/74 | 10 | 156.8s | passed | 1/1 local mutant killed (`MUT-TAMARIN-CONV-SPOOF-OUTPUT`) |
+| `security/pairing/device_pairing_v1.spthy` | C-SEC-01 | `proved-under-assumptions` (legacy v1 label; claim now deprecated, not active) | 21/21 | 1 | 193.5s | passed | 13/13 local controls killed (12 unique mutations from retained MDK harness; baseline 21/21 verified in 188.2s; no timeouts) |
+| `security/tamarin/distributed_convergence_v0.spthy` | C-SEC-02 | `proved-under-assumptions` (legacy v1 label; claim now deprecated, not active) | 74/74 | 10 | 156.8s | passed | 1/1 local mutant killed (`MUT-TAMARIN-CONV-SPOOF-OUTPUT`) |
 | `security/tamarin/reinit_keypackage_auth_v1.spthy` | C-SEC-03 | `proved-under-assumptions`, **proposed/draft** (`needs_reverification: true`) | 8/8 | 1 | 4.0s | passed | 5/5 local mutants killed (`MUT-TAMARIN-KP-NO-VERIFY`, `...-REINIT-NO-COMMIT-VERIFY`, `...-REINIT-NO-OFFER-BINDING`, `...-REINIT-DOWNGRADE`, `...-REINIT-DUP-WELCOME`) |
 
 All three run manifests are under `evidence/C-SEC-0{1,2,3}/run-2026-12-30/`; Tamarin version 1.12.0, Maude 3.5.1, JDK 21.0.12 are pinned in `toolchain.lock`. The runner uses `--quit-on-warning`, `--derivcheck-timeout=60`, treats timeouts/missing summaries/unverified lemmas as failure and splits convergence into 10 tasks to stay within budgets. No theory was retired or replaced; the two existing MDK theories were retained verbatim and the expanded ReInit/KeyPackage theory is additive.

@@ -2,14 +2,14 @@ schema_version: 1
 negative_controls:
   - id: NC-CONF-01
     claim_id: C-CONF-01
-    description: Schema/privacy negative controls — malformed traces, secret-leaking traces and omitted unsupported observations must be rejected.
+    description: Synthetic schema/privacy negative controls — malformed traces, secret-leaking traces and omitted unsupported observations must be rejected.
     defect_modes: [secret-leak, unsupported-omitted]
-    applies_to: [mdk-rust-adapter, whitenoise-ts-fallback-adapter]
+    applies_to: [synthetic-defect-fixture]
   - id: NC-CONF-02
     claim_id: C-CONF-02
-    description: Per-adapter deliberate defective implementations must be rejected for each covered behaviour (premature apply, lost uncertain publication, wrong selector, stale retained anchor, mixed projection, duplicate output, replacement commit).
+    description: Synthetic deliberate-defect fixtures (reference oracle output plus a defect mutator; no implementation is exercised) must be rejected for each covered behaviour (premature apply, lost uncertain publication, wrong selector, stale retained anchor, mixed projection, duplicate output, replacement commit).
     defect_modes: [premature-apply, lost-uncertain, wrong-selector, stale-window, mixed-projection, duplicate-output, replacement-commit]
-    applies_to: [mdk-rust-adapter, whitenoise-ts-fallback-adapter]
+    applies_to: [synthetic-defect-fixture]
   - id: NC-ENC-01
     claim_id: C-ENC-01
     description: A mutated preimage/vector must not match the published SHA-256 output.

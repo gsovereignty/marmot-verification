@@ -22,11 +22,6 @@
   "property_id": "P-AGENT-SETTING-01",
   "regression_id": "REG-C-03",
   "source_finding": "C-03",
-  "specification_obligations": [
-    "features/agents-in-chats.md#item-types-and-their-fields@L182-L182/1",
-    "features/agents-in-chats.md#item-types-and-their-fields@L182-L184/2",
-    "features/agents-in-chats.md#question@L278-L278/2",
-    "features/agents-in-chats.md#rules-the-agent-applies@L588-L590/3"
-  ],
+  "specification_obligations": [],
   "trace_or_test_path": "conformance/corpus/regressions/traces/REG-C-03.before.json"
 }

@@ -5,6 +5,15 @@ oracle replay, classification and trace shrinking.
 Classifications:
   matched, implementation_deviance, model_gap,
   specification_ambiguity, adapter_contract_violation
+
+Variant selection. A trace header may select only a variant of an ambiguity
+that is still registered in spec/ambiguities.yaml (the oracle's
+VARIANT_AMBIGUITY table). Selecting a withdrawn or unknown variant key or value
+is an adapter_contract_violation. A trace that selects a registered variant is
+replayed under that reading, and when it replays cleanly it is classified
+specification_ambiguity, never matched: its agreement is conditional on one
+reading of an open question. Only a trace with no variant selection, replayed
+under the oracle defaults (the readings upstream states), can be matched.
 """
 from __future__ import annotations
 
@@ -209,7 +218,8 @@ def structural_validate(trace, model_path=None, root=ROOT):
             reasons.append("variant_selection_not_object")
         else:
             for key, val in vs.items():
-                allowed = REF.ALLOWED_VARIANT_VALUES.get(key)
+                # Only variants of still-registered ambiguities may be selected.
+                allowed = REF.ALLOWED_VARIANT_VALUES.get(key) if key in REF.VARIANT_AMBIGUITY else None
                 if allowed is None or val not in allowed:
                     reasons.append(f"unsupported_variant_selection:{key}={val}")
     # final state basic fields
@@ -401,12 +411,8 @@ def _projection_for_comparison(obj):
 
 
 def _all_variant_combinations(base_variant):
-    dims = [
-        ("fork_epoch_rule", [None, "common_ancestor", "nested_parent"]),
-        ("delivery_tip", ["previous_tip", "selected_tip"]),
-        ("payload_json", ["byte_strict", "semantic_lax"]),
-        ("reinit_offer", ["creator_private_staged", "receiver_observable"]),
-    ]
+    # Derived from the oracle: one dimension per registered ambiguity, nothing else.
+    dims = [(key, sorted(REF.ALLOWED_VARIANT_VALUES[key])) for key in sorted(REF.VARIANT_AMBIGUITY)]
     base = dict(REF.DEFAULT_VARIANTS)
     base.update(base_variant or {})
     combos = [dict(base)]
@@ -445,6 +451,7 @@ def _replay_events(trace, variant_selection=None, stop_on_mismatch=True):
     last_result = None
     mismatches = []
     gap = None
+    ill_formed = None
     unsupported_steps = []
     for i, ev in enumerate(events):
         action = ev["action_name"]
@@ -487,6 +494,12 @@ def _replay_events(trace, variant_selection=None, stop_on_mismatch=True):
                 result = REF.process(domain_sc, vsel)
             else:  # pragma: no cover
                 result = None
+        except REF.ScenarioError as exc:
+            # The trace describes inputs upstream's definitions make impossible (for example a
+            # branch whose commit count is not tip_epoch - fork_epoch). That is a defect of the
+            # trace, not behaviour to compare.
+            ill_formed = {"step_index": i, "detail": str(exc)}
+            break
         except Exception as exc:
             mismatches.append({"step_index": i, "kind": "oracle_replay_error", "detail": f"{type(exc).__name__}: {exc}"})
             break
@@ -514,6 +527,7 @@ def _replay_events(trace, variant_selection=None, stop_on_mismatch=True):
         "variant_selection": vsel,
         "mismatches": mismatches,
         "gap": gap,
+        "ill_formed": ill_formed,
         "unsupported_steps": unsupported_steps,
         "last_result": last_result,
         "last_digest": prev_digest,
@@ -540,42 +554,30 @@ def _check_final_state(trace, last_result):
 
 
 def _check_ambiguity(trace, replay, mismatch_step=None):
-    """Detect whether competing variants disagree on this trace and mirror the observed mismatch."""
-    base_v = (trace["header"].get("variant_selection") or {})
+    """A trace that mismatches under the oracle defaults is a specification ambiguity only if it
+    replays with no mismatch at all under a competing reading of a registered ambiguity.
+
+    Every observation of every event (and, when the whole trace is compared, the final state) must
+    agree under that reading; sharing a digest field with some variant is not enough.
+    """
     if trace["header"].get("variant_selection"):
         return None
-    # Build accumulated state by replaying up to mismatch_step (or all events)
-    events = trace["events"][: (mismatch_step + 1)] if mismatch_step is not None else trace["events"]
-    # Compare variant projections over the same event prefix
-    def result_digest_for(variant):
-        r = _replay_events({"header": dict(trace["header"], variant_selection=variant), "events": events}, variant_selection=variant, stop_on_mismatch=False)
-        lr = r.get("last_result")
-        return lr["projection_digest"] if lr else None, lr
-
-    digests = {}
+    whole = mismatch_step is None
+    events = trace["events"] if whole else trace["events"][: mismatch_step + 1]
+    default = canonical_json(dict(REF.DEFAULT_VARIANTS))
     for v in _all_variant_combinations(None):
-        d, lr = result_digest_for(v)
-        if d is not None:
-            digests.setdefault(d, v)
-    if len(digests) < 2:
-        return None
-    # see which variant matches the actual observed final/step projection best
-    actual_step_obs = events[-1].get("observations", {})
-    actual_digest = actual_step_obs.get("canonical_state_projection_digest")
-    matching = []
-    for d, v in digests.items():
-        if d == actual_digest:
-            matching.append(v)
-    # also inspect event final_state if matching none
-    if not matching:
-        fs = trace.get("final_state", {}).get("state_digest")
-        for d, v in digests.items():
-            if d == fs:
-                matching.append(v)
-    if matching:
-        return {"differing_variants": [{k: v for k, v in vv.items()} for vv in list(digests.values())[:4]],
-                "matching_variant": matching[0],
-                "message": "competing interpretation variants disagree on this trace"}
+        if canonical_json(v) == default:
+            continue
+        r = _replay_events({"header": dict(trace["header"], variant_selection=v), "events": events},
+                           variant_selection=v, stop_on_mismatch=True)
+        if r.get("mismatches") or r.get("gap") or r.get("ill_formed") or r.get("last_result") is None:
+            continue
+        if whole and _check_final_state(trace, r["last_result"]):
+            continue
+        differing = {k: {"default": REF.DEFAULT_VARIANTS[k], "matching": val, "ambiguity_id": REF.VARIANT_AMBIGUITY[k]}
+                     for k, val in sorted(v.items()) if val != REF.DEFAULT_VARIANTS[k]}
+        return {"matching_variant": v, "differs_from_default": differing,
+                "message": "trace mismatches the oracle default but replays cleanly under a competing reading"}
     return None
 
 
@@ -593,8 +595,12 @@ def shrink_trace(trace, classification):
         if reasons:
             return None
         rr = _replay_events(mini, stop_on_mismatch=True)
+        if rr.get("ill_formed"):
+            return None
         if rr.get("gap"):
             return "model_gap"
+        if not rr.get("mismatches") and mini["header"].get("variant_selection"):
+            return "specification_ambiguity"
         if rr.get("mismatches"):
             # preserve same classification family
             if classification == "implementation_deviance":
@@ -661,6 +667,20 @@ def validate_trace(trace, model_path=None, root=ROOT, shrink=True):
     header = trace["header"]
     vsel = header.get("variant_selection") or None
     replay = _replay_events(trace, variant_selection=vsel, stop_on_mismatch=True)
+    if replay.get("ill_formed"):
+        res = dict(base)
+        res.update({
+            "ok": False,
+            "classification": "adapter_contract_violation",
+            "outcome": "failed",
+            "reasons": ["ill_formed_scenario:step_%d:%s" % (replay["ill_formed"]["step_index"], replay["ill_formed"]["detail"])],
+            "expected": None,
+            "actual": None,
+            "replay_command": "python3 conformance/validate_trace.py --trace <trace.json> --model " + (model_path or "protocol/convergence.qnt"),
+        })
+        if shrink:
+            res["minimized_prefix"] = {"events": [], "event_count": 0, "digest": digest([])}
+        return res
     classification = "matched"
     reasons = []
     expected = None
@@ -701,6 +721,14 @@ def validate_trace(trace, model_path=None, root=ROOT, shrink=True):
                 expected = final_diffs[0].get("expected")
                 actual = final_diffs[0].get("actual")
                 mismatch_step = len(trace["events"]) - 1
+    variant_conditional = None
+    if classification == "matched" and vsel:
+        # Agreement under a selected reading of an open ambiguity is not conformance.
+        classification = "specification_ambiguity"
+        variant_conditional = {key: {"selected": val, "ambiguity_id": REF.VARIANT_AMBIGUITY[key]}
+                               for key, val in sorted(vsel.items())}
+        for key, val in sorted(vsel.items()):
+            reasons.append(f"specification_ambiguity:trace_selects_variant:{REF.VARIANT_AMBIGUITY[key]}:{key}={val}")
 
     res = dict(base)
     res.update({
@@ -720,6 +748,8 @@ def validate_trace(trace, model_path=None, root=ROOT, shrink=True):
         res["model_gap"] = replay["gap"]
     if amb_info:
         res["variant_ambiguity"] = amb_info
+    if variant_conditional:
+        res["variant_conditional"] = variant_conditional
     if shrink:
         res["minimized_prefix"] = shrink_trace(trace, classification)
     return res

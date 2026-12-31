@@ -1,89 +1,107 @@
-schema_version: 1
+schema_version: 2
+# Only ambiguities where two readings are each supported by quoted upstream text
+# are registered. Every upstream_refs entry is a file, an exact line range and a
+# quote that scripts/ambiguity_check.py verifies against spec-source/.
 ambiguities:
-- ambiguity_id: AMB-FORK-01
-  question: Is fork_epoch the common ancestor with canonical state or the parent candidate state for batched prefixes and
-    nested candidate-parent branches?
-  property_id: P-AMB-FORK-01
-  variants:
-  - id: common_ancestor
-    definition: fork_epoch is the earliest epoch on the candidate path shared with canonical retained history. (parameterized
-      variant of reference.py)
-    module: oracle/variants/fork_epoch_variants.py
-  - id: nested_parent
-    definition: fork_epoch is the parent candidate state epoch for a nested branch; batched canonical prefix is excluded from
-      branch depth. (parameterized variant of reference.py)
-    module: oracle/variants/fork_epoch_variants.py
-  difference_property: fork_epoch, eligibility, witness epochs, raw/effective depth, selected winner
-  resolution_status: unresolved
-  expected_comparison: differ
-  finding_ref: P-04
-  upstream_refs:
-  - protocol-core/convergence.md#candidate-branches (L198-L236)
-  - protocol-core/convergence.md#convergence-policy (L60-L77)
-  variant_implementation: Parameterized policy switch in oracle/spec-ref/reference.py evaluated by oracle/variants; variants
-    are not independent implementations.
-- ambiguity_id: AMB-TIP-01
-  question: Does the delivery app-payload window use the pre-apply canonical tip or the selected branch's resulting canonical
-    tip?
-  property_id: P-AMB-TIP-01
-  variants:
-  - id: previous_tip
-    definition: Delivery expiry compares the application message epoch to the canonical tip before applying the selected branch.
-      (parameterized variant of reference.py)
-    module: oracle/variants/delivery_tip_variants.py
-  - id: selected_tip
-    definition: Delivery expiry compares the application message epoch to the canonical tip resulting from the selected branch.
-      (parameterized variant of reference.py)
-    module: oracle/variants/delivery_tip_variants.py
-  difference_property: application delivery/stale disposition
-  resolution_status: unresolved
-  expected_comparison: differ
-  finding_ref: M-10
-  upstream_refs:
-  - protocol-core/retained-history.md#application-payload-retention (L76)
-  variant_implementation: Parameterized policy switch in oracle/spec-ref/reference.py evaluated by oracle/variants; variants
-    are not independent implementations.
 - ambiguity_id: AMB-PAYLOAD-01
-  question: Does canonical-encoding byte equality apply to Marmot application payload JSON, or is the payload parsed semantically
-    with only duplicate/unknown/sig/id checks?
+  question: Does canonical-encoding byte equality apply to Marmot application payload JSON, or does the decoder reject
+    only on the four listed conditions (sig member, unknown top-level member, duplicate keys, id mismatch)?
   property_id: P-AMB-PAYLOAD-01
   variants:
-  - id: byte_strict
-    definition: Payload bytes must equal canonical re-encoding; non-canonical key order/whitespace/escapes/numeric spelling
-      is rejected. (parameterized variant of reference.py)
-    module: oracle/variants/payload_json_variants.py
   - id: semantic_lax
-    definition: Payload is parsed semantically; only duplicate keys, sig, unknown top-level members, id mismatch and structure
-      are rejected. (parameterized variant of reference.py)
+    definition: 'Reference default. The decoder rejects exactly the four conditions of application-messages.md L56-L61;
+      key order and whitespace do not cause rejection, and canonical JSON is deferred to future message kinds (L65-L66).
+      (parameterized variant of reference.py)'
     module: oracle/variants/payload_json_variants.py
-  difference_property: payload witness validity and delivery acceptance
+  - id: byte_strict
+    definition: 'Payload bytes must also equal their canonical re-encoding (canonical-encoding.md L84-L85 applied to app
+      payloads, as convergence.md L285-L286 "canonical structural decoding" suggests); non-canonical key order or
+      whitespace is rejected. (parameterized variant of reference.py)'
+    module: oracle/variants/payload_json_variants.py
+  difference_property: payload witness validity and delivery acceptance of non-canonically serialized payloads
   resolution_status: unresolved
+  lean: semantic_lax (the owning document, application-messages.md, states the reject list and defers canonical JSON)
   expected_comparison: differ
   finding_ref: P-05
   upstream_refs:
-  - foundation/application-messages.md#encoding (L56-L66)
-  - foundation/canonical-encoding.md#canonical-decoding (L84-L85)
+  - path: foundation/application-messages.md
+    lines: [56, 66]
+    quote: Decoders MUST reject a payload that
+    supports: semantic_lax
+  - path: foundation/application-messages.md
+    lines: [65, 66]
+    quote: If a future message kind needs binary content, canonical JSON, or another encoding rule
+    supports: semantic_lax
+  - path: foundation/canonical-encoding.md
+    lines: [84, 85]
+    quote: MUST reject input whose bytes differ from the canonical re-encoding of the decoded value
+    supports: byte_strict
+  - path: protocol-core/convergence.md
+    lines: [285, 286]
+    quote: including canonical structural decoding
+    supports: byte_strict
   variant_implementation: Parameterized policy switch in oracle/spec-ref/reference.py evaluated by oracle/variants; variants
     are not independent implementations.
 - ambiguity_id: AMB-REINIT-01
-  question: Is draft ReInit commit validity observable to receivers when it depends on creator-private staged offers and absent
-    0x8009?
+  question: 'Draft: can a receiver decide the validity of a ReInit commit that omits 0x8009, when the condition is stated
+    over the creator''s staged offers, which a non-creator member cannot identify before its Welcome arrives?'
   property_id: P-AMB-REINIT-01
   variants:
   - id: creator_private_staged
-    definition: ReInit commit is valid only if every staged leaf carries a valid LeafNode[0x8011], using creator-private staged
-      offers. (parameterized variant of reference.py)
+    definition: ReInit commit is valid only if every staged leaf carries a valid LeafNode[0x8011], evaluated over the
+      creator-private staged offers (reinit.md L48-L50). (parameterized variant of reference.py)
     module: oracle/variants/reinit_offer_variants.py
   - id: receiver_observable
-    definition: ReInit commit validity depends only on observable required 0x8011 and receiver-authenticated own offer state.
-      (parameterized variant of reference.py)
+    definition: ReInit commit validity depends only on what a receiver can observe - required 0x8011 and its own
+      authenticated offer - because it cannot tell which offer was staged (reinit.md L258-L259). (parameterized variant
+      of reference.py)
     module: oracle/variants/reinit_offer_variants.py
   difference_property: ReInit candidate validity and terminalization
   resolution_status: unresolved
+  document_status: draft
   expected_comparison: differ
   finding_ref: P-06
   upstream_refs:
-  - app-components/group-reinit-v1.md (draft)
-  - protocol-core/reinit.md#receiver-validation-of-reinit-welcomes (draft)
+  - path: protocol-core/reinit.md
+    lines: [48, 50]
+    quote: every staged leaf carries a valid `LeafNode[0x8011]`
+    supports: creator_private_staged
+  - path: protocol-core/reinit.md
+    lines: [258, 259]
+    quote: cannot tell which one `primary_creator` staged until its `Welcome` arrives
+    supports: receiver_observable
   variant_implementation: Parameterized policy switch in oracle/spec-ref/reference.py evaluated by oracle/variants; variants
     are not independent implementations.
+# Withdrawn entries are kept as a record only. They have no variants, no probe,
+# no property and no oracle switch; the oracle implements the upstream reading.
+withdrawn:
+- ambiguity_id: AMB-FORK-01
+  former_property_id: P-AMB-FORK-01
+  withdrawn_reason: Not an ambiguity. Upstream defines fork_epoch as the epoch where the branch diverged from retained
+    canonical state, so the former `common_ancestor` (shared-prefix minimum) reading is not tenable.
+  oracle_reading: divergence epoch only; raw_commit_depth = tip_epoch - fork_epoch
+  upstream_refs:
+  - path: protocol-core/convergence.md
+    lines: [236, 236]
+    quote: '`fork_epoch`: the epoch where the branch diverged from retained canonical state'
+  - path: protocol-core/convergence.md
+    lines: [255, 258]
+    quote: '`raw_commit_depth`: the number of valid commits from `fork_epoch` to `tip_epoch`'
+- ambiguity_id: AMB-TIP-01
+  former_property_id: P-AMB-TIP-01
+  withdrawn_reason: Not an ambiguity. The delivery window uses "the canonical tip epoch", and dispositions are computed
+    as part of the selected branch's projection before anything is exposed, so the canonical tip for a delivery decision
+    is the selected branch's resulting tip. The former citation `#application-payload-retention` did not exist (the
+    heading is "App-payload retention").
+  oracle_reading: delivery window reference tip is the selected branch's tip epoch (the pre-apply tip when no branch is
+    selected)
+  upstream_refs:
+  - path: protocol-core/retained-history.md
+    lines: [76, 77]
+    quote: For delivery decisions, `reference_tip_epoch` is the canonical tip epoch
+  - path: protocol-core/convergence.md
+    lines: [383, 390]
+    quote: it MUST compute the selected branch's canonical state, dispositions
+  - path: foundation/errors.md
+    lines: [77, 79]
+    quote: A convergence disposition is a live classification

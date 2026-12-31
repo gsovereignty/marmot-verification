@@ -64,7 +64,11 @@ def build_report(root: Path = ROOT, as_of: str | None = None):
                       if s["normative_total"] > 0 and s["normative_mapped"] == 0}
     zero_draft = {p: s["draft_total"] for p, s in sorted(doc_stats.items())
                   if s["draft_total"] > 0 and s["draft_mapped"] == 0}
-    props_without = sorted(p["property_id"] for p in properties if not (p.get("owning_obligation_ids") or []))
+    # Ownership is read from the obligations themselves (the generated source of
+    # truth), not from properties.yaml's cached `owning_obligation_ids`, which can
+    # lag behind a regeneration.
+    owned_props = {pid for o in mapped for pid in (o.get("property_ids") or [])}
+    props_without = sorted(p["property_id"] for p in properties if p["property_id"] not in owned_props)
     model_names = sorted((bounds.get("models") or {}).keys())
     claimed = set()
     for p in properties:
@@ -161,8 +165,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--write-report", action="store_true")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--as-of", dest="as_of", help="YYYY-MM-DD printed as the report date (default: today)")
     args = ap.parse_args()
-    rep = build_report()
+    if args.as_of:
+        dt.date.fromisoformat(args.as_of)
+    rep = build_report(as_of=args.as_of)
     text = render(rep)
     if args.write_report:
         (ROOT / "reports" / "coverage-report.md").write_text(text, encoding="utf-8")

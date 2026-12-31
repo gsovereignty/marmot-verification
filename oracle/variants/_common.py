@@ -129,28 +129,32 @@ def compare_ambiguity(ambiguity_id, variants, generate_cases, process_fn, key_fn
     }
 
 
+def _commits(prefix, author, priority, dig, count):
+    return [{"id": f"{prefix}{i}", "author": author, "priority": priority, "digest": dig} for i in range(count)]
+
+
 def base_branches(seed=0):
-    # Deterministic family parameterized by seed; no randomness dependence beyond simple arithmetic.
+    """Deterministic family of possible candidates: every branch lists exactly
+    tip_epoch - fork_epoch commits (convergence.md L255-L258)."""
     k = seed % 7
+    f1 = 6 + (k % 2)
+    t1 = f1 + 1 + (k % 3)
     return {
         "retained_anchor": 3,
         "pass_base": 8,
         "canonical": {"state_id": "s0", "tip_epoch": 8, "members": ["a0", "a1", "a2"], "admins": ["a0"], "lifecycle": "Stable"},
         "branches": [
             {
-                "id": "b1", "base_state": "s0", "fork_epoch": 5 + (k % 2), "tip_epoch": 9 + (k % 3),
+                "id": "b1", "base_state": "s0", "fork_epoch": f1, "tip_epoch": t1,
                 "tip_priority": "privileged", "tip_committer": "a0", "tip_digest": 1,
-                "divergence_epoch": 5 + (k % 2), "prefix_min_epoch": 2,
-                "commits": [{"id": "c1", "author": "a0", "priority": "privileged", "digest": 1}],
+                "commits": _commits("c1_", "a0", "privileged", 1, t1 - f1),
                 "result_members": ["a0", "a1"], "result_admins": ["a0"], "result_lifecycle": "Stable",
                 "witnesses": [],
             },
             {
-                "id": "b2", "base_state": "s0", "fork_epoch": 6, "tip_epoch": 9,
+                "id": "b2", "base_state": "s0", "fork_epoch": 6, "tip_epoch": 8,
                 "tip_priority": "ordinary", "tip_committer": "a1", "tip_digest": 2,
-                "divergence_epoch": 6, "prefix_min_epoch": 3,
-                "commits": [{"id": "c2", "author": "a1", "priority": "ordinary", "digest": 2},
-                            {"id": "c2b", "author": "a1", "priority": "ordinary", "digest": 3}],
+                "commits": _commits("c2_", "a1", "ordinary", 2, 2),
                 "result_members": ["a0", "a1", "a2"], "result_admins": ["a0"], "result_lifecycle": "Stable",
                 "witnesses": [],
             },

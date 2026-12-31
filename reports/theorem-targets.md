@@ -1,4 +1,16 @@
-# Capped theorem target logs (T5.2)
+# Capped theorem target logs (T5.2) — SUPERSEDED / HISTORICAL RECORD
+
+> **SUPERSEDED / HISTORICAL — NOT CURRENT EVIDENCE.** This is a legacy v1 milestone
+> record kept for history only. Evidence classes and statuses printed below
+> (`model-checked-bounded`, `proved-under-assumptions`, `implementation-tested`,
+> "active", "pass") describe the retired v1 claim register: the legacy claims are
+> `status: deprecated` (0 active) in `claims/claims/*.yaml`, the cited `evidence/`
+> directory is gitignored and absent from clean checkouts, TLC/Apalache/Lean/Tamarin
+> runs are not part of `scripts/verify_all.py`, and no implementation adapter is
+> exercised by this repository (the conformance suite is a reference-oracle
+> self-test). Nothing in this file is current assurance or implementation
+> conformance evidence. Current status: `spec/claims.yaml`,
+> `reports/coverage-report.md` and `audit-remediation.md`.
 
 Date: 2026-12-30 (UTC). Cap: at most three targets, one-week feasibility spike + up to three weeks implementation each (~12 engineer-weeks total), charged primarily against M5. All three targets were attempted as Lean 4.33.1 self-contained proofs. No external specialist was engaged; person-hours were not metered. Proofs compile with the pinned direct binary (`leanprover/lean4:v4.33.1`, commit `819816b2e0a3bf405af45ae5c7af2491d8f5bee6`), standard kernel only, no Mathlib, no `sorry`/`admit`.
 

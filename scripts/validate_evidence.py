@@ -327,6 +327,16 @@ def _validate_invariants_result(details: dict, m: dict, errors: list):
             errors.append(f"manifest {cid}: property {pid} outcome does not match expected")
         if r.get("expected_outcome") == "passed" and r.get("violation") is True:
             errors.append(f"manifest {cid}: property {pid} passed with violation=true")
+        if r.get("expected_outcome") == "passed":
+            # A passing simulation is evidence only if it ran on every declared
+            # seed and reached the states the property is about.
+            seeds = [str(x) for x in (b.get("seeds") or [])]
+            per_seed = r.get("per_seed") or {}
+            if len(seeds) < 3 or any(per_seed.get(x) != "no_violation" for x in seeds):
+                errors.append(f"manifest {cid}: property {pid} lacks a no-violation result on every declared seed")
+            nv = r.get("nonvacuity") or {}
+            if not nv or any(v != "reached" for v in nv.values()):
+                errors.append(f"manifest {cid}: property {pid} has no reached non-vacuity predicate")
 
 
 def _validate_tla_result(details: dict, m: dict, errors: list):

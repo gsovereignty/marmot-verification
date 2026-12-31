@@ -1,4 +1,16 @@
-# M0 follow-ups, erratum and known-gap record
+# M0 follow-ups, erratum and known-gap record — SUPERSEDED / HISTORICAL RECORD
+
+> **SUPERSEDED / HISTORICAL — NOT CURRENT EVIDENCE.** This is a legacy v1 milestone
+> record kept for history only. Evidence classes and statuses printed below
+> (`model-checked-bounded`, `proved-under-assumptions`, `implementation-tested`,
+> "active", "pass") describe the retired v1 claim register: the legacy claims are
+> `status: deprecated` (0 active) in `claims/claims/*.yaml`, the cited `evidence/`
+> directory is gitignored and absent from clean checkouts, TLC/Apalache/Lean/Tamarin
+> runs are not part of `scripts/verify_all.py`, and no implementation adapter is
+> exercised by this repository (the conformance suite is a reference-oracle
+> self-test). Nothing in this file is current assurance or implementation
+> conformance evidence. Current status: `spec/claims.yaml`,
+> `reports/coverage-report.md` and `audit-remediation.md`.
 
 Date: 2026-12-30 (UTC). This file records the follow-up and errata items required by T0.5/T5.5/P5.4. **No external GitHub issue, comment, PR or issue-body edit was performed by this local workspace**; every external action below is marked pending so maintainers can perform it. Statuses in `#14` and `#572` were not changed.
 

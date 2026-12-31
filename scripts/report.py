@@ -55,7 +55,9 @@ def evidence_class_for_property(p: dict) -> str:
         return "reference-oracle-self-test"
     if scope == "trace-replay":
         return "trace-validated"
-    if scope in ("proof", "inductive"):
+    # A proof evidence class needs a proof checker. A `quantifiers.scope` label
+    # on a simulation or witness property never upgrades its evidence class.
+    if scope in ("proof", "inductive") and checker in ("lean", "tlaps"):
         return "proved-under-assumptions"
     if checker == "quint":
         return "trace-witness"
@@ -638,7 +640,8 @@ def _render_bounded_evidence(lines, report: dict):
         lines.append(f"- Evidence class: `{sim.get('evidence_class')}`; checker `{sim.get('checker')}`; "
                      f"exhaustive={sim.get('exhaustive')}; universal_claim={sim.get('universal_claim')}")
         lines.append(f"- Bounds: max_samples={b.get('max_samples')}, max_steps={b.get('max_steps')}, "
-                     f"seed={b.get('seed')}, timeout_ms={b.get('timeout_ms')}")
+                     f"seeds={b.get('seeds') or [b.get('seed')]}, timeout_ms={b.get('timeout_ms')}; "
+                     "each passing property must also reach its registered non-vacuity predicate")
         lines.append(f"- Properties checked: {sim.get('property_count')}; outcome counts: {sim.get('outcome_counts')}")
         lines.append(f"- Expected falsifications reproduced: {sim.get('violations_expected') or 'none'}")
         lines.append(f"- Unexpected violations: {sim.get('violations_unexpected') or 'none'}")

@@ -23,6 +23,8 @@ module types {
   pure val Invalidated = "invalidated"
   pure val BeyondAnchor = "BeyondAnchor"
   pure val AuthorizationFailed = "authorization_failed"
+  pure val InvalidSignature = "invalid_signature"
+  pure val InvalidEncoding = "invalid_encoding"
   pure val MissingParent = "missing_parent_deferred"
   pure val MissingRetainedAnchor = "MissingRetainedAnchor"
 
@@ -59,9 +61,10 @@ module types {
     valid_payload: bool
   }
 
+  // A chain of commits. Chain 1 is the original canonical chain; every other
+  // chain diverges from it at `fork_epoch` and owns the commits after that epoch.
   type Branch = {
     id: int,
-    base: int,
     commits: Set[int],
     fork_epoch: int,
     tip_epoch: int,
@@ -72,8 +75,7 @@ module types {
     all_self_update: bool,
     result_members: Set[str],
     result_admins: Set[str],
-    result_lifecycle: int,
-    canonical_prefix_len: int
+    result_lifecycle: int
   }
 
   type AppMessage = {
@@ -88,23 +90,27 @@ module types {
   type Client = {
     id: str,
     canonical: int,
-    applied: int,
     tip_epoch: int,
     retained_anchor: int,
-    retained_states: Set[int],
     known: Set[int],
     admitted: Set[int],
     pass_base: int,
     phase: int,
     frozen: Set[int],
     frozen_branches: int -> Branch,
+    frozen_canonical: int,
+    frozen_forks: int -> int,
     selected: int,
-    dispositions: int -> str,
+    view_ids: Set[int],
+    commit_disp: int -> str,
+    msg_disp: int -> str,
+    commit_rejections: int -> str,
+    msg_rejections: int -> str,
     delivered: Set[int],
-    invalidated: Set[int],
-    stale: Set[int],
-    deferred: Set[int],
+    withdrawn: Set[int],
     settled: bool,
+    full_pass: bool,
+    passes: int,
     lifecycle: int,
     members: Set[str],
     admins: Set[str]

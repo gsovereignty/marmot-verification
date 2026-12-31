@@ -56,8 +56,6 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "fork_epoch_rule": {"enum": [null, "common_ancestor", "nested_parent"]},
-            "delivery_tip": {"enum": ["previous_tip", "selected_tip"]},
             "payload_json": {"enum": ["byte_strict", "semantic_lax"]},
             "reinit_offer": {"enum": ["creator_private_staged", "receiver_observable"]}
           }

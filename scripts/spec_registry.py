@@ -1,5 +1,29 @@
 #!/usr/bin/env python3
-"""Deterministic sentence-level obligation extraction shared by generator and validators."""
+"""Deterministic obligation extraction shared by generator and validators.
+
+Rules (each is a deliberate, documented choice):
+
+* Keywords. Only the uppercase BCP 14 forms are normative keywords: MUST,
+  MUST NOT, REQUIRED, SHALL, SHALL NOT, SHOULD, SHOULD NOT, RECOMMENDED, MAY,
+  OPTIONAL. Matching is case-sensitive; upstream's only keyword statement lists
+  uppercase forms (spec-source/features/agents-in-chats.md L59). Lowercase
+  "must"/"should"/"may" is prose and yields nothing.
+* One obligation per keyword occurrence. A sentence with n keywords yields n
+  obligations. The first keeps the sentence id `path#anchor@La-Lb/i`; the k-th
+  (k >= 2) is `path#anchor@La-Lb/i.k`. `modality` is the RFC 2119 class of that
+  occurrence (REQUIRED/SHALL -> MUST, SHALL NOT -> MUST NOT, RECOMMENDED ->
+  SHOULD, OPTIONAL -> MAY) and `keyword` is the word as written. All
+  occurrences of one sentence share its text and its mapping.
+* Documents. The candidate set and status come straight from the documents
+  (clause_hash.candidate_files / doc_status), not from claims/clauses.yaml, so
+  a document needs no MUST line to be included. Non-normative documents
+  (including "Status: non-normative; draft ...") are excluded entirely: they
+  produce neither normative nor draft obligations and are not counted.
+  changes.md (a changelog) is not a candidate document.
+* Mapping rules in spec/obligations-review.yaml are word-bounded,
+  case-sensitive regexes; a mapped obligation is a heuristic candidate
+  (`reviewed: false`, `assurance_counted: false`), never assurance.
+"""
 from __future__ import annotations
 import hashlib, re, subprocess
 from pathlib import Path
@@ -36,7 +60,15 @@ def pinned_spec_source_commit(root: Path = ROOT) -> str:
             if re.fullmatch(r"[0-9a-f]{40}", commit):
                 return commit
     raise RuntimeError("spec-source gitlink not found in git index; run git submodule update --init --recursive")
-MODAL_RE = re.compile(r"\b(MUST NOT|MUST|SHOULD NOT|SHOULD|MAY)\b", re.IGNORECASE)
+# Case-sensitive on purpose (see module docstring). Longer alternatives first.
+MODAL_RE = re.compile(r"\b(MUST NOT|MUST|REQUIRED|SHALL NOT|SHALL|SHOULD NOT|SHOULD|RECOMMENDED|MAY|OPTIONAL)\b")
+MODALITY_CLASS = {
+    "MUST": "MUST", "REQUIRED": "MUST", "SHALL": "MUST",
+    "MUST NOT": "MUST NOT", "SHALL NOT": "MUST NOT",
+    "SHOULD": "SHOULD", "RECOMMENDED": "SHOULD",
+    "SHOULD NOT": "SHOULD NOT",
+    "MAY": "MAY", "OPTIONAL": "MAY",
+}
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
 FENCE_RE = re.compile(r"^\s*```")
 BULLET_RE = re.compile(r"^\s*(?:[-*+]|\d+\.)\s+")
@@ -62,19 +94,27 @@ def load_property_ids():
     return {p["property_id"] for p in data["properties"]}
 
 
+def document_statuses():
+    """(path, status) for every candidate upstream document, read from the documents themselves."""
+    import clause_hash
+    out = []
+    for p in clause_hash.candidate_files():
+        rel = str(p.relative_to(SPEC_SOURCE)).replace("\\", "/")
+        out.append((rel, clause_hash.doc_status(rel, p.read_text(encoding="utf-8"))))
+    return sorted(out)
+
+
 def normative_documents():
-    clauses = yaml.safe_load((FORMAL / "claims" / "clauses.yaml").read_text())["clauses"]
-    docs = {}
-    for c in clauses:
-        path = c["path"]
-        status = c.get("status", "normative")
-        if status == "non-normative":
-            continue
-        if path not in docs:
-            docs[path] = status
-        elif docs[path] != "draft" and status == "draft":
-            docs[path] = "draft"
-    return sorted(docs.items())
+    """Documents that can carry obligations: status normative or draft.
+
+    Non-normative documents are excluded (they yield no obligations at all).
+    There is no keyword or MUST gate at document level.
+    """
+    return [(path, status) for path, status in document_statuses() if status in ("normative", "draft")]
+
+
+def excluded_documents():
+    return [path for path, status in document_statuses() if status == "non-normative"]
 
 
 def parse_sections(text: str):
@@ -193,9 +233,11 @@ def extract_obligations():
     rules = []
     for rule in review.get("rules", []):
         rules.append({
-            "path_re": re.compile(rule["path_regex"], re.IGNORECASE),
-            "sentence_re": re.compile(rule["sentence_regex"], re.IGNORECASE),
+            "path_re": re.compile(rule["path_regex"]),
+            "sentence_re": re.compile(rule["sentence_regex"]),
             "property_ids": list(rule["property_ids"]),
+            "max_matches": int(rule.get("max_matches", 1)),
+            "matched_sentences": [],
         })
     obligations = []
     for doc_path, status in normative_documents():
@@ -221,13 +263,13 @@ def extract_obligations():
                     modal_matches = list(MODAL_RE.finditer(sent["text"]))
                     if not modal_matches:
                         continue
-                    m = modal_matches[0]
                     idx += 1
                     matched_props = set()
                     matched_rule_indices = []
                     for ridx, rule in enumerate(rules):
                         if rule["path_re"].search(doc_path) and rule["sentence_re"].search(sent["text"]):
                             matched_props.update(rule["property_ids"])
+                            rule["matched_sentences"].append(f"{doc_path}@L{sent['start_line']}")
                             matched_rule_indices.append(ridx)
                     unknown = matched_props - property_ids
                     if unknown:
@@ -243,11 +285,10 @@ def extract_obligations():
                     else:
                         mapped = matched
                         disposition = "mapped" if mapped else "uncovered"
-                    modalities = [x.group(1).upper() for x in modal_matches]
-                    ob_id = (
+                    modalities = [MODALITY_CLASS[x.group(1)] for x in modal_matches]
+                    sentence_id = (
                         f"{doc_path}#{section['anchor']}@L{sent['start_line']}-L{sent['end_line']}/{idx}"
                     )
-                    before = sent["text"][:m.start()].strip()
                     if disposition == "mapped":
                         uncovered = None
                         mapping = {
@@ -280,29 +321,42 @@ def extract_obligations():
                             "review_status": "unmapped" if not matched_rule_indices else "draft-excluded",
                             "assurance_counted": False,
                         }
-                    record = {
-                        "obligation_id": ob_id,
-                        "source": {
-                            "path": doc_path,
-                            "anchor": section["anchor"],
-                            "clause_sha256": section["sha256"],
-                            "line_range": [sent["start_line"], sent["end_line"]],
-                            "sentence_sha256": sha256_text(sent["text"]),
-                        },
-                        "modality": m.group(1).upper(),
-                        "modalities": modalities,
-                        "modal_count": len(modalities),
-                        "subject": before[-120:] if before else section["anchor"],
-                        "condition": "",
-                        "requirement": sent["text"],
-                        "status": status,
-                        "disposition": disposition,
-                        "property_ids": mapped,
-                        "mapping": mapping,
-                        "uncovered": uncovered,
-                        "updated_at": "2026-12-30",
-                    }
-                    obligations.append(record)
+                    for k, m in enumerate(modal_matches, start=1):
+                        before = sent["text"][:m.start()].strip()
+                        record = {
+                            "obligation_id": sentence_id if k == 1 else f"{sentence_id}.{k}",
+                            "sentence_id": sentence_id,
+                            "source": {
+                                "path": doc_path,
+                                "anchor": section["anchor"],
+                                "clause_sha256": section["sha256"],
+                                "line_range": [sent["start_line"], sent["end_line"]],
+                                "sentence_sha256": sha256_text(sent["text"]),
+                            },
+                            "modality": MODALITY_CLASS[m.group(1)],
+                            "keyword": m.group(1),
+                            "modal_index": k,
+                            "modalities": modalities,
+                            "modal_count": len(modalities),
+                            "subject": before[-120:] if before else section["anchor"],
+                            "condition": "",
+                            "requirement": sent["text"],
+                            "status": status,
+                            "disposition": disposition,
+                            "property_ids": list(mapped),
+                            "mapping": dict(mapping, rule_indices=list(mapping["rule_indices"])),
+                            "uncovered": dict(uncovered) if uncovered else None,
+                            "updated_at": "2026-12-30",
+                        }
+                        obligations.append(record)
+    # A mapping rule must hit the sentence(s) it was written for and nothing else.
+    for ridx, rule in enumerate(rules):
+        n = len(rule["matched_sentences"])
+        if n == 0 or n > rule["max_matches"]:
+            raise ValueError(
+                f"obligations-review rule {ridx} ({rule['sentence_re'].pattern!r}) matches {n} sentences "
+                f"{rule['matched_sentences'][:5]}; expected 1..{rule['max_matches']}"
+            )
     obligations.sort(key=lambda o: (o["source"]["path"], o["source"]["line_range"][0], o["obligation_id"]))
     return obligations, review
 

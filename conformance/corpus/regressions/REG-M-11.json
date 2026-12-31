@@ -23,12 +23,7 @@
   "regression_id": "REG-M-11",
   "source_finding": "M-11",
   "specification_obligations": [
-    "protocol-core/retained-history.md#app-payload-retention@L79-L79/1",
-    "protocol-core/retained-history.md#app-payload-retention@L81-L82/2",
-    "protocol-core/retained-history.md#pruning@L91-L92/1",
-    "protocol-core/retained-history.md#pruning@L94-L95/2",
-    "protocol-core/retained-history.md#pruning@L97-L98/3",
-    "protocol-core/retained-history.md#retained-cryptographic-material@L37-L37/1"
+    "protocol-core/convergence.md#candidate-branches@L226-L226/3"
   ],
   "trace_or_test_path": "conformance/corpus/regressions/traces/REG-M-11.before.json"
 }

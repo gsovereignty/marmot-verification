@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # RETIRED legacy entrypoint; kept only for historical reference.
+from __future__ import annotations
 import json as _json, sys as _sys
 if __name__ == "__main__":
     _msg = {"ok": False, "status": "retired", "script": "scripts/run_checks.py", "replacement": "scripts/verify_all.py",
@@ -15,7 +16,6 @@ Failure semantics: any timeout, non-zero exit, missing success marker, or
 compile drift is a failure; nothing is counted as passing unless the expected
 tool output marker confirms completion.
 """
-from __future__ import annotations
 import argparse, datetime as dt, json, os, re, shutil, subprocess, sys, tempfile, zipfile
 from pathlib import Path
 from formal_common import FORMAL, ROOT, load_claims, read_yaml, sha256_file, write_yaml

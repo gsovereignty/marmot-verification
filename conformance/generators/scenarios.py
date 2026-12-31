@@ -18,7 +18,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 ORACLE_DIR = ROOT / "oracle" / "spec-ref"
-GENERATOR_VERSION = "scenarios-v2.0"
+GENERATOR_VERSION = "scenarios-v3.0"
 
 
 def _load_reference():
@@ -266,25 +266,34 @@ def scenario_to_trace(scenario, scenario_id=None, seed=0, adapter_id="reference-
 
 
 # ---- Boundary scenario generators ----
+#
+# Every branch is a possible candidate: it lists exactly tip_epoch - fork_epoch
+# commits (convergence.md L255-L258), pass_base equals the canonical tip epoch
+# (convergence.md L262-L263), and a message that names a commit carries that
+# commit's id so the oracle attributes it to its branch.
 
-def _base_convergence(anchor=3, base=8, tip_epoch=8):
+def _base_convergence(anchor=3, base=8):
     return {
         "retained_anchor": anchor,
         "pass_base": base,
-        "canonical": {"state_id": "s0", "tip_epoch": tip_epoch, "members": ["a0", "a1", "a2"], "admins": ["a0"], "lifecycle": "Stable"},
+        "canonical": {"state_id": "s0", "tip_epoch": base, "members": ["a0", "a1", "a2"], "admins": ["a0"], "lifecycle": "Stable"},
         "branches": [],
         "messages": [],
     }
 
 
-def _branch(bid="b1", fork=5, tip=9, depth=1, priority="privileged", committer="a0", digest_v=1,
-            members=None, admins=None, lifecycle="Stable", witnesses=None, divergence=None, prefix_min=None):
-    commits = [{"id": f"{bid}c{i}", "author": committer, "priority": priority, "digest": digest_v + i} for i in range(depth)]
+def _branch(bid="b1", fork=7, depth=1, priority="privileged", committer="a0", digest_v=1,
+            members=None, admins=None, lifecycle="Stable", witnesses=None, commit_ids=None):
+    if depth < 1:
+        raise ValueError("a candidate branch has at least one commit")
+    ids = list(commit_ids) if commit_ids else [f"{bid}c{i}" for i in range(depth)]
+    if len(ids) != depth:
+        raise ValueError("commit_ids must list one id per branch epoch")
+    commits = [{"id": cid, "author": committer, "priority": priority, "digest": digest_v + i}
+               for i, cid in enumerate(ids)]
     return {
-        "id": bid, "base_state": "s0", "fork_epoch": fork, "tip_epoch": tip,
-        "tip_priority": priority, "tip_committer": committer, "tip_digest": digest_v,
-        "divergence_epoch": fork if divergence is None else divergence,
-        "prefix_min_epoch": fork if prefix_min is None else prefix_min,
+        "id": bid, "base_state": "s0", "fork_epoch": fork, "tip_epoch": fork + depth,
+        "tip_priority": priority, "tip_committer": committer, "tip_digest": digest_v + depth - 1,
         "commits": commits,
         "result_members": members if members is not None else ["a0", "a1"],
         "result_admins": admins if admins is not None else ["a0"],
@@ -298,57 +307,79 @@ def _witness(mid, sender, epoch, valid=True):
             "valid_payload": valid}
 
 
+def _commit_msg(mid, source_epoch, **kw):
+    m = {"id": mid, "kind": "commit", "source_epoch": source_epoch, "parent_present": True,
+         "parent_auth_ok": True, "sender_sig_ok": True, "authz_ok": True}
+    m.update(kw)
+    return m
+
+
+def _app_msg(mid, epoch, states, **kw):
+    m = {"id": mid, "kind": "app", "mls_epoch": epoch, "decryptable_states": list(states)}
+    m.update(kw)
+    return m
+
+
+_EPOCH_KEYS = {"retained_anchor", "pass_base", "tip_epoch", "fork_epoch", "source_epoch", "mls_epoch", "branch_epoch"}
+
+
+def _shift_epochs(obj, k):
+    """Translate every epoch in a convergence scenario by k (the rules depend only on epoch differences)."""
+    if isinstance(obj, dict):
+        return {key: (val + k if key in _EPOCH_KEYS and isinstance(val, int) and not isinstance(val, bool)
+                      else _shift_epochs(val, k)) for key, val in obj.items()}
+    if isinstance(obj, list):
+        return [_shift_epochs(x, k) for x in obj]
+    return obj
+
+
 def boundary_cases():
     cases = []
 
     def add(name, sc):
         cases.append({"case_id": name, "scenario": sc})
 
-    # Horizon eligibility edges rewind=0..7
+    # Horizon eligibility edges: b1 forks r epochs behind the pass base (max_rewind_commits = 5).
     for r in range(0, 7):
         base = 8
         sc = _base_convergence(anchor=2, base=base)
-        sc["branches"] = [_branch("b1", fork=base - r, tip=base + 1, depth=2),
-                          _branch("b2", fork=base - 2 if base - 2 >= 0 else 0, tip=base, depth=1, priority="ordinary", committer="a1", digest_v=2)]
-        sc["messages"] = [{"id": "a1", "kind": "app", "mls_epoch": base, "payload_valid": True,
-                           "payload_canonical": True, "decryptable_states": ["b1", "b2"]}]
+        sc["branches"] = [_branch("b1", fork=base - r, depth=2),
+                          _branch("b2", fork=base - 2, depth=1, priority="ordinary", committer="a1", digest_v=2)]
+        sc["messages"] = [_app_msg("a1", base - r + 1, ["b1"])]
         add(f"horizon_rewind_{r}", sc)
 
-    # Anchor boundaries source/fork
+    # Anchor boundaries for unattributed commits (source epoch / own fork point around the anchor).
     for delta in (-2, -1, 0, 1, 2):
         sc = _base_convergence(anchor=4, base=8)
-        sc["branches"] = [_branch("b1", fork=5, tip=9, depth=1)]
+        sc["branches"] = [_branch("b1", fork=8, depth=1)]
         sc["messages"] = [
-            {"id": "m1", "kind": "commit", "source_epoch": 4 + delta, "fork_epoch": 5 + delta,
-             "parent_present": True, "parent_auth_ok": True, "sender_sig_ok": True, "authz_ok": True},
-            {"id": "m2", "kind": "commit", "source_epoch": 4 + delta, "fork_epoch": 5 + delta,
-             "parent_present": False, "parent_auth_ok": False, "sender_sig_ok": True, "authz_ok": True},
+            _commit_msg("m1", 4 + delta, fork_epoch=4 + delta),
+            _commit_msg("m2", 4 + delta, fork_epoch=4 + delta, parent_present=False, parent_auth_ok=False),
         ]
         add(f"anchor_source_{delta}", sc)
 
-    # Deferred expiry source_epoch vs fork_epoch boundaries
+    # Deferred expiry uses the canonical tip and the authenticated source epoch.
     for tip in (6, 7, 8, 9, 10):
-        sc = _base_convergence(anchor=1, base=tip, tip_epoch=tip)
-        sc["branches"] = [_branch("b1", fork=5, tip=tip + 1, depth=1)]
-        sc["messages"] = [{"id": "d1", "kind": "commit", "source_epoch": 3, "fork_epoch": 1,
-                           "parent_present": False, "parent_auth_ok": False, "sender_sig_ok": True, "authz_ok": True}]
+        sc = _base_convergence(anchor=1, base=tip)
+        sc["branches"] = [_branch("b1", fork=tip, depth=1)]
+        sc["messages"] = [_commit_msg("d1", 3, fork_epoch=1, parent_present=False, parent_auth_ok=False)]
         add(f"deferred_expiry_tip_{tip}", sc)
 
-    # App window boundary relative to selected tip/previous tip
+    # App-payload delivery window measured from the selected branch's tip (15): message is `diff` epochs behind.
     for diff in (4, 5, 6):
-        sc = _base_convergence(anchor=3, base=10, tip_epoch=10)
-        sc["branches"] = [_branch("b1", fork=6, tip=15, depth=5)]
-        sc["messages"] = [{"id": "a1", "kind": "app", "mls_epoch": 10 - (diff - (15 - 10)), "payload_valid": True,
-                           "payload_canonical": True, "decryptable_states": ["b1"]}]
+        sc = _base_convergence(anchor=3, base=10)
+        sc["branches"] = [_branch("b1", fork=6, depth=9)]
+        sc["messages"] = [_app_msg("a1", 15 - diff, ["b1"])]
         add(f"app_window_{diff}", sc)
 
-    # Witness epoch boundary and distinct-account counting
+    # Witness epoch boundary: b1 (depth 3) needs the quorum boost to tie b2 (depth 4) and win on quorum.
+    def witness_pair(ws):
+        return [_branch("b1", fork=5, depth=3, priority="ordinary", committer="a1", digest_v=5, witnesses=ws),
+                _branch("b2", fork=5, depth=4, digest_v=1)]
+
     for epoch in (5, 6, 7, 8, 9):
         sc = _base_convergence(anchor=3, base=8)
-        sc["branches"] = [
-            _branch("b1", fork=5, tip=9, depth=1, witnesses=[_witness("w1", "a0", epoch), _witness("w2", "a1", epoch)]),
-            _branch("b2", fork=5, tip=9, depth=2, priority="ordinary", committer="a1", digest_v=2),
-        ]
+        sc["branches"] = witness_pair([_witness("w1", "a0", epoch), _witness("w2", "a1", epoch)])
         add(f"witness_epoch_{epoch}", sc)
     for witness_set in ("same_account_two_leaves", "post_fork_two_accounts", "invalid_payload", "pre_fork_valid"):
         sc = _base_convergence(anchor=3, base=8)
@@ -360,76 +391,101 @@ def boundary_cases():
             ws = [_witness("w1", "a0", 6, valid=False), _witness("w2", "a1", 6, valid=False)]
         else:
             ws = [_witness("w1", "a0", 5), _witness("w2", "a1", 5)]
-        sc["branches"] = [_branch("b1", fork=5, tip=9, depth=1, witnesses=ws),
-                          _branch("b2", fork=5, tip=9, depth=2, priority="ordinary", committer="a1", digest_v=2)]
+        sc["branches"] = witness_pair(ws)
         add(f"witness_case_{witness_set}", sc)
 
-    # Branch depth extension and tie-break edges
-    for depth in range(0, 6):
+    # Branch depth and tie-break edges.
+    for depth in range(1, 7):
         sc = _base_convergence(anchor=3, base=8)
-        sc["branches"] = [_branch("b1", fork=5, tip=9, depth=depth, priority="ordinary", committer="a2", digest_v=3),
-                          _branch("b2", fork=5, tip=9, depth=2, priority="privileged", committer="a0", digest_v=1)]
+        sc["branches"] = [_branch("b1", fork=5, depth=depth, priority="ordinary", committer="a2", digest_v=3),
+                          _branch("b2", fork=5, depth=2, priority="privileged", committer="a0", digest_v=1)]
         add(f"branch_depth_{depth}", sc)
     for prio in ("privileged", "ordinary"):
         for committer in ("a0", "a1", "a2"):
             sc = _base_convergence(anchor=3, base=8)
-            sc["branches"] = [_branch("b1", fork=5, tip=9, depth=2, priority=prio, committer=committer, digest_v=5),
-                              _branch("b2", fork=5, tip=9, depth=2, priority=prio, committer="a1" if committer != "a1" else "a0", digest_v=4)]
+            sc["branches"] = [_branch("b1", fork=8, depth=1, priority=prio, committer=committer, digest_v=10),
+                              _branch("b2", fork=8, depth=1, priority=prio, committer="a1" if committer != "a1" else "a0", digest_v=9)]
             add(f"tiebreak_{prio}_{committer}", sc)
+    # Same committer and priority: the lower digest wins, compared as a number (9 < 10).
+    sc = _base_convergence(anchor=3, base=8)
+    sc["branches"] = [_branch("b1", fork=8, depth=1, priority="ordinary", committer="a1", digest_v=10),
+                      _branch("b2", fork=8, depth=1, priority="ordinary", committer="a1", digest_v=9)]
+    add("tiebreak_digest_numeric", sc)
 
-    # Arrival order permutations and missing-parent arrival permutations
+    # Arrival order permutations: selected-path commit, missing-parent commit, selected-branch app message.
     sc_base = _base_convergence(anchor=3, base=8)
-    sc_base["branches"] = [_branch("b1", fork=5, tip=9, depth=1),
-                           _branch("b2", fork=5, tip=9, depth=2, priority="ordinary", committer="a1", digest_v=2)]
+    sc_base["branches"] = [_branch("b1", fork=7, depth=2, commit_ids=["m1", "b1c1"]),
+                           _branch("b2", fork=7, depth=1, priority="ordinary", committer="a1", digest_v=2)]
     msgs = [
-        {"id": "m1", "kind": "commit", "source_epoch": 6, "fork_epoch": 5, "parent_present": True,
-         "parent_auth_ok": True, "sender_sig_ok": True, "authz_ok": True, "branch_id": "b1"},
-        {"id": "m2", "kind": "commit", "source_epoch": 6, "fork_epoch": 5, "parent_present": False,
-         "parent_auth_ok": False, "sender_sig_ok": True, "authz_ok": True, "branch_id": "b1"},
-        {"id": "m3", "kind": "app", "mls_epoch": 6, "payload_valid": True, "payload_canonical": True,
-         "decryptable_states": ["b1"]},
+        _commit_msg("m1", 7),
+        _commit_msg("m2", 7, parent_present=False, parent_auth_ok=False),
+        _app_msg("m3", 8, ["b1"]),
     ]
     permutations = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]
     for idx, perm in enumerate(permutations):
         sc = copy.deepcopy(sc_base)
         sc["messages"] = [copy.deepcopy(msgs[p]) for p in perm]
         add(f"arrival_order_{idx}", sc)
+    # Missing-parent arrival: A0 is a one-commit branch; B0 then B1 form a second branch only as far as
+    # their parents have been authenticated (a commit with an unknown parent is in no candidate).
     for idx in range(4):
-        sc = copy.deepcopy(sc_base)
+        sc = _base_convergence(anchor=3, base=8)
+        b_ids = ["B0", "B1"][: max(0, min(2, idx))]
+        sc["branches"] = [_branch("b1", fork=7, depth=1, commit_ids=["A0"])]
+        if b_ids:
+            sc["branches"].append(_branch("b2", fork=7, depth=len(b_ids), priority="ordinary", committer="a1",
+                                          digest_v=2, commit_ids=b_ids))
         sc["messages"] = [
-            {"id": "A0", "kind": "commit", "source_epoch": 6, "fork_epoch": 5, "parent_present": True,
-             "parent_auth_ok": True, "sender_sig_ok": True, "authz_ok": True, "branch_id": "b1"},
-            {"id": "B0", "kind": "commit", "source_epoch": 6, "fork_epoch": 5, "parent_present": idx >= 1,
-             "parent_auth_ok": idx >= 1, "sender_sig_ok": True, "authz_ok": True, "branch_id": "b2"},
-            {"id": "B1", "kind": "commit", "source_epoch": 7, "fork_epoch": 6, "parent_present": idx >= 2,
-             "parent_auth_ok": idx >= 2, "sender_sig_ok": True, "authz_ok": True, "branch_id": "b2"},
+            _commit_msg("A0", 7),
+            _commit_msg("B0", 7, parent_present=idx >= 1, parent_auth_ok=idx >= 1),
+            _commit_msg("B1", 8, parent_present=idx >= 2, parent_auth_ok=idx >= 2),
         ]
         add(f"missing_parent_arrival_{idx}", sc)
 
-    # Payload canonical/non-canonical cases
-    for valid in (True, False):
-        for canonical in (True, False):
-            sc = _base_convergence(anchor=3, base=8)
-            sc["branches"] = [_branch("b1", fork=5, tip=9, depth=1)]
-            sc["messages"] = [{"id": "a1", "kind": "app", "mls_epoch": 6, "payload_valid": valid,
-                               "payload_canonical": canonical, "decryptable_states": ["b1"]}]
-            add(f"payload_valid_{valid}_canonical_{canonical}", sc)
+    # Payload decoding: the four reject conditions of application-messages.md L56-L61, and a
+    # structurally valid payload whose bytes are not canonically ordered (AMB-PAYLOAD-01).
+    payload_cases = {
+        "ok": {},
+        "noncanonical_bytes": {"payload_canonical": False},
+        "sig_member": {"payload_has_sig": True},
+        "unknown_member": {"payload_unknown_member": True},
+        "duplicate_keys": {"payload_duplicate_keys": True},
+        "id_mismatch": {"payload_id_matches": False},
+    }
+    for name, flags in payload_cases.items():
+        sc = _base_convergence(anchor=3, base=8)
+        sc["branches"] = [_branch("b1", fork=8, depth=1)]
+        sc["messages"] = [_app_msg("a1", 9, ["b1"], **flags)]
+        add(f"payload_{name}", sc)
 
-    # Losing branch app dispositions
+    # Losing-branch dispositions: app message on losing / selected / no state.
+    def losing_pair(winner_depth=2):
+        return [_branch("b1", fork=7, depth=winner_depth),
+                _branch("b2", fork=7, depth=1, priority="ordinary", committer="a1", digest_v=2)]
+
     for losing_state in ("b2", "b1", "none"):
         sc = _base_convergence(anchor=3, base=8)
-        sc["branches"] = [_branch("b1", fork=5, tip=9, depth=2),
-                          _branch("b2", fork=5, tip=8, depth=1, priority="ordinary", committer="a1", digest_v=2)]
-        sc["messages"] = [{"id": "a1", "kind": "app", "mls_epoch": 6, "payload_valid": True,
-                           "payload_canonical": True, "decryptable_states": [losing_state]}]
+        sc["branches"] = losing_pair()
+        sc["messages"] = [_app_msg("a1", 8, [] if losing_state == "none" else [losing_state])]
         add(f"losing_branch_{losing_state}", sc)
+    # Commits and proposals on the selected and on the losing branch; the losing branch is still
+    # eligible for a later pass (live tip 9) or permanently outside the horizon (live tip 14).
+    for name, winner_depth in (("eligible", 2), ("expired", 7)):
+        sc = _base_convergence(anchor=3, base=8)
+        sc["branches"] = losing_pair(winner_depth)
+        sc["messages"] = [
+            _commit_msg("b1c0", 7),
+            _commit_msg("b2c0", 7),
+            dict(_commit_msg("p_sel", 7, consumed_by=["b1c0"]), kind="proposal"),
+            dict(_commit_msg("p_lose", 7, consumed_by=["b2c0"]), kind="proposal"),
+        ]
+        add(f"losing_handshake_{name}", sc)
 
-    # Duplicate/malformed/unknown-group/own-echo/stale message categories
+    # Duplicate/malformed/unknown-group/own-echo/authorization/signature categories.
     for cat in ("malformed", "duplicate", "unknown_group", "own_echo", "authz_fail", "sig_fail", "future_epoch"):
         sc = _base_convergence(anchor=3, base=8)
-        sc["branches"] = [_branch("b1", fork=5, tip=9, depth=1)]
-        msg = {"id": "m1", "kind": "app", "mls_epoch": 6, "payload_valid": True, "payload_canonical": True,
-               "decryptable_states": ["b1"]}
+        sc["branches"] = [_branch("b1", fork=8, depth=1)]
+        msg = _app_msg("m1", 9, ["b1"])
         if cat == "malformed":
             msg["malformed"] = True
         elif cat == "duplicate":
@@ -439,13 +495,11 @@ def boundary_cases():
         elif cat == "own_echo":
             msg["own_echo"] = True
         elif cat == "authz_fail":
-            msg = {"id": "m1", "kind": "commit", "source_epoch": 6, "fork_epoch": 5, "parent_present": True,
-                   "parent_auth_ok": True, "sender_sig_ok": True, "authz_ok": False, "branch_id": "b1"}
+            msg = _commit_msg("m1", 8, authz_ok=False)
         elif cat == "sig_fail":
-            msg = {"id": "m1", "kind": "commit", "source_epoch": 6, "fork_epoch": 5, "parent_present": True,
-                   "parent_auth_ok": True, "sender_sig_ok": False, "authz_ok": True, "branch_id": "b1"}
+            msg = _commit_msg("m1", 8, sender_sig_ok=False)
         elif cat == "future_epoch":
-            msg["mls_epoch"] = 12
+            msg = _app_msg("m1", 12, [])
         sc["messages"] = [msg]
         add(f"message_category_{cat}", sc)
 
@@ -552,24 +606,22 @@ def boundary_cases():
             {"domain": "deferred_reclass", "commit": {"source_epoch": 3, "fork_epoch": 1},
              "canonical_tip": tip, "max_rewind": 5})
 
-    # Fork epoch ambiguity boundary cases
+    # Fork epoch is the divergence epoch (convergence.md L236). b1 diverged at epoch 6 and is inside the
+    # two-commit horizon; its shared canonical prefix reaches back to epoch 2 (`prefix_min_epoch`, which has
+    # no meaning upstream and is ignored). The M-02 defect fixture measures the horizon from that prefix
+    # minimum, drops b1 and selects b2.
     sc = _base_convergence(anchor=2, base=8)
     sc["policy"] = {"max_rewind_commits": 2}
-    sc["branches"] = [_branch("b1", fork=6, tip=9, depth=2, divergence=6, prefix_min=2,
-                              witnesses=[_witness("w1", "a0", 3), _witness("w2", "a1", 3)]),
-                      _branch("b2", fork=6, tip=8, depth=2, priority="ordinary", committer="a1", digest_v=2)]
+    b1 = _branch("b1", fork=6, depth=3)
+    b1["prefix_min_epoch"] = 2
+    sc["branches"] = [b1, _branch("b2", fork=7, depth=2, priority="ordinary", committer="a1", digest_v=2)]
+    sc["messages"] = [_app_msg("a1", 7, ["b1"])]
     add("fork_epoch_shared_prefix_boundary", sc)
 
-    # Ensure minimum 100 boundary cases deterministically via parameter combinations
-    base_extra = list(cases)
-    i = 0
-    while len(cases) < 100 and base_extra:
-        src = copy.deepcopy(base_extra[i % len(base_extra)]["scenario"])
-        src["_variant_seed"] = i
-        if not src.get("domain"):
-            src["pass_base"] = src.get("pass_base", 8) + (i % 3)
-        cases.append({"case_id": f"boundary_variant_{i}_{base_extra[i % len(base_extra)]['case_id']}", "scenario": src})
-        i += 1
+    # Epoch-translated copies: the rules depend only on epoch differences, so shifting every epoch of
+    # a convergence case must not change any outcome.
+    for src in [c for c in cases if c["case_id"].startswith(("horizon_rewind_", "app_window_", "losing_handshake_"))]:
+        cases.append({"case_id": f"shift_3_{src['case_id']}", "scenario": _shift_epochs(src["scenario"], 3)})
     return cases
 
 
@@ -585,12 +637,13 @@ def _lcg(seed):
 
 def fuzz_cases(seed=0, count=50):
     out = []
+    reject_flags = (None, None, None, ("payload_has_sig", True), ("payload_unknown_member", True),
+                    ("payload_duplicate_keys", True), ("payload_id_matches", False))
     for i in range(count):
         nxt = _lcg(seed + i)
         base = 5 + nxt(5)
         anchor = nxt(base)
-        tip = base + nxt(4)
-        sc = _base_convergence(anchor=anchor, base=base, tip_epoch=tip)
+        sc = _base_convergence(anchor=anchor, base=base)
         sc["policy"] = {"max_rewind_commits": 1 + nxt(5)}
         nb = 1 + nxt(3)
         for b in range(nb):
@@ -600,23 +653,34 @@ def fuzz_cases(seed=0, count=50):
             committer = ["a0", "a1", "a2"][nxt(3)]
             ws = []
             for w in range(nxt(3)):
-                ws.append(_witness(f"w{b}_{w}", ["a0", "a1", "a2"][nxt(3)], fork + 1 + nxt(2),
+                ws.append(_witness(f"w{b}_{w}", ["a0", "a1", "a2"][nxt(3)], fork + 1 + nxt(depth),
                                    valid=nxt(3) != 0))
-            sc["branches"].append(_branch(f"b{b}", fork=fork, tip=fork + depth, depth=depth, priority=prio,
+            sc["branches"].append(_branch(f"b{b}", fork=fork, depth=depth, priority=prio,
                                           committer=committer, digest_v=1 + nxt(9), witnesses=ws))
-        nm = nxt(4)
-        for m in range(nm):
-            kind = "app" if nxt(2) == 0 else "commit"
-            if kind == "app":
-                sc["messages"].append({"id": f"a{m}", "kind": "app", "mls_epoch": max(0, tip - nxt(7)),
-                                       "payload_valid": nxt(4) != 0, "payload_canonical": nxt(2) == 0,
-                                       "decryptable_states": [f"b{nxt(nb)}"]})
+        used = set()
+        for m in range(nxt(5)):
+            br = sc["branches"][nxt(nb)]
+            depth = br["tip_epoch"] - br["fork_epoch"]
+            pick = nxt(3)
+            if pick == 0:
+                msg = _app_msg(f"a{m}", br["fork_epoch"] + 1 + nxt(depth), [br["id"]] if nxt(5) != 0 else [],
+                               payload_canonical=nxt(2) == 0)
+                flag = reject_flags[nxt(len(reject_flags))]
+                if flag:
+                    msg[flag[0]] = flag[1]
             else:
-                sc["messages"].append({"id": f"m{m}", "kind": "commit", "source_epoch": max(0, tip - nxt(7)),
-                                       "fork_epoch": max(0, base - nxt(7)),
-                                       "parent_present": nxt(3) != 0, "parent_auth_ok": nxt(3) != 0,
-                                       "sender_sig_ok": nxt(4) != 0, "authz_ok": nxt(4) != 0,
-                                       "branch_id": f"b{nxt(nb)}"})
+                ci = nxt(depth)
+                cid = br["commits"][ci]["id"]
+                flags = {"parent_present": nxt(4) != 0, "sender_sig_ok": nxt(4) != 0, "authz_ok": nxt(4) != 0}
+                flags["parent_auth_ok"] = flags["parent_present"]
+                if pick == 1:
+                    if cid in used:
+                        continue
+                    used.add(cid)
+                    msg = _commit_msg(cid, br["fork_epoch"] + ci, **flags)
+                else:
+                    msg = dict(_commit_msg(f"p{m}", br["fork_epoch"] + ci, consumed_by=[cid], **flags), kind="proposal")
+            sc["messages"].append(msg)
         out.append({"case_id": f"fuzz_seed_{seed}_case_{i}", "scenario": sc})
     return out
 

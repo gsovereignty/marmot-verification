@@ -1,6 +1,15 @@
 #!/usr/bin/env python3
 """Build deterministic regression ledger, minimal before/after traces, negative
-control fixtures, and verify expected validator classifications."""
+control fixtures, and verify expected validator classifications.
+
+Direction of every trace pair: the "after" trace is the reference oracle's own
+output under its defaults (the readings upstream states) with no variant
+selection, and must classify `matched`; the "before" trace is that output with
+one synthetic defect applied and must classify `implementation_deviance`. No
+pair selects an interpretation variant, so a non-upstream reading can never be
+the conforming side.
+
+Default run writes the corpus; --check verifies it without writing."""
 from __future__ import annotations
 
 import argparse
@@ -29,11 +38,11 @@ NEG_DIR = ROOT / "conformance" / "corpus" / "negative_controls"
 TRACE_FINDINGS = [
     ("M-01", "REG-M-01", "missing_parent_arrival_0", "M-01", None, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
      "P-CONV-PARENT-01", "missing-parent child is deferred and revivable, never terminalized before parent arrival"),
-    ("M-02", "REG-M-02", "fork_epoch_shared_prefix_boundary", "M-02", {"fork_epoch_rule": "common_ancestor"}, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
+    ("M-02", "REG-M-02", "fork_epoch_shared_prefix_boundary", "M-02", None, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
      "P-CONV-FORK-01", "fork_epoch derives from divergence epoch, not shared canonical prefix minimum"),
     ("M-03", "REG-M-03", "losing_branch_b2", "M-03", None, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
      "P-CONV-DISP-01", "application message decrypting only on losing eligible branch is invalidated, not deferred"),
-    ("M-04", "REG-M-04", "app_window_6", "M-04", {"delivery_tip": "selected_tip"}, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
+    ("M-04", "REG-M-04", "app_window_6", "M-04", None, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
      "P-CONV-CLOCK-01", "BeyondAnchor/BeyondAppRetention messages are stale, not invalidated"),
     ("M-05", "REG-M-05", "deferred_reclass_tip_7", "M-05", None, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
      "P-CONV-SOURCE-EPOCH-01", "deferred commit expiry uses authenticated source_epoch, not fork_epoch"),
@@ -43,10 +52,10 @@ TRACE_FINDINGS = [
      "P-AUTHZ-AUTH-01", "by-reference enable_disband proposal accepted when required shape/component hold"),
     ("M-08", "REG-M-08", "lifecycle_transition_fork_continue", "M-08", None, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
      "P-LIFE-RECOVER-01", "Recovering lifecycle is retained and observable after admitting candidate"),
-    ("M-09", "REG-M-09", "reinit_offer_case_2", "M-09", {"reinit_offer": "creator_private_staged"}, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
+    ("M-09", "REG-M-09", "reinit_offer_case_2", "M-09", None, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
      "P-REINIT-DEADLINE-01", "ReInit abandonment offer selection enforces leaf binding and new_extensions"),
-    ("M-10", "REG-M-10", "app_window_6", "M-10", {"delivery_tip": "selected_tip"}, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
-     "P-AMB-TIP-01", "delivery app-window uses selected branch resulting canonical tip"),
+    ("M-10", "REG-M-10", "app_window_6", "M-10", None, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
+     "P-RET-APPWIN-01", "delivery app-window uses selected branch resulting canonical tip"),
     ("M-11", "REG-M-11", "deferred_reclass_tip_9", "M-11", None, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
      "P-RET-RECLASS-01", "deferred commit crossing epoch horizon is reclassified stale using live canonical tip"),
     ("M-12", "REG-M-12", "authz_self_remove_committer_is_sender", "M-12", None, "synthetic-defect-fixture", "synthetic-fixture", "conforming-fixture",
@@ -68,8 +77,8 @@ TRACE_FINDINGS = [
 MODEL_FINDINGS = [
     ("P-01", "REG-P-01", "properties/convergence_properties.qnt", "P-CONV-DEPTH-01",
      "Self-update elongation cannot reverse accepted admin removal", "falsified-with-ambiguity", "2f213a42850c", "spec-resolution-required"),
-    ("P-04", "REG-P-04", "oracle/variants/fork_epoch_variants.py", "P-AMB-FORK-01",
-     "fork_epoch and raw_commit_depth definitions for batched prefixes and nested forks", "falsified-with-ambiguity", "2f213a42850c", "spec-resolution-required"),
+    # P-04 (fork_epoch ambiguity) is withdrawn: upstream defines fork_epoch (convergence.md L236).
+    # The upstream rule is covered by the REG-M-02 trace pair.
     ("P-05", "REG-P-05", "oracle/variants/payload_json_variants.py", "P-AMB-PAYLOAD-01",
      "Marmot app payload canonical JSON byte form for state-selecting decoding", "falsified-with-ambiguity", "2f213a42850c", "spec-resolution-required"),
     ("P-06", "REG-P-06", "oracle/variants/reinit_offer_variants.py", "P-AMB-REINIT-01",
@@ -84,6 +93,14 @@ def _case_map():
 def _write_json(path: Path, obj):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def _orphans(ledger_records, emitted):
+    """Generated corpus files that the current generator no longer produces."""
+    keep = set(emitted) | {str((REGRESSIONS_DIR / (r["regression_id"] + ".json")).relative_to(ROOT)) for r in ledger_records}
+    keep.add(str((REGRESSIONS_DIR / "index.json").relative_to(ROOT)))
+    found = sorted(list(REGRESSIONS_DIR.glob("*.json")) + list(TRACES_DIR.glob("*.json")) + list(NEG_DIR.glob("*.json")))
+    return [str(p.relative_to(ROOT)) for p in found if str(p.relative_to(ROOT)) not in keep]
 
 
 def _props():
@@ -108,8 +125,12 @@ def build(check_only=False, json_out=False):
         TRACES_DIR.mkdir(parents=True, exist_ok=True)
         NEG_DIR.mkdir(parents=True, exist_ok=True)
 
+    emitted = set()
+    removed = []
+
     def emit_trace(path, trace):
         rel = str(path.relative_to(ROOT))
+        emitted.add(rel)
         if check_only:
             text = json.dumps(trace, indent=2, sort_keys=True) + "\n"
             if not path.is_file() or path.read_text(encoding="utf-8") != text:
@@ -121,6 +142,9 @@ def build(check_only=False, json_out=False):
     for finding, reg_id, case_id, dmode, vsel, adapter_id, before_commit, after_commit, prop_id, expected in TRACE_FINDINGS:
         if case_id not in cases:
             errors.append(f"missing scenario case {case_id} for {finding}")
+            continue
+        if vsel:
+            errors.append(f"{reg_id}: regression pairs must not select an interpretation variant")
             continue
         sc = cases[case_id]
         before = scenarios.scenario_to_trace(
@@ -140,6 +164,12 @@ def build(check_only=False, json_out=False):
             errors.append(f"{reg_id}: before classification {bres['classification']} != {expected_before}: {bres['reasons']}")
         if ares["classification"] != "matched":
             errors.append(f"{reg_id}: after classification {ares['classification']} != matched: {ares['reasons']}")
+        if "variant_selection" in after["header"] or "variant_selection" in before["header"]:
+            errors.append(f"{reg_id}: regression trace carries a variant selection")
+        if after["final_state"]["state_digest"] != scenarios.REF.process(scenarios.pseudonymize_scenario(sc))["projection_digest"]:
+            errors.append(f"{reg_id}: after trace is not the oracle default result")
+        if before["final_state"] == after["final_state"]:
+            errors.append(f"{reg_id}: defect mode {dmode} did not change the result")
         before_path = TRACES_DIR / (reg_id + ".before.json")
         after_path = TRACES_DIR / (reg_id + ".after.json")
         rel_before = emit_trace(before_path, before)
@@ -249,8 +279,7 @@ def build(check_only=False, json_out=False):
 
     # ---- additional negative-control fixtures for classifications ----
     base_case = cases.get("app_window_6") or cases[next(iter(cases))]
-    base_trace = scenarios.scenario_to_trace(base_case, scenario_id="neg-base", seed=0,
-                                             variant_selection={"delivery_tip": "selected_tip"})
+    base_trace = scenarios.scenario_to_trace(base_case, scenario_id="neg-base", seed=0)
 
     def add_neg(ncid, trace, expected_cls, desc):
         p = NEG_DIR / (ncid.lower().replace("_", "-") + ".json")
@@ -299,13 +328,47 @@ def build(check_only=False, json_out=False):
     t["events"].append(ext)
     add_neg("NEG-MODEL-GAP-EXTENSION", t, "model_gap", "valid implementation extension outside model transition relation")
 
-    # specification ambiguity: observation matches competing variant while no variant selection declared
-    sc_amb = cases.get("app_window_6")
-    t = scenarios.scenario_to_trace(sc_amb, scenario_id="neg-ambiguity", seed=0, variant_selection=None)
-    buggy_res = scenarios.REF.process(scenarios.pseudonymize_scenario(sc_amb), {"delivery_tip": "previous_tip"})
-    t = dm._apply_buggy_result(t, buggy_res)
+    # specification ambiguity: an unselected trace whose observations match the competing reading of a
+    # registered ambiguity (AMB-PAYLOAD-01: a non-canonically serialized payload is rejected).
+    sc_amb = cases["payload_noncanonical_bytes"]
+    # The trace behaves byte-strict at every step but declares no variant selection.
+    t = scenarios.scenario_to_trace(sc_amb, scenario_id="neg-ambiguity", seed=0, variant_selection={"payload_json": "byte_strict"})
+    del t["header"]["variant_selection"]
     add_neg("NEG-SPEC-AMBIGUITY-UNSELECTED", t, "specification_ambiguity",
-            "unselected trace matches a competing interpretation variant for delivery tip")
+            "unselected trace matches the competing byte-strict reading of AMB-PAYLOAD-01")
+
+    # A trace that selects a variant of a registered ambiguity and replays cleanly under it is
+    # specification_ambiguity, never matched - for the non-default and for the default value alike.
+    for ncid, value in (("NEG-VARIANT-SELECTED-NONDEFAULT", "byte_strict"), ("NEG-VARIANT-SELECTED-DEFAULT", "semantic_lax")):
+        t = scenarios.scenario_to_trace(sc_amb, scenario_id=ncid.lower(), seed=0, variant_selection={"payload_json": value})
+        add_neg(ncid, t, "specification_ambiguity",
+                f"self-consistent trace selects payload_json={value}; agreement under a selected reading is not matched")
+    t = scenarios.scenario_to_trace(cases["reinit_offer_case_1"], scenario_id="neg-variant-selected-reinit", seed=0,
+                                    variant_selection={"reinit_offer": "receiver_observable"})
+    add_neg("NEG-VARIANT-SELECTED-REINIT", t, "specification_ambiguity",
+            "self-consistent trace selects the receiver_observable reading of draft AMB-REINIT-01")
+
+    # A trace may not select a withdrawn or unknown variant: contract violation, never matched.
+    for ncid, vs, desc in (
+        ("NEG-VARIANT-WITHDRAWN-FORK-EPOCH", {"fork_epoch_rule": "common_ancestor"},
+         "trace selects withdrawn fork_epoch_rule variant (upstream defines fork_epoch, convergence.md L236)"),
+        ("NEG-VARIANT-WITHDRAWN-DELIVERY-TIP", {"delivery_tip": "previous_tip"},
+         "trace selects withdrawn delivery_tip variant (upstream: canonical tip, retained-history.md L76)"),
+        ("NEG-VARIANT-UNKNOWN-VALUE", {"payload_json": "anything_goes"},
+         "trace selects an unregistered value of a registered variant key"),
+    ):
+        t = copy.deepcopy(base_trace)
+        t["header"]["variant_selection"] = vs
+        add_neg(ncid, t, "adapter_contract_violation", desc)
+
+    # A trace with an impossible branch (commit count != tip_epoch - fork_epoch) is ill-formed.
+    t = copy.deepcopy(base_trace)
+    for ev in t["events"]:
+        if ev["action_name"] == "add_branch":
+            ev["semantic_inputs"]["branch"]["tip_epoch"] += 3
+            break
+    add_neg("NEG-IMPOSSIBLE-BRANCH", t, "adapter_contract_violation",
+            "branch lists fewer commits than tip_epoch - fork_epoch (convergence.md L255-L258)")
 
     # schema omission control
     t = copy.deepcopy(base_trace)
@@ -324,15 +387,6 @@ def build(check_only=False, json_out=False):
 
     if errors:
         return {"ok": False, "errors": errors}
-    # write ledger files
-    for rec in ledger_records:
-        _write_json(REGRESSIONS_DIR / (rec["regression_id"] + ".json"), rec)
-    _write_json(REGRESSIONS_DIR / "index.json", {
-        "schema_version": 1,
-        "generated_by": "scripts/generate_regressions.py",
-        "regression_ids": [r["regression_id"] for r in ledger_records],
-        "count": len(ledger_records),
-    })
     # negative controls yaml deterministic
     neg_doc = {
         "schema_version": 2,
@@ -351,9 +405,17 @@ def build(check_only=False, json_out=False):
                 stale.append(str(p.relative_to(ROOT)))
         if not neg_path.exists() or neg_path.read_text() != neg_text:
             stale.append(str(neg_path.relative_to(ROOT)))
+        index_path = REGRESSIONS_DIR / "index.json"
+        if not index_path.exists() or json.loads(index_path.read_text()).get("regression_ids") != [r["regression_id"] for r in ledger_records]:
+            stale.append(str(index_path.relative_to(ROOT)))
+        stale.extend("orphan: " + o for o in _orphans(ledger_records, emitted))
         if stale:
             return {"ok": False, "stale": stale[:10], "stale_count": len(stale)}
     else:
+        # Remove generated files this run no longer produces (withdrawn regressions and controls).
+        for o in _orphans(ledger_records, emitted):
+            (ROOT / o).unlink()
+            removed.append(o)
         neg_path.write_text(neg_text, encoding="utf-8")
         for rec in ledger_records:
             _write_json(REGRESSIONS_DIR / (rec["regression_id"] + ".json"), rec)
@@ -368,6 +430,7 @@ def build(check_only=False, json_out=False):
         "regressions": len(ledger_records),
         "negative_controls": len(neg_controls),
         "trace_pairs": len(TRACE_FINDINGS),
+        "removed_orphans": removed,
     }
 
 

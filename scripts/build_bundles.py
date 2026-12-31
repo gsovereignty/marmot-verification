@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # RETIRED legacy entrypoint; kept only for historical reference.
+from __future__ import annotations
 import json as _json, sys as _sys
 if __name__ == "__main__":
     _msg = {"ok": False, "status": "retired", "script": "scripts/build_bundles.py", "replacement": "scripts/verify_all.py --mode write-evidence + scripts/release_bundle.py",
@@ -10,7 +11,6 @@ if __name__ == "__main__":
         print("RETIRED: " + _msg["error"], file=_sys.stderr)
     raise SystemExit(2)
 """Build (or verify with --check) immutable SHA-256 milestone bundles M0..M6."""
-from __future__ import annotations
 import argparse, datetime as dt, glob, json, sys
 from pathlib import Path
 from formal_common import FORMAL, ROOT, load_claims, read_yaml, sha256_file
@@ -58,8 +58,8 @@ M2_FILES = [
     'tla/generated/lifecycle.tla', 'tla/generated/inbound.tla',
     'tla/generated/convergence.tla', 'tla/generated/retained_history.tla',
     'tla/generated/app_witness.tla',
-    'properties/convergence.qnt', 'properties/lifecycle.qnt',
-    'properties/retained_history.qnt',
+    'properties/convergence_properties.qnt', 'properties/lifecycle_properties.qnt',
+    'properties/retained_properties.qnt',
     'tla/cfg/M2/lifecycle.cfg', 'tla/cfg/M2/inbound.cfg',
     'tla/cfg/M2/convergence.cfg', 'tla/cfg/M2/retained_history.cfg',
     'tla/cfg/M2/app_witness.cfg', 'tla/cfg/M2/convergence-liveness-fair.cfg',
@@ -79,8 +79,8 @@ M3_FILES = [
     'tla/generated/identity.tla', 'tla/generated/keypackages.tla',
     'tla/generated/authz.tla', 'tla/generated/components.tla',
     'tla/generated/reinit.tla',
-    'properties/authz.qnt', 'properties/reinit.qnt',
-    'properties/lifecycle.qnt', 'properties/retained_history.qnt',
+    'properties/authz_properties.qnt', 'properties/reinit_properties.qnt',
+    'properties/lifecycle_properties.qnt', 'properties/retained_properties.qnt',
     'tla/cfg/M3/identity.cfg', 'tla/cfg/M3/keypackages.cfg',
     'tla/cfg/M3/authz.cfg', 'tla/cfg/M3/components.cfg',
     'tla/cfg/M3/reinit.cfg', 'tla/cfg/bounds.yaml',

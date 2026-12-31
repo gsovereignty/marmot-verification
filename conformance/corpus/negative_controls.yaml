@@ -7,6 +7,12 @@ negative_controls:
   scenario_id: neg-feature
   scenario_seed: 0
   expected_failure: trace uses feature not declared supported
+- negative_control_id: NEG-IMPOSSIBLE-BRANCH
+  trace: conformance/corpus/negative_controls/neg-impossible-branch.json
+  expected_classification: adapter_contract_violation
+  scenario_id: neg-base
+  scenario_seed: 0
+  expected_failure: branch lists fewer commits than tip_epoch - fork_epoch (convergence.md L255-L258)
 - negative_control_id: NEG-MODEL-GAP-EXTENSION
   trace: conformance/corpus/negative_controls/neg-model-gap-extension.json
   expected_classification: model_gap
@@ -36,7 +42,7 @@ negative_controls:
   expected_classification: specification_ambiguity
   scenario_id: neg-ambiguity
   scenario_seed: 0
-  expected_failure: unselected trace matches a competing interpretation variant for delivery tip
+  expected_failure: unselected trace matches the competing byte-strict reading of AMB-PAYLOAD-01
 - negative_control_id: NEG-SUMMARY-OMISSION
   trace: conformance/corpus/negative_controls/neg-summary-omission.json
   expected_classification: adapter_contract_violation
@@ -49,6 +55,42 @@ negative_controls:
   scenario_id: neg-base
   scenario_seed: 0
   expected_failure: unsupported observation omitted from final unobserved_fields
+- negative_control_id: NEG-VARIANT-SELECTED-DEFAULT
+  trace: conformance/corpus/negative_controls/neg-variant-selected-default.json
+  expected_classification: specification_ambiguity
+  scenario_id: neg-variant-selected-default
+  scenario_seed: 0
+  expected_failure: self-consistent trace selects payload_json=semantic_lax; agreement under a selected reading is not matched
+- negative_control_id: NEG-VARIANT-SELECTED-NONDEFAULT
+  trace: conformance/corpus/negative_controls/neg-variant-selected-nondefault.json
+  expected_classification: specification_ambiguity
+  scenario_id: neg-variant-selected-nondefault
+  scenario_seed: 0
+  expected_failure: self-consistent trace selects payload_json=byte_strict; agreement under a selected reading is not matched
+- negative_control_id: NEG-VARIANT-SELECTED-REINIT
+  trace: conformance/corpus/negative_controls/neg-variant-selected-reinit.json
+  expected_classification: specification_ambiguity
+  scenario_id: neg-variant-selected-reinit
+  scenario_seed: 0
+  expected_failure: self-consistent trace selects the receiver_observable reading of draft AMB-REINIT-01
+- negative_control_id: NEG-VARIANT-UNKNOWN-VALUE
+  trace: conformance/corpus/negative_controls/neg-variant-unknown-value.json
+  expected_classification: adapter_contract_violation
+  scenario_id: neg-base
+  scenario_seed: 0
+  expected_failure: trace selects an unregistered value of a registered variant key
+- negative_control_id: NEG-VARIANT-WITHDRAWN-DELIVERY-TIP
+  trace: conformance/corpus/negative_controls/neg-variant-withdrawn-delivery-tip.json
+  expected_classification: adapter_contract_violation
+  scenario_id: neg-base
+  scenario_seed: 0
+  expected_failure: 'trace selects withdrawn delivery_tip variant (upstream: canonical tip, retained-history.md L76)'
+- negative_control_id: NEG-VARIANT-WITHDRAWN-FORK-EPOCH
+  trace: conformance/corpus/negative_controls/neg-variant-withdrawn-fork-epoch.json
+  expected_classification: adapter_contract_violation
+  scenario_id: neg-base
+  scenario_seed: 0
+  expected_failure: trace selects withdrawn fork_epoch_rule variant (upstream defines fork_epoch, convergence.md L236)
 - negative_control_id: REG-C-01-BEFORE
   trace: conformance/corpus/regressions/traces/REG-C-01.before.json
   expected_classification: implementation_deviance

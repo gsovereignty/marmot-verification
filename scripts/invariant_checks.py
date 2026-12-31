@@ -35,12 +35,28 @@ def load_invariant_defaults(root: Path):
     bounds_path = root / "tla" / "cfg" / "bounds.yaml"
     doc = yaml.safe_load(bounds_path.read_text(encoding="utf-8")) if bounds_path.is_file() else {}
     defaults = (doc or {}).get("invariant_defaults") or {}
+    seeds = defaults.get("seeds") or [defaults.get("seed", 7)]
     return {
-        "max_samples": int(defaults.get("max_samples", 400)),
-        "max_steps": int(defaults.get("max_steps", 12)),
-        "seed": int(defaults.get("seed", 7)),
-        "timeout_ms": int(defaults.get("timeout_ms", 60000)),
+        "max_samples": int(defaults.get("max_samples", 2000)),
+        "max_steps": int(defaults.get("max_steps", 20)),
+        "seed": int(seeds[0]),
+        "seeds": [int(x) for x in seeds],
+        "timeout_ms": int(defaults.get("timeout_ms", 300000)),
     }
+
+
+def nonvacuity_predicates(prop: dict) -> list:
+    """Predicates naming the 'interesting' states of a property. Each must be
+    reached by the bounded simulation, otherwise a 'no violation' result says
+    nothing about the property."""
+    out = []
+    one = prop.get("nonvacuity_predicate")
+    if one:
+        out.append(str(one))
+    for extra in prop.get("nonvacuity_predicates") or []:
+        if str(extra) not in out:
+            out.append(str(extra))
+    return out
 
 
 def _line_summary(text: str) -> str | None:
@@ -88,44 +104,89 @@ def run_one(root: Path, prop: dict, defaults: dict, quint_hint: str | None):
         record["outcome"] = "failed"
         record["error"] = "formal_predicate missing"
         return record
-    argv = [
-        "run", "--invariant", predicate,
-        "--max-samples", str(defaults["max_samples"]),
-        "--max-steps", str(defaults["max_steps"]),
-        "--seed", str(defaults["seed"]),
-        "--backend", "typescript",
-        module,
-    ]
-    r = hermetic.run_tool_command("quint", argv, cwd=root, env=None,
-                                  timeout_ms=defaults["timeout_ms"], root=root)
-    out = (r.get("stdout") or "") + "\n" + (r.get("stderr") or "")
-    record["exit_code"] = r.get("exit_code")
-    record["summary"] = _line_summary(out)
-    record["timed_out"] = bool(r.get("timed_out"))
-    if record["timed_out"]:
-        record["outcome"] = "inconclusive"
-        record["error"] = "timeout"
+    sim_init = prop.get("simulation_init")
+    sim_step = prop.get("simulation_step")
+    record["simulation_init"] = sim_init
+    record["simulation_step"] = sim_step
+    record["seeds"] = list(defaults["seeds"])
+    record["per_seed"] = {}
+    record["nonvacuity"] = {}
+
+    def simulate(invariant: str, seed: int):
+        argv = ["run", "--invariant", invariant,
+                "--max-samples", str(defaults["max_samples"]),
+                "--max-steps", str(defaults["max_steps"]),
+                "--seed", str(seed),
+                "--backend", "typescript"]
+        if sim_init:
+            argv += ["--init", str(sim_init)]
+        if sim_step:
+            argv += ["--step", str(sim_step)]
+        argv.append(module)
+        r = hermetic.run_tool_command("quint", argv, cwd=root, env=None,
+                                      timeout_ms=defaults["timeout_ms"], root=root)
+        out = (r.get("stdout") or "") + "\n" + (r.get("stderr") or "")
+        if r.get("timed_out"):
+            return "inconclusive", "timeout", r, out
+        if not r.get("ran"):
+            return "unsupported", r.get("error") or "quint did not run", r, out
+        if "[violation]" in out and r.get("exit_code") != 0:
+            return "violation", None, r, out
+        if r.get("exit_code") == 0 and "[ok]" in out and "No violation found" in out:
+            return "no_violation", None, r, out
+        excerpt = ((r.get("stderr") or "").strip()[-600:] or (r.get("stdout") or "").strip()[-600:]).strip()
+        return "failed", "quint did not emit a parsed invariant verdict" + (f"; output excerpt: {excerpt}" if excerpt else ""), r, out
+
+    # 1. The property itself, on every declared seed.
+    for seed in defaults["seeds"]:
+        verdict, err, r, out = simulate(predicate, seed)
+        record["per_seed"][str(seed)] = verdict
+        record["exit_code"] = r.get("exit_code")
+        record["summary"] = _line_summary(out)
+        if verdict == "inconclusive":
+            record["timed_out"] = True
+            record["outcome"] = "inconclusive"
+            record["error"] = f"seed {seed}: {err}"
+            return record
+        if verdict in ("unsupported", "failed"):
+            record["outcome"] = verdict
+            record["error"] = f"seed {seed}: {err}"
+            return record
+        if verdict == "violation":
+            # Violation of an expected-falsified property reproduces the finding.
+            record["violation"] = True
+            record["outcome"] = "falsified"
+            return record
+    # No violation on any seed. For an expected-falsified property this means
+    # the finding was not reproduced, which the caller reports as a mismatch.
+    record["violation"] = False
+    record["outcome"] = "passed"
+
+    # 2. Non-vacuity: the states the property is about must be reachable under
+    # the same bounds, shown by a violation of the negated predicate.
+    nv = nonvacuity_predicates(prop)
+    if expected == "passed" and not nv:
+        record["outcome"] = "failed"
+        record["error"] = "no nonvacuity_predicate registered: a passing simulation cannot be shown non-vacuous"
         return record
-    if not r.get("ran"):
-        record["outcome"] = "unsupported"
-        record["error"] = r.get("error") or "quint did not run"
-        return record
-    if "[violation]" in out and r.get("exit_code") != 0:
-        record["violation"] = True
-        # Violation of an expected-falsified property reproduces the finding.
-        record["outcome"] = "falsified"
-        return record
-    if r.get("exit_code") == 0 and "[ok]" in out and "No violation found" in out:
-        record["violation"] = False
-        # No violation of an expected-falsified property means the finding was
-        # not reproduced; the report treats that as a mismatch against expected.
-        record["outcome"] = "passed"
-        return record
-    record["outcome"] = "failed"
-    excerpt = ((r.get("stderr") or "").strip()[-600:] or (r.get("stdout") or "").strip()[-600:]).strip()
-    record["error"] = "quint did not emit a parsed invariant verdict"
-    if excerpt:
-        record["error"] += f"; output excerpt: {excerpt}"
+    for name in nv:
+        reached = False
+        for seed in defaults["seeds"]:
+            verdict, err, r, out = simulate(f"not({name})", seed)
+            if verdict == "violation":
+                reached = True
+                break
+            if verdict in ("inconclusive", "unsupported", "failed"):
+                record["outcome"] = verdict if verdict != "failed" else "failed"
+                record["timed_out"] = verdict == "inconclusive"
+                record["error"] = f"nonvacuity {name} seed {seed}: {err}"
+                record["nonvacuity"][name] = verdict
+                return record
+        record["nonvacuity"][name] = "reached" if reached else "unreached"
+        if not reached:
+            record["outcome"] = "failed"
+            record["error"] = f"vacuous: {name} is never reached under the declared bounds"
+            return record
     return record
 
 
@@ -166,6 +227,7 @@ def run(root: Path, jobs: int = 8):
             "max_samples": defaults["max_samples"],
             "max_steps": defaults["max_steps"],
             "seed": defaults["seed"],
+            "seeds": list(defaults["seeds"]),
             "timeout_ms": defaults["timeout_ms"],
             "exhaustive": False,
             "universal_claim": False,

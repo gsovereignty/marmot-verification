@@ -1,4 +1,10 @@
-// Generative authorization, admin/leaf coupling, SelfRemove, same-account removal and lifecycle proposal-shape model.
+// Generative authorization, admin/leaf coupling, SelfRemove, same-account removal and
+// lifecycle proposal-shape model.
+// Upstream anchors:
+//  - app-components/admin-policy-v1.md L60-83 (resulting-epoch admin checks),
+//    L85-93 (authorization), L95+ (admin-gated actions);
+//  - app-components/group-lifecycle-v1.md L77-93 (disband candidate, Disbanding gate);
+//  - app-components/account-devices-v1.md (same-account removal).
 module authz {
   import types.* from "./types"
 
@@ -13,12 +19,24 @@ module authz {
     sender: str,
     sender_leaf: int,
     shape: str,
-    companion_by_ref: bool,
     enable_component: bool,
     lifecycle_required: bool,
+    // true when this client is the author and is about to publish the commit (outbound
+    // work); false for a commit received from the group (inbound validation).
+    local: bool,
+    // true when the commit carries an admin-policy (0x8003) replacement; result_admins
+    // is then the replacement list.
+    policy_update: bool,
     result_admins: Set[str],
+    // Recorded by the model at validation time (candidate parent state).
+    parent_leaves: int -> str,
     parent_members: Set[str],
-    parent_admins: Set[str]
+    parent_admins: Set[str],
+    parent_required: Set[str],
+    parent_gate: bool,
+    // Recorded by the model when the commit is applied.
+    post_members: Set[str],
+    post_admins: Set[str]
   }
 
   type AState = {
@@ -31,14 +49,13 @@ module authz {
     terminal: bool,
     terminal_lifecycle: int,
     terminal_at_epoch: int,
-    pending_terminal_id: int,
-    pending_terminal_kind: str,
+    // valid candidates retained by the open convergence pass (empty = no pass open)
+    pending: Set[int],
+    // durable local `Disbanding` gate (group-lifecycle-v1.md L90-93)
+    disbanding_gate: bool,
     dispositions: int -> str,
     commits: int -> ACommit,
     applied: Set[int],
-    last_from_epoch: int,
-    last_effect: str,
-    rejected_count: int,
     nextId: int
   }
 
@@ -47,13 +64,46 @@ module authz {
   pure val Accounts = Set("a0", "a1", "a2", "a3")
   pure val DisbandComponent = "0x800c"
   pure val AccountDevicesComponent = "0x800d"
+  pure val OutboundBlocked = "outbound_blocked"
 
   pure def isPrivileged(kind: str): bool =
     kind == "invite" or kind == "remove" or kind == "grant" or kind == "revoke" or
     kind == "enable_disband" or kind == "enable_account_devices" or kind == "disband" or kind == "reinit"
 
+  pure def isTerminalKind(kind: str): bool = kind == "disband" or kind == "reinit"
+
   pure def leavesOf(st: AState, acct: str): Set[int] =
     st.leaves.keys().filter(l => st.leaves.get(l) == acct)
+
+  pure def withoutLeaves(leaves: int -> str, gone: Set[int]): int -> str =
+    leaves.keys().exclude(gone).fold(Map(), (acc, l) => acc.put(l, leaves.get(l)))
+
+  // Member leaves of the resulting epoch.
+  pure def resultLeaves(st: AState, c: ACommit): int -> str =
+    if (c.kind == "invite") st.leaves.put(c.target_leaf, c.target)
+    else if (c.kind == "remove") withoutLeaves(st.leaves, leavesOf(st, c.target))
+    else if (c.kind == "same_account_remove") withoutLeaves(st.leaves, Set(c.target_leaf))
+    else if (c.kind == "self_remove") withoutLeaves(st.leaves, Set(c.sender_leaf))
+    // group-lifecycle-v1.md L96-97: only the final committer leaf remains.
+    else if (c.kind == "disband") Map(c.committer_leaf -> c.committer)
+    else st.leaves
+
+  pure def leafAccounts(leaves: int -> str): Set[str] = leaves.keys().map(l => leaves.get(l))
+
+  // admin-policy-v1.md L79-81: without an admin-policy update the resulting epoch's
+  // admin set is the candidate parent's admin set carried forward, unchanged.
+  pure def resultAdmins(st: AState, c: ACommit): Set[str] =
+    if (c.policy_update or c.kind == "disband") c.result_admins
+    else if (c.kind == "grant") st.admins.union(Set(c.target))
+    else if (c.kind == "revoke") st.admins.exclude(Set(c.target))
+    else st.admins
+
+  // admin-policy-v1.md L65-66 and L81-83: the admin list is not empty and every admin
+  // has at least one member leaf in the resulting epoch. A Commit that removes a listed
+  // admin's last leaf without also updating the admin policy is invalid.
+  pure def resultingAdminPolicyOk(st: AState, c: ACommit): bool =
+    resultAdmins(st, c).size() > 0 and
+    resultAdmins(st, c).subseteq(leafAccounts(resultLeaves(st, c)))
 
   pure def validCommit(
     c: ACommit, st: AState): bool = {
@@ -61,16 +111,19 @@ module authz {
     val senderLeafOk = st.leaves.keys().contains(c.sender_leaf) and st.leaves.get(c.sender_leaf) == c.sender
     val admin = c.committer.in(st.admins)
     all {
+      // group-lifecycle-v1.md L104-105: a terminalized group stops convergence.
       not(st.terminal),
-      st.pending_terminal_id == 0,
       c.source_epoch == st.epoch,
       committerLeafOk,
       c.committer.in(st.members),
       (c.kind == "self_update" or c.kind == "self_remove" or c.kind == "same_account_remove" or isPrivileged(c.kind)),
+      // admin-policy-v1.md L89: only an active admin may commit an admin policy update.
+      (c.policy_update implies admin),
+      resultingAdminPolicyOk(st, c),
       (c.kind == "invite" implies
         admin and not(st.members.contains(c.target)) and not(st.leaves.keys().contains(c.target_leaf))),
       (c.kind == "grant" implies admin and st.members.contains(c.target) and not(st.admins.contains(c.target))),
-      (c.kind == "revoke" implies admin and st.admins.contains(c.target) and st.admins.size() > 1),
+      (c.kind == "revoke" implies admin and st.admins.contains(c.target)),
       (c.kind == "remove" implies
         admin and st.members.contains(c.target) and c.target != c.committer),
       (c.kind == "same_account_remove" implies
@@ -98,143 +151,125 @@ module authz {
     }
   }
 
-  pure def validCommitRule(c: ACommit, st: AState): bool = validCommit(c, st)
+  // group-lifecycle-v1.md L90-93: while a local disband request is unresolved the
+  // `Disbanding` gate blocks NEW OUTBOUND work only. Inbound commits are still validated
+  // normally, and the client may regenerate its own disband Commit.
+  pure def outboundBlocked(c: ACommit, st: AState): bool =
+    c.local and st.disbanding_gate and c.kind != "disband"
 
-  pure def acceptedCommit(c: ACommit, st: AState): bool = validCommitRule(c, st)
-
-  pure def effectKind(c: ACommit): str =
-    if (c.kind == "invite") "members+"
-    else if (c.kind == "remove") "members-"
-    else if (c.kind == "same_account_remove") "leave_leaf"
-    else if (c.kind == "grant") "admins+"
-    else if (c.kind == "revoke") "admins-"
-    else if (c.kind == "self_remove") "self_remove_leaf"
-    else if (c.kind == "enable_disband") "enable_disband"
-    else if (c.kind == "enable_account_devices") "enable_account_devices"
-    else if (c.kind == "disband") "disband"
-    else if (c.kind == "reinit") "reinit"
-    else "self_update"
-
-  pure def applyNonTerminal(st: AState, c: ACommit): AState = {
-    val newLeaves =
-      if (c.kind == "invite") st.leaves.put(c.target_leaf, c.target)
-      else if (c.kind == "remove") st.leaves.keys().filter(l => st.leaves.get(l) != c.target).fold(Map(), (acc, l) => acc.put(l, st.leaves.get(l)))
-      else if (c.kind == "same_account_remove") st.leaves.keys().filter(l => l != c.target_leaf).fold(Map(), (acc, l) => acc.put(l, st.leaves.get(l)))
-      else if (c.kind == "self_remove") st.leaves.keys().filter(l => l != c.sender_leaf).fold(Map(), (acc, l) => acc.put(l, st.leaves.get(l)))
-      else st.leaves
-    val newMembers = newLeaves.keys().map(l => newLeaves.get(l))
-    val baseAdmins = st.admins.filter(a => newMembers.contains(a))
-    val newAdmins =
-      if (c.kind == "grant") baseAdmins.union(Set(c.target))
-      else if (c.kind == "revoke") baseAdmins.exclude(Set(c.target))
-      else baseAdmins
+  pure def applyCommit(st: AState, c: ACommit): AState = {
+    val newLeaves = resultLeaves(st, c)
     st.with("leaves", newLeaves)
-      .with("members", newMembers)
-      .with("admins", newAdmins)
+      .with("members", leafAccounts(newLeaves))
+      .with("admins", resultAdmins(st, c))
       .with("epoch", st.epoch + 1)
       .with("required", if (c.kind == "enable_disband") st.required.union(Set(DisbandComponent)) else if (c.kind == "enable_account_devices") st.required.union(Set(AccountDevicesComponent)) else st.required)
       .with("ever_required_disband", st.ever_required_disband or c.kind == "enable_disband")
-      .with("last_from_epoch", st.epoch)
-      .with("last_effect", effectKind(c))
   }
 
   action init = all {
     s' = {
       leaves: Map(0 -> "a0", 1 -> "a1", 2 -> "a2", 3 -> "a2"),
       members: Set("a0", "a1", "a2"),
-      admins: Set("a0"),
+      admins: Set("a0", "a1"),
       epoch: 1,
       required: Set(),
       ever_required_disband: false,
       terminal: false,
       terminal_lifecycle: 0,
       terminal_at_epoch: -1,
-      pending_terminal_id: 0,
-      pending_terminal_kind: "",
+      pending: Set(),
+      disbanding_gate: false,
       dispositions: Map(),
       commits: Map(),
       applied: Set(),
-      last_from_epoch: 1,
-      last_effect: "",
-      rejected_count: 0,
       nextId: 1
     }
   }
 
+  // Validate one commit against the current (candidate parent) state.
+  //  - blocked local outbound work is never created;
+  //  - a valid ordinary commit with no pass open advances linearly;
+  //  - a valid disband/ReInit commit is never terminalized through linear advancement
+  //    (group-lifecycle-v1.md L79-82): it is retained as a candidate and opens a pass;
+  //  - while a pass is open every further valid commit is retained as a candidate.
   action attempt(c: ACommit): bool = {
-    val mc = c.with("parent_members", s.members).with("parent_admins", s.admins)
-    val ok = validCommit(c, s)
-    val terminalCandidate = ok and (c.kind == "disband" or c.kind == "reinit")
-    val appliedState = if (ok and not(terminalCandidate)) applyNonTerminal(s, mc) else s
+    val blocked = outboundBlocked(c, s)
+    val ok = not(blocked) and validCommit(c, s)
+    val immediate = ok and not(isTerminalKind(c.kind)) and s.pending.size() == 0
+    val appliedState = if (immediate) applyCommit(s, c) else s
+    val mc = c.with("parent_leaves", s.leaves).with("parent_members", s.members).with("parent_admins", s.admins)
+      .with("parent_required", s.required).with("parent_gate", s.disbanding_gate)
+      .with("post_members", if (immediate) appliedState.members else Set())
+      .with("post_admins", if (immediate) appliedState.admins else Set())
     all {
       not(s.commits.keys().contains(c.id)),
       s' = appliedState
         .with("commits", s.commits.put(c.id, mc))
-        .with("dispositions", s.dispositions.put(c.id, if (ok and not(terminalCandidate)) Accepted else if (ok) Deferred else AuthorizationFailed))
-        .with("applied", if (ok and not(terminalCandidate)) s.applied.union(Set(c.id)) else s.applied)
-        .with("pending_terminal_id", if (terminalCandidate) c.id else s.pending_terminal_id)
-        .with("pending_terminal_kind", if (terminalCandidate) c.kind else s.pending_terminal_kind)
-        .with("last_from_epoch", if (ok and not(terminalCandidate)) s.epoch else s.last_from_epoch)
-        .with("last_effect", if (not(ok)) "rejected" else if (ok and not(terminalCandidate)) effectKind(c) else s.last_effect)
-        .with("rejected_count", if (ok) s.rejected_count else s.rejected_count + 1)
+        .with("dispositions", s.dispositions.put(c.id,
+          if (blocked) OutboundBlocked else if (immediate) Accepted else if (ok) Deferred else AuthorizationFailed))
+        .with("applied", if (immediate) s.applied.union(Set(c.id)) else s.applied)
+        .with("pending", if (ok and not(immediate)) s.pending.union(Set(c.id)) else s.pending)
+        .with("disbanding_gate", s.disbanding_gate or (ok and c.local and c.kind == "disband"))
         .with("nextId", if (c.id >= s.nextId) c.id + 1 else s.nextId)
     }
   }
 
-  // A disband/ReInit candidate is terminalized only when convergence selects it.
-  action selectTerminal: bool = {
-    val cid = s.pending_terminal_id
+  // Convergence selects one retained candidate; the others lose (stale). Only a selected
+  // disband/ReInit Commit terminalizes (group-lifecycle-v1.md L99-100). The Disbanding
+  // gate survives a losing branch and is released when any disband branch is selected
+  // (L92-97).
+  action resolve(cid: int): bool = {
     val c = s.commits.get(cid)
-    val isDisband = s.pending_terminal_kind == "disband"
-    val newState =
-      if (isDisband)
-        s.with("leaves", Map(c.committer_leaf -> c.committer))
-          .with("members", Set(c.committer))
-          .with("admins", Set(c.committer))
-      else s
+    val after = applyCommit(s, c)
+    val isTerminal = isTerminalKind(c.kind)
     all {
-      cid != 0,
-      s.commits.keys().contains(cid),
+      s.pending.contains(cid),
       not(s.terminal),
-      s' = newState
-        .with("epoch", s.epoch + 1)
-        .with("terminal", true)
-        .with("terminal_lifecycle", if (isDisband) Disbanded else Reinitialized)
-        .with("terminal_at_epoch", s.epoch + 1)
-        .with("pending_terminal_id", 0)
-        .with("pending_terminal_kind", "")
-        .with("dispositions", s.dispositions.put(cid, Accepted))
+      s' = after
+        .with("terminal", isTerminal)
+        .with("terminal_lifecycle", if (c.kind == "disband") Disbanded else if (c.kind == "reinit") Reinitialized else s.terminal_lifecycle)
+        .with("terminal_at_epoch", if (isTerminal) s.epoch + 1 else s.terminal_at_epoch)
+        .with("pending", Set())
+        .with("disbanding_gate", s.disbanding_gate and c.kind != "disband")
+        .with("dispositions", s.pending.fold(s.dispositions, (acc, p) => acc.put(p, if (p == cid) Accepted else Stale)))
+        .with("commits", s.commits.put(cid, c.with("post_members", after.members).with("post_admins", after.admins)))
         .with("applied", s.applied.union(Set(cid)))
-        .with("last_from_epoch", s.epoch)
-        .with("last_effect", if (isDisband) "disband" else "reinit")
     }
   }
 
-  action dropPending: bool = all {
-    s.pending_terminal_id != 0,
-    not(s.terminal),
-    s' = s
-      .with("dispositions", s.dispositions.put(s.pending_terminal_id, Stale))
-      .with("pending_terminal_id", 0)
-      .with("pending_terminal_kind", "")
-  }
-
   action randomAttempt = {
-    nondet kind = Set("invite", "remove", "grant", "revoke", "self_update", "self_remove", "same_account_remove", "enable_disband", "enable_account_devices", "disband", "reinit").oneOf()
-    nondet committer = Accounts.oneOf()
-    nondet committerLeaf = Set(0, 1, 2, 3).oneOf()
+    nondet k = 0.to(15).oneOf()
+    nondet cl = 0.to(7).oneOf()
+    nondet honest = 0.to(4).oneOf()
+    nondet other = Accounts.oneOf()
     nondet target = Accounts.oneOf()
-    nondet targetLeaf = Set(4, 5).oneOf()
+    nondet selfTarget = 0.to(3).oneOf()
+    nondet targetLeaf = Set(0, 1, 2, 3, 4, 5).oneOf()
     nondet senderLeaf = Set(0, 1, 2, 3).oneOf()
-    nondet shape = Set("inline", "by_reference", "standalone").oneOf()
-    nondet enableComp = Set(true, false).oneOf()
-    nondet resultSame = Set(true, false).oneOf()
+    nondet shapeDraw = 0.to(3).oneOf()
+    nondet enableDraw = 0.to(3).oneOf()
+    nondet resultDraw = 0.to(3).oneOf()
+    nondet local = Set(true, false).oneOf()
+    nondet policy = 0.to(2).oneOf()
+    val kind =
+      if (k == 0) "invite" else if (k <= 2) "remove" else if (k == 3) "grant" else if (k == 4) "revoke"
+      else if (k == 5) "self_update" else if (k == 6) "self_remove" else if (k <= 8) "same_account_remove"
+      else if (k <= 10) "enable_disband" else if (k <= 12) "enable_account_devices" else if (k <= 14) "disband"
+      else "reinit"
+    val committerLeaf = if (cl < 3) 0 else if (cl < 5) 2 else if (cl == 5) 3 else if (cl == 6) 1 else 4
+    val committer =
+      if (honest < 4 and s.leaves.keys().contains(committerLeaf)) s.leaves.get(committerLeaf) else other
+    val tgt = if (selfTarget < 2 and kind == "same_account_remove") committer else target
     val c: ACommit = {
       id: s.nextId, committer: committer, committer_leaf: committerLeaf, source_epoch: s.epoch,
-      kind: kind, target: target, target_leaf: targetLeaf, sender: target, sender_leaf: senderLeaf,
-      shape: shape, companion_by_ref: false, enable_component: enableComp, lifecycle_required: true,
-      result_admins: if (resultSame) Set(committer) else s.admins,
-      parent_members: Set(), parent_admins: Set()
+      kind: kind, target: tgt, target_leaf: targetLeaf, sender: tgt, sender_leaf: senderLeaf,
+      shape: if (shapeDraw < 2) "inline" else if (shapeDraw == 2) "by_reference" else "standalone",
+      enable_component: enableDraw < 3, lifecycle_required: true,
+      local: local, policy_update: policy == 0 and kind == "remove",
+      result_admins: if (kind == "remove") s.admins.exclude(Set(tgt)) else if (resultDraw < 3) Set(committer) else s.admins,
+      parent_leaves: Map(), parent_members: Set(), parent_admins: Set(), parent_required: Set(), parent_gate: false,
+      post_members: Set(), post_admins: Set()
     }
     all {
       s.nextId < 300,
@@ -242,5 +277,8 @@ module authz {
     }
   }
 
-  action step = any { randomAttempt, selectTerminal, dropPending }
+  action step = {
+    nondet back = Set(1, 2, 3).oneOf()
+    any { randomAttempt, resolve(s.nextId - back) }
+  }
 }

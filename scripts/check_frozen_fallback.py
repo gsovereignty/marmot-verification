@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # RETIRED legacy entrypoint; kept only for historical reference.
+from __future__ import annotations
 import json as _json, sys as _sys
 if __name__ == "__main__":
     _msg = {"ok": False, "status": "retired", "script": "scripts/check_frozen_fallback.py", "replacement": "scripts/hermetic.py --json",
@@ -16,7 +17,6 @@ committed generated TLA+ files, pinned configs and vendored support modules are
 sufficient for pinned TLC to reproduce the explicit-state checks if the Quint/
 Apalache toolchain is unavailable (ADR-003). Results are bounded evidence only.
 """
-from __future__ import annotations
 import datetime as dt, json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
