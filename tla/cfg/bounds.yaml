@@ -149,13 +149,25 @@ models:
     model: protocol/identity.qnt
     generated_tla: tla/generated/identity.tla
     checker: quint-bounded-simulation
-    constants: {}
+    constants:
+      ProofComponents: 2
+      OtherFeatures: 2
     bounds:
       max_samples: 2000
       max_steps: 20
     timeout_ms: 120000
-    property_ids: []
-    abstraction_soundness_note: Finite identity/leaf binding slice over pinned identity model.
+    property_ids:
+    - P-IDENTITY-MULTILEAF-01
+    - P-IDENTITY-CRED-01
+    - P-IDENTITY-PROOF-01
+    - P-IDENTITY-PROOF-REJECT-01
+    - P-IDENTITY-CREATE-CAPS-01
+    - P-IDENTITY-JOIN-CAPS-01
+    - P-IDENTITY-VARIED-CAPS-01
+    - P-IDENTITY-RECORD-01
+    - P-IDENTITY-UPGRADE-01
+    abstraction_soundness_note: Finite identity/leaf binding and capability-negotiation slice; proof bytes and cryptographic
+      decoding are symbolic.
   keypackages:
     slice: M3
     model: protocol/keypackages.qnt
@@ -177,6 +189,7 @@ models:
     checker: quint-bounded-simulation
     constants:
       Accounts: 4
+      MaxSafeTimestamp: 9007199254740991
     bounds:
       max_samples: 2000
       max_steps: 20
@@ -186,8 +199,13 @@ models:
     - P-AUTHZ-COUPLE-01
     - P-AUTHZ-DISP-01
     - P-AUTHZ-TERMINAL-01
+    - P-AUTHZ-PROOF-PRODUCE-01
+    - P-AUTHZ-PROOF-EXACT-01
+    - P-AUTHZ-PROOF-KEY-01
+    - P-AUTHZ-PROOF-TIME-01
+    - P-AUTHZ-PROOF-CLOCK-01
     abstraction_soundness_note: Finite admin/self-remove/component-coupling state machine with role sets bounded
-      to four accounts.
+      to four accounts, plus finite authorization-proof response/envelope slice with symbolic signature and key checks.
   components:
     slice: M3
     model: protocol/components.qnt

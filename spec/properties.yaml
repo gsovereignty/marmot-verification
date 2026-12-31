@@ -2507,3 +2507,526 @@ properties:
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
+- property_id: P-IDENTITY-MULTILEAF-01
+  title: Multiple MLS leaves for one account with distinct devices are permitted
+  kind: safety
+  statement_formal: A valid leaf whose account already has a leaf in the group with a different device is accepted and retained
+    among group members; accepted joining leaves remain in the member set (foundation/identity.md L16-L17).
+  owning_obligation_ids:
+  - foundation/identity.md#accounts-and-members@L16-L17/1
+  model: protocol/identity.qnt
+  property_module: properties/identity_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_IDENTITY_MULTILEAF_01
+  nonvacuity_predicate: NV_P_IDENTITY_MULTILEAF_01
+  witness_run: PropertyWitness_P_IDENTITY_MULTILEAF_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - accounts
+    - devices
+    - leaves
+    - capability_sets
+    - events
+    - schedules
+    scope: witness
+  assumptions:
+  - A-IDENTITY
+  negative_control: MUT-IDENTITY-MULTILEAF-01
+  expected_falsification: A valid leaf for an account that already has a member leaf on another device is rejected, or an
+    accepted joining leaf is not retained.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      ProofComponents: 2
+      OtherFeatures: 2
+    soundness_note: Identity leaves and feature sets are symbolic over a small finite feature universe; proof bytes and signature
+      primitives are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-IDENTITY-CRED-01
+  title: Credentials whose identity is not a valid x-only secp256k1 public key are rejected
+  kind: safety
+  statement_formal: Every accepted member leaf and every accepted creation leaf has a valid credential identity, and any leaf
+    with an invalid credential identity is rejected (foundation/identity.md L46).
+  owning_obligation_ids:
+  - foundation/identity.md#mls-credential-identity@L46-L46/1
+  model: protocol/identity.qnt
+  property_module: properties/identity_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_IDENTITY_CRED_01
+  nonvacuity_predicate: NV_P_IDENTITY_CRED_01
+  witness_run: PropertyWitness_P_IDENTITY_CRED_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - accounts
+    - leaves
+    - credentials
+    - events
+    - schedules
+    scope: witness
+  assumptions:
+  - A-IDENTITY
+  negative_control: MUT-IDENTITY-CRED-01
+  expected_falsification: A leaf with an invalid credential identity is accepted into the group or into a creation event.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      ProofComponents: 2
+      OtherFeatures: 2
+    soundness_note: Credential validity is a symbolic boolean; byte and secp256k1 decoding are abstracted, bounded simulation
+      only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-IDENTITY-PROOF-01
+  title: Every accepted leaf carries each required account-identity proof component
+  kind: safety
+  statement_formal: Every accepted member leaf, accepted creation leaf and current member carries each required v2 or v3 account-identity
+    proof component in its dictionary (foundation/identity.md L53-L55).
+  owning_obligation_ids:
+  - foundation/identity.md#account-identity-proof@L53-L55/1
+  model: protocol/identity.qnt
+  property_module: properties/identity_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_IDENTITY_PROOF_01
+  nonvacuity_predicate: NV_P_IDENTITY_PROOF_01
+  witness_run: PropertyWitness_P_IDENTITY_PROOF_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - required_proof_components
+    - leaves
+    - proof_states
+    - events
+    - schedules
+    scope: witness
+  assumptions:
+  - A-IDENTITY
+  negative_control: MUT-IDENTITY-PROOF-01
+  expected_falsification: An accepted leaf omits a required account-identity proof component.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      ProofComponents: 2
+      OtherFeatures: 2
+    soundness_note: Proof presence is enumerated per component from absent/valid/malformed/bad-signature/wrong-signer/wrong-key
+      states; cryptographic verification is symbolic, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-IDENTITY-PROOF-REJECT-01
+  title: Missing, malformed, mismatched or non-verifying required proofs are rejected
+  kind: safety
+  statement_formal: Every accepted and current member leaf carries each required proof component with a valid, matching and
+    verifying proof; a required proof that is malformed, does not match the credential identity or MLS leaf signature key,
+    or does not verify is rejected (foundation/identity.md L57-L58).
+  owning_obligation_ids:
+  - foundation/identity.md#account-identity-proof@L57-L58/2
+  model: protocol/identity.qnt
+  property_module: properties/identity_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_IDENTITY_PROOF_REJECT_01
+  nonvacuity_predicate: NV_P_IDENTITY_PROOF_REJECT_01
+  witness_run: PropertyWitness_P_IDENTITY_PROOF_REJECT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - leaves
+    - proof_states
+    - required_proof_components
+    - events
+    - schedules
+    scope: witness
+  assumptions:
+  - A-IDENTITY
+  negative_control: MUT-IDENTITY-PROOF-REJECT-01
+  expected_falsification: A required proof that is malformed, mismatched or non-verifying is accepted or retained on a member
+    leaf.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      ProofComponents: 2
+      OtherFeatures: 2
+    soundness_note: Proof failure modes are symbolic states (malformed, bad signature, wrong signer, wrong leaf key); actual
+      proof bytes and BIP-340 verification are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-IDENTITY-CREATE-CAPS-01
+  title: A group cannot require a feature an intended initial member cannot process
+  kind: safety
+  statement_formal: A creation event is accepted only when every intended initial member advertises every required feature,
+    and when both intended members are valid and support the requested set the creation is accepted (foundation/identity.md
+    L73-L75 first clause).
+  owning_obligation_ids:
+  - foundation/identity.md#capability-negotiation@L73-L75/2
+  model: protocol/identity.qnt
+  property_module: properties/identity_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_IDENTITY_CREATE_CAPS_01
+  nonvacuity_predicate: NV_P_IDENTITY_CREATE_CAPS_01
+  witness_run: PropertyWitness_P_IDENTITY_CREATE_CAPS_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - initial_members
+    - required_feature_sets
+    - advertised_capability_sets
+    - creation_events
+    - schedules
+    scope: witness
+  assumptions:
+  - A-IDENTITY
+  negative_control: MUT-IDENTITY-CREATE-CAPS-01
+  expected_falsification: A group creation requires a feature that an intended initial member does not advertise or process,
+    or rejects supported valid initial members.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      ProofComponents: 2
+      OtherFeatures: 2
+    soundness_note: Capability sets range over all subsets of four modelled features; MLS capability encodings and feature
+      payloads are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-IDENTITY-JOIN-CAPS-01
+  title: A later member must support the group required feature set before joining
+  kind: safety
+  statement_formal: A join attempt is accepted only when the candidate advertises every group-required feature, and a valid
+    candidate whose advertised set covers the requirements is accepted (foundation/identity.md L73-L75 second clause).
+  owning_obligation_ids:
+  - foundation/identity.md#capability-negotiation@L73-L75/2.2
+  model: protocol/identity.qnt
+  property_module: properties/identity_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_IDENTITY_JOIN_CAPS_01
+  nonvacuity_predicate: NV_P_IDENTITY_JOIN_CAPS_01
+  witness_run: PropertyWitness_P_IDENTITY_JOIN_CAPS_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - joining_leaves
+    - group_required_feature_sets
+    - advertised_capability_sets
+    - join_events
+    - schedules
+    scope: witness
+  assumptions:
+  - A-IDENTITY
+  negative_control: MUT-IDENTITY-JOIN-CAPS-01
+  expected_falsification: A candidate that does not advertise the group's required feature set is accepted, or a supporting
+    valid candidate is rejected.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      ProofComponents: 2
+      OtherFeatures: 2
+    soundness_note: Capability sets are finite subsets of the modelled features; MLS capability encodings are abstracted,
+      bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-IDENTITY-VARIED-CAPS-01
+  title: Clients may advertise different feature sets without being rejected for the difference
+  kind: safety
+  statement_formal: Creation and joining accept otherwise valid leaves regardless of differing advertised capability sets;
+    at least one accepted member pair advertises different sets (foundation/identity.md L72).
+  owning_obligation_ids:
+  - foundation/identity.md#capability-negotiation@L72-L72/1
+  model: protocol/identity.qnt
+  property_module: properties/identity_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_IDENTITY_VARIED_CAPS_01
+  nonvacuity_predicate: NV_P_IDENTITY_VARIED_CAPS_01
+  witness_run: PropertyWitness_P_IDENTITY_VARIED_CAPS_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - clients
+    - advertised_capability_sets
+    - creation_and_join_events
+    - schedules
+    scope: witness
+  assumptions:
+  - A-IDENTITY
+  negative_control: MUT-IDENTITY-VARIED-CAPS-01
+  expected_falsification: A valid leaf is rejected solely because its advertised feature set differs from another client's
+    set.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      ProofComponents: 2
+      OtherFeatures: 2
+    soundness_note: Advertised sets are finite symbolic subsets; capability byte encodings are abstracted, bounded simulation
+      only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-IDENTITY-RECORD-01
+  title: Group state records the required feature set every current and future member must support
+  kind: safety
+  statement_formal: Accepted creation and upgrade events write the group's required feature set; every current member advertises
+    the recorded set and the recorded set equals the latest accepted change (foundation/identity.md L80).
+  owning_obligation_ids:
+  - foundation/identity.md#capability-negotiation@L80-L80/3
+  model: protocol/identity.qnt
+  property_module: properties/identity_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_IDENTITY_RECORD_01
+  nonvacuity_predicate: NV_P_IDENTITY_RECORD_01
+  witness_run: PropertyWitness_P_IDENTITY_RECORD_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - groups
+    - required_feature_sets
+    - member_capability_sets
+    - creation_and_upgrade_events
+    - schedules
+    scope: witness
+  assumptions:
+  - A-IDENTITY
+  negative_control: MUT-IDENTITY-RECORD-01
+  expected_falsification: Group state does not record an accepted required-feature change or records a set a current member
+    does not advertise.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      ProofComponents: 2
+      OtherFeatures: 2
+    soundness_note: Required feature sets are finite symbolic subsets; GroupContext capability encodings are abstracted, bounded
+      simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-IDENTITY-UPGRADE-01
+  title: Required feature sets upgrade only when every current member supports the new set
+  kind: safety
+  statement_formal: A required-feature upgrade is accepted exactly when the requested set is a superset of the current set
+    and every current member leaf advertises and validates the requested features (foundation/identity.md L89-L91).
+  owning_obligation_ids:
+  - foundation/identity.md#capability-negotiation@L89-L91/6
+  model: protocol/identity.qnt
+  property_module: properties/identity_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_IDENTITY_UPGRADE_01
+  nonvacuity_predicate: NV_P_IDENTITY_UPGRADE_01
+  nonvacuity_predicates:
+  - NV_P_IDENTITY_UPGRADE_01
+  - NV_P_IDENTITY_UPGRADE_01_UNSUPPORTED
+  witness_run: PropertyWitness_P_IDENTITY_UPGRADE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - required_feature_sets
+    - member_capability_sets
+    - upgrade_events
+    - schedules
+    scope: witness
+  assumptions:
+  - A-IDENTITY
+  negative_control: MUT-IDENTITY-UPGRADE-01
+  expected_falsification: An upgrade is accepted although a current member does not support the requested set, or a supported
+    superset upgrade is rejected.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      ProofComponents: 2
+      OtherFeatures: 2
+    soundness_note: Upgrade requests range over finite feature subsets; GroupContext required-capability encoding is abstracted,
+      bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-AUTHZ-PROOF-PRODUCE-01
+  title: Proof producer verifies exact returned event fields, recomputed id and signature
+  kind: safety
+  statement_formal: A produced authorization proof is accepted only when returned pubkey/created_at/kind/tags/content exactly
+    equal the request, the NIP-01 event id equals the recomputed id, and the signature verifies; otherwise it is rejected
+    (foundation/authorization-proofs.md L84-L87).
+  owning_obligation_ids:
+  - foundation/authorization-proofs.md#producing-a-proof@L84-L87/3
+  model: protocol/authz.qnt
+  property_module: properties/authz_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_AUTHZ_PROOF_PRODUCE_01
+  nonvacuity_predicate: NV_P_AUTHZ_PROOF_PRODUCE_01
+  nonvacuity_predicates:
+  - NV_P_AUTHZ_PROOF_PRODUCE_01
+  - NV_P_AUTHZ_PROOF_PRODUCE_01_REJECT
+  witness_run: PropertyWitness_P_AUTHZ_PROOF_PRODUCE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - proof_requests
+    - signer_responses
+    - produce_events
+    - schedules
+    scope: witness
+  assumptions:
+  - A-AUTHZ-PROOF
+  negative_control: MUT-AUTHZ-PROOF-PRODUCE-01
+  expected_falsification: The producer extracts an envelope from a signer response whose fields differ, whose event id does
+    not match the recomputed id, or whose signature does not verify.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      Accounts: 4
+      MaxSafeTimestamp: 9007199254740991
+    soundness_note: Response equality, NIP-01 id and signature checks are symbolic booleans; canonical serialization and signature
+      primitives are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-AUTHZ-PROOF-EXACT-01
+  title: Proof producer rejects substitutions, extra tags, alternate content and stale responses
+  kind: safety
+  statement_formal: A produced authorization proof is accepted only when there is no substituted field, no additional tag,
+    exact content, and the signer response is not stale; each such violation is rejected (foundation/authorization-proofs.md
+    L87-L88).
+  owning_obligation_ids:
+  - foundation/authorization-proofs.md#producing-a-proof@L87-L88/4
+  model: protocol/authz.qnt
+  property_module: properties/authz_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_AUTHZ_PROOF_EXACT_01
+  nonvacuity_predicate: NV_P_AUTHZ_PROOF_EXACT_01
+  nonvacuity_predicates:
+  - NV_P_AUTHZ_PROOF_EXACT_01
+  - NV_P_AUTHZ_PROOF_EXACT_01_REJECT
+  witness_run: PropertyWitness_P_AUTHZ_PROOF_EXACT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - proof_requests
+    - signer_responses
+    - substitution_cases
+    - produce_events
+    - schedules
+    scope: witness
+  assumptions:
+  - A-AUTHZ-PROOF
+  negative_control: MUT-AUTHZ-PROOF-EXACT-01
+  expected_falsification: A substituted field, additional tag, alternate content or stale signer response is accepted.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      Accounts: 4
+      MaxSafeTimestamp: 9007199254740991
+    soundness_note: Exactness and staleness are symbolic response flags; tag arrays, content strings and wall-clock stale
+      detection are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-AUTHZ-PROOF-KEY-01
+  title: Proof validation rejects a signer key that is not a valid x-only secp256k1 public key
+  kind: safety
+  statement_formal: A validated authorization proof is accepted only when its signer_pubkey is a valid x-only secp256k1 public
+    key, and an invalid signer key is rejected (foundation/authorization-proofs.md L95).
+  owning_obligation_ids:
+  - foundation/authorization-proofs.md#validating-a-proof@L95-L95/2
+  model: protocol/authz.qnt
+  property_module: properties/authz_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_AUTHZ_PROOF_KEY_01
+  nonvacuity_predicate: NV_P_AUTHZ_PROOF_KEY_01
+  witness_run: PropertyWitness_P_AUTHZ_PROOF_KEY_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - signer_keys
+    - proof_envelopes
+    - validate_events
+    - schedules
+    scope: witness
+  assumptions:
+  - A-AUTHZ-PROOF
+  negative_control: MUT-AUTHZ-PROOF-KEY-01
+  expected_falsification: A proof envelope with an invalid x-only secp256k1 signer public key is accepted.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      Accounts: 4
+      MaxSafeTimestamp: 9007199254740991
+    soundness_note: Key validity is a symbolic boolean; x-only key decoding and BIP-340 verification are abstracted, bounded
+      simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-AUTHZ-PROOF-TIME-01
+  title: Proof validation rejects created_at zero or greater than 2^53 - 1
+  kind: safety
+  statement_formal: A validated authorization proof is accepted only when 1 <= created_at <= 9007199254740991; created_at
+    equal to zero or greater than 2^53 - 1 is rejected (foundation/authorization-proofs.md L96).
+  owning_obligation_ids:
+  - foundation/authorization-proofs.md#validating-a-proof@L96-L96/3
+  model: protocol/authz.qnt
+  property_module: properties/authz_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_AUTHZ_PROOF_TIME_01
+  nonvacuity_predicate: NV_P_AUTHZ_PROOF_TIME_01
+  witness_run: PropertyWitness_P_AUTHZ_PROOF_TIME_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - created_at_values
+    - proof_envelopes
+    - validate_events
+    - schedules
+    scope: witness
+  assumptions:
+  - A-AUTHZ-PROOF
+  negative_control: MUT-AUTHZ-PROOF-TIME-01
+  expected_falsification: A proof envelope with created_at equal to zero or greater than 2^53 - 1 is accepted.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      Accounts: 4
+      MaxSafeTimestamp: 9007199254740991
+    soundness_note: Timestamp range is checked over symbolic integer values including both boundaries; 64-bit envelope encoding
+      is abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-AUTHZ-PROOF-CLOCK-01
+  title: Proof validity does not depend on receiver wall clock without a bounded-time rule
+  kind: safety
+  statement_formal: For any proof class without an explicit bounded-time rule and deterministic evaluation point, envelope
+    acceptance equals signer-key validity, timestamp range, and signature validity, independent of the receiver's local wall
+    clock (foundation/authorization-proofs.md L104-L105).
+  owning_obligation_ids:
+  - foundation/authorization-proofs.md#validating-a-proof@L104-L105/1
+  model: protocol/authz.qnt
+  property_module: properties/authz_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_AUTHZ_PROOF_CLOCK_01
+  nonvacuity_predicate: NV_P_AUTHZ_PROOF_CLOCK_01
+  witness_run: PropertyWitness_P_AUTHZ_PROOF_CLOCK_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - proof_envelopes
+    - bounded_time_flags
+    - local_clocks
+    - validate_events
+    - schedules
+    scope: witness
+  assumptions:
+  - A-AUTHZ-PROOF
+  negative_control: MUT-AUTHZ-PROOF-CLOCK-01
+  expected_falsification: An otherwise valid proof envelope is rejected or accepted based on comparison of created_at with
+    the receiver's local wall clock when no owning class defines a bounded-time rule and deterministic evaluation point.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      Accounts: 4
+      MaxSafeTimestamp: 9007199254740991
+    soundness_note: Proof production and validation are symbolic envelope/clock records; cryptographic primitives, serialization
+      and wall-clock implementation are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer

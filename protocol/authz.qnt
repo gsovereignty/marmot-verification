@@ -39,6 +39,33 @@ module authz {
     post_admins: Set[str]
   }
 
+  type ProduceInput = {
+    fields_exact: bool,
+    event_id_exact: bool,
+    signature_valid: bool,
+    extra_tags: bool,
+    alternate_content: bool,
+    stale: bool
+  }
+
+  type ProduceEvent = {
+    input: ProduceInput,
+    accepted: bool
+  }
+
+  type ProofEnvelope = {
+    signer_pubkey_valid: bool,
+    created_at: int,
+    signature_valid: bool,
+    bounded_time_rule: bool,
+    local_clock: int
+  }
+
+  type ValidateEvent = {
+    envelope: ProofEnvelope,
+    accepted: bool
+  }
+
   type AState = {
     leaves: int -> str,
     members: Set[str],
@@ -56,7 +83,9 @@ module authz {
     dispositions: int -> str,
     commits: int -> ACommit,
     applied: Set[int],
-    nextId: int
+    nextId: int,
+    produce_events: List[ProduceEvent],
+    validate_events: List[ValidateEvent]
   }
 
   var s: AState
@@ -65,6 +94,43 @@ module authz {
   pure val DisbandComponent = "0x800c"
   pure val AccountDevicesComponent = "0x800d"
   pure val OutboundBlocked = "outbound_blocked"
+  pure val MaxSafeTimestamp = 9007199254740991
+
+  pure val ProduceChoices = List(
+    { fields_exact: true, event_id_exact: true, signature_valid: true,
+      extra_tags: false, alternate_content: false, stale: false },
+    { fields_exact: false, event_id_exact: true, signature_valid: true,
+      extra_tags: false, alternate_content: false, stale: false },
+    { fields_exact: true, event_id_exact: false, signature_valid: true,
+      extra_tags: false, alternate_content: false, stale: false },
+    { fields_exact: true, event_id_exact: true, signature_valid: false,
+      extra_tags: false, alternate_content: false, stale: false },
+    { fields_exact: true, event_id_exact: true, signature_valid: true,
+      extra_tags: true, alternate_content: false, stale: false },
+    { fields_exact: true, event_id_exact: true, signature_valid: true,
+      extra_tags: false, alternate_content: true, stale: false },
+    { fields_exact: true, event_id_exact: true, signature_valid: true,
+      extra_tags: false, alternate_content: false, stale: true }
+  )
+
+  pure val ValidateChoices = List(
+    { signer_pubkey_valid: true, created_at: 1700000000, signature_valid: true,
+      bounded_time_rule: false, local_clock: 1700000000 },
+    { signer_pubkey_valid: true, created_at: 1, signature_valid: true,
+      bounded_time_rule: false, local_clock: 1700000000 },
+    { signer_pubkey_valid: false, created_at: 1700000000, signature_valid: true,
+      bounded_time_rule: false, local_clock: 1700000000 },
+    { signer_pubkey_valid: true, created_at: 0, signature_valid: true,
+      bounded_time_rule: false, local_clock: 1700000000 },
+    { signer_pubkey_valid: true, created_at: 9007199254740991, signature_valid: true,
+      bounded_time_rule: false, local_clock: 1700000000 },
+    { signer_pubkey_valid: true, created_at: 9007199254740992, signature_valid: true,
+      bounded_time_rule: false, local_clock: 1700000000 },
+    { signer_pubkey_valid: true, created_at: 1700000000, signature_valid: false,
+      bounded_time_rule: false, local_clock: 1700000000 },
+    { signer_pubkey_valid: true, created_at: 1, signature_valid: true,
+      bounded_time_rule: true, local_clock: 1700000000 }
+  )
 
   pure def isPrivileged(kind: str): bool =
     kind == "invite" or kind == "remove" or kind == "grant" or kind == "revoke" or
@@ -183,7 +249,9 @@ module authz {
       dispositions: Map(),
       commits: Map(),
       applied: Set(),
-      nextId: 1
+      nextId: 1,
+      produce_events: List(),
+      validate_events: List()
     }
   }
 
@@ -238,6 +306,32 @@ module authz {
     }
   }
 
+  action attemptProduce(input: ProduceInput): bool = {
+    val accepted = input.fields_exact and input.event_id_exact and
+      input.signature_valid and not(input.extra_tags) and
+      not(input.alternate_content) and not(input.stale)
+    val ev: ProduceEvent = { input: input, accepted: accepted }
+    all { s' = s.with("produce_events", s.produce_events.append(ev)) }
+  }
+
+  action attemptValidate(env: ProofEnvelope): bool = {
+    val accepted = env.signer_pubkey_valid and
+      env.created_at >= 1 and env.created_at <= MaxSafeTimestamp and
+      env.signature_valid
+    val ev: ValidateEvent = { envelope: env, accepted: accepted }
+    all { s' = s.with("validate_events", s.validate_events.append(ev)) }
+  }
+
+  action randomProduce = {
+    nondet idx = ProduceChoices.indices().oneOf()
+    attemptProduce(ProduceChoices.nth(idx))
+  }
+
+  action randomValidate = {
+    nondet idx = ValidateChoices.indices().oneOf()
+    attemptValidate(ValidateChoices.nth(idx))
+  }
+
   action randomAttempt = {
     nondet k = 0.to(15).oneOf()
     nondet cl = 0.to(7).oneOf()
@@ -278,7 +372,13 @@ module authz {
   }
 
   action step = {
+    nondet choice = 0.to(13).oneOf()
     nondet back = Set(1, 2, 3).oneOf()
-    any { randomAttempt, resolve(s.nextId - back) }
+    any {
+      all { choice <= 9, randomAttempt },
+      all { choice <= 11, resolve(s.nextId - back) },
+      all { choice == 12, randomProduce },
+      all { choice == 13, randomValidate }
+    }
   }
 }

@@ -465,3 +465,59 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
   key-packages/identity/authorization-proofs, then the remaining ordered areas).
 - Phase 4 evidence classes, Phase 5 security claims, Phase 6 real-implementation conformance,
   and Phase 9 human sign-off remain pending.
+
+### Work item 2: identity and authorization-proof validation
+
+**Changes**
+
+- Rewrote `protocol/identity.qnt` as a finite event model of `foundation/identity.md`: leaves
+  carry credential validity, per-component v2/v3 account-identity proof states, signature key
+  binding and advertised capabilities; creation, join and required-capability upgrade actions
+  record raw leaf/event snapshots. Multiple leaves per account (distinct devices) are permitted;
+  credential, required-proof presence/validity and capability compatibility are checked.
+- Added `properties/identity_properties.qnt` with 9 properties
+  (`P-IDENTITY-MULTILEAF-01`, `P-IDENTITY-CRED-01`, `P-IDENTITY-PROOF-01`,
+  `P-IDENTITY-PROOF-REJECT-01`, `P-IDENTITY-CREATE-CAPS-01`, `P-IDENTITY-JOIN-CAPS-01`,
+  `P-IDENTITY-VARIED-CAPS-01`, `P-IDENTITY-RECORD-01`, `P-IDENTITY-UPGRADE-01`) with
+  independent expected-rule helpers, non-vacuity predicates and witnesses.
+- Extended `protocol/authz.qnt` with authorization-proof production/validation state
+  (`foundation/authorization-proofs.md`): producer response checks (exact fields, recomputed
+  event id, signature, no extra tags/alternate content/stale response) and envelope validation
+  (signer key validity, `created_at` range 1..2^53-1, receiver wall-clock independence without
+  a bounded-time rule). Existing commit authorization state/properties are preserved; the step
+  branch weights keep prior non-vacuity reachable.
+- Added five properties to `properties/authz_properties.qnt`
+  (`P-AUTHZ-PROOF-PRODUCE-01`, `P-AUTHZ-PROOF-EXACT-01`, `P-AUTHZ-PROOF-KEY-01`,
+  `P-AUTHZ-PROOF-TIME-01`, `P-AUTHZ-PROOF-CLOCK-01`) with non-vacuity predicates and
+  witnesses.
+- Added assumptions `A-IDENTITY` and `A-AUTHZ-PROOF` with upstream citations; updated
+  `tla/cfg/bounds.yaml` constants/property ids for both models and regenerated
+  `tla/generated/identity.tla` and `tla/generated/authz.tla`.
+- Attached the 14 verified obligations of `foundation/identity.md` (9) and
+  `foundation/authorization-proofs.md` (5) in `spec/obligations-triage.yaml`; regenerated
+  `spec/obligations.yaml`, `spec/properties.yaml` ownership and `spec/claims.yaml`.
+- Added 14 mutants (`MUT-IDENTITY-*`, `MUT-AUTHZ-PROOF-*`) to
+  `spec/mutant-targets.yaml`.
+
+**Validation state**
+
+- `quint typecheck` passed for both models/property modules; all witnesses pass.
+- `generate_spec_artifacts.py --check`: verified obligations 665, owned by property 111
+  (was 97; +14), normative uncovered 0.
+- `property_checks.py --json`: ok, 0 errors (80 properties, 76 active, 79 mutants,
+  35 negative controls). `validate_bounds.py --json`: ok, 16 models, 77 mapped properties;
+  identity constants `ProofComponents=2`, `OtherFeatures=2` and authz
+  `MaxSafeTimestamp=9007199254740991` cross-checked.
+- `model_typecheck.py --json`: 29/29 modules passed. `generate_tla.py --check`: no drift
+  (16/16). `generate_scenarios.py --check` / `generate_regressions.py --check`: no drift.
+- Direct bounded simulation (`quint run --max-samples 2000 --max-steps 20`, seeds 7, 11,
+  20261231) over all 14 new properties and their non-vacuity predicates: 0 property
+  violations, 0 unreached non-vacuity predicates (117 predicate/seed runs).
+- `mutation_gate.py --json --jobs 8 --timeout 60`: 79/79 killed (77 property mutants +
+  2 model-repair controls), 0 survived, 0 invalid. Full `invariant_checks.py` is re-run at
+  the Phase 3 exit gate and as part of the final verify.
+
+**Not done in this work item**
+
+- 554 `verified` normative obligations still have no owning property (area 2 continues with
+  `foundation/key-packages.md`, then the remaining ordered areas).

@@ -4020,7 +4020,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-AUTHZ-PROOF-PRODUCE-01
   foundation/authorization-proofs.md#producing-a-proof@L87-L88/4:
     sentence_sha256: 1d20bab297518135397660e500434dde42f9bb8f03f64145d1c07f939794dc3a
     disposition: verified
@@ -4029,7 +4030,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-AUTHZ-PROOF-EXACT-01
   foundation/authorization-proofs.md#proof-class-event@L39-L39/1:
     sentence_sha256: 4254eb1492a77ac624851d0af0e3c5f20c4e84ff61979c98d4c858e8ee00f9f3
     disposition: out-of-scope
@@ -4077,7 +4079,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-AUTHZ-PROOF-CLOCK-01
   foundation/authorization-proofs.md#validating-a-proof@L95-L95/2:
     sentence_sha256: 8c76e474b1ade7f685f33f8c2ef646eb75e56f463dae5e02e4840dd8080923b6
     disposition: verified
@@ -4086,7 +4089,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-AUTHZ-PROOF-KEY-01
   foundation/authorization-proofs.md#validating-a-proof@L96-L96/3:
     sentence_sha256: bc8e9f20a845012b52feacbd0489b9328655975a4f2dbc64804d389547a5509a
     disposition: verified
@@ -4095,7 +4099,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-AUTHZ-PROOF-TIME-01
   foundation/authorization-proofs.md#versioning@L112-L113/1:
     sentence_sha256: f4e7b355cd89f557c115e8986b1f2d811e7c2c5ecde3bd5209a7fa897107ea4e
     disposition: out-of-scope
@@ -4559,7 +4564,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-IDENTITY-PROOF-01
   foundation/identity.md#account-identity-proof@L57-L58/2:
     sentence_sha256: 4230ad8241debac14c53433c6c718f9fe4cc5727172269a987c330ab5afa5b5e
     disposition: verified
@@ -4568,7 +4574,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-IDENTITY-PROOF-REJECT-01
   foundation/identity.md#accounts-and-members@L16-L17/1:
     sentence_sha256: 7a19270f9f6cd4d0b0462cc3f93b0daa22c5291282338f0812f74c42e0e4d560
     disposition: verified
@@ -4577,7 +4584,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-IDENTITY-MULTILEAF-01
   foundation/identity.md#accounts-and-members@L19-L19/2:
     sentence_sha256: 7d554bb5623eaa075cd9c48a8b8a566028b2a9adba9d31f6f829fc1827bbd6b1
     disposition: out-of-scope
@@ -4595,7 +4603,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-IDENTITY-VARIED-CAPS-01
   foundation/identity.md#capability-negotiation@L73-L75/2:
     sentence_sha256: 0509305eb1e17c985cf6f64ad43fda0dcf8b41c7cab34bd8f6d2742a9af27791
     disposition: verified
@@ -4604,7 +4613,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-IDENTITY-CREATE-CAPS-01
   foundation/identity.md#capability-negotiation@L73-L75/2.2:
     sentence_sha256: 0509305eb1e17c985cf6f64ad43fda0dcf8b41c7cab34bd8f6d2742a9af27791
     disposition: verified
@@ -4613,7 +4623,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-IDENTITY-JOIN-CAPS-01
   foundation/identity.md#capability-negotiation@L80-L80/3:
     sentence_sha256: 6a3c2ae39b36ccfb9bfd362691d8cdf18ee0e315c1fb5cbc45f2d559008b7d6c
     disposition: verified
@@ -4622,7 +4633,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-IDENTITY-RECORD-01
   foundation/identity.md#capability-negotiation@L84-L84/4:
     sentence_sha256: b7f3ed4efd2829acc07b88e20a9ced7100147e8aa2397816e96a820ecae3d8fc
     disposition: out-of-scope
@@ -4649,7 +4661,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-IDENTITY-UPGRADE-01
   foundation/identity.md#delivery-addressing-is-separate@L101-L102/2:
     sentence_sha256: dfade79b75abe14a3632c6e109c334d65a46678c8f689460a7f50d45d16b5431
     disposition: out-of-scope
@@ -4686,7 +4699,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-IDENTITY-CRED-01
   foundation/key-packages.md#a-publication-the-device-did-not-make@L172-L174/1:
     sentence_sha256: 31227ab98e21fbd1b7cdbfd053fd4e8d6484b46f0b95f47389db81bf0b9a4592
     disposition: out-of-scope

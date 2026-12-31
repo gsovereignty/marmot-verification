@@ -75,3 +75,13 @@ assumptions:
     scope: "Group construction, ciphersuite/proof/component selection, admin policy, required-capability and device-link Welcome properties; bounded simulation only."
     justification: "The finite configurations exercise each rule branch in protocol-core/group-setup.md L25-L155 without claiming exhaustive byte-level encoding conformance."
     owner: spec-model-author
+  - assumption_id: A-IDENTITY
+    description: "Membership leaves and advertised capability sets are symbolic over a finite feature universe (proof v2/v3, account devices, app-data update); proof states enumerate absent/valid/malformed/bad-signature/wrong-signer/wrong-key rather than cryptographic bytes."
+    scope: "Account/device identity, credential validation, required account-identity proofs, multiple leaves per account and capability negotiation properties; bounded simulation only."
+    justification: "Covers each rule branch in foundation/identity.md L16-L91 and the required proof placement/violation conditions at L53-L58; cryptographic primitives and byte encodings are abstracted."
+    owner: spec-model-author
+  - assumption_id: A-AUTHZ-PROOF
+    description: "Authorization proof production and validation are abstracted to finite response and envelope fields: exact field/tag/content equality, recomputed event-id match, signature validity, signer-key validity, created_at range 1..2^53-1, bounded-time-rule flag and local clock."
+    scope: "Producer response checks, signer-key and timestamp rejection, and receiver wall-clock independence properties; bounded simulation only."
+    justification: "Covers verified clauses foundation/authorization-proofs.md L84-L88, L95-L96 and L104-L105; byte layout, NIP-01 serialization and signature primitives are abstracted."
+    owner: spec-model-author

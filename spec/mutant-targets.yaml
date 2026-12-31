@@ -587,3 +587,129 @@ mutants:
   patches:
   - search: "      if (stage == \"proposal\") if (isAdmin) \"accepted\" else \"rejected\""
     replace: "      if (stage == \"proposal\") \"accepted\""
+- mutant_id: MUT-IDENTITY-MULTILEAF-01
+  target_model: protocol/identity.qnt
+  mutation: "Reject a valid joining leaf when its account already has a member leaf."
+  expected_violating_property: P-IDENTITY-MULTILEAF-01
+  expected_counterexample_class: "Valid same-account joining leaf rejected"
+  must_be_killed: true
+  patches:
+  - search: "    val accepted = leafAccepts(leaf, s.required)"
+    replace: "    val accepted = leafAccepts(leaf, s.required) and not(s.members.keys().exists(k => s.members.get(k).account == leaf.account))"
+- mutant_id: MUT-IDENTITY-CRED-01
+  target_model: protocol/identity.qnt
+  mutation: "Drop the credential x-only public key validity check."
+  expected_violating_property: P-IDENTITY-CRED-01
+  expected_counterexample_class: "Invalid credential accepted into group"
+  must_be_killed: true
+  patches:
+  - search: "    l.credential_valid,"
+    replace: "    true,"
+- mutant_id: MUT-IDENTITY-PROOF-01
+  target_model: protocol/identity.qnt
+  mutation: "Treat a missing required account-identity proof component as acceptable while still checking present proofs."
+  expected_violating_property: P-IDENTITY-PROOF-01
+  expected_counterexample_class: "Accepted leaf missing a required proof component"
+  must_be_killed: true
+  patches:
+  - search: "    proofPresentOk(l, req),\n    proofValidOk(l, req),"
+    replace: "    (proofValidOk(l, req) or not(proofPresentOk(l, req))),"
+- mutant_id: MUT-IDENTITY-PROOF-REJECT-01
+  target_model: protocol/identity.qnt
+  mutation: "Accept any present proof state instead of requiring a valid verifying proof."
+  expected_violating_property: P-IDENTITY-PROOF-REJECT-01
+  expected_counterexample_class: "Malformed or mismatched required proof accepted"
+  must_be_killed: true
+  patches:
+  - search: "proofState(l, c) == Valid"
+    replace: "proofState(l, c) != Absent"
+- mutant_id: MUT-IDENTITY-CREATE-CAPS-01
+  target_model: protocol/identity.qnt
+  mutation: "Ignore the inviting member's advertised capabilities at group creation."
+  expected_violating_property: P-IDENTITY-CREATE-CAPS-01
+  expected_counterexample_class: "Creation accepted although invitee lacks a required feature"
+  must_be_killed: true
+  patches:
+  - search: "    val accepted = leafAccepts(creator, requested) and leafAccepts(invitee, requested)"
+    replace: "    val accepted = leafAccepts(creator, requested) and invitee.credential_valid and proofPresentOk(invitee, requested) and proofValidOk(invitee, requested)"
+- mutant_id: MUT-IDENTITY-JOIN-CAPS-01
+  target_model: protocol/identity.qnt
+  mutation: "Drop the advertised capability coverage check on joining leaves."
+  expected_violating_property: P-IDENTITY-JOIN-CAPS-01
+  expected_counterexample_class: "Join accepted with missing required capability"
+  must_be_killed: true
+  patches:
+  - search: "    capsCover(l, req)"
+    replace: "    true"
+- mutant_id: MUT-IDENTITY-VARIED-CAPS-01
+  target_model: protocol/identity.qnt
+  mutation: "Reject joining leaves whose advertised feature set differs from members."
+  expected_violating_property: P-IDENTITY-VARIED-CAPS-01
+  expected_counterexample_class: "Valid join with differing advertised capabilities rejected"
+  must_be_killed: true
+  patches:
+  - search: "    val accepted = leafAccepts(leaf, s.required)"
+    replace: "    val accepted = leafAccepts(leaf, s.required) and s.members.keys().forall(k => s.members.get(k).advertised == leaf.advertised)"
+- mutant_id: MUT-IDENTITY-RECORD-01
+  target_model: protocol/identity.qnt
+  mutation: "Accept an upgrade event without recording the requested feature set in group state."
+  expected_violating_property: P-IDENTITY-RECORD-01
+  expected_counterexample_class: "Accepted upgrade not recorded as group required set"
+  must_be_killed: true
+  patches:
+  - search: "      s' = if (accepted)\n        s.with(\"required\", requested)\n         .with(\"upgrade_events\", s.upgrade_events.append(ev))"
+    replace: "      s' = if (accepted)\n        s.with(\"required\", s.required)\n         .with(\"upgrade_events\", s.upgrade_events.append(ev))"
+- mutant_id: MUT-IDENTITY-UPGRADE-01
+  target_model: protocol/identity.qnt
+  mutation: "Drop the all-current-members-support check for required feature upgrades."
+  expected_violating_property: P-IDENTITY-UPGRADE-01
+  expected_counterexample_class: "Upgrade accepted although a member lacks a requested feature"
+  must_be_killed: true
+  patches:
+  - search: "    val accepted = s.required.subseteq(requested) and\n      s.members.keys().forall(k => leafAccepts(s.members.get(k), requested))"
+    replace: "    val accepted = s.required.subseteq(requested)"
+- mutant_id: MUT-AUTHZ-PROOF-PRODUCE-01
+  target_model: protocol/authz.qnt
+  mutation: "Drop the recomputed NIP-01 event id equality check in proof production."
+  expected_violating_property: P-AUTHZ-PROOF-PRODUCE-01
+  expected_counterexample_class: "Producer accepts response whose event id is not the recomputed id"
+  must_be_killed: true
+  patches:
+  - search: "    val accepted = input.fields_exact and input.event_id_exact and"
+    replace: "    val accepted = input.fields_exact and"
+- mutant_id: MUT-AUTHZ-PROOF-EXACT-01
+  target_model: protocol/authz.qnt
+  mutation: "Drop the stale signer response check in proof production."
+  expected_violating_property: P-AUTHZ-PROOF-EXACT-01
+  expected_counterexample_class: "Producer accepts a stale signer response"
+  must_be_killed: true
+  patches:
+  - search: "      not(input.alternate_content) and not(input.stale)"
+    replace: "      not(input.alternate_content)"
+- mutant_id: MUT-AUTHZ-PROOF-KEY-01
+  target_model: protocol/authz.qnt
+  mutation: "Drop the signer_pubkey x-only secp256k1 validity check in proof validation."
+  expected_violating_property: P-AUTHZ-PROOF-KEY-01
+  expected_counterexample_class: "Proof envelope with invalid signer public key accepted"
+  must_be_killed: true
+  patches:
+  - search: "    val accepted = env.signer_pubkey_valid and"
+    replace: "    val accepted = true and"
+- mutant_id: MUT-AUTHZ-PROOF-TIME-01
+  target_model: protocol/authz.qnt
+  mutation: "Drop the created_at range 1..2^53-1 check in proof validation."
+  expected_violating_property: P-AUTHZ-PROOF-TIME-01
+  expected_counterexample_class: "Proof envelope with created_at zero or above 2^53-1 accepted"
+  must_be_killed: true
+  patches:
+  - search: "    val accepted = env.signer_pubkey_valid and\n      env.created_at >= 1 and env.created_at <= MaxSafeTimestamp and\n      env.signature_valid"
+    replace: "    val accepted = env.signer_pubkey_valid and\n      env.signature_valid"
+- mutant_id: MUT-AUTHZ-PROOF-CLOCK-01
+  target_model: protocol/authz.qnt
+  mutation: "Reject otherwise valid proofs by comparing created_at with the receiver wall clock even without a bounded-time rule."
+  expected_violating_property: P-AUTHZ-PROOF-CLOCK-01
+  expected_counterexample_class: "Old valid unbounded proof rejected by wall-clock comparison"
+  must_be_killed: true
+  patches:
+  - search: "    val accepted = env.signer_pubkey_valid and\n      env.created_at >= 1 and env.created_at <= MaxSafeTimestamp and\n      env.signature_valid"
+    replace: "    val accepted = env.signer_pubkey_valid and\n      env.created_at >= 1 and env.created_at <= MaxSafeTimestamp and\n      env.signature_valid and\n      (env.bounded_time_rule or env.local_clock - env.created_at <= 3600)"

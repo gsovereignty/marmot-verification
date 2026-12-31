@@ -225,4 +225,169 @@ module authz_properties {
       s.dispositions.get(6) == OutboundBlocked and s.dispositions.get(7) == Accepted and
       s.terminal and s.terminal_lifecycle == Disbanded and s.members == Set("a0") and
       not(s.disbanding_gate) and s.dispositions.get(8) == AuthorizationFailed)
+
+  // Authorization-proof production and validation (foundation/authorization-proofs.md).
+  pure val ProofMaxTimestamp = 9007199254740991
+
+  pure def mkProduce(fieldsExact: bool, eventIdExact: bool, sigValid: bool,
+    extraTags: bool, altContent: bool, stale: bool): ProduceInput = {
+      fields_exact: fieldsExact, event_id_exact: eventIdExact, signature_valid: sigValid,
+      extra_tags: extraTags, alternate_content: altContent, stale: stale
+  }
+
+  pure def mkEnv(signerValid: bool, createdAt: int, sigValid: bool,
+    boundedRule: bool, localClock: int): ProofEnvelope = {
+      signer_pubkey_valid: signerValid, created_at: createdAt,
+      signature_valid: sigValid, bounded_time_rule: boundedRule,
+      local_clock: localClock
+  }
+
+  // P-AUTHZ-PROOF-PRODUCE-01: the producer verifies returned pubkey/created_at/kind/
+  // tags/content, recomputed NIP-01 event id, and signature before extracting the envelope.
+  val P_AUTHZ_PROOF_PRODUCE_01 =
+    s.produce_events.indices().forall(i => {
+      val e = s.produce_events[i]
+      and {
+        e.accepted implies (e.input.fields_exact and e.input.event_id_exact and
+          e.input.signature_valid),
+        (not(e.input.fields_exact) or not(e.input.event_id_exact) or
+          not(e.input.signature_valid)) implies not(e.accepted)
+      }
+    })
+
+  val NV_P_AUTHZ_PROOF_PRODUCE_01 =
+    s.produce_events.indices().exists(i => s.produce_events[i].accepted)
+
+  val NV_P_AUTHZ_PROOF_PRODUCE_01_REJECT =
+    s.produce_events.indices().exists(i => {
+      val e = s.produce_events[i]
+      (not(e.input.fields_exact) or not(e.input.event_id_exact) or
+        not(e.input.signature_valid)) and not(e.accepted)
+    })
+
+  // P-AUTHZ-PROOF-EXACT-01: the producer must not accept substitutions, additional tags,
+  // alternate content, or a stale signer response.
+  val P_AUTHZ_PROOF_EXACT_01 =
+    s.produce_events.indices().forall(i => {
+      val e = s.produce_events[i]
+      and {
+        e.accepted implies (e.input.fields_exact and not(e.input.extra_tags) and
+          not(e.input.alternate_content) and not(e.input.stale)),
+        (not(e.input.fields_exact) or e.input.extra_tags or
+          e.input.alternate_content or e.input.stale) implies not(e.accepted)
+      }
+    })
+
+  val NV_P_AUTHZ_PROOF_EXACT_01 =
+    s.produce_events.indices().exists(i => s.produce_events[i].accepted)
+
+  val NV_P_AUTHZ_PROOF_EXACT_01_REJECT =
+    s.produce_events.indices().exists(i => {
+      val e = s.produce_events[i]
+      (not(e.input.fields_exact) or e.input.extra_tags or
+        e.input.alternate_content or e.input.stale) and not(e.accepted)
+    })
+
+  // P-AUTHZ-PROOF-KEY-01: validation rejects a signer_pubkey that is not a valid
+  // x-only secp256k1 public key.
+  val P_AUTHZ_PROOF_KEY_01 =
+    s.validate_events.indices().forall(i => {
+      val e = s.validate_events[i]
+      and {
+        e.accepted implies e.envelope.signer_pubkey_valid,
+        not(e.envelope.signer_pubkey_valid) implies not(e.accepted)
+      }
+    })
+
+  val NV_P_AUTHZ_PROOF_KEY_01 =
+    s.validate_events.indices().exists(i =>
+      s.validate_events[i].accepted and s.validate_events[i].envelope.signer_pubkey_valid) and
+    s.validate_events.indices().exists(i =>
+      not(s.validate_events[i].envelope.signer_pubkey_valid) and not(s.validate_events[i].accepted))
+
+  // P-AUTHZ-PROOF-TIME-01: validation rejects created_at equal to zero or greater
+  // than 2^53 - 1, and accepts values in 1..2^53 - 1.
+  val P_AUTHZ_PROOF_TIME_01 =
+    s.validate_events.indices().forall(i => {
+      val e = s.validate_events[i]
+      val timeOk = e.envelope.created_at >= 1 and e.envelope.created_at <= ProofMaxTimestamp
+      and {
+        e.accepted implies timeOk,
+        not(timeOk) implies not(e.accepted)
+      }
+    })
+
+  val NV_P_AUTHZ_PROOF_TIME_01 =
+    s.validate_events.indices().exists(i =>
+      s.validate_events[i].accepted and
+        s.validate_events[i].envelope.created_at >= 1 and
+        s.validate_events[i].envelope.created_at <= ProofMaxTimestamp) and
+    s.validate_events.indices().exists(i => {
+      val t = s.validate_events[i].envelope.created_at
+      not(s.validate_events[i].accepted) and (t == 0 or t > ProofMaxTimestamp)
+    })
+
+  // P-AUTHZ-PROOF-CLOCK-01: without an owning bounded-time rule and deterministic
+  // evaluation point, protocol validity does not depend on the receiver's wall clock.
+  val P_AUTHZ_PROOF_CLOCK_01 =
+    s.validate_events.indices().forall(i => {
+      val e = s.validate_events[i]
+      val expected = e.envelope.signer_pubkey_valid and
+        e.envelope.created_at >= 1 and e.envelope.created_at <= ProofMaxTimestamp and
+        e.envelope.signature_valid
+      not(e.envelope.bounded_time_rule) implies (e.accepted == expected)
+    })
+
+  val NV_P_AUTHZ_PROOF_CLOCK_01 =
+    s.validate_events.indices().exists(i => {
+      val e = s.validate_events[i]
+      not(e.envelope.bounded_time_rule) and e.accepted and
+        e.envelope.local_clock > e.envelope.created_at + 1000
+    })
+
+  run PropertyWitness_P_AUTHZ_PROOF_PRODUCE_01 = init
+    .then(attemptProduce(mkProduce(true, true, true, false, false, false)))
+    .then(attemptProduce(mkProduce(true, false, true, false, false, false)))
+    .then(attemptProduce(mkProduce(true, true, false, false, false, false)))
+    .then(attemptProduce(mkProduce(false, true, true, false, false, false)))
+    .expect(P_AUTHZ_PROOF_PRODUCE_01 and NV_P_AUTHZ_PROOF_PRODUCE_01 and
+      NV_P_AUTHZ_PROOF_PRODUCE_01_REJECT and
+      s.produce_events.indices().exists(i => s.produce_events[i].accepted) and
+      s.produce_events.indices().exists(i => not(s.produce_events[i].accepted)))
+
+  run PropertyWitness_P_AUTHZ_PROOF_EXACT_01 = init
+    .then(attemptProduce(mkProduce(true, true, true, false, false, false)))
+    .then(attemptProduce(mkProduce(true, true, true, false, false, true)))
+    .then(attemptProduce(mkProduce(true, true, true, true, false, false)))
+    .then(attemptProduce(mkProduce(true, true, true, false, true, false)))
+    .then(attemptProduce(mkProduce(false, true, true, false, false, false)))
+    .expect(P_AUTHZ_PROOF_EXACT_01 and NV_P_AUTHZ_PROOF_EXACT_01 and
+      NV_P_AUTHZ_PROOF_EXACT_01_REJECT and
+      s.produce_events.indices().exists(i => s.produce_events[i].accepted) and
+      s.produce_events.indices().exists(i => not(s.produce_events[i].accepted)))
+
+  run PropertyWitness_P_AUTHZ_PROOF_KEY_01 = init
+    .then(attemptValidate(mkEnv(true, 1700000000, true, false, 1700000000)))
+    .then(attemptValidate(mkEnv(false, 1700000000, true, false, 1700000000)))
+    .expect(P_AUTHZ_PROOF_KEY_01 and NV_P_AUTHZ_PROOF_KEY_01 and
+      s.validate_events.indices().exists(i => s.validate_events[i].accepted) and
+      s.validate_events.indices().exists(i => not(s.validate_events[i].accepted)))
+
+  run PropertyWitness_P_AUTHZ_PROOF_TIME_01 = init
+    .then(attemptValidate(mkEnv(true, 1700000000, true, false, 1700000000)))
+    .then(attemptValidate(mkEnv(true, 9007199254740991, true, false, 1700000000)))
+    .then(attemptValidate(mkEnv(true, 0, true, false, 1700000000)))
+    .then(attemptValidate(mkEnv(true, 9007199254740992, true, false, 1700000000)))
+    .expect(P_AUTHZ_PROOF_TIME_01 and NV_P_AUTHZ_PROOF_TIME_01 and
+      s.validate_events.indices().exists(i => s.validate_events[i].accepted) and
+      s.validate_events.indices().exists(i => not(s.validate_events[i].accepted)))
+
+  run PropertyWitness_P_AUTHZ_PROOF_CLOCK_01 = init
+    .then(attemptValidate(mkEnv(true, 1, true, false, 1700000000)))
+    .then(attemptValidate(mkEnv(true, 1700000000, true, false, 1700000000)))
+    .expect(P_AUTHZ_PROOF_CLOCK_01 and NV_P_AUTHZ_PROOF_CLOCK_01 and
+      s.validate_events.indices().exists(i =>
+        s.validate_events[i].accepted and
+        s.validate_events[i].envelope.created_at == 1 and
+        s.validate_events[i].envelope.local_clock == 1700000000))
 }
