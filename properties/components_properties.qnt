@@ -25,7 +25,10 @@ module components_properties {
   pure val ApplyingOutcomes = Set("updated", "opaque_updated", "removed", "opaque_removed")
 
   // Simulation/witness setup: install the requirement table's metadata into the model.
-  action configuredInit = init.then(configure(Implemented, OwnerEvenWhenOptional))
+  // Stated as a single initial-state predicate (the result of init then configure) so
+  // Apalache can consume it as the model-checking initialization predicate.
+  action configuredInit =
+    s' = initialCore.with("registered", Implemented).with("always_owned", OwnerEvenWhenOptional)
 
   def logIdx: Set[int] = s.activation_log.indices()
   def commitIdx: Set[int] = s.commit_log.indices()

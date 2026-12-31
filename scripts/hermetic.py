@@ -567,6 +567,8 @@ def input_files(root: Path = ROOT):
         "conformance/corpus/**/*.json", "conformance/corpus/**/*.yaml",
         "tla/cfg/**/*.yaml", "tla/cfg/**/*.json", "tla/cfg/**/*.cfg",
         "tla/generated/*.tla",
+        "tla/properties/*.tla",
+        "tla/support/*.tla",
         "scripts/_offline_guard/*.py", "scripts/_offline_guard/*.js",
         "toolchain-descriptor.json", "toolchain-offline-manifest.json",
         "toolchain-sbom.json",

@@ -117,8 +117,8 @@ mutants:
   patches:
   - search: "w.branch_epoch > b.fork_epoch and w.branch_epoch <= b.tip_epoch and"
     replace: "w.branch_epoch >= b.fork_epoch and w.branch_epoch <= b.tip_epoch and"
-  - search: "pure def wBranchEpochs(b: WBranch): Set[int] = (b.fork_epoch + 1).to(b.tip_epoch)"
-    replace: "pure def wBranchEpochs(b: WBranch): Set[int] = (b.fork_epoch).to(b.tip_epoch)"
+  - search: "WitnessWindowOffsets.map(o => b.tip_epoch - o).filter(ep => ep > b.fork_epoch)"
+    replace: "WitnessWindowOffsets.map(o => b.tip_epoch - o).filter(ep => ep >= b.fork_epoch)"
 - mutant_id: MUT-INB-DEFER-01
   target_model: protocol/inbound.qnt
   mutation: "A parentless Commit never expires at classification, whatever the live canonical tip."

@@ -31,6 +31,7 @@ SCHEMA_VERSION = 2
 BUNDLE_KIND = "marmot-formal-evaluation-evidence"
 AGGREGATE_CHECK_IDS = [
     "CHECK-AMBIGUITY",
+    "CHECK-BOUNDED-MODELCHECK",
     "CHECK-BOUNDS",
     "CHECK-CONFORMANCE-CORPUS",
     "CHECK-INVARIANTS",
@@ -241,7 +242,7 @@ def _validate_manifest_schema(m: dict, cid: str, errors: list):
     return not [e for e in errors if e.startswith(f"manifest {cid}:")]
 
 
-def _validate_result_artifact(bundle: Path, m: dict, cid: str, errors: list):
+def _validate_result_artifact(bundle: Path, m: dict, cid: str, errors: list, root: Path | None = None):
     arts = m.get("artifacts") or {}
     art = arts.get("result") or {}
     rel = art.get("path")
@@ -285,6 +286,8 @@ def _validate_result_artifact(bundle: Path, m: dict, cid: str, errors: list):
             _validate_invariants_result(details, m, errors)
         elif cid == "CHECK-TLA-DRIFT":
             _validate_tla_result(details, m, errors)
+        elif cid == "CHECK-BOUNDED-MODELCHECK":
+            _validate_bounded_modelcheck_result(details, m, errors, root or ROOT)
         elif cid in MODELCHECK_IDS:
             _validate_modelcheck_result(cid, details, m, errors)
 
@@ -340,6 +343,222 @@ def _validate_invariants_result(details: dict, m: dict, errors: list):
                 errors.append(f"manifest {cid}: property {pid} has no reached non-vacuity predicate")
 
 
+def _validation_simulation_properties(root: Path):
+    import yaml
+    props = yaml.safe_load((root / "spec" / "properties.yaml").read_text(encoding="utf-8")) or {}
+    out = {}
+    for p in props.get("properties") or []:
+        model = p.get("model") or ""
+        mod = p.get("property_module") or ""
+        if not (model.startswith("protocol/") and model.endswith(".qnt")):
+            continue
+        if not (mod.startswith("properties/") and mod.endswith(".qnt")):
+            continue
+        if not p.get("formal_predicate") or not p.get("witness_run"):
+            continue
+        out[p["property_id"]] = p
+    return out
+
+
+def _validation_tlc_cfg(path: Path):
+    cfg = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.split("\\\\", 1)[0].strip()
+        if not line or line.startswith("\\\\"):
+            continue
+        parts = line.split(None, 1)
+        if parts:
+            cfg[parts[0].upper()] = parts[1].strip() if len(parts) > 1 else ""
+    return cfg
+
+
+MODELCHECK_MODEL_KEYS = {"model", "property_module", "strategy", "max_steps", "timeout_ms",
+                         "heap_mb", "constants", "bound_rationale"}
+MODELCHECK_RESULT_KEYS = {"property_id", "expected_outcome", "outcome", "result", "tool",
+                          "version", "model", "property_module", "formal_predicate", "bound",
+                          "wall_time"}
+
+
+def _validate_bounded_modelcheck_result(details: dict, m: dict, errors: list, root: Path):
+    cid = "CHECK-BOUNDED-MODELCHECK"
+    if not isinstance(details, dict):
+        errors.append(f"manifest {cid}: bounded modelcheck details missing")
+        return
+    if details.get("schema_version") != 1:
+        errors.append(f"manifest {cid}: bounded modelcheck schema_version invalid")
+    if details.get("checker") != "quint-verify-apalache-bounded":
+        errors.append(f"manifest {cid}: bounded modelcheck checker invalid")
+    if details.get("ok") is not True or details.get("outcome") != "passed":
+        errors.append(f"manifest {cid}: bounded modelcheck details not passing")
+    if details.get("partial") is True:
+        errors.append(f"manifest {cid}: partial bounded modelcheck cannot pass")
+    if details.get("universal_claim") is not False or details.get("bounded_evidence") is not True:
+        errors.append(f"manifest {cid}: bounded modelcheck must be bounded evidence without universal claim")
+    if details.get("config") != "tla/cfg/modelcheck.yaml":
+        errors.append(f"manifest {cid}: bounded modelcheck config path invalid")
+    if details.get("errors"):
+        errors.append(f"manifest {cid}: bounded modelcheck errors recorded")
+    if details.get("expected_outcome_mismatches"):
+        errors.append(f"manifest {cid}: bounded modelcheck expected_outcome_mismatches non-empty")
+    tools = details.get("tools")
+    if not isinstance(tools, dict):
+        errors.append(f"manifest {cid}: bounded modelcheck tools missing")
+    else:
+        for tname in ("quint", "apalache", "tlc"):
+            t = tools.get(tname)
+            if not isinstance(t, dict):
+                errors.append(f"manifest {cid}: bounded modelcheck tool {tname} missing")
+            else:
+                ver = t.get("version")
+                if not isinstance(ver, str) or not ver.strip() or ver.strip().lower() == "unknown":
+                    errors.append(f"manifest {cid}: bounded modelcheck tool {tname} version missing")
+    models = details.get("models")
+    results = details.get("results")
+    if not isinstance(models, dict) or not models:
+        errors.append(f"manifest {cid}: bounded modelcheck models missing/empty")
+        return
+    if not isinstance(results, dict) or not results:
+        errors.append(f"manifest {cid}: bounded modelcheck results missing/empty")
+        return
+    if details.get("property_count") != len(results):
+        errors.append(f"manifest {cid}: bounded modelcheck property_count mismatch")
+    for name, rec in models.items():
+        if not isinstance(rec, dict):
+            errors.append(f"manifest {cid}: model {name} summary invalid")
+            continue
+        if set(rec.keys()) != MODELCHECK_MODEL_KEYS:
+            errors.append(f"manifest {cid}: model {name} summary key set invalid")
+            continue
+        if rec.get("model") != f"protocol/{name}.qnt":
+            errors.append(f"manifest {cid}: model {name} name mismatch")
+        ms = rec.get("max_steps")
+        if not isinstance(ms, int) or ms < 0 or ms > 2:
+            errors.append(f"manifest {cid}: model {name} max_steps invalid")
+        if not isinstance(rec.get("timeout_ms"), int) or rec["timeout_ms"] < 1000:
+            errors.append(f"manifest {cid}: model {name} timeout_ms invalid")
+        if not isinstance(rec.get("heap_mb"), int) or rec["heap_mb"] <= 0:
+            errors.append(f"manifest {cid}: model {name} heap_mb invalid")
+        if rec.get("strategy") not in ("batch", "per_property"):
+            errors.append(f"manifest {cid}: model {name} strategy invalid")
+        if not isinstance(rec.get("constants"), dict):
+            errors.append(f"manifest {cid}: model {name} constants invalid")
+        if not isinstance(rec.get("bound_rationale"), str) or not rec["bound_rationale"].strip():
+            errors.append(f"manifest {cid}: model {name} bound_rationale missing")
+    expected_props = _validation_simulation_properties(root)
+    if set(results.keys()) != set(expected_props.keys()):
+        missing = sorted(set(expected_props) - set(results))
+        extra = sorted(set(results) - set(expected_props))
+        errors.append(f"manifest {cid}: bounded modelcheck property coverage mismatch: "
+                      f"missing={missing[:5]} extra={extra[:5]}")
+    observed_models = set()
+    outcome_counts = {}
+    for pid, r in results.items():
+        if not isinstance(r, dict):
+            errors.append(f"manifest {cid}: property {pid} result invalid")
+            continue
+        if set(r.keys()) != MODELCHECK_RESULT_KEYS:
+            errors.append(f"manifest {cid}: property {pid} result key set invalid")
+            continue
+        p = expected_props.get(pid)
+        expected_outcome = r.get("expected_outcome")
+        outcome = r.get("outcome")
+        if expected_outcome not in ("passed", "falsified"):
+            errors.append(f"manifest {cid}: property {pid} expected_outcome invalid")
+        if outcome != expected_outcome:
+            errors.append(f"manifest {cid}: property {pid} outcome does not match expected")
+        if outcome in ("passed", "falsified"):
+            outcome_counts[outcome] = outcome_counts.get(outcome, 0) + 1
+        else:
+            errors.append(f"manifest {cid}: property {pid} outcome {outcome} invalid for passing check")
+        if not isinstance(r.get("result"), str) or not r["result"].strip():
+            errors.append(f"manifest {cid}: property {pid} result missing")
+        if not isinstance(r.get("version"), str) or not r["version"].strip() or r["version"].strip().lower() == "unknown":
+            errors.append(f"manifest {cid}: property {pid} version missing")
+        if not isinstance(r.get("wall_time"), str) or not r["wall_time"].strip():
+            errors.append(f"manifest {cid}: property {pid} wall_time missing")
+        if p is not None:
+            if r.get("model") != p.get("model") or r.get("property_module") != p.get("property_module"):
+                errors.append(f"manifest {cid}: property {pid} model/property_module mismatch")
+            if r.get("formal_predicate") != p.get("formal_predicate"):
+                errors.append(f"manifest {cid}: property {pid} formal_predicate mismatch")
+            pep = p.get("expected_outcome") or "passed"
+            if expected_outcome != pep:
+                errors.append(f"manifest {cid}: property {pid} expected_outcome disagrees with registry")
+        model_stem = Path(str(r.get("model") or "")).stem
+        observed_models.add(model_stem)
+        mrec = models.get(model_stem)
+        bound = r.get("bound")
+        if not isinstance(mrec, dict) or not isinstance(bound, dict):
+            errors.append(f"manifest {cid}: property {pid} model or bound missing")
+            continue
+        tool = r.get("tool")
+        if expected_outcome == "passed":
+            if tool != "quint verify --backend apalache" or outcome != "passed":
+                errors.append(f"manifest {cid}: property {pid} expected-pass lacks Apalache pass evidence")
+            req = {"max_steps", "constants", "init", "step", "batch_size", "strategy"}
+            if set(bound.keys()) != req:
+                errors.append(f"manifest {cid}: property {pid} Apalache bound key set invalid")
+            else:
+                if bound.get("strategy") != "quint-verify-apalache-bounded":
+                    errors.append(f"manifest {cid}: property {pid} bound strategy invalid")
+                if bound.get("max_steps") != mrec.get("max_steps"):
+                    errors.append(f"manifest {cid}: property {pid} bound max_steps disagrees with model config")
+                if bound.get("constants") != mrec.get("constants"):
+                    errors.append(f"manifest {cid}: property {pid} bound constants disagree with model config")
+                if not isinstance(bound.get("batch_size"), int) or bound["batch_size"] < 1:
+                    errors.append(f"manifest {cid}: property {pid} bound batch_size invalid")
+                if not isinstance(bound.get("init"), str) or not bound["init"].strip():
+                    errors.append(f"manifest {cid}: property {pid} bound init missing")
+                if not isinstance(bound.get("step"), str) or not bound["step"].strip():
+                    errors.append(f"manifest {cid}: property {pid} bound step missing")
+        elif expected_outcome == "falsified":
+            if tool != "tlc" or outcome != "falsified":
+                errors.append(f"manifest {cid}: property {pid} expected-falsified lacks TLC counterexample evidence")
+            base = {"max_depth", "constants", "init", "step", "finding_wrapper",
+                    "finding_config", "batch_size", "strategy"}
+            if not base.issubset(set(bound.keys())) or not set(bound.keys()).issubset(base | {"observed_trace_state"}):
+                errors.append(f"manifest {cid}: property {pid} TLC bound key set invalid")
+            else:
+                if bound.get("strategy") != "tlc-focused-finding":
+                    errors.append(f"manifest {cid}: property {pid} TLC bound strategy invalid")
+                md = bound.get("max_depth")
+                if not isinstance(md, int) or md < 1 or md > 30:
+                    errors.append(f"manifest {cid}: property {pid} TLC max_depth invalid")
+                if bound.get("constants") != mrec.get("constants"):
+                    errors.append(f"manifest {cid}: property {pid} TLC constants disagree with model config")
+                if bound.get("batch_size") != 1:
+                    errors.append(f"manifest {cid}: property {pid} TLC batch_size must be 1")
+                wr = bound.get("finding_wrapper")
+                cf = bound.get("finding_config")
+                if not isinstance(wr, str) or not wr.startswith("tla/properties/") or not wr.endswith(".tla"):
+                    errors.append(f"manifest {cid}: property {pid} finding_wrapper invalid")
+                elif not (root / wr).is_file():
+                    errors.append(f"manifest {cid}: property {pid} finding_wrapper missing")
+                else:
+                    wtext = (root / wr).read_text(encoding="utf-8")
+                    if not re.search(r"^----\s+MODULE\s+" + re.escape(Path(wr).stem) + r"\s+----", wtext, re.M):
+                        errors.append(f"manifest {cid}: property {pid} finding_wrapper module header invalid")
+                    if not re.search(r"^NoFinding\s*==", wtext, re.M):
+                        errors.append(f"manifest {cid}: property {pid} finding_wrapper lacks NoFinding")
+                if not isinstance(cf, str) or not cf.startswith("tla/cfg/") or not cf.endswith(".cfg"):
+                    errors.append(f"manifest {cid}: property {pid} finding_config invalid")
+                elif not (root / cf).is_file():
+                    errors.append(f"manifest {cid}: property {pid} finding_config missing")
+                else:
+                    cfg_map = _validation_tlc_cfg(root / cf)
+                    if cfg_map.get("INIT") != bound.get("init") or cfg_map.get("NEXT") != bound.get("step"):
+                        errors.append(f"manifest {cid}: property {pid} TLC cfg INIT/NEXT disagree with bound")
+                    if cfg_map.get("INVARIANT") != "NoFinding":
+                        errors.append(f"manifest {cid}: property {pid} TLC cfg must use INVARIANT NoFinding")
+                    if cfg_map.get("CHECK_DEADLOCK") != "FALSE":
+                        errors.append(f"manifest {cid}: property {pid} TLC cfg must set CHECK_DEADLOCK FALSE")
+                obs = bound.get("observed_trace_state")
+                if obs is not None and (not isinstance(obs, int) or obs < 1 or (isinstance(md, int) and obs > md)):
+                    errors.append(f"manifest {cid}: property {pid} observed_trace_state invalid")
+    if outcome_counts != details.get("outcome_counts"):
+        errors.append(f"manifest {cid}: outcome_counts mismatch")
+    if set(models.keys()) != observed_models:
+        errors.append(f"manifest {cid}: models summary does not match result models")
 def _validate_tla_result(details: dict, m: dict, errors: list):
     cid = "CHECK-TLA-DRIFT"
     if not isinstance(details, dict):
@@ -663,7 +882,7 @@ def validate_bundle_structure(root: Path, bundle: Path, *, verify_against_tree: 
             ap = bundle / (art.get("path") or "")
             if ap.is_file():
                 _scan_hashed_text_for_host_leaks(ap, art.get("path"), errors)
-        _validate_result_artifact(bundle, m, cid, errors)
+        _validate_result_artifact(bundle, m, cid, errors, root=root)
 
     # present-but-unused / missing manifests
     if checks_dir.is_dir():

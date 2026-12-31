@@ -62,7 +62,12 @@ module app_witness {
 
   var s: WState
 
-  pure def wBranchEpochs(b: WBranch): Set[int] = (b.fork_epoch + 1).to(b.tip_epoch)
+  // Constant-window equivalent of (fork_epoch + 1).to(tip_epoch): epochs older than
+  // tip_epoch - AppPayloadPastEpochLimit never qualify as witnesses (qualifyingAccountsAt),
+  // so they contribute zero to score/quorum. Keeps the Apalache range constant.
+  pure val WitnessWindowOffsets: Set[int] = Set(0, 1, 2, 3, 4, 5)
+  pure def wBranchEpochs(b: WBranch): Set[int] =
+    WitnessWindowOffsets.map(o => b.tip_epoch - o).filter(ep => ep > b.fork_epoch)
 
   pure val WAccounts = Set("a0", "a1", "a2", "a3")
 

@@ -1,0 +1,439 @@
+schema_version: 1
+description: >-
+  Bounded exhaustive model checking configuration for the active Quint property
+  modules. Every model is checked with quint verify --backend apalache up to the
+  declared sparse step bound and per-model timeout; registered expected-falsified
+  findings are checked with TLC on the generated TLA+ using focused wrappers under
+  tla/properties/ and configs under tla/cfg/modelcheck/. Timeouts or out-of-memory
+  results are inconclusive, never passes. Bound reductions are recorded honestly.
+checker: quint-verify-apalache-bounded
+universal_claim: false
+bounded_evidence: true
+defaults:
+  strategy: batch
+  max_steps: 2
+  timeout_ms: 120000
+  heap_mb: 4000
+models:
+  account_devices:
+    model: protocol/account_devices.qnt
+    property_module: properties/account_devices_properties.qnt
+    strategy: batch
+    max_steps: 2
+    timeout_ms: 120000
+    heap_mb: 4000
+    constants: {}
+    bound_rationale: >-
+      Apalache bounded symbolic search checks every initialization and step execution up to 2
+      symbolic steps over the declared empty constants; deeper bounds exceeded the per-model
+      time budget during Phase 4 sizing. Bounded evidence, not an unbounded proof.
+  account_identity_proof:
+    model: protocol/account_identity_proof.qnt
+    property_module: properties/account_identity_proof_properties.qnt
+    strategy: batch
+    max_steps: 2
+    timeout_ms: 120000
+    heap_mb: 4000
+    constants: {}
+    bound_rationale: >-
+      Apalache bounded symbolic search checks every initialization and step execution up to 2
+      symbolic steps over the declared empty constants; deeper bounds exceeded the per-model
+      time budget during Phase 4 sizing. Bounded evidence, not an unbounded proof.
+  agent_text_stream:
+    model: protocol/agent_text_stream.qnt
+    property_module: properties/agent_text_stream_properties.qnt
+    strategy: batch
+    max_steps: 2
+    timeout_ms: 120000
+    heap_mb: 4000
+    constants: {}
+    bound_rationale: >-
+      Apalache bounded symbolic search checks every initialization and step execution up to 2
+      symbolic steps over the declared empty constants; deeper bounds exceeded the per-model
+      time budget during Phase 4 sizing. Bounded evidence, not an unbounded proof.
+  agents:
+    model: protocol/agents.qnt
+    property_module: properties/agents_properties.qnt
+    strategy: batch
+    max_steps: 2
+    timeout_ms: 120000
+    heap_mb: 4000
+    constants: {}
+    bound_rationale: >-
+      Apalache bounded symbolic search checks every initialization and step execution up to 2
+      symbolic steps over the declared empty constants; deeper bounds exceeded the per-model
+      time budget during Phase 4 sizing. Bounded evidence, not an unbounded proof.
+  agents_in_chats:
+    model: protocol/agents_in_chats.qnt
+    property_module: properties/agents_in_chats_properties.qnt
+    strategy: batch
+    max_steps: 2
+    timeout_ms: 120000
+    heap_mb: 4000
+    constants: {}
+    bound_rationale: >-
+      Apalache bounded symbolic search checks every initialization and step execution up to 2
+      symbolic steps over the declared empty constants; deeper bounds exceeded the per-model
+      time budget during Phase 4 sizing. Bounded evidence, not an unbounded proof.
+  app_witness:
+    model: protocol/app_witness.qnt
+    property_module: properties/app_witness_properties.qnt
+    strategy: batch
+    max_steps: 2
+    timeout_ms: 120000
+    heap_mb: 4000
+    constants:
+      MaxWitnessOverrideDepth: 1
+      WitnessQuorumSendersPerEpoch: 2
+      WitnessQuorumEpochs: 1
+      WAccounts: 4
+    bound_rationale: >-
+      Apalache bounded symbolic search checks every initialization and step execution up to 2
+      symbolic steps over the declared constants; deeper bounds exceeded the per-model time
+      budget during Phase 4 sizing. Bounded evidence, not an unbounded proof.
+  authz:
+    model: protocol/authz.qnt
+    property_module: properties/authz_properties.qnt
+    strategy: batch
+    max_steps: 1
+    timeout_ms: 120000
+    heap_mb: 12000
+    constants:
+      Accounts: 4
+      MaxSafeTimestamp: 9007199254740991
+    bound_rationale: >-
+      Apalache bounded symbolic search up to 1 symbolic step over the declared constants; at 2
+      steps this model exceeded the per-model time budget during Phase 4 sizing, so the
+      smaller bound is recorded honestly. Bounded evidence, not an unbounded proof.
+  component_rules:
+    model: protocol/component_rules.qnt
+    property_module: properties/component_rules_properties.qnt
+    strategy: batch
+    max_steps: 1
+    timeout_ms: 120000
+    heap_mb: 12000
+    constants: {}
+    bound_rationale: >-
+      Apalache bounded symbolic search up to 1 symbolic step over the declared constants; at 2
+      steps this model exceeded the per-model time budget during Phase 4 sizing, so the
+      smaller bound is recorded honestly. Bounded evidence, not an unbounded proof.
+  components:
+    model: protocol/components.qnt
+    property_module: properties/components_properties.qnt
+    strategy: batch
+    max_steps: 2
+    timeout_ms: 120000
+    heap_mb: 4000
+    constants:
+      AllComponents: 4
+    bound_rationale: >-
+      Apalache bounded symbolic search checks every configured initialization and step
+      execution up to 2 symbolic steps over the declared constants; deeper bounds exceeded the
+      per-model time budget during Phase 4 sizing. Bounded evidence, not an unbounded proof.
+  convergence:
+    model: protocol/convergence.qnt
+    property_module: properties/convergence_properties.qnt
+    strategy: per_property
+    max_steps: 1
+    timeout_ms: 180000
+    heap_mb: 8000
+    constants:
+      MaxRewind: 5
+      clients: 2
+      Accounts: 4
+    bound_rationale: >-
+      Each expected-pass predicate is checked individually with Apalache up to 1 symbolic step
+      over the declared constants; grouped and deeper runs exceeded the per-model time budget
+      during Phase 4 sizing. The two registered expected-falsified findings are checked
+      separately by TLC on the generated TLA+ with focused wrappers. Bounded evidence, not an
+      unbounded proof.
+  convergence_policy:
+    model: protocol/convergence_policy.qnt
+    property_module: properties/convergence_policy_properties.qnt
+    strategy: batch
+    max_steps: 2
+    timeout_ms: 120000
+    heap_mb: 4000
+    constants: {}
+    bound_rationale: >-
+      Apalache bounded symbolic search checks every initialization and step execution up to 2
+      symbolic steps over the declared empty constants; deeper bounds exceeded the per-model
+      time budget during Phase 4 sizing. Bounded evidence, not an unbounded proof.
+  durability:
+    model: protocol/durability.qnt
+    property_module: properties/durability_properties.qnt
+    strategy: batch
+    max_steps: 1
+    timeout_ms: 120000
+    heap_mb: 12000
+    constants: {}
+    bound_rationale: >-
+      Apalache bounded symbolic search up to 1 symbolic step over the declared constants; at 2
+      steps this model exceeded the per-model time budget during Phase 4 sizing, so the
+      smaller bound is recorded honestly. Bounded evidence, not an unbounded proof.
+  encrypted_media:
+    model: protocol/encrypted_media.qnt
+    property_module: properties/encrypted_media_properties.qnt
+    strategy: batch
+    max_steps: 2
+    timeout_ms: 120000
+    heap_mb: 4000
+    constants: {}
+    bound_rationale: >-
+      Apalache bounded symbolic search checks every initialization and step execution up to 2
+      symbolic steps over the declared empty constants; deeper bounds exceeded the per-model
+      time budget during Phase 4 sizing. Bounded evidence, not an unbounded proof.
+  foundation_rules:
+    model: protocol/foundation_rules.qnt
+    property_module: properties/foundation_rules_properties.qnt
+    strategy: batch
+    max_steps: 2
+    timeout_ms: 120000
+    heap_mb: 4000
+    constants: {}
+    bound_rationale: >-
+      Apalache bounded symbolic search checks every initialization and step execution up to 2
+      symbolic steps over the declared empty constants; deeper bounds exceeded the per-model
+      time budget during Phase 4 sizing. Bounded evidence, not an unbounded proof.
+  group_component_policies:
+    model: protocol/group_component_policies.qnt
+    property_module: properties/group_component_policies_properties.qnt
+    strategy: batch
+    max_steps: 2
+    timeout_ms: 120000
+    heap_mb: 4000
+    constants: {}
+    bound_rationale: >-
+      Apalache bounded symbolic search checks every initialization and step execution up to 2
+      symbolic steps over the declared empty constants; deeper bounds exceeded the per-model
+      time budget during Phase 4 sizing. Bounded evidence, not an unbounded proof.
+  group_setup:
+    model: protocol/group_setup.qnt
+    property_module: properties/group_setup_properties.qnt
+    strategy: batch
+    max_steps: 2
+    timeout_ms: 120000
+    heap_mb: 4000
+    constants:
+      CipherSuites: 3
+      SettingSources: 4
+    bound_rationale: >-
+      Apalache bounded symbolic search checks every initialization and step execution up to 2
+      symbolic steps over the declared constants; deeper bounds exceeded the per-model time
+      budget during Phase 4 sizing. Bounded evidence, not an unbounded proof.
+  group_state:
+    model: protocol/group_state.qnt
+    property_module: properties/group_state_properties.qnt
+    strategy: batch
+    max_steps: 2
+    timeout_ms: 120000
+    heap_mb: 4000
+    constants:
+      lifecycle_states: 7
+      ConvergenceStatuses: 4
+      RepairPaths: 3
+    bound_rationale: >-
+      Apalache bounded symbolic search checks every initialization and step execution up to 2
+      symbolic steps over the declared constants; deeper bounds exceeded the per-model time
+      budget during Phase 4 sizing. Bounded evidence, not an unbounded proof.
+  identity:
+    model: protocol/identity.qnt
+    property_module: properties/identity_properties.qnt
+    strategy: batch
+    max_steps: 2
+    timeout_ms: 120000
+    heap_mb: 4000
+    constants:
+      ProofComponents: 2
+      OtherFeatures: 2
+    bound_rationale: >-
+      Apalache bounded symbolic search checks every initialization and step execution up to 2
+      symbolic steps over the declared constants; deeper bounds exceeded the per-model time
+      budget during Phase 4 sizing. Bounded evidence, not an unbounded proof.
+  inbound:
+    model: protocol/inbound.qnt
+    property_module: properties/inbound_properties.qnt
+    strategy: batch
+    max_steps: 2
+    timeout_ms: 120000
+    heap_mb: 4000
+    constants:
+      MaxRewind: 5
+    bound_rationale: >-
+      Apalache bounded symbolic search checks every initialization and step execution up to 2
+      symbolic steps over the declared constants; deeper bounds exceeded the per-model time
+      budget during Phase 4 sizing. Bounded evidence, not an unbounded proof.
+  keypackages:
+    model: protocol/keypackages.qnt
+    property_module: properties/keypackages_properties.qnt
+    strategy: batch
+    max_steps: 0
+    timeout_ms: 120000
+    heap_mb: 12000
+    constants:
+      classical: 1
+      pq: 32
+    bound_rationale: >-
+      Apalache checks the registered invariants over all symbolic initial states at max_steps
+      0. Even one transition step exhausted the time budget in Phase 4 sizing (a grouped
+      1-step run exceeded 300 s; a single predicate at 1 step was still exploring after 100 s)
+      and TLC depth 1 exceeded 3 minutes with more than 2 million states still queued.
+      max_steps 0 is the largest bound that completes within budget and is recorded honestly;
+      it does not explore transitions. Bounded evidence, not an unbounded proof.
+  lifecycle:
+    model: protocol/lifecycle.qnt
+    property_module: properties/lifecycle_properties.qnt
+    strategy: batch
+    max_steps: 2
+    timeout_ms: 120000
+    heap_mb: 4000
+    constants:
+      lifecycle_states: 7
+    bound_rationale: >-
+      Apalache bounded symbolic search checks every initialization and step execution up to 2
+      symbolic steps over the declared constants; deeper bounds exceeded the per-model time
+      budget during Phase 4 sizing. Bounded evidence, not an unbounded proof.
+  member_departure:
+    model: protocol/member_departure.qnt
+    property_module: properties/member_departure_properties.qnt
+    strategy: batch
+    max_steps: 1
+    timeout_ms: 120000
+    heap_mb: 12000
+    constants: {}
+    bound_rationale: >-
+      Apalache bounded symbolic search up to 1 symbolic step over the declared constants; at 2
+      steps this model exceeded the per-model time budget during Phase 4 sizing, so the
+      smaller bound is recorded honestly. Bounded evidence, not an unbounded proof.
+  nostr_routing:
+    model: protocol/nostr_routing.qnt
+    property_module: properties/nostr_routing_properties.qnt
+    strategy: batch
+    max_steps: 1
+    timeout_ms: 120000
+    heap_mb: 12000
+    constants: {}
+    bound_rationale: >-
+      Apalache bounded symbolic search up to 1 symbolic step over the declared constants; at 2
+      steps this model exceeded the per-model time budget during Phase 4 sizing, so the
+      smaller bound is recorded honestly. Bounded evidence, not an unbounded proof.
+  nostr_transport_delivery:
+    model: protocol/nostr_transport_delivery.qnt
+    property_module: properties/nostr_transport_delivery_properties.qnt
+    strategy: batch
+    max_steps: 2
+    timeout_ms: 120000
+    heap_mb: 4000
+    constants: {}
+    bound_rationale: >-
+      Apalache bounded symbolic search checks every initialization and step execution up to 2
+      symbolic steps over the declared empty constants; deeper bounds exceeded the per-model
+      time budget during Phase 4 sizing. Bounded evidence, not an unbounded proof.
+  nostr_transport_envelope:
+    model: protocol/nostr_transport_envelope.qnt
+    property_module: properties/nostr_transport_envelope_properties.qnt
+    strategy: batch
+    max_steps: 2
+    timeout_ms: 120000
+    heap_mb: 4000
+    constants: {}
+    bound_rationale: >-
+      Apalache bounded symbolic search checks every initialization and step execution up to 2
+      symbolic steps over the declared empty constants; deeper bounds exceeded the per-model
+      time budget during Phase 4 sizing. Bounded evidence, not an unbounded proof.
+  payload_encoding:
+    model: protocol/payload_encoding.qnt
+    property_module: properties/payload_properties.qnt
+    strategy: batch
+    max_steps: 2
+    timeout_ms: 120000
+    heap_mb: 4000
+    constants: {}
+    bound_rationale: >-
+      Apalache bounded symbolic search checks every initialization and step execution up to 2
+      symbolic steps over the declared empty constants; deeper bounds exceeded the per-model
+      time budget during Phase 4 sizing. Bounded evidence, not an unbounded proof.
+  publication:
+    model: protocol/publication.qnt
+    property_module: properties/publication.qnt
+    strategy: batch
+    max_steps: 2
+    timeout_ms: 120000
+    heap_mb: 4000
+    constants: {}
+    bound_rationale: >-
+      Apalache bounded symbolic search checks every initialization and step execution up to 2
+      symbolic steps over the declared empty constants; deeper bounds exceeded the per-model
+      time budget during Phase 4 sizing. Bounded evidence, not an unbounded proof.
+  reinit:
+    model: protocol/reinit.qnt
+    property_module: properties/reinit_properties.qnt
+    strategy: batch
+    max_steps: 2
+    timeout_ms: 120000
+    heap_mb: 4000
+    constants:
+      MaxOfferLifetime: 7261200
+      Classical: 1
+      PQ: 32
+    bound_rationale: >-
+      Apalache bounded symbolic search checks every initialization and step execution up to 2
+      symbolic steps over the declared constants; deeper bounds exceeded the per-model time
+      budget during Phase 4 sizing. Bounded evidence, not an unbounded proof.
+  retained_history:
+    model: protocol/retained_history.qnt
+    property_module: properties/retained_properties.qnt
+    strategy: batch
+    max_steps: 2
+    timeout_ms: 120000
+    heap_mb: 4000
+    constants:
+      MaxRewind: 5
+      AppPayloadPastEpochLimit: 5
+    bound_rationale: >-
+      Apalache bounded symbolic search checks every initialization and step execution up to 2
+      symbolic steps over the declared constants; deeper bounds exceeded the per-model time
+      budget during Phase 4 sizing. Bounded evidence, not an unbounded proof.
+  welcome:
+    model: protocol/welcome.qnt
+    property_module: properties/welcome_properties.qnt
+    strategy: batch
+    max_steps: 2
+    timeout_ms: 120000
+    heap_mb: 4000
+    constants:
+      MaxEntries: 2
+    bound_rationale: >-
+      Apalache bounded symbolic search checks every initialization and step execution up to 2
+      symbolic steps over the declared constants; deeper bounds exceeded the per-model time
+      budget during Phase 4 sizing. Bounded evidence, not an unbounded proof.
+findings:
+  P-CONV-DEPTH-01:
+    model: convergence
+    tool: tlc
+    wrapper: tla/properties/ConvergenceDepthFinding.tla
+    config: tla/cfg/modelcheck/convergence-depth-finding.cfg
+    max_depth: 12
+    timeout_ms: 120000
+    heap_mb: 4000
+    bound_rationale: >-
+      TLC explores the generated convergence TLA+ from the model init under the
+      focused witness action sequence in ConvergenceDepthFinding.tla to depth 12.
+      The finding is reachable at trace state 8 (addBranch(BranchReversal),
+      deliverBranch, startPass, admitBranch, cutoff, resolve, applySelected);
+      depth 12 leaves margin and the counterexample trace is a valid model trace,
+      so its existence refutes P-CONV-DEPTH-01 in the bounded model.
+  P-CONV-PART-01:
+    model: convergence
+    tool: tlc
+    wrapper: tla/properties/ConvergencePartitionFinding.tla
+    config: tla/cfg/modelcheck/convergence-partition-finding.cfg
+    max_depth: 12
+    timeout_ms: 120000
+    heap_mb: 4000
+    bound_rationale: >-
+      TLC explores the generated convergence TLA+ from initPartition under
+      partitionStep to depth 12. Two deliveries to each client partition the same
+      retained input, reaching quiescence with different canonical chains at trace
+      state 8; the counterexample trace is a valid model trace, so its existence
+      refutes P-CONV-PART-01 in the bounded model.

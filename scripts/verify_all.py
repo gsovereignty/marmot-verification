@@ -256,6 +256,7 @@ def build_aggregate_specs(root: Path):
         ("CHECK-REGRESSION-LEDGER", "regression-ledger", ["python3", "scripts/generate_regressions.py", "--check", "--json"], 120000),
         ("CHECK-MUTATION-GATE", "mutation-gate", ["python3", "scripts/mutation_gate.py", "--json", "--jobs", "8", "--timeout", "60"], 1800000),
         ("CHECK-INVARIANTS", "invariant-checks", ["python3", "scripts/invariant_checks.py", "--json", "--jobs", "8"], 2400000),
+        ("CHECK-BOUNDED-MODELCHECK", "bounded-modelcheck", ["python3", "scripts/bounded_modelcheck.py", "--json", "--jobs", "4"], 1800000),
         ("CHECK-TLA-DRIFT", "tla-drift", ["python3", "scripts/generate_tla.py", "--check", "--json"], 300000),
     ]
     specs = []
@@ -450,6 +451,52 @@ def execute_check(root: Path, spec: dict, baseline: dict, inputs: dict, inputs_d
             else:
                 bounds["explored_states"] = {"models_compiled": obj.get("model_count") or 0,
                                              "tla_generated": obj.get("tla_generated_count") or 0}
+    elif kind == "bounded-modelcheck":
+        obj, perr = _parse_json_output(r)
+        if r.get("timed_out"):
+            outcome = "inconclusive"
+            failure_reason = "timeout"
+        elif not r.get("ran"):
+            outcome = "unsupported"
+            failure_reason = r.get("error") or "tool not run"
+        elif perr or obj is None:
+            outcome = "failed"
+            failure_reason = perr or "invalid_output"
+            truncated = perr == "truncated_output"
+        else:
+            parsed = obj
+            details = obj
+            cand = obj.get("outcome")
+            outcome = cand if cand in ("passed", "failed", "inconclusive", "unsupported") else "failed"
+            if outcome == "passed" and (r.get("exit_code") != 0 or obj.get("ok") is not True
+                                        or obj.get("partial") is True):
+                outcome = "failed"
+            if outcome != "passed":
+                errs = obj.get("errors") or obj.get("expected_outcome_mismatches") or []
+                failure_reason = (errs[0] if errs else
+                                  ("partial_check" if obj.get("partial") else "bounded_modelcheck_" + outcome))
+            models_obj = obj.get("models") if isinstance(obj.get("models"), dict) else {}
+            results_obj = obj.get("results") if isinstance(obj.get("results"), dict) else {}
+            bound_values = []
+            for rec in results_obj.values():
+                b = (rec or {}).get("bound") if isinstance(rec, dict) else {}
+                if isinstance(b, dict):
+                    for key in ("max_steps", "max_depth"):
+                        if isinstance(b.get(key), int):
+                            bound_values.append(b[key])
+            bounds["constants"] = {
+                "config": obj.get("config"),
+                "models_checked": sorted(models_obj.keys()),
+                "max_steps_per_model": {k: (v or {}).get("max_steps") for k, v in sorted(models_obj.items())
+                                        if isinstance(v, dict)},
+            }
+            bounds["max_depth"] = max(bound_values) if bound_values else 0
+            bounds["explored_states"] = {
+                "properties_checked": obj.get("property_count") or 0,
+                "outcome_counts": obj.get("outcome_counts") or {},
+                "tlc_findings": sum(1 for rec in results_obj.values()
+                                    if isinstance(rec, dict) and rec.get("tool") == "tlc"),
+            }
     elif kind == "modelcheck":
         obj, perr = _parse_json_output(r)
         if r.get("timed_out"):

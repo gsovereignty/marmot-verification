@@ -44,8 +44,8 @@ module convergence_properties {
   // effective depth, quorum, witness score, privileged-before-ordinary,
   // lower committer, lower digest.
   pure def propKey(snap: int -> Branch, c: Branch, forkEp: int): int = {
-    val counts = (forkEp + 1).to(c.tip_epoch)
-      .filter(ep => ep + AppPayloadPastEpochLimit >= c.tip_epoch)
+    val counts = Set(0, 1, 2, 3, 4, 5).map(o => c.tip_epoch - o)
+      .filter(ep => ep > forkEp)
       .map(ep => (ep, propSenders(snap, c, ep).size()))
     val score = counts.fold(0, (acc, p) =>
       acc + (if (p._2 > WitnessQuorumSendersPerEpoch) WitnessQuorumSendersPerEpoch else p._2))

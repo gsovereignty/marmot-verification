@@ -1455,3 +1455,76 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
   `P-CONV-PART-01`) matched their declared expected outcomes.
   `report_digest` `1d3c122a4cef0bc3818c0ee57993cf7806fa9893fae67741742c32c0f9cb9a0e`,
   `bundle_manifest_digest` `d4f8b53e1971bafef52dbf0fd4a04d4f98fbc676f3197fedf1a36287c22ace40`.
+
+
+### Work item 19: Phase 4 bounded exhaustive model checking
+
+**Changes**
+
+- Added `scripts/bounded_modelcheck.py` and registered it in
+  `scripts/verify_all.py` as aggregate check `CHECK-BOUNDED-MODELCHECK`
+  (timeout 1800000 ms, `--jobs 4`), so no retired model-checking script was
+  revived. The new check runs `quint verify --backend apalache` on the Quint
+  models/property modules and TLC on focused findings from
+  `tla/generated/<model>.tla`.
+- Added `tla/cfg/modelcheck.yaml`: schema version 1, per-model constants from
+  `tla/cfg/bounds.yaml`, per-model max steps, timeout, heap, batching strategy
+  and an explicit honest-bound rationale. Added finding entries and wrappers
+  `tla/properties/ConvergenceDepthFinding.tla`,
+  `tla/properties/ConvergencePartitionFinding.tla` with configs under
+  `tla/cfg/modelcheck/`.
+- Refactored the Quint models so bounded model checking is supported without
+  changing modeled semantics under the declared bounds:
+  `protocol/app_witness.qnt`, `protocol/convergence.qnt`,
+  `protocol/components.qnt` (constant offset windows and pure initial-state
+  definition), with property modules `properties/app_witness_properties.qnt`,
+  `properties/components_properties.qnt`,
+  `properties/convergence_properties.qnt`, `properties/retained_properties.qnt`
+  updated accordingly, and regenerated `tla/generated/app_witness.tla`,
+  `tla/generated/components.tla`, `tla/generated/convergence.tla`.
+- Updated `spec/mutant-targets.yaml` for the refactored witness-window guard
+  and raised the `convergence` timeout in `tla/cfg/bounds.yaml` to 180000 ms.
+- Wired the new check into evidence validation and reporting:
+  `scripts/validate_evidence.py` validates the result schema, tool versions,
+  model/result coverage against `spec/properties.yaml`, per-model constants and
+  bounds agreement, TLC wrapper/config presence and contents, observed trace
+  state, outcome counts and expected outcomes; `scripts/report.py` adds a
+  bounded-modelcheck section to the report; `scripts/hermetic.py` now includes
+  `tla/properties/*.tla` and `tla/support/*.tla` in hashed inputs.
+- Per-property results record tool, version, exact bound (max steps and
+  constants for Apalache; max depth, wrapper, config and constants for TLC),
+  outcome, result and wall time. Derived constant windows preserve the
+  modeled bounds, and the smaller step bounds used for infeasible models are
+  recorded explicitly with rationale rather than silently dropped: max_steps 2
+  for 23 models, 1 for heavy models (`authz`, `component_rules`,
+  `durability`, `member_departure`, `nostr_routing`, `convergence`) and 0 for
+  `keypackages` (observed grouped 1-step >300 s, single >100 s, TLC depth 1
+  >3 min and >2M states queued). Timeout or OOM is classified
+  `inconclusive`, never a pass.
+- Wall-time durations in per-property results are deterministic strings
+  (`elapsed: <secs>s`) normalized to `<DURATION>` in hashed evidence;
+  observed numeric timings are narrative only.
+
+**Validation state**
+
+- Full `scripts/bounded_modelcheck.py --json --jobs 4`: `ok: true`,
+  `partial: false`, outcome `passed`, 353 properties across 30 models:
+  351 passed, 2 expected-falsified findings reproduced (`P-CONV-DEPTH-01`,
+  `P-CONV-PART-01` via TLC trace state 8), 0 unexpected outcomes, 0
+  expected-outcome mismatches, 0 errors. Slowest properties in that run:
+  `P-CONV-ORDER-01` 75.4 s, `P-CONV-LIVE-01`, `P-CONV-AGREE-01`,
+  `P-CONV-FORK-01` and convergence properties around 53-87 s; TLC focused
+  findings about 1-4 s each.
+- `validate_evidence._validate_bounded_modelcheck_result` accepted the run
+  with 0 errors; tool version strings read `quint 0.35.1 / apalache 0.62.4`
+  and `tla2tools 1.7.4 / TLC2 Version 2.19`.
+- `generate_tla.py --check --json`: ok, 30/30 generated with no drift;
+  `property_checks.py --json`: ok; `property_checks.py --self-test`: ok;
+  `validate_bounds.py --json`: ok, 30 models, 353 mapped properties;
+  `validate_evidence.py --self-test`: ok.
+
+**Not done in this work item**
+
+- Inductive invariants, unbounded Lean proofs, TLA liveness wrappers and the
+  Phase 4 property evidence-class schema/report update remain for subsequent
+  work items. Per-property reported class stays conservative until then.

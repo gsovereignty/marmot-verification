@@ -111,26 +111,26 @@ module components {
     s' = s.with("registered", registered).with("always_owned", alwaysOwned)
   }
 
-  action init = all {
-    s' = {
-      leaves: Set("a0", "a1"),
-      blank_leaves: Set("b0"),
-      support: Map("a0" -> Set("c1", "c2"), "a1" -> Set("c1", "c2", "c3"), "b0" -> Set()),
-      registered: Set(),
-      always_owned: Set(),
-      required: Set("c1"),
-      ever_required: Set("c1"),
-      entries: Map("c1" -> 1),
-      updates: Map(),
-      outcomes: Map(),
-      applied_updates: Set(),
-      commit_log: List(),
-      activation_log: List(),
-      leaf_rejections: 0,
-      last_outcome: "initialized",
-      nextId: 1
-    }
+  pure def initialCore: CState = {
+    leaves: Set("a0", "a1"),
+    blank_leaves: Set("b0"),
+    support: Map("a0" -> Set("c1", "c2"), "a1" -> Set("c1", "c2", "c3"), "b0" -> Set()),
+    registered: Set(),
+    always_owned: Set(),
+    required: Set("c1"),
+    ever_required: Set("c1"),
+    entries: Map("c1" -> 1),
+    updates: Map(),
+    outcomes: Map(),
+    applied_updates: Set(),
+    commit_log: List(),
+    activation_log: List(),
+    leaf_rejections: 0,
+    last_outcome: "initialized",
+    nextId: 1
   }
+
+  action init = s' = initialCore
 
   action attemptActivate(id: str): bool = {
     val outcome = activationOutcome(s, id)

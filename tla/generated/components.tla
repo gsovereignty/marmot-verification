@@ -50,6 +50,30 @@ applyEntry(entries_293, u_293) ==
 ownerRuleApplies(st_161, comp_161) ==
   comp_161 \in st_161["always_owned"] \/ comp_161 \in st_161["required"]
 
+(*
+  @type: (() => { activation_log: Seq({ blank: Set(Str), component: Str, leaves: Set(Str), outcome: Str, parent_required: Set(Str), support: (Str -> Set(Str)) }), always_owned: Set(Str), applied_updates: Set(Int), blank_leaves: Set(Str), commit_log: Seq({ after: (Str -> Int), before: (Str -> Int), ops: Set(Int), parent_required: Set(Str), required_after: Set(Str), valid: Bool }), entries: (Str -> Int), ever_required: Set(Str), last_outcome: Str, leaf_rejections: Int, leaves: Set(Str), nextId: Int, outcomes: (Int -> Str), registered: Set(Str), required: Set(Str), support: (Str -> Set(Str)), updates: (Int -> { component: Str, id: Int, op: Str, owner_valid: Bool, value: Int }) });
+*)
+initialCore ==
+  [leaves |-> { "a0", "a1" },
+    blank_leaves |-> {"b0"},
+    support |->
+      SetAsFun({ <<"a0", { "c1", "c2" }>>,
+        <<"a1", { "c1", "c2", "c3" }>>,
+        <<"b0", {}>> }),
+    registered |-> {},
+    always_owned |-> {},
+    required |-> {"c1"},
+    ever_required |-> {"c1"},
+    entries |-> SetAsFun({<<"c1", 1>>}),
+    updates |-> SetAsFun({}),
+    outcomes |-> SetAsFun({}),
+    applied_updates |-> {},
+    commit_log |-> <<>>,
+    activation_log |-> <<>>,
+    leaf_rejections |-> 0,
+    last_outcome |-> "initialized",
+    nextId |-> 1]
+
 VARIABLE
   (*
     @type: { activation_log: Seq({ blank: Set(Str), component: Str, leaves: Set(Str), outcome: Str, parent_required: Set(Str), support: (Str -> Set(Str)) }), always_owned: Set(Str), applied_updates: Set(Int), blank_leaves: Set(Str), commit_log: Seq({ after: (Str -> Int), before: (Str -> Int), ops: Set(Int), parent_required: Set(Str), required_after: Set(Str), valid: Bool }), entries: (Str -> Int), ever_required: Set(Str), last_outcome: Str, leaf_rejections: Int, leaves: Set(Str), nextId: Int, outcomes: (Int -> Str), registered: Set(Str), required: Set(Str), support: (Str -> Set(Str)), updates: (Int -> { component: Str, id: Int, op: Str, owner_valid: Bool, value: Int }) };
@@ -107,39 +131,19 @@ configure(registered_351, alwaysOwned_351) ==
 (*
   @type: (() => Bool);
 *)
-init ==
-  s
-      = [leaves |-> { "a0", "a1" },
-        blank_leaves |-> {"b0"},
-        support |->
-          SetAsFun({ <<"a0", { "c1", "c2" }>>,
-            <<"a1", { "c1", "c2", "c3" }>>,
-            <<"b0", {}>> }),
-        registered |-> {},
-        always_owned |-> {},
-        required |-> {"c1"},
-        ever_required |-> {"c1"},
-        entries |-> SetAsFun({<<"c1", 1>>}),
-        updates |-> SetAsFun({}),
-        outcomes |-> SetAsFun({}),
-        applied_updates |-> {},
-        commit_log |-> <<>>,
-        activation_log |-> <<>>,
-        leaf_rejections |-> 0,
-        last_outcome |-> "initialized",
-        nextId |-> 1]
+init == s = initialCore
 
 (*
   @type: ((Str) => Bool);
 *)
-removeLeaf(leaf_678) ==
-  leaf_678 \in s["leaves"]
+removeLeaf(leaf_680) ==
+  leaf_680 \in s["leaves"]
     /\ Cardinality(s["leaves"]) > 1
     /\ s'
       := [
         [
-          [ s EXCEPT !["leaves"] = s["leaves"] \ {leaf_678} ] EXCEPT
-            !["blank_leaves"] = s["blank_leaves"] \union {leaf_678}
+          [ s EXCEPT !["leaves"] = s["leaves"] \ {leaf_680} ] EXCEPT
+            !["blank_leaves"] = s["blank_leaves"] \union {leaf_680}
         ] EXCEPT
           !["last_outcome"] = "leaf_removed"
       ]
@@ -147,9 +151,9 @@ removeLeaf(leaf_678) ==
 (*
   @type: ((Str, Set(Str)) => Bool);
 *)
-setSupport(leaf_558, comps_558) ==
-  LET (*@type: (() => Bool); *) ok == s["required"] \subseteq comps_558 IN
-  leaf_558 \in s["leaves"]
+setSupport(leaf_560, comps_560) ==
+  LET (*@type: (() => Bool); *) ok == s["required"] \subseteq comps_560 IN
+  leaf_560 \in s["leaves"]
     /\ s'
       := [
         [
@@ -168,9 +172,9 @@ setSupport(leaf_558, comps_558) ==
                 __quint_var7 == DOMAIN __quint_var6
                 IN
                 [
-                  __quint_var8 \in {leaf_558} \union __quint_var7 |->
-                    IF __quint_var8 = leaf_558
-                    THEN comps_558
+                  __quint_var8 \in {leaf_560} \union __quint_var7 |->
+                    IF __quint_var8 = leaf_560
+                    THEN comps_560
                     ELSE (__quint_var6)[__quint_var8]
                 ]
                 ELSE s["support"]
@@ -185,9 +189,9 @@ setSupport(leaf_558, comps_558) ==
 (*
   @type: ((Str, Set(Str)) => Bool);
 *)
-addLeaf(slot_639, comps_639) ==
-  LET (*@type: (() => Bool); *) ok == s["required"] \subseteq comps_639 IN
-  slot_639 \in s["blank_leaves"]
+addLeaf(slot_641, comps_641) ==
+  LET (*@type: (() => Bool); *) ok == s["required"] \subseteq comps_641 IN
+  slot_641 \in s["blank_leaves"]
     /\ s'
       := [
         [
@@ -196,11 +200,11 @@ addLeaf(slot_639, comps_639) ==
               [
                 s EXCEPT
                   !["leaves"] =
-                    IF ok THEN s["leaves"] \union {slot_639} ELSE s["leaves"]
+                    IF ok THEN s["leaves"] \union {slot_641} ELSE s["leaves"]
               ] EXCEPT
                 !["blank_leaves"] =
                   IF ok
-                  THEN s["blank_leaves"] \ {slot_639}
+                  THEN s["blank_leaves"] \ {slot_641}
                   ELSE s["blank_leaves"]
             ] EXCEPT
               !["support"] =
@@ -216,9 +220,9 @@ addLeaf(slot_639, comps_639) ==
                 __quint_var10 == DOMAIN __quint_var9
                 IN
                 [
-                  __quint_var11 \in {slot_639} \union __quint_var10 |->
-                    IF __quint_var11 = slot_639
-                    THEN comps_639
+                  __quint_var11 \in {slot_641} \union __quint_var10 |->
+                    IF __quint_var11 = slot_641
+                    THEN comps_641
                     ELSE (__quint_var9)[__quint_var11]
                 ]
                 ELSE s["support"]
@@ -257,29 +261,29 @@ randomLeafChange ==
 (*
   @type: (((Int -> { component: Str, id: Int, op: Str, owner_valid: Bool, value: Int })) => Bool);
 *)
-submitCommit(ops_888) ==
+submitCommit(ops_890) ==
   LET (*
     @type: (() => Set(Str));
   *)
-  components == { (ops_888[k_693]["component"]): k_693 \in DOMAIN ops_888 }
+  components == { (ops_890[k_695]["component"]): k_695 \in DOMAIN ops_890 }
   IN
   LET (*
     @type: (() => Bool);
   *)
-  duplicate == Cardinality((components)) < Cardinality((DOMAIN ops_888))
+  duplicate == Cardinality((components)) < Cardinality((DOMAIN ops_890))
   IN
   LET (*
     @type: (() => (Int -> Str));
   *)
   opOutcomes ==
-    [ k_714 \in DOMAIN ops_888 |-> updateOutcome(s, ops_888[k_714]) ]
+    [ k_716 \in DOMAIN ops_890 |-> updateOutcome(s, ops_890[k_716]) ]
   IN
   LET (*
     @type: (() => Bool);
   *)
   valid ==
     ~duplicate
-      /\ (\A k_726 \in DOMAIN ops_888: outcomeApplies((opOutcomes)[k_726]))
+      /\ (\A k_728 \in DOMAIN ops_890: outcomeApplies((opOutcomes)[k_728]))
   IN
   LET (*
     @type: (() => (Str -> Int));
@@ -289,24 +293,24 @@ submitCommit(ops_888) ==
     THEN (LET (*
       @type: (((Str -> Int), Int) => (Str -> Int));
     *)
-    __QUINT_LAMBDA1(acc_743, k_743) == applyEntry(acc_743, ops_888[k_743])
+    __QUINT_LAMBDA1(acc_745, k_745) == applyEntry(acc_745, ops_890[k_745])
     IN
-    ApaFoldSet(__QUINT_LAMBDA1, s["entries"], (DOMAIN ops_888)))
+    ApaFoldSet(__QUINT_LAMBDA1, s["entries"], (DOMAIN ops_890)))
     ELSE s["entries"]
   IN
   LET (*
     @type: (() => { after: (Str -> Int), before: (Str -> Int), ops: Set(Int), parent_required: Set(Str), required_after: Set(Str), valid: Bool });
   *)
   rec ==
-    [ops |-> DOMAIN ops_888,
+    [ops |-> DOMAIN ops_890,
       valid |-> valid,
       parent_required |-> s["required"],
       required_after |-> s["required"],
       before |-> s["entries"],
       after |-> newEntries]
   IN
-  Cardinality((DOMAIN ops_888)) > 0
-    /\ (\A k_787 \in DOMAIN ops_888: ~(k_787 \in DOMAIN (s["updates"])))
+  Cardinality((DOMAIN ops_890)) > 0
+    /\ (\A k_789 \in DOMAIN ops_890: ~(k_789 \in DOMAIN (s["updates"])))
     /\ s'
       := [
         [
@@ -319,11 +323,11 @@ submitCommit(ops_888) ==
                       (LET (*
                         @type: (((Int -> { component: Str, id: Int, op: Str, owner_valid: Bool, value: Int }), Int) => (Int -> { component: Str, id: Int, op: Str, owner_valid: Bool, value: Int }));
                       *)
-                      __QUINT_LAMBDA2(acc_807, k_807) ==
+                      __QUINT_LAMBDA2(acc_809, k_809) ==
                         LET (*
                           @type: (() => (Int -> { component: Str, id: Int, op: Str, owner_valid: Bool, value: Int }));
                         *)
-                        __quint_var15 == acc_807
+                        __quint_var15 == acc_809
                         IN
                         LET (*
                           @type: (() => Set(Int));
@@ -331,23 +335,23 @@ submitCommit(ops_888) ==
                         __quint_var16 == DOMAIN __quint_var15
                         IN
                         [
-                          __quint_var17 \in {k_807} \union __quint_var16 |->
-                            IF __quint_var17 = k_807
-                            THEN ops_888[k_807]
+                          __quint_var17 \in {k_809} \union __quint_var16 |->
+                            IF __quint_var17 = k_809
+                            THEN ops_890[k_809]
                             ELSE (__quint_var15)[__quint_var17]
                         ]
                       IN
-                      ApaFoldSet(__QUINT_LAMBDA2, s["updates"], (DOMAIN ops_888)))
+                      ApaFoldSet(__QUINT_LAMBDA2, s["updates"], (DOMAIN ops_890)))
                 ] EXCEPT
                   !["outcomes"] =
                     (LET (*
                       @type: (((Int -> Str), Int) => (Int -> Str));
                     *)
-                    __QUINT_LAMBDA3(acc_827, k_827) ==
+                    __QUINT_LAMBDA3(acc_829, k_829) ==
                       LET (*
                         @type: (() => (Int -> Str));
                       *)
-                      __quint_var18 == acc_827
+                      __quint_var18 == acc_829
                       IN
                       LET (*
                         @type: (() => Set(Int));
@@ -355,19 +359,19 @@ submitCommit(ops_888) ==
                       __quint_var19 == DOMAIN __quint_var18
                       IN
                       [
-                        __quint_var20 \in {k_827} \union __quint_var19 |->
-                          IF __quint_var20 = k_827
+                        __quint_var20 \in {k_829} \union __quint_var19 |->
+                          IF __quint_var20 = k_829
                           THEN IF duplicate
                           THEN "invalid_duplicate_operation"
-                          ELSE (opOutcomes)[k_827]
+                          ELSE (opOutcomes)[k_829]
                           ELSE (__quint_var18)[__quint_var20]
                       ]
                     IN
-                    ApaFoldSet(__QUINT_LAMBDA3, s["outcomes"], (DOMAIN ops_888)))
+                    ApaFoldSet(__QUINT_LAMBDA3, s["outcomes"], (DOMAIN ops_890)))
               ] EXCEPT
                 !["applied_updates"] =
                   IF valid
-                  THEN s["applied_updates"] \union DOMAIN ops_888
+                  THEN s["applied_updates"] \union DOMAIN ops_890
                   ELSE s["applied_updates"]
             ] EXCEPT
               !["commit_log"] = Append(s["commit_log"], (rec))
@@ -381,10 +385,10 @@ submitCommit(ops_888) ==
             (LET (*
               @type: ((Int, Int) => Int);
             *)
-            __QUINT_LAMBDA4(acc_876, k_876) ==
-              IF k_876 >= acc_876 THEN k_876 + 1 ELSE acc_876
+            __QUINT_LAMBDA4(acc_878, k_878) ==
+              IF k_878 >= acc_878 THEN k_878 + 1 ELSE acc_878
             IN
-            ApaFoldSet(__QUINT_LAMBDA4, s["nextId"], (DOMAIN ops_888)))
+            ApaFoldSet(__QUINT_LAMBDA4, s["nextId"], (DOMAIN ops_890)))
       ]
 
 (*
@@ -395,13 +399,13 @@ q_init == init
 (*
   @type: ((Str) => Bool);
 *)
-attemptActivate(id_503) ==
-  LET (*@type: (() => Str); *) outcome == activationOutcome(s, id_503) IN
+attemptActivate(id_505) ==
+  LET (*@type: (() => Str); *) outcome == activationOutcome(s, id_505) IN
   LET (*
     @type: (() => { blank: Set(Str), component: Str, leaves: Set(Str), outcome: Str, parent_required: Set(Str), support: (Str -> Set(Str)) });
   *)
   rec ==
-    [component |-> id_503,
+    [component |-> id_505,
       outcome |-> outcome,
       leaves |-> s["leaves"],
       blank |-> s["blank_leaves"],
@@ -416,12 +420,12 @@ attemptActivate(id_503) ==
               [ s EXCEPT !["last_outcome"] = outcome ] EXCEPT
                 !["required"] =
                   IF outcome = "activated"
-                  THEN s["required"] \union {id_503}
+                  THEN s["required"] \union {id_505}
                   ELSE s["required"]
             ] EXCEPT
               !["ever_required"] =
                 IF outcome = "activated"
-                THEN s["ever_required"] \union {id_503}
+                THEN s["ever_required"] \union {id_505}
                 ELSE s["ever_required"]
           ] EXCEPT
             !["entries"] =
@@ -437,8 +441,8 @@ attemptActivate(id_503) ==
               __quint_var13 == DOMAIN __quint_var12
               IN
               [
-                __quint_var14 \in {id_503} \union __quint_var13 |->
-                  IF __quint_var14 = id_503
+                __quint_var14 \in {id_505} \union __quint_var13 |->
+                  IF __quint_var14 = id_505
                   THEN 0
                   ELSE (__quint_var12)[__quint_var14]
               ]

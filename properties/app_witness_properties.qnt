@@ -17,8 +17,9 @@ module app_witness_properties {
     sc.witness_ids.filter(mid => s.msgs.get(mid).valid_payload and s.msgs.get(mid).branch == sc.branch)
 
   // convergence.md L257, L287-290: branch epochs inside the window measured from the tip
+  pure val CountableEpochOffsets: Set[int] = Set(0, 1, 2, 3, 4, 5)
   pure def countableEpochs(sc: Score): Set[int] =
-    (sc.fork_epoch + 1).to(sc.tip_epoch).filter(ep => sc.tip_epoch - ep <= 5)
+    CountableEpochOffsets.map(o => sc.tip_epoch - o).filter(ep => ep > sc.fork_epoch)
 
   // distinct accounts with a valid witness at epoch ep
   def accountsAt(sc: Score, ep: int): Set[str] =

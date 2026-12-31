@@ -24,7 +24,7 @@ ASSURANCE_EVIDENCE_CLASSES = {"proved-under-assumptions", "model-checked-bounded
 NON_CLAIMS = [
     "A passing 'quint' property check executes one hand-written trace witness and evaluates the predicate at that trace's final state; it is trace-witness evidence, not model checking and not assurance.",
     "CHECK-INVARIANTS runs quotient 'quint run --invariant' bounded random simulation over each model's step relation (finite sample/step budget, deterministic seed). No violation found is bounded-simulation-invariant evidence, not an exhaustive or universal proof, and it does not count as assurance.",
-    "TLA+ under tla/generated is compile-checked for drift against protocol/*.qnt (CHECK-TLA-DRIFT). Legacy TLC/Apalache/liveness configurations under tla/cfg are retired and are not run or counted as evidence.",
+    "TLA+ under tla/generated is compile-checked for drift against protocol/*.qnt (CHECK-TLA-DRIFT). Legacy M1-M4 TLC/Apalache/liveness configurations under tla/cfg/M* are retired and are not run. CHECK-BOUNDED-MODELCHECK runs bounded Apalache on Quint and TLC focused finding wrappers declared in tla/cfg/modelcheck.yaml; bounded results carry no universal claim and are not unbounded proofs.",
     "The reference-oracle self-test validates the repository's reference oracle and adapter classification contracts against generated traces; no live MDK/Android/iOS/TypeScript implementation is exercised, so this is not implementation conformance evidence.",
     "Evidence bundles use self-consistent SHA-256 hashes only; they are not digitally signed. Re-execution (verify-all/verify-evidence and release-bundle --check default) is the integrity defence against a fully consistent rewrite.",
     "Lean/Tamarin results carry explicit assumptions and are outside the active verify_all pipeline; computational/post-quantum security and metadata privacy remain outside scope unless separately specified and proved.",
@@ -117,6 +117,47 @@ def _bounded_simulation_section(bundle: Path, manifests: dict):
         "expected_outcome_mismatches": details.get("expected_outcome_mismatches") or [],
         "errors": details.get("errors") or [],
         "results": details.get("results") or {},
+    }
+
+
+def _bounded_modelcheck_section(bundle: Path, manifests: dict):
+    m = manifests.get("CHECK-BOUNDED-MODELCHECK")
+    if not m:
+        return None
+    res = _read_result(bundle, m) or {}
+    details = res.get("details") if isinstance(res.get("details"), dict) else {}
+    results = details.get("results") if isinstance(details.get("results"), dict) else {}
+    rows = {}
+    for pid, r in sorted(results.items()):
+        if not isinstance(r, dict):
+            continue
+        rows[pid] = {
+            "tool": r.get("tool"),
+            "version": r.get("version"),
+            "outcome": r.get("outcome"),
+            "expected_outcome": r.get("expected_outcome"),
+            "result": r.get("result"),
+            "model": r.get("model"),
+            "property_module": r.get("property_module"),
+            "formal_predicate": r.get("formal_predicate"),
+            "bound": r.get("bound"),
+            "wall_time": r.get("wall_time"),
+        }
+    return {
+        "check_id": "CHECK-BOUNDED-MODELCHECK",
+        "outcome": (m.get("result") or {}).get("outcome"),
+        "expected_outcome": (m.get("result") or {}).get("expected_outcome"),
+        "checker": details.get("checker"),
+        "universal_claim": details.get("universal_claim"),
+        "bounded_evidence": details.get("bounded_evidence"),
+        "config": details.get("config"),
+        "tools": details.get("tools") or {},
+        "models": details.get("models") or {},
+        "property_count": details.get("property_count"),
+        "outcome_counts": details.get("outcome_counts") or {},
+        "expected_outcome_mismatches": details.get("expected_outcome_mismatches") or [],
+        "errors": details.get("errors") or [],
+        "results": rows,
     }
 
 
@@ -461,6 +502,7 @@ def build_report(root: Path = ROOT, bundle: Path | None = None, baseline: dict |
     # ---- bounded invariant simulation, TLA drift; legacy modelchecking retired ----
     model_checking = None
     bounded_invariant_simulation = _bounded_simulation_section(bundle, manifests)
+    bounded_modelcheck = _bounded_modelcheck_section(bundle, manifests)
     tla_generation = _tla_generation_section(bundle, manifests)
 
     # ---- findings and counterexamples ----
@@ -585,6 +627,7 @@ def build_report(root: Path = ROOT, bundle: Path | None = None, baseline: dict |
         "checks": check_rows,
         "model_checking": model_checking,
         "bounded_invariant_simulation": bounded_invariant_simulation,
+        "bounded_modelcheck": bounded_modelcheck,
         "tla_generation": tla_generation,
         "counterexamples": sorted(counterexamples, key=lambda x: (x["property_id"], x["path"])),
         "implementation_adapters": dict(sorted(adapter_rows.items())),
@@ -685,6 +728,34 @@ def _render_bounded_evidence(lines, report: dict):
         lines.append("")
         lines.append("This is deterministic bounded random simulation over each model's `step` relation. "
                      "'No violation found' is not exhaustive model checking and is not a universal claim or assurance.")
+        lines.append("")
+    bmc = report.get("bounded_modelcheck")
+    if bmc:
+        lines.append("## Bounded exhaustive model checking")
+        lines.append("")
+        lines.append(f"- Check: CHECK-BOUNDED-MODELCHECK outcome `{bmc.get('outcome')}` (expected `{bmc.get('expected_outcome')}`)")
+        lines.append(f"- Checker: `{bmc.get('checker')}`; config `{bmc.get('config')}`; "
+                     f"universal_claim={bmc.get('universal_claim')}; bounded_evidence={bmc.get('bounded_evidence')}")
+        tools = bmc.get("tools") or {}
+        lines.append(f"- Tools: quint `{(tools.get('quint') or {}).get('version')}`, "
+                     f"apalache `{(tools.get('apalache') or {}).get('version')}`, "
+                     f"tlc `{(tools.get('tlc') or {}).get('version')}`")
+        lines.append(f"- Properties checked: {bmc.get('property_count')}; outcome counts: {bmc.get('outcome_counts')}")
+        lines.append(f"- Expected-outcome mismatches: {bmc.get('expected_outcome_mismatches') or 'none'}; "
+                     f"errors: {bmc.get('errors') or 'none'}")
+        lines.append("")
+        lines.append("| Model | Strategy | Max steps | Timeout ms | Heap MB | Bound rationale |")
+        lines.append("|---|---|---|---|---|---|")
+        for name, rec in sorted((bmc.get("models") or {}).items()):
+            if not isinstance(rec, dict):
+                continue
+            lines.append(f"| {name} | {rec.get('strategy')} | {rec.get('max_steps')} | "
+                         f"{rec.get('timeout_ms')} | {rec.get('heap_mb')} | {rec.get('bound_rationale')} |")
+        lines.append("")
+        lines.append("Each property is reported with its tool, version, per-model bound, result and wall time. "
+                     "Apalache checks are bounded to the declared symbolic steps; TLC focused wrappers search "
+                     "the generated TLA+ to the declared depth. Timeouts or out-of-memory results are "
+                     "inconclusive and never passes.")
         lines.append("")
     tla = report.get("tla_generation")
     if tla:

@@ -3,35 +3,35 @@
 EXTENDS Integers, Sequences, FiniteSets, TLC, Apalache, Variants
 
 (*
+  @type: (() => Set(Int));
+*)
+WitnessWindowOffsets == { 0, 1, 2, 3, 4, 5 }
+
+(*
   @type: (() => Set(Str));
 *)
 WAccounts == { "a0", "a1", "a2", "a3" }
 
 (*
-  @type: (({ branch: Int, effective_depth: Int, fork_epoch: Int, quorum: Bool, raw_depth: Int, score: Int, tip_committer: Int, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witness_ids: Set(Int) }, { branch: Int, effective_depth: Int, fork_epoch: Int, quorum: Bool, raw_depth: Int, score: Int, tip_committer: Int, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witness_ids: Set(Int) }) => Bool);
-*)
-beats(a_407, b_407) ==
-  IF a_407["effective_depth"] /= b_407["effective_depth"]
-  THEN a_407["effective_depth"] > b_407["effective_depth"]
-  ELSE IF a_407["quorum"] /= b_407["quorum"]
-  THEN a_407["quorum"]
-  ELSE IF a_407["score"] /= b_407["score"]
-  THEN a_407["score"] > b_407["score"]
-  ELSE IF a_407["tip_priority"] /= b_407["tip_priority"]
-  THEN a_407["tip_priority"] < b_407["tip_priority"]
-  ELSE IF a_407["tip_committer"] /= b_407["tip_committer"]
-  THEN a_407["tip_committer"] < b_407["tip_committer"]
-  ELSE a_407["tip_digest"] < b_407["tip_digest"]
-
-(*
-  @type: (({ eligible: Bool, fork_epoch: Int, id: Int, tip_committer: Int, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set(Int) }) => Set(Int));
-*)
-wBranchEpochs(b_70) == b_70["fork_epoch"] + 1 .. b_70["tip_epoch"]
-
-(*
   @type: (({ eligible: Bool, fork_epoch: Int, id: Int, tip_committer: Int, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set(Int) }) => Int);
 *)
-rawDepthRule(b_88) == b_88["tip_epoch"] - b_88["fork_epoch"]
+rawDepthRule(b_106) == b_106["tip_epoch"] - b_106["fork_epoch"]
+
+(*
+  @type: (({ branch: Int, effective_depth: Int, fork_epoch: Int, quorum: Bool, raw_depth: Int, score: Int, tip_committer: Int, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witness_ids: Set(Int) }, { branch: Int, effective_depth: Int, fork_epoch: Int, quorum: Bool, raw_depth: Int, score: Int, tip_committer: Int, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witness_ids: Set(Int) }) => Bool);
+*)
+beats(a_425, b_425) ==
+  IF a_425["effective_depth"] /= b_425["effective_depth"]
+  THEN a_425["effective_depth"] > b_425["effective_depth"]
+  ELSE IF a_425["quorum"] /= b_425["quorum"]
+  THEN a_425["quorum"]
+  ELSE IF a_425["score"] /= b_425["score"]
+  THEN a_425["score"] > b_425["score"]
+  ELSE IF a_425["tip_priority"] /= b_425["tip_priority"]
+  THEN a_425["tip_priority"] < b_425["tip_priority"]
+  ELSE IF a_425["tip_committer"] /= b_425["tip_committer"]
+  THEN a_425["tip_committer"] < b_425["tip_committer"]
+  ELSE a_425["tip_digest"] < b_425["tip_digest"]
 
 (*
   @type: (() => Int);
@@ -70,25 +70,34 @@ Ordinary == 1
 MaxWitnessOverrideDepth == 1
 
 (*
+  @type: (({ eligible: Bool, fork_epoch: Int, id: Int, tip_committer: Int, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set(Int) }) => Set(Int));
+*)
+wBranchEpochs(b_88) ==
+  {
+    ep_86 \in { (b_88["tip_epoch"] - o_78): o_78 \in WitnessWindowOffsets }:
+      ep_86 > b_88["fork_epoch"]
+  }
+
+(*
   @type: (({ eligible: Bool, fork_epoch: Int, id: Int, tip_committer: Int, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set(Int) }, (Int -> { branch: Int, branch_epoch: Int, id: Int, sender_account: Str, sender_leaf: Int, valid_payload: Bool }), Int) => Set(Str));
 *)
-qualifyingAccountsAt(b_169, msgs_169, ep_169) ==
+qualifyingAccountsAt(b_187, msgs_187, ep_187) ==
   {
-    (msgs_169[mid_167]["sender_account"]):
-      mid_167 \in
+    (msgs_187[mid_185]["sender_account"]):
+      mid_185 \in
         {
-          mid_159 \in
-            { mid_108 \in b_169["witnesses"]: mid_108 \in DOMAIN msgs_169 }:
+          mid_177 \in
+            { mid_126 \in b_187["witnesses"]: mid_126 \in DOMAIN msgs_187 }:
             LET (*
               @type: (() => { branch: Int, branch_epoch: Int, id: Int, sender_account: Str, sender_leaf: Int, valid_payload: Bool });
             *)
-            w == msgs_169[mid_159]
+            w == msgs_187[mid_177]
             IN
-            (((((w)["valid_payload"] /\ (w)["branch"] = b_169["id"])
-                    /\ (w)["branch_epoch"] = ep_169)
-                  /\ (w)["branch_epoch"] > b_169["fork_epoch"])
-                /\ (w)["branch_epoch"] <= b_169["tip_epoch"])
-              /\ b_169["tip_epoch"] - (w)["branch_epoch"]
+            (((((w)["valid_payload"] /\ (w)["branch"] = b_187["id"])
+                    /\ (w)["branch_epoch"] = ep_187)
+                  /\ (w)["branch_epoch"] > b_187["fork_epoch"])
+                /\ (w)["branch_epoch"] <= b_187["tip_epoch"])
+              /\ b_187["tip_epoch"] - (w)["branch_epoch"]
                 <= AppPayloadPastEpochLimit
         }
   }
@@ -107,11 +116,11 @@ init ==
 (*
   @type: ((Int, Int, Int, Bool, Int, Int) => Bool);
 *)
-addBranch(id_499, forkEp_499, tipEp_499, eligible_499, priority_499, committer_499) ==
-  ~(id_499 \in DOMAIN (s["branches"]))
-    /\ forkEp_499 >= 1
-    /\ tipEp_499 > forkEp_499
-    /\ (priority_499 = Privileged \/ priority_499 = Ordinary)
+addBranch(id_517, forkEp_517, tipEp_517, eligible_517, priority_517, committer_517) ==
+  ~(id_517 \in DOMAIN (s["branches"]))
+    /\ forkEp_517 >= 1
+    /\ tipEp_517 > forkEp_517
+    /\ (priority_517 = Privileged \/ priority_517 = Ordinary)
     /\ s'
       := [
         [
@@ -128,36 +137,36 @@ addBranch(id_499, forkEp_499, tipEp_499, eligible_499, priority_499, committer_4
               __quint_var1 == DOMAIN __quint_var0
               IN
               [
-                __quint_var2 \in {id_499} \union __quint_var1 |->
-                  IF __quint_var2 = id_499
-                  THEN [id |-> id_499,
-                    fork_epoch |-> forkEp_499,
-                    tip_epoch |-> tipEp_499,
-                    eligible |-> eligible_499,
-                    tip_priority |-> priority_499,
-                    tip_committer |-> committer_499,
-                    tip_digest |-> id_499,
+                __quint_var2 \in {id_517} \union __quint_var1 |->
+                  IF __quint_var2 = id_517
+                  THEN [id |-> id_517,
+                    fork_epoch |-> forkEp_517,
+                    tip_epoch |-> tipEp_517,
+                    eligible |-> eligible_517,
+                    tip_priority |-> priority_517,
+                    tip_committer |-> committer_517,
+                    tip_digest |-> id_517,
                     witnesses |-> {}]
                   ELSE (__quint_var0)[__quint_var2]
               ]
         ] EXCEPT
           !["nextId"] =
-            IF id_499 >= s["nextId"] THEN id_499 + 1 ELSE s["nextId"]
+            IF id_517 >= s["nextId"] THEN id_517 + 1 ELSE s["nextId"]
       ]
 
 (*
   @type: (({ branch: Int, branch_epoch: Int, id: Int, sender_account: Str, sender_leaf: Int, valid_payload: Bool }) => Bool);
 *)
-addWitnessMsg(w_596) ==
+addWitnessMsg(w_614) ==
   LET (*
     @type: (() => { eligible: Bool, fork_epoch: Int, id: Int, tip_committer: Int, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set(Int) });
   *)
-  b == s["branches"][w_596["branch"]]
+  b == s["branches"][w_614["branch"]]
   IN
-  w_596["branch"] \in DOMAIN (s["branches"])
-    /\ w_596["sender_account"] \in WAccounts
-    /\ ~(w_596["id"] \in DOMAIN (s["msgs"]))
-    /\ ~(w_596["id"] \in DOMAIN (s["branches"]))
+  w_614["branch"] \in DOMAIN (s["branches"])
+    /\ w_614["sender_account"] \in WAccounts
+    /\ ~(w_614["id"] \in DOMAIN (s["msgs"]))
+    /\ ~(w_614["id"] \in DOMAIN (s["branches"]))
     /\ s'
       := [
         [
@@ -175,9 +184,9 @@ addWitnessMsg(w_596) ==
                 __quint_var4 == DOMAIN __quint_var3
                 IN
                 [
-                  __quint_var5 \in {w_596["id"]} \union __quint_var4 |->
-                    IF __quint_var5 = w_596["id"]
-                    THEN w_596
+                  __quint_var5 \in {w_614["id"]} \union __quint_var4 |->
+                    IF __quint_var5 = w_614["id"]
+                    THEN w_614
                     ELSE (__quint_var3)[__quint_var5]
                 ]
           ] EXCEPT
@@ -193,37 +202,37 @@ addWitnessMsg(w_596) ==
               __quint_var7 == DOMAIN __quint_var6
               IN
               [
-                __quint_var8 \in {w_596["branch"]} \union __quint_var7 |->
-                  IF __quint_var8 = w_596["branch"]
+                __quint_var8 \in {w_614["branch"]} \union __quint_var7 |->
+                  IF __quint_var8 = w_614["branch"]
                   THEN [
                     (b) EXCEPT
-                      !["witnesses"] = (b)["witnesses"] \union {w_596["id"]}
+                      !["witnesses"] = (b)["witnesses"] \union {w_614["id"]}
                   ]
                   ELSE (__quint_var6)[__quint_var8]
               ]
         ] EXCEPT
           !["nextId"] =
-            IF w_596["id"] >= s["nextId"] THEN w_596["id"] + 1 ELSE s["nextId"]
+            IF w_614["id"] >= s["nextId"] THEN w_614["id"] + 1 ELSE s["nextId"]
       ]
 
 (*
   @type: (({ eligible: Bool, fork_epoch: Int, id: Int, tip_committer: Int, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set(Int) }, (Int -> { branch: Int, branch_epoch: Int, id: Int, sender_account: Str, sender_leaf: Int, valid_payload: Bool })) => Int);
 *)
-qualifyingEpochsRule(b_237, msgs_237) ==
+qualifyingEpochsRule(b_255, msgs_255) ==
   Cardinality({
-    ep_234 \in wBranchEpochs(b_237):
-      Cardinality((qualifyingAccountsAt(b_237, msgs_237, ep_234)))
+    ep_252 \in wBranchEpochs(b_255):
+      Cardinality((qualifyingAccountsAt(b_255, msgs_255, ep_252)))
         >= WitnessQuorumSendersPerEpoch
   })
 
 (*
   @type: (({ eligible: Bool, fork_epoch: Int, id: Int, tip_committer: Int, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set(Int) }, (Int -> { branch: Int, branch_epoch: Int, id: Int, sender_account: Str, sender_leaf: Int, valid_payload: Bool }), Int) => Int);
 *)
-epochWitnessScoreRule(b_193, msgs_193, ep_193) ==
+epochWitnessScoreRule(b_211, msgs_211, ep_211) ==
   LET (*
     @type: (() => Int);
   *)
-  c == Cardinality((qualifyingAccountsAt(b_193, msgs_193, ep_193)))
+  c == Cardinality((qualifyingAccountsAt(b_211, msgs_211, ep_211)))
   IN
   IF c < WitnessQuorumSendersPerEpoch THEN c ELSE WitnessQuorumSendersPerEpoch
 
@@ -267,43 +276,43 @@ q_init == init
 (*
   @type: (({ eligible: Bool, fork_epoch: Int, id: Int, tip_committer: Int, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set(Int) }, (Int -> { branch: Int, branch_epoch: Int, id: Int, sender_account: Str, sender_leaf: Int, valid_payload: Bool })) => Bool);
 *)
-quorumMetRule(b_251, msgs_251) ==
-  qualifyingEpochsRule(b_251, msgs_251) >= WitnessQuorumEpochs
+quorumMetRule(b_269, msgs_269) ==
+  qualifyingEpochsRule(b_269, msgs_269) >= WitnessQuorumEpochs
 
 (*
   @type: (({ eligible: Bool, fork_epoch: Int, id: Int, tip_committer: Int, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set(Int) }, (Int -> { branch: Int, branch_epoch: Int, id: Int, sender_account: Str, sender_leaf: Int, valid_payload: Bool })) => Int);
 *)
-witnessScoreRule(b_215, msgs_215) ==
+witnessScoreRule(b_233, msgs_233) ==
   (LET (*
     @type: ((Int, Int) => Int);
   *)
-  __QUINT_LAMBDA0(acc_213, ep_213) ==
-    acc_213 + epochWitnessScoreRule(b_215, msgs_215, ep_213)
+  __QUINT_LAMBDA0(acc_231, ep_231) ==
+    acc_231 + epochWitnessScoreRule(b_233, msgs_233, ep_231)
   IN
-  ApaFoldSet(__QUINT_LAMBDA0, 0, (wBranchEpochs(b_215))))
+  ApaFoldSet(__QUINT_LAMBDA0, 0, (wBranchEpochs(b_233))))
 
 (*
   @type: (({ eligible: Bool, fork_epoch: Int, id: Int, tip_committer: Int, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set(Int) }, (Int -> { branch: Int, branch_epoch: Int, id: Int, sender_account: Str, sender_leaf: Int, valid_payload: Bool })) => Int);
 *)
-effectiveDepthRule(b_269, msgs_269) ==
-  rawDepthRule(b_269)
-    + (IF quorumMetRule(b_269, msgs_269) THEN MaxWitnessOverrideDepth ELSE 0)
+effectiveDepthRule(b_287, msgs_287) ==
+  rawDepthRule(b_287)
+    + (IF quorumMetRule(b_287, msgs_287) THEN MaxWitnessOverrideDepth ELSE 0)
 
 (*
   @type: (({ eligible: Bool, fork_epoch: Int, id: Int, tip_committer: Int, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set(Int) }, (Int -> { branch: Int, branch_epoch: Int, id: Int, sender_account: Str, sender_leaf: Int, valid_payload: Bool })) => { branch: Int, effective_depth: Int, fork_epoch: Int, quorum: Bool, raw_depth: Int, score: Int, tip_committer: Int, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witness_ids: Set(Int) });
 *)
-scoreOf(b_322, msgs_322) ==
-  [branch |-> b_322["id"],
-    fork_epoch |-> b_322["fork_epoch"],
-    tip_epoch |-> b_322["tip_epoch"],
-    raw_depth |-> rawDepthRule(b_322),
-    quorum |-> quorumMetRule(b_322, msgs_322),
-    score |-> witnessScoreRule(b_322, msgs_322),
-    effective_depth |-> effectiveDepthRule(b_322, msgs_322),
-    tip_priority |-> b_322["tip_priority"],
-    tip_committer |-> b_322["tip_committer"],
-    tip_digest |-> b_322["tip_digest"],
-    witness_ids |-> b_322["witnesses"]]
+scoreOf(b_340, msgs_340) ==
+  [branch |-> b_340["id"],
+    fork_epoch |-> b_340["fork_epoch"],
+    tip_epoch |-> b_340["tip_epoch"],
+    raw_depth |-> rawDepthRule(b_340),
+    quorum |-> quorumMetRule(b_340, msgs_340),
+    score |-> witnessScoreRule(b_340, msgs_340),
+    effective_depth |-> effectiveDepthRule(b_340, msgs_340),
+    tip_priority |-> b_340["tip_priority"],
+    tip_committer |-> b_340["tip_committer"],
+    tip_digest |-> b_340["tip_digest"],
+    witness_ids |-> b_340["witnesses"]]
 
 (*
   @type: (() => Bool);
@@ -313,22 +322,22 @@ selectBest ==
     @type: (() => Set(Int));
   *)
   candidates ==
-    { bid_611 \in DOMAIN (s["branches"]): s["branches"][bid_611]["eligible"] }
+    { bid_629 \in DOMAIN (s["branches"]): s["branches"][bid_629]["eligible"] }
   IN
   LET (*
     @type: (() => (Int -> { branch: Int, effective_depth: Int, fork_epoch: Int, quorum: Bool, raw_depth: Int, score: Int, tip_committer: Int, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witness_ids: Set(Int) }));
   *)
   scores ==
-    [ bid_628 \in candidates |-> scoreOf(s["branches"][bid_628], s["msgs"]) ]
+    [ bid_646 \in candidates |-> scoreOf(s["branches"][bid_646], s["msgs"]) ]
   IN
   LET (*
     @type: (() => Set(Int));
   *)
   winners ==
     {
-      bid_648 \in candidates:
-        \A o_646 \in candidates:
-          o_646 = bid_648 \/ beats((scores)[bid_648], (scores)[o_646])
+      bid_666 \in candidates:
+        \A o_664 \in candidates:
+          o_664 = bid_666 \/ beats((scores)[bid_666], (scores)[o_664])
     }
   IN
   LET (*
@@ -338,7 +347,7 @@ selectBest ==
     (LET (*
       @type: ((Int, Int) => Int);
     *)
-    __QUINT_LAMBDA1(acc_656, bid_656) == bid_656
+    __QUINT_LAMBDA1(acc_674, bid_674) == bid_674
     IN
     ApaFoldSet(__QUINT_LAMBDA1, 0, (winners)))
   IN

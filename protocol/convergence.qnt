@@ -47,8 +47,15 @@ module convergence {
   pure val CanonicalAdmins: Set[str] = Set("a0")
   pure val PreRemovalMembers: Set[str] = Set("a0", "a1", "a2")
 
+  // Constant-window epochs: modeled branches have 1..7 commits after the fork
+  // (addBranch/random/prepared/witness specs); offsets cover that range so Apalache
+  // sees constant integer ranges.
+  pure val BranchEpochOffsets: Set[int] = Set(1, 2, 3, 4, 5, 6, 7)
+  pure val CanonPathOffsets: Set[int] = Set(1, 2, 3, 4, 5, 6)
+  pure val WindowOffsets: Set[int] = Set(0, 1, 2, 3, 4, 5)
+  pure val WitnessEpochOffsets: Set[int] = Set(0, 1, 2, 3, 4, 5, 6, 7, 8)
   pure def ownCommitIds(id: int, forkEp: int, tipEp: int): Set[int] =
-    (forkEp + 1).to(tipEp).map(e => id * 1000 + e)
+    BranchEpochOffsets.map(k => forkEp + k).filter(e => e <= tipEp).map(e => id * 1000 + e)
 
   // The original canonical chain: epochs 1..6, tip commit is the privileged
   // admin removal of a2 by a0.
@@ -104,7 +111,7 @@ module convergence {
   // Every commit on the path from genesis to the chain tip.
   pure def pathCommits(b: Branch): Set[int] =
     if (b.id == CanonId) b.commits
-    else 1.to(b.fork_epoch).map(e => CanonId * 1000 + e).union(b.commits)
+    else CanonPathOffsets.filter(k => k <= b.fork_epoch).map(k => CanonId * 1000 + k).union(b.commits)
 
   // convergence.md "Candidate branches": fork_epoch is the epoch where the
   // branch diverged from retained canonical state.
@@ -135,7 +142,7 @@ module convergence {
   }
 
   pure def scoredEpochs(c: Branch, forkEp: int): Set[int] =
-    (forkEp + 1).to(c.tip_epoch).filter(ep => c.tip_epoch - ep <= AppPayloadPastEpochLimit)
+    WindowOffsets.map(o => c.tip_epoch - o).filter(ep => ep > forkEp)
 
   pure def epochWitnessScore(canon: Branch, c: Branch, ep: int): int = {
     val n = chainWitnessSenders(canon, c, ep).size()
@@ -405,7 +412,8 @@ module convergence {
   action addRandomWitness = {
     nondet bid = s.branches.keys().oneOf()
     nondet sender = Accounts.oneOf()
-    nondet ep = s.branches.get(bid).fork_epoch.to(s.branches.get(bid).tip_epoch + 1).oneOf()
+    nondet ep = WitnessEpochOffsets.map(k => s.branches.get(bid).fork_epoch + k)
+      .filter(e => e <= s.branches.get(bid).tip_epoch + 1).oneOf()
     nondet valid = Set(true, true, false).oneOf()
     all {
       s.nextId < 450,

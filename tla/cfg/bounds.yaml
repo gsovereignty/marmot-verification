@@ -133,7 +133,7 @@ models:
     bounds:
       max_samples: 2000
       max_steps: 20
-    timeout_ms: 120000
+    timeout_ms: 180000
     property_ids:
     - P-CONV-AGREE-01
     - P-CONV-CLOCK-01

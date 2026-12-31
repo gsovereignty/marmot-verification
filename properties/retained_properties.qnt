@@ -59,8 +59,8 @@ module retained_history_properties {
     // five epochs of the candidate tip
     s.witnesses.keys().forall(id => {
       val w = s.witnesses.get(id)
-      val countable = (w.fork_epoch + 1).to(w.candidate_tip).intersect((w.candidate_tip - 5).to(w.candidate_tip))
-      w.counted == countable.contains(w.mls_epoch)
+      w.counted == (w.mls_epoch > w.fork_epoch and w.mls_epoch <= w.candidate_tip and
+        w.candidate_tip - w.mls_epoch <= 5)
     })
   }
 
