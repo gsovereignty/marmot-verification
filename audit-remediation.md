@@ -768,3 +768,59 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
 - 413 `verified` normative obligations still have no owning property (area 6
   continues with member-departure, then the remaining convergence/retained-history,
   encoding/component/feature/transport areas).
+
+
+### Work item 8: member departure
+
+**Changes**
+
+- Added `protocol/member_departure.qnt` with an event-sourced member-departure
+  slice over 17 recorded event lists (account commit, receiver partial-removal,
+  SelfRemove creation, leave start, Leaving-state actions, cancel, SelfRemove
+  Commit scheduling, jitter isolation, publish failure, commit authorization,
+  alternative retention, release, lowest-digest selection, SelfRemove-only Commit
+  validation, device removal by another same-account leaf, removal realization and
+  removed-copy behavior).
+- Added 17 safety properties (`P-DEP-ACCOUNT-01`, `P-DEP-CREATE-01`,
+  `P-DEP-LEAVE-START-01`, `P-DEP-LEAVING-01`, `P-DEP-ADMIN-01`,
+  `P-DEP-CANCEL-01`, `P-DEP-COMMIT-SCHED-01`, `P-DEP-JITTER-01`,
+  `P-DEP-PUBLISH-FAIL-01`, `P-DEP-AUTH-COMMIT-01`, `P-DEP-RETAIN-01`,
+  `P-DEP-RELEASE-01`, `P-DEP-SELECT-01`, `P-DEP-VALIDATE-01`,
+  `P-DEP-DEVICE-01`, `P-DEP-REALIZE-01`, `P-DEP-REMOVED-01`) in
+  `properties/member_departure_properties.qnt` with independent expected-rule
+  helpers, non-vacuity predicates and witness runs covering all 48 verified
+  obligations of `protocol-core/member-departure.md` (43 newly attached).
+- Added assumption `A-MEMBER-DEPARTURE` with upstream citations to
+  `spec/assumptions.yaml`; added the `member_departure` bounds entry and
+  regenerated `tla/generated/member_departure.tla`.
+- Attached all 43 newly owned verified obligations in
+  `spec/obligations-triage.yaml`; regenerated `spec/obligations.yaml`,
+  `spec/properties.yaml` ownership and `spec/claims.yaml`.
+- Added 17 primary mutants (`MUT-DEP-*`) to `spec/mutant-targets.yaml`.
+- Regenerated `reports/coverage-report.md` from the updated registries.
+
+**Validation state**
+
+- `quint typecheck` passed for the model and property module; all 17 witness runs
+  pass.
+- `generate_spec_artifacts.py`: verified obligations 665, owned by property 295
+  (was 252; +43), normatively uncovered 0.
+- `property_checks.py --json`: ok, 0 errors (190 properties, 186 active, 189
+  mutants, 35 negative controls). `validate_bounds.py --json`: ok, 18 models,
+  187 mapped properties. `model_typecheck.py --json`: ok.
+- `generate_tla.py --write/--check`: 18/18 generated, no drift.
+  `generate_scenarios.py --check` / `generate_regressions.py --check`: no drift.
+- Bounded simulation (`quint run --max-samples 2000 --max-steps 20`, seeds 7, 11,
+  20261231) over all 17 new properties and their 17 non-vacuity predicates: 102
+  predicate/seed runs (51 property + 51 non-vacuity reachability), 0 property
+  violations, 0 unreached non-vacuity predicates.
+- `mutation_gate.py --json --jobs 8 --timeout 60`: passed, all 189 mutants killed
+  (187 property mutants + 2 model-repair controls), 0 survived. Full
+  `invariant_checks.py` is re-run at the Phase 3 exit gate and as part of the final
+  verify.
+
+**Not done in this work item**
+
+- 370 `verified` normative obligations still have no owning property (area 7
+  continues with the remaining convergence and retained-history obligations, then
+  the application-message/encoding/wire/component/feature/transport areas).

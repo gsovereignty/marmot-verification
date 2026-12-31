@@ -6739,3 +6739,770 @@ properties:
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
+- property_id: P-DEP-ACCOUNT-01
+  title: Account removal includes every current leaf in one Commit; receivers never reject partial account removal
+  kind: safety
+  statement_formal: A client removing an account from a group includes a Remove for every current leaf with that account identity
+    in one Commit (and removes the accounts admins entry in the same Commit when the account is an active admin), so the account
+    is never left partly removed; a receiver cannot know the committers intent and MUST NOT reject a Commit for removing only
+    some of an accounts leaves, treating it as a device removal (protocol-core/member-departure.md L25-L46).
+  owning_obligation_ids:
+  - protocol-core/member-departure.md#accounts-with-several-devices@L31-L32/1
+  - protocol-core/member-departure.md#accounts-with-several-devices@L35-L37/2
+  model: protocol/member_departure.qnt
+  property_module: properties/member_departure_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DEP_ACCOUNT_01
+  nonvacuity_predicate: NV_P_DEP_ACCOUNT_01
+  nonvacuity_predicates:
+  - NV_P_DEP_ACCOUNT_01
+  witness_run: PropertyWitness_P_DEP_ACCOUNT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - account_commit_events
+    - receiver_events
+    - removes_account
+    - current_leaves
+    - account_is_admin
+    - removes_only_some_leaves
+    - normal_mls_valid
+    - schedules
+    scope: witness
+  assumptions:
+  - A-MEMBER-DEPARTURE
+  negative_control: MUT-DEP-ACCOUNT-01
+  expected_falsification: An account removal Commit omits a current leaf or splits leaves across Commits, omits the admin
+    entry, or a receiver rejects a Commit only for removing some of an accounts leaves.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
+      finite template lists; MLS proposal/commit bytes, signatures, transport and UI presentation are abstracted, bounded
+      simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DEP-CREATE-01
+  title: 'SelfRemove creation: current member only, invalid for active admin source epoch, departing admin off admin list
+    first'
+  kind: safety
+  statement_formal: A current member MAY create a SelfRemove proposal for itself; a SelfRemove proposal whose sender is an
+    active admin in its authenticated source-epoch state is invalid; a departing admins account MUST be off the admin list
+    in canonical state before the client creates a SelfRemove proposal (protocol-core/member-departure.md L48-L57).
+  owning_obligation_ids:
+  - protocol-core/member-departure.md#behavior@L50-L50/1
+  - protocol-core/member-departure.md#behavior@L52-L54/21
+  - protocol-core/member-departure.md#behavior@L56-L57/3
+  model: protocol/member_departure.qnt
+  property_module: properties/member_departure_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DEP_CREATE_01
+  nonvacuity_predicate: NV_P_DEP_CREATE_01
+  nonvacuity_predicates:
+  - NV_P_DEP_CREATE_01
+  witness_run: PropertyWitness_P_DEP_CREATE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - create_events
+    - current_member
+    - departing_admin
+    - on_admin_list_canonical
+    - targets_authenticated_sender
+    - sender_active_admin_source_epoch
+    - schedules
+    scope: witness
+  assumptions:
+  - A-MEMBER-DEPARTURE
+  negative_control: MUT-DEP-CREATE-01
+  expected_falsification: A SelfRemove proposal is created by a non-member, while the account is on the admin list, or with
+    a sender that is an active admin in its authenticated source-epoch state.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
+      finite template lists; MLS proposal/commit bytes, signatures, transport and UI presentation are abstracted, bounded
+      simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DEP-LEAVE-START-01
+  title: Admin-policy removal valid only with another admin; last admin designates before leaving; last-admin leave never
+    accepted
+  kind: safety
+  statement_formal: An admin-policy update removing a departing account is valid only while at least one other active admin
+    remains, the last active admin MUST designate another admin before leaving, and the client MUST NOT accept a leave for
+    an account that canonical state makes the last active admin (protocol-core/member-departure.md L58-L63).
+  owning_obligation_ids:
+  - protocol-core/member-departure.md#behavior@L58-L60/4
+  - protocol-core/member-departure.md#behavior@L60-L61/5
+  model: protocol/member_departure.qnt
+  property_module: properties/member_departure_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DEP_LEAVE_START_01
+  nonvacuity_predicate: NV_P_DEP_LEAVE_START_01
+  nonvacuity_predicates:
+  - NV_P_DEP_LEAVE_START_01
+  witness_run: PropertyWitness_P_DEP_LEAVE_START_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - leave_events
+    - canonical_last_active_admin
+    - designated_another_before_accept
+    - another_active_admin_remains
+    - attempts_remove_admin_account
+    - accepts_leave_request
+    - schedules
+    scope: witness
+  assumptions:
+  - A-MEMBER-DEPARTURE
+  negative_control: MUT-DEP-LEAVE-01
+  expected_falsification: An admin-policy removal is valid without another active admin, the last active admin leaves without
+    designating another admin, or a leave request for a last active admin is accepted.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
+      finite template lists; MLS proposal/commit bytes, signatures, transport and UI presentation are abstracted, bounded
+      simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DEP-LEAVING-01
+  title: Leaving sends only the allowed step-down/SelfRemove, never other messages, and never regenerates or reuses a wrong
+    source epoch
+  kind: safety
+  statement_formal: While Leaving, the client sends the step-down when it is an active admin and another active admin remains,
+    is blocked when it is the last active admin, and sends no admin-policy update when not an active admin, retrying a SelfRemove
+    already generated for the current source epoch or publishing a fresh SelfRemove once local group-state commits are allowed;
+    it MUST NOT send MLS application messages, group-state commits other than the step-down, or non-SelfRemove proposals,
+    MUST NOT generate fresh SelfRemove bytes for a source epoch it already generated one for, and MUST NOT count a SelfRemove
+    generated for another source epoch as the current one (protocol-core/member-departure.md L71-L121).
+  owning_obligation_ids:
+  - protocol-core/member-departure.md#behavior@L105-L107/14
+  - protocol-core/member-departure.md#behavior@L118-L121/18
+  - protocol-core/member-departure.md#behavior@L73-L78/7
+  - protocol-core/member-departure.md#behavior@L78-L80/8
+  - protocol-core/member-departure.md#behavior@L78-L80/8.2
+  - protocol-core/member-departure.md#behavior@L81-L82/9
+  - protocol-core/member-departure.md#behavior@L81-L82/9.2
+  - protocol-core/member-departure.md#behavior@L93-L94/11
+  - protocol-core/member-departure.md#behavior@L94-L96/12
+  model: protocol/member_departure.qnt
+  property_module: properties/member_departure_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DEP_LEAVING_01
+  nonvacuity_predicate: NV_P_DEP_LEAVING_01
+  nonvacuity_predicates:
+  - NV_P_DEP_LEAVING_01
+  witness_run: PropertyWitness_P_DEP_LEAVING_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - leaving_events
+    - active_admin
+    - another_active_admin_remains
+    - local_commits_allowed
+    - generated_current_epoch
+    - generated_other_epoch
+    - attempted_action
+    - schedules
+    scope: witness
+  assumptions:
+  - A-MEMBER-DEPARTURE
+  negative_control: MUT-DEP-LEAVING-01
+  expected_falsification: A Leaving member sends an application message, non-step-down Commit, or non-SelfRemove proposal;
+    publishes fresh SelfRemove bytes for an epoch already generated; or counts another epochs SelfRemove as current.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
+      finite template lists; MLS proposal/commit bytes, signatures, transport and UI presentation are abstracted, bounded
+      simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DEP-ADMIN-01
+  title: Step-down removes only the departing account from admin list; last-admin leave blocked; other-epoch transport retries
+    continue
+  kind: safety
+  statement_formal: While Leaving with another active admin remaining, the step-down sends an admin-policy update that removes
+    the departing account from that states admin list and leaves every other entry as that state has it; while the account
+    is the last active admin the leave is blocked, no admin-policy update can remove it and its SelfRemove would be invalid,
+    no new message is generated, and transport retries of a SelfRemove already generated for another source epoch MAY continue
+    (protocol-core/member-departure.md L100-L116).
+  owning_obligation_ids:
+  - protocol-core/member-departure.md#behavior@L102-L104/13
+  - protocol-core/member-departure.md#behavior@L110-L111/22
+  - protocol-core/member-departure.md#behavior@L115-L116/17
+  model: protocol/member_departure.qnt
+  property_module: properties/member_departure_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DEP_ADMIN_01
+  nonvacuity_predicate: NV_P_DEP_ADMIN_01
+  nonvacuity_predicates:
+  - NV_P_DEP_ADMIN_01
+  witness_run: PropertyWitness_P_DEP_ADMIN_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - leaving_events
+    - active_admin
+    - another_active_admin_remains
+    - generated_other_epoch
+    - attempted_action
+    - admin_list_before
+    - schedules
+    scope: witness
+  assumptions:
+  - A-MEMBER-DEPARTURE
+  negative_control: MUT-DEP-ADMIN-01
+  expected_falsification: A step-down removes another admin or adds an entry, a blocked last-admin leave sends a new message,
+    or an already-generated other-epoch SelfRemove transport retry is refused.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
+      finite template lists; MLS proposal/commit bytes, signatures, transport and UI presentation are abstracted, bounded
+      simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DEP-CANCEL-01
+  title: Cancel allowed only for a blocked leave after Stable/Settled/last-admin checks; clears only own leave intent
+  kind: safety
+  statement_formal: While the leave is blocked the user MAY cancel; before cancelling the client MUST verify lifecycle Stable,
+    convergence Settled, and that the settled canonical state still makes the account the last active admin, otherwise it
+    MUST refuse and the leave continues; cancel is limited to a blocked leave and clears only the clients durable leave request
+    and ends Leaving without withdrawing published proposals/Commits or reversing an invitation decision (protocol-core/member-departure.md
+    L123-L134).
+  owning_obligation_ids:
+  - protocol-core/member-departure.md#behavior@L123-L123/19
+  - protocol-core/member-departure.md#behavior@L123-L125/20
+  - protocol-core/member-departure.md#behavior@L123-L125/20.2
+  - protocol-core/member-departure.md#behavior@L127-L128/23
+  model: protocol/member_departure.qnt
+  property_module: properties/member_departure_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DEP_CANCEL_01
+  nonvacuity_predicate: NV_P_DEP_CANCEL_01
+  nonvacuity_predicates:
+  - NV_P_DEP_CANCEL_01
+  witness_run: PropertyWitness_P_DEP_CANCEL_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - cancel_events
+    - blocked
+    - lifecycle
+    - convergence_settled
+    - canonical_last_active_admin
+    - attempt_cancel
+    - schedules
+    scope: witness
+  assumptions:
+  - A-MEMBER-DEPARTURE
+  negative_control: MUT-DEP-CANCEL-01
+  expected_falsification: Cancel is permitted when the leave is not blocked or any check fails, or cancel withdraws published
+    proposals/Commits or changes an invitation decision.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
+      finite template lists; MLS proposal/commit bytes, signatures, transport and UI presentation are abstracted, bounded
+      simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DEP-COMMIT-SCHED-01
+  title: Valid peer SelfRemove schedules SelfRemove-only Commit after jitter, waits for lifecycle, re-checks consumed before
+    preparing
+  kind: safety
+  statement_formal: A client observing a valid peer SelfRemove proposal SHOULD schedule a SelfRemove-only Commit after a short
+    randomized jitter while the group lifecycle permits local group-state commits, waits when the lifecycle or convergence
+    status forbids them and re-checks the retained SelfRemove before preparing the commit, and does not prepare a SelfRemove
+    already consumed by an accepted commit (protocol-core/member-departure.md L146-L150).
+  owning_obligation_ids:
+  - protocol-core/member-departure.md#selfremove-commits@L146-L147/3
+  - protocol-core/member-departure.md#selfremove-commits@L147-L148/4
+  model: protocol/member_departure.qnt
+  property_module: properties/member_departure_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DEP_COMMIT_SCHED_01
+  nonvacuity_predicate: NV_P_DEP_COMMIT_SCHED_01
+  nonvacuity_predicates:
+  - NV_P_DEP_COMMIT_SCHED_01
+  witness_run: PropertyWitness_P_DEP_COMMIT_SCHED_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - schedule_events
+    - valid_peer_selfremove
+    - jitter_ms
+    - lifecycle_permits
+    - consumed_before_prepare
+    - schedules
+    scope: witness
+  assumptions:
+  - A-MEMBER-DEPARTURE
+  negative_control: MUT-DEP-COMMIT-01
+  expected_falsification: A valid peer SelfRemove is not scheduled while lifecycle permits, prepares despite consumed proposal,
+    or prepares when lifecycle forbids local commits.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
+      finite template lists; MLS proposal/commit bytes, signatures, transport and UI presentation are abstracted, bounded
+      simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DEP-JITTER-01
+  title: Commit scheduling jitter is local only and does not affect scoring, ordering, identity, duplicate handling, or validation
+  kind: safety
+  statement_formal: The SelfRemove commit scheduling jitter is local scheduling only and MUST NOT enter branch scoring, same-epoch
+    commit ordering, message identity, duplicate handling, or validation (protocol-core/member-departure.md L152-L154).
+  owning_obligation_ids:
+  - protocol-core/member-departure.md#selfremove-commits@L152-L153/5
+  model: protocol/member_departure.qnt
+  property_module: properties/member_departure_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DEP_JITTER_01
+  nonvacuity_predicate: NV_P_DEP_JITTER_01
+  nonvacuity_predicates:
+  - NV_P_DEP_JITTER_01
+  witness_run: PropertyWitness_P_DEP_JITTER_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - jitter_events
+    - jitter_ms
+    - base_score
+    - base_order
+    - base_identity
+    - base_duplicate
+    - base_validation
+    - schedules
+    scope: witness
+  assumptions:
+  - A-MEMBER-DEPARTURE
+  negative_control: MUT-DEP-JITTER-01
+  expected_falsification: Changing the scheduling jitter changes branch scoring, same-epoch ordering, message identity, duplicate
+    handling, or validation.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
+      finite template lists; MLS proposal/commit bytes, signatures, transport and UI presentation are abstracted, bounded
+      simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DEP-PUBLISH-FAIL-01
+  title: Publish failure discards pending state and keeps SelfRemove only if still valid and unconsumed
+  kind: safety
+  statement_formal: A client whose own SelfRemove-only Commit publish fails discards the pending state under the normal publish-before-apply
+    failure rule and keeps the SelfRemove available if it is still valid and unconsumed (protocol-core/member-departure.md
+    L156-L157).
+  owning_obligation_ids:
+  - protocol-core/member-departure.md#selfremove-commits@L156-L157/6
+  model: protocol/member_departure.qnt
+  property_module: properties/member_departure_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DEP_PUBLISH_FAIL_01
+  nonvacuity_predicate: NV_P_DEP_PUBLISH_FAIL_01
+  nonvacuity_predicates:
+  - NV_P_DEP_PUBLISH_FAIL_01
+  witness_run: PropertyWitness_P_DEP_PUBLISH_FAIL_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - publish_events
+    - publish_succeeded
+    - pending_present
+    - selfremove_valid
+    - selfremove_consumed
+    - schedules
+    scope: witness
+  assumptions:
+  - A-MEMBER-DEPARTURE
+  negative_control: MUT-DEP-PUBLISH-01
+  expected_falsification: A failed publish applies pending state, retains the pending state, drops a valid unconsumed SelfRemove,
+    or keeps an invalid/consumed SelfRemove.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
+      finite template lists; MLS proposal/commit bytes, signatures, transport and UI presentation are abstracted, bounded
+      simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DEP-AUTH-COMMIT-01
+  title: Remaining authorized member may commit retained SelfRemove if invariants hold; no deterministic committer; leaving
+    member not committer
+  kind: safety
+  statement_formal: Any remaining member whose authenticated account is authorized in the candidate-parent state MAY commit
+    the retained SelfRemove proposals provided the complete resulting state satisfies every Marmot invariant; Marmot does
+    not elect a single deterministic SelfRemove committer, and a leaving member does not commit its own SelfRemove proposal
+    (protocol-core/member-departure.md L69, L142-L144).
+  owning_obligation_ids:
+  - protocol-core/member-departure.md#selfremove-commits@L142-L143/2
+  model: protocol/member_departure.qnt
+  property_module: properties/member_departure_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DEP_AUTH_COMMIT_01
+  nonvacuity_predicate: NV_P_DEP_AUTH_COMMIT_01
+  nonvacuity_predicates:
+  - NV_P_DEP_AUTH_COMMIT_01
+  witness_run: PropertyWitness_P_DEP_AUTH_COMMIT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - authorize_events
+    - committer_account
+    - remaining_member
+    - account_authorized_parent
+    - sender_is_leaving_member_committing_own
+    - complete_state_invariants_hold
+    - schedules
+    scope: witness
+  assumptions:
+  - A-MEMBER-DEPARTURE
+  negative_control: MUT-DEP-AUTH-01
+  expected_falsification: A commit is permitted for an unauthorized or non-remaining member, without invariants satisfied,
+    for a leaving members own proposal, or a single deterministic committer is elected.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
+      finite template lists; MLS proposal/commit bytes, signatures, transport and UI presentation are abstracted, bounded
+      simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DEP-RETAIN-01
+  title: All distinct valid same-leaf same-epoch SelfRemove alternatives retained before consumption; byte-identical duplicates
+    deduplicated
+  kind: safety
+  statement_formal: A client receiving multiple distinct valid SelfRemove proposals from the same leaving leaf for the same
+    source epoch before one is consumed retains all of them for MLS proposal-reference resolution, while byte-identical repeats
+    are duplicates (protocol-core/member-departure.md L159-L171).
+  owning_obligation_ids:
+  - protocol-core/member-departure.md#selfremove-commits@L159-L160/7
+  model: protocol/member_departure.qnt
+  property_module: properties/member_departure_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DEP_RETAIN_01
+  nonvacuity_predicate: NV_P_DEP_RETAIN_01
+  nonvacuity_predicates:
+  - NV_P_DEP_RETAIN_01
+  witness_run: PropertyWitness_P_DEP_RETAIN_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - retain_events
+    - proposals
+    - one_consumed_before
+    - same_leaf
+    - same_source_epoch
+    - all_valid
+    - schedules
+    scope: witness
+  assumptions:
+  - A-MEMBER-DEPARTURE
+  negative_control: MUT-DEP-RETAIN-01
+  expected_falsification: Only some distinct valid SelfRemove proposals from the same leaf and epoch are retained before one
+    is consumed, or byte-identical repeats are retained as separate alternatives.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
+      finite template lists; MLS proposal/commit bytes, signatures, transport and UI presentation are abstracted, bounded
+      simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DEP-RELEASE-01
+  title: Alternatives released only on allowed grounds; retained non-selected alternatives are not stale
+  kind: safety
+  statement_formal: The client MAY release retained SelfRemove alternatives only after one SelfRemove for that leaf is accepted
+    on the selected branch, after the source epoch is outside the rollback horizon and no staged or retained Commit can still
+    reference them, or when another ordinary MLS proposal-release rule applies; a retained non-selected alternative is not
+    stale merely because a different Commit would be prepared (protocol-core/member-departure.md L169-L176).
+  owning_obligation_ids:
+  - protocol-core/member-departure.md#selfremove-commits@L173-L175/8
+  model: protocol/member_departure.qnt
+  property_module: properties/member_departure_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DEP_RELEASE_01
+  nonvacuity_predicate: NV_P_DEP_RELEASE_01
+  nonvacuity_predicates:
+  - NV_P_DEP_RELEASE_01
+  witness_run: PropertyWitness_P_DEP_RELEASE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - release_events
+    - alternatives_count
+    - one_accepted_selected_branch
+    - source_epoch_outside_horizon_no_ref
+    - ordinary_mls_release_rule
+    - release_attempted
+    - schedules
+    scope: witness
+  assumptions:
+  - A-MEMBER-DEPARTURE
+  negative_control: MUT-DEP-RELEASE-01
+  expected_falsification: Alternatives are released without one of the allowed grounds, or a retained non-selected alternative
+    is treated as stale.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
+      finite template lists; MLS proposal/commit bytes, signatures, transport and UI presentation are abstracted, bounded
+      simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DEP-SELECT-01
+  title: Local Commit preparation selects lowest SelfRemove digest regardless of arrival order; non-selected alternatives
+    remain processable
+  kind: safety
+  statement_formal: For local Commit preparation, the client selects the retained eligible SelfRemove proposal with the lexicographically
+    lowest self_remove_proposal_digest; local arrival order MUST NOT choose the proposal, and non-selected retained alternatives
+    remain processable (protocol-core/member-departure.md L159-L176).
+  owning_obligation_ids:
+  - protocol-core/member-departure.md#selfremove-commits@L175-L176/9
+  model: protocol/member_departure.qnt
+  property_module: properties/member_departure_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DEP_SELECT_01
+  nonvacuity_predicate: NV_P_DEP_SELECT_01
+  nonvacuity_predicates:
+  - NV_P_DEP_SELECT_01
+  witness_run: PropertyWitness_P_DEP_SELECT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - select_events
+    - arrival
+    - consumed_digests
+    - schedules
+    scope: witness
+  assumptions:
+  - A-MEMBER-DEPARTURE
+  negative_control: MUT-DEP-SELECT-01
+  expected_falsification: Local arrival order chooses the proposal, the selected digest is not the lowest eligible digest,
+    or non-selected alternatives are marked stale.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
+      finite template lists; MLS proposal/commit bytes, signatures, transport and UI presentation are abstracted, bounded
+      simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DEP-VALIDATE-01
+  title: SelfRemove-only Commit validation rejects every listed invalidity and whole Commit fails if any referenced proposal
+    is invalid
+  kind: safety
+  statement_formal: A SelfRemove-only Commit is invalid if it references no SelfRemove proposal or includes a proposal of
+    another type, if a referenced proposal does not target its authenticated sender, if a referenced proposals sender is an
+    active admin in its authenticated source-epoch state, if the committer leaf is the sender and target of a referenced SelfRemove
+    proposal, if the committer is not a current member, if it fails normal MLS and Marmot convergence checks, or if any individually
+    validated referenced proposal is invalid (protocol-core/member-departure.md L138-L140, L159-L171, L262-L272).
+  owning_obligation_ids:
+  - protocol-core/member-departure.md#validation@L264-L264/1
+  model: protocol/member_departure.qnt
+  property_module: properties/member_departure_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DEP_VALIDATE_01
+  nonvacuity_predicate: NV_P_DEP_VALIDATE_01
+  nonvacuity_predicates:
+  - NV_P_DEP_VALIDATE_01
+  witness_run: PropertyWitness_P_DEP_VALIDATE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - validate_events
+    - selfremove_ref_count
+    - other_proposal_type_present
+    - targets_authenticated_sender
+    - sender_active_admin_source_epoch
+    - committer_is_sender_and_target
+    - committer_is_current_member
+    - normal_mls_valid
+    - convergence_checks_pass
+    - invalid_individual_proposals
+    - references_retained_valid_proposals
+    - schedules
+    scope: witness
+  assumptions:
+  - A-MEMBER-DEPARTURE
+  negative_control: MUT-DEP-VALIDATE-01
+  expected_falsification: A SelfRemove-only Commit is accepted despite one of the listed invalidating conditions or despite
+    one invalid referenced proposal.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
+      finite template lists; MLS proposal/commit bytes, signatures, transport and UI presentation are abstracted, bounded
+      simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DEP-DEVICE-01
+  title: Account-devices group lets any current leaf remove another own-account leaf regardless of admin, keeping admin entry;
+    SelfRemove alternative allowed where rules allow
+  kind: safety
+  statement_formal: In a group whose candidate parent state requires marmot.group.account-devices.v1, any current leaf MAY
+    commit a Remove of another current leaf of its own account whether or not the account is an active admin, keeping the
+    accounts admins entry and not triggering admin coupling; the departing device MAY instead use SelfRemove where the rules
+    allow it, and both paths end in the same removed condition (protocol-core/member-departure.md L178-L199).
+  owning_obligation_ids:
+  - protocol-core/member-departure.md#removal-by-another-device-of-the-same-account@L180-L181/1
+  - protocol-core/member-departure.md#removal-by-another-device-of-the-same-account@L189-L189/2
+  model: protocol/member_departure.qnt
+  property_module: properties/member_departure_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DEP_DEVICE_01
+  nonvacuity_predicate: NV_P_DEP_DEVICE_01
+  nonvacuity_predicates:
+  - NV_P_DEP_DEVICE_01
+  witness_run: PropertyWitness_P_DEP_DEVICE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - device_events
+    - group_requires_account_devices
+    - sender_current_leaf
+    - target_current_leaf
+    - target_is_sender_leaf
+    - sender_is_active_admin
+    - account_has_other_leaf_after
+    - departing_choice
+    - schedules
+    scope: witness
+  assumptions:
+  - A-MEMBER-DEPARTURE
+  negative_control: MUT-DEP-DEVICE-01
+  expected_falsification: Device removal is denied for an active admin or allowed without the account-devices component or
+    another own-account leaf, triggers admin coupling, or an active admin is permitted to SelfRemove instead.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
+      finite template lists; MLS proposal/commit bytes, signatures, transport and UI presentation are abstracted, bounded
+      simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DEP-REALIZE-01
+  title: Leaf-scoped removal realization on apply/restore/load/process, disband notification/outcome/evidence precedence and
+    same-account-leaf presentation
+  kind: safety
+  statement_formal: When the client applies an accepted removing Commit it emits a self-removed state notification and marks
+    the local group copy removed; whenever retained canonical state records the local members removal and the copy is not
+    yet marked removed the client MUST perform that realization (including when it applies or restores canonical state and
+    whenever it loads or processes the retained copy, even if the application never observed the notification); when a selected
+    disband Commit removes the local leaf the leaf-scoped realization still records the membership outcome, retains authenticated
+    evidence and emits the self-removed notification with the single group_disbanded row and no member-removal row, and suppressing
+    that duplicate row does not discard the membership outcome or its evidence; when another same-account leaf remains the
+    group is presented as no longer active on this device with no member-removal row for the local member (protocol-core/member-departure.md
+    L201-L217, L236-L251).
+  owning_obligation_ids:
+  - protocol-core/member-departure.md#realizing-removal@L209-L211/1
+  - protocol-core/member-departure.md#realizing-removal@L213-L215/2
+  - protocol-core/member-departure.md#realizing-removal@L215-L216/3
+  - protocol-core/member-departure.md#realizing-removal@L216-L217/4
+  - protocol-core/member-departure.md#realizing-removal@L236-L239/11
+  - protocol-core/member-departure.md#realizing-removal@L242-L243/13
+  model: protocol/member_departure.qnt
+  property_module: properties/member_departure_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DEP_REALIZE_01
+  nonvacuity_predicate: NV_P_DEP_REALIZE_01
+  nonvacuity_predicates:
+  - NV_P_DEP_REALIZE_01
+  witness_run: PropertyWitness_P_DEP_REALIZE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - realize_events
+    - canonical_records_local_removal
+    - copy_marked_removed
+    - trigger
+    - recorded_without_application_observing_notification
+    - disband
+    - other_same_account_leaf_remains
+    - schedules
+    scope: witness
+  assumptions:
+  - A-MEMBER-DEPARTURE
+  negative_control: MUT-DEP-REALIZE-01
+  expected_falsification: A required realization is skipped on apply/restore/load/process, does not emit the self-removed
+    notification or mark the copy removed, loses the membership outcome or evidence when the duplicate row is suppressed,
+    or presents the group as removed from the account while another same-account leaf remains.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
+      finite template lists; MLS proposal/commit bytes, signatures, transport and UI presentation are abstracted, bounded
+      simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DEP-REMOVED-01
+  title: 'Removed copy inactive/terminal: undecryptable input is repair not removal without evidence, no prepare/publish/convergence/old
+    secrets, later traffic unknown_group'
+  kind: safety
+  statement_formal: Later undecryptable input does not keep an already-removed group active and does not itself receive a
+    removal outcome; without authenticated evidence that the local leaf was removed, undecryptable input is a missing-history
+    or repair condition and the group MUST NOT be presented as removed; a removed group copy MUST NOT prepare or publish commits,
+    proposals or MLS application messages, MUST NOT retain old epoch secrets or run convergence to resurrect it, later traffic
+    to the removed copy receives unknown_group as a pre-convergence category rather than a convergence disposition, and rejoining
+    requires discarding the old active cryptographic state and processing a fresh valid Welcome (protocol-core/member-departure.md
+    L219-L234, L253-L260).
+  owning_obligation_ids:
+  - protocol-core/member-departure.md#realizing-removal@L221-L222/5
+  - protocol-core/member-departure.md#realizing-removal@L224-L227/6
+  - protocol-core/member-departure.md#realizing-removal@L231-L231/7
+  model: protocol/member_departure.qnt
+  property_module: properties/member_departure_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DEP_REMOVED_01
+  nonvacuity_predicate: NV_P_DEP_REMOVED_01
+  nonvacuity_predicates:
+  - NV_P_DEP_REMOVED_01
+  witness_run: PropertyWitness_P_DEP_REMOVED_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - removed_events
+    - copy_marked_removed
+    - canonical_records_local_removal
+    - authenticated_local_removal_evidence
+    - later_bytes_undecryptable
+    - attempted_action
+    - trigger
+    - schedules
+    scope: witness
+  assumptions:
+  - A-MEMBER-DEPARTURE
+  negative_control: MUT-DEP-REMOVED-01
+  expected_falsification: Undecryptable input makes a removed group active, absence of authenticated evidence presents the
+    group as removed, the removed copy prepares/publishes/retains old secrets/runs convergence, or later traffic gets a convergence
+    disposition instead of unknown_group.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
+      finite template lists; MLS proposal/commit bytes, signatures, transport and UI presentation are abstracted, bounded
+      simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer

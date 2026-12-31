@@ -112,3 +112,8 @@ assumptions:
     owner: spec-model-author
 
 
+  - assumption_id: A-MEMBER-DEPARTURE
+    description: "Account-removal, SelfRemove proposal creation, leave-start, Leaving-state action, step-down/blocked, cancel, commit scheduling, jitter isolation, publish failure, commit authorization, proposal retention/release/selection, SelfRemove-only Commit validation, device removal, realization and removed-copy behavior choices are symbolic over finite event templates; MLS proposal/Commit bytes, signatures, transport mechanics and UI presentation are abstracted."
+    scope: "Account removal completeness, SelfRemove creation/leaving/step-down/blocked/cancel, SelfRemove Commit scheduling/jitter/publish-failure/authorization, proposal retention/release/selection, SelfRemove-only Commit validation, device removal by another same-account leaf, removal realization and removed-copy behavior properties; bounded simulation only."
+    justification: "Covers every verified clause in protocol-core/member-departure.md L19-L272 over finite symbolic templates and 17 recorded event branches; cryptographic primitives, byte encodings, transport and UI presentation are abstracted."
+    owner: spec-model-author

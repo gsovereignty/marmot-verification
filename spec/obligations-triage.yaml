@@ -8104,7 +8104,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-ACCOUNT-01
   protocol-core/member-departure.md#accounts-with-several-devices@L35-L37/2:
     sentence_sha256: ded8829939d1887a2802ff92579266d9c8e177affc6e784f1768de57a684b2ab
     disposition: verified
@@ -8113,7 +8114,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-ACCOUNT-01
   protocol-core/member-departure.md#behavior@L102-L104/13:
     sentence_sha256: 30f8929b43554db660620d3d63226a815618bab6160db3d5f3dc657e7201cab5
     disposition: verified
@@ -8122,7 +8124,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-ADMIN-01
   protocol-core/member-departure.md#behavior@L105-L107/14:
     sentence_sha256: c796416e554a5d7d8aec8a425f599bf996e431ca28383260aaaefbbc0df4a921
     disposition: verified
@@ -8131,7 +8134,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-LEAVING-01
   protocol-core/member-departure.md#behavior@L110-L111/22:
     sentence_sha256: 4c1f952360b1514e2228537485a9221d8d4008db22f01a6c418ea16f3f2dacd3
     disposition: verified
@@ -8140,7 +8144,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-ADMIN-01
   protocol-core/member-departure.md#behavior@L112-L113/15:
     sentence_sha256: ba434c8b725968d185ab6362e65f3f41133b8ba1c9cff8b731f59af980423cc5
     disposition: out-of-scope
@@ -8176,7 +8181,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-ADMIN-01
   protocol-core/member-departure.md#behavior@L118-L121/18:
     sentence_sha256: 9e2b7da0d219c8c8635681a3074baa47ebb1ad88abf93fd6c4099f93a4e17023
     disposition: verified
@@ -8185,7 +8191,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-LEAVING-01
   protocol-core/member-departure.md#behavior@L123-L123/19:
     sentence_sha256: 4b82911644d252562b3573fa62119deed50b111a5a6672e2bc5f46291e44fc23
     disposition: verified
@@ -8194,7 +8201,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-CANCEL-01
   protocol-core/member-departure.md#behavior@L123-L125/20:
     sentence_sha256: 37f529a35ffbcece5506d6445de582663222a6183a225d61cdd0edbf98991130
     disposition: verified
@@ -8203,7 +8211,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-CANCEL-01
   protocol-core/member-departure.md#behavior@L123-L125/20.2:
     sentence_sha256: 37f529a35ffbcece5506d6445de582663222a6183a225d61cdd0edbf98991130
     disposition: verified
@@ -8212,7 +8221,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-CANCEL-01
   protocol-core/member-departure.md#behavior@L127-L128/23:
     sentence_sha256: 35e3b67fcee536d34b322501b8bd3768d0173f5dfa24f1e209bd7e14eeefd794
     disposition: verified
@@ -8221,7 +8231,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-CANCEL-01
   protocol-core/member-departure.md#behavior@L50-L50/1:
     sentence_sha256: 45590bdb5264e1b2f6aca6ac85aec0e47a48cfb598fdc6a4739aeb6bff7ce597
     disposition: verified
@@ -8230,7 +8241,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-CREATE-01
   protocol-core/member-departure.md#behavior@L52-L52/2:
     sentence_sha256: 2c4dc064c4360434ccad6c5ea62565512b1eb17c9b8ff1ed10e5b2fc4fdae3c2
     disposition: verified
@@ -8249,7 +8261,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-CREATE-01
   protocol-core/member-departure.md#behavior@L56-L57/3:
     sentence_sha256: 285542ea2f0f9901b945da4958131b1beafc716b19de8bf6eea9acbae20dcdfa
     disposition: verified
@@ -8258,7 +8271,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-CREATE-01
   protocol-core/member-departure.md#behavior@L58-L60/4:
     sentence_sha256: f8098cab057ac2940f51952f2d7663e060f22a206b42fcf5dc0183836707a54e
     disposition: verified
@@ -8267,7 +8281,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-LEAVE-START-01
   protocol-core/member-departure.md#behavior@L60-L61/5:
     sentence_sha256: e6caccfc4b5c35614584c5d1c137aa496bf142953d999ff658b2cb5bac8291bd
     disposition: verified
@@ -8276,7 +8291,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-LEAVE-START-01
   protocol-core/member-departure.md#behavior@L69-L69/6:
     sentence_sha256: 99dada7e65f9d78831d0834f8f3ef2487f7e555095584d153d984de109942a54
     disposition: verified
@@ -8295,7 +8311,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-LEAVING-01
   protocol-core/member-departure.md#behavior@L78-L80/8:
     sentence_sha256: 3b50fb609b9aeccfb56799749b8b64501074fd44b42897a421dc502e6a349e85
     disposition: verified
@@ -8304,7 +8321,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-LEAVING-01
   protocol-core/member-departure.md#behavior@L78-L80/8.2:
     sentence_sha256: 3b50fb609b9aeccfb56799749b8b64501074fd44b42897a421dc502e6a349e85
     disposition: verified
@@ -8313,7 +8331,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-LEAVING-01
   protocol-core/member-departure.md#behavior@L81-L82/9:
     sentence_sha256: 91690f3ab14a8d86a8a585193eeaa223bc48e70f6964cb62a2c5f7bea536cad2
     disposition: verified
@@ -8322,7 +8341,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-LEAVING-01
   protocol-core/member-departure.md#behavior@L81-L82/9.2:
     sentence_sha256: 91690f3ab14a8d86a8a585193eeaa223bc48e70f6964cb62a2c5f7bea536cad2
     disposition: verified
@@ -8331,7 +8351,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-LEAVING-01
   protocol-core/member-departure.md#behavior@L89-L89/10:
     sentence_sha256: d497318c54c14dcb92b8b7e1c273859d21194e86ab05274390956773b7764ff0
     disposition: out-of-scope
@@ -8349,7 +8370,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-LEAVING-01
   protocol-core/member-departure.md#behavior@L94-L96/12:
     sentence_sha256: d5b02ea90738b8dfc8e71853abed91448231cdce2af771c5578041e3989402f5
     disposition: verified
@@ -8358,7 +8380,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-LEAVING-01
   protocol-core/member-departure.md#realizing-removal@L209-L211/1:
     sentence_sha256: 2206627c581a93ae7989583eb1e7f0bfee2c3f64f05f14145b64bffd9e9f8eff
     disposition: verified
@@ -8367,7 +8390,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-REALIZE-01
   protocol-core/member-departure.md#realizing-removal@L213-L215/2:
     sentence_sha256: f6fb1c22261a957ff568ba3308bd0081b4dbb27be502ef90e4c24bb3b1e0f762
     disposition: verified
@@ -8376,7 +8400,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-REALIZE-01
   protocol-core/member-departure.md#realizing-removal@L215-L216/3:
     sentence_sha256: 475dcb55344e6e96127289026fc0aa15d3289c1f319aa71660bfd287a0745a64
     disposition: verified
@@ -8385,7 +8410,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-REALIZE-01
   protocol-core/member-departure.md#realizing-removal@L216-L217/4:
     sentence_sha256: b1345b1f8b44c6f87952f5e5a42cd06ff6de11a6990bbeeb2f51d1c1664381a7
     disposition: verified
@@ -8394,7 +8420,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-REALIZE-01
   protocol-core/member-departure.md#realizing-removal@L221-L222/5:
     sentence_sha256: 98991ee26d921a0134b080b4dcaa540a2c5fe3c3bd138b664904654e75149ce8
     disposition: verified
@@ -8403,7 +8430,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-REMOVED-01
   protocol-core/member-departure.md#realizing-removal@L224-L227/6:
     sentence_sha256: 5193b0bfb9cd8049bfda512c8d855e7e393b5905b259854162b0d3af43752905
     disposition: verified
@@ -8412,7 +8440,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-REMOVED-01
   protocol-core/member-departure.md#realizing-removal@L231-L231/7:
     sentence_sha256: 3f5da0f79b75f1f4850344ade9165af256ec63f2dafde4afc0720ede3e87a180
     disposition: verified
@@ -8421,7 +8450,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-REMOVED-01
   protocol-core/member-departure.md#realizing-removal@L232-L232/8:
     sentence_sha256: 3a11f4d3cd95c7a5c88aadf97d28f8f479c115043c5254b240f165adc12f9334
     disposition: out-of-scope
@@ -8457,7 +8487,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-REALIZE-01
   protocol-core/member-departure.md#realizing-removal@L239-L240/12:
     sentence_sha256: 7ac8e851ee3bbeb17b7bb67afb1f7ee984d8528e5f38433902ee8ed382e05ab2
     disposition: verified
@@ -8476,7 +8507,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-REALIZE-01
   protocol-core/member-departure.md#realizing-removal@L246-L249/14:
     sentence_sha256: c177ccd57b91d0aa1da2b882b91b0208b9266587a57010bd11c3f4ae514a231a
     disposition: out-of-scope
@@ -8503,7 +8535,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-DEVICE-01
   protocol-core/member-departure.md#removal-by-another-device-of-the-same-account@L189-L189/2:
     sentence_sha256: 36de78f49e0c98289745ec6764b4c461b83aab81010c37a40fac629365912f57
     disposition: verified
@@ -8512,7 +8545,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-DEVICE-01
   protocol-core/member-departure.md#selfremove-commits@L138-L139/1:
     sentence_sha256: a9266ed40f79dda9dad51660f44b88f31473948ed24b208800c2e7f1376bea8f
     disposition: verified
@@ -8541,7 +8575,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-AUTH-COMMIT-01
   protocol-core/member-departure.md#selfremove-commits@L146-L147/3:
     sentence_sha256: c88a4237e3da22c14e6c0e0b94ed7a5f28df07267e79ece7d58210979ba3b31c
     disposition: verified
@@ -8550,7 +8585,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-COMMIT-SCHED-01
   protocol-core/member-departure.md#selfremove-commits@L147-L148/4:
     sentence_sha256: 6f52475d80fc432f5682d2010a6730f58f0e35282d4e51fd7636e0f967064968
     disposition: verified
@@ -8559,7 +8595,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-COMMIT-SCHED-01
   protocol-core/member-departure.md#selfremove-commits@L152-L153/5:
     sentence_sha256: cdf6f46a39847553d3e8d66909f180f4a427d19f39efe151bdec6ef6166d85c8
     disposition: verified
@@ -8568,7 +8605,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-JITTER-01
   protocol-core/member-departure.md#selfremove-commits@L156-L157/6:
     sentence_sha256: 3b2a89ff43c8ebc9d1857ea66aa417a9f9877af9138c496b5ae18c8e46ffdc5f
     disposition: verified
@@ -8577,7 +8615,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-PUBLISH-FAIL-01
   protocol-core/member-departure.md#selfremove-commits@L159-L160/7:
     sentence_sha256: 33c8a2beee78aef00aef06ff49b24451d82f03388e396da26918a0d4f98dea01
     disposition: verified
@@ -8586,7 +8625,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-RETAIN-01
   protocol-core/member-departure.md#selfremove-commits@L173-L175/8:
     sentence_sha256: 03d90d74359d71f7ad934b761a9c95b6cefe87d3d29a20037fdcabf77b900cd1
     disposition: verified
@@ -8595,7 +8635,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-RELEASE-01
   protocol-core/member-departure.md#selfremove-commits@L175-L176/9:
     sentence_sha256: 0a587b3e99ca3a8749d3401b58164d82c6911eba8a70ddd1d32c9b5e0aeeed98
     disposition: verified
@@ -8604,7 +8645,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-SELECT-01
   protocol-core/member-departure.md#validation@L264-L264/1:
     sentence_sha256: b424a94c26ee341c5afc0dedc645d653c33059f3522c5e0d64d85c7826b28c2b
     disposition: verified
@@ -8613,7 +8655,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DEP-VALIDATE-01
   protocol-core/publish-lifecycle.md#publish-obligation@L55-L56/1:
     sentence_sha256: 460add4752e4bbcba7a4dfd1655b8a363fe5f72e46b41f36cdaf34d0cfc2cff7
     disposition: out-of-scope

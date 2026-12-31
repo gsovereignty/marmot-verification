@@ -1644,3 +1644,173 @@ mutants:
     replace: "  pure def liveChangeAllowed(x: LiveInput): bool =\n    true"
 
 
+
+- mutant_id: MUT-DEP-ACCOUNT-01
+  target_model: protocol/member_departure.qnt
+  mutation: "Account removal leaves one current leaf behind, splitting the account across Commits."
+  expected_violating_property: P-DEP-ACCOUNT-01
+  expected_counterexample_class: "Account removal Commit omits a current leaf and the account is left partly removed"
+  must_be_killed: true
+  patches:
+  - search: "  pure def accountRemovedLeaves(x: AccountCommitInput): int =\n    if (x.removes_account) x.current_leaves else 1"
+    replace: "  pure def accountRemovedLeaves(x: AccountCommitInput): int =\n    if (x.removes_account) x.current_leaves - 1 else 1"
+
+- mutant_id: MUT-DEP-CREATE-01
+  target_model: protocol/member_departure.qnt
+  mutation: "Treat a SelfRemove proposal from an active admin source-epoch sender as valid."
+  expected_violating_property: P-DEP-CREATE-01
+  expected_counterexample_class: "SelfRemove proposal valid although sender is an active admin in its authenticated source epoch"
+  must_be_killed: true
+  patches:
+  - search: "  pure def selfRemoveProposalValid(x: CreateInput): bool =\n    x.targets_authenticated_sender and not(x.sender_active_admin_source_epoch)"
+    replace: "  pure def selfRemoveProposalValid(x: CreateInput): bool =\n    x.targets_authenticated_sender"
+
+- mutant_id: MUT-DEP-LEAVE-01
+  target_model: protocol/member_departure.qnt
+  mutation: "Accept a leave request from the last active admin without a prior designation."
+  expected_violating_property: P-DEP-LEAVE-START-01
+  expected_counterexample_class: "Leave request accepted for an account that canonical state makes the last active admin"
+  must_be_killed: true
+  patches:
+  - search: "  pure def leaveAccepted(x: LeaveInput): bool =\n    x.accepts_leave_request and not(effectiveLastAdmin(x))"
+    replace: "  pure def leaveAccepted(x: LeaveInput): bool =\n    x.accepts_leave_request"
+
+- mutant_id: MUT-DEP-LEAVING-01
+  target_model: protocol/member_departure.qnt
+  mutation: "Generate fresh SelfRemove bytes for a source epoch that already has a generated SelfRemove."
+  expected_violating_property: P-DEP-LEAVING-01
+  expected_counterexample_class: "Leaving member generates a fresh SelfRemove for the current source epoch although already generated"
+  must_be_killed: true
+  patches:
+  - search: "  pure def leavingFreshPermitted(x: LeavingInput): bool =\n    not(x.active_admin) and not(x.generated_current_epoch) and x.local_commits_allowed and\n      x.attempted_action == \"selfremove_fresh\""
+    replace: "  pure def leavingFreshPermitted(x: LeavingInput): bool =\n    not(x.active_admin) and x.local_commits_allowed and\n      x.attempted_action == \"selfremove_fresh\""
+
+- mutant_id: MUT-DEP-ADMIN-01
+  target_model: protocol/member_departure.qnt
+  mutation: "Allow a blocked last-admin leave to perform an admin-policy update."
+  expected_violating_property: P-DEP-ADMIN-01
+  expected_counterexample_class: "Last-active-admin leave is not blocked and permits an admin-policy update"
+  must_be_killed: true
+  patches:
+  - search: "  pure def leavingAdminUpdatePossible(x: LeavingInput): bool =\n    x.active_admin and x.another_active_admin_remains"
+    replace: "  pure def leavingAdminUpdatePossible(x: LeavingInput): bool =\n    x.active_admin"
+
+- mutant_id: MUT-DEP-CANCEL-01
+  target_model: protocol/member_departure.qnt
+  mutation: "Allow cancel without verifying the account is still the last active admin."
+  expected_violating_property: P-DEP-CANCEL-01
+  expected_counterexample_class: "Cancel permitted although canonical state no longer makes the account the last active admin"
+  must_be_killed: true
+  patches:
+  - search: "  pure def cancelAllowed(x: CancelInput): bool = x.blocked and cancelChecksPass(x)"
+    replace: "  pure def cancelAllowed(x: CancelInput): bool = x.blocked and x.lifecycle == Stable and x.convergence_settled"
+
+- mutant_id: MUT-DEP-COMMIT-01
+  target_model: protocol/member_departure.qnt
+  mutation: "Prepare a SelfRemove Commit even when the proposal was consumed before preparation."
+  expected_violating_property: P-DEP-COMMIT-SCHED-01
+  expected_counterexample_class: "Commit preparation proceeds for a SelfRemove already consumed by an accepted Commit"
+  must_be_killed: true
+  patches:
+  - search: "  pure def schedulePreparesCommit(x: ScheduleInput): bool =\n    scheduleShouldRun(x) and not(x.consumed_before_prepare)"
+    replace: "  pure def schedulePreparesCommit(x: ScheduleInput): bool =\n    scheduleShouldRun(x)"
+
+- mutant_id: MUT-DEP-JITTER-01
+  target_model: protocol/member_departure.qnt
+  mutation: "Include local scheduling jitter in branch scoring."
+  expected_violating_property: P-DEP-JITTER-01
+  expected_counterexample_class: "Scheduling jitter changes branch scoring"
+  must_be_killed: true
+  patches:
+  - search: "  pure def jitterScoring(x: JitterInput): int = x.base_score"
+    replace: "  pure def jitterScoring(x: JitterInput): int = x.base_score + x.jitter_ms"
+
+- mutant_id: MUT-DEP-PUBLISH-01
+  target_model: protocol/member_departure.qnt
+  mutation: "Retain pending publish state after publish failure."
+  expected_violating_property: P-DEP-PUBLISH-FAIL-01
+  expected_counterexample_class: "Failed publish leaves pending state applied"
+  must_be_killed: true
+  patches:
+  - search: "  pure def publishPendingAfter(x: PublishInput): bool =\n    if (x.publish_succeeded) x.pending_present else false"
+    replace: "  pure def publishPendingAfter(x: PublishInput): bool =\n    x.pending_present"
+
+- mutant_id: MUT-DEP-AUTH-01
+  target_model: protocol/member_departure.qnt
+  mutation: "Allow committing retained SelfRemove proposals without complete resulting-state invariants."
+  expected_violating_property: P-DEP-AUTH-COMMIT-01
+  expected_counterexample_class: "Retained SelfRemove commit permitted while complete state invariants do not hold"
+  must_be_killed: true
+  patches:
+  - search: "  pure def authorizeMayCommit(x: AuthorizeInput): bool =\n    x.remaining_member and x.account_authorized_parent and\n      not(x.sender_is_leaving_member_committing_own) and x.complete_state_invariants_hold"
+    replace: "  pure def authorizeMayCommit(x: AuthorizeInput): bool =\n    x.remaining_member and x.account_authorized_parent and\n      not(x.sender_is_leaving_member_committing_own)"
+
+- mutant_id: MUT-DEP-RETAIN-01
+  target_model: protocol/member_departure.qnt
+  mutation: "Retain only the first SelfRemove proposal instead of all distinct alternatives."
+  expected_violating_property: P-DEP-RETAIN-01
+  expected_counterexample_class: "Only one of multiple distinct valid SelfRemove proposals from the same leaf and epoch is retained"
+  must_be_killed: true
+  patches:
+  - search: "  pure def retainedProposalsFor(x: RetainInput): List[Proposal] =\n    if (retainRequired(x)) distinctProposals(x.proposals) else List()"
+    replace: "  pure def retainedProposalsFor(x: RetainInput): List[Proposal] =\n    if (retainRequired(x)) List(x.proposals.nth(0)) else List()"
+
+- mutant_id: MUT-DEP-RELEASE-01
+  target_model: protocol/member_departure.qnt
+  mutation: "Permit release of retained alternatives without any allowed release ground."
+  expected_violating_property: P-DEP-RELEASE-01
+  expected_counterexample_class: "Retained alternatives released without an allowed release ground"
+  must_be_killed: true
+  patches:
+  - search: "  pure def releaseGrounds(x: ReleaseInput): bool =\n    x.one_accepted_selected_branch or x.source_epoch_outside_horizon_no_ref or x.ordinary_mls_release_rule"
+    replace: "  pure def releaseGrounds(x: ReleaseInput): bool =\n    true"
+
+- mutant_id: MUT-DEP-SELECT-01
+  target_model: protocol/member_departure.qnt
+  mutation: "Select the first eligible SelfRemove in local arrival order instead of the lowest digest."
+  expected_violating_property: P-DEP-SELECT-01
+  expected_counterexample_class: "Local arrival order chooses the proposal instead of the lexicographically lowest self_remove_proposal_digest"
+  must_be_killed: true
+  patches:
+  - search: "    if (elig.length() == 0) -1 else elig.indices().fold(999999, (acc, j) => if (elig.nth(j).digest < acc) elig.nth(j).digest else acc)"
+    replace: "    if (elig.length() == 0) -1 else elig.nth(0).digest"
+
+- mutant_id: MUT-DEP-VALIDATE-01
+  target_model: protocol/member_departure.qnt
+  mutation: "Accept a SelfRemove-only Commit whose referenced proposal sender is an active admin in its source epoch."
+  expected_violating_property: P-DEP-VALIDATE-01
+  expected_counterexample_class: "SelfRemove-only Commit accepted although a referenced proposal sender is an active admin in its authenticated source-epoch state"
+  must_be_killed: true
+  patches:
+  - search: "  pure def validationValid(x: ValidateInput): bool =\n    x.selfremove_ref_count > 0 and not(x.other_proposal_type_present) and\n      x.targets_authenticated_sender and not(x.sender_active_admin_source_epoch) and"
+    replace: "  pure def validationValid(x: ValidateInput): bool =\n    x.selfremove_ref_count > 0 and not(x.other_proposal_type_present) and\n      x.targets_authenticated_sender and"
+
+- mutant_id: MUT-DEP-DEVICE-01
+  target_model: protocol/member_departure.qnt
+  mutation: "Allow removing another own-account leaf without the required account-devices group component."
+  expected_violating_property: P-DEP-DEVICE-01
+  expected_counterexample_class: "Device removal permitted in a group that does not require marmot.group.account-devices.v1"
+  must_be_killed: true
+  patches:
+  - search: "  pure def deviceRemovePermitted(x: DeviceInput): bool =\n    x.group_requires_account_devices and x.sender_current_leaf and"
+    replace: "  pure def deviceRemovePermitted(x: DeviceInput): bool =\n    x.sender_current_leaf and"
+
+- mutant_id: MUT-DEP-REALIZE-01
+  target_model: protocol/member_departure.qnt
+  mutation: "Skip marking the local group copy removed during leaf-scoped removal realization."
+  expected_violating_property: P-DEP-REALIZE-01
+  expected_counterexample_class: "Required removal realization does not mark the local group copy removed"
+  must_be_killed: true
+  patches:
+  - search: "  pure def realizeMarksCopy(x: RealizeInput): bool = realizePerforms(x)"
+    replace: "  pure def realizeMarksCopy(x: RealizeInput): bool = false"
+
+- mutant_id: MUT-DEP-REMOVED-01
+  target_model: protocol/member_departure.qnt
+  mutation: "Present the group as removed even without authenticated removal evidence."
+  expected_violating_property: P-DEP-REMOVED-01
+  expected_counterexample_class: "Group presented as removed from the account or device with only undecryptable input and no authenticated removal evidence"
+  must_be_killed: true
+  patches:
+  - search: "  pure def removedPresentRemoved(x: RemovedInput): bool = removedEvidencePresent(x)"
+    replace: "  pure def removedPresentRemoved(x: RemovedInput): bool = true"

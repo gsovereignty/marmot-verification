@@ -445,6 +445,38 @@ models:
       transitions, missing/corrupt material handling, derived reconstruction and application-effect
       identity/re-emission across crash/restart templates and 21 event branches; storage, scheduling and
       transport bindings are abstracted.
+  member_departure:
+    slice: M2
+    model: protocol/member_departure.qnt
+    generated_tla: tla/generated/member_departure.tla
+    checker: quint-bounded-simulation
+    constants: {}
+    bounds:
+      max_samples: 2000
+      max_steps: 20
+    timeout_ms: 120000
+    property_ids:
+    - P-DEP-ACCOUNT-01
+    - P-DEP-CREATE-01
+    - P-DEP-LEAVE-START-01
+    - P-DEP-LEAVING-01
+    - P-DEP-ADMIN-01
+    - P-DEP-CANCEL-01
+    - P-DEP-COMMIT-SCHED-01
+    - P-DEP-JITTER-01
+    - P-DEP-PUBLISH-FAIL-01
+    - P-DEP-AUTH-COMMIT-01
+    - P-DEP-RETAIN-01
+    - P-DEP-RELEASE-01
+    - P-DEP-SELECT-01
+    - P-DEP-VALIDATE-01
+    - P-DEP-DEVICE-01
+    - P-DEP-REALIZE-01
+    - P-DEP-REMOVED-01
+    abstraction_soundness_note: Finite symbolic event-template slice for account removal completeness, SelfRemove creation
+      and leaving-state behavior, step-down/blocked/cancel handling, commit scheduling/jitter/publish failure/authorization,
+      proposal retention/release/selection, SelfRemove-only Commit validation, device removal, removal realization and
+      removed-copy behavior over 17 recorded event branches; MLS bytes, signatures, transport and UI presentation are abstracted.
 retired_legacy_modelchecking:
   status: retired-not-evidence
   evidence_claimed: false
