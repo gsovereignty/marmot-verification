@@ -10598,3 +10598,487 @@ properties:
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
+- property_id: P-AVATAR-VALIDATION-01
+  title: Avatar validation, hint tolerance, local-policy independence and coexistence
+  kind: safety
+  statement_formal: Mixed partial avatar states (empty url with non-empty dim or thumbhash) are invalid; contact/render authorization
+    is local application policy and MUST NOT affect component or commit validity; an uninterpretable dim or thumbhash hint
+    is treated as absent and MUST NOT invalidate otherwise-valid group state; a group MAY carry both avatar-url and blossom-image
+    components at the same time (group-avatar-url-v1.md L49/6, L57-L58/2, L77-L78/4, L82/1).
+  owning_obligation_ids:
+  - app-components/group-avatar-url-v1.md#coexistence-and-precedence@L82-L82/1
+  - app-components/group-avatar-url-v1.md#validation@L49-L49/6
+  - app-components/group-avatar-url-v1.md#validation@L57-L58/2
+  - app-components/group-avatar-url-v1.md#validation@L77-L78/4
+  model: protocol/group_component_policies.qnt
+  property_module: properties/group_component_policies_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_AVATAR_VALIDATION_01
+  nonvacuity_predicate: NV_P_AVATAR_VALIDATION_01
+  nonvacuity_predicates:
+  - NV_P_AVATAR_VALIDATION_01
+  witness_run: PropertyWitness_P_AVATAR_VALIDATION_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - avatar_validation_events
+    - url_present
+    - dim_present
+    - thumbhash_present
+    - url_valid_normalized
+    - hint_uninterpretable
+    - local_contact_or_render_allowed
+    - both_components_present
+    scope: witness
+  assumptions:
+  - A-GROUP-COMPONENT-POLICIES
+  negative_control: MUT-AVATAR-VALIDATION-01
+  expected_falsification: A mixed partial avatar state is accepted as valid or a local render/contact policy or uninterpretable
+    hint invalidates otherwise-valid group state.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
+      storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-AVATAR-AUTH-01
+  title: Avatar update proposal, commit and removal authorization
+  kind: safety
+  statement_formal: Only an active admin MAY send a standalone avatar update proposal; only an active admin MAY commit an
+    avatar update; only an active admin MAY commit removal of this component (group-avatar-url-v1.md L88/1, L90/2, L97/1).
+  owning_obligation_ids:
+  - app-components/group-avatar-url-v1.md#authorization@L88-L88/1
+  - app-components/group-avatar-url-v1.md#authorization@L90-L90/2
+  - app-components/group-avatar-url-v1.md#removal@L97-L97/1
+  model: protocol/group_component_policies.qnt
+  property_module: properties/group_component_policies_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_AVATAR_AUTH_01
+  nonvacuity_predicate: NV_P_AVATAR_AUTH_01
+  nonvacuity_predicates:
+  - NV_P_AVATAR_AUTH_01
+  witness_run: PropertyWitness_P_AVATAR_AUTH_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - avatar_auth_events
+    - operation
+    - sender_is_active_admin
+    - committer_is_active_admin
+    scope: witness
+  assumptions:
+  - A-GROUP-COMPONENT-POLICIES
+  negative_control: MUT-AVATAR-AUTH-01
+  expected_falsification: A non-admin proposal, update commit or removal commit for the avatar component is authorized.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
+      storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-BLOSSOM-MATERIAL-01
+  title: Blossom image key material, fetch verification and application-level failure isolation
+  kind: safety
+  statement_formal: A producer MUST generate a fresh random image_key and image_nonce for every new image and MUST NOT reuse
+    a key-nonce pair; a fetching client MUST verify fetched bytes hash to image_hash before decrypting; a producer MUST generate
+    a fresh keypair for every new image and MUST NOT use an account identity key; fetch, hash-mismatch or decryption failure
+    is an application-level fetch failure that MUST NOT invalidate component state or the carrying Commit (group-blossom-image-v1.md
+    L73-L74/1,/1.2, L77-L78/2, L86-L87/3,/3.2, L97-L99/4).
+  owning_obligation_ids:
+  - app-components/group-blossom-image-v1.md#image-bytes@L73-L74/1
+  - app-components/group-blossom-image-v1.md#image-bytes@L73-L74/1.2
+  - app-components/group-blossom-image-v1.md#image-bytes@L77-L78/2
+  - app-components/group-blossom-image-v1.md#image-bytes@L86-L87/3
+  - app-components/group-blossom-image-v1.md#image-bytes@L86-L87/3.2
+  - app-components/group-blossom-image-v1.md#image-bytes@L97-L99/4
+  model: protocol/group_component_policies.qnt
+  property_module: properties/group_component_policies_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_BLOSSOM_MATERIAL_01
+  nonvacuity_predicate: NV_P_BLOSSOM_MATERIAL_01
+  nonvacuity_predicates:
+  - NV_P_BLOSSOM_MATERIAL_01
+  witness_run: PropertyWitness_P_BLOSSOM_MATERIAL_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - blossom_material_events
+    - role
+    - key_nonce_generated_random
+    - key_nonce_reused
+    - fresh_upload_keypair
+    - uses_account_identity_key
+    - decrypt_attempted
+    - verified_hash_before_decrypt
+    - failure_kind
+    scope: witness
+  assumptions:
+  - A-GROUP-COMPONENT-POLICIES
+  negative_control: MUT-BLOSSOM-MATERIAL-01
+  expected_falsification: A producer reuses key material or decrypts before hash verification, or an application-level media
+    fetch failure invalidates component or commit state.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
+      storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-BLOSSOM-VALIDATION-01
+  title: Blossom image mixed partial state invalidity
+  kind: safety
+  statement_formal: Mixed partial Blossom image states are invalid; a state with image_hash set and image_key empty is invalid
+    (group-blossom-image-v1.md L119/2,/3).
+  owning_obligation_ids:
+  - app-components/group-blossom-image-v1.md#validation@L119-L119/2
+  - app-components/group-blossom-image-v1.md#validation@L119-L119/3
+  model: protocol/group_component_policies.qnt
+  property_module: properties/group_component_policies_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_BLOSSOM_VALIDATION_01
+  nonvacuity_predicate: NV_P_BLOSSOM_VALIDATION_01
+  nonvacuity_predicates:
+  - NV_P_BLOSSOM_VALIDATION_01
+  witness_run: PropertyWitness_P_BLOSSOM_VALIDATION_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - blossom_validation_events
+    - hash_present
+    - key_present
+    - nonce_present
+    - upload_key_present
+    - media_type_present
+    - all_required_lengths_ok
+    - media_type_valid_canonical
+    scope: witness
+  assumptions:
+  - A-GROUP-COMPONENT-POLICIES
+  negative_control: MUT-BLOSSOM-VALIDATION-01
+  expected_falsification: A mixed partial Blossom image state, including image_hash present with image_key empty, is accepted
+    as valid.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
+      storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-BLOSSOM-AUTH-01
+  title: Blossom image update proposal, commit and removal authorization
+  kind: safety
+  statement_formal: Only an active admin MAY send a standalone image update proposal; only an active admin MAY commit an image
+    update; only an active admin MAY commit removal of this component (group-blossom-image-v1.md L123/1, L125/2, L132/1).
+  owning_obligation_ids:
+  - app-components/group-blossom-image-v1.md#authorization@L123-L123/1
+  - app-components/group-blossom-image-v1.md#authorization@L125-L125/2
+  - app-components/group-blossom-image-v1.md#removal@L132-L132/1
+  model: protocol/group_component_policies.qnt
+  property_module: properties/group_component_policies_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_BLOSSOM_AUTH_01
+  nonvacuity_predicate: NV_P_BLOSSOM_AUTH_01
+  nonvacuity_predicates:
+  - NV_P_BLOSSOM_AUTH_01
+  witness_run: PropertyWitness_P_BLOSSOM_AUTH_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - blossom_auth_events
+    - operation
+    - sender_is_active_admin
+    - committer_is_active_admin
+    scope: witness
+  assumptions:
+  - A-GROUP-COMPONENT-POLICIES
+  negative_control: MUT-BLOSSOM-AUTH-01
+  expected_falsification: A non-admin proposal, update commit or removal commit for the Blossom image component is authorized.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
+      storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-MEDIA-VALIDATION-01
+  title: Encrypted-media locator-kind policy and local-policy independence
+  kind: safety
+  statement_formal: allowed_locator_kinds is the list of locator kinds that media messages MAY use; destination reachability,
+    trust and permission to contact an endpoint are local application policy and MUST NOT affect whether component bytes or
+    their carrying Commit are valid (group-encrypted-media-v2.md L41/2, L94-L96/2).
+  owning_obligation_ids:
+  - app-components/group-encrypted-media-v2.md#state@L41-L41/2
+  - app-components/group-encrypted-media-v2.md#validation@L94-L96/2
+  model: protocol/group_component_policies.qnt
+  property_module: properties/group_component_policies_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_MEDIA_VALIDATION_01
+  nonvacuity_predicate: NV_P_MEDIA_VALIDATION_01
+  nonvacuity_predicates:
+  - NV_P_MEDIA_VALIDATION_01
+  witness_run: PropertyWitness_P_MEDIA_VALIDATION_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - media_validation_events
+    - locator_kind
+    - allowed_locator_kinds
+    - endpoint_reachable
+    - endpoint_trusted
+    - permitted_to_contact_endpoint
+    - component_bytes_otherwise_valid
+    - commit_otherwise_valid
+    scope: witness
+  assumptions:
+  - A-GROUP-COMPONENT-POLICIES
+  negative_control: MUT-MEDIA-VALIDATION-01
+  expected_falsification: A media message uses a locator kind absent from allowed_locator_kinds or local endpoint contact
+    policy invalidates otherwise-valid component bytes or Commit.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
+      storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-MEDIA-AUTH-01
+  title: Encrypted-media policy update proposal, commit and removal authorization
+  kind: safety
+  statement_formal: Only an active admin MAY send a standalone encrypted-media policy update proposal; only an active admin
+    MAY commit an encrypted-media policy update; only an active admin MAY commit removal of this component (group-encrypted-media-v2.md
+    L101/1, L103/2, L110/1).
+  owning_obligation_ids:
+  - app-components/group-encrypted-media-v2.md#authorization@L101-L101/1
+  - app-components/group-encrypted-media-v2.md#authorization@L103-L103/2
+  - app-components/group-encrypted-media-v2.md#removal@L110-L110/1
+  model: protocol/group_component_policies.qnt
+  property_module: properties/group_component_policies_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_MEDIA_AUTH_01
+  nonvacuity_predicate: NV_P_MEDIA_AUTH_01
+  nonvacuity_predicates:
+  - NV_P_MEDIA_AUTH_01
+  witness_run: PropertyWitness_P_MEDIA_AUTH_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - media_auth_events
+    - operation
+    - sender_is_active_admin
+    - committer_is_active_admin
+    scope: witness
+  assumptions:
+  - A-GROUP-COMPONENT-POLICIES
+  negative_control: MUT-MEDIA-AUTH-01
+  expected_falsification: A non-admin proposal, update commit or removal commit for the encrypted-media policy component is
+    authorized.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
+      storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-MEDIA-REMOVAL-01
+  title: Encrypted-media same-Commit removal and application-profile policy independence
+  kind: safety
+  statement_formal: The component MAY be removed in the same authorized Commit that removes it from resulting GroupContext
+    app_components; it is invalid if the resulting state still lists it as required; application-profile policy is not authenticated
+    group state and MUST NOT independently make otherwise-valid component removal invalid (group-encrypted-media-v2.md L112-L113/2,
+    L113-L114/3).
+  owning_obligation_ids:
+  - app-components/group-encrypted-media-v2.md#removal@L112-L113/2
+  - app-components/group-encrypted-media-v2.md#removal@L113-L114/3
+  model: protocol/group_component_policies.qnt
+  property_module: properties/group_component_policies_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_MEDIA_REMOVAL_01
+  nonvacuity_predicate: NV_P_MEDIA_REMOVAL_01
+  nonvacuity_predicates:
+  - NV_P_MEDIA_REMOVAL_01
+  witness_run: PropertyWitness_P_MEDIA_REMOVAL_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - media_removal_events
+    - commit_authorized_otherwise_valid
+    - same_commit_updates_groupcontext_app_components
+    - resulting_state_still_lists_component_required
+    - application_profile_policy_disallows_removal
+    scope: witness
+  assumptions:
+  - A-GROUP-COMPONENT-POLICIES
+  negative_control: MUT-MEDIA-REMOVAL-01
+  expected_falsification: Removal is invalid after the resulting state stops requiring the component, or app-profile policy
+    invalidates otherwise-valid removal.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
+      storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-MEDIA-MIGRATION-01
+  title: Encrypted-media v1-to-v2 atomic migration commit
+  kind: safety
+  statement_formal: An authorized Commit MAY atomically add marmot.group.encrypted-media.v2, replace 0x8008 with 0x800b in
+    resulting app_components, and remove the v1 component (group-encrypted-media-v2.md L121-L122/2).
+  owning_obligation_ids:
+  - app-components/group-encrypted-media-v2.md#migration@L121-L122/2
+  model: protocol/group_component_policies.qnt
+  property_module: properties/group_component_policies_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_MEDIA_MIGRATION_01
+  nonvacuity_predicate: NV_P_MEDIA_MIGRATION_01
+  nonvacuity_predicates:
+  - NV_P_MEDIA_MIGRATION_01
+  witness_run: PropertyWitness_P_MEDIA_MIGRATION_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - media_migration_events
+    - commit_authorized
+    - atomically_adds_v2_component
+    - replaces_0x8008_with_0x800b_in_app_components
+    - removes_v1_component_state
+    - commit_otherwise_valid
+    scope: witness
+  assumptions:
+  - A-GROUP-COMPONENT-POLICIES
+  negative_control: MUT-MEDIA-MIGRATION-01
+  expected_falsification: An authorized atomic v1-to-v2 migration Commit is rejected or an incomplete/unauthorized migration
+    is permitted.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
+      storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-PROFILE-AUTH-01
+  title: Group profile update proposal, commit and removal authorization
+  kind: safety
+  statement_formal: Only an active admin MAY send a standalone profile update proposal; only an active admin MAY commit a
+    profile update; only an active admin MAY commit removal of this component (group-profile-v1.md L47/1, L49/2, L56/1).
+  owning_obligation_ids:
+  - app-components/group-profile-v1.md#authorization@L47-L47/1
+  - app-components/group-profile-v1.md#authorization@L49-L49/2
+  - app-components/group-profile-v1.md#removal@L56-L56/1
+  model: protocol/group_component_policies.qnt
+  property_module: properties/group_component_policies_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_PROFILE_AUTH_01
+  nonvacuity_predicate: NV_P_PROFILE_AUTH_01
+  nonvacuity_predicates:
+  - NV_P_PROFILE_AUTH_01
+  witness_run: PropertyWitness_P_PROFILE_AUTH_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - profile_auth_events
+    - operation
+    - sender_is_active_admin
+    - committer_is_active_admin
+    scope: witness
+  assumptions:
+  - A-GROUP-COMPONENT-POLICIES
+  negative_control: MUT-PROFILE-AUTH-01
+  expected_falsification: A non-admin proposal, update commit or removal commit for the group profile component is authorized.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
+      storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-RETENTION-VALIDATION-01
+  title: Message-retention local-cap independence and no premature protocol-data deletion
+  kind: safety
+  statement_formal: A local application duration cap is not signed group state and MUST NOT invalidate otherwise-valid retention
+    state received from the group; the component governs application plaintext retention and MUST NOT force deletion of MLS
+    state, retained anchors, pending message records, publish obligations or other protocol data before protocol retention
+    rules allow it (message-retention-v1.md L59-L60/1.2, L62-L64/2).
+  owning_obligation_ids:
+  - app-components/message-retention-v1.md#validation@L59-L60/1.2
+  - app-components/message-retention-v1.md#validation@L62-L64/2
+  model: protocol/group_component_policies.qnt
+  property_module: properties/group_component_policies_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_RETENTION_VALIDATION_01
+  nonvacuity_predicate: NV_P_RETENTION_VALIDATION_01
+  nonvacuity_predicates:
+  - NV_P_RETENTION_VALIDATION_01
+  witness_run: PropertyWitness_P_RETENTION_VALIDATION_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - retention_validation_events
+    - duration_in_u64
+    - state_otherwise_valid
+    - local_ui_refuses_to_enable
+    - protocol_retention_allows_discard
+    - protocol_data_kind
+    scope: witness
+  assumptions:
+  - A-GROUP-COMPONENT-POLICIES
+  negative_control: MUT-RETENTION-VALIDATION-01
+  expected_falsification: A local UI duration cap invalidates received retention state or the component forces deletion before
+    protocol retention rules allow it.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
+      storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-RETENTION-AUTH-01
+  title: Message-retention update proposal, commit and removal authorization
+  kind: safety
+  statement_formal: Only an active admin MAY send a standalone message-retention update proposal; only an active admin MAY
+    commit a message-retention update; only an active admin MAY commit removal of this component (message-retention-v1.md
+    L68/1, L70/2, L77/1).
+  owning_obligation_ids:
+  - app-components/message-retention-v1.md#authorization@L68-L68/1
+  - app-components/message-retention-v1.md#authorization@L70-L70/2
+  - app-components/message-retention-v1.md#removal@L77-L77/1
+  model: protocol/group_component_policies.qnt
+  property_module: properties/group_component_policies_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_RETENTION_AUTH_01
+  nonvacuity_predicate: NV_P_RETENTION_AUTH_01
+  nonvacuity_predicates:
+  - NV_P_RETENTION_AUTH_01
+  witness_run: PropertyWitness_P_RETENTION_AUTH_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - retention_auth_events
+    - operation
+    - sender_is_active_admin
+    - committer_is_active_admin
+    scope: witness
+  assumptions:
+  - A-GROUP-COMPONENT-POLICIES
+  negative_control: MUT-RETENTION-AUTH-01
+  expected_falsification: A non-admin proposal, update commit or removal commit for the message-retention component is authorized.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
+      storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer

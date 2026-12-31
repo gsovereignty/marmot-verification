@@ -2536,3 +2536,123 @@ mutants:
   patches:
   - search: "  pure def acceptedAsV2ProofSubstituteRule(x: V1MigrationInput): bool =\n    x.has_v2_proof"
     replace: "  pure def acceptedAsV2ProofSubstituteRule(x: V1MigrationInput): bool =\n    x.has_v2_proof or x.v1_extension_present"
+
+- mutant_id: MUT-AVATAR-VALIDATION-01
+  target_model: protocol/group_component_policies.qnt
+  mutation: "Treat every avatar state as valid, including mixed partial states with an empty url and non-empty hints."
+  expected_violating_property: P-AVATAR-VALIDATION-01
+  expected_counterexample_class: "Mixed partial avatar state accepted as valid."
+  must_be_killed: true
+  patches:
+  - search: "  pure def avatarStateValidRule(x: AvatarValidationInput): bool =\n    if (x.url_present) x.url_valid_normalized\n    else not(x.dim_present or x.thumbhash_present)"
+    replace: "  pure def avatarStateValidRule(x: AvatarValidationInput): bool =\n    true"
+
+- mutant_id: MUT-AVATAR-AUTH-01
+  target_model: protocol/group_component_policies.qnt
+  mutation: "Allow non-admin senders to authorize a standalone avatar update proposal."
+  expected_violating_property: P-AVATAR-AUTH-01
+  expected_counterexample_class: "Non-admin avatar proposal authorized."
+  must_be_killed: true
+  patches:
+  - search: "  pure def avatarProposalAuthorizedRule(x: AuthInput): bool =\n    x.operation == \"proposal\" and x.sender_is_active_admin"
+    replace: "  pure def avatarProposalAuthorizedRule(x: AuthInput): bool =\n    x.operation == \"proposal\""
+
+- mutant_id: MUT-BLOSSOM-MATERIAL-01
+  target_model: protocol/group_component_policies.qnt
+  mutation: "Accept reused or non-random image key/nonce material from producers."
+  expected_violating_property: P-BLOSSOM-MATERIAL-01
+  expected_counterexample_class: "Producer key-nonce reuse treated as compliant."
+  must_be_killed: true
+  patches:
+  - search: "  pure def blossomProducerKeyMaterialCompliantRule(x: BlossomMaterialInput): bool =\n    if (x.role == \"producer\")\n      x.key_nonce_generated_random and not(x.key_nonce_reused)\n    else true"
+    replace: "  pure def blossomProducerKeyMaterialCompliantRule(x: BlossomMaterialInput): bool =\n    true"
+
+- mutant_id: MUT-BLOSSOM-VALIDATION-01
+  target_model: protocol/group_component_policies.qnt
+  mutation: "Accept mixed partial Blossom image states as valid."
+  expected_violating_property: P-BLOSSOM-VALIDATION-01
+  expected_counterexample_class: "Image state with image_hash set and image_key empty accepted as valid."
+  must_be_killed: true
+  patches:
+  - search: "  pure def blossomStateValidRule(x: BlossomValidationInput): bool =\n    if (not(x.hash_present) and not(x.key_present) and not(x.nonce_present) and\n        not(x.upload_key_present) and not(x.media_type_present))\n      true\n    else if (x.hash_present and x.key_present and x.nonce_present and\n             x.upload_key_present and x.media_type_present)\n      x.all_required_lengths_ok and x.media_type_valid_canonical\n    else false"
+    replace: "  pure def blossomStateValidRule(x: BlossomValidationInput): bool =\n    if (not(x.hash_present) and not(x.key_present) and not(x.nonce_present) and\n        not(x.upload_key_present) and not(x.media_type_present))\n      true\n    else if (x.hash_present and x.key_present and x.nonce_present and\n             x.upload_key_present and x.media_type_present)\n      x.all_required_lengths_ok and x.media_type_valid_canonical\n    else true"
+
+- mutant_id: MUT-BLOSSOM-AUTH-01
+  target_model: protocol/group_component_policies.qnt
+  mutation: "Allow non-admin committers to authorize Blossom image component removal."
+  expected_violating_property: P-BLOSSOM-AUTH-01
+  expected_counterexample_class: "Non-admin Blossom image removal commit authorized."
+  must_be_killed: true
+  patches:
+  - search: "  pure def blossomRemovalCommitAuthorizedRule(x: AuthInput): bool =\n    x.operation == \"commit_removal\" and x.committer_is_active_admin"
+    replace: "  pure def blossomRemovalCommitAuthorizedRule(x: AuthInput): bool =\n    x.operation == \"commit_removal\""
+
+- mutant_id: MUT-MEDIA-VALIDATION-01
+  target_model: protocol/group_component_policies.qnt
+  mutation: "Permit every media locator kind regardless of allowed_locator_kinds."
+  expected_violating_property: P-MEDIA-VALIDATION-01
+  expected_counterexample_class: "Media message uses a locator kind absent from allowed_locator_kinds."
+  must_be_killed: true
+  patches:
+  - search: "  pure def mediaLocatorKindPermittedRule(x: MediaValidationInput): bool =\n    x.allowed_locator_kinds.indices().exists(j =>\n      x.allowed_locator_kinds[j] == x.locator_kind)"
+    replace: "  pure def mediaLocatorKindPermittedRule(x: MediaValidationInput): bool =\n    true"
+
+- mutant_id: MUT-MEDIA-AUTH-01
+  target_model: protocol/group_component_policies.qnt
+  mutation: "Allow non-admin committers to authorize encrypted-media policy updates."
+  expected_violating_property: P-MEDIA-AUTH-01
+  expected_counterexample_class: "Non-admin encrypted-media policy update commit authorized."
+  must_be_killed: true
+  patches:
+  - search: "  pure def mediaUpdateCommitAuthorizedRule(x: AuthInput): bool =\n    x.operation == \"commit_update\" and x.committer_is_active_admin"
+    replace: "  pure def mediaUpdateCommitAuthorizedRule(x: AuthInput): bool =\n    x.operation == \"commit_update\""
+
+- mutant_id: MUT-MEDIA-REMOVAL-01
+  target_model: protocol/group_component_policies.qnt
+  mutation: "Treat encrypted-media removal as valid even when the resulting state still lists the component as required."
+  expected_violating_property: P-MEDIA-REMOVAL-01
+  expected_counterexample_class: "Removal valid while resulting state still requires the component."
+  must_be_killed: true
+  patches:
+  - search: "  pure def mediaRemovalCommitValidRule(x: MediaRemovalInput): bool =\n    x.commit_authorized_otherwise_valid and\n      not(x.resulting_state_still_lists_component_required)"
+    replace: "  pure def mediaRemovalCommitValidRule(x: MediaRemovalInput): bool =\n    x.commit_authorized_otherwise_valid"
+
+- mutant_id: MUT-MEDIA-MIGRATION-01
+  target_model: protocol/group_component_policies.qnt
+  mutation: "Forbid the authorized atomic v1-to-v2 encrypted-media migration Commit."
+  expected_violating_property: P-MEDIA-MIGRATION-01
+  expected_counterexample_class: "Authorized atomic encrypted-media v1-to-v2 migration rejected."
+  must_be_killed: true
+  patches:
+  - search: "  pure def mediaMigrationPermittedRule(x: MediaMigrationInput): bool =\n    x.commit_authorized and x.atomically_adds_v2_component and\n      x.replaces_0x8008_with_0x800b_in_app_components and\n      x.removes_v1_component_state and x.commit_otherwise_valid"
+    replace: "  pure def mediaMigrationPermittedRule(x: MediaMigrationInput): bool =\n    false"
+
+- mutant_id: MUT-PROFILE-AUTH-01
+  target_model: protocol/group_component_policies.qnt
+  mutation: "Allow non-admin committers to authorize profile component updates."
+  expected_violating_property: P-PROFILE-AUTH-01
+  expected_counterexample_class: "Non-admin profile update commit authorized."
+  must_be_killed: true
+  patches:
+  - search: "  pure def profileUpdateCommitAuthorizedRule(x: AuthInput): bool =\n    x.operation == \"commit_update\" and x.committer_is_active_admin"
+    replace: "  pure def profileUpdateCommitAuthorizedRule(x: AuthInput): bool =\n    x.operation == \"commit_update\""
+
+- mutant_id: MUT-RETENTION-VALIDATION-01
+  target_model: protocol/group_component_policies.qnt
+  mutation: "Let the local UI duration cap invalidate otherwise-valid retention state received from the group."
+  expected_violating_property: P-RETENTION-VALIDATION-01
+  expected_counterexample_class: "Local UI cap invalidates received otherwise-valid retention state."
+  must_be_killed: true
+  patches:
+  - search: "  pure def retentionLocalCapInvalidatesReceivedStateRule(x: RetentionValidationInput): bool = false"
+    replace: "  pure def retentionLocalCapInvalidatesReceivedStateRule(x: RetentionValidationInput): bool =\n    x.local_ui_refuses_to_enable"
+
+- mutant_id: MUT-RETENTION-AUTH-01
+  target_model: protocol/group_component_policies.qnt
+  mutation: "Allow non-admin senders to authorize a standalone message-retention update proposal."
+  expected_violating_property: P-RETENTION-AUTH-01
+  expected_counterexample_class: "Non-admin message-retention proposal authorized."
+  must_be_killed: true
+  patches:
+  - search: "  pure def retentionProposalAuthorizedRule(x: AuthInput): bool =\n    x.operation == \"proposal\" and x.sender_is_active_admin"
+    replace: "  pure def retentionProposalAuthorizedRule(x: AuthInput): bool =\n    x.operation == \"proposal\""

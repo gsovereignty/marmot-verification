@@ -619,6 +619,30 @@ models:
     - P-AIP-CREATOR-LEAF-01
     - P-AIP-V1-MIGRATION-01
     abstraction_soundness_note: Finite symbolic event-template slice for account identity proof v2 origin/placement, signer binding and reuse, KeyPackage presence and inference, tree/leaf validation, GroupContext requirement, replacement lifecycle, outer KeyPackage dictionary handling, placement cases, creator initial leaf and v1 migration over 11 recorded event branches; BIP-340/NIP-01 cryptography, canonical bytes, ciphersuites and transports are abstracted.
+  group_component_policies:
+    slice: M2
+    model: protocol/group_component_policies.qnt
+    generated_tla: tla/generated/group_component_policies.tla
+    checker: quint-bounded-simulation
+    constants: {}
+    bounds:
+      max_samples: 2000
+      max_steps: 20
+    timeout_ms: 120000
+    property_ids:
+    - P-AVATAR-VALIDATION-01
+    - P-AVATAR-AUTH-01
+    - P-BLOSSOM-MATERIAL-01
+    - P-BLOSSOM-VALIDATION-01
+    - P-BLOSSOM-AUTH-01
+    - P-MEDIA-VALIDATION-01
+    - P-MEDIA-AUTH-01
+    - P-MEDIA-REMOVAL-01
+    - P-MEDIA-MIGRATION-01
+    - P-PROFILE-AUTH-01
+    - P-RETENTION-VALIDATION-01
+    - P-RETENTION-AUTH-01
+    abstraction_soundness_note: "Finite symbolic event-template slice for group avatar-url validation/local-policy/coexistence, blossom-image key material/validation, encryption/removal/migration and profile/retention authorization and local-policy rules over 12 recorded event branches; WHATWG URL normalization, AEAD/SHA-256 cryptography, blob stores, MLS encodings, transports, storage and UI presentation are abstracted."
 retired_legacy_modelchecking:
   status: retired-not-evidence
   evidence_claimed: false

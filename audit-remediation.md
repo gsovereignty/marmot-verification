@@ -1082,3 +1082,61 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
 - 185 `verified` normative obligations still have no owning property (small
   group components, agents-in-chats/encrypted-media features and Nostr transport
   rules remain).
+
+### Work item 13: small group components
+
+**Changes**
+
+- Added `protocol/group_component_policies.qnt` and
+  `properties/group_component_policies_properties.qnt` with 12 independent
+  properties covering all 34 previously unowned verified obligations in the five
+  small component documents:
+  - `P-AVATAR-VALIDATION-01` and `P-AVATAR-AUTH-01` (avatar-url).
+  - `P-BLOSSOM-MATERIAL-01`, `P-BLOSSOM-VALIDATION-01` and
+    `P-BLOSSOM-AUTH-01` (blossom-image).
+  - `P-MEDIA-VALIDATION-01`, `P-MEDIA-AUTH-01`, `P-MEDIA-REMOVAL-01` and
+    `P-MEDIA-MIGRATION-01` (encrypted-media-v2 policy component).
+  - `P-PROFILE-AUTH-01` (group-profile).
+  - `P-RETENTION-VALIDATION-01` and `P-RETENTION-AUTH-01` (message-retention).
+  Each property has matching `NV_P_*` non-vacuity predicates reached on all
+  three declared seeds and a `PropertyWitness_P_*` witness run.
+- Added assumption `A-GROUP-COMPONENT-POLICIES` with upstream citations to
+  `spec/assumptions.yaml`, the `group_component_policies` bounds entry to
+  `tla/cfg/bounds.yaml`, and regenerated
+  `tla/generated/group_component_policies.tla`.
+- Attached all 34 newly owned verified obligations in
+  `spec/obligations-triage.yaml`, all with `reviewed: false`.
+- Registered 12 primary mutants `MUT-AVATAR-*`, `MUT-BLOSSOM-*`,
+  `MUT-MEDIA-*`, `MUT-PROFILE-*` and `MUT-RETENTION-*` in
+  `spec/mutant-targets.yaml`.
+- Regenerated `spec/obligations.yaml`, ownership in `spec/properties.yaml`,
+  `spec/claims.yaml` and `reports/coverage-report.md`.
+
+**Validation state**
+
+- `quint typecheck` passed for the model and property module; all 12 witness
+  runs pass.
+- Bounded simulation (`quint run --max-samples 2000 --max-steps 20`, seeds 7, 11,
+  20261231) over all 12 properties and 12 non-vacuity predicates: 72 runs, 0
+  property violations, 0 unreached non-vacuity predicates.
+- `generate_spec_artifacts.py`: verified obligations 665, owned by property 514
+  (was 480; +34), normatively uncovered 0, untriaged normative 0; `--check` ok.
+- `property_checks.py --json`: ok, 0 errors (274 properties, 270 active, 273
+  mutants, 35 negative controls). `validate_bounds.py --json`: ok, 24 models,
+  271 mapped properties. `model_typecheck.py --json`: ok (48 modules).
+- `generate_tla.py --write/--check`: 24/24 generated, no drift.
+  `generate_scenarios.py --check`: corpus digest
+  `20518467ec6303738f9a891e8d44d1ae52d0a8835178460c168eb2d2b81a6cd2`, count
+  180. `generate_regressions.py --check`: 21 regressions, 18 trace pairs, 35
+  negative controls, 0 removed orphans.
+- `mutation_gate.py --json --jobs 8 --timeout 60`: passed, all 273 mutants
+  killed, 0 survived/invalid/failed.
+- `coverage_report.py --write-report`: 514 verified obligations owned by
+  property, 151 not yet owned. Full `invariant_checks.py` is re-run at the
+  Phase 3 exit gate and as part of the final verify.
+
+**Not done in this work item**
+
+- 151 `verified` normative obligations still have no owning property
+  (agent-text-stream-quic, nostr-routing, features and Nostr transport rules
+  remain).

@@ -2091,7 +2091,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-AVATAR-AUTH-01
   app-components/group-avatar-url-v1.md#authorization@L90-L90/2:
     sentence_sha256: 2f380f842e59b127ae7773a98c070654c368da04a39b24cbe20b72525d6232f6
     disposition: verified
@@ -2100,7 +2101,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-AVATAR-AUTH-01
   app-components/group-avatar-url-v1.md#coexistence-and-precedence@L82-L82/1:
     sentence_sha256: 3df93cb2d71229fabc3f320b1965289c01f7e5295df782fc3a0c778b9028d4cd
     disposition: verified
@@ -2109,7 +2111,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-AVATAR-VALIDATION-01
   app-components/group-avatar-url-v1.md#coexistence-and-precedence@L82-L83/2:
     sentence_sha256: 24c91991ccc8f1949c9dfbdb7097211d77fca5bee413b57ff771f8dafe042d76
     disposition: out-of-scope
@@ -2127,7 +2130,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-AVATAR-AUTH-01
   app-components/group-avatar-url-v1.md#validation@L49-L49/6:
     sentence_sha256: b0f8de480bd3b85b1112efa164346923373704a498ab887f0be8ca2e6056a2d4
     disposition: verified
@@ -2136,7 +2140,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-AVATAR-VALIDATION-01
   app-components/group-avatar-url-v1.md#validation@L54-L54/1:
     sentence_sha256: fbdd8a9ad7bbe0c5a0d2d164868566e7d3938b16290815517a5e03d7b4a107e1
     disposition: tested
@@ -2155,7 +2160,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-AVATAR-VALIDATION-01
   app-components/group-avatar-url-v1.md#validation@L68-L68/7:
     sentence_sha256: a05998d2373b8cf147747024f07bae1dd64a41c840d80ac7f82ee76a0f2876ca
     disposition: tested
@@ -2184,7 +2190,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-AVATAR-VALIDATION-01
   app-components/group-avatar-url-v1.md#validation@L78-L78/5:
     sentence_sha256: f9202ad1952228c293af592ecbd9edb62b51fb2af92d899c8beaa30e0dfd9fbd
     disposition: out-of-scope
@@ -2202,7 +2209,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-BLOSSOM-AUTH-01
   app-components/group-blossom-image-v1.md#authorization@L125-L125/2:
     sentence_sha256: 30a95840cac853aad5b5336d9ee001bfa57dd5f7a6eb724ea7abfc3abfdfb5f2
     disposition: verified
@@ -2211,7 +2219,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-BLOSSOM-AUTH-01
   app-components/group-blossom-image-v1.md#image-bytes@L73-L74/1:
     sentence_sha256: 834c4146ca92e74d74639a71dddfa9a3a641b70d2deb1219beaa7a048292ed49
     disposition: verified
@@ -2220,7 +2229,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-BLOSSOM-MATERIAL-01
   app-components/group-blossom-image-v1.md#image-bytes@L73-L74/1.2:
     sentence_sha256: 834c4146ca92e74d74639a71dddfa9a3a641b70d2deb1219beaa7a048292ed49
     disposition: verified
@@ -2229,7 +2239,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-BLOSSOM-MATERIAL-01
   app-components/group-blossom-image-v1.md#image-bytes@L77-L78/2:
     sentence_sha256: 9b5b97774828153c9c4cc11a34cbd10fc566db8c5c846f7d3a58f3e6678fed8d
     disposition: verified
@@ -2238,7 +2249,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-BLOSSOM-MATERIAL-01
   app-components/group-blossom-image-v1.md#image-bytes@L86-L87/3:
     sentence_sha256: 49d9c483ffd04a9ea0e82ea8b825a31e0ca846407a7327d2b2e71d5d5bf91721
     disposition: verified
@@ -2247,7 +2259,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-BLOSSOM-MATERIAL-01
   app-components/group-blossom-image-v1.md#image-bytes@L86-L87/3.2:
     sentence_sha256: 49d9c483ffd04a9ea0e82ea8b825a31e0ca846407a7327d2b2e71d5d5bf91721
     disposition: verified
@@ -2256,7 +2269,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-BLOSSOM-MATERIAL-01
   app-components/group-blossom-image-v1.md#image-bytes@L97-L99/4:
     sentence_sha256: 88f1687971001f1fe2b92261b9ed4471753f2f9b9fe2ef92b2a0b618db9d16c5
     disposition: verified
@@ -2265,7 +2279,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-BLOSSOM-MATERIAL-01
   app-components/group-blossom-image-v1.md#registry@L17-L18/1:
     sentence_sha256: fe1e84563c4324db705d4ef60956597eecdbfcaac3545c9ee08b0a61fa52f252
     disposition: out-of-scope
@@ -2292,7 +2307,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-BLOSSOM-AUTH-01
   app-components/group-blossom-image-v1.md#validation@L116-L117/1:
     sentence_sha256: 692fe44647302217722e71b3e8f5e491089e5fcb1d90ce59d95a373d6b46b0e3
     disposition: tested
@@ -2311,7 +2327,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-BLOSSOM-VALIDATION-01
   app-components/group-blossom-image-v1.md#validation@L119-L119/3:
     sentence_sha256: 71d1e4495c8c8dc3b1de8c518ac450f76188835d7bad7abbd4d27e25409cb25f
     disposition: verified
@@ -2320,7 +2337,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-BLOSSOM-VALIDATION-01
   app-components/group-encrypted-media-v2.md#authorization@L101-L101/1:
     sentence_sha256: b4910cde9e006f3753cb86aab0233e4092dc3b3a7354ae14c3728b9bdb271fdc
     disposition: verified
@@ -2329,7 +2347,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-MEDIA-AUTH-01
   app-components/group-encrypted-media-v2.md#authorization@L103-L103/2:
     sentence_sha256: dd87091782410ed3a69247a5fddb89a04170b3f72e44cad4fd3ccc7bc959b7c6
     disposition: verified
@@ -2338,7 +2357,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-MEDIA-AUTH-01
   app-components/group-encrypted-media-v2.md#migration@L118-L119/1:
     sentence_sha256: 8a9ca67b8f52997fc8cc7b78db610baa731d5a8f16133619a1de047a969b3615
     disposition: tested
@@ -2357,7 +2377,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-MEDIA-MIGRATION-01
   app-components/group-encrypted-media-v2.md#migration@L122-L123/3:
     sentence_sha256: 9b8080ec3ab357e1308bfaabd6bbe8c248548770a8dc8a6db8500aef1f147bda
     disposition: out-of-scope
@@ -2375,7 +2396,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-MEDIA-AUTH-01
   app-components/group-encrypted-media-v2.md#removal@L112-L113/2:
     sentence_sha256: d4368c6b67ed4c03c080b6a9d2d47cf9c361bcf4535da88dbc97a8cc67707552
     disposition: verified
@@ -2384,7 +2406,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-MEDIA-REMOVAL-01
   app-components/group-encrypted-media-v2.md#removal@L113-L114/3:
     sentence_sha256: 12b4614ce12602636da858063fbd63f6b4fcb4f8a783a5c88220789071e0c166
     disposition: verified
@@ -2393,7 +2416,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-MEDIA-REMOVAL-01
   app-components/group-encrypted-media-v2.md#state@L37-L37/1:
     sentence_sha256: 19af79a68507d59a36092219a00284308ab1711fb22c3fcfe2d7d919a6088ae8
     disposition: tested
@@ -2412,7 +2436,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-MEDIA-VALIDATION-01
   app-components/group-encrypted-media-v2.md#state@L47-L48/3:
     sentence_sha256: 3c34a209548cf33cef0d18fbd484f82cfe64f074f8b5f13ab43d23a01cd7b836
     disposition: tested
@@ -2471,7 +2496,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-MEDIA-VALIDATION-01
   app-components/group-lifecycle-v1.md#convergence-and-realization@L102-L103/1:
     sentence_sha256: f3547dcf4ef1c1fe9534351c0c05b842e111830c4fec47c2333387482e95ac6a
     disposition: out-of-scope
@@ -2560,7 +2586,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-PROFILE-AUTH-01
   app-components/group-profile-v1.md#authorization@L49-L49/2:
     sentence_sha256: 6987735f99d9c7103c2203ec93b423d46e65825dd4ee26ca1a4368de3d09914a
     disposition: verified
@@ -2569,7 +2596,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-PROFILE-AUTH-01
   app-components/group-profile-v1.md#removal@L56-L56/1:
     sentence_sha256: 56ca47d987be78fe5bcc6efaeaab86f4b877940b15f1d600c996b4093fde80bc
     disposition: verified
@@ -2578,7 +2606,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-PROFILE-AUTH-01
   app-components/group-profile-v1.md#removal@L60-L60/2:
     sentence_sha256: 82de0721410d62c78ede2fe1b2606a0b683ec7537f96ba70e9b49671ddb041f7
     disposition: out-of-scope
@@ -2615,7 +2644,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-RETENTION-AUTH-01
   app-components/message-retention-v1.md#authorization@L70-L70/2:
     sentence_sha256: 1fb39f630617f0f9122986e7a890f77560ed8ca0bbe98b10d25f4219e802e1d1
     disposition: verified
@@ -2624,7 +2654,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-RETENTION-AUTH-01
   app-components/message-retention-v1.md#removal@L77-L77/1:
     sentence_sha256: 56ca47d987be78fe5bcc6efaeaab86f4b877940b15f1d600c996b4093fde80bc
     disposition: verified
@@ -2633,7 +2664,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-RETENTION-AUTH-01
   app-components/message-retention-v1.md#state@L43-L44/1:
     sentence_sha256: ed8623ab30a622af0f6c324498204ade5022edb51dc89d9413b13d1064feecf5
     disposition: tested
@@ -2661,7 +2693,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-RETENTION-VALIDATION-01
   app-components/message-retention-v1.md#validation@L62-L64/2:
     sentence_sha256: 5b8596f8e43a23860b961506c000e2d2891ed14b4e21d862dfa493de52683c24
     disposition: verified
@@ -2670,7 +2703,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-RETENTION-VALIDATION-01
   app-components/nostr-routing-v1.md#authorization@L105-L105/1:
     sentence_sha256: e75617e37a170dce6833460838747a13f6c20aeed0bbc80870816603d7271978
     disposition: verified
