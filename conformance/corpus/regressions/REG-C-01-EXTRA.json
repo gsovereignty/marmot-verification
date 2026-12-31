@@ -22,6 +22,9 @@
   "property_id": "P-AGENT-TAG-01",
   "regression_id": "REG-C-01-EXTRA",
   "source_finding": "C-01-extra",
-  "specification_obligations": [],
+  "specification_obligations": [
+    "features/agents-in-chats.md#common-rules@L83-L84/2",
+    "features/agents-in-chats.md#common-rules@L88-L89/4"
+  ],
   "trace_or_test_path": "conformance/corpus/regressions/traces/REG-C-01-EXTRA.before.json"
 }

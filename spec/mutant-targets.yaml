@@ -306,7 +306,7 @@ mutants:
   expected_counterexample_class: "Owner-invalid update to an optional owner-bound component stored as opaque"
   must_be_killed: true
   patches:
-  - search: "    comp.in(AlwaysOwned) or st.required.contains(comp)"
+  - search: "    comp.in(st.always_owned) or st.required.contains(comp)"
     replace: "    st.required.contains(comp)"
 - mutant_id: MUT-COMP-DET-01
   target_model: protocol/components.qnt

@@ -3,7 +3,7 @@
     {
       "case_id": "horizon_rewind_0",
       "classification_hint": "convergence",
-      "expected_projection_digest": "649f2020688c21deaf222699dfb1d721fc5625952dd71555478bbe3b9e3a4b2a",
+      "expected_projection_digest": "d497e6d8246c1d08426025ea05cb6c04f014df5db33b71d29a08d7ddc7979eae",
       "scenario": {
         "branches": [
           {
@@ -76,7 +76,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -96,7 +100,7 @@
     {
       "case_id": "horizon_rewind_1",
       "classification_hint": "convergence",
-      "expected_projection_digest": "133776dd7dcee63a0df3e1bae7afbbd66f6055a39d02834c2c56049020b43745",
+      "expected_projection_digest": "d497e6d8246c1d08426025ea05cb6c04f014df5db33b71d29a08d7ddc7979eae",
       "scenario": {
         "branches": [
           {
@@ -169,7 +173,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -189,7 +197,7 @@
     {
       "case_id": "horizon_rewind_2",
       "classification_hint": "convergence",
-      "expected_projection_digest": "1b27c7117146caae2ad8d9bd3b9f851952fb78a5e156b6b6065eb7f36b1158f6",
+      "expected_projection_digest": "d497e6d8246c1d08426025ea05cb6c04f014df5db33b71d29a08d7ddc7979eae",
       "scenario": {
         "branches": [
           {
@@ -262,7 +270,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -282,7 +294,7 @@
     {
       "case_id": "horizon_rewind_3",
       "classification_hint": "convergence",
-      "expected_projection_digest": "c85cca0a002fc1c3a0a16029ca98aaf9c47eac2e6042330f27aa6bbf421feff1",
+      "expected_projection_digest": "d497e6d8246c1d08426025ea05cb6c04f014df5db33b71d29a08d7ddc7979eae",
       "scenario": {
         "branches": [
           {
@@ -355,7 +367,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -375,7 +391,7 @@
     {
       "case_id": "horizon_rewind_4",
       "classification_hint": "convergence",
-      "expected_projection_digest": "b52ba011806d8d35af2aa6ac78be97d7578b5d03c119bdfa155480a68c068e8d",
+      "expected_projection_digest": "d497e6d8246c1d08426025ea05cb6c04f014df5db33b71d29a08d7ddc7979eae",
       "scenario": {
         "branches": [
           {
@@ -448,7 +464,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -468,7 +488,7 @@
     {
       "case_id": "horizon_rewind_5",
       "classification_hint": "convergence",
-      "expected_projection_digest": "e5b1c9045ddceaba778c652e762f507ebfddfa2b0d894eae4db838ec173d8788",
+      "expected_projection_digest": "d497e6d8246c1d08426025ea05cb6c04f014df5db33b71d29a08d7ddc7979eae",
       "scenario": {
         "branches": [
           {
@@ -541,7 +561,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -561,7 +585,7 @@
     {
       "case_id": "horizon_rewind_6",
       "classification_hint": "convergence",
-      "expected_projection_digest": "30086357782988ce3572c2bcc5a65d9a60e5a12be5282f810a5b724f1e475597",
+      "expected_projection_digest": "7cf6a3dc143e1137843da1b1d1b9a5baa5bb6d994774835842379dc3ce6cc3da",
       "scenario": {
         "branches": [
           {
@@ -634,7 +658,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -695,7 +723,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -768,7 +800,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -841,7 +877,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -914,7 +954,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -987,7 +1031,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -1060,7 +1108,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 6
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 6,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -1123,7 +1175,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 7
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 7,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -1186,7 +1242,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -1249,7 +1309,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 9
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 9,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -1312,7 +1376,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 10
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 10,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -1423,7 +1491,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 10
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 10,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -1532,7 +1604,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 10
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 10,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -1641,7 +1717,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 10
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 10,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -1771,7 +1851,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [],
         "pass_base": 8,
@@ -1892,7 +1976,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [],
         "pass_base": 8,
@@ -2013,7 +2101,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [],
         "pass_base": 8,
@@ -2134,7 +2226,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [],
         "pass_base": 8,
@@ -2255,7 +2351,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [],
         "pass_base": 8,
@@ -2376,7 +2476,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [],
         "pass_base": 8,
@@ -2497,7 +2601,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [],
         "pass_base": 8,
@@ -2618,7 +2726,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [],
         "pass_base": 8,
@@ -2739,7 +2851,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [],
         "pass_base": 8,
@@ -2750,7 +2866,7 @@
     {
       "case_id": "branch_depth_1",
       "classification_hint": "convergence",
-      "expected_projection_digest": "2d4db88ec9f84f7b2deec1dff960700b786edbfe26950116f90ff344cc0e809f",
+      "expected_projection_digest": "6a721cf0bbc04fd2aa2214ebafa3a5b90a9408ec010781d5d687885855576672",
       "scenario": {
         "branches": [
           {
@@ -2823,7 +2939,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [],
         "pass_base": 8,
@@ -2834,7 +2954,7 @@
     {
       "case_id": "branch_depth_2",
       "classification_hint": "convergence",
-      "expected_projection_digest": "2d4db88ec9f84f7b2deec1dff960700b786edbfe26950116f90ff344cc0e809f",
+      "expected_projection_digest": "6a721cf0bbc04fd2aa2214ebafa3a5b90a9408ec010781d5d687885855576672",
       "scenario": {
         "branches": [
           {
@@ -2913,7 +3033,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [],
         "pass_base": 8,
@@ -2924,7 +3048,7 @@
     {
       "case_id": "branch_depth_3",
       "classification_hint": "convergence",
-      "expected_projection_digest": "bdd4d319dfc954ae1eedef0a80d156ba29d26d2a961c0e3cf25fede97a337447",
+      "expected_projection_digest": "6a721cf0bbc04fd2aa2214ebafa3a5b90a9408ec010781d5d687885855576672",
       "scenario": {
         "branches": [
           {
@@ -3009,7 +3133,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [],
         "pass_base": 8,
@@ -3111,7 +3239,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [],
         "pass_base": 8,
@@ -3219,7 +3351,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [],
         "pass_base": 8,
@@ -3333,7 +3469,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [],
         "pass_base": 8,
@@ -3411,7 +3551,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [],
         "pass_base": 8,
@@ -3489,7 +3633,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [],
         "pass_base": 8,
@@ -3567,7 +3715,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [],
         "pass_base": 8,
@@ -3645,7 +3797,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [],
         "pass_base": 8,
@@ -3723,7 +3879,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [],
         "pass_base": 8,
@@ -3801,7 +3961,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [],
         "pass_base": 8,
@@ -3879,7 +4043,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [],
         "pass_base": 8,
@@ -3963,7 +4131,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -4074,7 +4246,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -4185,7 +4361,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -4296,7 +4476,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -4407,7 +4591,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -4518,7 +4706,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -4556,7 +4748,7 @@
     {
       "case_id": "missing_parent_arrival_0",
       "classification_hint": "convergence",
-      "expected_projection_digest": "46895609dd19a8e6056b8d12e8fc782624db1c06590e26ffd8ce53bbfb2b0629",
+      "expected_projection_digest": "3e90fde2ef509666578820e3c4cac08e280431d1e504c5252f234a438df5e604",
       "scenario": {
         "branches": [
           {
@@ -4597,7 +4789,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -4636,7 +4832,7 @@
     {
       "case_id": "missing_parent_arrival_1",
       "classification_hint": "convergence",
-      "expected_projection_digest": "3a8ffc9d26313cec0098d8e23e12f7b375472fab49521ef6dfc57ec12576414b",
+      "expected_projection_digest": "cd103d27599f88d461a12c2eef16c62919d22e94063f9f477f6190c1d9de709f",
       "scenario": {
         "branches": [
           {
@@ -4703,7 +4899,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -4815,7 +5015,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -4927,7 +5131,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -5007,7 +5215,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -5068,7 +5280,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -5130,7 +5346,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -5192,7 +5412,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -5254,7 +5478,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -5316,7 +5544,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -5410,7 +5642,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -5503,7 +5739,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -5596,7 +5836,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -5687,7 +5931,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -5844,7 +6092,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -5939,7 +6191,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -6001,7 +6257,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -6063,7 +6323,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -6125,7 +6389,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -6187,7 +6455,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -6249,7 +6521,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -6311,7 +6587,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -7506,7 +7786,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -7529,7 +7813,7 @@
     {
       "case_id": "shift_3_horizon_rewind_0",
       "classification_hint": "convergence",
-      "expected_projection_digest": "a2c06bedb14b56ca4d7eed696dd1b4bf0dd83d2a0460607d832a561b04694123",
+      "expected_projection_digest": "a57516ddc731bce6db00e26089aba97e5959d4710224ae6ae963de1dc2de4944",
       "scenario": {
         "branches": [
           {
@@ -7602,7 +7886,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 11
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 11,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -7622,7 +7910,7 @@
     {
       "case_id": "shift_3_horizon_rewind_1",
       "classification_hint": "convergence",
-      "expected_projection_digest": "999cb5a3bcb99e8b918b1e47aeb624e6c929f66da6996eae12eb24d7a2cb16ce",
+      "expected_projection_digest": "a57516ddc731bce6db00e26089aba97e5959d4710224ae6ae963de1dc2de4944",
       "scenario": {
         "branches": [
           {
@@ -7695,7 +7983,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 11
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 11,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -7715,7 +8007,7 @@
     {
       "case_id": "shift_3_horizon_rewind_2",
       "classification_hint": "convergence",
-      "expected_projection_digest": "75a5c19bbed983c4ce488ab2752dbf63ac5335ec103c5ba4ff883b902a8bb647",
+      "expected_projection_digest": "a57516ddc731bce6db00e26089aba97e5959d4710224ae6ae963de1dc2de4944",
       "scenario": {
         "branches": [
           {
@@ -7788,7 +8080,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 11
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 11,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -7808,7 +8104,7 @@
     {
       "case_id": "shift_3_horizon_rewind_3",
       "classification_hint": "convergence",
-      "expected_projection_digest": "649f2020688c21deaf222699dfb1d721fc5625952dd71555478bbe3b9e3a4b2a",
+      "expected_projection_digest": "a57516ddc731bce6db00e26089aba97e5959d4710224ae6ae963de1dc2de4944",
       "scenario": {
         "branches": [
           {
@@ -7881,7 +8177,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 11
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 11,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -7901,7 +8201,7 @@
     {
       "case_id": "shift_3_horizon_rewind_4",
       "classification_hint": "convergence",
-      "expected_projection_digest": "133776dd7dcee63a0df3e1bae7afbbd66f6055a39d02834c2c56049020b43745",
+      "expected_projection_digest": "a57516ddc731bce6db00e26089aba97e5959d4710224ae6ae963de1dc2de4944",
       "scenario": {
         "branches": [
           {
@@ -7974,7 +8274,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 11
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 11,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -7994,7 +8298,7 @@
     {
       "case_id": "shift_3_horizon_rewind_5",
       "classification_hint": "convergence",
-      "expected_projection_digest": "1b27c7117146caae2ad8d9bd3b9f851952fb78a5e156b6b6065eb7f36b1158f6",
+      "expected_projection_digest": "a57516ddc731bce6db00e26089aba97e5959d4710224ae6ae963de1dc2de4944",
       "scenario": {
         "branches": [
           {
@@ -8067,7 +8371,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 11
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 11,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -8087,7 +8395,7 @@
     {
       "case_id": "shift_3_horizon_rewind_6",
       "classification_hint": "convergence",
-      "expected_projection_digest": "f8147abebcaa2f5f10723cbe3d528d5ccb39a55700ba39a410bef130be965beb",
+      "expected_projection_digest": "65015d11043682aa9575141f535000973f40343af8f0094a5c9b74dc1878a8b3",
       "scenario": {
         "branches": [
           {
@@ -8160,7 +8468,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 11
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 11,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -8269,7 +8581,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 13
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 13,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -8378,7 +8694,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 13
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 13,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -8487,7 +8807,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 13
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 13,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -8580,7 +8904,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 11
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 11,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -8737,7 +9065,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 11
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 11,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -8896,7 +9228,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 7
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 7,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -9058,7 +9394,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 5
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 5,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -9097,7 +9437,7 @@
     {
       "case_id": "fuzz_seed_0_case_2",
       "classification_hint": "convergence",
-      "expected_projection_digest": "539b83ccf91a8aead0f4ac397840d0e23a69601407d41b0a6919704516e1dec9",
+      "expected_projection_digest": "b146a1ced6d7dbb7599d26bb6e2b8a494f2e1b836c706e67402d9218ff824294",
       "scenario": {
         "branches": [
           {
@@ -9241,7 +9581,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 7
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 7,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -9275,7 +9619,7 @@
     {
       "case_id": "fuzz_seed_0_case_3",
       "classification_hint": "convergence",
-      "expected_projection_digest": "22ec6d3fd916bb180177ba02781be2dc21b8306dd211cce26acc4093cf40f1e9",
+      "expected_projection_digest": "edd6b4e4f921e72c0b6693694b4cd4bc8dea5cf0ffee04d1cae697789cb8b173",
       "scenario": {
         "branches": [
           {
@@ -9367,7 +9711,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 9
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 9,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -9551,7 +9899,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 7
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 7,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -9689,7 +10041,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [],
         "pass_base": 8,
@@ -9833,7 +10189,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 6
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 6,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -9864,7 +10224,7 @@
     {
       "case_id": "fuzz_seed_0_case_7",
       "classification_hint": "convergence",
-      "expected_projection_digest": "99cbc0c2bbaaddae0fc0ecfc8905e369c89457dd11aa63102c3adfed5135f166",
+      "expected_projection_digest": "3afc1d920caf535a091c402de1b477d51724ebe4a05027857be58dd98e922e4f",
       "scenario": {
         "branches": [
           {
@@ -9924,7 +10284,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 9
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 9,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -9972,7 +10336,7 @@
     {
       "case_id": "fuzz_seed_0_case_8",
       "classification_hint": "convergence",
-      "expected_projection_digest": "abfb193f06706a27f2ab9f5ff33df8932086c3b86be786866497da0a150b77d4",
+      "expected_projection_digest": "d82f12c9c7c92e087538e46c24877656103c0ef86c914bb4bbe70d6f9f822bb8",
       "scenario": {
         "branches": [
           {
@@ -10103,7 +10467,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 5
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 5,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [],
         "pass_base": 5,
@@ -10171,7 +10539,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [],
         "pass_base": 8,
@@ -10335,7 +10707,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 5
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 5,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -10378,7 +10754,7 @@
     {
       "case_id": "fuzz_seed_0_case_11",
       "classification_hint": "convergence",
-      "expected_projection_digest": "fb0994bc097fa5bca7712efb9d4bc81f27fa8549e85b56e0b3e51565aa01a8fe",
+      "expected_projection_digest": "5cd54f5afa10e09e54c14fe2adeee42cd9a8bb7f4507ef88fb1383633aada9fa",
       "scenario": {
         "branches": [
           {
@@ -10458,7 +10834,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 7
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 7,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -10504,7 +10884,7 @@
     {
       "case_id": "fuzz_seed_0_case_12",
       "classification_hint": "convergence",
-      "expected_projection_digest": "1e535eb7fff5d1e732e1cddbe775bf25b7cefe4aa8f250130f1e93db4799dce2",
+      "expected_projection_digest": "3b4fed2fa3fda9a35487ec1f44378d04a35a4fe8b1d4b95760a901684f4559ad",
       "scenario": {
         "branches": [
           {
@@ -10615,7 +10995,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 5
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 5,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -10736,7 +11120,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 7
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 7,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -10888,7 +11276,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 9
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 9,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -11003,7 +11395,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 6
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 6,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -11189,7 +11585,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 9
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 9,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -11278,7 +11678,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 5
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 5,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -11473,7 +11877,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -11674,7 +12082,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 6
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 6,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [],
         "pass_base": 6,
@@ -11688,7 +12100,7 @@
     {
       "case_id": "fuzz_seed_0_case_20",
       "classification_hint": "convergence",
-      "expected_projection_digest": "f2506cd72ff016f7f51a05e56a673428368c10986faae52448f44e7248008ec0",
+      "expected_projection_digest": "6a721cf0bbc04fd2aa2214ebafa3a5b90a9408ec010781d5d687885855576672",
       "scenario": {
         "branches": [
           {
@@ -11787,7 +12199,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [],
         "pass_base": 8,
@@ -11926,7 +12342,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 5
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 5,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -12055,7 +12475,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 7
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 7,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -12157,7 +12581,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 5
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 5,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -12201,7 +12629,7 @@
     {
       "case_id": "fuzz_seed_0_case_24",
       "classification_hint": "convergence",
-      "expected_projection_digest": "6e38cdd9f1b424edb4d391481add9bc3e7ebd419b5bc1db9b222b5b4d69ad0cd",
+      "expected_projection_digest": "69fcc5267c525e4226e6dc15ac344143fdf710be5bc8945fd40fe21b2a5904d7",
       "scenario": {
         "branches": [
           {
@@ -12312,7 +12740,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 7
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 7,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -12353,7 +12785,7 @@
     {
       "case_id": "fuzz_seed_0_case_25",
       "classification_hint": "convergence",
-      "expected_projection_digest": "01480f9c0da9f2d8d2354b42070d1ad442a648b7d3fd8de2c59ae16e5596dfbb",
+      "expected_projection_digest": "a3360d4134ac2b8c71d1291610b398fcef6846bb2d03ee9f46486642ea09aee9",
       "scenario": {
         "branches": [
           {
@@ -12477,7 +12909,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 9
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 9,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [],
         "pass_base": 9,
@@ -12491,7 +12927,7 @@
     {
       "case_id": "fuzz_seed_0_case_26",
       "classification_hint": "convergence",
-      "expected_projection_digest": "9ff837bb5f1b649064c702c7ce81b59b8f957f9200981284626dc5142369f52b",
+      "expected_projection_digest": "1cc531fafa134151cb16ec50244c064c2d3f99f5f9c6dd6460759298b7351afd",
       "scenario": {
         "branches": [
           {
@@ -12557,7 +12993,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 7
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 7,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -12724,7 +13164,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -12748,7 +13192,7 @@
     {
       "case_id": "fuzz_seed_0_case_28",
       "classification_hint": "convergence",
-      "expected_projection_digest": "3dfbbfb611a49bd57b7a692abb31dd44622e495b1ed351d1d0dae433cb30f2fb",
+      "expected_projection_digest": "333d74000b0679b7cf6ee8a86767814ef7646266dd2d5f103047d0d56f6a0c23",
       "scenario": {
         "branches": [
           {
@@ -12859,7 +13303,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 6
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 6,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -13050,7 +13498,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 9
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 9,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -13098,7 +13550,7 @@
     {
       "case_id": "fuzz_seed_0_case_30",
       "classification_hint": "convergence",
-      "expected_projection_digest": "612004331a151d35150acaabc8434686d4b49dce26d720b899389e7bde49d2ea",
+      "expected_projection_digest": "b1652e994e769f53e1d2eac7182f988c4f5bd6321e426e8030d4cd57bf96a0d5",
       "scenario": {
         "branches": [
           {
@@ -13203,7 +13655,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 5
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 5,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -13235,7 +13691,7 @@
     {
       "case_id": "fuzz_seed_0_case_31",
       "classification_hint": "convergence",
-      "expected_projection_digest": "8b59fb362e867603a75455b7c623b62e4900e29ff2de957e2f4458e351b804f1",
+      "expected_projection_digest": "9cf98b40e6c78e07bfb6e40fedd703eea36f46280d00b79438316b995a27f096",
       "scenario": {
         "branches": [
           {
@@ -13345,7 +13801,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -13445,7 +13905,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 5
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 5,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [],
         "pass_base": 5,
@@ -13459,7 +13923,7 @@
     {
       "case_id": "fuzz_seed_0_case_33",
       "classification_hint": "convergence",
-      "expected_projection_digest": "dd2a03acaa594a37d252750f95c5a040b640f7b19b16cdc86cabdf34f1a2e9d2",
+      "expected_projection_digest": "973dff89a9b96fe6ae82435709d2043bdf9a02d65ac395c40a1563a932799e2d",
       "scenario": {
         "branches": [
           {
@@ -13608,7 +14072,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 7
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 7,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -13642,7 +14110,7 @@
     {
       "case_id": "fuzz_seed_0_case_34",
       "classification_hint": "convergence",
-      "expected_projection_digest": "94d000e0b2b70262b37f4b53f2b42bd9950c17d60c35ff86663323562d9c963b",
+      "expected_projection_digest": "75d40b28b252d8904fddb686927e4b7d2a762da270aedf8ba39adf801187c798",
       "scenario": {
         "branches": [
           {
@@ -13695,7 +14163,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 5
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 5,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -13872,7 +14344,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 7
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 7,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [],
         "pass_base": 7,
@@ -13886,7 +14362,7 @@
     {
       "case_id": "fuzz_seed_0_case_36",
       "classification_hint": "convergence",
-      "expected_projection_digest": "fdc0baa59032d964145c0982e32921b80d74e1905d0daa91d9f6248c6621adb0",
+      "expected_projection_digest": "39eb1505631ef64595c16cf70367aaca8a23c6ff081ac4c0cd9075eeec73afcf",
       "scenario": {
         "branches": [
           {
@@ -13940,7 +14416,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 9
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 9,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -13984,7 +14464,7 @@
     {
       "case_id": "fuzz_seed_0_case_37",
       "classification_hint": "convergence",
-      "expected_projection_digest": "46a08a345df2de9cf8be8d6b7fefb2f781a957a2dcd0ec4726cbf5824289c8af",
+      "expected_projection_digest": "8be9b6967ed0ad1ad2474aa6e10f6a3c7f179130df3321a3e805115c048aea85",
       "scenario": {
         "branches": [
           {
@@ -14110,7 +14590,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 6
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 6,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -14300,7 +14784,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 9
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 9,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -14425,7 +14913,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 5
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 5,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -14518,7 +15010,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 8
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 8,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "messages": [
           {
@@ -14540,7 +15036,7 @@
       "seed": 0
     }
   ],
-  "corpus_digest": "40a86926a5bbf605edb4142e730f88329645904fe4db5a787828542f8cf35043",
+  "corpus_digest": "20518467ec6303738f9a891e8d44d1ae52d0a8835178460c168eb2d2b81a6cd2",
   "count": 180,
   "generator_version": "scenarios-v3.0",
   "schema_version": 2,

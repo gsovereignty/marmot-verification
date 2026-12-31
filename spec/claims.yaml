@@ -102,13 +102,23 @@ claims:
   reviewer: assurance-reviewer
   generated_result_ref: evaluation/report.json#/claims/C-INBOUND-TERMINAL
 - claim_id: C-RETAINED
-  statement: Retained-history anchor, application payload window, witness window and deferred stale reclassification use authenticated
-    source epochs and declared reference tips.
-  obligation_ids: []
+  statement: Retained-history anchor, application payload window, witness window, message dispositions and deferred stale
+    reclassification use authenticated source epochs and declared reference tips.
+  obligation_ids:
+  - protocol-core/convergence.md#candidate-branches@L226-L226/3
+  - protocol-core/inbound-processing.md#delivered-app-payloads@L152-L153/1
+  - protocol-core/inbound-processing.md#stale-input@L109-L109/2
+  - protocol-core/inbound-processing.md#stale-input@L96-L96/1
+  - protocol-core/retained-history.md#app-payload-retention@L79-L79/1
+  - protocol-core/retained-history.md#late-commits@L53-L54/2
   property_ids:
   - P-RET-ANCHOR-01
   - P-RET-APPWIN-01
   - P-RET-RECLASS-01
+  - P-CONV-DISP-01
+  - P-INB-STALE-01
+  - P-CONV-CLOCK-01
+  - P-CONV-SOURCE-EPOCH-01
   relationship: all_hold
   assumptions:
   - A-RET-HORIZON
@@ -219,7 +229,9 @@ claims:
 - claim_id: C-AGENTS
   statement: Kind 9 repeated tag handling, rights-holder key validation and absent setting option semantics match agents-in-chats
     rules.
-  obligation_ids: []
+  obligation_ids:
+  - features/agents-in-chats.md#common-rules@L83-L84/2
+  - features/agents-in-chats.md#common-rules@L88-L89/4
   property_ids:
   - P-AGENT-TAG-01
   - P-AGENT-KEY-01

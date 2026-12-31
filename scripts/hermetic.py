@@ -317,6 +317,31 @@ def check_toolchain(root: Path = ROOT, env=None, include_optional: bool = True):
         "tools": records,
         "toolchain_body": toolchain_body,
         "manifest_present": man is not None,
+        "offline_guard": offline_guard_assessment(),
+    }
+
+
+def offline_guard_assessment():
+    """Record how each tool class is kept off the network in offline mode.
+
+    Python and Node child processes are denied network access in-process by
+    scripts/_offline_guard. Java (Apalache, TLC), Lean and Tamarin get
+    proxy-variable poisoning only, which is advisory and not an OS-level
+    network sandbox."""
+    return {
+        "scope": "child processes launched through hermetic.subprocess_env / run_tool_command when MARMOT_OFFLINE=1",
+        "python": {"enforced": True, "advisory": False,
+                   "mechanism": "sitecustomize socket block via PYTHONPATH (connect, connect_ex, create_connection, getaddrinfo, gethostbyname)"},
+        "node": {"enforced": True, "advisory": False,
+                 "mechanism": "preloaded offline_guard.js via NODE_OPTIONS --require; denies non-loopback socket connect and DNS resolution"},
+        "quint": {"enforced": True, "advisory": False,
+                  "mechanism": "runs under Node, covered by the Node preload, plus proxy-variable poisoning"},
+        "java": {"enforced": False, "advisory": True,
+                 "mechanism": "proxy-variable poisoning only; no OS-level network isolation"},
+        "lean": {"enforced": False, "advisory": True,
+                 "mechanism": "proxy-variable poisoning and ELAN_OFFLINE only; no OS-level network isolation"},
+        "tamarin": {"enforced": False, "advisory": True,
+                    "mechanism": "proxy-variable poisoning only; no OS-level network isolation"},
     }
 
 
@@ -405,6 +430,10 @@ def subprocess_env(env=None, root: Path = ROOT):
         parts = [p for p in existing.split(os.pathsep) if p]
         if guard_dir not in parts:
             out["PYTHONPATH"] = os.pathsep.join([guard_dir] + parts)
+        node_guard = str((root / "scripts" / "_offline_guard" / "offline_guard.js").resolve())
+        node_opts = out.get("NODE_OPTIONS") or ""
+        if node_guard not in node_opts:
+            out["NODE_OPTIONS"] = (node_opts + " " if node_opts else "") + "--require " + node_guard
     _apply_java_env(out, root, env)
     return out
 
@@ -537,7 +566,8 @@ def input_files(root: Path = ROOT):
         "conformance/adapters/*.py", "conformance/adapters/*.yaml",
         "conformance/corpus/**/*.json", "conformance/corpus/**/*.yaml",
         "tla/cfg/**/*.yaml", "tla/cfg/**/*.json", "tla/cfg/**/*.cfg",
-        "tla/generated/*.tla", "claims/*.yaml", "claims/*.json",
+        "tla/generated/*.tla",
+        "scripts/_offline_guard/*.py", "scripts/_offline_guard/*.js",
         "toolchain-descriptor.json", "toolchain-offline-manifest.json",
         "toolchain-sbom.json",
     ]

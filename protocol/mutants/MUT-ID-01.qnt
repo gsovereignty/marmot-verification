@@ -1,3 +1,4 @@
+// SUPERSEDED — legacy S3 mutant model; not read by verify_all.py (see decisions/ADR-010-supersede-legacy-artifacts.md).
 // Marmot S3 — account identity, leaf binding, credential proof, and sender authentication.
 module identity {
   var leafAccount: int

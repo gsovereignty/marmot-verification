@@ -276,7 +276,12 @@ def _base_convergence(anchor=3, base=8):
     return {
         "retained_anchor": anchor,
         "pass_base": base,
-        "canonical": {"state_id": "s0", "tip_epoch": base, "members": ["a0", "a1", "a2"], "admins": ["a0"], "lifecycle": "Stable"},
+        # Canonical tip Commit metadata (convergence.md L234-L254); retained as a
+        # candidate in every pass (convergence.md L165-L168). Synthetic fixture values.
+        "canonical": {"state_id": "s0", "tip_epoch": base, "members": ["a0", "a1", "a2"],
+                      "admins": ["a0"], "lifecycle": "Stable",
+                      "tip_priority": "privileged", "tip_committer": "a0", "tip_digest": 0,
+                      "witnesses": []},
         "branches": [],
         "messages": [],
     }

@@ -1,3 +1,4 @@
+// SUPERSEDED — legacy S3 mutant model; not read by verify_all.py (see decisions/ADR-010-supersede-legacy-artifacts.md).
 // Marmot S1 — publication, restart, effective outputs, founding and Welcome delivery.
 // Authoritative model for claims C-PUB-* and C-WELCOME-*.
 // All actions use only symbols declared in contracts/*.

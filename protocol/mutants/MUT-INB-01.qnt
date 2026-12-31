@@ -1,3 +1,4 @@
+// SUPERSEDED — legacy S3 mutant model; not read by verify_all.py (see decisions/ADR-010-supersede-legacy-artifacts.md).
 // Marmot S2 — inbound deduplication, classification, deferral, stale handling,
 // gate blocking, and application-visible outcomes.
 module inbound {

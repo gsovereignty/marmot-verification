@@ -22,7 +22,7 @@ counts:
   uncovered_draft: 630
   triaged_normative: 1081
   untriaged_normative: 0
-  verified_owned_by_property: 36
+  verified_owned_by_property: 38
 sentence_count: 1542
 verified_sentence_count: 616
 excluded_non_normative_documents:
@@ -18544,7 +18544,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-AGENT-TAG-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -18614,7 +18615,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-AGENT-TAG-01
   conformance_case_ids: []
   inherited_from: null
   reason: null

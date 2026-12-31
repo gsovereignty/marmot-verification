@@ -5,24 +5,46 @@
   --only obligations   write (or, with --check, verify) spec/obligations.yaml only.
                        spec/properties.yaml and spec/claims.yaml are not opened for
                        writing, so hand edits and comments in them are untouched.
-  --as-of YYYY-MM-DD   date used for the uncovered-expiry test. Default: today's
-                       date (UTC). The date used is always printed as `as_of`, and
-                       `as_of_source` says whether it came from the flag or the
-                       clock, so a clock-dependent result is visible.
+  --as-of YYYY-MM-DD   date used for the uncovered-expiry test. Default: the
+                       baseline commit date (git show -s --format=%cs HEAD), so the
+                       result is deterministic and does not depend on the wall clock.
+                       The date used is always printed as `as_of`, and `as_of_source`
+                       says whether it came from the flag or the baseline commit.
 
 Extraction rules are documented in scripts/spec_registry.py.
 """
 from __future__ import annotations
 import argparse, datetime, json
+import subprocess
 from pathlib import Path
 import yaml
 from spec_registry import ROOT, SPEC, UPSTREAM_SPEC_URL, extract_obligations, compute_ownership, excluded_documents, pinned_spec_source_commit, submodule_spec_url
+
+def baseline_commit_date(root: Path):
+    """Return the baseline commit date (HEAD committer date, YYYY-MM-DD) or None."""
+    try:
+        r = subprocess.run(
+            ["git", "-C", str(root), "show", "-s", "--format=%cs", "HEAD"],
+            capture_output=True, text=True, timeout=30,
+        )
+    except Exception:
+        return None
+    if r.returncode != 0:
+        return None
+    value = (r.stdout or "").strip().splitlines()
+    if not value:
+        return None
+    try:
+        return datetime.date.fromisoformat(value[0].strip())
+    except ValueError:
+        return None
+
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="verify registries are current without writing")
     ap.add_argument("--only", choices=["obligations"], help="restrict write/check to spec/obligations.yaml")
-    ap.add_argument("--as-of", dest="as_of", help="YYYY-MM-DD date for the uncovered-expiry test (default: today, UTC)")
+    ap.add_argument("--as-of", dest="as_of", help="YYYY-MM-DD date for the uncovered-expiry test (default: baseline commit date)")
     args = ap.parse_args()
     if args.as_of:
         try:
@@ -31,8 +53,10 @@ def main():
             ap.error(f"--as-of must be YYYY-MM-DD, got {args.as_of!r}")
         as_of_source = "--as-of"
     else:
-        as_of = datetime.datetime.now(datetime.timezone.utc).date()
-        as_of_source = "clock"
+        as_of = baseline_commit_date(ROOT)
+        if as_of is None:
+            ap.error("cannot derive as_of from the baseline commit date (git show -s --format=%cs HEAD); pass --as-of explicitly")
+        as_of_source = "baseline-commit"
     obligations, review = extract_obligations()
     props_path = SPEC / "properties.yaml"
     claims_path = SPEC / "claims.yaml"

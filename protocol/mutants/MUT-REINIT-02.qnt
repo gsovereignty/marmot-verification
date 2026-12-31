@@ -1,3 +1,4 @@
+// SUPERSEDED — legacy S3 mutant model; not read by verify_all.py (see decisions/ADR-010-supersede-legacy-artifacts.md).
 // Marmot S4 — ReInit phases, creator binding, atomic erasure boundary,
 // accepted-welcome dedup, and durable restart behavior. This model tracks the
 // draft protocol-core/reinit.md boundary and is labelled draft in claims.

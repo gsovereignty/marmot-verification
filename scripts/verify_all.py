@@ -250,6 +250,7 @@ def build_aggregate_specs(root: Path):
         ("CHECK-BOUNDS", "json-ok", ["python3", "scripts/validate_bounds.py", "--json"], 60000),
         ("CHECK-MODEL-TYPECHECK", "model-typecheck", ["python3", "scripts/model_typecheck.py", "--json", "--timeout", "60000"], 300000),
         ("CHECK-ORACLE-KAT", "oracle-kat", ["python3", "oracle/spec-ref/test_known_answers.py"], 120000),
+        ("CHECK-ORACLE-MODEL-DIFFERENTIAL", "json-ok", ["python3", "scripts/oracle_model_differential.py", "--json"], 300000),
         ("CHECK-AMBIGUITY", "ambiguity-all", ["python3", "scripts/ambiguity_check.py", "--all", "--offline", "--json"], 180000),
         ("CHECK-CONFORMANCE-CORPUS", "conformance-corpus", ["python3", "scripts/generate_scenarios.py", "--check", "--json"], 60000),
         ("CHECK-REGRESSION-LEDGER", "regression-ledger", ["python3", "scripts/generate_regressions.py", "--check", "--json"], 120000),

@@ -40,6 +40,21 @@ DEFAULT_VARIANTS = {
     "reinit_offer": "creator_private_staged",
 }
 
+# The retained canonical suffix is a candidate in every pass: convergence.md
+# L165-L168 says the retained canonical suffix and the divergent edge provide
+# at least two candidate branches from a shared fork_epoch. The synthetic id
+# never collides with a scenario branch id.
+CANONICAL_BRANCH_ID = "canonical"
+
+# Scenario canonical blocks may carry the canonical tip Commit's metadata
+# (convergence.md L234-L254). When omitted, these synthetic defaults describe a
+# privileged admin tip; they are scenario fixtures, not an upstream rule.
+DEFAULT_CANONICAL_META = {
+    "tip_priority": "privileged",
+    "tip_committer": "a0",
+    "tip_digest": 0,
+}
+
 ALLOWED_VARIANT_VALUES = {
     "payload_json": {"byte_strict", "semantic_lax"},
     "reinit_offer": {"creator_private_staged", "receiver_observable"},
@@ -149,11 +164,17 @@ def raw_commit_depth(branch):
     strictly greater than fork_epoch and at most tip_epoch. Each commit advances
     exactly one epoch, so the depth is tip_epoch - fork_epoch. A branch whose
     listed commits disagree with its epochs, or that has no commit, is not a
-    possible candidate."""
+    possible candidate. The synthetic retained canonical suffix may have depth
+    0 when no divergent eligible edge exists (it is still a candidate)."""
     fork = branch_fork_epoch(branch)
     if branch.get("tip_epoch") is None:
         raise ScenarioError(f"branch {branch.get('id')}: tip_epoch missing")
     depth = int(branch["tip_epoch"]) - fork
+    if branch.get("canonical_suffix"):
+        if depth < 0:
+            raise ScenarioError(
+                f"canonical suffix: tip_epoch {branch['tip_epoch']} precedes shared fork_epoch {fork}")
+        return depth
     if depth < 1:
         raise ScenarioError(f"branch {branch.get('id')}: tip_epoch {branch['tip_epoch']} must exceed fork_epoch {fork}")
     commits = branch.get("commits")
@@ -240,31 +261,84 @@ def _better(a, b):
     return _digest_value(a["branch"]) < _digest_value(b["branch"])
 
 
-def select_branch(scenario, variant=None):
+def _canonical_meta(scenario):
+    c = scenario.get("canonical") or {}
+    meta = dict(DEFAULT_CANONICAL_META)
+    for key in ("tip_priority", "tip_committer", "tip_digest"):
+        if c.get(key) is not None:
+            meta[key] = c[key]
+    return {
+        "state_id": c.get("state_id", "state"),
+        "tip_epoch": int(c.get("tip_epoch", scenario.get("pass_base", 0))),
+        "members": list(c.get("members") or []),
+        "admins": list(c.get("admins") or []),
+        "lifecycle": c.get("lifecycle", "Stable"),
+        "tip_priority": meta["tip_priority"],
+        "tip_committer": meta["tip_committer"],
+        "tip_digest": meta["tip_digest"],
+        "witnesses": list(c.get("witnesses") or []),
+        "commits": list(c.get("commits") or []),
+    }
+
+
+def canonical_candidate(scenario, variant=None):
+    """The retained canonical suffix as a candidate branch.
+
+    convergence.md L165-L168: the retained canonical suffix and the divergent
+    edge are candidates from a shared fork_epoch. The shared fork is the
+    earliest divergence among eligible candidates (the pinned model's
+    commonFork reading of the mixed-fork case; convergence.md L236, L255-L258).
+    """
     v = _variant(variant)
     policy = _policy(scenario)
     anchor = int(scenario.get("retained_anchor", 0))
-    canonical = scenario.get("canonical") or {}
-    base = int(scenario.get("pass_base", canonical.get("tip_epoch", 0)))
-    infos = []
+    meta = _canonical_meta(scenario)
+    base = int(scenario.get("pass_base", meta["tip_epoch"]))
+    eligible_forks = [branch_fork_epoch(b) for b in scenario.get("branches") or []
+                      if eligible_branch(b, base, anchor, policy)]
+    shared_fork = min(eligible_forks) if eligible_forks else meta["tip_epoch"]
+    branch = {
+        "id": CANONICAL_BRANCH_ID,
+        "canonical_suffix": True,
+        "base_state": meta["state_id"],
+        "fork_epoch": shared_fork,
+        "tip_epoch": meta["tip_epoch"],
+        "tip_priority": meta["tip_priority"],
+        "tip_committer": meta["tip_committer"],
+        "tip_digest": meta["tip_digest"],
+        "commits": meta["commits"],
+        "witnesses": meta["witnesses"],
+        "result_members": meta["members"],
+        "result_admins": meta["admins"],
+        "result_lifecycle": meta["lifecycle"],
+        "result_state_id": meta["state_id"],
+    }
+    return branch, meta, base, policy, anchor, v
+
+
+def select_branch(scenario, variant=None):
+    cbranch, meta, base, policy, anchor, v = canonical_candidate(scenario, variant)
+    # The canonical suffix is always eligible: it is the retained state the
+    # client already holds (convergence.md L165-L168).
+    infos = [{"id": CANONICAL_BRANCH_ID, "branch": cbranch,
+              "summary": witness_summary(cbranch, policy, v), "eligible": True}]
     for b in scenario.get("branches") or []:
         summary = witness_summary(b, policy, v)
         elig = eligible_branch(b, base, anchor, policy)
         infos.append({"id": b.get("id"), "branch": b, "summary": summary, "eligible": elig})
     eligible = [i for i in infos if i["eligible"]]
-    winner = None
     best = None
     for info in eligible:
         if best is None or _better(info, best):
             best = info
-    if best is not None:
-        winner = best["id"]
+    winner = best["id"] if best is not None else None
     selected = next((i for i in infos if i["id"] == winner), None)
     return {
         "variant": v,
         "policy": policy,
         "pass_base": base,
         "retained_anchor": anchor,
+        "canonical_fork_epoch": int(cbranch["fork_epoch"]),
         "eligible_ids": sorted((i["id"] for i in eligible), key=lambda x: str(x)),
         "winner": winner,
         "winner_tip_epoch": int(selected["branch"].get("tip_epoch", 0)) if selected else None,
@@ -345,12 +419,19 @@ def _classify(scenario, selection, variant):
     pass_base = selection["pass_base"]
     winner = selection["winner"]
     elig_ids = set(selection["eligible_ids"])
+    canonical_branch, _meta, _base, _policy, _anchor, _v = canonical_candidate(scenario, variant)
     branch_by_id = {b.get("id"): b for b in scenario.get("branches") or []}
+    branch_by_id[CANONICAL_BRANCH_ID] = canonical_branch
     commit_branch = {}
+    for c in canonical_branch.get("commits") or []:
+        cid = c.get("id") if isinstance(c, dict) else c
+        if cid is not None:
+            commit_branch[cid] = CANONICAL_BRANCH_ID
     for b in scenario.get("branches") or []:
         for c in b.get("commits") or []:
-            if "id" in c:
-                commit_branch[c["id"]] = b.get("id")
+            cid = c.get("id") if isinstance(c, dict) else c
+            if cid is not None:
+                commit_branch[cid] = b.get("id")
     # The canonical tip after applying the selected branch. Dispositions are
     # computed as part of the selected branch's projection (convergence.md
     # L383-L390), and delivery uses "the canonical tip epoch"
@@ -449,7 +530,8 @@ def _classify(scenario, selection, variant):
                     # retained-history.md L81-L82.
                     disp, cat = "deferred", "future_epoch"
                 elif outside_window:
-                    # retained-history.md L79; convergence.md L402.
+                    # retained-history.md L79; convergence.md L402: an expired
+                    # app message is stale before payload decoding is considered.
                     disp, cat = "stale", "BeyondAppRetention"
                 elif reject:
                     # application-messages.md L56-L61: decoders MUST reject.
@@ -460,7 +542,9 @@ def _classify(scenario, selection, variant):
                 else:
                     # convergence.md L398-L399.
                     disp, cat = "accepted", "accepted"
-            elif reject:
+            elif outside_window:
+                disp, cat = "stale", "BeyondAppRetention"
+            elif reject and (on_losing or on_ineligible):
                 disp, cat, detail = None, "invalid_encoding", reject
             elif on_losing:
                 # convergence.md L400-L401; errors.md L43.
@@ -469,8 +553,6 @@ def _classify(scenario, selection, variant):
                 # convergence.md L277-L278: retained-only inputs of a permanently
                 # ineligible branch become stale.
                 disp, cat = "stale", "ineligible_branch_only"
-            elif outside_window:
-                disp, cat = "stale", "BeyondAppRetention"
             else:
                 # No retained state decrypts it and it has not expired:
                 # retained-history.md L81-L82; errors.md L40-L41.
@@ -498,7 +580,7 @@ def _classify(scenario, selection, variant):
             if detail:
                 ev["reason"] = detail
             events.append(ev)
-    if winner is not None:
+    if winner is not None and winner != CANONICAL_BRANCH_ID:
         events.append({"type": "group_state_changed", "branch_id": winner, "epoch": selection.get("winner_tip_epoch")})
     return {
         "dispositions": dispositions,

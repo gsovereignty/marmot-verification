@@ -79,7 +79,7 @@ Reinitialized == 6
 (*
   @type: (({ admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) }) => { admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) });
 *)
-doStart(cl_1358) ==
+doStart(cl_1375) ==
   [
     [
       [
@@ -88,7 +88,7 @@ doStart(cl_1358) ==
             [
               [
                 [
-                  [ cl_1358 EXCEPT !["pass_base"] = cl_1358["tip_epoch"] ] EXCEPT
+                  [ cl_1375 EXCEPT !["pass_base"] = cl_1375["tip_epoch"] ] EXCEPT
                     !["phase"] = 1
                 ] EXCEPT
                   !["admitted"] = {}
@@ -99,7 +99,7 @@ doStart(cl_1358) ==
           ] EXCEPT
             !["frozen_forks"] = SetAsFun({})
         ] EXCEPT
-          !["frozen_canonical"] = cl_1358["canonical"]
+          !["frozen_canonical"] = cl_1375["canonical"]
       ] EXCEPT
         !["selected"] = 0
     ] EXCEPT
@@ -109,10 +109,10 @@ doStart(cl_1358) ==
 (*
   @type: ((Set({ admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) }), { admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) }) => Set({ admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) }));
 *)
-updateClient(clients_1663, nc_1663) ==
+updateClient(clients_1680, nc_1680) ==
   {
-    (IF c_1661["id"] = nc_1663["id"] THEN nc_1663 ELSE c_1661):
-      c_1661 \in clients_1663
+    (IF c_1678["id"] = nc_1680["id"] THEN nc_1680 ELSE c_1678):
+      c_1678 \in clients_1680
   }
 
 (*
@@ -265,8 +265,8 @@ CanonChain ==
 (*
   @type: (({ admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) }) => Bool);
 *)
-terminal(cl_1321) ==
-  cl_1321["lifecycle"] = Disbanded \/ cl_1321["lifecycle"] = Reinitialized
+terminal(cl_1338) ==
+  cl_1338["lifecycle"] = Disbanded \/ cl_1338["lifecycle"] = Reinitialized
 
 (*
   @type: ((Str) => { admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) });
@@ -325,14 +325,14 @@ divergenceEpoch(a_276, b_276) ==
 (*
   @type: ((Int, Int, Int, Int) => { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) });
 *)
-preparedChain(id_3166, forkEp_3166, tipEp_3166, digest_3166) ==
-  [id |-> id_3166,
-    commits |-> ownCommitIds(id_3166, forkEp_3166, tipEp_3166),
-    fork_epoch |-> forkEp_3166,
-    tip_epoch |-> tipEp_3166,
+preparedChain(id_3183, forkEp_3183, tipEp_3183, digest_3183) ==
+  [id |-> id_3183,
+    commits |-> ownCommitIds(id_3183, forkEp_3183, tipEp_3183),
+    fork_epoch |-> forkEp_3183,
+    tip_epoch |-> tipEp_3183,
     tip_priority |-> Privileged,
     tip_committer |-> "a0",
-    tip_digest |-> digest_3166,
+    tip_digest |-> digest_3183,
     witnesses |-> {},
     all_self_update |-> FALSE,
     result_members |-> CanonicalMembers,
@@ -372,12 +372,12 @@ scoredEpochs(c_416, forkEp_416) ==
 (*
   @type: (({ admins: Set(Str), all_self_update: Bool, committer: Str, digest: Int, fork_epoch: Int, lifecycle: Int, members: Set(Str), priority: Int, tip_epoch: Int }) => Bool);
 *)
-addBranch(spec_1782) ==
-  spec_1782["fork_epoch"] >= 1
-    /\ spec_1782["fork_epoch"] <= CanonTip
-    /\ spec_1782["tip_epoch"] > spec_1782["fork_epoch"]
-    /\ (\A id_1701 \in DOMAIN (s["branches"]):
-      s["branches"][id_1701]["tip_digest"] /= spec_1782["digest"])
+addBranch(spec_1799) ==
+  spec_1799["fork_epoch"] >= 1
+    /\ spec_1799["fork_epoch"] <= CanonTip
+    /\ spec_1799["tip_epoch"] > spec_1799["fork_epoch"]
+    /\ (\A id_1718 \in DOMAIN (s["branches"]):
+      s["branches"][id_1718]["tip_digest"] /= spec_1799["digest"])
     /\ s["nextId"] < 500
     /\ s'
       := [
@@ -399,19 +399,19 @@ addBranch(spec_1782) ==
                   IF __quint_var14 = s["nextId"]
                   THEN [id |-> s["nextId"],
                     commits |->
-                      ownCommitIds(s["nextId"], spec_1782["fork_epoch"], spec_1782[
+                      ownCommitIds(s["nextId"], spec_1799["fork_epoch"], spec_1799[
                         "tip_epoch"
                       ]),
-                    fork_epoch |-> spec_1782["fork_epoch"],
-                    tip_epoch |-> spec_1782["tip_epoch"],
-                    tip_priority |-> spec_1782["priority"],
-                    tip_committer |-> spec_1782["committer"],
-                    tip_digest |-> spec_1782["digest"],
+                    fork_epoch |-> spec_1799["fork_epoch"],
+                    tip_epoch |-> spec_1799["tip_epoch"],
+                    tip_priority |-> spec_1799["priority"],
+                    tip_committer |-> spec_1799["committer"],
+                    tip_digest |-> spec_1799["digest"],
                     witnesses |-> {},
-                    all_self_update |-> spec_1782["all_self_update"],
-                    result_members |-> spec_1782["members"],
-                    result_admins |-> spec_1782["admins"],
-                    result_lifecycle |-> spec_1782["lifecycle"]]
+                    all_self_update |-> spec_1799["all_self_update"],
+                    result_members |-> spec_1799["members"],
+                    result_admins |-> spec_1799["admins"],
+                    result_lifecycle |-> spec_1799["lifecycle"]]
                   ELSE (__quint_var12)[__quint_var14]
               ]
         ] EXCEPT
@@ -421,8 +421,8 @@ addBranch(spec_1782) ==
 (*
   @type: (({ decryptable_states: Set(Int), id: Int, leaf: Int, mls_epoch: Int, payload_ok: Bool, sender: Str }) => Bool);
 *)
-addAppMessage(m_2047) ==
-  (\A id_2031 \in DOMAIN (s["appMsgs"]): id_2031 /= m_2047["id"])
+addAppMessage(m_2064) ==
+  (\A id_2048 \in DOMAIN (s["appMsgs"]): id_2048 /= m_2064["id"])
     /\ s'
       := [
         s EXCEPT
@@ -438,9 +438,9 @@ addAppMessage(m_2047) ==
             __quint_var19 == DOMAIN __quint_var18
             IN
             [
-              __quint_var20 \in {m_2047["id"]} \union __quint_var19 |->
-                IF __quint_var20 = m_2047["id"]
-                THEN m_2047
+              __quint_var20 \in {m_2064["id"]} \union __quint_var19 |->
+                IF __quint_var20 = m_2064["id"]
+                THEN m_2064
                 ELSE (__quint_var18)[__quint_var20]
             ]
       ]
@@ -448,9 +448,9 @@ addAppMessage(m_2047) ==
 (*
   @type: (({ author: Str, digest: Int, fork_epoch: Int, id: Int, kind: Str, leaf: Int, parent: Int, parent_present: Bool, priority: Int, source_epoch: Int, target: Str }) => Bool);
 *)
-createCommit(c_2683) ==
-  (\A id_2644 \in DOMAIN (s["commits"]): id_2644 /= c_2683["id"])
-    /\ c_2683["id"] < 1000
+createCommit(c_2700) ==
+  (\A id_2661 \in DOMAIN (s["commits"]): id_2661 /= c_2700["id"])
+    /\ c_2700["id"] < 1000
     /\ s'
       := [
         [
@@ -467,15 +467,15 @@ createCommit(c_2683) ==
               __quint_var22 == DOMAIN __quint_var21
               IN
               [
-                __quint_var23 \in {c_2683["id"]} \union __quint_var22 |->
-                  IF __quint_var23 = c_2683["id"]
-                  THEN c_2683
+                __quint_var23 \in {c_2700["id"]} \union __quint_var22 |->
+                  IF __quint_var23 = c_2700["id"]
+                  THEN c_2700
                   ELSE (__quint_var21)[__quint_var23]
               ]
         ] EXCEPT
           !["nextId"] =
-            IF c_2683["id"] >= s["nextId"]
-            THEN c_2683["id"] + 1
+            IF c_2700["id"] >= s["nextId"]
+            THEN c_2700["id"] + 1
             ELSE s["nextId"]
       ]
 
@@ -487,22 +487,22 @@ disableProgress == s' := [ s EXCEPT !["progressEnabled"] = FALSE ]
 (*
   @type: ((Int, Str, Int, Bool) => Bool);
 *)
-addWitness(branchId_1966, sender_1966, ep_1966, valid_1966) ==
+addWitness(branchId_1983, sender_1983, ep_1983, valid_1983) ==
   LET (*
     @type: (() => { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) });
   *)
-  b == s["branches"][branchId_1966]
+  b == s["branches"][branchId_1983]
   IN
   LET (*
     @type: (() => { branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool });
   *)
   w ==
     [message_id |-> s["nextId"],
-      sender_account |-> sender_1966,
-      branch_epoch |-> ep_1966,
-      valid_payload |-> valid_1966]
+      sender_account |-> sender_1983,
+      branch_epoch |-> ep_1983,
+      valid_payload |-> valid_1983]
   IN
-  branchId_1966 \in DOMAIN (s["branches"])
+  branchId_1983 \in DOMAIN (s["branches"])
     /\ s'
       := [
         [
@@ -520,8 +520,8 @@ addWitness(branchId_1966, sender_1966, ep_1966, valid_1966) ==
                 __quint_var34 == DOMAIN __quint_var33
                 IN
                 [
-                  __quint_var35 \in {branchId_1966} \union __quint_var34 |->
-                    IF __quint_var35 = branchId_1966
+                  __quint_var35 \in {branchId_1983} \union __quint_var34 |->
+                    IF __quint_var35 = branchId_1983
                     THEN [
                       (b) EXCEPT
                         !["witnesses"] = (b)["witnesses"] \union {(w)}
@@ -531,13 +531,13 @@ addWitness(branchId_1966, sender_1966, ep_1966, valid_1966) ==
           ] EXCEPT
             !["clients"] =
               {
-                (IF branchId_1966 \in cl_1951["known"]
+                (IF branchId_1983 \in cl_1968["known"]
                 THEN [
-                  [ cl_1951 EXCEPT !["settled"] = FALSE ] EXCEPT
+                  [ cl_1968 EXCEPT !["settled"] = FALSE ] EXCEPT
                     !["full_pass"] = FALSE
                 ]
-                ELSE cl_1951):
-                  cl_1951 \in s["clients"]
+                ELSE cl_1968):
+                  cl_1968 \in s["clients"]
               }
         ] EXCEPT
           !["nextId"] = s["nextId"] + 1
@@ -546,11 +546,11 @@ addWitness(branchId_1966, sender_1966, ep_1966, valid_1966) ==
 (*
   @type: ((Int) => Bool);
 *)
-supplyParent(cid_2934) ==
+supplyParent(cid_2951) ==
   LET (*
     @type: (() => { author: Str, digest: Int, fork_epoch: Int, id: Int, kind: Str, leaf: Int, parent: Int, parent_present: Bool, priority: Int, source_epoch: Int, target: Str });
   *)
-  c == s["commits"][cid_2934]
+  c == s["commits"][cid_2951]
   IN
   LET (*
     @type: (() => Bool);
@@ -559,7 +559,7 @@ supplyParent(cid_2934) ==
     ((c)["kind"] = "valid" /\ (c)["source_epoch"] >= 1)
       /\ (c)["source_epoch"] <= CanonTip
   IN
-  cid_2934 \in DOMAIN (s["commits"])
+  cid_2951 \in DOMAIN (s["commits"])
     /\ ~((c)["parent_present"])
     /\ s'
       := (IF replays
@@ -572,11 +572,11 @@ supplyParent(cid_2934) ==
                   (LET (*
                     @type: (((Int -> { author: Str, digest: Int, fork_epoch: Int, id: Int, kind: Str, leaf: Int, parent: Int, parent_present: Bool, priority: Int, source_epoch: Int, target: Str }), Int) => (Int -> { author: Str, digest: Int, fork_epoch: Int, id: Int, kind: Str, leaf: Int, parent: Int, parent_present: Bool, priority: Int, source_epoch: Int, target: Str }));
                   *)
-                  __QUINT_LAMBDA10(acc_2825, k_2825) ==
+                  __QUINT_LAMBDA10(acc_2842, k_2842) ==
                     LET (*
                       @type: (() => (Int -> { author: Str, digest: Int, fork_epoch: Int, id: Int, kind: Str, leaf: Int, parent: Int, parent_present: Bool, priority: Int, source_epoch: Int, target: Str }));
                     *)
-                    __quint_var42 == acc_2825
+                    __quint_var42 == acc_2842
                     IN
                     LET (*
                       @type: (() => Set(Int));
@@ -584,16 +584,16 @@ supplyParent(cid_2934) ==
                     __quint_var43 == DOMAIN __quint_var42
                     IN
                     [
-                      __quint_var44 \in {k_2825} \union __quint_var43 |->
-                        IF __quint_var44 = k_2825
-                        THEN s["commits"][k_2825]
+                      __quint_var44 \in {k_2842} \union __quint_var43 |->
+                        IF __quint_var44 = k_2842
+                        THEN s["commits"][k_2842]
                         ELSE (__quint_var42)[__quint_var44]
                     ]
                   IN
                   ApaFoldSet(__QUINT_LAMBDA10, (SetAsFun({})), (DOMAIN (s[
                     "commits"
                   ])
-                    \ {cid_2934})))
+                    \ {cid_2951})))
             ] EXCEPT
               !["branches"] =
                 LET (*
@@ -610,7 +610,7 @@ supplyParent(cid_2934) ==
                   __quint_var47 \in {s["nextId"]} \union __quint_var46 |->
                     IF __quint_var47 = s["nextId"]
                     THEN [id |-> s["nextId"],
-                      commits |-> {cid_2934},
+                      commits |-> {cid_2951},
                       fork_epoch |-> (c)["source_epoch"],
                       tip_epoch |-> (c)["source_epoch"] + 1,
                       tip_priority |-> (c)["priority"],
@@ -632,14 +632,14 @@ supplyParent(cid_2934) ==
                 ([
                   [
                     [
-                      cl_2906 EXCEPT
-                        !["known"] = cl_2906["known"] \union {s["nextId"]}
+                      cl_2923 EXCEPT
+                        !["known"] = cl_2923["known"] \union {s["nextId"]}
                     ] EXCEPT
                       !["settled"] = FALSE
                   ] EXCEPT
                     !["full_pass"] = FALSE
                 ]):
-                  cl_2906 \in s["clients"]
+                  cl_2923 \in s["clients"]
               }
         ] EXCEPT
           !["nextId"] = s["nextId"] + 1
@@ -658,8 +658,8 @@ supplyParent(cid_2934) ==
             __quint_var49 == DOMAIN __quint_var48
             IN
             [
-              __quint_var50 \in {cid_2934} \union __quint_var49 |->
-                IF __quint_var50 = cid_2934
+              __quint_var50 \in {cid_2951} \union __quint_var49 |->
+                IF __quint_var50 = cid_2951
                 THEN [ (c) EXCEPT !["parent_present"] = TRUE ]
                 ELSE (__quint_var48)[__quint_var50]
             ]
@@ -679,15 +679,15 @@ decryptsOn(view_1050, target_1050, m_1050) ==
 (*
   @type: ((Set({ admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) }), Str) => { admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) });
 *)
-clientById(clients_1640, id_1640) ==
+clientById(clients_1657, id_1657) ==
   (LET (*
     @type: (({ admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) }, { admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) }) => { admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) });
   *)
-  __QUINT_LAMBDA2(acc_1638, c_1638) == c_1638
+  __QUINT_LAMBDA2(acc_1655, c_1655) == c_1655
   IN
   ApaFoldSet(__QUINT_LAMBDA2, (mkInitialClient("?")), {
-    c_1631 \in clients_1640:
-      c_1631["id"] = id_1640
+    c_1648 \in clients_1657:
+      c_1648["id"] = id_1657
   }))
 
 (*
@@ -701,7 +701,7 @@ candidateEligible(cur_308, c_308, base_308, anchor_308) ==
 (*
   @type: (() => Set({ admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) }));
 *)
-init_clients == { (mkInitialClient(id_3176)): id_3176 \in { "c1", "c2" } }
+init_clients == { (mkInitialClient(id_3193)): id_3193 \in { "c1", "c2" } }
 
 (*
   @type: (({ all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }, Set({ all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) })) => Int);
@@ -741,19 +741,19 @@ chainLiveEligible(cur_811, c_811, tip_811, anchor_811) ==
 (*
   @type: (({ admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) }, (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) })) => { admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) });
 *)
-doCutoff(cl_1485, branches_1485) ==
+doCutoff(cl_1502, branches_1502) ==
   LET (*
     @type: (() => (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }));
   *)
   snap ==
-    snapshotBranches(branches_1485, (cl_1485["admitted"]
-      \union { (CanonId), cl_1485["canonical"] }))
+    snapshotBranches(branches_1502, (cl_1502["admitted"]
+      \union { (CanonId), cl_1502["canonical"] }))
   IN
   [
     [
       [
-        [ cl_1485 EXCEPT !["phase"] = 2 ] EXCEPT
-          !["frozen"] = cl_1485["admitted"]
+        [ cl_1502 EXCEPT !["phase"] = 2 ] EXCEPT
+          !["frozen"] = cl_1502["admitted"]
       ] EXCEPT
         !["frozen_branches"] = snap
     ] EXCEPT
@@ -761,21 +761,21 @@ doCutoff(cl_1485, branches_1485) ==
         (LET (*
           @type: (((Int -> Int), Int) => (Int -> Int));
         *)
-        __QUINT_LAMBDA4(acc_1481, id_1481) ==
-          LET (*@type: (() => (Int -> Int)); *) __quint_var9 == acc_1481 IN
+        __QUINT_LAMBDA4(acc_1498, id_1498) ==
+          LET (*@type: (() => (Int -> Int)); *) __quint_var9 == acc_1498 IN
           LET (*
             @type: (() => Set(Int));
           *)
           __quint_var10 == DOMAIN __quint_var9
           IN
           [
-            __quint_var11 \in {id_1481} \union __quint_var10 |->
-              IF __quint_var11 = id_1481
-              THEN divergenceEpoch((snap)[cl_1485["canonical"]], (snap)[id_1481])
+            __quint_var11 \in {id_1498} \union __quint_var10 |->
+              IF __quint_var11 = id_1498
+              THEN divergenceEpoch((snap)[cl_1502["canonical"]], (snap)[id_1498])
               ELSE (__quint_var9)[__quint_var11]
           ]
         IN
-        ApaFoldSet(__QUINT_LAMBDA4, (SetAsFun({})), cl_1485["admitted"]))
+        ApaFoldSet(__QUINT_LAMBDA4, (SetAsFun({})), cl_1502["admitted"]))
   ]
 
 (*
@@ -1000,52 +1000,52 @@ chainCommitDisposition(cur_838, c_838, cid_838, tip_838, anchor_838) ==
 (*
   @type: (({ admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) }, (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), Int) => { admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) });
 *)
-doAdmit(cl_1429, branches_1429, bid_1429) ==
+doAdmit(cl_1446, branches_1446, bid_1446) ==
   LET (*
     @type: (() => { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) });
   *)
-  cur == branches_1429[cl_1429["canonical"]]
+  cur == branches_1446[cl_1446["canonical"]]
   IN
   LET (*
     @type: (() => { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) });
   *)
-  c == branches_1429[bid_1429]
+  c == branches_1446[bid_1446]
   IN
   LET (*
     @type: (() => Bool);
   *)
   forcesRecovery ==
-    (bid_1429 /= cl_1429["canonical"]
-        /\ candidateEligible((cur), (c), cl_1429["pass_base"], cl_1429[
+    (bid_1446 /= cl_1446["canonical"]
+        /\ candidateEligible((cur), (c), cl_1446["pass_base"], cl_1446[
           "retained_anchor"
         ]))
       /\ (divergenceEpoch((cur), (c)) < (cur)["tip_epoch"]
         \/ (c)["result_lifecycle"] = Disbanded)
   IN
   [
-    [ cl_1429 EXCEPT !["admitted"] = cl_1429["admitted"] \union {bid_1429} ] EXCEPT
+    [ cl_1446 EXCEPT !["admitted"] = cl_1446["admitted"] \union {bid_1446} ] EXCEPT
       !["lifecycle"] =
-        IF forcesRecovery THEN Recovering ELSE cl_1429["lifecycle"]
+        IF forcesRecovery THEN Recovering ELSE cl_1446["lifecycle"]
   ]
 
 (*
   @type: ((Str, Int) => Bool);
 *)
-deliverBranch(cid_2175, bid_2175) ==
+deliverBranch(cid_2192, bid_2192) ==
   LET (*
     @type: (() => { admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) });
   *)
-  cl == clientById(s["clients"], cid_2175)
+  cl == clientById(s["clients"], cid_2192)
   IN
-  (\E c_2141 \in s["clients"]: c_2141["id"] = cid_2175)
-    /\ bid_2175 \in DOMAIN (s["branches"])
+  (\E c_2158 \in s["clients"]: c_2158["id"] = cid_2192)
+    /\ bid_2192 \in DOMAIN (s["branches"])
     /\ s'
       := [
         s EXCEPT
           !["clients"] =
             updateClient(s["clients"], [
               [
-                [ (cl) EXCEPT !["known"] = (cl)["known"] \union {bid_2175} ] EXCEPT
+                [ (cl) EXCEPT !["known"] = (cl)["known"] \union {bid_2192} ] EXCEPT
                   !["settled"] = FALSE
               ] EXCEPT
                 !["full_pass"] = FALSE
@@ -1055,13 +1055,13 @@ deliverBranch(cid_2175, bid_2175) ==
 (*
   @type: ((Str) => Bool);
 *)
-startPass(cid_2247) ==
+startPass(cid_2264) ==
   LET (*
     @type: (() => { admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) });
   *)
-  cl == clientById(s["clients"], cid_2247)
+  cl == clientById(s["clients"], cid_2264)
   IN
-  (\E c_2223 \in s["clients"]: c_2223["id"] = cid_2247)
+  (\E c_2240 \in s["clients"]: c_2240["id"] = cid_2264)
     /\ ((cl)["phase"] = 0 /\ ~(terminal((cl))))
     /\ s'
       := [ s EXCEPT !["clients"] = updateClient(s["clients"], (doStart((cl)))) ]
@@ -1069,13 +1069,13 @@ startPass(cid_2247) ==
 (*
   @type: ((Str) => Bool);
 *)
-cutoff(cid_2355) ==
+cutoff(cid_2372) ==
   LET (*
     @type: (() => { admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) });
   *)
-  cl == clientById(s["clients"], cid_2355)
+  cl == clientById(s["clients"], cid_2372)
   IN
-  (\E c_2332 \in s["clients"]: c_2332["id"] = cid_2355)
+  (\E c_2349 \in s["clients"]: c_2349["id"] = cid_2372)
     /\ (cl)["phase"] = 1
     /\ s'
       := [
@@ -1112,10 +1112,11 @@ msgDisposition(view_1104, cur_1104, tip_1104, m_1104) ==
   ELSE IF decryptsSomewhere(view_1104, m_1104) THEN Invalidated ELSE Deferred
 
 (*
-  @type: (((Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), { decryptable_states: Set(Int), id: Int, leaf: Int, mls_epoch: Int, payload_ok: Bool, sender: Str }) => Bool);
+  @type: (((Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), Int, { decryptable_states: Set(Int), id: Int, leaf: Int, mls_epoch: Int, payload_ok: Bool, sender: Str }) => Bool);
 *)
-msgRejected(view_1121, m_1121) ==
-  ~(m_1121["payload_ok"]) /\ decryptsSomewhere(view_1121, m_1121)
+msgRejected(view_1131, tip_1131, m_1131) ==
+  (~(m_1131["payload_ok"]) /\ decryptsSomewhere(view_1131, m_1131))
+    /\ tip_1131 - m_1131["mls_epoch"] <= AppPayloadPastEpochLimit
 
 (*
   @type: (() => Bool);
@@ -1129,31 +1130,31 @@ deliverRandom ==
 (*
   @type: ((Str, Int) => Bool);
 *)
-admitBranch(cid_2312, bid_2312) ==
+admitBranch(cid_2329, bid_2329) ==
   LET (*
     @type: (() => { admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) });
   *)
-  cl == clientById(s["clients"], cid_2312)
+  cl == clientById(s["clients"], cid_2329)
   IN
-  (\E c_2269 \in s["clients"]: c_2269["id"] = cid_2312)
-    /\ bid_2312 \in DOMAIN (s["branches"])
-    /\ (((cl)["phase"] = 1 /\ bid_2312 \in (cl)["known"])
-      /\ ~(bid_2312 \in (cl)["admitted"]))
+  (\E c_2286 \in s["clients"]: c_2286["id"] = cid_2329)
+    /\ bid_2329 \in DOMAIN (s["branches"])
+    /\ (((cl)["phase"] = 1 /\ bid_2329 \in (cl)["known"])
+      /\ ~(bid_2329 \in (cl)["admitted"]))
     /\ s'
       := [
         s EXCEPT
           !["clients"] =
-            updateClient(s["clients"], (doAdmit((cl), s["branches"], bid_2312)))
+            updateClient(s["clients"], (doAdmit((cl), s["branches"], bid_2329)))
       ]
 
 (*
   @type: ((Str) => Bool);
 *)
-collectPass(cid_2517) ==
+collectPass(cid_2534) ==
   LET (*
     @type: (() => { admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) });
   *)
-  cl == clientById(s["clients"], cid_2517)
+  cl == clientById(s["clients"], cid_2534)
   IN
   \E batch \in SUBSET ((cl)["known"]):
     (((cl)["phase"] = 0 /\ ~(terminal((cl))))
@@ -1165,8 +1166,8 @@ collectPass(cid_2517) ==
               updateClient(s["clients"], (doCutoff(((LET (*
                 @type: (({ admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) }, Int) => { admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) });
               *)
-              __QUINT_LAMBDA8(acc_2504, bid_2504) ==
-                doAdmit(acc_2504, s["branches"], bid_2504)
+              __QUINT_LAMBDA8(acc_2521, bid_2521) ==
+                doAdmit(acc_2521, s["branches"], bid_2521)
               IN
               ApaFoldSet(__QUINT_LAMBDA8, (doStart((cl))), batch))), s[
                 "branches"
@@ -1176,11 +1177,11 @@ collectPass(cid_2517) ==
 (*
   @type: ((Str) => Bool);
 *)
-fairAdvance(cid_2618) ==
+fairAdvance(cid_2635) ==
   LET (*
     @type: (() => { admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) });
   *)
-  cl == clientById(s["clients"], cid_2618)
+  cl == clientById(s["clients"], cid_2635)
   IN
   s["progressEnabled"]
     /\ (((cl)["phase"] = 0 /\ ~(terminal((cl))))
@@ -1192,8 +1193,8 @@ fairAdvance(cid_2618) ==
             updateClient(s["clients"], (doCutoff(((LET (*
               @type: (({ admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) }, Int) => { admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) });
             *)
-            __QUINT_LAMBDA9(acc_2606, bid_2606) ==
-              doAdmit(acc_2606, s["branches"], bid_2606)
+            __QUINT_LAMBDA9(acc_2623, bid_2623) ==
+              doAdmit(acc_2623, s["branches"], bid_2623)
             IN
             ApaFoldSet(__QUINT_LAMBDA9, (doStart((cl))), (cl)["known"]))), s[
               "branches"
@@ -1291,46 +1292,46 @@ commitDispositions(view_934, curId_934, tip_934, anchor_934, pool_934) ==
 (*
   @type: (((Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), Int, Int, (Int -> { decryptable_states: Set(Int), id: Int, leaf: Int, mls_epoch: Int, payload_ok: Bool, sender: Str })) => (Int -> Str));
 *)
-msgDispositions(view_1164, curId_1164, tip_1164, msgs_1164) ==
+msgDispositions(view_1175, curId_1175, tip_1175, msgs_1175) ==
   (LET (*
     @type: (((Int -> Str), Int) => (Int -> Str));
   *)
-  __QUINT_LAMBDA6(acc_1162, mid_1162) ==
-    IF msgRejected(view_1164, msgs_1164[mid_1162])
-    THEN acc_1162
-    ELSE LET (*@type: (() => (Int -> Str)); *) __quint_var36 == acc_1162 IN
+  __QUINT_LAMBDA6(acc_1173, mid_1173) ==
+    IF msgRejected(view_1175, tip_1175, msgs_1175[mid_1173])
+    THEN acc_1173
+    ELSE LET (*@type: (() => (Int -> Str)); *) __quint_var36 == acc_1173 IN
     LET (*@type: (() => Set(Int)); *) __quint_var37 == DOMAIN __quint_var36 IN
     [
-      __quint_var38 \in {mid_1162} \union __quint_var37 |->
-        IF __quint_var38 = mid_1162
-        THEN msgDisposition(view_1164, view_1164[curId_1164], tip_1164, msgs_1164[
-          mid_1162
+      __quint_var38 \in {mid_1173} \union __quint_var37 |->
+        IF __quint_var38 = mid_1173
+        THEN msgDisposition(view_1175, view_1175[curId_1175], tip_1175, msgs_1175[
+          mid_1173
         ])
         ELSE (__quint_var36)[__quint_var38]
     ]
   IN
-  ApaFoldSet(__QUINT_LAMBDA6, (SetAsFun({})), (DOMAIN msgs_1164)))
+  ApaFoldSet(__QUINT_LAMBDA6, (SetAsFun({})), (DOMAIN msgs_1175)))
 
 (*
-  @type: (((Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), (Int -> { decryptable_states: Set(Int), id: Int, leaf: Int, mls_epoch: Int, payload_ok: Bool, sender: Str })) => (Int -> Str));
+  @type: (((Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), Int, (Int -> { decryptable_states: Set(Int), id: Int, leaf: Int, mls_epoch: Int, payload_ok: Bool, sender: Str })) => (Int -> Str));
 *)
-msgRejections(view_1195, msgs_1195) ==
+msgRejections(view_1209, tip_1209, msgs_1209) ==
   (LET (*
     @type: (((Int -> Str), Int) => (Int -> Str));
   *)
-  __QUINT_LAMBDA7(acc_1193, mid_1193) ==
-    IF msgRejected(view_1195, msgs_1195[mid_1193])
-    THEN LET (*@type: (() => (Int -> Str)); *) __quint_var39 == acc_1193 IN
+  __QUINT_LAMBDA7(acc_1207, mid_1207) ==
+    IF msgRejected(view_1209, tip_1209, msgs_1209[mid_1207])
+    THEN LET (*@type: (() => (Int -> Str)); *) __quint_var39 == acc_1207 IN
     LET (*@type: (() => Set(Int)); *) __quint_var40 == DOMAIN __quint_var39 IN
     [
-      __quint_var41 \in {mid_1193} \union __quint_var40 |->
-        IF __quint_var41 = mid_1193
+      __quint_var41 \in {mid_1207} \union __quint_var40 |->
+        IF __quint_var41 = mid_1207
         THEN InvalidEncoding
         ELSE (__quint_var39)[__quint_var41]
     ]
-    ELSE acc_1193
+    ELSE acc_1207
   IN
-  ApaFoldSet(__QUINT_LAMBDA7, (SetAsFun({})), (DOMAIN msgs_1195)))
+  ApaFoldSet(__QUINT_LAMBDA7, (SetAsFun({})), (DOMAIN msgs_1209)))
 
 (*
   @type: (() => Bool);
@@ -1384,31 +1385,31 @@ modelWinner(cl_757) ==
 (*
   @type: (({ admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) }, (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), (Int -> { author: Str, digest: Int, fork_epoch: Int, id: Int, kind: Str, leaf: Int, parent: Int, parent_present: Bool, priority: Int, source_epoch: Int, target: Str }), (Int -> { decryptable_states: Set(Int), id: Int, leaf: Int, mls_epoch: Int, payload_ok: Bool, sender: Str })) => { admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) });
 *)
-classify(cl_1305, branches_1305, pool_1305, msgs_1305) ==
+classify(cl_1322, branches_1322, pool_1322, msgs_1322) ==
   LET (*
     @type: (() => Set(Int));
   *)
   ids ==
     {
-      id_1226 \in cl_1305["known"] \union { (CanonId), cl_1305["canonical"] }:
-        id_1226 \in DOMAIN branches_1305
+      id_1240 \in cl_1322["known"] \union { (CanonId), cl_1322["canonical"] }:
+        id_1240 \in DOMAIN branches_1322
     }
   IN
   LET (*
     @type: (() => (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }));
   *)
-  view == snapshotBranches(branches_1305, (ids))
+  view == snapshotBranches(branches_1322, (ids))
   IN
   LET (*
     @type: (() => (Int -> Str));
   *)
   md ==
-    msgDispositions((view), cl_1305["canonical"], cl_1305["tip_epoch"], msgs_1305)
+    msgDispositions((view), cl_1322["canonical"], cl_1322["tip_epoch"], msgs_1322)
   IN
   LET (*
     @type: (() => Set(Int));
   *)
-  nowDelivered == { mid_1251 \in DOMAIN md: (md)[mid_1251] = Accepted }
+  nowDelivered == { mid_1265 \in DOMAIN md: (md)[mid_1265] = Accepted }
   IN
   [
     [
@@ -1416,21 +1417,22 @@ classify(cl_1305, branches_1305, pool_1305, msgs_1305) ==
         [
           [
             [
-              [ cl_1305 EXCEPT !["view_ids"] = ids ] EXCEPT
+              [ cl_1322 EXCEPT !["view_ids"] = ids ] EXCEPT
                 !["commit_disp"] =
-                  commitDispositions((view), cl_1305["canonical"], cl_1305[
+                  commitDispositions((view), cl_1322["canonical"], cl_1322[
                     "tip_epoch"
-                  ], cl_1305["retained_anchor"], pool_1305)
+                  ], cl_1322["retained_anchor"], pool_1322)
             ] EXCEPT
               !["commit_rejections"] =
-                commitRejections(cl_1305["retained_anchor"], pool_1305)
+                commitRejections(cl_1322["retained_anchor"], pool_1322)
           ] EXCEPT
             !["msg_disp"] = md
         ] EXCEPT
-          !["msg_rejections"] = msgRejections((view), msgs_1305)
+          !["msg_rejections"] =
+            msgRejections((view), cl_1322["tip_epoch"], msgs_1322)
       ] EXCEPT
         !["withdrawn"] =
-          cl_1305["withdrawn"] \union (cl_1305["delivered"] \ nowDelivered)
+          cl_1322["withdrawn"] \union (cl_1322["delivered"] \ nowDelivered)
     ] EXCEPT
       !["delivered"] = nowDelivered
   ]
@@ -1438,25 +1440,25 @@ classify(cl_1305, branches_1305, pool_1305, msgs_1305) ==
 (*
   @type: (({ admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) }) => { admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) });
 *)
-doResolve(cl_1498) ==
+doResolve(cl_1515) ==
   [
-    [ cl_1498 EXCEPT !["selected"] = modelWinner(cl_1498) ] EXCEPT
+    [ cl_1515 EXCEPT !["selected"] = modelWinner(cl_1515) ] EXCEPT
       !["phase"] = 3
   ]
 
 (*
   @type: (({ admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) }, (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), (Int -> { author: Str, digest: Int, fork_epoch: Int, id: Int, kind: Str, leaf: Int, parent: Int, parent_present: Bool, priority: Int, source_epoch: Int, target: Str }), (Int -> { decryptable_states: Set(Int), id: Int, leaf: Int, mls_epoch: Int, payload_ok: Bool, sender: Str })) => { admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) });
 *)
-doApply(cl_1616, branches_1616, pool_1616, msgs_1616) ==
+doApply(cl_1633, branches_1633, pool_1633, msgs_1633) ==
   LET (*
     @type: (() => { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) });
   *)
-  b == cl_1616["frozen_branches"][cl_1616["selected"]]
+  b == cl_1633["frozen_branches"][cl_1633["selected"]]
   IN
   LET (*
     @type: (() => Bool);
   *)
-  changed == cl_1616["selected"] /= cl_1616["frozen_canonical"]
+  changed == cl_1633["selected"] /= cl_1633["frozen_canonical"]
   IN
   LET (*
     @type: (() => { admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) });
@@ -1470,7 +1472,7 @@ doApply(cl_1616, branches_1616, pool_1616, msgs_1616) ==
               [
                 [
                   [
-                    [ cl_1616 EXCEPT !["canonical"] = cl_1616["selected"] ] EXCEPT
+                    [ cl_1633 EXCEPT !["canonical"] = cl_1633["selected"] ] EXCEPT
                       !["tip_epoch"] = (b)["tip_epoch"]
                   ] EXCEPT
                     !["members"] = (b)["result_members"]
@@ -1486,27 +1488,27 @@ doApply(cl_1616, branches_1616, pool_1616, msgs_1616) ==
         ] EXCEPT
           !["full_pass"] =
             (~changed
-                /\ cl_1616["known"]
-                  \subseteq cl_1616["frozen"]
-                    \union {cl_1616["frozen_canonical"]})
-              /\ (\A id_1596 \in DOMAIN (cl_1616["frozen_branches"]):
-                branches_1616[id_1596] = cl_1616["frozen_branches"][id_1596])
+                /\ cl_1633["known"]
+                  \subseteq cl_1633["frozen"]
+                    \union {cl_1633["frozen_canonical"]})
+              /\ (\A id_1613 \in DOMAIN (cl_1633["frozen_branches"]):
+                branches_1633[id_1613] = cl_1633["frozen_branches"][id_1613])
       ] EXCEPT
-        !["passes"] = cl_1616["passes"] + 1
+        !["passes"] = cl_1633["passes"] + 1
     ]
   IN
-  classify((applied), branches_1616, pool_1616, msgs_1616)
+  classify((applied), branches_1633, pool_1633, msgs_1633)
 
 (*
   @type: ((Str) => Bool);
 *)
-sweepDeferred(cid_2993) ==
+sweepDeferred(cid_3010) ==
   LET (*
     @type: (() => { admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) });
   *)
-  cl == clientById(s["clients"], cid_2993)
+  cl == clientById(s["clients"], cid_3010)
   IN
-  (\E c_2964 \in s["clients"]: c_2964["id"] = cid_2993)
+  (\E c_2981 \in s["clients"]: c_2981["id"] = cid_3010)
     /\ (cl)["phase"] = 0
     /\ s'
       := [
@@ -1520,13 +1522,13 @@ sweepDeferred(cid_2993) ==
 (*
   @type: ((Str) => Bool);
 *)
-resolve(cid_2395) ==
+resolve(cid_2412) ==
   LET (*
     @type: (() => { admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) });
   *)
-  cl == clientById(s["clients"], cid_2395)
+  cl == clientById(s["clients"], cid_2412)
   IN
-  (\E c_2375 \in s["clients"]: c_2375["id"] = cid_2395)
+  (\E c_2392 \in s["clients"]: c_2392["id"] = cid_2412)
     /\ (cl)["phase"] = 2
     /\ s'
       := [
@@ -1537,13 +1539,13 @@ resolve(cid_2395) ==
 (*
   @type: ((Str) => Bool);
 *)
-applySelected(cid_2453) ==
+applySelected(cid_2470) ==
   LET (*
     @type: (() => { admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) });
   *)
-  cl == clientById(s["clients"], cid_2453)
+  cl == clientById(s["clients"], cid_2470)
   IN
-  (\E c_2415 \in s["clients"]: c_2415["id"] = cid_2453)
+  (\E c_2432 \in s["clients"]: c_2432["id"] = cid_2470)
     /\ ((cl)["phase"] = 3
       /\ (cl)["selected"] \in DOMAIN ((cl)["frozen_branches"]))
     /\ s'
@@ -1558,11 +1560,11 @@ applySelected(cid_2453) ==
 (*
   @type: ((Str) => Bool);
 *)
-resolveAndApply(cid_2556) ==
+resolveAndApply(cid_2573) ==
   LET (*
     @type: (() => { admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) });
   *)
-  cl == clientById(s["clients"], cid_2556)
+  cl == clientById(s["clients"], cid_2573)
   IN
   (cl)["phase"] = 2
     /\ s'
@@ -1576,20 +1578,20 @@ resolveAndApply(cid_2556) ==
 (*
   @type: (({ admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) }, (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), (Int -> { author: Str, digest: Int, fork_epoch: Int, id: Int, kind: Str, leaf: Int, parent: Int, parent_present: Bool, priority: Int, source_epoch: Int, target: Str }), (Int -> { decryptable_states: Set(Int), id: Int, leaf: Int, mls_epoch: Int, payload_ok: Bool, sender: Str })) => { admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) });
 *)
-fullPass(cl_3063, branches_3063, pool_3063, msgs_3063) ==
+fullPass(cl_3080, branches_3080, pool_3080, msgs_3080) ==
   doApply((doResolve((doCutoff(((LET (*
     @type: (({ admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) }, Int) => { admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) });
   *)
-  __QUINT_LAMBDA15(acc_3054, bid_3054) ==
-    doAdmit(acc_3054, branches_3063, bid_3054)
+  __QUINT_LAMBDA15(acc_3071, bid_3071) ==
+    doAdmit(acc_3071, branches_3080, bid_3071)
   IN
-  ApaFoldSet(__QUINT_LAMBDA15, (doStart(cl_3063)), cl_3063["known"]))), branches_3063)))),
-  branches_3063, pool_3063, msgs_3063)
+  ApaFoldSet(__QUINT_LAMBDA15, (doStart(cl_3080)), cl_3080["known"]))), branches_3080)))),
+  branches_3080, pool_3080, msgs_3080)
 
 (*
   @type: ((Str) => Bool);
 *)
-fairSettle(cid_2629) == s["progressEnabled"] /\ resolveAndApply(cid_2629)
+fairSettle(cid_2646) == s["progressEnabled"] /\ resolveAndApply(cid_2646)
 
 (*
   @type: (() => Bool);
@@ -1613,11 +1615,11 @@ step ==
 (*
   @type: ((Str) => Bool);
 *)
-settleFully(cid_3127) ==
+settleFully(cid_3144) ==
   LET (*
     @type: (() => { admins: Set(Str), admitted: Set(Int), canonical: Int, commit_disp: (Int -> Str), commit_rejections: (Int -> Str), delivered: Set(Int), frozen: Set(Int), frozen_branches: (Int -> { all_self_update: Bool, commits: Set(Int), fork_epoch: Int, id: Int, result_admins: Set(Str), result_lifecycle: Int, result_members: Set(Str), tip_committer: Str, tip_digest: Int, tip_epoch: Int, tip_priority: Int, witnesses: Set({ branch_epoch: Int, message_id: Int, sender_account: Str, valid_payload: Bool }) }), frozen_canonical: Int, frozen_forks: (Int -> Int), full_pass: Bool, id: Str, known: Set(Int), lifecycle: Int, members: Set(Str), msg_disp: (Int -> Str), msg_rejections: (Int -> Str), pass_base: Int, passes: Int, phase: Int, retained_anchor: Int, selected: Int, settled: Bool, tip_epoch: Int, view_ids: Set(Int), withdrawn: Set(Int) });
   *)
-  cl == clientById(s["clients"], cid_3127)
+  cl == clientById(s["clients"], cid_3144)
   IN
   s["progressEnabled"]
     /\ (((cl)["phase"] = 0 /\ ~(terminal((cl))))

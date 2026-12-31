@@ -94,6 +94,12 @@ CITATIONS = {
         (CONV, 339, 339, "Lower `tip_digest`"),
         (CONV, 345, 346, "lexicographic order over the 32 digest bytes"),
     ],
+    "KAT-12": [
+        (CONV, 166, 168, "The retained canonical suffix and the divergent edge then provide at least two candidate branches from a shared `fork_epoch`"),
+        (CONV, 255, 255, "`raw_commit_depth`: the number of valid commits from `fork_epoch` to `tip_epoch`"),
+        (CONV, 258, 258, "strictly greater than `fork_epoch` and at most `tip_epoch`"),
+        (CONV, 334, 334, "Higher `effective_commit_depth`"),
+    ],
 }
 
 
@@ -387,6 +393,42 @@ def main():
         rd = _checked(sd)
         assert rd["selection"]["winner"] == "b2", rd["selection"]
     out.append("KAT-11 cross-check rejects corrupted dispositions and selection [" + cite("KAT-11") + "]")
+
+    # KAT-12: the retained canonical suffix is itself a candidate from the shared
+    # fork_epoch. With canonical tip 6 and a branch forked at epoch 4 with one commit,
+    # the canonical suffix has raw depth 2 from that fork and wins on effective depth;
+    # an app message decryptable on the canonical suffix is accepted. With canonical
+    # tip 8 and a 4-commit branch from epoch 6, the canonical suffix has depth 2 and
+    # loses to the branch depth 4; a message decryptable only on the canonical suffix
+    # is then invalidated.
+    s12 = {
+        "retained_anchor": 2, "pass_base": 6,
+        "canonical": {"state_id": "s0", "tip_epoch": 6, "members": ["a0"], "admins": ["a0"],
+                      "lifecycle": "Stable", "tip_priority": "privileged", "tip_committer": "a0", "tip_digest": 0},
+        "branches": [_branch("b1", 4, 5, "privileged", "a0", 1, ["a0", "a1"])],
+        "messages": [_app("a_canon", 5, ["canonical"])],
+    }
+    r12 = _checked(s12)
+    assert r12["selection"]["winner"] == "canonical", r12["selection"]
+    assert r12["selection"]["branches"]["canonical"] == {
+        "fork_epoch": 4, "eligible": True, "raw_depth": 2, "effective_depth": 2,
+        "quorum": False, "witness_score": 0}, r12["selection"]
+    assert r12["dispositions"]["a_canon"] == "accepted" and r12["delivered"] == ["a_canon"]
+    assert r12["canonical_projection"]["canonical"]["selected_branch"] == "canonical"
+    out.append("KAT-12 canonical suffix wins from shared fork and is selected [" + cite("KAT-12") + "]")
+
+    s13 = {
+        "retained_anchor": 3, "pass_base": 8,
+        "canonical": {"state_id": "s0", "tip_epoch": 8, "members": ["a0"], "admins": ["a0"],
+                      "lifecycle": "Stable", "tip_priority": "privileged", "tip_committer": "a0", "tip_digest": 0},
+        "branches": [_branch("b1", 6, 10, "ordinary", "a1", 4, ["a0", "a1"])],
+        "messages": [_app("a_canon", 7, ["canonical"])],
+    }
+    r13 = _checked(s13)
+    assert r13["selection"]["winner"] == "b1", r13["selection"]
+    assert r13["selection"]["branches"]["canonical"]["raw_depth"] == 2, r13["selection"]
+    assert r13["dispositions"]["a_canon"] == "invalidated" and r13["invalidated"] == ["a_canon"]
+    out.append("KAT-13 canonical suffix loses to a longer branch [" + cite("KAT-12") + "]")
 
     # A trace may not select a withdrawn variant and be classified matched.
     sys.path.insert(0, str(ROOT / "conformance"))

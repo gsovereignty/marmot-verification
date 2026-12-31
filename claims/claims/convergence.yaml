@@ -1,3 +1,4 @@
+# SUPERSEDED — legacy S3 claim register; not read by verify_all.py (see decisions/ADR-010-supersede-legacy-artifacts.md). Superseded by spec/claims.yaml.
 claims:
 - id: C-CONV-01
   statement: Branch comparison is a total deterministic order; the incremental winner equals the set-level selector, and equal

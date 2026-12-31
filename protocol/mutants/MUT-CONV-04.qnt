@@ -1,3 +1,4 @@
+// SUPERSEDED — legacy S3 mutant model; not read by verify_all.py (see decisions/ADR-010-supersede-legacy-artifacts.md).
 // Marmot S2 — convergence policy, branch selection, bounded pass timing,
 // frozen-batch resolution, dispositions, and effective output withdrawal.
 // Authoritative model for claims C-CONV-* and C-RET-* (selection subset).

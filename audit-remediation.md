@@ -308,3 +308,100 @@ Date: 2026-12-31 (UTC). Work item 1 of `formal-spec-completion-instructions.md`.
 - No exhaustive/inductive/proved evidence yet (Phase 4); liveness not yet checked (Phase 4).
 - No human sign-off on any triage record or mapping (Phase 9 review packets).
 - The Phase 2 known-defect list (oracle canonical suffix, differential oracle-vs-Quint, table-restating properties, claim restoration, stale banners, deterministic `as_of`, offline guard for node/java/lean/tamarin) is still open
+
+## Phase 2 — repair known fidelity defects (2026-12-31)
+
+Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
+
+### Changes
+
+- **Oracle canonical suffix.** `oracle/spec-ref/reference.py` now enters the retained
+  canonical suffix as a synthetic candidate branch `canonical` in every convergence
+  pass (shared fork = earliest eligible divergent fork, convergence.md L165-168, L236,
+  L255-258; tie keeps canonical). `independent_checker.py` computes the same candidate
+  independently (no import from `reference.py`). Added KAT-12 (canonical suffix wins on
+  depth from shared fork) and KAT-13 (canonical suffix loses to a longer branch) with
+  upstream citations; KAT-1..13/14 tests pass. Scenario generator now supplies explicit
+  canonical tip metadata (`tip_priority: privileged`, `tip_committer: a0`,
+  `tip_digest: 0`, `witnesses: []`). Both oracle and `protocol/convergence.qnt` now
+  classify an app message outside the retained app-payload window as stale before
+  payload rejection (retained-history.md L79; convergence.md L402).
+- **Oracle/model differential.** New `scripts/oracle_model_differential.py` runs
+  `quint run --out-itf` on `protocol/convergence.qnt` for seeds 7/11/20261231
+  (10 samples x 30 steps, typescript backend), converts recorded frozen batches and
+  post-apply views into oracle scenarios, and fails on any disagreement in selected
+  branch (including canonical suffix), tip, disposition, rejection category, delivered
+  set or projection; it also runs `independent_checker.cross_check`. Last run:
+  `ok: true`, 3 traces, 93 states, 8 selection checks, 5 disposition checks, 3
+  non-quiescent skips, 0 errors. Wired as `CHECK-ORACLE-MODEL-DIFFERENTIAL` in
+  `scripts/verify_all.py` and `scripts/validate_evidence.py`.
+- **Table-restating properties.** `properties/components_properties.qnt` now holds the
+  single upstream id-class table (app-components/README.md L328-L336) with its
+  citation; `protocol/components.qnt` no longer carries `Registered`/`AlwaysOwned`
+  and receives class metadata through a setup `configure` action (used by witnesses
+  and `simulation_init: configuredInit`). Outcomes are derived in the property from the
+  requirement table + candidate parent and the model computes from configured state;
+  `CommitRecord` records `required_after` to prove updates do not change the required
+  list. `properties/reinit_properties.qnt` now states `P_REINIT_WELCOME_01` through a
+  requirement-derived `expectedNonReinitOutcome` built from the three numbered rules
+  (reinit.md L200-231) including the trusted hand-off case. `properties/payload_properties.qnt`
+  replaces the `IdKnownAnswers` lookup table with `expectedEventId` derived over the
+  other canonical members (application-messages.md L31-35, L63).
+- **Claims without obligations.** Extended `C-RETAINED` property list with
+  `P-CONV-DISP-01`, `P-INB-STALE-01`, `P-CONV-CLOCK-01`, `P-CONV-SOURCE-EPOCH-01`;
+  attached `features/agents-in-chats.md#common-rules@L83-L84/2` and
+  `#common-rules@L88-L89/4` to `P-AGENT-TAG-01`. After regeneration `C-RETAINED` owns
+  6 verified obligations and `C-AGENTS` owns 2; both remain `draft` because all triage
+  records are `reviewed: false` (restore to active only once human-reviewed).
+- **Stale artifacts (ADR-010).** `protocol/mutants/*.qnt` (25 files), all YAML files
+  under `claims/`, and `claims/claim.schema.json` carry SUPERSEDED banners;
+  `claims/README.md` and `decisions/ADR-010-supersede-legacy-artifacts.md` added and
+  indexed. `hermetic.input_files()` no longer hashes `claims/*.yaml`/`claims/*.json`
+  and now hashes `scripts/_offline_guard/*.py` and `*.js`. No script on the
+  `verify_all.py` path reads `protocol/mutants/` or legacy `claims/`.
+- **Determinism.** `scripts/generate_spec_artifacts.py` derives `as_of` from the
+  baseline commit date (`git show -s --format=%cs HEAD`), reporting
+  `as_of_source: baseline-commit`; `--as-of` override remains explicit.
+- **Offline guard.** `scripts/_offline_guard/offline_guard.js` is preloaded into
+  Node/Quint child processes via `NODE_OPTIONS=--require` when `MARMOT_OFFLINE=1`,
+  denying non-loopback socket connects and DNS resolution fail-closed. Java, Lean and
+  Tamarin remain proxy-poisoned only and are recorded as advisory in the
+  `CHECK-TOOLCHAIN` evidence details under `offline_guard` (no OS-level network
+  isolation). Node guard tested against Quint typecheck under `MARMOT_OFFLINE=1`.
+- **Regenerated artifacts:** `spec/{obligations,properties,claims}.yaml`,
+  `tla/generated/{components,convergence}.tla`, conformance corpus (180 cases),
+  regression traces/ledger (21 regressions, 35 negative controls),
+  `reports/coverage-report.md`.
+
+### Validation state
+
+- `generate_spec_artifacts.py --check`: ok, `as_of 2026-12-31` from baseline commit;
+  obligations 1711 (normative 1081, draft 630); normative verified 665, tested 151,
+  inherited 0, out-of-scope 265, uncovered 0; verified owned by property 38 (was 36).
+- `property_checks.py --json`: ok, 0 errors; `--self-test`: ok. `validate_bounds.py`:
+  ok (components constants cross-checked as `AllComponents: 4`). `model_typecheck.py`:
+  passed 25 modules. `generate_tla.py --check`: 14/14 no drift.
+- `oracle/spec-ref/test_known_answers.py`: ok (14 tests including KAT-12/13).
+  `oracle_model_differential.py --json`: ok, 0 errors (counters above).
+- `ambiguity_check.py --all --offline`: ok (AMB-PAYLOAD-01, AMB-REINIT-01 differ as registered).
+- `generate_scenarios.py --check`: 180 cases; `generate_regressions.py --check`:
+  21 regressions, 35 negative controls.
+- `mutation_gate.py`: 42/42 killed, 0 survived, 0 invalid. `invariant_checks.py`: ok,
+  outcome passed, 40 property results (38 passed, 2 expected falsified:
+  P-CONV-DEPTH-01, P-CONV-PART-01), 0 unexpected violations, 0 expected-outcome
+  mismatches, 0 errors (bounded simulation 2000x20 on seeds 7/11/20261231).
+- Full `verify_all.py --mode verify --baseline HEAD --offline --json` run follows the
+  Phase 2 commit (it refuses a dirty tree).
+
+### Not done in Phase 2
+
+- No exhaustive/inductive/proved evidence and no liveness checking yet (Phase 4); no
+  security-claim dispositions yet (Phase 5); no real-implementation conformance yet
+  (Phase 6); no human sign-off on triage/mappings (Phase 9).
+- 627 verified normative obligations still have no owning property (Phase 3).
+- `C-RETAINED` and `C-AGENTS` remain `draft` until they own reviewed obligations;
+  `P-AGENT-KEY-01` and `P-AGENT-SETTING-01` own no extracted obligation because their
+  upstream clauses (agents-in-chats.md L92-93 account key definition, L363 absent
+  options table field) were not extracted as obligation records.
+- Java/Lean/Tamarin subprocesses still have only advisory proxy poisoning; OS-level
+  network isolation is not implemented.

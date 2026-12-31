@@ -1,3 +1,4 @@
+# SUPERSEDED — legacy S3 claim register; not read by verify_all.py (see decisions/ADR-010-supersede-legacy-artifacts.md). Superseded by spec/claims.yaml.
 schema_version: 1
 policy: Draft/superseded/retired features are draft-only or non-normative and cannot
   support active guarantees or SC status upgrades. Re-review required on adoption

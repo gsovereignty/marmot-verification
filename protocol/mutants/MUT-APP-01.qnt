@@ -1,3 +1,4 @@
+// SUPERSEDED — legacy S3 mutant model; not read by verify_all.py (see decisions/ADR-010-supersede-legacy-artifacts.md).
 // Marmot S2 — app-payload witnesses, quorum bounds, and delivery gating.
 module app_witness {
   var branchTip: int

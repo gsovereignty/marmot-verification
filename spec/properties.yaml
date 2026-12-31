@@ -1117,6 +1117,7 @@ properties:
   formal_predicate: P_COMP_ACT_01
   nonvacuity_predicate: NV_P_COMP_ACT_01
   witness_run: PropertyWitness_P_COMP_ACT_01
+  simulation_init: configuredInit
   expected_outcome: passed
   quantifiers:
     over:
@@ -1152,6 +1153,7 @@ properties:
   formal_predicate: P_COMP_UNKNOWN_01
   nonvacuity_predicate: NV_P_COMP_UNKNOWN_01
   witness_run: PropertyWitness_P_COMP_UNKNOWN_01
+  simulation_init: configuredInit
   expected_outcome: passed
   quantifiers:
     over:
@@ -1188,6 +1190,7 @@ properties:
   formal_predicate: P_COMP_DET_01
   nonvacuity_predicate: NV_P_COMP_DET_01
   witness_run: PropertyWitness_P_COMP_DET_01
+  simulation_init: configuredInit
   expected_outcome: passed
   quantifiers:
     over:
@@ -1236,8 +1239,8 @@ properties:
     constants:
       payloads: 150
     soundness_note: Bounded payload feature vectors (member lists, spelling flags, id match). The event id is an abstract
-      arithmetic stand-in checked against a hand-computed known-answer table. The byte-canonical reading is not asserted here;
-      it remains the open ambiguity AMB-PAYLOAD-01.
+      derivation over the other canonical members, stated independently in the property module as expectedEventId (no lookup
+      table). The byte-canonical reading is not asserted here; it remains the open ambiguity AMB-PAYLOAD-01.
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
@@ -1310,7 +1313,9 @@ properties:
   statement_formal: A kind 9 message is commentary exactly when it has one phase tag whose second element is commentary, whatever
     its turn tags and whatever follows the second element; a repeated phase tag is ignored (ordinary message); a repeated
     turn tag is ignored (no turn) and does not change the phase reading.
-  owning_obligation_ids: []
+  owning_obligation_ids:
+  - features/agents-in-chats.md#common-rules@L83-L84/2
+  - features/agents-in-chats.md#common-rules@L88-L89/4
   model: protocol/agents.qnt
   property_module: properties/agents_properties.qnt
   config: tla/cfg/bounds.yaml

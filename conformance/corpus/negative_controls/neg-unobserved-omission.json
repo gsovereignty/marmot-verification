@@ -6,7 +6,7 @@
       "observation_status": "observed",
       "observations": {
         "canonical_epoch": 10,
-        "canonical_state_projection_digest": "8af7869e282bbdbb39b934c1d21b62bef758b5849b46822ed3783982dbed4487",
+        "canonical_state_projection_digest": "f8c5b4c8dcd40b87ce9648adf3fa3e57583f903b2d5687627e30e464d2f19b84",
         "deferred": [],
         "delivered": [],
         "dispositions": {},
@@ -23,10 +23,10 @@
             "p_a2"
           ]
         },
-        "selected_branch_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "selected_branch_digest": "1db36da41b374e34cba63c5c125a9f4869933bc539c99255c2fc81fc9ed69ab3",
         "stale": []
       },
-      "post_state_digest": "8af7869e282bbdbb39b934c1d21b62bef758b5849b46822ed3783982dbed4487",
+      "post_state_digest": "f8c5b4c8dcd40b87ce9648adf3fa3e57583f903b2d5687627e30e464d2f19b84",
       "pre_state_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
       "refusal_category": null,
       "semantic_inputs": {
@@ -41,7 +41,11 @@
             "p_a2"
           ],
           "state_id": "s0",
-          "tip_epoch": 10
+          "tip_committer": "p_a0",
+          "tip_digest": 0,
+          "tip_epoch": 10,
+          "tip_priority": "privileged",
+          "witnesses": []
         },
         "pass_base": 10,
         "policy": {},
@@ -81,7 +85,7 @@
         "stale": []
       },
       "post_state_digest": "74c77451b2a0e68a592bfbfaa2866cddf851136627d0b756db4a9382acc4e8c2",
-      "pre_state_digest": "8af7869e282bbdbb39b934c1d21b62bef758b5849b46822ed3783982dbed4487",
+      "pre_state_digest": "f8c5b4c8dcd40b87ce9648adf3fa3e57583f903b2d5687627e30e464d2f19b84",
       "refusal_category": "unsupported_observation",
       "semantic_inputs": {
         "branch": {

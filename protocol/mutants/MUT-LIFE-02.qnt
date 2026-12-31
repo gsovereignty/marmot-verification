@@ -1,3 +1,4 @@
+// SUPERSEDED — legacy S3 mutant model; not read by verify_all.py (see decisions/ADR-010-supersede-legacy-artifacts.md).
 // Marmot S2 — canonical lifecycle states, local gates, convergence-status
 // coupling, and terminal absorbing behavior (protocol-core/group-state.md).
 module lifecycle {

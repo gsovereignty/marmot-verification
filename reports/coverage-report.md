@@ -13,7 +13,7 @@ This report is generated from the v3 registries (`spec/obligations.yaml`,
 - Dispositions (total): verified 665, tested 151, inherited 0, out-of-scope 265, uncovered 630
 - Dispositions (normative): verified 665, tested 151, inherited 0, out-of-scope 265, uncovered 0
 - Dispositions (draft): verified 0, tested 0, inherited 0, out-of-scope 0, uncovered 630 (draft documents are excluded from assurance)
-- Verified obligations: 36 owned by a formal property, 629 not yet owned
+- Verified obligations: 38 owned by a formal property, 627 not yet owned
 
 ## Triage classes
 
@@ -110,11 +110,10 @@ This report is generated from the v3 registries (`spec/obligations.yaml`,
 
 ## Properties with no owning obligations
 
-Count: 20
+Count: 19
 
 - P-AGENT-KEY-01
 - P-AGENT-SETTING-01
-- P-AGENT-TAG-01
 - P-AMB-PAYLOAD-01
 - P-AMB-REINIT-01
 - P-AUTHZ-DISP-01

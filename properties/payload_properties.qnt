@@ -21,22 +21,37 @@ module payload_properties {
     occurrences(p, "content") == 1
   }
 
-  // Known-answer table for the abstract event id (hand computed, pubkey length 64):
-  // key (created_at, kind, content_len) -> id.
-  pure val IdKnownAnswers: (int, int, int) -> int = Map(
-    (0, 9, 0) -> 2101, (0, 9, 2) -> 2135, (0, 9, 5) -> 2186,
-    (0, 1, 0) -> 1997, (0, 1, 2) -> 2031, (0, 1, 5) -> 2082,
-    (5, 9, 0) -> 2136, (5, 9, 2) -> 2170, (5, 9, 5) -> 2221,
-    (5, 1, 0) -> 2032, (5, 1, 2) -> 2066, (5, 1, 5) -> 2117
-  )
+  // Requirement statement for the event id (application-messages.md L31-35 and L63):
+  // "an `id` that does not match the canonical Nostr event id computed from the other
+  // members" is rejected. The canonical NIP-01 serialization covers [0, pubkey,
+  // created_at, kind, tags, content]; in this abstraction the id is a deterministic
+  // function of the other members' values only (never the claimed id or byte spelling).
+  // Written here as an evaluation over the serialized member list, independently of the
+  // model's decode rule.
+  pure val CanonicalOtherMembers: List[str] = List("pubkey", "created_at", "kind", "content")
 
-  pure def idIsTheKnownAnswer(p: RawPayload): bool = {
-    val key = (p.created_at, p.kind, p.content_len)
-    p.pubkey_len == 64 and IdKnownAnswers.keys().contains(key) and IdKnownAnswers.get(key) == p.claimed_id
-  }
+  pure def canonicalMemberValue(p: RawPayload, member: str): int =
+    if (member == "pubkey") p.pubkey_len
+    else if (member == "created_at") p.created_at
+    else if (member == "kind") p.kind
+    else if (member == "content") p.content_len
+    else -1
+
+  pure def canonicalWeight(member: str): int =
+    if (member == "pubkey") 31
+    else if (member == "created_at") 7
+    else if (member == "kind") 13
+    else if (member == "content") 17
+    else 0
+
+  pure def expectedEventId(p: RawPayload): int =
+    CanonicalOtherMembers.foldl(0, (acc, m) => acc + canonicalMemberValue(p, m) * canonicalWeight(m))
+
+  pure def idMatchesExpected(p: RawPayload): bool =
+    p.pubkey_len == 64 and p.claimed_id == expectedEventId(p)
 
   pure def upstreamWellFormed(p: RawPayload): bool =
-    exactlyTheSixMembers(p) and idIsTheKnownAnswer(p)
+    exactlyTheSixMembers(p) and idMatchesExpected(p)
 
   pure def nonNip01Spelling(p: RawPayload): bool =
     p.top_level != List("id", "pubkey", "created_at", "kind", "tags", "content") and

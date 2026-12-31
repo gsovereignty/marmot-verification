@@ -16,6 +16,7 @@ module components {
     ops: Set[int],
     valid: bool,
     parent_required: Set[str],
+    required_after: Set[str],
     before: str -> int,
     after: str -> int
   }
@@ -35,6 +36,10 @@ module components {
     blank_leaves: Set[str],
     // LeafNode support advertisement, kept per slot (stale for blank slots)
     support: str -> Set[str],
+    // Component class metadata supplied by the conformance requirement table
+    // (app-components/README.md L328-L336); the model does not carry its own copy.
+    registered: Set[str],
+    always_owned: Set[str],
     required: Set[str],
     ever_required: Set[str],
     entries: str -> int,
@@ -50,26 +55,17 @@ module components {
 
   var s: CState
 
-  // Components this client implements.
-  pure val Registered = Set("c1", "c2", "c3")
-  // README.md L333: ids whose owning documents apply "even when optional"
-  // (0x8001..0x8009, 0x800b, 0x800c, 0x8010 upstream).
-  pure val AlwaysOwned = Set("c1", "c2")
-  // README.md L334: every other id ("c3" registered-but-negotiated, "c99" unknown) uses
-  // the opaque rule while unrequired.
-  pure val Unknown = "c99"
-
   // README.md L167-168: only non-blank leaves count; blank slots are ignored.
   pure def nonBlankLeaves(st: CState): Set[str] = st.leaves
 
   pure def isEligible(st: CState, id: str): bool =
-    id.in(Registered) and
+    id.in(st.registered) and
     nonBlankLeaves(st).forall(l => st.support.keys().contains(l) and st.support.get(l).contains(id))
 
   // README.md L352: "A client MUST reject an unsupported or forbidden requirement even if
   // no entry exists."
   pure def activationOutcome(st: CState, id: str): str =
-    if (not(id.in(Registered))) "unsupported_requirement"
+    if (not(id.in(st.registered))) "unsupported_requirement"
     else if (st.required.contains(id)) "duplicate_ignored"
     else if (isEligible(st, id)) "activated"
     else "rejected_unsupported"
@@ -77,9 +73,10 @@ module components {
   // README.md L257-260: select exactly one update rule per id using the candidate parent.
   // The owning document's rules apply to always-owned ids even when optional (L333) and to
   // any required id; every other id uses the opaque whole-entry rule while unrequired
-  // (L334, L371-380).
+  // (L334, L371-380). The class metadata is supplied by the requirement table through
+  // configure (single copy in properties/components_properties.qnt).
   pure def ownerRuleApplies(st: CState, comp: str): bool =
-    comp.in(AlwaysOwned) or st.required.contains(comp)
+    comp.in(st.always_owned) or st.required.contains(comp)
 
   pure def updateOutcome(st: CState, u: CUpdate): str =
     if (ownerRuleApplies(st, u.component))
@@ -100,11 +97,27 @@ module components {
     if (u.op == "remove") entries.keys().exclude(Set(u.component)).fold(Map(), (acc, k) => acc.put(k, entries.get(k)))
     else entries.put(u.component, u.value)
 
+  // Component class metadata starts empty and is installed once by configure from the
+  // requirement table (properties/components_properties.qnt); the model does not carry
+  // its own id-class table.
+  // Setup action only: property witnesses and simulation_init call it right after init.
+  action configure(registered: Set[str], alwaysOwned: Set[str]): bool = all {
+    s.leaves == Set("a0", "a1"),
+    s.blank_leaves == Set("b0"),
+    s.required == Set("c1"),
+    s.entries == Map("c1" -> 1),
+    s.commit_log.length() == 0,
+    s.activation_log.length() == 0,
+    s' = s.with("registered", registered).with("always_owned", alwaysOwned)
+  }
+
   action init = all {
     s' = {
       leaves: Set("a0", "a1"),
       blank_leaves: Set("b0"),
       support: Map("a0" -> Set("c1", "c2"), "a1" -> Set("c1", "c2", "c3"), "b0" -> Set()),
+      registered: Set(),
+      always_owned: Set(),
       required: Set("c1"),
       ever_required: Set("c1"),
       entries: Map("c1" -> 1),
@@ -183,7 +196,8 @@ module components {
     val valid = not(duplicate) and ops.keys().forall(k => outcomeApplies(opOutcomes.get(k)))
     val newEntries = if (valid) ops.keys().fold(s.entries, (acc, k) => applyEntry(acc, ops.get(k))) else s.entries
     val rec: CommitRecord = {
-      ops: ops.keys(), valid: valid, parent_required: s.required, before: s.entries, after: newEntries
+      ops: ops.keys(), valid: valid, parent_required: s.required, required_after: s.required,
+      before: s.entries, after: newEntries
     }
     all {
       ops.keys().size() > 0,

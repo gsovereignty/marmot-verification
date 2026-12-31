@@ -75,35 +75,38 @@ module reinit_properties {
     lIdx.exists(i => s.log[i].outcome == "installed" and s.log[i].offers_before.size() >= 2) and
     lIdx.exists(i => s.log[i].outcome == "duplicate")
 
-  // P-REINIT-WELCOME-01. reinit.md L200-231, rule by rule.
+  // Requirement statement for an external non-ReInit Welcome, derived from the three
+  // numbered rules of reinit.md L200-231:
+  //  - rule 1 (L208-211): an unsettled ReInit transition is pending in G_old
+  //    (Recovering, phase 1 in the recorded before-state) and the Welcome names that
+  //    transition (new_group_id match, or 0x8010 old_group_id names G_old);
+  //  - rule 2 (L213-219): a Disbanded predecessor named through 0x8010, or an active
+  //    unjoined ReInitInfo (Reinitialized with the PSK still present) whose transition
+  //    the Welcome names, is ReInitPredecessorMismatch;
+  //  - rule 3 (L220-231): everything else is an ordinary join.
+  // A trusted intra-device-group own-account hand-off follows device-group.md and takes
+  // the trusted_handoff path instead.
+  pure def expectedNonReinitOutcome(e: LogEntry, w: Welcome): str = {
+    val namesTransition = w.group_id_matches_new or (w.has_0x8010 and w.names_old_group)
+    val unsettledTransitionPending = e.old_status_before == "Recovering" and e.phase_before == 1
+    if (w.trusted_handoff) "trusted_handoff"
+    else if (unsettledTransitionPending and namesTransition) "deferred"
+    else if (e.old_status_before == "Disbanded" and w.has_0x8010 and w.names_old_group) "ReInitPredecessorMismatch"
+    else if (e.old_status_before == "Reinitialized" and e.psk_before and namesTransition) "ReInitPredecessorMismatch"
+    else "ordinary_join"
+  }
+
+  // P-REINIT-WELCOME-01.
   val P_REINIT_WELCOME_01 =
     lIdx.filter(i => s.log[i].kind == "non_reinit").forall(i => {
       val e = s.log[i]
       val w = s.welcomes.get(e.wid)
-      val namesTransition = w.group_id_matches_new or (w.has_0x8010 and w.names_old_group)
-      val pending = e.old_status_before == "Recovering" and e.phase_before == 1
       and {
         // L203-206: never lineage, PSK erasure, offer deletion or dedup entry
         e.psk_after == e.psk_before, e.offers_after == e.offers_before,
         e.lineage_after == e.lineage_before, e.accepted_after == e.accepted_before,
-        not(w.trusted_handoff) implies and {
-          // rule 1: held only while the unsettled transition it names is pending
-          e.outcome == "deferred" iff (pending and namesTransition),
-          // rule 2, first bullet: names a Disbanded predecessor
-          (e.old_status_before == "Disbanded" and w.has_0x8010 and w.names_old_group) implies
-            e.outcome == "ReInitPredecessorMismatch",
-          // rule 2, second bullet: active unjoined ReInitInfo
-          (e.old_status_before == "Reinitialized" and e.psk_before and namesTransition) implies
-            e.outcome == "ReInitPredecessorMismatch",
-          // rule 3: everything else is an ordinary join
-          e.outcome == "ReInitPredecessorMismatch" implies or {
-            e.old_status_before == "Disbanded" and w.has_0x8010 and w.names_old_group,
-            e.old_status_before == "Reinitialized" and e.psk_before and namesTransition
-          },
-          (e.old_status_before == "Reinitialized" and not(e.psk_before)) implies e.outcome == "ordinary_join",
-          e.old_status_before == "Unrecoverable" implies e.outcome == "ordinary_join",
-          Set("deferred", "ReInitPredecessorMismatch", "ordinary_join").contains(e.outcome)
-        }
+        // outcome equals the statement derived from the numbered rules
+        e.outcome == expectedNonReinitOutcome(e, w)
       }
     })
 

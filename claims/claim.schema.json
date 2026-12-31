@@ -1,4 +1,5 @@
 {
+  "$comment": "SUPERSEDED — legacy S3 claim schema; not read by verify_all.py (see decisions/ADR-010-supersede-legacy-artifacts.md). Superseded by spec/claims.yaml.",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://marmot-protocol.org/formal/claim.schema.json",
   "title": "Marmot formal verification claim register entry (schema v2)",

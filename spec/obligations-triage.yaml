@@ -2895,7 +2895,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-AGENT-TAG-01
   features/agents-in-chats.md#common-rules@L86-L88/3:
     sentence_sha256: 92216cf1029a37edbddf8af535a9cfb415cbb443ea8269f88dec2d1d5ee6b895
     disposition: verified
@@ -2913,7 +2914,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-AGENT-TAG-01
   features/agents-in-chats.md#common-rules@L95-L95/5:
     sentence_sha256: cdb5d7df16812dae870392365c1d3c7aaba5d4cb652d3787984d9087a9a65f16
     disposition: tested

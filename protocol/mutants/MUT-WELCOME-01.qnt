@@ -1,3 +1,4 @@
+// SUPERSEDED — legacy S3 mutant model; not read by verify_all.py (see decisions/ADR-010-supersede-legacy-artifacts.md).
 // Marmot S1 — independent Welcome delivery obligations after epoch 1 is
 // canonical. Delivery/failure never mutates canonical group state.
 module welcome {

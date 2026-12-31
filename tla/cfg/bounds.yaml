@@ -194,7 +194,7 @@ models:
     generated_tla: tla/generated/components.tla
     checker: quint-bounded-simulation
     constants:
-      Registered: 3
+      AllComponents: 4
     bounds:
       max_samples: 2000
       max_steps: 20
@@ -203,7 +203,7 @@ models:
     - P-COMP-ACT-01
     - P-COMP-DET-01
     - P-COMP-UNKNOWN-01
-    abstraction_soundness_note: Finite registered/unknown component update validation slice.
+    abstraction_soundness_note: Finite registered/unknown component update validation slice; id-class metadata comes from the single requirement table in properties/components_properties.qnt via configure.
   reinit:
     slice: M3
     model: protocol/reinit.qnt

@@ -29,6 +29,11 @@ POLICY_DEFAULTS = {
 DISPOSITIONS = ("accepted", "deferred", "stale", "invalidated")  # errors.md L39-L44
 PAYLOAD_VARIANTS = ("semantic_lax", "byte_strict")               # AMB-PAYLOAD-01
 
+# Retained canonical suffix candidate (convergence.md L165-L168). Synthetic id.
+CANONICAL_ID = "canonical"
+# Canonical tip metadata fixtures when the canonical block omits them.
+DEFAULT_CANONICAL_TIP = {"tip_priority": "privileged", "tip_committer": "a0", "tip_digest": 0}
+
 # (fact name, +1 = higher wins / -1 = lower wins, upstream line)
 SELECTION_CRITERIA = (
     ("effective_commit_depth", +1, "convergence.md L334"),
@@ -56,25 +61,49 @@ def _last_commit(branch):
     return commits[-1]
 
 
+def _prio_rank(prio):
+    if isinstance(prio, str):
+        return 0 if prio.lower() in ("privileged", "admin", "0") else 1
+    return 0 if prio in (None, 0) else 1
+
+
 def branch_facts(scenario, payload_variant="semantic_lax"):
-    """One fact row per candidate branch, straight from the upstream definitions."""
+    """One fact row per candidate branch, straight from the upstream definitions.
+
+    The retained canonical suffix is also a candidate (convergence.md
+    L165-L168). Its shared fork is the earliest divergence among the eligible
+    divergent candidates (convergence.md L236, L255-L258), and its tip is the
+    retained canonical tip; canonical tip metadata defaults are scenario
+    fixtures where the scenario omits them.
+    """
     pol = dict(POLICY_DEFAULTS, **(scenario.get("policy") or {}))
     anchor = int(scenario.get("retained_anchor", 0))
-    base = int(scenario.get("pass_base", (scenario.get("canonical") or {}).get("tip_epoch", 0)))
-    rows = []
+    canonical = scenario.get("canonical") or {}
+    base = int(scenario.get("pass_base", canonical.get("tip_epoch", 0)))
+    provisional = []
     for b in scenario.get("branches") or []:
-        problems = []
         fork = b.get("fork_epoch", b.get("divergence_epoch"))  # L236
         tip = b.get("tip_epoch")
         if fork is None or tip is None:
-            rows.append({"id": b.get("id"), "problems": ["fork_epoch or tip_epoch missing"]})
+            provisional.append((b, None, None))
             continue
         fork, tip = int(fork), int(tip)
+        provisional.append((b, fork, tip))
+    eligible_forks = [fork for (b, fork, tip) in provisional
+                      if fork is not None and anchor <= fork <= base
+                      and base - fork <= pol["max_rewind_commits"]]
+    canonical_tip = int(canonical.get("tip_epoch", base))
+    shared_fork = min(eligible_forks) if eligible_forks else canonical_tip
+
+    def make_row(bid, b, fork, tip, eligible, canonical_suffix=False):
+        problems = []
         branch_epochs = [e for e in range(fork + 1, tip + 1)]  # L258
         depth = len(branch_epochs)                             # L255: one commit per branch epoch
-        if depth < 1:
+        if depth < 1 and not canonical_suffix:
             problems.append("tip_epoch does not exceed fork_epoch")
-        if b.get("commits") is not None and len(b["commits"]) != depth:
+        if depth < 0:
+            problems.append("tip_epoch precedes fork_epoch")
+        if b.get("commits") is not None and not canonical_suffix and len(b["commits"]) != depth:
             problems.append(f"{len(b['commits'])} commits listed for {depth} branch epochs")
         senders_by_epoch = {e: set() for e in branch_epochs}
         for w in b.get("witnesses") or []:
@@ -92,26 +121,38 @@ def branch_facts(scenario, payload_variant="semantic_lax"):
         score = sum(min(len(s), need) for s in senders_by_epoch.values())          # L299-L312
         quorum_epochs = sum(1 for s in senders_by_epoch.values() if len(s) >= need)
         quorum = quorum_epochs >= pol["witness_quorum_epochs"]                     # L314-L317
-        prio = b.get("tip_priority", _last_commit(b).get("priority"))
-        if isinstance(prio, str):
-            prio_rank = 0 if prio.lower() in ("privileged", "admin", "0") else 1
+        if canonical_suffix:
+            prio = b.get("tip_priority", DEFAULT_CANONICAL_TIP["tip_priority"])
+            committer = b.get("tip_committer", DEFAULT_CANONICAL_TIP["tip_committer"])
+            dig = b.get("tip_digest", DEFAULT_CANONICAL_TIP["tip_digest"])
         else:
-            prio_rank = 0 if prio in (None, 0) else 1
-        dig = b.get("tip_digest", _last_commit(b).get("digest", 0))
-        rows.append({
-            "id": b.get("id"),
+            prio = b.get("tip_priority", _last_commit(b).get("priority"))
+            committer = b.get("tip_committer") or _last_commit(b).get("author") or ""
+            dig = b.get("tip_digest", _last_commit(b).get("digest", 0))
+        return {
+            "id": bid,
             "problems": problems,
             "fork_epoch": fork,
             "tip_epoch": tip,
             "raw_commit_depth": depth,
-            "eligible": anchor <= fork <= base and base - fork <= pol["max_rewind_commits"],  # L265-L273
+            "eligible": bool(eligible),  # L265-L273
             "witness_quorum_met": 1 if quorum else 0,
             "app_witness_score": score,
             "effective_commit_depth": depth + (pol["max_witness_override_depth"] if quorum else 0),  # L319-L325
-            "tip_priority_rank": prio_rank,
-            "tip_committer": str(b.get("tip_committer") or _last_commit(b).get("author") or ""),
+            "tip_priority_rank": _prio_rank(prio),
+            "tip_committer": str(committer),
             "tip_digest_number": _as_number(0 if dig is None else dig),
-        })
+        }
+
+    rows = []
+    # The retained canonical suffix is always a candidate (L165-L168).
+    rows.append(make_row(CANONICAL_ID, canonical, shared_fork, canonical_tip, True, canonical_suffix=True))
+    for (b, fork, tip) in provisional:
+        if fork is None or tip is None:
+            rows.append({"id": b.get("id"), "problems": ["fork_epoch or tip_epoch missing"]})
+            continue
+        eligible = anchor <= fork <= base and base - fork <= pol["max_rewind_commits"]
+        rows.append(make_row(b.get("id"), b, fork, tip, eligible))
     return rows, pol, anchor, base
 
 
@@ -190,17 +231,25 @@ def message_facts(scenario, msg, rows, pol, anchor, base, winner, variant):
     if f["handshake"]:
         src = int(msg.get("source_epoch", 0))
         owners = set()
+        canonical_commit_ids = {((c.get("id") if isinstance(c, dict) else c))
+                                for c in ((scenario.get("canonical") or {}).get("commits") or [])}
         if kind == "commit":
             for b in scenario.get("branches") or []:
-                if any(c.get("id") == msg.get("id") for c in b.get("commits") or []):
+                if any((c.get("id") if isinstance(c, dict) else c) == msg.get("id")
+                       for c in b.get("commits") or []):
                     owners.add(b.get("id"))
+            if msg.get("id") in canonical_commit_ids:
+                owners.add(CANONICAL_ID)
             if not owners and msg.get("branch_id") is not None:
                 owners.add(msg["branch_id"])
         else:
             wanted = set(msg.get("consumed_by") or [])
             for b in scenario.get("branches") or []:
-                if any(c.get("id") in wanted for c in b.get("commits") or []):
+                if any((c.get("id") if isinstance(c, dict) else c) in wanted
+                       for c in b.get("commits") or []):
                     owners.add(b.get("id"))
+            if wanted & canonical_commit_ids:
+                owners.add(CANONICAL_ID)
             owners.update(msg.get("consumed_by_branches") or [])
         own_fork = int(msg.get("fork_epoch", src))
         f.update({

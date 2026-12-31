@@ -248,18 +248,20 @@ module convergence {
     else Deferred
 
   // A decrypted payload that fails the payload checks is rejected before
-  // convergence (errors.md `invalid_encoding`) and has no disposition.
-  pure def msgRejected(view: int -> Branch, m: AppMessage): bool =
-    not(m.payload_ok) and decryptsSomewhere(view, m)
+  // convergence (errors.md `invalid_encoding`) and has no disposition. An app
+  // message outside the retained app-payload window is stale first
+  // (retained-history.md "App-payload retention").
+  pure def msgRejected(view: int -> Branch, tip: int, m: AppMessage): bool =
+    not(m.payload_ok) and decryptsSomewhere(view, m) and tip - m.mls_epoch <= AppPayloadPastEpochLimit
 
   pure def msgDispositions(view: int -> Branch, curId: int, tip: int, msgs: int -> AppMessage): int -> str =
     msgs.keys().fold(Map(), (acc, mid) =>
-      if (msgRejected(view, msgs.get(mid))) acc
+      if (msgRejected(view, tip, msgs.get(mid))) acc
       else acc.put(mid, msgDisposition(view, view.get(curId), tip, msgs.get(mid))))
 
-  pure def msgRejections(view: int -> Branch, msgs: int -> AppMessage): int -> str =
+  pure def msgRejections(view: int -> Branch, tip: int, msgs: int -> AppMessage): int -> str =
     msgs.keys().fold(Map(), (acc, mid) =>
-      if (msgRejected(view, msgs.get(mid))) acc.put(mid, InvalidEncoding) else acc)
+      if (msgRejected(view, tip, msgs.get(mid))) acc.put(mid, InvalidEncoding) else acc)
 
   // Recompute the client's whole observer projection from what it retains.
   pure def classify(cl: Client, branches: int -> Branch, pool: int -> Commit, msgs: int -> AppMessage): Client = {
@@ -271,7 +273,7 @@ module convergence {
       .with("commit_disp", commitDispositions(view, cl.canonical, cl.tip_epoch, cl.retained_anchor, pool))
       .with("commit_rejections", commitRejections(cl.retained_anchor, pool))
       .with("msg_disp", md)
-      .with("msg_rejections", msgRejections(view, msgs))
+      .with("msg_rejections", msgRejections(view, cl.tip_epoch, msgs))
       .with("withdrawn", cl.withdrawn.union(cl.delivered.exclude(nowDelivered)))
       .with("delivered", nowDelivered)
   }
