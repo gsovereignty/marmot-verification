@@ -682,6 +682,52 @@ models:
     - P-ROUTE-REMOVAL-01
     - P-ROUTE-REINIT-01
     abstraction_soundness_note: "Finite symbolic event-template slice for Nostr routing group-id randomness/derivation, update shapes, rotation publish targets, retained prior-address windows and multi-id mapping, v1/future current-id shape, relay-byte normalization, authorization, removal and ReInit rules over 9 recorded event branches; CSPRNG, cryptography and relay mechanics are abstracted."
+  encrypted_media:
+    slice: M2
+    model: protocol/encrypted_media.qnt
+    generated_tla: tla/generated/encrypted_media.tla
+    checker: quint-bounded-simulation
+    constants: {}
+    bounds:
+      max_samples: 2000
+      max_steps: 20
+    timeout_ms: 120000
+    property_ids:
+    - P-EM-MULTI-ATTACHMENT-01
+    - P-EM-LOCATOR-HASH-01
+    - P-EM-SECRET-HANDLING-01
+    - P-EM-NONCE-01
+    - P-EM-VALIDATION-01
+    - P-EM-FETCH-AVAILABILITY-01
+    abstraction_soundness_note: "Finite symbolic event-template slice for encrypted media multi-attachment shape, locator URL hash verification, media_secret/file_key secrecy and own-history export, nonce generation/reuse, reference validation and attachment-local rejection, and fetch-availability independence over 6 recorded event branches; AEAD, key derivation, hash computations, blob transport, MLS encodings and UI rendering are abstracted."
+  agents_in_chats:
+    slice: M2
+    model: protocol/agents_in_chats.qnt
+    generated_tla: tla/generated/agents_in_chats.tla
+    checker: quint-bounded-simulation
+    constants: {}
+    bounds:
+      max_samples: 2000
+      max_steps: 20
+    timeout_ms: 120000
+    property_ids:
+    - P-AGENTS-TAG-CARDINALITY-01
+    - P-AGENTS-E-TAG-01
+    - P-AGENTS-ITEM-IDENTITY-01
+    - P-AGENTS-ITEM-SHAPE-01
+    - P-AGENTS-SHORTENING-01
+    - P-AGENTS-SESSION-RIGHTS-01
+    - P-AGENTS-VERSION-ACCEPT-01
+    - P-AGENTS-CURRENT-VERSION-01
+    - P-AGENTS-ORPHAN-VERSION-01
+    - P-AGENTS-VERSION-AUTHOR-01
+    - P-AGENTS-REQUEST-ACTION-01
+    - P-AGENTS-SETTLE-01
+    - P-AGENTS-TOLERANT-READING-01
+    - P-AGENTS-APPROVAL-STABILITY-01
+    - P-AGENTS-OTHER-AGENT-01
+    - P-AGENTS-SIZE-01
+    abstraction_soundness_note: "Finite symbolic event-template slice for agents-in-chats tag cardinality, e-tag prohibition, item identity/state reopening, item shape, shortening markers, session rights/agent marking, version acceptance and current version, orphan versions, version authorship, request actions and refusal reasons, request settlement, tolerant reading, approval stability, other-agent requests and size-limit stand-ins/acceptance over 16 recorded event branches; JSON parsing, byte encodings, MLS authentication, clocks, hash-based ids and UI rendering are abstracted."
 retired_legacy_modelchecking:
   status: retired-not-evidence
   evidence_claimed: false

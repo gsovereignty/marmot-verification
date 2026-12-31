@@ -1200,3 +1200,67 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
 - 114 `verified` normative obligations still have no owning property
   (features/agents-in-chats, features/encrypted-media and transports/nostr
   remain).
+
+### Work item 15: encrypted media and agents in chats features
+
+**Changes**
+
+- Added `protocol/encrypted_media.qnt` and
+  `properties/encrypted_media_properties.qnt` with 6 independent properties
+  covering all 15 previously unowned verified obligations in
+  `features/encrypted-media.md`: `P-EM-MULTI-ATTACHMENT-01`,
+  `P-EM-LOCATOR-HASH-01`, `P-EM-SECRET-HANDLING-01`, `P-EM-NONCE-01`,
+  `P-EM-VALIDATION-01` and `P-EM-FETCH-AVAILABILITY-01`, each with a
+  matching `NV_P_*` non-vacuity predicate and `PropertyWitness_P_*` run.
+- Added `protocol/agents_in_chats.qnt` and
+  `properties/agents_in_chats_properties.qnt` with 16 independent properties
+  covering all 29 previously unowned verified obligations in
+  `features/agents-in-chats.md`: `P-AGENTS-TAG-CARDINALITY-01`,
+  `P-AGENTS-E-TAG-01`, `P-AGENTS-ITEM-IDENTITY-01`,
+  `P-AGENTS-ITEM-SHAPE-01`, `P-AGENTS-SHORTENING-01`,
+  `P-AGENTS-SESSION-RIGHTS-01`, `P-AGENTS-VERSION-ACCEPT-01`,
+  `P-AGENTS-CURRENT-VERSION-01`, `P-AGENTS-ORPHAN-VERSION-01`,
+  `P-AGENTS-VERSION-AUTHOR-01`, `P-AGENTS-REQUEST-ACTION-01`,
+  `P-AGENTS-SETTLE-01`, `P-AGENTS-TOLERANT-READING-01`,
+  `P-AGENTS-APPROVAL-STABILITY-01`, `P-AGENTS-OTHER-AGENT-01` and
+  `P-AGENTS-SIZE-01`, each with a matching `NV_P_*` predicate and
+  `PropertyWitness_P_*` run.
+- Added assumptions `A-ENCRYPTED-MEDIA` and `A-AGENTS-IN-CHATS` with upstream
+  citations to `spec/assumptions.yaml`; added `encrypted_media` and
+  `agents_in_chats` bounds entries and regenerated
+  `tla/generated/encrypted_media.tla` and
+  `tla/generated/agents_in_chats.tla`.
+- Attached all 44 newly owned verified obligations (15 + 29) in
+  `spec/obligations-triage.yaml`, all with `reviewed: false`.
+- Registered 22 primary mutants `MUT-EM-*` and `MUT-AGENTS-*` in
+  `spec/mutant-targets.yaml`.
+- Regenerated `spec/obligations.yaml`, ownership in `spec/properties.yaml`,
+  `spec/claims.yaml` and `reports/coverage-report.md`.
+
+**Validation state**
+
+- `quint typecheck` passed for both models and property modules; all 22 witness
+  runs pass.
+- Bounded simulation (`quint run --max-samples 2000 --max-steps 20`, seeds 7, 11,
+  20261231) over all 22 properties and 22 non-vacuity predicates: 132 runs, 0
+  property violations, 0 unreached non-vacuity predicates.
+- `generate_spec_artifacts.py`: verified obligations 665, owned by property 595
+  (was 551; +44), normatively uncovered 0, untriaged normative 0; `--check` ok.
+- `property_checks.py --json`: ok, 0 errors (311 properties, 307 active, 310
+  mutants, 35 negative controls). `validate_bounds.py --json`: ok, 28 models,
+  308 mapped properties. `model_typecheck.py --json`: ok (56 modules).
+- `generate_tla.py --write/--check`: 28/28 generated, no drift.
+  `generate_scenarios.py --check`: corpus digest
+  `20518467ec6303738f9a891e8d44d1ae52d0a8835178460c168eb2d2b81a6cd2`, count
+  180. `generate_regressions.py --check`: 21 regressions, 18 trace pairs, 35
+  negative controls, 0 removed orphans.
+- `mutation_gate.py --json --jobs 8 --timeout 60`: passed, all 310 mutants
+  killed, 0 survived/invalid/failed.
+- `coverage_report.py --write-report`: 595 verified obligations owned by
+  property, 70 not yet owned. Full `invariant_checks.py` is re-run at the
+  Phase 3 exit gate and as part of the final verify.
+
+**Not done in this work item**
+
+- 70 `verified` normative obligations still have no owning property
+  (`transports/nostr.md`).

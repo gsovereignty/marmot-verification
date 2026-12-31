@@ -2806,3 +2806,202 @@ mutants:
   patches:
   - search: "  pure def reinitIdCompliantRule(x: ReinitInput): bool =\n    x.extensions_retain_0x8004 and x.nostr_group_id_32_bytes and\n      x.nostr_group_id_generated_random and not(x.nostr_group_id_reuses_g_old)"
     replace: "  pure def reinitIdCompliantRule(x: ReinitInput): bool =\n    x.extensions_retain_0x8004 and x.nostr_group_id_32_bytes and\n      x.nostr_group_id_generated_random"
+
+- mutant_id: MUT-EM-MULTI-ATTACHMENT-01
+  target_model: protocol/encrypted_media.qnt
+  mutation: "Treat a kind-9 message as permitting only one imeta tag."
+  expected_violating_property: P-EM-MULTI-ATTACHMENT-01
+  expected_counterexample_class: "Multi-imeta message rejected as single-attachment."
+  must_be_killed: true
+  patches:
+  - search: "  pure def multipleImetaTagsPermittedRule(x: MultiAttachmentInput): bool =\n    x.message_is_kind9 and x.imeta_tag_count >= 2"
+    replace: "  pure def multipleImetaTagsPermittedRule(x: MultiAttachmentInput): bool =\n    x.message_is_kind9 and x.imeta_tag_count == 1"
+- mutant_id: MUT-EM-LOCATOR-HASH-01
+  target_model: protocol/encrypted_media.qnt
+  mutation: "Never detect a locator URL content-hash mismatch."
+  expected_violating_property: P-EM-LOCATOR-HASH-01
+  expected_counterexample_class: "Locator hash mismatch not detected."
+  must_be_killed: true
+  patches:
+  - search: "  pure def locatorHashMismatchDetectedRule(x: LocatorHashInput): bool =\n    x.locator_url_contains_hash and x.client_verifies_encoded_hash and\n      not(x.encoded_hash_matches_ciphertext)"
+    replace: "  pure def locatorHashMismatchDetectedRule(x: LocatorHashInput): bool =\n    false"
+- mutant_id: MUT-EM-SECRET-HANDLING-01
+  target_model: protocol/encrypted_media.qnt
+  mutation: "Permit exporting media_secret in an own-account history bundle."
+  expected_violating_property: P-EM-SECRET-HANDLING-01
+  expected_counterexample_class: "media_secret exported to own-account history bundle."
+  must_be_killed: true
+  patches:
+  - search: "  pure def mediaSecretTransmissionPermittedRule(x: SecretHandlingInput): bool = false"
+    replace: "  pure def mediaSecretTransmissionPermittedRule(x: SecretHandlingInput): bool =\n    x.secret_kind == \"media_secret\" and x.handling_operation == \"history_bundle_own_devices\""
+- mutant_id: MUT-EM-NONCE-01
+  target_model: protocol/encrypted_media.qnt
+  mutation: "Ignore nonce reuse with the same file_key when judging nonce compliance."
+  expected_violating_property: P-EM-NONCE-01
+  expected_counterexample_class: "Reused nonce accepted as compliant."
+  must_be_killed: true
+  patches:
+  - search: "  pure def producerNonceCompliantRule(x: NonceInput): bool =\n    if (x.is_encryption_operation)\n      x.nonce_sampled_fresh_uniform_csprng and x.nonce_length_12_bytes and\n        not(x.nonce_reused_with_same_file_key)\n    else true"
+    replace: "  pure def producerNonceCompliantRule(x: NonceInput): bool =\n    if (x.is_encryption_operation)\n      x.nonce_sampled_fresh_uniform_csprng and x.nonce_length_12_bytes\n    else true"
+- mutant_id: MUT-EM-VALIDATION-01
+  target_model: protocol/encrypted_media.qnt
+  mutation: "Accept a duplicate single-occurrence field as a valid reference."
+  expected_violating_property: P-EM-VALIDATION-01
+  expected_counterexample_class: "Duplicate single-occurrence field accepted."
+  must_be_killed: true
+  patches:
+  - search: "  pure def referenceRejectedRule(x: ValidationInput): bool =\n    x.malformed_fields or x.fails_reference_locator_rule or\n      x.missing_required_field or x.duplicate_single_occurrence_field"
+    replace: "  pure def referenceRejectedRule(x: ValidationInput): bool =\n    x.malformed_fields or x.fails_reference_locator_rule or\n      x.missing_required_field"
+- mutant_id: MUT-EM-FETCH-AVAILABILITY-01
+  target_model: protocol/encrypted_media.qnt
+  mutation: "Invalidate the reference when the locator is out of policy."
+  expected_violating_property: P-EM-FETCH-AVAILABILITY-01
+  expected_counterexample_class: "Out-of-policy locator invalidates reference."
+  must_be_killed: true
+  patches:
+  - search: "  pure def referenceInvalidatedRule(x: FetchAvailabilityInput): bool = false"
+    replace: "  pure def referenceInvalidatedRule(x: FetchAvailabilityInput): bool =\n    x.locator_out_of_policy"
+- mutant_id: MUT-AGENTS-TAG-CARDINALITY-01
+  target_model: protocol/agents_in_chats.qnt
+  mutation: "Ignore repeated single tags that decide readability."
+  expected_violating_property: P-AGENTS-TAG-CARDINALITY-01
+  expected_counterexample_class: "Repeated readability-deciding tag accepted."
+  must_be_killed: true
+  patches:
+  - search: "  pure def eventUnreadableRule(x: TagCardinalityInput): bool =\n    x.kind != \"9\" and x.repeated_single_tag_decides_readability"
+    replace: "  pure def eventUnreadableRule(x: TagCardinalityInput): bool =\n    false"
+- mutant_id: MUT-AGENTS-E-TAG-01
+  target_model: protocol/agents_in_chats.qnt
+  mutation: "Permit sending a kind 1201 event with a disallowed e tag."
+  expected_violating_property: P-AGENTS-E-TAG-01
+  expected_counterexample_class: "Disallowed e-tag send permitted."
+  must_be_killed: true
+  patches:
+  - search: "  pure def sendPermittedRule(x: ETagInput): bool =\n    not(x.sender_includes_e) or x.nip22_parent_beside_E"
+    replace: "  pure def sendPermittedRule(x: ETagInput): bool =\n    true"
+- mutant_id: MUT-AGENTS-ITEM-IDENTITY-01
+  target_model: protocol/agents_in_chats.qnt
+  mutation: "Merge items that share a harness item_id."
+  expected_violating_property: P-AGENTS-ITEM-IDENTITY-01
+  expected_counterexample_class: "Items merged by item_id."
+  must_be_killed: true
+  patches:
+  - search: "  pure def mergedByItemIdRule(x: ItemIdentityInput): bool = false"
+    replace: "  pure def mergedByItemIdRule(x: ItemIdentityInput): bool =\n    x.same_item_id_as_another_item"
+- mutant_id: MUT-AGENTS-ITEM-SHAPE-01
+  target_model: protocol/agents_in_chats.qnt
+  mutation: "Accept duplicate question ids within one item."
+  expected_violating_property: P-AGENTS-ITEM-SHAPE-01
+  expected_counterexample_class: "Duplicate question ids accepted."
+  must_be_killed: true
+  patches:
+  - search: "  pure def questionIdsDistinctRule(x: ItemShapeInput): bool =\n    x.distinct_question_ids == x.question_id_count"
+    replace: "  pure def questionIdsDistinctRule(x: ItemShapeInput): bool =\n    true"
+- mutant_id: MUT-AGENTS-SHORTENING-01
+  target_model: protocol/agents_in_chats.qnt
+  mutation: "Let a client depend on provisional cut markers."
+  expected_violating_property: P-AGENTS-SHORTENING-01
+  expected_counterexample_class: "Client depends on provisional cut marker."
+  must_be_killed: true
+  patches:
+  - search: "  pure def dependsOnProvisionalRule(x: ShorteningInput): bool = false"
+    replace: "  pure def dependsOnProvisionalRule(x: ShorteningInput): bool =\n    x.client_depends_on_provisional_field"
+- mutant_id: MUT-AGENTS-SESSION-RIGHTS-01
+  target_model: protocol/agents_in_chats.qnt
+  mutation: "Grant access on the strength of session rights."
+  expected_violating_property: P-AGENTS-SESSION-RIGHTS-01
+  expected_counterexample_class: "Access granted on rights strength."
+  must_be_killed: true
+  patches:
+  - search: "  pure def grantedOnRightsRule(x: SessionRightsInput): bool = false"
+    replace: "  pure def grantedOnRightsRule(x: SessionRightsInput): bool =\n    x.client_grants_on_rights"
+- mutant_id: MUT-AGENTS-VERSION-ACCEPT-01
+  target_model: protocol/agents_in_chats.qnt
+  mutation: "Accept a version from a different author account."
+  expected_violating_property: P-AGENTS-VERSION-ACCEPT-01
+  expected_counterexample_class: "Different-author version accepted."
+  must_be_killed: true
+  patches:
+  - search: "  pure def versionAcceptedRule(x: VersionAcceptInput): bool =\n    x.e_has_single_e_tag and x.e_tags_readable_item and x.same_author and\n      x.e_v > (if (x.f_readable) x.f_v else 0) and x.author_not_deleted_e"
+    replace: "  pure def versionAcceptedRule(x: VersionAcceptInput): bool =\n    x.e_has_single_e_tag and x.e_tags_readable_item and\n      x.e_v > (if (x.f_readable) x.f_v else 0) and x.author_not_deleted_e"
+- mutant_id: MUT-AGENTS-CURRENT-VERSION-01
+  target_model: protocol/agents_in_chats.qnt
+  mutation: "Treat a first event's raw v even when it is unreadable."
+  expected_violating_property: P-AGENTS-CURRENT-VERSION-01
+  expected_counterexample_class: "Unreadable first event counted at raw v."
+  must_be_killed: true
+  patches:
+  - search: "  pure def firstEventEffectiveVRule(x: CurrentVersionInput): int =\n    if (x.first_event_readable) x.first_event_v else 0"
+    replace: "  pure def firstEventEffectiveVRule(x: CurrentVersionInput): int =\n    x.first_event_v"
+- mutant_id: MUT-AGENTS-ORPHAN-VERSION-01
+  target_model: protocol/agents_in_chats.qnt
+  mutation: "Drop an unmatched item version because its target is missing."
+  expected_violating_property: P-AGENTS-ORPHAN-VERSION-01
+  expected_counterexample_class: "Unmatched version dropped for missing target."
+  must_be_killed: true
+  patches:
+  - search: "  pure def droppedBecauseTargetMissingRule(x: OrphanVersionInput): bool = false"
+    replace: "  pure def droppedBecauseTargetMissingRule(x: OrphanVersionInput): bool =\n    not(x.target_received)"
+- mutant_id: MUT-AGENTS-VERSION-AUTHOR-01
+  target_model: protocol/agents_in_chats.qnt
+  mutation: "Apply any author's version to the row."
+  expected_violating_property: P-AGENTS-VERSION-AUTHOR-01
+  expected_counterexample_class: "Foreign-author version applied."
+  must_be_killed: true
+  patches:
+  - search: "  pure def versionAppliesToRowRule(x: VersionAuthorInput): bool =\n    x.version_author == (if (x.has_first_event) x.item_author else x.row_author_from_first_edit)"
+    replace: "  pure def versionAppliesToRowRule(x: VersionAuthorInput): bool =\n    true"
+- mutant_id: MUT-AGENTS-REQUEST-ACTION-01
+  target_model: protocol/agents_in_chats.qnt
+  mutation: "Refuse an unknown action as invalid instead of not_supported."
+  expected_violating_property: P-AGENTS-REQUEST-ACTION-01
+  expected_counterexample_class: "Unknown action refused as invalid."
+  must_be_killed: true
+  patches:
+  - search: "  pure def refusalReasonRule(x: RequestActionInput): str =\n    if (not(x.details_readable)) \"invalid\"\n    else if (not(x.action_known)) \"not_supported\"\n    else if (not(x.fields_valid)) \"invalid\"\n    else \"none\""
+    replace: "  pure def refusalReasonRule(x: RequestActionInput): str =\n    if (not(x.details_readable)) \"invalid\"\n    else if (not(x.action_known)) \"invalid\"\n    else if (not(x.fields_valid)) \"invalid\"\n    else \"none\""
+- mutant_id: MUT-AGENTS-SETTLE-01
+  target_model: protocol/agents_in_chats.qnt
+  mutation: "Settle requests from events not sent by the target agent."
+  expected_violating_property: P-AGENTS-SETTLE-01
+  expected_counterexample_class: "Non-agent event settles request."
+  must_be_killed: true
+  patches:
+  - search: "  pure def requestSettledRule(x: SettleInput): bool =\n    x.event_from_target_agent and x.event_names_request_in_settles and\n      x.event_accepted_first and not(x.already_settled)"
+    replace: "  pure def requestSettledRule(x: SettleInput): bool =\n    x.event_names_request_in_settles and\n      x.event_accepted_first and not(x.already_settled)"
+- mutant_id: MUT-AGENTS-TOLERANT-READING-01
+  target_model: protocol/agents_in_chats.qnt
+  mutation: "Reject app payloads for non-readable shapes."
+  expected_violating_property: P-AGENTS-TOLERANT-READING-01
+  expected_counterexample_class: "App payload rejected for unknown shape."
+  must_be_killed: true
+  patches:
+  - search: "  pure def appPayloadRejectedRule(x: TolerantReadingInput): bool = false"
+    replace: "  pure def appPayloadRejectedRule(x: TolerantReadingInput): bool =\n    x.payload_shape != \"readable_item\""
+- mutant_id: MUT-AGENTS-APPROVAL-STABILITY-01
+  target_model: protocol/agents_in_chats.qnt
+  mutation: "Allow a still-waiting approval to change choice effects."
+  expected_violating_property: P-AGENTS-APPROVAL-STABILITY-01
+  expected_counterexample_class: "Waiting approval changes choice effects."
+  must_be_killed: true
+  patches:
+  - search: "  pure def sameApprovalContinuedRule(x: ApprovalStabilityInput): bool =\n    x.still_waiting and x.subject_same and x.choice_ids_same and\n      x.choice_effects_same and not(x.different_action)"
+    replace: "  pure def sameApprovalContinuedRule(x: ApprovalStabilityInput): bool =\n    x.still_waiting and x.subject_same and x.choice_ids_same and\n      not(x.different_action)"
+- mutant_id: MUT-AGENTS-OTHER-AGENT-01
+  target_model: protocol/agents_in_chats.qnt
+  mutation: "Accept a request from an unlisted other agent."
+  expected_violating_property: P-AGENTS-OTHER-AGENT-01
+  expected_counterexample_class: "Unlisted other-agent request accepted."
+  must_be_killed: true
+  patches:
+  - search: "  pure def otherAgentRequestRefusedRule(x: OtherAgentInput): bool =\n    x.sender_is_agent and not(x.owner_listed_sender_agent)"
+    replace: "  pure def otherAgentRequestRefusedRule(x: OtherAgentInput): bool =\n    false"
+- mutant_id: MUT-AGENTS-SIZE-01
+  target_model: protocol/agents_in_chats.qnt
+  mutation: "Let a receiver reject an otherwise valid event for its size."
+  expected_violating_property: P-AGENTS-SIZE-01
+  expected_counterexample_class: "Receiver rejects valid event for size."
+  must_be_killed: true
+  patches:
+  - search: "  pure def receiverRejectedForSizeRule(x: SizeInput): bool = false"
+    replace: "  pure def receiverRejectedForSizeRule(x: SizeInput): bool =\n    x.event_bytes > 65536"

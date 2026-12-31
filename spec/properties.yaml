@@ -11686,3 +11686,848 @@ properties:
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
+- property_id: P-EM-MULTI-ATTACHMENT-01
+  title: Encrypted media messages may carry multiple imeta attachments
+  kind: safety
+  statement_formal: Media messages are regular kind-9 chat app events; each attachment is one ordered imeta tag; a message
+    MAY contain multiple imeta tags (encrypted-media.md L31, L34, L35).
+  owning_obligation_ids:
+  - features/encrypted-media.md#message-shape@L35-L35/1
+  model: protocol/encrypted_media.qnt
+  property_module: properties/encrypted_media_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_EM_MULTI_ATTACHMENT_01
+  nonvacuity_predicate: NV_P_EM_MULTI_ATTACHMENT_01
+  nonvacuity_predicates:
+  - NV_P_EM_MULTI_ATTACHMENT_01
+  witness_run: PropertyWitness_P_EM_MULTI_ATTACHMENT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - multi_attachment_events
+    - message_is_kind9
+    - imeta_tag_count
+    scope: witness
+  assumptions:
+  - A-ENCRYPTED-MEDIA
+  negative_control: MUT-EM-MULTI-ATTACHMENT-01
+  expected_falsification: A kind-9 media message with multiple imeta tags is rejected or a non-kind-9 message is treated as
+    a media message.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; AEAD, key derivation, hash computations, Blossom transport, MLS
+      encodings and UI rendering are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-EM-LOCATOR-HASH-01
+  title: Blossom locator URL content hash verification
+  kind: safety
+  statement_formal: Clients SHOULD verify that any content hash encoded in a blossom-v1 locator URL matches ciphertext_sha256
+    (encrypted-media.md L59-L60/1).
+  owning_obligation_ids:
+  - features/encrypted-media.md#locator-kinds@L59-L60/1
+  model: protocol/encrypted_media.qnt
+  property_module: properties/encrypted_media_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_EM_LOCATOR_HASH_01
+  nonvacuity_predicate: NV_P_EM_LOCATOR_HASH_01
+  nonvacuity_predicates:
+  - NV_P_EM_LOCATOR_HASH_01
+  witness_run: PropertyWitness_P_EM_LOCATOR_HASH_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - locator_hash_events
+    - locator_url_contains_hash
+    - encoded_hash_matches_ciphertext
+    - client_verifies_encoded_hash
+    scope: witness
+  assumptions:
+  - A-ENCRYPTED-MEDIA
+  negative_control: MUT-EM-LOCATOR-HASH-01
+  expected_falsification: An encoded locator URL content hash that does not match ciphertext_sha256 is not detected as a mismatch.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; AEAD, key derivation, hash computations, Blossom transport, MLS
+      encodings and UI rendering are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-EM-SECRET-HANDLING-01
+  title: Encrypted media key-material secrecy and own-history export
+  kind: safety
+  statement_formal: media_secret MUST NOT be published, transmitted, logged or exposed in diagnostics; file_key MUST NOT be
+    logged or exposed; a client MAY send file_key, never media_secret, only to its own account's devices in a history bundle
+    and nowhere else (encrypted-media.md L114/1, L114-L115/2, L115-L117/3, L115-L117/3.2).
+  owning_obligation_ids:
+  - features/encrypted-media.md#key-derivation@L114-L114/1
+  - features/encrypted-media.md#key-derivation@L114-L115/2
+  - features/encrypted-media.md#key-derivation@L115-L117/3
+  - features/encrypted-media.md#key-derivation@L115-L117/3.2
+  model: protocol/encrypted_media.qnt
+  property_module: properties/encrypted_media_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_EM_SECRET_HANDLING_01
+  nonvacuity_predicate: NV_P_EM_SECRET_HANDLING_01
+  nonvacuity_predicates:
+  - NV_P_EM_SECRET_HANDLING_01
+  witness_run: PropertyWitness_P_EM_SECRET_HANDLING_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - secret_handling_events
+    - secret_kind
+    - handling_operation
+    scope: witness
+  assumptions:
+  - A-ENCRYPTED-MEDIA
+  negative_control: MUT-EM-SECRET-HANDLING-01
+  expected_falsification: media_secret is transmitted or exposed, a file_key is logged, exposed or sent outside own-account
+    history bundles, or media_secret is exported.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; AEAD, key derivation, hash computations, Blossom transport, MLS
+      encodings and UI rendering are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-EM-NONCE-01
+  title: Encrypted media fresh 12-byte nonce generation without reuse
+  kind: safety
+  statement_formal: For every encryption operation the producer MUST sample a fresh, independent, uniformly random 12-byte
+    nonce with a CSPRNG and MUST NOT knowingly reuse a nonce with the same file_key (encrypted-media.md L134-L135/1, L134-L135/1.2).
+  owning_obligation_ids:
+  - features/encrypted-media.md#encryption@L134-L135/1
+  - features/encrypted-media.md#encryption@L134-L135/1.2
+  model: protocol/encrypted_media.qnt
+  property_module: properties/encrypted_media_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_EM_NONCE_01
+  nonvacuity_predicate: NV_P_EM_NONCE_01
+  nonvacuity_predicates:
+  - NV_P_EM_NONCE_01
+  witness_run: PropertyWitness_P_EM_NONCE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - nonce_events
+    - is_encryption_operation
+    - nonce_sampled_fresh_uniform_csprng
+    - nonce_length_12_bytes
+    - nonce_reused_with_same_file_key
+    scope: witness
+  assumptions:
+  - A-ENCRYPTED-MEDIA
+  negative_control: MUT-EM-NONCE-01
+  expected_falsification: An encryption operation uses a non-fresh, non-uniform, wrong-length or reused nonce and is judged
+    compliant.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; AEAD, key derivation, hash computations, Blossom transport, MLS
+      encodings and UI rendering are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-EM-VALIDATION-01
+  title: Encrypted media reference validation and attachment-local rejection
+  kind: safety
+  statement_formal: A receiver MUST reject an encrypted media reference when authenticated fields are malformed or it fails
+    a reference-level locator rule, MUST reject a duplicate single-occurrence field, and rejection MUST NOT invalidate or
+    drop the carrying payload, its caption or other valid attachments (encrypted-media.md L146-L147/1, L147-L147/2, L159-L161/3,
+    L166-L167/4).
+  owning_obligation_ids:
+  - features/encrypted-media.md#validation@L146-L147/1
+  - features/encrypted-media.md#validation@L147-L147/2
+  - features/encrypted-media.md#validation@L159-L161/3
+  - features/encrypted-media.md#validation@L166-L167/4
+  model: protocol/encrypted_media.qnt
+  property_module: properties/encrypted_media_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_EM_VALIDATION_01
+  nonvacuity_predicate: NV_P_EM_VALIDATION_01
+  nonvacuity_predicates:
+  - NV_P_EM_VALIDATION_01
+  witness_run: PropertyWitness_P_EM_VALIDATION_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - validation_events
+    - malformed_fields
+    - fails_reference_locator_rule
+    - missing_required_field
+    - duplicate_single_occurrence_field
+    scope: witness
+  assumptions:
+  - A-ENCRYPTED-MEDIA
+  negative_control: MUT-EM-VALIDATION-01
+  expected_falsification: A malformed, locator-failing, missing-field or duplicate-field reference is accepted, or rejection
+    drops the carrying payload, caption or other attachment.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; AEAD, key derivation, hash computations, Blossom transport, MLS
+      encodings and UI rendering are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-EM-FETCH-AVAILABILITY-01
+  title: Encrypted media fetch availability does not invalidate valid references
+  kind: safety
+  statement_formal: Fetch, ciphertext-hash, decryption, plaintext-hash or application-policy failures make the attachment
+    unavailable without retroactively invalidating the reference or carrying payload; an out-of-policy or unsupported locator
+    MUST NOT invalidate the reference or drop the containing message (encrypted-media.md L169-L171/5, L181-L182/6, L181-L182/6.2).
+  owning_obligation_ids:
+  - features/encrypted-media.md#validation@L169-L171/5
+  - features/encrypted-media.md#validation@L181-L182/6
+  - features/encrypted-media.md#validation@L181-L182/6.2
+  model: protocol/encrypted_media.qnt
+  property_module: properties/encrypted_media_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_EM_FETCH_AVAILABILITY_01
+  nonvacuity_predicate: NV_P_EM_FETCH_AVAILABILITY_01
+  nonvacuity_predicates:
+  - NV_P_EM_FETCH_AVAILABILITY_01
+  witness_run: PropertyWitness_P_EM_FETCH_AVAILABILITY_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - fetch_availability_events
+    - failure_kind
+    - locator_out_of_policy
+    - locator_kind_unsupported
+    scope: witness
+  assumptions:
+  - A-ENCRYPTED-MEDIA
+  negative_control: MUT-EM-FETCH-AVAILABILITY-01
+  expected_falsification: An availability failure or out-of-policy or unsupported locator invalidates the reference or drops
+    the carrying payload or containing message, or a usable attachment is marked unavailable.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; AEAD, key derivation, hash computations, Blossom transport, MLS
+      encodings and UI rendering are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-AGENTS-TAG-CARDINALITY-01
+  title: Agent tag cardinality and repeated-tag readability
+  kind: safety
+  statement_formal: A repeated single tag that decides readability makes kind 1201, 1202 and 1009 events unreadable; repeated
+    optional tags (native, left_out, subagent) are ignored, both copies; on kind 9 a repeated turn or phase is ignored and
+    the message remains an ordinary chat message (agents-in-chats.md L86-L88/3).
+  owning_obligation_ids:
+  - features/agents-in-chats.md#common-rules@L86-L88/3
+  model: protocol/agents_in_chats.qnt
+  property_module: properties/agents_in_chats_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_AGENTS_TAG_CARDINALITY_01
+  nonvacuity_predicate: NV_P_AGENTS_TAG_CARDINALITY_01
+  nonvacuity_predicates:
+  - NV_P_AGENTS_TAG_CARDINALITY_01
+  witness_run: PropertyWitness_P_AGENTS_TAG_CARDINALITY_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - tag_cardinality_events
+    - kind
+    - repeated_single_tag_decides_readability
+    - repeated_optional_tag
+    - repeated_turn_or_phase
+    scope: witness
+  assumptions:
+  - A-AGENTS-IN-CHATS
+  negative_control: MUT-AGENTS-TAG-CARDINALITY-01
+  expected_falsification: A repeated readability-deciding single tag is accepted as readable, a repeated optional tag is not
+    ignored, or a repeated kind-9 turn or phase makes the message unreadable.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
+      ids and UI rendering are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-AGENTS-E-TAG-01
+  title: Kind 1201 e-tag prohibition and receiver handling
+  kind: safety
+  statement_formal: A kind 1201 event MUST NOT carry an e tag except as the NIP-22 parent beside an E tag and a sender MUST
+    NOT send such an event; a receiver MUST NOT read such an e as a thread parent, a reply or an edit target and reads the
+    item as usual (agents-in-chats.md L133-L134/2, L134-L135/3).
+  owning_obligation_ids:
+  - features/agents-in-chats.md#tags@L133-L134/2
+  - features/agents-in-chats.md#tags@L134-L135/3
+  model: protocol/agents_in_chats.qnt
+  property_module: properties/agents_in_chats_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_AGENTS_E_TAG_01
+  nonvacuity_predicate: NV_P_AGENTS_E_TAG_01
+  nonvacuity_predicates:
+  - NV_P_AGENTS_E_TAG_01
+  witness_run: PropertyWitness_P_AGENTS_E_TAG_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - e_tag_events
+    - nip22_parent_beside_E
+    - sender_includes_e
+    scope: witness
+  assumptions:
+  - A-AGENTS-IN-CHATS
+  negative_control: MUT-AGENTS-E-TAG-01
+  expected_falsification: A disallowed e-tag is sent, or a receiver reads such an e as a thread parent, reply or edit target
+    instead of reading the item as usual.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
+      ids and UI rendering are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-AGENTS-ITEM-IDENTITY-01
+  title: Agent item identity, reopen states and item_id non-merging
+  kind: safety
+  statement_formal: A closed item MAY reopen by a later version; item_id is the harness id and not identity, duplicate item_ids
+    are permitted and an expired first event resends as a new kind 1201 with rising version; a client MUST NOT merge items
+    by item_id (agents-in-chats.md L158-L159/1, L165-L168/1, L168-L168/2).
+  owning_obligation_ids:
+  - features/agents-in-chats.md#identity-and-ordering-numbers@L165-L168/1
+  - features/agents-in-chats.md#identity-and-ordering-numbers@L168-L168/2
+  - features/agents-in-chats.md#states@L158-L159/1
+  model: protocol/agents_in_chats.qnt
+  property_module: properties/agents_in_chats_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_AGENTS_ITEM_IDENTITY_01
+  nonvacuity_predicate: NV_P_AGENTS_ITEM_IDENTITY_01
+  nonvacuity_predicates:
+  - NV_P_AGENTS_ITEM_IDENTITY_01
+  witness_run: PropertyWitness_P_AGENTS_ITEM_IDENTITY_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - item_identity_events
+    - item_was_closed
+    - later_version_reopens
+    - same_item_id_as_another_item
+    - first_event_expired
+    - sends_new_kind1201
+    - version_rising
+    scope: witness
+  assumptions:
+  - A-AGENTS-IN-CHATS
+  negative_control: MUT-AGENTS-ITEM-IDENTITY-01
+  expected_falsification: A closed item cannot reopen, an expired-item resend is not treated as a new item, or items are merged
+    by item_id.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
+      ids and UI rendering are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-AGENTS-ITEM-SHAPE-01
+  title: Required item fields and distinct question ids
+  kind: safety
+  statement_formal: Fields marked required in the item-type tables are required and question ids within one item MUST differ
+    (agents-in-chats.md L205-L205/3, L274-L274/1).
+  owning_obligation_ids:
+  - features/agents-in-chats.md#item-types-and-their-fields@L205-L205/3
+  - features/agents-in-chats.md#question@L274-L274/1
+  model: protocol/agents_in_chats.qnt
+  property_module: properties/agents_in_chats_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_AGENTS_ITEM_SHAPE_01
+  nonvacuity_predicate: NV_P_AGENTS_ITEM_SHAPE_01
+  nonvacuity_predicates:
+  - NV_P_AGENTS_ITEM_SHAPE_01
+  witness_run: PropertyWitness_P_AGENTS_ITEM_SHAPE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - item_shape_events
+    - required_field_absent
+    - question_item
+    - question_id_count
+    - distinct_question_ids
+    scope: witness
+  assumptions:
+  - A-AGENTS-IN-CHATS
+  negative_control: MUT-AGENTS-ITEM-SHAPE-01
+  expected_falsification: A missing required field is accepted or duplicate question ids within one item are accepted.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
+      ids and UI rendering are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-AGENTS-SHORTENING-01
+  title: Provisional shortening markers are advisory only
+  kind: safety
+  statement_formal: A client MAY report that an item was shortened and MUST NOT depend on provisional left_out or cut markers
+    (agents-in-chats.md L338-L338/2.2).
+  owning_obligation_ids:
+  - features/agents-in-chats.md#native-left-out-and-cut@L338-L338/2.2
+  model: protocol/agents_in_chats.qnt
+  property_module: properties/agents_in_chats_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_AGENTS_SHORTENING_01
+  nonvacuity_predicate: NV_P_AGENTS_SHORTENING_01
+  nonvacuity_predicates:
+  - NV_P_AGENTS_SHORTENING_01
+  witness_run: PropertyWitness_P_AGENTS_SHORTENING_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - shortening_events
+    - cut_kind
+    - item_shortened_notice_available
+    - client_depends_on_provisional_field
+    scope: witness
+  assumptions:
+  - A-AGENTS-IN-CHATS
+  negative_control: MUT-AGENTS-SHORTENING-01
+  expected_falsification: A client depends on provisional cut markers, drops or hides an item because of them, or reports
+    shortening without the marker.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
+      ids and UI rendering are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-AGENTS-SESSION-RIGHTS-01
+  title: Session item rights and agent mark are display-only
+  kind: safety
+  statement_formal: Session rights are display-only and a client MUST NOT grant or deny anything on the strength of rights
+    or a session item; a member that sent a session item MAY be marked as an agent and offered commands; a client SHOULD show
+    an item's author (agents-in-chats.md L371-L372/1, L385-L386/4, L747-L747/1, L755-L756/2.3).
+  owning_obligation_ids:
+  - features/agents-in-chats.md#security-and-privacy-considerations@L747-L747/1
+  - features/agents-in-chats.md#security-and-privacy-considerations@L755-L756/2.3
+  - features/agents-in-chats.md#the-session-item@L371-L372/1
+  - features/agents-in-chats.md#the-session-item@L385-L386/4
+  model: protocol/agents_in_chats.qnt
+  property_module: properties/agents_in_chats_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_AGENTS_SESSION_RIGHTS_01
+  nonvacuity_predicate: NV_P_AGENTS_SESSION_RIGHTS_01
+  nonvacuity_predicates:
+  - NV_P_AGENTS_SESSION_RIGHTS_01
+  witness_run: PropertyWitness_P_AGENTS_SESSION_RIGHTS_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - session_rights_events
+    - rights_state
+    - requested_action
+    - client_grants_on_rights
+    - client_denies_on_rights
+    - client_grants_on_session_item
+    - member_sent_session_item
+    - client_shows_author
+    - client_marks_agent
+    scope: witness
+  assumptions:
+  - A-AGENTS-IN-CHATS
+  negative_control: MUT-AGENTS-SESSION-RIGHTS-01
+  expected_falsification: A client grants or denies on the strength of rights or a session item, or does not permit marking
+    a session-item sender as an agent.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
+      ids and UI rendering are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-AGENTS-VERSION-ACCEPT-01
+  title: Kind 1009 item version acceptance and no-op on failure
+  kind: safety
+  statement_formal: A kind 1009 version is accepted when its single e tag names the first event, tags read as a readable item,
+    the author matches, v is greater than the target's v (counted as 0 when unreadable), and the author has not deleted it;
+    a failing kind 1009 MUST NOT change the item (agents-in-chats.md L405-L405/2, L408-L408/1).
+  owning_obligation_ids:
+  - features/agents-in-chats.md#accepting-a-version@L405-L405/2
+  - features/agents-in-chats.md#accepting-a-version@L408-L408/1
+  model: protocol/agents_in_chats.qnt
+  property_module: properties/agents_in_chats_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_AGENTS_VERSION_ACCEPT_01
+  nonvacuity_predicate: NV_P_AGENTS_VERSION_ACCEPT_01
+  nonvacuity_predicates:
+  - NV_P_AGENTS_VERSION_ACCEPT_01
+  witness_run: PropertyWitness_P_AGENTS_VERSION_ACCEPT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - version_accept_events
+    - e_has_single_e_tag
+    - e_tags_readable_item
+    - same_author
+    - e_v
+    - f_v
+    - f_readable
+    - author_not_deleted_e
+    scope: witness
+  assumptions:
+  - A-AGENTS-IN-CHATS
+  negative_control: MUT-AGENTS-VERSION-ACCEPT-01
+  expected_falsification: A failing kind 1009 is accepted or changes the item, or an unreadable first event is counted as
+    a nonzero version.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
+      ids and UI rendering are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-AGENTS-CURRENT-VERSION-01
+  title: Current item version is highest accepted v with unreadable first event at zero
+  kind: safety
+  statement_formal: The current version of an item is its accepted version with the highest v; the first event is a version
+    at v 0 when it is unreadable (agents-in-chats.md L413-L414/3).
+  owning_obligation_ids:
+  - features/agents-in-chats.md#the-current-version@L413-L414/3
+  model: protocol/agents_in_chats.qnt
+  property_module: properties/agents_in_chats_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_AGENTS_CURRENT_VERSION_01
+  nonvacuity_predicate: NV_P_AGENTS_CURRENT_VERSION_01
+  nonvacuity_predicates:
+  - NV_P_AGENTS_CURRENT_VERSION_01
+  witness_run: PropertyWitness_P_AGENTS_CURRENT_VERSION_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - current_version_events
+    - first_event_readable
+    - first_event_v
+    - has_other_accepted_version
+    - other_accepted_v
+    scope: witness
+  assumptions:
+  - A-AGENTS-IN-CHATS
+  negative_control: MUT-AGENTS-CURRENT-VERSION-01
+  expected_falsification: The current version is not the highest accepted v or an unreadable first event is treated as having
+    a nonzero version.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
+      ids and UI rendering are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-AGENTS-ORPHAN-VERSION-01
+  title: Orphan item versions are kept and applied when their target arrives
+  kind: safety
+  statement_formal: A kind 1009 whose tags without its single e tag read as a readable item is a version of an agent item;
+    a client MUST keep it when the target is missing, apply it when the target arrives within retention, and MUST NOT drop
+    it merely because the target is missing (agents-in-chats.md L433-L435/1, L435-L435/2).
+  owning_obligation_ids:
+  - features/agents-in-chats.md#a-version-that-arrives-before-its-item@L433-L435/1
+  - features/agents-in-chats.md#a-version-that-arrives-before-its-item@L435-L435/2
+  model: protocol/agents_in_chats.qnt
+  property_module: properties/agents_in_chats_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_AGENTS_ORPHAN_VERSION_01
+  nonvacuity_predicate: NV_P_AGENTS_ORPHAN_VERSION_01
+  nonvacuity_predicates:
+  - NV_P_AGENTS_ORPHAN_VERSION_01
+  witness_run: PropertyWitness_P_AGENTS_ORPHAN_VERSION_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - orphan_version_events
+    - tags_read_as_readable_item
+    - target_received
+    - within_retention
+    - target_arrives_later_within_retention
+    scope: witness
+  assumptions:
+  - A-AGENTS-IN-CHATS
+  negative_control: MUT-AGENTS-ORPHAN-VERSION-01
+  expected_falsification: An otherwise readable edit is dropped because its target is missing or is not applied when the target
+    arrives within retention.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
+      ids and UI rendering are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-AGENTS-VERSION-AUTHOR-01
+  title: Versions from one author only affect that author's item row
+  kind: safety
+  statement_formal: A client MUST NOT let one author's versions change or replace another's; a row is built from one author's
+    versions alone (agents-in-chats.md L446-L447/2).
+  owning_obligation_ids:
+  - features/agents-in-chats.md#a-member-who-joined-after-the-item-began@L446-L447/2
+  model: protocol/agents_in_chats.qnt
+  property_module: properties/agents_in_chats_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_AGENTS_VERSION_AUTHOR_01
+  nonvacuity_predicate: NV_P_AGENTS_VERSION_AUTHOR_01
+  nonvacuity_predicates:
+  - NV_P_AGENTS_VERSION_AUTHOR_01
+  witness_run: PropertyWitness_P_AGENTS_VERSION_AUTHOR_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - version_author_events
+    - has_first_event
+    - item_author
+    - version_author
+    - row_author_from_first_edit
+    scope: witness
+  assumptions:
+  - A-AGENTS-IN-CHATS
+  negative_control: MUT-AGENTS-VERSION-AUTHOR-01
+  expected_falsification: A version from a different author changes or replaces a row built from another author's versions.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
+      ids and UI rendering are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-AGENTS-REQUEST-ACTION-01
+  title: Request readability and refusal reasons for unknown actions and invalid fields
+  kind: safety
+  statement_formal: An unknown request action is readable and refused as not_supported; a known action with missing or mistyped
+    fields is refused as invalid; an unreadable request for the agent is still settled (agents-in-chats.md L512-L514/1).
+  owning_obligation_ids:
+  - features/agents-in-chats.md#tags-2@L512-L514/1
+  model: protocol/agents_in_chats.qnt
+  property_module: properties/agents_in_chats_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_AGENTS_REQUEST_ACTION_01
+  nonvacuity_predicate: NV_P_AGENTS_REQUEST_ACTION_01
+  nonvacuity_predicates:
+  - NV_P_AGENTS_REQUEST_ACTION_01
+  witness_run: PropertyWitness_P_AGENTS_REQUEST_ACTION_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - request_action_events
+    - details_readable
+    - action_known
+    - fields_valid
+    scope: witness
+  assumptions:
+  - A-AGENTS-IN-CHATS
+  negative_control: MUT-AGENTS-REQUEST-ACTION-01
+  expected_falsification: An unknown action is refused as invalid or treated as unreadable, a known action with invalid fields
+    is accepted, or an unreadable request is not settled.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
+      ids and UI rendering are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-AGENTS-SETTLE-01
+  title: Request settlement only by the target agent's accepted settles event
+  kind: safety
+  statement_formal: A request is settled by the first accepted event naming it in settles from the agent the request was for,
+    MUST NOT be treated as settled by anything else, and one event MAY settle several requests (agents-in-chats.md L553-L553/1,
+    L553-L553/2).
+  owning_obligation_ids:
+  - features/agents-in-chats.md#the-agent-s-reply@L553-L553/1
+  - features/agents-in-chats.md#the-agent-s-reply@L553-L553/2
+  model: protocol/agents_in_chats.qnt
+  property_module: properties/agents_in_chats_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_AGENTS_SETTLE_01
+  nonvacuity_predicate: NV_P_AGENTS_SETTLE_01
+  nonvacuity_predicates:
+  - NV_P_AGENTS_SETTLE_01
+  witness_run: PropertyWitness_P_AGENTS_SETTLE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - settle_events
+    - event_from_target_agent
+    - event_names_request_in_settles
+    - event_accepted_first
+    - already_settled
+    - settles_tag_count
+    scope: witness
+  assumptions:
+  - A-AGENTS-IN-CHATS
+  negative_control: MUT-AGENTS-SETTLE-01
+  expected_falsification: A non-agent or non-naming event settles a request, or a multi-settles event fails to settle the
+    requests it names.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
+      ids and UI rendering are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-AGENTS-TOLERANT-READING-01
+  title: Unknown reasons, body members and shapes are accepted without payload rejection
+  kind: safety
+  statement_formal: A reader MUST accept an unknown refused reason and show the notice's content, ignores unknown body members,
+    and MUST NOT reject an app payload for any unknown, unreadable or retired shape (agents-in-chats.md L572-L572/3, L648-L648/4,
+    L655-L656/2).
+  owning_obligation_ids:
+  - features/agents-in-chats.md#the-agent-s-reply@L572-L572/3
+  - features/agents-in-chats.md#unknown-unreadable-and-retired-shapes@L648-L648/4
+  - features/agents-in-chats.md#unknown-unreadable-and-retired-shapes@L655-L656/2
+  model: protocol/agents_in_chats.qnt
+  property_module: properties/agents_in_chats_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_AGENTS_TOLERANT_READING_01
+  nonvacuity_predicate: NV_P_AGENTS_TOLERANT_READING_01
+  nonvacuity_predicates:
+  - NV_P_AGENTS_TOLERANT_READING_01
+  witness_run: PropertyWitness_P_AGENTS_TOLERANT_READING_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - tolerant_reading_events
+    - reason_unknown
+    - notice_content_present
+    - body_has_unknown_member
+    - payload_shape
+    scope: witness
+  assumptions:
+  - A-AGENTS-IN-CHATS
+  negative_control: MUT-AGENTS-TOLERANT-READING-01
+  expected_falsification: An unknown reason is rejected or its content hidden, an unknown body member breaks the item, or
+    an app payload is rejected for an unknown, unreadable or retired shape.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
+      ids and UI rendering are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-AGENTS-APPROVAL-STABILITY-01
+  title: Waiting approval keeps subject, choice ids and effects
+  kind: safety
+  statement_formal: A later version of a still-waiting approval MUST keep its subject and its choices' ids and effects; a
+    different action is a new approval item (agents-in-chats.md L584-L585/1).
+  owning_obligation_ids:
+  - features/agents-in-chats.md#rules-the-agent-applies@L584-L585/1
+  model: protocol/agents_in_chats.qnt
+  property_module: properties/agents_in_chats_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_AGENTS_APPROVAL_STABILITY_01
+  nonvacuity_predicate: NV_P_AGENTS_APPROVAL_STABILITY_01
+  nonvacuity_predicates:
+  - NV_P_AGENTS_APPROVAL_STABILITY_01
+  witness_run: PropertyWitness_P_AGENTS_APPROVAL_STABILITY_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - approval_stability_events
+    - still_waiting
+    - subject_same
+    - choice_ids_same
+    - choice_effects_same
+    - different_action
+    scope: witness
+  assumptions:
+  - A-AGENTS-IN-CHATS
+  negative_control: MUT-AGENTS-APPROVAL-STABILITY-01
+  expected_falsification: A still-waiting approval changes subject, choice ids or effects and continues as the same approval,
+    or a different action is not a new approval item.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
+      ids and UI rendering are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-AGENTS-OTHER-AGENT-01
+  title: Requests from another agent are refused unless the owner listed it
+  kind: safety
+  statement_formal: A request from another agent (a member that has sent a session item) is refused as not_allowed unless
+    the owner listed that agent (agents-in-chats.md L594-L595/2).
+  owning_obligation_ids:
+  - features/agents-in-chats.md#rules-the-agent-applies@L594-L595/2
+  model: protocol/agents_in_chats.qnt
+  property_module: properties/agents_in_chats_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_AGENTS_OTHER_AGENT_01
+  nonvacuity_predicate: NV_P_AGENTS_OTHER_AGENT_01
+  nonvacuity_predicates:
+  - NV_P_AGENTS_OTHER_AGENT_01
+  witness_run: PropertyWitness_P_AGENTS_OTHER_AGENT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - other_agent_events
+    - sender_is_agent
+    - owner_listed_sender_agent
+    scope: witness
+  assumptions:
+  - A-AGENTS-IN-CHATS
+  negative_control: MUT-AGENTS-OTHER-AGENT-01
+  expected_falsification: A request from an unlisted agent is not refused as not_allowed, or a listed agent or human request
+    is refused.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
+      ids and UI rendering are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-AGENTS-SIZE-01
+  title: Agent stand-in notice for oversized items and receiver size tolerance
+  kind: safety
+  statement_formal: When uncuttable content exceeds the size limit, a sender MAY send a stand-in notice of kind warning with
+    reason too_large keeping the item's ids, state, version, target and settles; a receiver does not reject an otherwise valid
+    event for its size (agents-in-chats.md L631-L633/3, L635-L635/5).
+  owning_obligation_ids:
+  - features/agents-in-chats.md#the-size-limit@L631-L633/3
+  - features/agents-in-chats.md#the-size-limit@L635-L635/5
+  model: protocol/agents_in_chats.qnt
+  property_module: properties/agents_in_chats_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_AGENTS_SIZE_01
+  nonvacuity_predicate: NV_P_AGENTS_SIZE_01
+  nonvacuity_predicates:
+  - NV_P_AGENTS_SIZE_01
+  witness_run: PropertyWitness_P_AGENTS_SIZE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - size_events
+    - event_bytes
+    - otherwise_valid
+    - needs_stand_in
+    - stand_in_has_notice_shape_and_kept_fields
+    scope: witness
+  assumptions:
+  - A-AGENTS-IN-CHATS
+  negative_control: MUT-AGENTS-SIZE-01
+  expected_falsification: A stand-in is sent without the warning too_large shape or kept fields, or a receiver rejects an
+    otherwise valid event for its size.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
+      ids and UI rendering are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
