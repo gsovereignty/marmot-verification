@@ -12531,3 +12531,1038 @@ properties:
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
+- property_id: P-NOSTR-EVENT-AUTH-01
+  title: Nostr event NIP-01 verification before metadata trust
+  kind: safety
+  statement_formal: A receiver MUST verify a signed event's NIP-01 id and signature before treating its id, pubkey, created_at,
+    kind, tags or content as authenticated metadata; before verification those fields are untrusted bytes and MUST NOT be
+    used as trusted routing, replay, telemetry or KeyPackage evidence (transports/nostr.md L61-L62/1, L62-L63/2).
+  owning_obligation_ids:
+  - transports/nostr.md#event-identity-and-tag-cardinality@L61-L62/1
+  - transports/nostr.md#event-identity-and-tag-cardinality@L62-L63/2
+  model: protocol/nostr_transport_envelope.qnt
+  property_module: properties/nostr_transport_envelope_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_EVENT_AUTH_01
+  nonvacuity_predicate: NV_P_NOSTR_EVENT_AUTH_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_EVENT_AUTH_01
+  witness_run: PropertyWitness_P_NOSTR_EVENT_AUTH_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - event_auth_events
+    - nip01_id_and_signature_verified
+    - field_role
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-ENVELOPE
+  negative_control: MUT-NOSTR-EVENT-AUTH-01
+  expected_falsification: An unverified event's fields are treated as authenticated metadata or used as trusted routing, replay,
+    telemetry or KeyPackage evidence.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
+      group-message outer key/kdf/nonce/decrypt/evidence, outer decryption candidates/failure/refused, expiration, inbox relays,
+      welcome delivery/kind 444/pairing, validation-before-peeling, deduplication and order evidence; NIP-01/NIP-44/NIP-59
+      cryptography and serialization, MLS message parsing, relay networking and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-TAG-TRUST-01
+  title: Kind 444 e-tag claim is not KeyPackage proof
+  kind: safety
+  statement_formal: The kind 444 e tag is a claim and not proof that the referenced KeyPackage event exists, was authored
+    by the invitee or carried the decoded KeyPackage; a client that needs those facts MUST fetch and verify the referenced
+    kind 30443 event and verify the decoded KeyPackageRef (transports/nostr.md L95-L97/7).
+  owning_obligation_ids:
+  - transports/nostr.md#event-identity-and-tag-cardinality@L95-L97/7
+  model: protocol/nostr_transport_envelope.qnt
+  property_module: properties/nostr_transport_envelope_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_TAG_TRUST_01
+  nonvacuity_predicate: NV_P_NOSTR_TAG_TRUST_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_TAG_TRUST_01
+  witness_run: PropertyWitness_P_NOSTR_TAG_TRUST_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - tag_trust_events
+    - e_tag_claims_keypackage_event
+    - fetched_referenced_kind30443
+    - verified_decoded_keypackageref
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-ENVELOPE
+  negative_control: MUT-NOSTR-TAG-TRUST-01
+  expected_falsification: The e tag is treated as proof or KeyPackage evidence is trusted without fetching and verifying the
+    referenced kind 30443 event.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
+      group-message outer key/kdf/nonce/decrypt/evidence, outer decryption candidates/failure/refused, expiration, inbox relays,
+      welcome delivery/kind 444/pairing, validation-before-peeling, deduplication and order evidence; NIP-01/NIP-44/NIP-59
+      cryptography and serialization, MLS message parsing, relay networking and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-RELAY-URL-01
+  title: Local relay safety policy may refuse but not rewrite signed state
+  kind: safety
+  statement_formal: Local safety policy MAY refuse to connect or publish to a valid relay URL, but it MUST NOT rewrite signed
+    group state (transports/nostr.md L56-L57/7.2).
+  owning_obligation_ids:
+  - transports/nostr.md#relay-url-profile@L56-L57/7.2
+  model: protocol/nostr_transport_envelope.qnt
+  property_module: properties/nostr_transport_envelope_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_RELAY_URL_01
+  nonvacuity_predicate: NV_P_NOSTR_RELAY_URL_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_RELAY_URL_01
+  witness_run: PropertyWitness_P_NOSTR_RELAY_URL_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - relay_url_events
+    - relay_url_valid
+    - local_safety_policy_refuses
+    - rewrites_signed_group_state
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-ENVELOPE
+  negative_control: MUT-NOSTR-RELAY-URL-01
+  expected_falsification: A local policy decision rewrites or does not preserve signed group state, or a refusal is not honored.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
+      group-message outer key/kdf/nonce/decrypt/evidence, outer decryption candidates/failure/refused, expiration, inbox relays,
+      welcome delivery/kind 444/pairing, validation-before-peeling, deduplication and order evidence; NIP-01/NIP-44/NIP-59
+      cryptography and serialization, MLS message parsing, relay networking and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-GROUP-MSG-KEY-01
+  title: Kind 445 ephemeral key freshness, signature, non-identity and non-reuse
+  kind: safety
+  statement_formal: The kind 445 event pubkey MUST be a fresh ephemeral Nostr public key generated for that event, signed
+    by the matching ephemeral key, not the sender's Marmot account identity, and not reused across events (transports/nostr.md
+    L108/3, L108-L109/4, L109-L110/5, L109-L110/5.2).
+  owning_obligation_ids:
+  - transports/nostr.md#group-message-delivery@L108-L108/3
+  - transports/nostr.md#group-message-delivery@L108-L109/4
+  - transports/nostr.md#group-message-delivery@L109-L110/5
+  - transports/nostr.md#group-message-delivery@L109-L110/5.2
+  model: protocol/nostr_transport_envelope.qnt
+  property_module: properties/nostr_transport_envelope_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_GROUP_MSG_KEY_01
+  nonvacuity_predicate: NV_P_NOSTR_GROUP_MSG_KEY_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_GROUP_MSG_KEY_01
+  witness_run: PropertyWitness_P_NOSTR_GROUP_MSG_KEY_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - group_msg_key_events
+    - uses_fresh_ephemeral_key
+    - signed_by_matching_ephemeral_key
+    - ephemeral_equals_sender_account
+    - ephemeral_reused_across_events
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-ENVELOPE
+  negative_control: MUT-NOSTR-GROUP-MSG-KEY-01
+  expected_falsification: An ephemeral key that is reused, equal to the sender account identity, not fresh or not signed by
+    its matching key is judged compliant.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
+      group-message outer key/kdf/nonce/decrypt/evidence, outer decryption candidates/failure/refused, expiration, inbox relays,
+      welcome delivery/kind 444/pairing, validation-before-peeling, deduplication and order evidence; NIP-01/NIP-44/NIP-59
+      cryptography and serialization, MLS message parsing, relay networking and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-GROUP-MSG-KDF-01
+  title: Kind 445 exporter label/context pair is single-use
+  kind: safety
+  statement_formal: The exporter label/context pair is registered for the Nostr kind 445 outer encryption layer only and MUST
+    NOT be reused for app payloads, media, stream records or other feature keys (transports/nostr.md L127-L128/6).
+  owning_obligation_ids:
+  - transports/nostr.md#group-message-delivery@L127-L128/6
+  model: protocol/nostr_transport_envelope.qnt
+  property_module: properties/nostr_transport_envelope_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_GROUP_MSG_KDF_01
+  nonvacuity_predicate: NV_P_NOSTR_GROUP_MSG_KDF_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_GROUP_MSG_KDF_01
+  witness_run: PropertyWitness_P_NOSTR_GROUP_MSG_KDF_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - group_msg_kdf_events
+    - usage
+    - same_label_context_pair
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-ENVELOPE
+  negative_control: MUT-NOSTR-GROUP-MSG-KDF-01
+  expected_falsification: A label/context pair is permitted for another usage or marked reused outside the kind 445 outer
+    layer.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
+      group-message outer key/kdf/nonce/decrypt/evidence, outer decryption candidates/failure/refused, expiration, inbox relays,
+      welcome delivery/kind 444/pairing, validation-before-peeling, deduplication and order evidence; NIP-01/NIP-44/NIP-59
+      cryptography and serialization, MLS message parsing, relay networking and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-GROUP-MSG-NONCE-01
+  title: Kind 445 nonce independent uniform CSPRNG sampling
+  kind: safety
+  statement_formal: Each random(12) nonce MUST be sampled independently and uniformly with a cryptographically secure random
+    generator (transports/nostr.md L131/7).
+  owning_obligation_ids:
+  - transports/nostr.md#group-message-delivery@L131-L131/7
+  model: protocol/nostr_transport_envelope.qnt
+  property_module: properties/nostr_transport_envelope_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_GROUP_MSG_NONCE_01
+  nonvacuity_predicate: NV_P_NOSTR_GROUP_MSG_NONCE_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_GROUP_MSG_NONCE_01
+  witness_run: PropertyWitness_P_NOSTR_GROUP_MSG_NONCE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - group_msg_nonce_events
+    - length_12_bytes
+    - sampled_independently
+    - uniform_csprng
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-ENVELOPE
+  negative_control: MUT-NOSTR-GROUP-MSG-NONCE-01
+  expected_falsification: A non-12-byte, non-independent or non-CSPRNG-uniform nonce is judged compliant.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
+      group-message outer key/kdf/nonce/decrypt/evidence, outer decryption candidates/failure/refused, expiration, inbox relays,
+      welcome delivery/kind 444/pairing, validation-before-peeling, deduplication and order evidence; NIP-01/NIP-44/NIP-59
+      cryptography and serialization, MLS message parsing, relay networking and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-GROUP-MSG-DECRYPT-01
+  title: Kind 445 id/signature verification before decryption
+  kind: safety
+  statement_formal: Receivers MUST verify the kind 445 event id and Nostr signature before attempting to decrypt its content;
+    the signature proves only integrity of the ephemeral transport envelope and Marmot sender identity still comes from the
+    MLS message after decryption (transports/nostr.md L138/8).
+  owning_obligation_ids:
+  - transports/nostr.md#group-message-delivery@L138-L138/8
+  model: protocol/nostr_transport_envelope.qnt
+  property_module: properties/nostr_transport_envelope_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_GROUP_MSG_DECRYPT_01
+  nonvacuity_predicate: NV_P_NOSTR_GROUP_MSG_DECRYPT_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_GROUP_MSG_DECRYPT_01
+  witness_run: PropertyWitness_P_NOSTR_GROUP_MSG_DECRYPT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - group_msg_decrypt_events
+    - id_and_sig_verified_before_decrypt
+    - attempts_outer_decrypt
+    - infers_account_identity_from_signature
+    - sender_identity_from_mls_after_decrypt
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-ENVELOPE
+  negative_control: MUT-NOSTR-GROUP-MSG-DECRYPT-01
+  expected_falsification: Decryption is permitted without id/signature verification, or account identity is inferred from
+    the signature instead of the MLS message.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
+      group-message outer key/kdf/nonce/decrypt/evidence, outer decryption candidates/failure/refused, expiration, inbox relays,
+      welcome delivery/kind 444/pairing, validation-before-peeling, deduplication and order evidence; NIP-01/NIP-44/NIP-59
+      cryptography and serialization, MLS message parsing, relay networking and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-GROUP-MSG-EVIDENCE-01
+  title: Kind 445 transport evidence never chooses group state
+  kind: safety
+  statement_formal: Kind 445 Nostr event ids, relay timestamps, relay arrival order and subscription order are transport evidence
+    and MUST NOT choose group state (transports/nostr.md L152-L153/12).
+  owning_obligation_ids:
+  - transports/nostr.md#group-message-delivery@L152-L153/12
+  model: protocol/nostr_transport_envelope.qnt
+  property_module: properties/nostr_transport_envelope_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_GROUP_MSG_EVIDENCE_01
+  nonvacuity_predicate: NV_P_NOSTR_GROUP_MSG_EVIDENCE_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_GROUP_MSG_EVIDENCE_01
+  witness_run: PropertyWitness_P_NOSTR_GROUP_MSG_EVIDENCE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - group_msg_evidence_events
+    - evidence_kind
+    - used_to_choose_group_state
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-ENVELOPE
+  negative_control: MUT-NOSTR-GROUP-MSG-EVIDENCE-01
+  expected_falsification: Transport evidence or transport-only metadata chooses group state.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
+      group-message outer key/kdf/nonce/decrypt/evidence, outer decryption candidates/failure/refused, expiration, inbox relays,
+      welcome delivery/kind 444/pairing, validation-before-peeling, deduplication and order evidence; NIP-01/NIP-44/NIP-59
+      cryptography and serialization, MLS message parsing, relay networking and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-DECRYPT-CANDIDATES-01
+  title: Outer-decryption candidate set and epoch-selection boundaries
+  kind: safety
+  statement_formal: The candidate set is the current canonical epoch, any retained epoch inside the rollback horizon and any
+    staged-but-unmerged local commit; a receiver MUST NOT widen it using transport evidence, trial decryption MUST NOT by
+    itself choose the canonical branch, trying the staged commit key is candidate construction not application, and inbound
+    is not applied during PendingPublish or Merging (transports/nostr.md L163-L165/1, L163-L165/1.2, L167-L170/2).
+  owning_obligation_ids:
+  - transports/nostr.md#outer-decryption-and-epoch-selection@L163-L165/1
+  - transports/nostr.md#outer-decryption-and-epoch-selection@L163-L165/1.2
+  - transports/nostr.md#outer-decryption-and-epoch-selection@L167-L170/2
+  model: protocol/nostr_transport_envelope.qnt
+  property_module: properties/nostr_transport_envelope_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_DECRYPT_CANDIDATES_01
+  nonvacuity_predicate: NV_P_NOSTR_DECRYPT_CANDIDATES_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_DECRYPT_CANDIDATES_01
+  witness_run: PropertyWitness_P_NOSTR_DECRYPT_CANDIDATES_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - decrypt_candidates_events
+    - current_canonical_epoch_candidate
+    - retained_rollback_horizon_candidate
+    - staged_local_commit_candidate
+    - transport_evidence_widens_set
+    - trial_decryption_chooses_branch
+    - staged_trial_applies_inbound_during_pending
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-ENVELOPE
+  negative_control: MUT-NOSTR-DECRYPT-CANDIDATES-01
+  expected_falsification: The candidate set is widened by transport evidence, trial decryption chooses the branch, or a staged
+    trial applies inbound while pending.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
+      group-message outer key/kdf/nonce/decrypt/evidence, outer decryption candidates/failure/refused, expiration, inbox relays,
+      welcome delivery/kind 444/pairing, validation-before-peeling, deduplication and order evidence; NIP-01/NIP-44/NIP-59
+      cryptography and serialization, MLS message parsing, relay networking and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-DECRYPT-FAILURE-01
+  title: Undecryptable and resource-refused event handling
+  kind: safety
+  statement_formal: An undecryptable event is transport_deferred and the client MUST retry after a canonical epoch, retained-candidate,
+    staged-state or verified repair change; a resource-refused event MUST NOT be recorded as terminally seen or permanently
+    unreadable and remains eligible later (transports/nostr.md L173-L175/3, L173-L175/3.2, L178-L179/4).
+  owning_obligation_ids:
+  - transports/nostr.md#outer-decryption-and-epoch-selection@L173-L175/3
+  - transports/nostr.md#outer-decryption-and-epoch-selection@L173-L175/3.2
+  - transports/nostr.md#outer-decryption-and-epoch-selection@L178-L179/4
+  model: protocol/nostr_transport_envelope.qnt
+  property_module: properties/nostr_transport_envelope_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_DECRYPT_FAILURE_01
+  nonvacuity_predicate: NV_P_NOSTR_DECRYPT_FAILURE_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_DECRYPT_FAILURE_01
+  witness_run: PropertyWitness_P_NOSTR_DECRYPT_FAILURE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - decrypt_failure_events
+    - some_candidate_key_authenticates
+    - resource_limit_or_attempt_budget_exhausted
+    - records_terminally_seen
+    - candidate_set_changed
+    - retried_after_candidate_change
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-ENVELOPE
+  negative_control: MUT-NOSTR-DECRYPT-FAILURE-01
+  expected_falsification: A resource-refused event is recorded as terminally seen or removed from later eligibility, or a
+    deferred event fails to require retry after a candidate change.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
+      group-message outer key/kdf/nonce/decrypt/evidence, outer decryption candidates/failure/refused, expiration, inbox relays,
+      welcome delivery/kind 444/pairing, validation-before-peeling, deduplication and order evidence; NIP-01/NIP-44/NIP-59
+      cryptography and serialization, MLS message parsing, relay networking and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-DECRYPT-REFUSED-01
+  title: Resource-refused ranges, recovery overlap and budget decisions
+  kind: safety
+  statement_formal: A range containing a resource-refused event is not synchronized merely because EOSE was reported or the
+    cursor advanced, and after capacity returns the client MUST refetch an overlapping range; deferred or refused events MUST
+    NOT block unrelated valid input or choose canonical group state, and a budget decision MAY drop or defer input but MUST
+    NOT make it valid, choose a canonical branch or change the bounded candidate key set (transports/nostr.md L182-L184/5,
+    L184-L185/6, L184-L185/6.2, L189-L191/7, L189-L191/7.2).
+  owning_obligation_ids:
+  - transports/nostr.md#outer-decryption-and-epoch-selection@L182-L184/5
+  - transports/nostr.md#outer-decryption-and-epoch-selection@L184-L185/6
+  - transports/nostr.md#outer-decryption-and-epoch-selection@L184-L185/6.2
+  - transports/nostr.md#outer-decryption-and-epoch-selection@L189-L191/7
+  - transports/nostr.md#outer-decryption-and-epoch-selection@L189-L191/7.2
+  model: protocol/nostr_transport_envelope.qnt
+  property_module: properties/nostr_transport_envelope_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_DECRYPT_REFUSED_01
+  nonvacuity_predicate: NV_P_NOSTR_DECRYPT_REFUSED_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_DECRYPT_REFUSED_01
+  witness_run: PropertyWitness_P_NOSTR_DECRYPT_REFUSED_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - decrypt_refused_events
+    - eose_reported
+    - local_cursor_advanced
+    - range_contains_resource_refused_event
+    - refetch_overlap_after_capacity
+    - capacity_available
+    - blocks_unrelated_valid_input
+    - chooses_canonical_group_state
+    - budget_drops_or_defers_input
+    - budget_makes_invalid_input_valid
+    - budget_changes_candidate_key_set
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-ENVELOPE
+  negative_control: MUT-NOSTR-DECRYPT-REFUSED-01
+  expected_falsification: A resource-refused range is marked synchronized, recovery does not refetch after capacity, refused
+    events block valid input or choose state, or a budget decision makes input valid or changes candidates.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
+      group-message outer key/kdf/nonce/decrypt/evidence, outer decryption candidates/failure/refused, expiration, inbox relays,
+      welcome delivery/kind 444/pairing, validation-before-peeling, deduplication and order evidence; NIP-01/NIP-44/NIP-59
+      cryptography and serialization, MLS message parsing, relay networking and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-EXPIRATION-01
+  title: Expiration tag is not used for validity, ordering or branch selection
+  kind: safety
+  statement_formal: Receivers MUST NOT use the expiration tag for message validity, ordering or branch selection; a missing
+    or mismatched tag does not invalidate a message (transports/nostr.md L204-L205/3).
+  owning_obligation_ids:
+  - transports/nostr.md#message-expiration@L204-L205/3
+  model: protocol/nostr_transport_envelope.qnt
+  property_module: properties/nostr_transport_envelope_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_EXPIRATION_01
+  nonvacuity_predicate: NV_P_NOSTR_EXPIRATION_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_EXPIRATION_01
+  witness_run: PropertyWitness_P_NOSTR_EXPIRATION_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - expiration_events
+    - expiration_tag_present
+    - expiration_tag_matches_computed
+    - uses_tag_for_validity
+    - uses_tag_for_ordering
+    - uses_tag_for_branch_selection
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-ENVELOPE
+  negative_control: MUT-NOSTR-EXPIRATION-01
+  expected_falsification: The expiration tag invalidates a message or is used for validity, ordering or branch selection.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
+      group-message outer key/kdf/nonce/decrypt/evidence, outer decryption candidates/failure/refused, expiration, inbox relays,
+      welcome delivery/kind 444/pairing, validation-before-peeling, deduplication and order evidence; NIP-01/NIP-44/NIP-59
+      cryptography and serialization, MLS message parsing, relay networking and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-INBOX-RELAY-01
+  title: Kind 10050 inbox relay targeting and contextual hints
+  kind: safety
+  statement_formal: Gift-wrapped events addressed to an account, including kind 442 and kind 444 welcome rumors, are published
+    to the recipient's kind 10050 inbox relay set; a sender MAY also publish to a contextual relay hint, which is local advisory
+    information and not authenticated recipient metadata and does not change event validity; with no hint it publishes to
+    the kind 10050 list alone (transports/nostr.md L223-L224/1).
+  owning_obligation_ids:
+  - transports/nostr.md#account-inbox-relays@L223-L224/1
+  model: protocol/nostr_transport_envelope.qnt
+  property_module: properties/nostr_transport_envelope_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_INBOX_RELAY_01
+  nonvacuity_predicate: NV_P_NOSTR_INBOX_RELAY_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_INBOX_RELAY_01
+  witness_run: PropertyWitness_P_NOSTR_INBOX_RELAY_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - inbox_relay_events
+    - recipient_has_published_10050
+    - sender_has_contextual_hint
+    - hint_treated_as_authenticated_metadata
+    - hint_marks_event_invalid
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-ENVELOPE
+  negative_control: MUT-NOSTR-INBOX-RELAY-01
+  expected_falsification: A recipient's inbox set is ignored, a hint is treated as authenticated metadata or invalidates an
+    event, or the hint changes the publication target rules.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
+      group-message outer key/kdf/nonce/decrypt/evidence, outer decryption candidates/failure/refused, expiration, inbox relays,
+      welcome delivery/kind 444/pairing, validation-before-peeling, deduplication and order evidence; NIP-01/NIP-44/NIP-59
+      cryptography and serialization, MLS message parsing, relay networking and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-WELCOME-INLINE-01
+  title: Inline Welcome membership coverage and single KeyPackage pointer
+  kind: safety
+  statement_formal: A delivery's serialized MLSMessage(mls_welcome) MAY cover other new members for inline Welcomes, and its
+    KeyPackage pointer still names one KeyPackage (transports/nostr.md L266-L269/1).
+  owning_obligation_ids:
+  - transports/nostr.md#welcome-delivery@L266-L269/1
+  model: protocol/nostr_transport_envelope.qnt
+  property_module: properties/nostr_transport_envelope_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_WELCOME_INLINE_01
+  nonvacuity_predicate: NV_P_NOSTR_WELCOME_INLINE_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_WELCOME_INLINE_01
+  witness_run: PropertyWitness_P_NOSTR_WELCOME_INLINE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - welcome_inline_events
+    - serialized_mls_welcome_covers_other_members
+    - keypackage_pointer_names_single_keypackage
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-ENVELOPE
+  negative_control: MUT-NOSTR-WELCOME-INLINE-01
+  expected_falsification: Inline delivery covering other members is prohibited, or a non-single KeyPackage pointer is accepted
+    as valid.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
+      group-message outer key/kdf/nonce/decrypt/evidence, outer decryption candidates/failure/refused, expiration, inbox relays,
+      welcome delivery/kind 444/pairing, validation-before-peeling, deduplication and order evidence; NIP-01/NIP-44/NIP-59
+      cryptography and serialization, MLS message parsing, relay networking and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-WELCOME-REINIT-ROUTE-01
+  title: Epoch-1 ReInit Welcome Nostr routing and kind 461 prohibition
+  kind: safety
+  statement_formal: Epoch-1 ReInit Welcomes for kind 463 offers always travel over Nostr (kind 442 delivery_kind 2 when the
+    offer carries 0x8014, otherwise i-tagged kind 444) and MUST NOT travel as kind 461 sibling Welcomes (transports/nostr.md
+    L273-L276/2).
+  owning_obligation_ids:
+  - transports/nostr.md#welcome-delivery@L273-L276/2
+  model: protocol/nostr_transport_envelope.qnt
+  property_module: properties/nostr_transport_envelope_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_WELCOME_REINIT_ROUTE_01
+  nonvacuity_predicate: NV_P_NOSTR_WELCOME_REINIT_ROUTE_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_WELCOME_REINIT_ROUTE_01
+  witness_run: PropertyWitness_P_NOSTR_WELCOME_REINIT_ROUTE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - welcome_reinit_route_events
+    - is_epoch1_reinit_offer_welcome
+    - offer_carries_0x8014
+    - travels_kind442_delivery_kind_2
+    - travels_i_tagged_kind444
+    - travels_kind461_sibling_welcome
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-ENVELOPE
+  negative_control: MUT-NOSTR-WELCOME-REINIT-ROUTE-01
+  expected_falsification: A kind 461 sibling Welcome is used for an Epoch-1 ReInit offer or an Epoch-1 ReInit Welcome travels
+    on an invalid route.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
+      group-message outer key/kdf/nonce/decrypt/evidence, outer decryption candidates/failure/refused, expiration, inbox relays,
+      welcome delivery/kind 444/pairing, validation-before-peeling, deduplication and order evidence; NIP-01/NIP-44/NIP-59
+      cryptography and serialization, MLS message parsing, relay networking and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-WELCOME-REINIT-CONSUME-01
+  title: Epoch-1 ReInit Welcome consumption guard
+  kind: safety
+  statement_formal: An Epoch-1 ReInit Nostr Welcome MUST NOT consume a private kind 460 sibling KeyPackage or a published
+    kind 30443 KeyPackage (transports/nostr.md L276-L277/3).
+  owning_obligation_ids:
+  - transports/nostr.md#welcome-delivery@L276-L277/3
+  model: protocol/nostr_transport_envelope.qnt
+  property_module: properties/nostr_transport_envelope_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_WELCOME_REINIT_CONSUME_01
+  nonvacuity_predicate: NV_P_NOSTR_WELCOME_REINIT_CONSUME_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_WELCOME_REINIT_CONSUME_01
+  witness_run: PropertyWitness_P_NOSTR_WELCOME_REINIT_CONSUME_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - welcome_reinit_consume_events
+    - is_epoch1_reinit_welcome
+    - consumes_private_kind460_sibling_keypackage
+    - consumes_published_kind30443_keypackage
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-ENVELOPE
+  negative_control: MUT-NOSTR-WELCOME-REINIT-CONSUME-01
+  expected_falsification: An Epoch-1 ReInit Welcome consumes a private kind 460 sibling or published kind 30443 KeyPackage.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
+      group-message outer key/kdf/nonce/decrypt/evidence, outer decryption candidates/failure/refused, expiration, inbox relays,
+      welcome delivery/kind 444/pairing, validation-before-peeling, deduplication and order evidence; NIP-01/NIP-44/NIP-59
+      cryptography and serialization, MLS message parsing, relay networking and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-KIND444-RELAYS-01
+  title: Kind 444 relays tag shape and non-authoritative hint status
+  kind: safety
+  statement_formal: A kind 444 relays tag is exactly one tag listing one or more unique relay URLs using the relay URL profile;
+    every receiver MUST treat it as a non-authoritative hint superseded by MLS-encrypted GroupInfo 0x8004 (transports/nostr.md
+    L287-L289/2.2).
+  owning_obligation_ids:
+  - transports/nostr.md#kind-444-legacy-classical-welcome-rumor@L287-L289/2.2
+  model: protocol/nostr_transport_envelope.qnt
+  property_module: properties/nostr_transport_envelope_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_KIND444_RELAYS_01
+  nonvacuity_predicate: NV_P_NOSTR_KIND444_RELAYS_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_KIND444_RELAYS_01
+  witness_run: PropertyWitness_P_NOSTR_KIND444_RELAYS_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - kind444_relays_events
+    - relays_tag_count
+    - unique_valid_relay_url_count
+    - treated_as_authoritative
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-ENVELOPE
+  negative_control: MUT-NOSTR-KIND444-RELAYS-01
+  expected_falsification: A malformed relays tag is accepted, the tag is treated as authoritative, or it is not superseded
+    by MLS GroupInfo.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
+      group-message outer key/kdf/nonce/decrypt/evidence, outer decryption candidates/failure/refused, expiration, inbox relays,
+      welcome delivery/kind 444/pairing, validation-before-peeling, deduplication and order evidence; NIP-01/NIP-44/NIP-59
+      cryptography and serialization, MLS message parsing, relay networking and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-KIND444-SEAL-01
+  title: Kind 444 Welcome rumor sealing and verification checks
+  kind: safety
+  statement_formal: An inner Welcome rumor MUST NOT have a sig field; receivers MUST verify the kind 13 seal's NIP-01 id and
+    sig, verify kind 13 with empty tags, verify the unwrapped rumor carries no sig, and verify rumor.pubkey == kind 13.pubkey
+    before processing the Welcome (transports/nostr.md L330-L333/6).
+  owning_obligation_ids:
+  - transports/nostr.md#kind-444-legacy-classical-welcome-rumor@L330-L333/6
+  model: protocol/nostr_transport_envelope.qnt
+  property_module: properties/nostr_transport_envelope_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_KIND444_SEAL_01
+  nonvacuity_predicate: NV_P_NOSTR_KIND444_SEAL_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_KIND444_SEAL_01
+  witness_run: PropertyWitness_P_NOSTR_KIND444_SEAL_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - kind444_seal_events
+    - rumor_has_sig
+    - seal_id_and_sig_verified
+    - seal_kind_13_empty_tags
+    - rumor_pubkey_equals_seal_pubkey
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-ENVELOPE
+  negative_control: MUT-NOSTR-KIND444-SEAL-01
+  expected_falsification: A Welcome is processed despite a rumor sig, unverified seal, non-empty seal tags or pubkey mismatch.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
+      group-message outer key/kdf/nonce/decrypt/evidence, outer decryption candidates/failure/refused, expiration, inbox relays,
+      welcome delivery/kind 444/pairing, validation-before-peeling, deduplication and order evidence; NIP-01/NIP-44/NIP-59
+      cryptography and serialization, MLS message parsing, relay networking and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-WELCOME-ADDRESSED-01
+  title: Welcome addressed to own account identity
+  kind: safety
+  statement_formal: A receiver MUST reject a Welcome that is not addressed to its own account identity (transports/nostr.md
+    L335/7).
+  owning_obligation_ids:
+  - transports/nostr.md#kind-444-legacy-classical-welcome-rumor@L335-L335/7
+  model: protocol/nostr_transport_envelope.qnt
+  property_module: properties/nostr_transport_envelope_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_WELCOME_ADDRESSED_01
+  nonvacuity_predicate: NV_P_NOSTR_WELCOME_ADDRESSED_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_WELCOME_ADDRESSED_01
+  witness_run: PropertyWitness_P_NOSTR_WELCOME_ADDRESSED_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - welcome_addressed_events
+    - addressed_to_own_account_identity
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-ENVELOPE
+  negative_control: MUT-NOSTR-WELCOME-ADDRESSED-01
+  expected_falsification: A Welcome not addressed to the receiver's own account identity is accepted, or an addressed Welcome
+    is rejected.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
+      group-message outer key/kdf/nonce/decrypt/evidence, outer decryption candidates/failure/refused, expiration, inbox relays,
+      welcome delivery/kind 444/pairing, validation-before-peeling, deduplication and order evidence; NIP-01/NIP-44/NIP-59
+      cryptography and serialization, MLS message parsing, relay networking and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-WELCOME-NONTARGET-01
+  title: Non-target Welcome handling leaves KeyPackages untouched
+  kind: safety
+  statement_formal: A kind 442 delivery no locally retained 0x8014 wrap_sk can open, or a kind 444 rumor whose e or i does
+    not match this device, is not addressed to this device; the device does not join through it, leaves its KeyPackages untouched,
+    does not treat it as a failed join, and MUST NOT let it prevent processing a delivery targeting one of its own KeyPackages
+    (transports/nostr.md L340-L343/8).
+  owning_obligation_ids:
+  - transports/nostr.md#kind-444-legacy-classical-welcome-rumor@L340-L343/8
+  model: protocol/nostr_transport_envelope.qnt
+  property_module: properties/nostr_transport_envelope_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_WELCOME_NONTARGET_01
+  nonvacuity_predicate: NV_P_NOSTR_WELCOME_NONTARGET_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_WELCOME_NONTARGET_01
+  witness_run: PropertyWitness_P_NOSTR_WELCOME_NONTARGET_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - welcome_nontarget_events
+    - delivery_kind
+    - opened_by_local_retained_wrap_sk
+    - e_names_keypackage_published_by_this_device
+    - i_matches_local_kind463_offer
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-ENVELOPE
+  negative_control: MUT-NOSTR-WELCOME-NONTARGET-01
+  expected_falsification: A non-target delivery is joined through, a non-addressed device leaves KeyPackages touched or treats
+    it as a failed join, or it blocks own delivery.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
+      group-message outer key/kdf/nonce/decrypt/evidence, outer decryption candidates/failure/refused, expiration, inbox relays,
+      welcome delivery/kind 444/pairing, validation-before-peeling, deduplication and order evidence; NIP-01/NIP-44/NIP-59
+      cryptography and serialization, MLS message parsing, relay networking and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-WELCOME-REINIT-GUARD-01
+  title: ReInit-only consumption guard for local kind 463 offers
+  kind: safety
+  statement_formal: An Epoch-1 ReInit Welcome whose KeyPackageRef matches a local kind 463 offer MUST satisfy the ReInit-only
+    consumption guard, or else be rejected leaving the offer and its private keys intact (transports/nostr.md L343-L346/9).
+  owning_obligation_ids:
+  - transports/nostr.md#kind-444-legacy-classical-welcome-rumor@L343-L346/9
+  model: protocol/nostr_transport_envelope.qnt
+  property_module: properties/nostr_transport_envelope_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_WELCOME_REINIT_GUARD_01
+  nonvacuity_predicate: NV_P_NOSTR_WELCOME_REINIT_GUARD_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_WELCOME_REINIT_GUARD_01
+  witness_run: PropertyWitness_P_NOSTR_WELCOME_REINIT_GUARD_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - welcome_reinit_guard_events
+    - is_epoch1_reinit_welcome
+    - keypackageref_matches_local_kind463_offer
+    - reinit_only_consumption_guard_satisfied
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-ENVELOPE
+  negative_control: MUT-NOSTR-WELCOME-REINIT-GUARD-01
+  expected_falsification: A guard-violating Welcome is accepted, or a refused Welcome does not leave the offer and private
+    keys intact.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
+      group-message outer key/kdf/nonce/decrypt/evidence, outer decryption candidates/failure/refused, expiration, inbox relays,
+      welcome delivery/kind 444/pairing, validation-before-peeling, deduplication and order evidence; NIP-01/NIP-44/NIP-59
+      cryptography and serialization, MLS message parsing, relay networking and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-PAIRING-01
+  title: Pairing rumor drop and own-account signer/pubkey requirement
+  kind: safety
+  statement_formal: A receiver MUST drop a pairing rumor unless the seal's signer and the rumor's pubkey are both its own
+    account identity; it ignores a pairing rumor's tags; a gift wrap carrying any other rumor kind is not a pairing message
+    (transports/nostr.md L636-L637/2).
+  owning_obligation_ids:
+  - transports/nostr.md#pairing-delivery@L636-L637/2
+  model: protocol/nostr_transport_envelope.qnt
+  property_module: properties/nostr_transport_envelope_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_PAIRING_01
+  nonvacuity_predicate: NV_P_NOSTR_PAIRING_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_PAIRING_01
+  witness_run: PropertyWitness_P_NOSTR_PAIRING_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - pairing_events
+    - rumor_kind
+    - seal_signer_is_own_account
+    - rumor_pubkey_is_own_account
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-ENVELOPE
+  negative_control: MUT-NOSTR-PAIRING-01
+  expected_falsification: A pairing rumor with a foreign signer or pubkey is not dropped, a non-pairing rumor is treated as
+    pairing, or pairing rumors are not accepted when both match own account.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
+      group-message outer key/kdf/nonce/decrypt/evidence, outer decryption candidates/failure/refused, expiration, inbox relays,
+      welcome delivery/kind 444/pairing, validation-before-peeling, deduplication and order evidence; NIP-01/NIP-44/NIP-59
+      cryptography and serialization, MLS message parsing, relay networking and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-PEEL-VALIDATION-01
+  title: Complete event shape validation before MLS peeling
+  kind: safety
+  statement_formal: A client MUST validate the complete event shape before passing recovered MLS bytes to the MLS peeler;
+    a transport checklist MUST NOT require a decoded inner field before the owning MLS parser has recovered it (transports/nostr.md
+    L963/1, L987-L988/7).
+  owning_obligation_ids:
+  - transports/nostr.md#validation-before-peeling@L963-L963/1
+  - transports/nostr.md#validation-before-peeling@L987-L988/7
+  model: protocol/nostr_transport_envelope.qnt
+  property_module: properties/nostr_transport_envelope_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_PEEL_VALIDATION_01
+  nonvacuity_predicate: NV_P_NOSTR_PEEL_VALIDATION_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_PEEL_VALIDATION_01
+  witness_run: PropertyWitness_P_NOSTR_PEEL_VALIDATION_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - peel_validation_events
+    - validates_complete_event_shape_before_peel
+    - requires_inner_decoded_field_before_parser_recovers
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-ENVELOPE
+  negative_control: MUT-NOSTR-PEEL-VALIDATION-01
+  expected_falsification: Peeling is permitted before complete event shape validation, or a checklist requires an inner decoded
+    field before the parser recovers it.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
+      group-message outer key/kdf/nonce/decrypt/evidence, outer decryption candidates/failure/refused, expiration, inbox relays,
+      welcome delivery/kind 444/pairing, validation-before-peeling, deduplication and order evidence; NIP-01/NIP-44/NIP-59
+      cryptography and serialization, MLS message parsing, relay networking and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-PEEL-SHAPES-01
+  title: Per-shape rule enforcement and pairing wrap retention
+  kind: safety
+  statement_formal: Kind 445 group messages MUST satisfy every envelope, tag, content and signature rule before outer decryption;
+    kind 1059 Welcomes and their inner kind 442 or 444 rumors MUST satisfy every rule as each layer is unwrapped; kind 30443
+    KeyPackages MUST satisfy every outer envelope, tag, content-encoding and signature rule; kind 1059 gift wraps whose rumors
+    have kinds 452 to 456 MUST satisfy every pairing rule, carry no MLS bytes, and are not dropped as an unsupported kind
+    by a client that links devices (transports/nostr.md L967-L968/2, L969-L972/3, L973-L974/4, L975/5).
+  owning_obligation_ids:
+  - transports/nostr.md#validation-before-peeling@L967-L968/2
+  - transports/nostr.md#validation-before-peeling@L969-L972/3
+  - transports/nostr.md#validation-before-peeling@L973-L974/4
+  - transports/nostr.md#validation-before-peeling@L975-L975/5
+  model: protocol/nostr_transport_envelope.qnt
+  property_module: properties/nostr_transport_envelope_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_PEEL_SHAPES_01
+  nonvacuity_predicate: NV_P_NOSTR_PEEL_SHAPES_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_PEEL_SHAPES_01
+  witness_run: PropertyWitness_P_NOSTR_PEEL_SHAPES_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - peel_shapes_events
+    - event_shape
+    - every_owning_shape_rule_satisfied
+    - carries_mls_bytes
+    - client_links_devices
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-ENVELOPE
+  negative_control: MUT-NOSTR-PEEL-SHAPES-01
+  expected_falsification: A shape violating its owning rules is peeled, or a pairing wrap is dropped as unsupported or not
+    kept.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
+      group-message outer key/kdf/nonce/decrypt/evidence, outer decryption candidates/failure/refused, expiration, inbox relays,
+      welcome delivery/kind 444/pairing, validation-before-peeling, deduplication and order evidence; NIP-01/NIP-44/NIP-59
+      cryptography and serialization, MLS message parsing, relay networking and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-DEDUP-01
+  title: Deduplication identity is recovered MLS message id before apply
+  kind: safety
+  statement_formal: The Nostr event id is transport evidence and MUST NOT be used as the Marmot deduplication id; the id for
+    dedup and replay is defined over the recovered MLS message bytes; a client peels the envelope, recovers the MLS message
+    and deduplicates on that stable id before applying state so relay redelivery and cross-relay duplication collapse to a
+    single duplicate outcome (transports/nostr.md L993-L996/2).
+  owning_obligation_ids:
+  - transports/nostr.md#duplicate-and-replay-handling@L993-L996/2
+  model: protocol/nostr_transport_envelope.qnt
+  property_module: properties/nostr_transport_envelope_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_DEDUP_01
+  nonvacuity_predicate: NV_P_NOSTR_DEDUP_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_DEDUP_01
+  witness_run: PropertyWitness_P_NOSTR_DEDUP_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - dedup_events
+    - uses_nostr_event_id_for_dedup
+    - uses_recovered_mls_message_id
+    - deduplicates_before_applying_state
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-ENVELOPE
+  negative_control: MUT-NOSTR-DEDUP-01
+  expected_falsification: The Nostr event id is used as the dedup id, dedup is not over the recovered MLS message id, or dedup
+    happens after applying state.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
+      group-message outer key/kdf/nonce/decrypt/evidence, outer decryption candidates/failure/refused, expiration, inbox relays,
+      welcome delivery/kind 444/pairing, validation-before-peeling, deduplication and order evidence; NIP-01/NIP-44/NIP-59
+      cryptography and serialization, MLS message parsing, relay networking and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-ORDER-EVIDENCE-01
+  title: Relay timestamps, arrival and subscription order are fetch hints only
+  kind: safety
+  statement_formal: Relay created_at timestamps, relay arrival order and subscription order are fetch hints only and MUST
+    NOT choose group state (transports/nostr.md L998-L999/3).
+  owning_obligation_ids:
+  - transports/nostr.md#duplicate-and-replay-handling@L998-L999/3
+  model: protocol/nostr_transport_envelope.qnt
+  property_module: properties/nostr_transport_envelope_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_ORDER_EVIDENCE_01
+  nonvacuity_predicate: NV_P_NOSTR_ORDER_EVIDENCE_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_ORDER_EVIDENCE_01
+  witness_run: PropertyWitness_P_NOSTR_ORDER_EVIDENCE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - order_evidence_events
+    - hint_kind
+    - used_to_choose_group_state
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-ENVELOPE
+  negative_control: MUT-NOSTR-ORDER-EVIDENCE-01
+  expected_falsification: A relay timestamp, arrival order or subscription order chooses group state.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
+      group-message outer key/kdf/nonce/decrypt/evidence, outer decryption candidates/failure/refused, expiration, inbox relays,
+      welcome delivery/kind 444/pairing, validation-before-peeling, deduplication and order evidence; NIP-01/NIP-44/NIP-59
+      cryptography and serialization, MLS message parsing, relay networking and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer

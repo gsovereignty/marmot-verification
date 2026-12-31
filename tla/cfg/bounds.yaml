@@ -728,6 +728,44 @@ models:
     - P-AGENTS-OTHER-AGENT-01
     - P-AGENTS-SIZE-01
     abstraction_soundness_note: "Finite symbolic event-template slice for agents-in-chats tag cardinality, e-tag prohibition, item identity/state reopening, item shape, shortening markers, session rights/agent marking, version acceptance and current version, orphan versions, version authorship, request actions and refusal reasons, request settlement, tolerant reading, approval stability, other-agent requests and size-limit stand-ins/acceptance over 16 recorded event branches; JSON parsing, byte encodings, MLS authentication, clocks, hash-based ids and UI rendering are abstracted."
+  nostr_transport_envelope:
+    slice: M2
+    model: protocol/nostr_transport_envelope.qnt
+    generated_tla: tla/generated/nostr_transport_envelope.tla
+    checker: quint-bounded-simulation
+    constants: {}
+    bounds:
+      max_samples: 2000
+      max_steps: 20
+    timeout_ms: 120000
+    property_ids:
+    - P-NOSTR-EVENT-AUTH-01
+    - P-NOSTR-TAG-TRUST-01
+    - P-NOSTR-RELAY-URL-01
+    - P-NOSTR-GROUP-MSG-KEY-01
+    - P-NOSTR-GROUP-MSG-KDF-01
+    - P-NOSTR-GROUP-MSG-NONCE-01
+    - P-NOSTR-GROUP-MSG-DECRYPT-01
+    - P-NOSTR-GROUP-MSG-EVIDENCE-01
+    - P-NOSTR-DECRYPT-CANDIDATES-01
+    - P-NOSTR-DECRYPT-FAILURE-01
+    - P-NOSTR-DECRYPT-REFUSED-01
+    - P-NOSTR-EXPIRATION-01
+    - P-NOSTR-INBOX-RELAY-01
+    - P-NOSTR-WELCOME-INLINE-01
+    - P-NOSTR-WELCOME-REINIT-ROUTE-01
+    - P-NOSTR-WELCOME-REINIT-CONSUME-01
+    - P-NOSTR-KIND444-RELAYS-01
+    - P-NOSTR-KIND444-SEAL-01
+    - P-NOSTR-WELCOME-ADDRESSED-01
+    - P-NOSTR-WELCOME-NONTARGET-01
+    - P-NOSTR-WELCOME-REINIT-GUARD-01
+    - P-NOSTR-PAIRING-01
+    - P-NOSTR-PEEL-VALIDATION-01
+    - P-NOSTR-PEEL-SHAPES-01
+    - P-NOSTR-DEDUP-01
+    - P-NOSTR-ORDER-EVIDENCE-01
+    abstraction_soundness_note: "Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL, group-message outer key/kdf/nonce/decrypt/evidence, outer decryption candidates/failure/refused, expiration, inbox relays, welcome delivery/reinit/kind 444/pairing, validation-before-peeling, dedup and order evidence over 26 recorded event branches; NIP-01/NIP-44/NIP-59 cryptography and serialization, MLS parsing, relay networking, clocks and UI are abstracted."
 retired_legacy_modelchecking:
   status: retired-not-evidence
   evidence_claimed: false

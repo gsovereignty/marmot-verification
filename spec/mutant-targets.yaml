@@ -3005,3 +3005,238 @@ mutants:
   patches:
   - search: "  pure def receiverRejectedForSizeRule(x: SizeInput): bool = false"
     replace: "  pure def receiverRejectedForSizeRule(x: SizeInput): bool =\n    x.event_bytes > 65536"
+
+- mutant_id: MUT-NOSTR-EVENT-AUTH-01
+  target_model: protocol/nostr_transport_envelope.qnt
+  mutation: "Treat unverified event fields as trusted routing."
+  expected_violating_property: P-NOSTR-EVENT-AUTH-01
+  expected_counterexample_class: "Unverified event used for trusted routing."
+  must_be_killed: true
+  patches:
+  - search: "  pure def usedAsTrustedRoutingRule(x: EventAuthInput): bool =\n    trustedRoleRule(x, \"routing\")"
+    replace: "  pure def usedAsTrustedRoutingRule(x: EventAuthInput): bool =\n    true"
+- mutant_id: MUT-NOSTR-TAG-TRUST-01
+  target_model: protocol/nostr_transport_envelope.qnt
+  mutation: "Treat a kind 444 e tag as proof of the referenced KeyPackage."
+  expected_violating_property: P-NOSTR-TAG-TRUST-01
+  expected_counterexample_class: "Kind 444 e tag treated as proof."
+  must_be_killed: true
+  patches:
+  - search: "  pure def eTagAsProofRule(x: TagTrustInput): bool = false"
+    replace: "  pure def eTagAsProofRule(x: TagTrustInput): bool =\n    x.e_tag_claims_keypackage_event"
+- mutant_id: MUT-NOSTR-RELAY-URL-01
+  target_model: protocol/nostr_transport_envelope.qnt
+  mutation: "Let relay safety policy rewrite signed group state."
+  expected_violating_property: P-NOSTR-RELAY-URL-01
+  expected_counterexample_class: "Signed group state rewritten by relay policy."
+  must_be_killed: true
+  patches:
+  - search: "  pure def rewroteSignedGroupStateRule(x: RelayUrlInput): bool = false"
+    replace: "  pure def rewroteSignedGroupStateRule(x: RelayUrlInput): bool =\n    x.rewrites_signed_group_state"
+- mutant_id: MUT-NOSTR-GROUP-MSG-KEY-01
+  target_model: protocol/nostr_transport_envelope.qnt
+  mutation: "Allow reuse of the kind 445 ephemeral key across events."
+  expected_violating_property: P-NOSTR-GROUP-MSG-KEY-01
+  expected_counterexample_class: "Reused ephemeral key accepted as compliant."
+  must_be_killed: true
+  patches:
+  - search: "  pure def ephemeralKeyCompliantRule(x: GroupMsgKeyInput): bool =\n    x.uses_fresh_ephemeral_key and x.signed_by_matching_ephemeral_key and\n      not(x.ephemeral_equals_sender_account) and not(x.ephemeral_reused_across_events)"
+    replace: "  pure def ephemeralKeyCompliantRule(x: GroupMsgKeyInput): bool =\n    x.uses_fresh_ephemeral_key and x.signed_by_matching_ephemeral_key and\n      not(x.ephemeral_equals_sender_account)"
+- mutant_id: MUT-NOSTR-GROUP-MSG-KDF-01
+  target_model: protocol/nostr_transport_envelope.qnt
+  mutation: "Permit the kind 445 exporter label/context pair for every usage."
+  expected_violating_property: P-NOSTR-GROUP-MSG-KDF-01
+  expected_counterexample_class: "Label/context pair permitted for another usage."
+  must_be_killed: true
+  patches:
+  - search: "  pure def labelContextPairPermittedRule(x: GroupMsgKdfInput): bool =\n    x.usage == \"kind445_group_message_outer\""
+    replace: "  pure def labelContextPairPermittedRule(x: GroupMsgKdfInput): bool =\n    true"
+- mutant_id: MUT-NOSTR-GROUP-MSG-NONCE-01
+  target_model: protocol/nostr_transport_envelope.qnt
+  mutation: "Accept any nonce as compliant regardless of sampling."
+  expected_violating_property: P-NOSTR-GROUP-MSG-NONCE-01
+  expected_counterexample_class: "Non-compliant nonce accepted."
+  must_be_killed: true
+  patches:
+  - search: "  pure def nonceCompliantRule(x: GroupMsgNonceInput): bool =\n    x.length_12_bytes and x.sampled_independently and x.uniform_csprng"
+    replace: "  pure def nonceCompliantRule(x: GroupMsgNonceInput): bool =\n    true"
+- mutant_id: MUT-NOSTR-GROUP-MSG-DECRYPT-01
+  target_model: protocol/nostr_transport_envelope.qnt
+  mutation: "Attempt outer decryption without kind 445 id/signature verification."
+  expected_violating_property: P-NOSTR-GROUP-MSG-DECRYPT-01
+  expected_counterexample_class: "Decryption permitted without id/signature verification."
+  must_be_killed: true
+  patches:
+  - search: "  pure def decryptPermittedRule(x: GroupMsgDecryptInput): bool =\n    x.id_and_sig_verified_before_decrypt"
+    replace: "  pure def decryptPermittedRule(x: GroupMsgDecryptInput): bool =\n    x.attempts_outer_decrypt"
+- mutant_id: MUT-NOSTR-GROUP-MSG-EVIDENCE-01
+  target_model: protocol/nostr_transport_envelope.qnt
+  mutation: "Let kind 445 transport evidence choose group state."
+  expected_violating_property: P-NOSTR-GROUP-MSG-EVIDENCE-01
+  expected_counterexample_class: "Transport evidence chooses group state."
+  must_be_killed: true
+  patches:
+  - search: "  pure def choosesGroupStateRule(x: GroupMsgEvidenceInput): bool = false"
+    replace: "  pure def choosesGroupStateRule(x: GroupMsgEvidenceInput): bool =\n    x.used_to_choose_group_state"
+- mutant_id: MUT-NOSTR-DECRYPT-CANDIDATES-01
+  target_model: protocol/nostr_transport_envelope.qnt
+  mutation: "Treat every candidate set as valid even when widened or incomplete."
+  expected_violating_property: P-NOSTR-DECRYPT-CANDIDATES-01
+  expected_counterexample_class: "Invalid outer-decryption candidate set accepted."
+  must_be_killed: true
+  patches:
+  - search: "  pure def candidateSetValidRule(x: DecryptCandidatesInput): bool =\n    x.current_canonical_epoch_candidate and\n      x.retained_rollback_horizon_candidate and\n      x.staged_local_commit_candidate and not(x.transport_evidence_widens_set)"
+    replace: "  pure def candidateSetValidRule(x: DecryptCandidatesInput): bool =\n    true"
+- mutant_id: MUT-NOSTR-DECRYPT-FAILURE-01
+  target_model: protocol/nostr_transport_envelope.qnt
+  mutation: "Record a resource-refused event as terminally seen."
+  expected_violating_property: P-NOSTR-DECRYPT-FAILURE-01
+  expected_counterexample_class: "Resource-refused event recorded terminally seen."
+  must_be_killed: true
+  patches:
+  - search: "  pure def recordedTerminallySeenRule(x: DecryptFailureInput): bool = false"
+    replace: "  pure def recordedTerminallySeenRule(x: DecryptFailureInput): bool =\n    x.resource_limit_or_attempt_budget_exhausted"
+- mutant_id: MUT-NOSTR-DECRYPT-REFUSED-01
+  target_model: protocol/nostr_transport_envelope.qnt
+  mutation: "Mark a range synchronized despite a resource-refused event."
+  expected_violating_property: P-NOSTR-DECRYPT-REFUSED-01
+  expected_counterexample_class: "Resource-refused range marked synchronized."
+  must_be_killed: true
+  patches:
+  - search: "  pure def rangeMarkedSynchronizedRule(x: DecryptRefusedInput): bool =\n    x.eose_reported and x.local_cursor_advanced and\n      not(x.range_contains_resource_refused_event)"
+    replace: "  pure def rangeMarkedSynchronizedRule(x: DecryptRefusedInput): bool =\n    x.eose_reported and x.local_cursor_advanced"
+- mutant_id: MUT-NOSTR-EXPIRATION-01
+  target_model: protocol/nostr_transport_envelope.qnt
+  mutation: "Use the expiration tag for message validity."
+  expected_violating_property: P-NOSTR-EXPIRATION-01
+  expected_counterexample_class: "Expiration tag used for validity."
+  must_be_killed: true
+  patches:
+  - search: "  pure def usedForValidityRule(x: ExpirationInput): bool = false"
+    replace: "  pure def usedForValidityRule(x: ExpirationInput): bool =\n    x.uses_tag_for_validity"
+- mutant_id: MUT-NOSTR-INBOX-RELAY-01
+  target_model: protocol/nostr_transport_envelope.qnt
+  mutation: "Treat a contextual relay hint as authenticated metadata."
+  expected_violating_property: P-NOSTR-INBOX-RELAY-01
+  expected_counterexample_class: "Contextual hint treated as authenticated metadata."
+  must_be_killed: true
+  patches:
+  - search: "  pure def hintIsAuthenticatedMetadataRule(x: InboxRelayInput): bool = false"
+    replace: "  pure def hintIsAuthenticatedMetadataRule(x: InboxRelayInput): bool =\n    x.hint_treated_as_authenticated_metadata"
+- mutant_id: MUT-NOSTR-WELCOME-INLINE-01
+  target_model: protocol/nostr_transport_envelope.qnt
+  mutation: "Accept a KeyPackage pointer that does not name one KeyPackage."
+  expected_violating_property: P-NOSTR-WELCOME-INLINE-01
+  expected_counterexample_class: "Invalid KeyPackage pointer accepted."
+  must_be_killed: true
+  patches:
+  - search: "  pure def keypackagePointerValidRule(x: WelcomeInlineInput): bool =\n    x.keypackage_pointer_names_single_keypackage"
+    replace: "  pure def keypackagePointerValidRule(x: WelcomeInlineInput): bool =\n    true"
+- mutant_id: MUT-NOSTR-WELCOME-REINIT-ROUTE-01
+  target_model: protocol/nostr_transport_envelope.qnt
+  mutation: "Use kind 461 sibling Welcomes for Epoch-1 ReInit offers."
+  expected_violating_property: P-NOSTR-WELCOME-REINIT-ROUTE-01
+  expected_counterexample_class: "Kind 461 used for Epoch-1 ReInit."
+  must_be_killed: true
+  patches:
+  - search: "  pure def kind461UsedForEpoch1ReinitRule(x: WelcomeReinitRouteInput): bool = false"
+    replace: "  pure def kind461UsedForEpoch1ReinitRule(x: WelcomeReinitRouteInput): bool =\n    x.is_epoch1_reinit_offer_welcome and x.travels_kind461_sibling_welcome"
+- mutant_id: MUT-NOSTR-WELCOME-REINIT-CONSUME-01
+  target_model: protocol/nostr_transport_envelope.qnt
+  mutation: "Let an Epoch-1 ReInit Welcome consume a private kind 460 sibling KeyPackage."
+  expected_violating_property: P-NOSTR-WELCOME-REINIT-CONSUME-01
+  expected_counterexample_class: "Private kind 460 consumption for Epoch-1 ReInit."
+  must_be_killed: true
+  patches:
+  - search: "  pure def privateKind460ConsumptionForReinitRule(x: WelcomeReinitConsumeInput): bool = false"
+    replace: "  pure def privateKind460ConsumptionForReinitRule(x: WelcomeReinitConsumeInput): bool =\n    x.consumes_private_kind460_sibling_keypackage"
+- mutant_id: MUT-NOSTR-KIND444-RELAYS-01
+  target_model: protocol/nostr_transport_envelope.qnt
+  mutation: "Treat the kind 444 relays tag as authoritative."
+  expected_violating_property: P-NOSTR-KIND444-RELAYS-01
+  expected_counterexample_class: "Relays tag treated as authoritative."
+  must_be_killed: true
+  patches:
+  - search: "  pure def relaysTagAuthoritativeRule(x: Kind444RelaysInput): bool = false"
+    replace: "  pure def relaysTagAuthoritativeRule(x: Kind444RelaysInput): bool =\n    x.treated_as_authoritative"
+- mutant_id: MUT-NOSTR-KIND444-SEAL-01
+  target_model: protocol/nostr_transport_envelope.qnt
+  mutation: "Accept a rumor pubkey that does not match the kind 13 seal pubkey."
+  expected_violating_property: P-NOSTR-KIND444-SEAL-01
+  expected_counterexample_class: "Rumor pubkey mismatch accepted."
+  must_be_killed: true
+  patches:
+  - search: "  pure def rumorPubkeyMatchesSealRule(x: Kind444SealInput): bool =\n    x.rumor_pubkey_equals_seal_pubkey"
+    replace: "  pure def rumorPubkeyMatchesSealRule(x: Kind444SealInput): bool =\n    true"
+- mutant_id: MUT-NOSTR-WELCOME-ADDRESSED-01
+  target_model: protocol/nostr_transport_envelope.qnt
+  mutation: "Accept a Welcome not addressed to the receiver's own account identity."
+  expected_violating_property: P-NOSTR-WELCOME-ADDRESSED-01
+  expected_counterexample_class: "Unaddressed Welcome accepted."
+  must_be_killed: true
+  patches:
+  - search: "  pure def welcomeRejectedRule(x: WelcomeAddressedInput): bool =\n    not(x.addressed_to_own_account_identity)"
+    replace: "  pure def welcomeRejectedRule(x: WelcomeAddressedInput): bool =\n    false"
+- mutant_id: MUT-NOSTR-WELCOME-NONTARGET-01
+  target_model: protocol/nostr_transport_envelope.qnt
+  mutation: "Treat a non-target Welcome as a failed join."
+  expected_violating_property: P-NOSTR-WELCOME-NONTARGET-01
+  expected_counterexample_class: "Non-target Welcome treated as failed join."
+  must_be_killed: true
+  patches:
+  - search: "  pure def treatedAsFailedJoinRule(x: WelcomeNontargetInput): bool = false"
+    replace: "  pure def treatedAsFailedJoinRule(x: WelcomeNontargetInput): bool =\n    not(addressedToThisDeviceRule(x))"
+- mutant_id: MUT-NOSTR-WELCOME-REINIT-GUARD-01
+  target_model: protocol/nostr_transport_envelope.qnt
+  mutation: "Accept a Welcome that violates the ReInit-only consumption guard."
+  expected_violating_property: P-NOSTR-WELCOME-REINIT-GUARD-01
+  expected_counterexample_class: "ReInit guard violation accepted."
+  must_be_killed: true
+  patches:
+  - search: "  pure def guardViolationAcceptedRule(x: WelcomeReinitGuardInput): bool = false"
+    replace: "  pure def guardViolationAcceptedRule(x: WelcomeReinitGuardInput): bool =\n    guardRefusalRule(x)"
+- mutant_id: MUT-NOSTR-PAIRING-01
+  target_model: protocol/nostr_transport_envelope.qnt
+  mutation: "Do not drop pairing rumors with a foreign signer or pubkey."
+  expected_violating_property: P-NOSTR-PAIRING-01
+  expected_counterexample_class: "Foreign-signer pairing rumor not dropped."
+  must_be_killed: true
+  patches:
+  - search: "  pure def pairingRumorDroppedRule(x: PairingInput): bool =\n    x.rumor_kind == \"pairing\" and\n      not(x.seal_signer_is_own_account and x.rumor_pubkey_is_own_account)"
+    replace: "  pure def pairingRumorDroppedRule(x: PairingInput): bool =\n    false"
+- mutant_id: MUT-NOSTR-PEEL-VALIDATION-01
+  target_model: protocol/nostr_transport_envelope.qnt
+  mutation: "Permit peeling before complete event shape validation."
+  expected_violating_property: P-NOSTR-PEEL-VALIDATION-01
+  expected_counterexample_class: "Peel permitted before shape validation."
+  must_be_killed: true
+  patches:
+  - search: "  pure def peelPermittedRule(x: PeelValidationInput): bool =\n    x.validates_complete_event_shape_before_peel"
+    replace: "  pure def peelPermittedRule(x: PeelValidationInput): bool =\n    true"
+- mutant_id: MUT-NOSTR-PEEL-SHAPES-01
+  target_model: protocol/nostr_transport_envelope.qnt
+  mutation: "Permit peeling a shape that violates its owning shape rules."
+  expected_violating_property: P-NOSTR-PEEL-SHAPES-01
+  expected_counterexample_class: "Shape violation peeled."
+  must_be_killed: true
+  patches:
+  - search: "  pure def peelInputPermittedRule(x: PeelShapesInput): bool =\n    x.every_owning_shape_rule_satisfied and x.carries_mls_bytes"
+    replace: "  pure def peelInputPermittedRule(x: PeelShapesInput): bool =\n    x.carries_mls_bytes"
+- mutant_id: MUT-NOSTR-DEDUP-01
+  target_model: protocol/nostr_transport_envelope.qnt
+  mutation: "Use the Nostr event id as the deduplication id."
+  expected_violating_property: P-NOSTR-DEDUP-01
+  expected_counterexample_class: "Nostr event id used as dedup id."
+  must_be_killed: true
+  patches:
+  - search: "  pure def nostrEventIdIsDedupIdRule(x: DedupInput): bool = false"
+    replace: "  pure def nostrEventIdIsDedupIdRule(x: DedupInput): bool =\n    x.uses_nostr_event_id_for_dedup"
+- mutant_id: MUT-NOSTR-ORDER-EVIDENCE-01
+  target_model: protocol/nostr_transport_envelope.qnt
+  mutation: "Let relay timestamps, arrival order or subscription order choose group state."
+  expected_violating_property: P-NOSTR-ORDER-EVIDENCE-01
+  expected_counterexample_class: "Order evidence chooses group state."
+  must_be_killed: true
+  patches:
+  - search: "  pure def orderChoosesGroupStateRule(x: OrderEvidenceInput): bool = false"
+    replace: "  pure def orderChoosesGroupStateRule(x: OrderEvidenceInput): bool =\n    x.used_to_choose_group_state"

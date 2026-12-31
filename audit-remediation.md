@@ -1264,3 +1264,64 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
 
 - 70 `verified` normative obligations still have no owning property
   (`transports/nostr.md`).
+
+### Work item 16: Nostr transport envelope, encryption, Welcome and validation properties
+
+**Changes**
+
+- Added `protocol/nostr_transport_envelope.qnt` and
+  `properties/nostr_transport_envelope_properties.qnt` with 26 independent
+  properties covering 42 previously unowned verified obligations in
+  `transports/nostr.md`:
+  `P-NOSTR-EVENT-AUTH-01`, `P-NOSTR-TAG-TRUST-01`,
+  `P-NOSTR-RELAY-URL-01`, `P-NOSTR-GROUP-MSG-KEY-01`,
+  `P-NOSTR-GROUP-MSG-KDF-01`, `P-NOSTR-GROUP-MSG-NONCE-01`,
+  `P-NOSTR-GROUP-MSG-DECRYPT-01`, `P-NOSTR-GROUP-MSG-EVIDENCE-01`,
+  `P-NOSTR-DECRYPT-CANDIDATES-01`, `P-NOSTR-DECRYPT-FAILURE-01`,
+  `P-NOSTR-DECRYPT-REFUSED-01`, `P-NOSTR-EXPIRATION-01`,
+  `P-NOSTR-INBOX-RELAY-01`, `P-NOSTR-WELCOME-INLINE-01`,
+  `P-NOSTR-WELCOME-REINIT-ROUTE-01`, `P-NOSTR-WELCOME-REINIT-CONSUME-01`,
+  `P-NOSTR-KIND444-RELAYS-01`, `P-NOSTR-KIND444-SEAL-01`,
+  `P-NOSTR-WELCOME-ADDRESSED-01`, `P-NOSTR-WELCOME-NONTARGET-01`,
+  `P-NOSTR-WELCOME-REINIT-GUARD-01`, `P-NOSTR-PAIRING-01`,
+  `P-NOSTR-PEEL-VALIDATION-01`, `P-NOSTR-PEEL-SHAPES-01`,
+  `P-NOSTR-DEDUP-01` and `P-NOSTR-ORDER-EVIDENCE-01`, each with a matching
+  `NV_P_*` non-vacuity predicate and `PropertyWitness_P_*` run.
+- Added assumption `A-NOSTR-TRANSPORT-ENVELOPE` with upstream citations to
+  `spec/assumptions.yaml`, the `nostr_transport_envelope` bounds entry to
+  `tla/cfg/bounds.yaml`, and regenerated
+  `tla/generated/nostr_transport_envelope.tla`.
+- Attached all 42 newly owned verified obligations in
+  `spec/obligations-triage.yaml`, all with `reviewed: false`.
+- Registered 26 primary mutants `MUT-NOSTR-*` in
+  `spec/mutant-targets.yaml`.
+- Regenerated `spec/obligations.yaml`, ownership in `spec/properties.yaml`,
+  `spec/claims.yaml` and `reports/coverage-report.md`.
+
+**Validation state**
+
+- `quint typecheck` passed for the model and property module; all 26 witness
+  runs pass.
+- Bounded simulation (`quint run --max-samples 2000 --max-steps 20`, seeds 7, 11,
+  20261231) over all 26 properties and 26 non-vacuity predicates: 156 runs, 0
+  property violations, 0 unreached non-vacuity predicates.
+- `generate_spec_artifacts.py`: verified obligations 665, owned by property 637
+  (was 595; +42), normatively uncovered 0, untriaged normative 0; `--check` ok.
+- `property_checks.py --json`: ok, 0 errors (337 properties, 333 active, 336
+  mutants, 35 negative controls). `validate_bounds.py --json`: ok, 29 models,
+  334 mapped properties. `model_typecheck.py --json`: ok (58 modules).
+- `generate_tla.py --write/--check`: 29/29 generated, no drift.
+  `generate_scenarios.py --check`: corpus digest
+  `20518467ec6303738f9a891e8d44d1ae52d0a8835178460c168eb2d2b81a6cd2`, count
+  180. `generate_regressions.py --check`: 21 regressions, 18 trace pairs, 35
+  negative controls, 0 removed orphans.
+- `mutation_gate.py --json --jobs 8 --timeout 60`: passed, all 336 mutants
+  killed, 0 survived/invalid/failed.
+- `coverage_report.py --write-report`: 637 verified obligations owned by
+  property, 28 not yet owned. Full `invariant_checks.py` is re-run at the
+  Phase 3 exit gate and as part of the final verify.
+
+**Not done in this work item**
+
+- 28 `verified` normative obligations still have no owning property
+  (`transports/nostr.md` delivery and selection clauses).
