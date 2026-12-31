@@ -163,8 +163,15 @@ models:
     - P-RET-ANCHOR-01
     - P-RET-APPWIN-01
     - P-RET-RECLASS-01
-    abstraction_soundness_note: Finite anchor, horizon, app window and deferred expiry state space; constants fixed
-      to protocol policy values.
+    - P-RET-STORE-01
+    - P-RET-MATERIAL-01
+    - P-RET-LATE-01
+    - P-RET-FUTURE-01
+    - P-RET-PRUNE-01
+    abstraction_soundness_note: Finite anchor, horizon, app window and deferred expiry state space plus finite event
+      templates for retained-state sufficiency, cryptographic material availability/release, late replay at the anchor,
+      future app-message deferral and pruning/crypto-release; constants fixed to protocol policy values; storage formats,
+      physical erasure and cryptographic mechanics are abstracted.
   app_witness:
     slice: M2
     model: protocol/app_witness.qnt
@@ -477,6 +484,36 @@ models:
       and leaving-state behavior, step-down/blocked/cancel handling, commit scheduling/jitter/publish failure/authorization,
       proposal retention/release/selection, SelfRemove-only Commit validation, device removal, removal realization and
       removed-copy behavior over 17 recorded event branches; MLS bytes, signatures, transport and UI presentation are abstracted.
+  convergence_policy:
+    slice: M2
+    model: protocol/convergence_policy.qnt
+    generated_tla: tla/generated/convergence_policy.tla
+    checker: quint-bounded-simulation
+    constants: {}
+    bounds:
+      max_samples: 2000
+      max_steps: 20
+    timeout_ms: 120000
+    property_ids:
+    - P-CONV-POLICY-01
+    - P-CONV-ELIGIBLE-01
+    - P-CONV-SETTLE-01
+    - P-CONV-ADMIT-01
+    - P-CONV-RESOLVE-01
+    - P-CONV-ABANDON-01
+    - P-CONV-NO-TUNING-01
+    - P-CONV-PREPARE-01
+    - P-CONV-CANDIDATE-01
+    - P-CONV-COMPARE-01
+    - P-CONV-APPLY-01
+    - P-CONV-NOTIFY-01
+    - P-CONV-SETTLED-VIEW-01
+    - P-CONV-LIVENESS-01
+    abstraction_soundness_note: Finite symbolic event-template slice for convergence-policy constants, eligibility horizon
+      and anchor, quiescence and absolute pass timers, lifecycle admission gating, fixed-point resolution and yield,
+      interruption abandonment, timer-tuning prohibition, queued-intent preparation, candidate branch checks, comparison
+      provenance, apply exposure, notification invalidations/settled view and bounded fair progress over 17 recorded
+      event branches; MLS bytes, clocks, transport and notification shapes are abstracted.
 retired_legacy_modelchecking:
   status: retired-not-evidence
   evidence_claimed: false

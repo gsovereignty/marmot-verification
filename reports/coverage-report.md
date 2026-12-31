@@ -13,7 +13,7 @@ This report is generated from the v3 registries (`spec/obligations.yaml`,
 - Dispositions (total): verified 665, tested 151, inherited 0, out-of-scope 265, uncovered 630
 - Dispositions (normative): verified 665, tested 151, inherited 0, out-of-scope 265, uncovered 0
 - Dispositions (draft): verified 0, tested 0, inherited 0, out-of-scope 0, uncovered 630 (draft documents are excluded from assurance)
-- Verified obligations: 295 owned by a formal property, 370 not yet owned
+- Verified obligations: 337 owned by a formal property, 328 not yet owned
 
 ## Triage classes
 
@@ -134,7 +134,7 @@ Count: 19
 
 ## Models not bound to any property
 
-Count: 0 of 18 model(s): none
+Count: 0 of 19 model(s): none
 
 ## Claim registers
 

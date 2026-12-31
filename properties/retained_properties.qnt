@@ -154,4 +154,223 @@ module retained_history_properties {
     .then(addCommit(hc(71, 5, 0, true, false)))
     .then(enqueueCommit(71))
     .expect(P_RET_ANCHOR_01 and s.dispositions.get(71) == Stale and s.categories.get(71) == "outside_rollback_horizon" and s.stale.contains(71))
+
+  // ---- retained-history event-template properties (retained-history.md L14-L98) ----
+
+  // P-RET-STORE-01. retained-history.md L14: a client must retain enough state to replay
+  // candidate branches inside the group's rollback horizon.
+  val P_RET_STORE_01 = s.store_events.indices().forall(i => {
+    val e = s.store_events[i]
+    val x = e.input
+    val within = x.canonical_tip - x.fork_epoch <= 5 and x.fork_epoch >= x.retained_anchor
+    val needed = x.needs_replay_inside_horizon and within
+    and {
+      e.within_horizon == within,
+      e.needed == needed,
+      e.needed implies e.retained_enough,
+      e.needed implies e.replayable,
+      e.retained_enough == (if (needed) true else x.state_retained_choice),
+      e.replayable == e.retained_enough
+    }
+  })
+
+  val NV_P_RET_STORE_01 =
+    s.store_events.indices().exists(i => {
+      val e = s.store_events[i]
+      e.needed and e.retained_enough and e.replayable and not(e.input.state_retained_choice)
+    })
+
+  // P-RET-MATERIAL-01. retained-history.md L37, L43-L44: retained cryptographic material is
+  // available only for a function in the table; exporter values only while the owning
+  // transport/feature has an in-window use, or derived on demand from retained MLS state;
+  // material with no remaining function must not remain available merely because a
+  // whole-state snapshot stores it.
+  val P_RET_MATERIAL_01 = s.material_events.indices().forall(i => {
+    val e = s.material_events[i]
+    val x = e.input
+    val usable = if (x.material_kind == "exporter_stored") x.owning_use_in_window else (if (x.material_kind == "exporter_derived_on_demand") x.derived_from_mls_state_available and x.needed_now else x.function_remaining)
+    and {
+      e.retention_permitted == usable,
+      e.available_to_processing implies e.retention_permitted,
+      e.available_to_processing == (x.available_choice and usable),
+      e.release_required == not(usable),
+      x.snapshot_contains_material and not(usable) implies not(e.available_to_processing),
+      not(usable) implies e.release_required
+    }
+  })
+
+  val NV_P_RET_MATERIAL_01 =
+    s.material_events.indices().exists(i => {
+      val e = s.material_events[i]
+      e.available_to_processing and e.retention_permitted and e.input.material_kind == "exporter_derived_on_demand"
+    })
+
+  // P-RET-LATE-01. retained-history.md L52: a late commit whose source epoch is at or after
+  // the retained anchor may be replayed during convergence; a commit older than the anchor
+  // is not replayed (existing P-RET-ANCHOR-01 assigns stale/BeyondAnchor).
+  val P_RET_LATE_01 = s.late_replay_events.indices().forall(i => {
+    val e = s.late_replay_events[i]
+    val x = e.input
+    val eligible = x.source_epoch >= x.retained_anchor
+    and {
+      e.source_at_or_after_anchor == eligible,
+      e.replay_permitted implies e.source_at_or_after_anchor,
+      e.replay_permitted implies x.replay_choice,
+      not(eligible) implies not(e.replay_permitted),
+      eligible and x.replay_choice implies e.replay_permitted
+    }
+  })
+
+  val NV_P_RET_LATE_01 =
+    s.late_replay_events.indices().exists(i => {
+      val e = s.late_replay_events[i]
+      e.replay_permitted and e.source_at_or_after_anchor and e.input.replay_choice
+    })
+
+  // P-RET-FUTURE-01. retained-history.md L81-L82: an MLS application message for a future
+  // candidate epoch may remain deferred until convergence selects a branch that can decrypt
+  // its Marmot app payload or until the message expires; it is not delivered early.
+  val P_RET_FUTURE_01 = s.future_events.indices().forall(i => {
+    val e = s.future_events[i]
+    val x = e.input
+    val future = x.message_epoch > x.canonical_tip
+    val deferred = future and not(x.selected_branch_decrypts) and not(x.expired)
+    and {
+      e.is_future_epoch == future,
+      e.deferred == deferred,
+      e.deferred implies e.is_future_epoch,
+      e.deferred implies not(e.delivered),
+      e.delivered implies not(x.expired),
+      e.delivered implies (not(e.is_future_epoch) or x.selected_branch_decrypts),
+      e.is_future_epoch and not(x.selected_branch_decrypts) and not(x.expired) implies not(e.delivered),
+      e.expired == x.expired
+    }
+  })
+
+  val NV_P_RET_FUTURE_01 =
+    s.future_events.indices().exists(i => {
+      val e = s.future_events[i]
+      e.deferred and e.is_future_epoch and not(e.delivered)
+    })
+
+  // P-RET-PRUNE-01. retained-history.md L91-L98: after a settled selected branch a client
+  // may prune retained states older than the rollback horizon; pruning must not remove
+  // retained state still needed to resolve an active PendingPublish, Merging, Recovering,
+  // or Unrecoverable state; when state whose release condition is reached is pruned the
+  // cryptographic material is released too.
+  val P_RET_PRUNE_01 = s.prune_events.indices().forall(i => {
+    val e = s.prune_events[i]
+    val x = e.input
+    val active = x.active_lifecycle == PendingPublish or x.active_lifecycle == Merging or
+      x.active_lifecycle == Recovering or x.active_lifecycle == Unrecoverable
+    val blocked = x.needed_for_active_state or active
+    val eligible = x.settled_selected_branch and x.state_older_than_horizon and not(blocked)
+    and {
+      e.eligible_for_pruning == eligible,
+      e.blocked_by_active_state == blocked,
+      e.pruned == (x.prune_choice and eligible),
+      e.pruned implies x.settled_selected_branch,
+      e.pruned implies x.state_older_than_horizon,
+      e.pruned implies not(e.blocked_by_active_state),
+      e.blocked_by_active_state and x.prune_choice implies not(e.pruned),
+      e.pruned and x.release_condition_reached implies e.crypto_released,
+      not(e.pruned) implies e.crypto_released == x.crypto_release_choice,
+      e.pruned and not(x.release_condition_reached) implies e.crypto_released == x.crypto_release_choice
+    }
+  })
+
+  val NV_P_RET_PRUNE_01 =
+    s.prune_events.indices().exists(i => {
+      val e = s.prune_events[i]
+      e.pruned and e.crypto_released and e.input.release_condition_reached and
+        not(e.input.crypto_release_choice) and e.eligible_for_pruning
+    })
+
+  // ---- retained-history event-template witnesses ----
+
+  run PropertyWitness_P_RET_STORE_01 = init
+    .then(attemptStore(StoreChoices.nth(0)))
+    .then(attemptStore(StoreChoices.nth(1)))
+    .then(attemptStore(StoreChoices.nth(2)))
+    .then(attemptStore(StoreChoices.nth(3)))
+    .then(attemptStore(StoreChoices.nth(4)))
+    .expect(P_RET_STORE_01 and NV_P_RET_STORE_01 and
+      s.store_events[0].within_horizon and s.store_events[0].needed and
+      s.store_events[0].retained_enough and s.store_events[0].replayable and
+      not(s.store_events[1].within_horizon) and not(s.store_events[1].needed) and
+      not(s.store_events[1].retained_enough) and
+      not(s.store_events[2].within_horizon) and not(s.store_events[2].needed) and
+      s.store_events[3].within_horizon and not(s.store_events[3].needed) and
+      s.store_events[3].retained_enough and
+      s.store_events[4].needed and s.store_events[4].retained_enough)
+
+  run PropertyWitness_P_RET_MATERIAL_01 = init
+    .then(attemptMaterial(MaterialChoices.nth(0)))
+    .then(attemptMaterial(MaterialChoices.nth(1)))
+    .then(attemptMaterial(MaterialChoices.nth(2)))
+    .then(attemptMaterial(MaterialChoices.nth(3)))
+    .then(attemptMaterial(MaterialChoices.nth(4)))
+    .then(attemptMaterial(MaterialChoices.nth(5)))
+    .then(attemptMaterial(MaterialChoices.nth(6)))
+    .then(attemptMaterial(MaterialChoices.nth(7)))
+    .expect(P_RET_MATERIAL_01 and NV_P_RET_MATERIAL_01 and
+      s.material_events[0].retention_permitted and s.material_events[0].available_to_processing and
+      not(s.material_events[1].retention_permitted) and not(s.material_events[1].available_to_processing) and
+      s.material_events[1].release_required and
+      not(s.material_events[2].available_to_processing) and s.material_events[2].release_required and
+      s.material_events[3].available_to_processing and
+      not(s.material_events[4].available_to_processing) and s.material_events[4].release_required and
+      s.material_events[5].available_to_processing and
+      not(s.material_events[6].available_to_processing) and
+      not(s.material_events[7].available_to_processing))
+
+  run PropertyWitness_P_RET_LATE_01 = init
+    .then(attemptLateReplay(LateReplayChoices.nth(0)))
+    .then(attemptLateReplay(LateReplayChoices.nth(1)))
+    .then(attemptLateReplay(LateReplayChoices.nth(2)))
+    .then(attemptLateReplay(LateReplayChoices.nth(3)))
+    .expect(P_RET_LATE_01 and NV_P_RET_LATE_01 and
+      s.late_replay_events[0].source_at_or_after_anchor and s.late_replay_events[0].replay_permitted and
+      not(s.late_replay_events[1].source_at_or_after_anchor) and not(s.late_replay_events[1].replay_permitted) and
+      s.late_replay_events[2].source_at_or_after_anchor and s.late_replay_events[2].replay_permitted and
+      s.late_replay_events[3].source_at_or_after_anchor and not(s.late_replay_events[3].replay_permitted))
+
+  run PropertyWitness_P_RET_FUTURE_01 = init
+    .then(attemptFuture(FutureChoices.nth(0)))
+    .then(attemptFuture(FutureChoices.nth(1)))
+    .then(attemptFuture(FutureChoices.nth(2)))
+    .then(attemptFuture(FutureChoices.nth(3)))
+    .then(attemptFuture(FutureChoices.nth(4)))
+    .then(attemptFuture(FutureChoices.nth(5)))
+    .expect(P_RET_FUTURE_01 and NV_P_RET_FUTURE_01 and
+      s.future_events[0].is_future_epoch and s.future_events[0].deferred and
+      not(s.future_events[0].delivered) and not(s.future_events[0].expired) and
+      s.future_events[1].is_future_epoch and not(s.future_events[1].deferred) and s.future_events[1].delivered and
+      s.future_events[2].is_future_epoch and not(s.future_events[2].deferred) and
+      not(s.future_events[2].delivered) and s.future_events[2].expired and
+      not(s.future_events[3].is_future_epoch) and s.future_events[3].delivered and
+      not(s.future_events[4].is_future_epoch) and s.future_events[4].delivered and
+      s.future_events[5].deferred and not(s.future_events[5].delivered))
+
+  run PropertyWitness_P_RET_PRUNE_01 = init
+    .then(attemptPrune(PruneChoices.nth(0)))
+    .then(attemptPrune(PruneChoices.nth(1)))
+    .then(attemptPrune(PruneChoices.nth(2)))
+    .then(attemptPrune(PruneChoices.nth(3)))
+    .then(attemptPrune(PruneChoices.nth(4)))
+    .then(attemptPrune(PruneChoices.nth(5)))
+    .then(attemptPrune(PruneChoices.nth(6)))
+    .then(attemptPrune(PruneChoices.nth(7)))
+    .then(attemptPrune(PruneChoices.nth(8)))
+    .expect(P_RET_PRUNE_01 and NV_P_RET_PRUNE_01 and
+      s.prune_events[0].eligible_for_pruning and s.prune_events[0].pruned and
+      s.prune_events[0].crypto_released and not(s.prune_events[0].blocked_by_active_state) and
+      not(s.prune_events[1].eligible_for_pruning) and not(s.prune_events[1].pruned) and
+      not(s.prune_events[2].eligible_for_pruning) and not(s.prune_events[2].pruned) and
+      s.prune_events[3].blocked_by_active_state and not(s.prune_events[3].pruned) and
+      s.prune_events[4].blocked_by_active_state and not(s.prune_events[4].pruned) and
+      s.prune_events[5].blocked_by_active_state and not(s.prune_events[5].pruned) and
+      s.prune_events[6].blocked_by_active_state and not(s.prune_events[6].pruned) and
+      s.prune_events[7].blocked_by_active_state and not(s.prune_events[7].pruned) and
+      s.prune_events[8].eligible_for_pruning and not(s.prune_events[8].pruned))
 }

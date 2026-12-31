@@ -6070,7 +6070,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-WIT-QUORUM-01
   protocol-core/convergence.md#app-payload-witnesses@L327-L328/3:
     sentence_sha256: f16ae7c7f565d27746d5c6a1c30afcad750330b682fc66cac98609ab16951fef
     disposition: verified
@@ -6089,7 +6090,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-CONV-APPLY-01
   protocol-core/convergence.md#applying-the-selected-branch@L386-L387/2:
     sentence_sha256: 4f7b8b36bd0d273f5645571322a3c019442dcc8cf638459f583ae232d93f8b31
     disposition: verified
@@ -6098,7 +6100,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-CONV-APPLY-01
   protocol-core/convergence.md#applying-the-selected-branch@L405-L406/3:
     sentence_sha256: 964798e4a2464aa6be53b6cac80fa79ff305ae63046992cd83f65deea58e1379
     disposition: verified
@@ -6107,7 +6110,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-CONV-NOTIFY-01
   protocol-core/convergence.md#applying-the-selected-branch@L429-L432/4:
     sentence_sha256: d52c36d56be74830428a9ac69d97b242a206febed679ded1184c0e4ee75e1249
     disposition: verified
@@ -6116,7 +6120,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-CONV-NOTIFY-01
   protocol-core/convergence.md#applying-the-selected-branch@L437-L439/5:
     sentence_sha256: 71537eed562e1f97ccf6d3e8ead3bf60f8c45a779b61cf6b57451384f7d2a7b8
     disposition: verified
@@ -6125,7 +6130,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-CONV-SETTLED-VIEW-01
   protocol-core/convergence.md#applying-the-selected-branch@L441-L442/6:
     sentence_sha256: 9e2dc2460b24ed7c72ba40a1036d451e3e68d91478a00f1b86714b52dbcdfcd1
     disposition: verified
@@ -6134,7 +6140,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-RET-ANCHOR-01
   protocol-core/convergence.md#applying-the-selected-branch@L441-L442/6.2:
     sentence_sha256: 9e2dc2460b24ed7c72ba40a1036d451e3e68d91478a00f1b86714b52dbcdfcd1
     disposition: verified
@@ -6143,7 +6150,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-RET-ANCHOR-01
   protocol-core/convergence.md#branch-selection@L348-L349/1:
     sentence_sha256: a5109bb2adefacfe8f35c5a02031a449e9076c7d8a76c90f83c0129aa5878725
     disposition: verified
@@ -6152,7 +6160,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-CONV-COMPARE-01
   protocol-core/convergence.md#branch-selection@L351-L352/2:
     sentence_sha256: ec8ded565c25c278816311f9aa70b77ed292d32e02a24232c2f4cd126ef82f79
     disposition: verified
@@ -6171,7 +6180,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-CONV-CANDIDATE-01
   protocol-core/convergence.md#candidate-branches@L198-L199/1:
     sentence_sha256: 9ead90de35a4d0039e947857d5c6fb2c5f803316ed5a694e02a65ab9da600ce3
     disposition: verified
@@ -6180,7 +6190,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-CONV-CANDIDATE-01
   protocol-core/convergence.md#candidate-branches@L209-L210/2:
     sentence_sha256: 3e94e255e391650505ebec6f6ceebbc76c73cd849e604e454b30ff61d1ef16e9
     disposition: verified
@@ -6210,7 +6221,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-CONV-CANDIDATE-01
   protocol-core/convergence.md#convergence-policy@L100-L101/11:
     sentence_sha256: 4aa2ac2f969232130156c22702cac41b9169d04e4197cfd068f45860ce7b3493
     disposition: verified
@@ -6219,7 +6231,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-CONV-ADMIT-01
   protocol-core/convergence.md#convergence-policy@L108-L108/12:
     sentence_sha256: 61145644ef1125af48d3992dc2d70efea65ab483009befe05ad32ba096d17f88
     disposition: verified
@@ -6228,7 +6241,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-CONV-SETTLE-01
   protocol-core/convergence.md#convergence-policy@L115-L116/13:
     sentence_sha256: da5fc5d3b590db7990c1dc8e65f6186244a4389bf725c2460cfae974b4015dd6
     disposition: verified
@@ -6237,7 +6251,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-CONV-RESOLVE-01
   protocol-core/convergence.md#convergence-policy@L119-L120/14:
     sentence_sha256: b55f5b14ef6ffe22d10fab16b701e674af83a5d5812bdb57caa39617ef659ea1
     disposition: verified
@@ -6256,7 +6271,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-CONV-RESOLVE-01
   protocol-core/convergence.md#convergence-policy@L120-L121/15.2:
     sentence_sha256: 000aad30776f00927c07c6d4fdd64f6688143532934db26859be8a3ccf4b8408
     disposition: verified
@@ -6265,7 +6281,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-CONV-RESOLVE-01
   protocol-core/convergence.md#convergence-policy@L121-L124/16:
     sentence_sha256: 4337363451b988d1e346c484c1fe86ff3bacf755160d60ddac199e83742c9645
     disposition: verified
@@ -6274,7 +6291,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-CONV-ABANDON-01
   protocol-core/convergence.md#convergence-policy@L124-L125/17:
     sentence_sha256: fd4cc09c8341a637ca54791c1f580c077e09b9bc8cf57beddca515cab3309530
     disposition: verified
@@ -6283,7 +6301,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-CONV-ABANDON-01
   protocol-core/convergence.md#convergence-policy@L136-L137/18:
     sentence_sha256: 775ed867ae9d6c919efb988283a9dc1c33effe7aa14072fc6ef79e4cc52eb08c
     disposition: verified
@@ -6312,7 +6331,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-CONV-NO-TUNING-01
   protocol-core/convergence.md#convergence-policy@L144-L146/21:
     sentence_sha256: 6ca741bec46b3abf73a31af17a380fc9c69d5057d6674e84cdd000432567d26a
     disposition: verified
@@ -6321,7 +6341,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-CONV-PREPARE-01
   protocol-core/convergence.md#convergence-policy@L157-L158/22:
     sentence_sha256: 4e8c127656dac8635c375942945642958474ac5b2263ac465addc23e9423573b
     disposition: out-of-scope
@@ -6349,7 +6370,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-CONV-POLICY-01
   protocol-core/convergence.md#convergence-policy@L51-L51/2:
     sentence_sha256: c7917de04f7b251b37d869254f1556eefd1736275d91f71cd8c4b24045dc7194
     disposition: verified
@@ -6358,7 +6380,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-CONV-ELIGIBLE-01
   protocol-core/convergence.md#convergence-policy@L52-L53/3:
     sentence_sha256: 131e541a86d215cc3ce6b4f99ede28c69f62f821c9b6b6e277dad8f494542252
     disposition: verified
@@ -6367,7 +6390,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-RET-APPWIN-01
   protocol-core/convergence.md#convergence-policy@L54-L55/4:
     sentence_sha256: 1310b3c174996ee80a20c407720fe79bcb73727a796cb181039f0005995ce148
     disposition: verified
@@ -6376,7 +6400,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-CONV-SETTLE-01
   protocol-core/convergence.md#convergence-policy@L56-L57/5:
     sentence_sha256: 1ca046410259c43dcdf2ceb9064a54ee69d43e046a21ede27492316414bd7667
     disposition: verified
@@ -6385,7 +6410,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-CONV-SETTLE-01
   protocol-core/convergence.md#convergence-policy@L60-L60/6:
     sentence_sha256: 74ed3932f6849d3b8f581895ebd8be454cf5ea0f1216dddee632ab26c1935ea1
     disposition: verified
@@ -6414,7 +6440,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-CONV-POLICY-01
   protocol-core/convergence.md#convergence-policy@L79-L80/9:
     sentence_sha256: 785f19e8b1293d7a100e908076296c66175992e411cb99aad2c6ab0574f9911d
     disposition: verified
@@ -6423,7 +6450,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-CONV-POLICY-01
   protocol-core/convergence.md#convergence-policy@L92-L93/10:
     sentence_sha256: 9b930e90f926f34332dfa47cda20256ae6eac866ba690b54f8d8fdb10bfe9ba8
     disposition: verified
@@ -6432,7 +6460,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-CONV-ADMIT-01
   protocol-core/convergence.md#eligibility@L271-L271/1:
     sentence_sha256: d39b51d3d25fb77e5b1e739f8dd70d5bc21e7750cead9a545f68b446c5880730
     disposition: verified
@@ -6441,7 +6470,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-CONV-ELIGIBLE-01
   protocol-core/convergence.md#eligibility@L273-L273/2:
     sentence_sha256: 7bf62d16d6ca9932ca9a881214cbdb0069f32c14b5a78a979cf1ab09ea106aa3
     disposition: verified
@@ -6450,7 +6480,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-CONV-ELIGIBLE-01
   protocol-core/convergence.md#fork-detection@L167-L168/1:
     sentence_sha256: 9037367f95d9b50ff96651ce588b43ef1d23746380ddb834132641789076caf7
     disposition: verified
@@ -6479,7 +6510,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-CONV-LIVENESS-01
   protocol-core/convergence.md#same-epoch-races@L378-L379/1:
     sentence_sha256: d46742ae3b748794a01a8e7b2132b113c05d1257cefb8558de51ad89e1e2215e
     disposition: verified
@@ -6488,7 +6520,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-CONV-COMPARE-01
   protocol-core/durability.md#application-effects-after-restart@L188-L188/1:
     sentence_sha256: cb32edd4aa555c5b2e09a47e995692b5cf75193d6a918e1d415159479ce60f52
     disposition: verified
@@ -8763,7 +8796,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-RET-FUTURE-01
   protocol-core/retained-history.md#app-payload-retention@L86-L87/3:
     sentence_sha256: d656b7276ff65975658bb4412bd4a6146875b60162e2a79537a3e8cdd2498cdf
     disposition: out-of-scope
@@ -8781,7 +8815,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-RET-LATE-01
   protocol-core/retained-history.md#late-commits@L53-L54/2:
     sentence_sha256: 1bf69ec1cc14f60ec1a027d9e03a50702dde1aab9943df2857ea8ef9fd3635ca
     disposition: verified
@@ -8802,7 +8837,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-RET-ANCHOR-01
   protocol-core/retained-history.md#pruning@L91-L92/1:
     sentence_sha256: 0f4209fde9194cde2ce1a3ac3e7510327e4afd9a0af3ce81d6b926c405832de2
     disposition: verified
@@ -8811,7 +8847,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-RET-PRUNE-01
   protocol-core/retained-history.md#pruning@L94-L95/2:
     sentence_sha256: cd8069fbd4cfeca4bfc2dea7df8e39e18087944dd773df47651ed70a4859bdd7
     disposition: verified
@@ -8820,7 +8857,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-RET-PRUNE-01
   protocol-core/retained-history.md#pruning@L97-L98/3:
     sentence_sha256: 734870d34b1a6d2fa99f7d8708d85ad4623607c09f5eb784015398532d1b2b6c
     disposition: verified
@@ -8829,7 +8867,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-RET-PRUNE-01
   protocol-core/retained-history.md#retained-anchor@L14-L14/1:
     sentence_sha256: aa7d09b8b2a684b373e3e34ca790296a508a35614b32fe8b4eca9791aa171116
     disposition: verified
@@ -8838,7 +8877,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-RET-STORE-01
   protocol-core/retained-history.md#retained-cryptographic-material@L37-L37/1:
     sentence_sha256: d0234979b926ab6c468e4b26a88b5c9e2c1d93d4b6dbe814719901007cc2376c
     disposition: verified
@@ -8847,7 +8887,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-RET-MATERIAL-01
   protocol-core/retained-history.md#retained-cryptographic-material@L39-L41/3:
     sentence_sha256: 7cad96640e5ee893f6f4ad7bac97ffead906177e4052180642038652f0eef7a6
     disposition: out-of-scope
@@ -8865,7 +8906,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-RET-MATERIAL-01
   transports/README.md#transport-document-checklist@L22-L22/1:
     sentence_sha256: 2d8f1f33eaf869eb3fe2836f478e0ed084928cef7b7777c0d7206803fe840d69
     disposition: out-of-scope

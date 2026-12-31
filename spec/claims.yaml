@@ -48,6 +48,7 @@ claims:
     witnesses are post-fork by definition.
   obligation_ids:
   - protocol-core/convergence.md#app-payload-witnesses@L288-L290/1
+  - protocol-core/convergence.md#app-payload-witnesses@L315-L317/2
   - protocol-core/convergence.md#app-payload-witnesses@L327-L328/3
   - protocol-core/convergence.md#convergence-policy@L60-L60/6
   - protocol-core/convergence.md#convergence-policy@L61-L61/7
@@ -105,12 +106,16 @@ claims:
   statement: Retained-history anchor, application payload window, witness window, message dispositions and deferred stale
     reclassification use authenticated source epochs and declared reference tips.
   obligation_ids:
+  - protocol-core/convergence.md#applying-the-selected-branch@L441-L442/6
+  - protocol-core/convergence.md#applying-the-selected-branch@L441-L442/6.2
   - protocol-core/convergence.md#candidate-branches@L226-L226/3
+  - protocol-core/convergence.md#convergence-policy@L52-L53/3
   - protocol-core/inbound-processing.md#delivered-app-payloads@L152-L153/1
   - protocol-core/inbound-processing.md#stale-input@L109-L109/2
   - protocol-core/inbound-processing.md#stale-input@L96-L96/1
   - protocol-core/retained-history.md#app-payload-retention@L79-L79/1
   - protocol-core/retained-history.md#late-commits@L53-L54/2
+  - protocol-core/retained-history.md#late-commits@L55-L56/3
   property_ids:
   - P-RET-ANCHOR-01
   - P-RET-APPWIN-01

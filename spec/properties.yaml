@@ -342,6 +342,7 @@ properties:
     branch epoch has two distinct sender accounts with valid witnesses; the score is the sum over countable epochs of min(distinct
     accounts, 2); effective depth is raw depth plus one exactly when quorum holds.'
   owning_obligation_ids:
+  - protocol-core/convergence.md#app-payload-witnesses@L315-L317/2
   - protocol-core/convergence.md#convergence-policy@L60-L60/6
   model: protocol/app_witness.qnt
   property_module: properties/app_witness_properties.qnt
@@ -626,7 +627,10 @@ properties:
     base; it moves the group to Unrecoverable, after which the canonical tip never changes. A missing parent alone is deferred,
     not Unrecoverable.
   owning_obligation_ids:
+  - protocol-core/convergence.md#applying-the-selected-branch@L441-L442/6
+  - protocol-core/convergence.md#applying-the-selected-branch@L441-L442/6.2
   - protocol-core/retained-history.md#late-commits@L53-L54/2
+  - protocol-core/retained-history.md#late-commits@L55-L56/3
   model: protocol/retained_history.qnt
   property_module: properties/retained_properties.qnt
   config: tla/cfg/bounds.yaml
@@ -662,6 +666,7 @@ properties:
     tip used for the decision; a message outside the window expires; a witness counts exactly at branch epochs within the
     limit of the candidate branch tip.
   owning_obligation_ids:
+  - protocol-core/convergence.md#convergence-policy@L52-L53/3
   - protocol-core/retained-history.md#app-payload-retention@L79-L79/1
   model: protocol/retained_history.qnt
   property_module: properties/retained_properties.qnt
@@ -7503,6 +7508,832 @@ properties:
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
       finite template lists; MLS proposal/commit bytes, signatures, transport and UI presentation are abstracted, bounded
       simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-CONV-POLICY-01
+  title: Convergence policy v1 uses exact constants and max_witness_override_depth never exceeds max_rewind_commits
+  kind: safety
+  statement_formal: Every client uses exactly the pinned v1 convergence-policy constants (max_rewind_commits 5, app_payload_past_epoch_limit
+    5, settlement_quiescence_ms 1000, max_convergence_pass_ms 5000, witness_quorum_senders_per_epoch 2, witness_quorum_epochs
+    1, max_witness_override_depth 1), max_witness_override_depth never exceeds max_rewind_commits, and any future policy component
+    satisfies that bound (protocol-core/convergence.md L45-L46, L77, L79-L80).
+  owning_obligation_ids:
+  - protocol-core/convergence.md#convergence-policy@L45-L46/1
+  - protocol-core/convergence.md#convergence-policy@L77-L77/8
+  - protocol-core/convergence.md#convergence-policy@L79-L80/9
+  model: protocol/convergence_policy.qnt
+  property_module: properties/convergence_policy_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_CONV_POLICY_01
+  nonvacuity_predicate: NV_P_CONV_POLICY_01
+  nonvacuity_predicates:
+  - NV_P_CONV_POLICY_01
+  witness_run: PropertyWitness_P_CONV_POLICY_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - policy_events
+    - v1_policy
+    - max_rewind
+    - app_limit
+    - quiescence_ms
+    - pass_ms
+    - quorum_senders
+    - quorum_epochs
+    - override_depth
+    - schedules
+    scope: witness
+  assumptions:
+  - A-CONV-RULES
+  negative_control: MUT-CONV-POLICY-01
+  expected_falsification: A client accepts a wrong v1 policy constant or a future policy component whose max_witness_override_depth
+    exceeds max_rewind_commits.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite policy-configuration event templates over pinned constants and a bounded future-policy probe; bounded
+      simulation only, no policy-version wire encoding.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-CONV-ELIGIBLE-01
+  title: Only branches inside the rollback horizon and requiring retained state at or after the anchor are selected
+  kind: safety
+  statement_formal: Relative to the fixed pass_base_epoch, a branch is eligible only when pass_base_epoch - fork_epoch <=
+    max_rewind_commits and the retained state it requires is at or after the retained anchor; branches outside that horizon
+    or requiring state older than the retained anchor are not selected (protocol-core/convergence.md L51, L271, L273).
+  owning_obligation_ids:
+  - protocol-core/convergence.md#convergence-policy@L51-L51/2
+  - protocol-core/convergence.md#eligibility@L271-L271/1
+  - protocol-core/convergence.md#eligibility@L273-L273/2
+  model: protocol/convergence_policy.qnt
+  property_module: properties/convergence_policy_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_CONV_ELIGIBLE_01
+  nonvacuity_predicate: NV_P_CONV_ELIGIBLE_01
+  nonvacuity_predicates:
+  - NV_P_CONV_ELIGIBLE_01
+  witness_run: PropertyWitness_P_CONV_ELIGIBLE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - eligibility_events
+    - pass_base
+    - fork_epoch
+    - required_state_epoch
+    - retained_anchor
+    - schedules
+    scope: witness
+  assumptions:
+  - A-CONV-RULES
+  negative_control: MUT-CONV-ELIGIBLE-01
+  expected_falsification: A branch outside the rollback horizon or requiring retained state older than the retained anchor
+    is selected.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic eligibility templates over small epoch values; bounded simulation only, no unbounded branch
+      histories.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-CONV-SETTLE-01
+  title: Quiescence and absolute pass deadline never restart or extend, and linear/divergent/disband changes do not resnapshot
+    or apply early
+  kind: safety
+  statement_formal: A pass settles only after settlement_quiescence_ms without selection-relevant input; the absolute pass
+    deadline starts at pass start, is never extended by later input, and admitting a linear, divergent or disband edge does
+    not restart either timer, resnapshot pass_base_epoch, or apply the formerly linear edge as canonical state before cutoff
+    (protocol-core/convergence.md L54-L57, L100-L101, L108).
+  owning_obligation_ids:
+  - protocol-core/convergence.md#convergence-policy@L108-L108/12
+  - protocol-core/convergence.md#convergence-policy@L54-L55/4
+  - protocol-core/convergence.md#convergence-policy@L56-L57/5
+  model: protocol/convergence_policy.qnt
+  property_module: properties/convergence_policy_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_CONV_SETTLE_01
+  nonvacuity_predicate: NV_P_CONV_SETTLE_01
+  nonvacuity_predicates:
+  - NV_P_CONV_SETTLE_01
+  witness_run: PropertyWitness_P_CONV_SETTLE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - settle_events
+    - pass_start_ms
+    - now_ms
+    - last_relevant_input_ms
+    - change_kind
+    - pass_base_before
+    - schedules
+    scope: witness
+  assumptions:
+  - A-CONV-RULES
+  negative_control: MUT-CONV-SETTLE-01
+  expected_falsification: A pass settles before the quiescence interval, the absolute deadline is restarted or extended by
+    later input, pass_base_epoch is resnapshotted, or the formerly linear edge is applied early.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic timer and lifecycle-change templates; bounded simulation only, local monotonic clock abstracted
+      to integer milliseconds.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-CONV-ADMIT-01
+  title: PendingPublish/Merging block pass admission; linear Commits apply only after cutoff and divergent edges force Recovering
+  kind: safety
+  statement_formal: While the lifecycle is PendingPublish or Merging inbound input is retained but the scheduler does not
+    admit it into a new pass; a linear Commit is applied only after cutoff and resolution, never while Syncing; an eligible
+    divergent edge admitted before cutoff changes Stable to Recovering (protocol-core/convergence.md L92-L93, L100-L101).
+  owning_obligation_ids:
+  - protocol-core/convergence.md#convergence-policy@L100-L101/11
+  - protocol-core/convergence.md#convergence-policy@L92-L93/10
+  model: protocol/convergence_policy.qnt
+  property_module: properties/convergence_policy_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_CONV_ADMIT_01
+  nonvacuity_predicate: NV_P_CONV_ADMIT_01
+  nonvacuity_predicates:
+  - NV_P_CONV_ADMIT_01
+  witness_run: PropertyWitness_P_CONV_ADMIT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - admit_events
+    - lifecycle
+    - inbound_retained
+    - admit_attempt
+    - linear_commit
+    - pass_phase
+    - cutoff_resolved
+    - advance_choice
+    - divergent_edge_before_cutoff
+    - schedules
+    scope: witness
+  assumptions:
+  - A-CONV-RULES
+  negative_control: MUT-CONV-ADMIT-01
+  expected_falsification: Input is admitted during PendingPublish or Merging, a linear Commit advances canonical state before
+    cutoff, or a divergent edge does not move Stable to Recovering.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic admission and lifecycle templates; bounded simulation only, concrete queue and message
+      contents abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-CONV-RESOLVE-01
+  title: Resolving does not wait, admit input, or restart timers; local yield is allowed and later passes require completed
+    immutable resolution
+  kind: safety
+  statement_formal: The Resolving phase does not wait for a fetch, admit newly retained input, or restart either collection
+    timer; an implementation may yield and resume locally but must complete deterministic resolution of the immutable frozen
+    batch before starting another pass (protocol-core/convergence.md L115-L116, L120-L121).
+  owning_obligation_ids:
+  - protocol-core/convergence.md#convergence-policy@L115-L116/13
+  - protocol-core/convergence.md#convergence-policy@L120-L121/15
+  - protocol-core/convergence.md#convergence-policy@L120-L121/15.2
+  model: protocol/convergence_policy.qnt
+  property_module: properties/convergence_policy_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_CONV_RESOLVE_01
+  nonvacuity_predicate: NV_P_CONV_RESOLVE_01
+  nonvacuity_predicates:
+  - NV_P_CONV_RESOLVE_01
+  witness_run: PropertyWitness_P_CONV_RESOLVE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - resolve_events
+    - phase
+    - waits_for_fetch_choice
+    - admits_new_input_choice
+    - restarts_timer_choice
+    - batch_immutable
+    - resolution_complete
+    - yields_locally
+    - starts_next_pass
+    - schedules
+    scope: witness
+  assumptions:
+  - A-CONV-RULES
+  negative_control: MUT-CONV-RESOLVE-01
+  expected_falsification: Resolving waits for a fetch, admits new input, restarts a timer, or a new pass starts before the
+    immutable batch resolution completes.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic resolution-phase templates; bounded simulation only, local yielding and device scheduling
+      abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-CONV-ABANDON-01
+  title: Only a wholly unapplied frozen batch may be abandoned after interruption; every input is re-admitted and no subset
+    or result is applied
+  kind: safety
+  statement_formal: 'The only exception to completing resolution is process interruption: a wholly unapplied frozen batch
+    may be abandoned, after which every still-eligible input and authenticated dependency from that batch is admitted to a
+    later pass; the exception must not discard an input, resolve an accidental subset, or apply any result from the abandoned
+    batch (protocol-core/convergence.md L121-L125).'
+  owning_obligation_ids:
+  - protocol-core/convergence.md#convergence-policy@L121-L124/16
+  - protocol-core/convergence.md#convergence-policy@L124-L125/17
+  model: protocol/convergence_policy.qnt
+  property_module: properties/convergence_policy_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_CONV_ABANDON_01
+  nonvacuity_predicate: NV_P_CONV_ABANDON_01
+  nonvacuity_predicates:
+  - NV_P_CONV_ABANDON_01
+  witness_run: PropertyWitness_P_CONV_ABANDON_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - abandon_events
+    - process_interrupted
+    - batch_wholly_unapplied
+    - abandon_choice
+    - batch_input_count
+    - later_admitted_count
+    - discard_choice
+    - resolve_subset_choice
+    - apply_result_choice
+    - schedules
+    scope: witness
+  assumptions:
+  - A-CONV-RULES
+  negative_control: MUT-CONV-ABANDON-01
+  expected_falsification: A batch is abandoned without interruption or while partly applied, input is discarded, a subset
+    is resolved, or a result is applied from the abandoned batch.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic interruption and abandonment templates; bounded simulation only, physical crash timing
+      and storage durability abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-CONV-NO-TUNING-01
+  title: Timer tuning and pass partitioning cannot resolve a difference the deterministic selection rules leave open
+  kind: safety
+  statement_formal: Implementations must not use timer tuning or pass partitioning to resolve a difference that the deterministic
+    selection rules leave open (protocol-core/convergence.md L141-L142).
+  owning_obligation_ids:
+  - protocol-core/convergence.md#convergence-policy@L141-L142/20
+  model: protocol/convergence_policy.qnt
+  property_module: properties/convergence_policy_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_CONV_NO_TUNING_01
+  nonvacuity_predicate: NV_P_CONV_NO_TUNING_01
+  nonvacuity_predicates:
+  - NV_P_CONV_NO_TUNING_01
+  witness_run: PropertyWitness_P_CONV_NO_TUNING_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - tuning_events
+    - difference_open
+    - attempt_kind
+    - changes_selected_result
+    - prior_selected
+    - proposed_selected
+    - schedules
+    scope: witness
+  assumptions:
+  - A-CONV-RULES
+  negative_control: MUT-CONV-NO-TUNING-01
+  expected_falsification: Timer tuning or pass partitioning changes the selected result while a deterministic difference is
+    open.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic tuning-attempt templates; bounded simulation only, scheduler timing and pass partitioning
+      mechanisms abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-CONV-PREPARE-01
+  title: Queued admin-authorized or same-account intent gets one preparation attempt before a queued-input pass; self-update/Leave
+    do not
+  kind: safety
+  statement_formal: After a bounded pass settles in Stable the client gives one already-queued admin-authorized or same-account
+    local group-state intent one preparation attempt against the selected canonical state before beginning another pass solely
+    because more inbound input is queued; self-update and Leave receive no such attempt; inbound input remains durably retained;
+    a blocked attempt proceeds rather than waiting; a prepared Commit still follows normal publication and convergence rules
+    (protocol-core/convergence.md L144-L146).
+  owning_obligation_ids:
+  - protocol-core/convergence.md#convergence-policy@L144-L146/21
+  model: protocol/convergence_policy.qnt
+  property_module: properties/convergence_policy_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_CONV_PREPARE_01
+  nonvacuity_predicate: NV_P_CONV_PREPARE_01
+  nonvacuity_predicates:
+  - NV_P_CONV_PREPARE_01
+  witness_run: PropertyWitness_P_CONV_PREPARE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - prepare_events
+    - settled_stable
+    - queued_intent
+    - intent_kind
+    - queued_inbound
+    - can_proceed
+    - starts_new_pass
+    - new_pass_before_attempt_choice
+    - inbound_retained_input
+    - schedules
+    scope: witness
+  assumptions:
+  - A-CONV-RULES
+  negative_control: MUT-CONV-PREPARE-01
+  expected_falsification: A queued eligible intent is skipped before a queued-input pass, self-update or Leave receives an
+    attempt, inbound input is not retained, a blocked attempt waits, or a prepared Commit bypasses normal rules.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic scheduling-order templates; bounded simulation only, preparation attempt internals and
+      publication transport abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-CONV-CANDIDATE-01
+  title: Auth mismatch is not authorization failure; invariant-failing edges are not created; transport parent metadata is
+    not trusted
+  kind: safety
+  statement_formal: Failure against a retained state whose MLS authentication does not match is not an authorization failure
+    and cannot reject the Commit; a candidate edge whose resulting state fails Marmot component invariants must not be created;
+    a client must not trust transport-provided parent metadata when building a branch (protocol-core/convergence.md L196-L199,
+    L231).
+  owning_obligation_ids:
+  - protocol-core/convergence.md#candidate-branches@L196-L197/5
+  - protocol-core/convergence.md#candidate-branches@L198-L199/1
+  - protocol-core/convergence.md#candidate-branches@L231-L231/4
+  model: protocol/convergence_policy.qnt
+  property_module: properties/convergence_policy_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_CONV_CANDIDATE_01
+  nonvacuity_predicate: NV_P_CONV_CANDIDATE_01
+  nonvacuity_predicates:
+  - NV_P_CONV_CANDIDATE_01
+  witness_run: PropertyWitness_P_CONV_CANDIDATE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - candidate_auth_events
+    - candidate_invariant_events
+    - candidate_parent_events
+    - auth_mismatch
+    - authorization_failure_choice
+    - reject_choice
+    - component_invariants_hold
+    - create_choice
+    - metadata_source
+    - build_choice
+    - schedules
+    scope: witness
+  assumptions:
+  - A-CONV-RULES
+  negative_control: MUT-CONV-CANDIDATE-01
+  expected_falsification: An MLS authentication mismatch is treated as authorization failure or rejects the Commit, an invariant-failing
+    candidate edge is created, or transport parent metadata is trusted.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic candidate-branch checks; bounded simulation only, MLS authentication and component-invariant
+      computation abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-CONV-COMPARE-01
+  title: Branch comparison uses only MLS-valid bytes, retained state, decrypted payloads, or pinned policy; same-epoch key
+    excludes transport/unauthenticated data
+  kind: safety
+  statement_formal: Every value in branch comparison comes from MLS-valid bytes, retained state, decrypted app payloads, or
+    the pinned convergence policy; the same-epoch ordering key never uses transport source, relay metadata, or an unauthenticated
+    sender claim (protocol-core/convergence.md L348-L349, L378-L379).
+  owning_obligation_ids:
+  - protocol-core/convergence.md#branch-selection@L348-L349/1
+  - protocol-core/convergence.md#same-epoch-races@L378-L379/1
+  model: protocol/convergence_policy.qnt
+  property_module: properties/convergence_policy_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_CONV_COMPARE_01
+  nonvacuity_predicate: NV_P_CONV_COMPARE_01
+  nonvacuity_predicates:
+  - NV_P_CONV_COMPARE_01
+  witness_run: PropertyWitness_P_CONV_COMPARE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - compare_events
+    - used_sources
+    - uses_transport_source
+    - uses_relay_metadata
+    - uses_unauthenticated_sender
+    - compare_choice
+    - key_attempt
+    - schedules
+    scope: witness
+  assumptions:
+  - A-CONV-RULES
+  negative_control: MUT-CONV-COMPARE-01
+  expected_falsification: A comparison value comes from an unallowed source or the same-epoch ordering key uses transport
+    source, relay metadata, or an unauthenticated sender claim.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic provenance templates over allowed and disallowed sources; bounded simulation only, actual
+      bytes and relay metadata abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-CONV-APPLY-01
+  title: Selected-branch replay exposes only fully computed complete projections and never a partially applied interrupted
+    branch
+  kind: safety
+  statement_formal: Before exposing any result of selected-branch replay the client must compute the resulting canonical state,
+    dispositions, protocol gates or terminal conditions, and application effects as one complete observer projection; interrupted
+    application follows observer-atomic transitions and must not expose a partially applied branch (protocol-core/convergence.md
+    L384-L387).
+  owning_obligation_ids:
+  - protocol-core/convergence.md#applying-the-selected-branch@L384-L385/1
+  - protocol-core/convergence.md#applying-the-selected-branch@L386-L387/2
+  model: protocol/convergence_policy.qnt
+  property_module: properties/convergence_policy_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_CONV_APPLY_01
+  nonvacuity_predicate: NV_P_CONV_APPLY_01
+  nonvacuity_predicates:
+  - NV_P_CONV_APPLY_01
+  witness_run: PropertyWitness_P_CONV_APPLY_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - apply_events
+    - computed_canonical
+    - computed_dispositions
+    - computed_gates
+    - computed_effects
+    - expose_choice
+    - interrupted
+    - partially_applied
+    - schedules
+    scope: witness
+  assumptions:
+  - A-CONV-RULES
+  negative_control: MUT-CONV-APPLY-01
+  expected_falsification: A result is exposed before all projection fields are computed, or an interrupted partially applied
+    branch is exposed.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic projection/interruption templates; bounded simulation only, observer-atomic storage mechanics
+      abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-CONV-NOTIFY-01
+  title: Selected-branch notifications are well-formed and superseding an applied Commit emits invalidation naming it and
+    withdraws attributed notifications
+  kind: safety
+  statement_formal: Applying a selected branch produces well-formed application-visible state notifications for allowed changes
+    derived from selected accepted Commits; when branch selection supersedes a previously applied Commit, including the client's
+    own published and confirmed Commit, the client emits a group-state-change invalidation naming the superseded Commit and
+    withdraws every state notification attributed to that Commit (protocol-core/convergence.md L405-L406, L429-L432).
+  owning_obligation_ids:
+  - protocol-core/convergence.md#applying-the-selected-branch@L405-L406/3
+  - protocol-core/convergence.md#applying-the-selected-branch@L429-L432/4
+  model: protocol/convergence_policy.qnt
+  property_module: properties/convergence_policy_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_CONV_NOTIFY_01
+  nonvacuity_predicate: NV_P_CONV_NOTIFY_01
+  nonvacuity_predicates:
+  - NV_P_CONV_NOTIFY_01
+  witness_run: PropertyWitness_P_CONV_NOTIFY_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - notification_events
+    - supersede_events
+    - channel_has_change
+    - change_kind
+    - emitted_choice
+    - derived_from_selected_accepted_commit
+    - previously_applied
+    - own_published_confirmed
+    - superseded_commit_id
+    - attributed_notifications
+    - schedules
+    scope: witness
+  assumptions:
+  - A-CONV-RULES
+  negative_control: MUT-CONV-NOTIFY-01
+  expected_falsification: A spurious or malformed notification is emitted, or a superseded applied Commit does not emit an
+    invalidation naming it or fails to withdraw attributed notifications.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic notification and supersession templates; bounded simulation only, exact notification object
+      shape is implementation-defined upstream.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-CONV-SETTLED-VIEW-01
+  title: Once settled, visible notifications derive exactly from accepted Commits on the selected branch and losing changes
+    are not visible
+  kind: safety
+  statement_formal: Once convergence is settled, the state notifications still in effect are exactly those derivable from
+    the accepted commits on the selected branch, and a group-state change that lost branch selection must not remain visible
+    to the application as a completed change (protocol-core/convergence.md L437-L439).
+  owning_obligation_ids:
+  - protocol-core/convergence.md#applying-the-selected-branch@L437-L439/5
+  model: protocol/convergence_policy.qnt
+  property_module: properties/convergence_policy_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_CONV_SETTLED_VIEW_01
+  nonvacuity_predicate: NV_P_CONV_SETTLED_VIEW_01
+  nonvacuity_predicates:
+  - NV_P_CONV_SETTLED_VIEW_01
+  witness_run: PropertyWitness_P_CONV_SETTLED_VIEW_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - settled_view_events
+    - settled
+    - selected_notification_count
+    - visible_count_choice
+    - losing_visible_choice
+    - derived_choice
+    - schedules
+    scope: witness
+  assumptions:
+  - A-CONV-RULES
+  negative_control: MUT-CONV-SETTLED-VIEW-01
+  expected_falsification: At settlement a notification not derivable from selected accepted Commits remains visible, or a
+    losing branch change remains visible as completed.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic settled-view templates; bounded simulation only, notification presentation shape abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-CONV-LIVENESS-01
+  title: 'Bounded fair-progress model: closed input, same policy, retained state, revisited deferred work and sufficient resources
+    reach equivalent canonical state'
+  kind: safety
+  statement_formal: Given closed relevant input (finite valid selection-relevant input and authenticated dependencies), clients
+    using the same convergence policy that continue executing, retain the required state, revisit deferred work, and have
+    sufficient local resources must eventually reach equivalent canonical protocol state (protocol-core/convergence.md L24-L27).
+  owning_obligation_ids:
+  - protocol-core/convergence.md#guarantees-and-assumptions@L24-L27/2
+  model: protocol/convergence_policy.qnt
+  property_module: properties/convergence_policy_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_CONV_LIVENESS_01
+  nonvacuity_predicate: NV_P_CONV_LIVENESS_01
+  nonvacuity_predicates:
+  - NV_P_CONV_LIVENESS_01
+  witness_run: PropertyWitness_P_CONV_LIVENESS_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - liveness_events
+    - input_closed
+    - same_policy
+    - retain_required_state
+    - revisit_deferred
+    - sufficient_resources
+    - execution_steps
+    - client_a_tip
+    - client_b_tip
+    - schedules
+    scope: witness
+  assumptions:
+  - A-CONV-RULES
+  negative_control: MUT-CONV-LIVENESS-01
+  expected_falsification: Under closed input, same policy, retained state, revisited deferred work, sufficient resources and
+    fair execution, clients fail to reach equivalent canonical state.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Bounded finite-step fairness model only; does not establish unbounded liveness, which remains outside
+      bounded simulation evidence.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-RET-STORE-01
+  title: Clients retain enough state to replay candidate branches inside the rollback horizon
+  kind: safety
+  statement_formal: A client must retain enough state to replay candidate branches inside the group's rollback horizon, including
+    current tip, epochs inside max_rewind_commits, staged local Commits, and candidate parents for deferred input (protocol-core/retained-history.md
+    L14).
+  owning_obligation_ids:
+  - protocol-core/retained-history.md#retained-anchor@L14-L14/1
+  model: protocol/retained_history.qnt
+  property_module: properties/retained_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_RET_STORE_01
+  nonvacuity_predicate: NV_P_RET_STORE_01
+  nonvacuity_predicates:
+  - NV_P_RET_STORE_01
+  witness_run: PropertyWitness_P_RET_STORE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - store_events
+    - canonical_tip
+    - fork_epoch
+    - retained_anchor
+    - needs_replay_inside_horizon
+    - state_retained_choice
+    - schedules
+    scope: witness
+  assumptions:
+  - A-RET-RULES
+  negative_control: MUT-RET-STORE-01
+  expected_falsification: A branch inside the rollback horizon that needs replay is not retained enough to replay.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic retention templates over small epoch values; bounded simulation only, storage format abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-RET-MATERIAL-01
+  title: Retained cryptographic material is available only for its listed function; exporter values need in-window use or
+    on-demand derivation; no-function material is released
+  kind: safety
+  statement_formal: Retained cryptographic material remains available only for its table function; transport/feature exporter
+    values remain only while the owning use is in-window or are derived on demand from retained MLS state when needed; cryptographic
+    material with no remaining function must not remain available to protocol processing merely because a whole-state snapshot
+    stores it (protocol-core/retained-history.md L37, L43-L44).
+  owning_obligation_ids:
+  - protocol-core/retained-history.md#retained-cryptographic-material@L37-L37/1
+  - protocol-core/retained-history.md#retained-cryptographic-material@L43-L44/2
+  model: protocol/retained_history.qnt
+  property_module: properties/retained_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_RET_MATERIAL_01
+  nonvacuity_predicate: NV_P_RET_MATERIAL_01
+  nonvacuity_predicates:
+  - NV_P_RET_MATERIAL_01
+  witness_run: PropertyWitness_P_RET_MATERIAL_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - material_events
+    - material_kind
+    - function_remaining
+    - owning_use_in_window
+    - derived_from_mls_state_available
+    - needed_now
+    - snapshot_contains_material
+    - available_choice
+    - schedules
+    scope: witness
+  assumptions:
+  - A-RET-RULES
+  negative_control: MUT-RET-MATERIAL-01
+  expected_falsification: Material with no remaining function remains available to protocol processing, or an exporter value
+    remains available without in-window use or valid on-demand derivation.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic material-availability templates; bounded simulation only, physical overwrite, backups
+      and storage encryption abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-RET-LATE-01
+  title: A late Commit at or after the retained anchor may be replayed during convergence; earlier Commits are not replayed
+  kind: safety
+  statement_formal: If a late Commit's source epoch is at or after the retained anchor it may be replayed during convergence;
+    if older than the retained anchor it must receive a stale disposition reported as BeyondAnchor and is not replayed (protocol-core/retained-history.md
+    L52).
+  owning_obligation_ids:
+  - protocol-core/retained-history.md#late-commits@L52-L52/1
+  model: protocol/retained_history.qnt
+  property_module: properties/retained_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_RET_LATE_01
+  nonvacuity_predicate: NV_P_RET_LATE_01
+  nonvacuity_predicates:
+  - NV_P_RET_LATE_01
+  witness_run: PropertyWitness_P_RET_LATE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - late_replay_events
+    - source_epoch
+    - retained_anchor
+    - replay_choice
+    - schedules
+    scope: witness
+  assumptions:
+  - A-RET-RULES
+  negative_control: MUT-RET-LATE-01
+  expected_falsification: A Commit older than the retained anchor is permitted to replay, or an at-or-after-anchor Commit
+    cannot be replayed.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic late-replay templates; bounded simulation only, transport timing abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-RET-FUTURE-01
+  title: A future-epoch application message may remain deferred until a decrypting branch is selected or until expiry, never
+    delivered early
+  kind: safety
+  statement_formal: An MLS application message for a future candidate epoch may remain deferred until convergence selects
+    a branch that can decrypt its Marmot app payload or until the message expires, and is not delivered before then (protocol-core/retained-history.md
+    L81-L82).
+  owning_obligation_ids:
+  - protocol-core/retained-history.md#app-payload-retention@L81-L82/2
+  model: protocol/retained_history.qnt
+  property_module: properties/retained_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_RET_FUTURE_01
+  nonvacuity_predicate: NV_P_RET_FUTURE_01
+  nonvacuity_predicates:
+  - NV_P_RET_FUTURE_01
+  witness_run: PropertyWitness_P_RET_FUTURE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - future_events
+    - message_epoch
+    - canonical_tip
+    - selected_branch_decrypts
+    - expired
+    - deliver_choice
+    - schedules
+    scope: witness
+  assumptions:
+  - A-RET-RULES
+  negative_control: MUT-RET-FUTURE-01
+  expected_falsification: A future-epoch application message is delivered without a selected branch decrypting it or while
+    expired.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic future-epoch delivery templates; bounded simulation only, actual MLS decryption abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-RET-PRUNE-01
+  title: Pruning may remove only horizon-old state after a settled selected branch, never state needed by active lifecycles,
+    and releases reached-condition material
+  kind: safety
+  statement_formal: After convergence reaches a settled selected branch a client may prune retained states older than the
+    rollback horizon; pruning must not remove retained state still needed to resolve an active PendingPublish, Merging, Recovering,
+    or Unrecoverable state; when a retained state or app-payload epoch whose release condition has been reached is pruned,
+    the client must also release the corresponding cryptographic material (protocol-core/retained-history.md L91-L92, L94-L95,
+    L97-L98).
+  owning_obligation_ids:
+  - protocol-core/retained-history.md#pruning@L91-L92/1
+  - protocol-core/retained-history.md#pruning@L94-L95/2
+  - protocol-core/retained-history.md#pruning@L97-L98/3
+  model: protocol/retained_history.qnt
+  property_module: properties/retained_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_RET_PRUNE_01
+  nonvacuity_predicate: NV_P_RET_PRUNE_01
+  nonvacuity_predicates:
+  - NV_P_RET_PRUNE_01
+  witness_run: PropertyWitness_P_RET_PRUNE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - prune_events
+    - settled_selected_branch
+    - state_older_than_horizon
+    - needed_for_active_state
+    - active_lifecycle
+    - prune_choice
+    - crypto_release_choice
+    - release_condition_reached
+    - schedules
+    scope: witness
+  assumptions:
+  - A-RET-RULES
+  negative_control: MUT-RET-PRUNE-01
+  expected_falsification: State is pruned before a settled selected branch or while inside the horizon or needed for an active
+    lifecycle, or pruning fails to release material whose release condition is reached.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic pruning templates; bounded simulation only, storage erasure and background pruning schedule
+      abstracted.
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer

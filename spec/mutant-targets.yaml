@@ -1814,3 +1814,193 @@ mutants:
   patches:
   - search: "  pure def removedPresentRemoved(x: RemovedInput): bool = removedEvidencePresent(x)"
     replace: "  pure def removedPresentRemoved(x: RemovedInput): bool = true"
+
+- mutant_id: MUT-CONV-POLICY-01
+  target_model: protocol/convergence_policy.qnt
+  mutation: "Accept any convergence policy input including wrong v1 constants and future policies whose override depth exceeds max_rewind_commits."
+  expected_violating_property: P-CONV-POLICY-01
+  expected_counterexample_class: "A wrong v1 constant or an over-bound witness override depth is accepted"
+  must_be_killed: true
+  patches:
+  - search: "  pure def policyAccepted(x: PolicyInput): bool =\n    if (x.v1_policy) policyExactV1(x) else policyDepthBound(x)"
+    replace: "  pure def policyAccepted(x: PolicyInput): bool =\n    true"
+
+- mutant_id: MUT-CONV-ELIGIBLE-01
+  target_model: protocol/convergence_policy.qnt
+  mutation: "Ignore the rollback-horizon bound when deciding branch eligibility."
+  expected_violating_property: P-CONV-ELIGIBLE-01
+  expected_counterexample_class: "A branch forked outside max_rewind_commits from the fixed pass base is selected"
+  must_be_killed: true
+  patches:
+  - search: "  pure def eligibilitySelectionAllowed(x: EligibilityInput): bool =\n    eligibilityWithinHorizon(x) and eligibilityAnchorSatisfied(x)"
+    replace: "  pure def eligibilitySelectionAllowed(x: EligibilityInput): bool =\n    eligibilityAnchorSatisfied(x)"
+
+- mutant_id: MUT-CONV-SETTLE-01
+  target_model: protocol/convergence_policy.qnt
+  mutation: "Extend the absolute pass deadline when later input arrives."
+  expected_violating_property: P-CONV-SETTLE-01
+  expected_counterexample_class: "The absolute convergence pass deadline is extended by later input"
+  must_be_killed: true
+  patches:
+  - search: "  pure def settleDeadline(x: SettleInput): int =\n    x.pass_start_ms + 5000"
+    replace: "  pure def settleDeadline(x: SettleInput): int =\n    if (x.input_extends_deadline) x.pass_start_ms + 6000 else x.pass_start_ms + 5000"
+
+- mutant_id: MUT-CONV-ADMIT-01
+  target_model: protocol/convergence_policy.qnt
+  mutation: "Admit inbound input into a new pass while lifecycle is PendingPublish or Merging."
+  expected_violating_property: P-CONV-ADMIT-01
+  expected_counterexample_class: "Input is admitted during PendingPublish or Merging"
+  must_be_killed: true
+  patches:
+  - search: "  pure def admitAllowed(x: AdmitInput): bool =\n    x.admit_attempt and not(x.lifecycle == PendingPublish) and not(x.lifecycle == Merging)"
+    replace: "  pure def admitAllowed(x: AdmitInput): bool =\n    x.admit_attempt"
+
+- mutant_id: MUT-CONV-RESOLVE-01
+  target_model: protocol/convergence_policy.qnt
+  mutation: "Start another pass before deterministic resolution of the immutable frozen batch is complete."
+  expected_violating_property: P-CONV-RESOLVE-01
+  expected_counterexample_class: "A new pass starts while resolution of the frozen batch is incomplete or the batch is not immutable"
+  must_be_killed: true
+  patches:
+  - search: "  pure def resolveNextPassAllowed(x: ResolveInput): bool =\n    x.resolution_complete and x.batch_immutable"
+    replace: "  pure def resolveNextPassAllowed(x: ResolveInput): bool =\n    true"
+
+- mutant_id: MUT-CONV-ABANDON-01
+  target_model: protocol/convergence_policy.qnt
+  mutation: "Discard an input when abandoning a wholly unapplied frozen batch after interruption."
+  expected_violating_property: P-CONV-ABANDON-01
+  expected_counterexample_class: "Abandonment discards an input instead of admitting every still-eligible input to a later pass"
+  must_be_killed: true
+  patches:
+  - search: "  pure def abandonDiscarded(x: AbandonInput): bool = false"
+    replace: "  pure def abandonDiscarded(x: AbandonInput): bool = x.discard_choice"
+
+- mutant_id: MUT-CONV-NO-TUNING-01
+  target_model: protocol/convergence_policy.qnt
+  mutation: "Permit timer tuning or pass partitioning to resolve a deterministic difference left open."
+  expected_violating_property: P-CONV-NO-TUNING-01
+  expected_counterexample_class: "Timer tuning or pass partitioning changes the selected result while a deterministic difference is open"
+  must_be_killed: true
+  patches:
+  - search: "  pure def tuningPermitted(x: TuningInput): bool =\n    not(x.difference_open and tuningBlockedKind(x))"
+    replace: "  pure def tuningPermitted(x: TuningInput): bool =\n    true"
+
+- mutant_id: MUT-CONV-PREPARE-01
+  target_model: protocol/convergence_policy.qnt
+  mutation: "Give a queued eligible intent a preparation attempt even when the pass did not settle in Stable."
+  expected_violating_property: P-CONV-PREPARE-01
+  expected_counterexample_class: "A preparation attempt is given for an eligible intent while the pass is not settled Stable"
+  must_be_killed: true
+  patches:
+  - search: "  pure def prepareAttemptGiven(x: PrepareInput): bool =\n    x.settled_stable and prepareEligible(x) and x.queued_inbound"
+    replace: "  pure def prepareAttemptGiven(x: PrepareInput): bool =\n    prepareEligible(x) and x.queued_inbound"
+
+- mutant_id: MUT-CONV-CANDIDATE-01
+  target_model: protocol/convergence_policy.qnt
+  mutation: "Create a candidate edge even when the resulting state fails Marmot component invariants."
+  expected_violating_property: P-CONV-CANDIDATE-01
+  expected_counterexample_class: "A candidate edge failing component invariants is created"
+  must_be_killed: true
+  patches:
+  - search: "  pure def candidateEdgeCreated(x: CandidateInvariantInput): bool =\n    x.create_choice and x.component_invariants_hold"
+    replace: "  pure def candidateEdgeCreated(x: CandidateInvariantInput): bool =\n    x.create_choice"
+
+- mutant_id: MUT-CONV-COMPARE-01
+  target_model: protocol/convergence_policy.qnt
+  mutation: "Accept branch comparison values from any source, including transport arrival metadata."
+  expected_violating_property: P-CONV-COMPARE-01
+  expected_counterexample_class: "A comparison value from an unallowed source is accepted"
+  must_be_killed: true
+  patches:
+  - search: "  pure def compareSourcesAllowed(x: CompareInput): bool =\n    x.used_sources.subseteq(Set(\"mls_valid_bytes\", \"retained_state\", \"decrypted_payload\", \"pinned_policy\"))"
+    replace: "  pure def compareSourcesAllowed(x: CompareInput): bool =\n    true"
+
+- mutant_id: MUT-CONV-APPLY-01
+  target_model: protocol/convergence_policy.qnt
+  mutation: "Expose a partially applied branch after an interrupted selected-branch replay."
+  expected_violating_property: P-CONV-APPLY-01
+  expected_counterexample_class: "An interrupted partially applied selected branch is exposed to the application"
+  must_be_killed: true
+  patches:
+  - search: "  pure def applyExposureAllowed(x: ApplyInput): bool =\n    x.expose_choice and applyComputedAll(x) and not(x.interrupted and x.partially_applied)"
+    replace: "  pure def applyExposureAllowed(x: ApplyInput): bool =\n    x.expose_choice and applyComputedAll(x)"
+
+- mutant_id: MUT-CONV-NOTIFY-01
+  target_model: protocol/convergence_policy.qnt
+  mutation: "Fail to withdraw state notifications attributed to a superseded previously applied Commit."
+  expected_violating_property: P-CONV-NOTIFY-01
+  expected_counterexample_class: "Supersession emits invalidation but does not withdraw all notifications attributed to the superseded Commit"
+  must_be_killed: true
+  patches:
+  - search: "  pure def supersedeWithdrawsAll(x: SupersedeInput): bool =\n    supersedeInvalidationRequired(x) or x.withdraw_attributed_choice"
+    replace: "  pure def supersedeWithdrawsAll(x: SupersedeInput): bool =\n    x.withdraw_attributed_choice"
+
+- mutant_id: MUT-CONV-SETTLED-VIEW-01
+  target_model: protocol/convergence_policy.qnt
+  mutation: "Keep a losing branch state notification visible after convergence settles."
+  expected_violating_property: P-CONV-SETTLED-VIEW-01
+  expected_counterexample_class: "A losing branch group-state change remains visible after settlement"
+  must_be_killed: true
+  patches:
+  - search: "  pure def settledViewLosingVisible(x: SettledViewInput): bool =\n    if (x.settled) false else x.losing_visible_choice"
+    replace: "  pure def settledViewLosingVisible(x: SettledViewInput): bool =\n    x.losing_visible_choice"
+
+- mutant_id: MUT-CONV-LIVENESS-01
+  target_model: protocol/convergence_policy.qnt
+  mutation: "Fail to advance one client to equivalent canonical state under closed input and fair execution."
+  expected_violating_property: P-CONV-LIVENESS-01
+  expected_counterexample_class: "Clients under closed input, same policy, retained state, revisited deferred work and sufficient resources fail to reach equivalent canonical state"
+  must_be_killed: true
+  patches:
+  - search: "  pure def livenessClientBAfter(x: LivenessInput): int =\n    if (livenessConditions(x) and livenessFairComplete(x)) 9 else x.client_b_tip"
+    replace: "  pure def livenessClientBAfter(x: LivenessInput): int =\n    x.client_b_tip"
+
+- mutant_id: MUT-RET-STORE-01
+  target_model: protocol/retained_history.qnt
+  mutation: "Do not force sufficient retained state for candidate branches that need replay inside the rollback horizon."
+  expected_violating_property: P-RET-STORE-01
+  expected_counterexample_class: "A branch inside the rollback horizon needing replay is not retained enough"
+  must_be_killed: true
+  patches:
+  - search: "  pure def storeRetainedEnough(x: StoreInput): bool =\n    if (storeNeedsRetention(x)) true else x.state_retained_choice"
+    replace: "  pure def storeRetainedEnough(x: StoreInput): bool =\n    x.state_retained_choice"
+
+- mutant_id: MUT-RET-MATERIAL-01
+  target_model: protocol/retained_history.qnt
+  mutation: "Make retained cryptographic material available to protocol processing merely because a whole-state snapshot stores it."
+  expected_violating_property: P-RET-MATERIAL-01
+  expected_counterexample_class: "Material with no remaining function remains available to protocol processing"
+  must_be_killed: true
+  patches:
+  - search: "  pure def materialAvailable(x: MaterialInput): bool =\n    x.available_choice and materialUsable(x)"
+    replace: "  pure def materialAvailable(x: MaterialInput): bool =\n    x.available_choice"
+
+- mutant_id: MUT-RET-LATE-01
+  target_model: protocol/retained_history.qnt
+  mutation: "Permit replay of a late Commit whose source epoch is older than the retained anchor."
+  expected_violating_property: P-RET-LATE-01
+  expected_counterexample_class: "A Commit older than the retained anchor is permitted to replay"
+  must_be_killed: true
+  patches:
+  - search: "  pure def lateReplayPermitted(x: LateReplayInput): bool =\n    x.replay_choice and lateReplayEligible(x)"
+    replace: "  pure def lateReplayPermitted(x: LateReplayInput): bool =\n    x.replay_choice"
+
+- mutant_id: MUT-RET-FUTURE-01
+  target_model: protocol/retained_history.qnt
+  mutation: "Deliver a future-epoch application message before a selected branch can decrypt it."
+  expected_violating_property: P-RET-FUTURE-01
+  expected_counterexample_class: "A future-epoch application message is delivered without a decrypting selected branch"
+  must_be_killed: true
+  patches:
+  - search: "  pure def futureDelivered(x: FutureInput): bool =\n    x.deliver_choice and not(x.expired) and\n      (not(futureIsFuture(x)) or x.selected_branch_decrypts)"
+    replace: "  pure def futureDelivered(x: FutureInput): bool =\n    x.deliver_choice and not(x.expired)"
+
+- mutant_id: MUT-RET-PRUNE-01
+  target_model: protocol/retained_history.qnt
+  mutation: "Prune retained state without releasing cryptographic material whose release condition has been reached."
+  expected_violating_property: P-RET-PRUNE-01
+  expected_counterexample_class: "Pruning fails to release reach-condition cryptographic material"
+  must_be_killed: true
+  patches:
+  - search: "  pure def pruneCryptoReleased(x: PruneInput): bool =\n    if (pruneApplied(x) and x.release_condition_reached) true else x.crypto_release_choice"
+    replace: "  pure def pruneCryptoReleased(x: PruneInput): bool =\n    x.crypto_release_choice"

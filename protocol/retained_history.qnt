@@ -17,6 +17,77 @@ module retained_history {
   type HistAppMsg = { id: int, mls_epoch: int }
   type HistWitness = { id: int, mls_epoch: int, candidate_tip: int, fork_epoch: int, counted: bool }
 
+  // retained-history.md L14-98 event-template inputs/records.
+  type StoreInput = {
+    canonical_tip: int,
+    fork_epoch: int,
+    retained_anchor: int,
+    needs_replay_inside_horizon: bool,
+    state_retained_choice: bool
+  }
+  type StoreEvent = {
+    input: StoreInput,
+    within_horizon: bool,
+    needed: bool,
+    retained_enough: bool,
+    replayable: bool
+  }
+  type MaterialInput = {
+    material_kind: str,
+    function_remaining: bool,
+    owning_use_in_window: bool,
+    derived_from_mls_state_available: bool,
+    needed_now: bool,
+    snapshot_contains_material: bool,
+    available_choice: bool
+  }
+  type MaterialEvent = {
+    input: MaterialInput,
+    retention_permitted: bool,
+    available_to_processing: bool,
+    release_required: bool
+  }
+  type LateReplayInput = {
+    source_epoch: int,
+    retained_anchor: int,
+    replay_choice: bool
+  }
+  type LateReplayEvent = {
+    input: LateReplayInput,
+    source_at_or_after_anchor: bool,
+    replay_permitted: bool
+  }
+  type FutureInput = {
+    message_epoch: int,
+    canonical_tip: int,
+    selected_branch_decrypts: bool,
+    expired: bool,
+    deliver_choice: bool
+  }
+  type FutureEvent = {
+    input: FutureInput,
+    is_future_epoch: bool,
+    deferred: bool,
+    delivered: bool,
+    expired: bool
+  }
+  type PruneInput = {
+    settled_selected_branch: bool,
+    state_older_than_horizon: bool,
+    needed_for_active_state: bool,
+    active_lifecycle: int,
+    prune_choice: bool,
+    crypto_release_choice: bool,
+    release_condition_reached: bool
+  }
+  type PruneEvent = {
+    input: PruneInput,
+    eligible_for_pruning: bool,
+    blocked_by_active_state: bool,
+    pruned: bool,
+    crypto_released: bool
+  }
+
   type RetState = {
     anchor: int,
     // convergence.md L261-262: snapshot of the canonical epoch when the pass starts;
@@ -39,6 +110,11 @@ module retained_history {
     expired: Set[int],
     deliveredRefTip: int -> int,
     witnesses: int -> HistWitness,
+    store_events: List[StoreEvent],
+    material_events: List[MaterialEvent],
+    late_replay_events: List[LateReplayEvent],
+    future_events: List[FutureEvent],
+    prune_events: List[PruneEvent],
     nextId: int
   }
 
@@ -106,7 +182,9 @@ module retained_history {
       anchor: 1, pass_open: false, pass_base: 6, canonical_tip: 6, lifecycle: Stable,
       tip_when_unrecoverable: -1,
       commits: Map(), deferred: Set(), stale: Set(), dispositions: Map(), categories: Map(), eval_base: Map(),
-      appMsgs: Map(), delivered: Set(), expired: Set(), deliveredRefTip: Map(), witnesses: Map(), nextId: 100
+      appMsgs: Map(), delivered: Set(), expired: Set(), deliveredRefTip: Map(), witnesses: Map(),
+      store_events: List(), material_events: List(), late_replay_events: List(),
+      future_events: List(), prune_events: List(), nextId: 100
     }
   }
 
@@ -205,6 +283,184 @@ module retained_history {
     }
   }
 
+  // ---- retained-history event-template rules (L14-L98) ----
+
+  pure def storeWithinHorizon(x: StoreInput): bool =
+    x.canonical_tip - x.fork_epoch <= 5 and x.fork_epoch >= x.retained_anchor
+
+  pure def storeNeedsRetention(x: StoreInput): bool =
+    x.needs_replay_inside_horizon and storeWithinHorizon(x)
+
+  pure def storeRetainedEnough(x: StoreInput): bool =
+    if (storeNeedsRetention(x)) true else x.state_retained_choice
+
+  pure def materialUsable(x: MaterialInput): bool =
+    if (x.material_kind == "exporter_stored") x.owning_use_in_window
+    else if (x.material_kind == "exporter_derived_on_demand")
+      x.derived_from_mls_state_available and x.needed_now
+    else x.function_remaining
+
+  pure def materialAvailable(x: MaterialInput): bool =
+    x.available_choice and materialUsable(x)
+
+  pure def lateReplayEligible(x: LateReplayInput): bool =
+    x.source_epoch >= x.retained_anchor
+
+  pure def lateReplayPermitted(x: LateReplayInput): bool =
+    x.replay_choice and lateReplayEligible(x)
+
+  pure def futureIsFuture(x: FutureInput): bool =
+    x.message_epoch > x.canonical_tip
+
+  pure def futureDeferred(x: FutureInput): bool =
+    futureIsFuture(x) and not(x.selected_branch_decrypts) and not(x.expired)
+
+  pure def futureDelivered(x: FutureInput): bool =
+    x.deliver_choice and not(x.expired) and
+      (not(futureIsFuture(x)) or x.selected_branch_decrypts)
+
+  pure def pruneActiveLifecycle(x: PruneInput): bool =
+    x.active_lifecycle == PendingPublish or x.active_lifecycle == Merging or
+      x.active_lifecycle == Recovering or x.active_lifecycle == Unrecoverable
+
+  pure def pruneBlocked(x: PruneInput): bool =
+    x.needed_for_active_state or pruneActiveLifecycle(x)
+
+  pure def pruneEligible(x: PruneInput): bool =
+    x.settled_selected_branch and x.state_older_than_horizon and not(pruneBlocked(x))
+
+  pure def pruneApplied(x: PruneInput): bool =
+    x.prune_choice and pruneEligible(x)
+
+  pure def pruneCryptoReleased(x: PruneInput): bool =
+    if (pruneApplied(x) and x.release_condition_reached) true else x.crypto_release_choice
+
+  pure val StoreChoices: List[StoreInput] = List(
+    { canonical_tip: 6, fork_epoch: 1, retained_anchor: 1, needs_replay_inside_horizon: true, state_retained_choice: false },
+    { canonical_tip: 6, fork_epoch: 0, retained_anchor: 1, needs_replay_inside_horizon: true, state_retained_choice: false },
+    { canonical_tip: 6, fork_epoch: 5, retained_anchor: 6, needs_replay_inside_horizon: true, state_retained_choice: false },
+    { canonical_tip: 6, fork_epoch: 6, retained_anchor: 1, needs_replay_inside_horizon: false, state_retained_choice: true },
+    { canonical_tip: 9, fork_epoch: 4, retained_anchor: 2, needs_replay_inside_horizon: true, state_retained_choice: true }
+  )
+
+  pure val MaterialChoices: List[MaterialInput] = List(
+    { material_kind: "candidate", function_remaining: true, owning_use_in_window: false, derived_from_mls_state_available: false, needed_now: false, snapshot_contains_material: true, available_choice: true },
+    { material_kind: "candidate", function_remaining: false, owning_use_in_window: false, derived_from_mls_state_available: false, needed_now: false, snapshot_contains_material: true, available_choice: true },
+    { material_kind: "app_payload", function_remaining: false, owning_use_in_window: false, derived_from_mls_state_available: false, needed_now: false, snapshot_contains_material: true, available_choice: true },
+    { material_kind: "exporter_stored", function_remaining: false, owning_use_in_window: true, derived_from_mls_state_available: false, needed_now: false, snapshot_contains_material: true, available_choice: true },
+    { material_kind: "exporter_stored", function_remaining: false, owning_use_in_window: false, derived_from_mls_state_available: true, needed_now: true, snapshot_contains_material: true, available_choice: true },
+    { material_kind: "exporter_derived_on_demand", function_remaining: false, owning_use_in_window: false, derived_from_mls_state_available: true, needed_now: true, snapshot_contains_material: false, available_choice: true },
+    { material_kind: "exporter_derived_on_demand", function_remaining: false, owning_use_in_window: false, derived_from_mls_state_available: true, needed_now: false, snapshot_contains_material: false, available_choice: true },
+    { material_kind: "exporter_derived_on_demand", function_remaining: false, owning_use_in_window: false, derived_from_mls_state_available: false, needed_now: true, snapshot_contains_material: false, available_choice: true }
+  )
+
+  pure val LateReplayChoices: List[LateReplayInput] = List(
+    { source_epoch: 5, retained_anchor: 1, replay_choice: true },
+    { source_epoch: 0, retained_anchor: 1, replay_choice: true },
+    { source_epoch: 1, retained_anchor: 1, replay_choice: true },
+    { source_epoch: 2, retained_anchor: 1, replay_choice: false }
+  )
+
+  pure val FutureChoices: List[FutureInput] = List(
+    { message_epoch: 9, canonical_tip: 6, selected_branch_decrypts: false, expired: false, deliver_choice: true },
+    { message_epoch: 9, canonical_tip: 6, selected_branch_decrypts: true, expired: false, deliver_choice: true },
+    { message_epoch: 9, canonical_tip: 6, selected_branch_decrypts: false, expired: true, deliver_choice: false },
+    { message_epoch: 4, canonical_tip: 6, selected_branch_decrypts: false, expired: false, deliver_choice: true },
+    { message_epoch: 6, canonical_tip: 6, selected_branch_decrypts: false, expired: false, deliver_choice: true },
+    { message_epoch: 9, canonical_tip: 6, selected_branch_decrypts: false, expired: false, deliver_choice: false }
+  )
+
+  pure val PruneChoices: List[PruneInput] = List(
+    { settled_selected_branch: true, state_older_than_horizon: true, needed_for_active_state: false, active_lifecycle: Stable, prune_choice: true, crypto_release_choice: false, release_condition_reached: true },
+    { settled_selected_branch: false, state_older_than_horizon: true, needed_for_active_state: false, active_lifecycle: Stable, prune_choice: true, crypto_release_choice: false, release_condition_reached: true },
+    { settled_selected_branch: true, state_older_than_horizon: false, needed_for_active_state: false, active_lifecycle: Stable, prune_choice: true, crypto_release_choice: false, release_condition_reached: true },
+    { settled_selected_branch: true, state_older_than_horizon: true, needed_for_active_state: true, active_lifecycle: Stable, prune_choice: true, crypto_release_choice: false, release_condition_reached: true },
+    { settled_selected_branch: true, state_older_than_horizon: true, needed_for_active_state: false, active_lifecycle: PendingPublish, prune_choice: true, crypto_release_choice: false, release_condition_reached: true },
+    { settled_selected_branch: true, state_older_than_horizon: true, needed_for_active_state: false, active_lifecycle: Merging, prune_choice: true, crypto_release_choice: false, release_condition_reached: true },
+    { settled_selected_branch: true, state_older_than_horizon: true, needed_for_active_state: false, active_lifecycle: Recovering, prune_choice: true, crypto_release_choice: false, release_condition_reached: true },
+    { settled_selected_branch: true, state_older_than_horizon: true, needed_for_active_state: false, active_lifecycle: Unrecoverable, prune_choice: true, crypto_release_choice: false, release_condition_reached: true },
+    { settled_selected_branch: true, state_older_than_horizon: true, needed_for_active_state: false, active_lifecycle: Stable, prune_choice: false, crypto_release_choice: false, release_condition_reached: true }
+  )
+
+  action attemptStore(x: StoreInput): bool = {
+    val ev: StoreEvent = {
+      input: x,
+      within_horizon: storeWithinHorizon(x),
+      needed: storeNeedsRetention(x),
+      retained_enough: storeRetainedEnough(x),
+      replayable: storeRetainedEnough(x)
+    }
+    all { s' = s.with("store_events", s.store_events.append(ev)) }
+  }
+
+  action attemptMaterial(x: MaterialInput): bool = {
+    val usable = materialUsable(x)
+    val ev: MaterialEvent = {
+      input: x,
+      retention_permitted: usable,
+      available_to_processing: materialAvailable(x),
+      release_required: not(usable)
+    }
+    all { s' = s.with("material_events", s.material_events.append(ev)) }
+  }
+
+  action attemptLateReplay(x: LateReplayInput): bool = {
+    val ev: LateReplayEvent = {
+      input: x,
+      source_at_or_after_anchor: lateReplayEligible(x),
+      replay_permitted: lateReplayPermitted(x)
+    }
+    all { s' = s.with("late_replay_events", s.late_replay_events.append(ev)) }
+  }
+
+  action attemptFuture(x: FutureInput): bool = {
+    val ev: FutureEvent = {
+      input: x,
+      is_future_epoch: futureIsFuture(x),
+      deferred: futureDeferred(x),
+      delivered: futureDelivered(x),
+      expired: x.expired
+    }
+    all { s' = s.with("future_events", s.future_events.append(ev)) }
+  }
+
+  action attemptPrune(x: PruneInput): bool = {
+    val eligible = pruneEligible(x)
+    val ev: PruneEvent = {
+      input: x,
+      eligible_for_pruning: eligible,
+      blocked_by_active_state: pruneBlocked(x),
+      pruned: pruneApplied(x),
+      crypto_released: pruneCryptoReleased(x)
+    }
+    all { s' = s.with("prune_events", s.prune_events.append(ev)) }
+  }
+
+  action randomStore = {
+    nondet i = 0.to(StoreChoices.length() - 1).oneOf()
+    all { attemptStore(StoreChoices.nth(i)) }
+  }
+
+  action randomMaterial = {
+    nondet i = 0.to(MaterialChoices.length() - 1).oneOf()
+    all { attemptMaterial(MaterialChoices.nth(i)) }
+  }
+
+  action randomLateReplay = {
+    nondet i = 0.to(LateReplayChoices.length() - 1).oneOf()
+    all { attemptLateReplay(LateReplayChoices.nth(i)) }
+  }
+
+  action randomFuture = {
+    nondet i = 0.to(FutureChoices.length() - 1).oneOf()
+    all { attemptFuture(FutureChoices.nth(i)) }
+  }
+
+  action randomPrune = {
+    nondet i = 0.to(PruneChoices.length() - 1).oneOf()
+    all { attemptPrune(PruneChoices.nth(i)) }
+  }
+
   action addRandomCommit = {
     nondet sourceEp = Set(0, 2, 4, 5, 6, 7, 9).oneOf()
     nondet forkEp = Set(0, 1, 3, 5, 6, 7).oneOf()
@@ -234,7 +490,12 @@ module retained_history {
       supplyParent(id),
       all { s.nextId < 700, addAppMsg({ id: s.nextId, mls_epoch: ep }) },
       deliverMsg(id),
-      all { s.nextId < 800, recordWitness({ id: s.nextId, mls_epoch: mlsEp, candidate_tip: candidateTip, fork_epoch: forkEp, counted: false }) }
+      all { s.nextId < 800, recordWitness({ id: s.nextId, mls_epoch: mlsEp, candidate_tip: candidateTip, fork_epoch: forkEp, counted: false }) },
+      randomStore,
+      randomMaterial,
+      randomLateReplay,
+      randomFuture,
+      randomPrune
     }
   }
 }

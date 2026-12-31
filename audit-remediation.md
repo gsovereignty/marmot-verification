@@ -824,3 +824,76 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
 - 370 `verified` normative obligations still have no owning property (area 7
   continues with the remaining convergence and retained-history obligations, then
   the application-message/encoding/wire/component/feature/transport areas).
+
+
+### Work item 9: remaining convergence and retained-history rules
+
+**Changes**
+
+- Added `protocol/convergence_policy.qnt` with an event-sourced convergence-policy
+  slice over 17 recorded event lists (policy constants/depth bound, eligibility
+  horizon/anchor, quiescence and absolute pass deadline/lifecycle change,
+  lifecycle admission gating and linear/divergent pass behavior, fixed-point
+  resolution/yield, interruption abandonment, timer-tuning prohibition,
+  queued-intent preparation, candidate auth/invariants/parent metadata,
+  comparison provenance and same-epoch key, application exposure/interruption
+  atomicity, notification emission, superseded-commit invalidation, settled
+  notification view, and bounded fair progress).
+- Added 14 safety properties (`P-CONV-POLICY-01`, `P-CONV-ELIGIBLE-01`,
+  `P-CONV-SETTLE-01`, `P-CONV-ADMIT-01`, `P-CONV-RESOLVE-01`,
+  `P-CONV-ABANDON-01`, `P-CONV-NO-TUNING-01`, `P-CONV-PREPARE-01`,
+  `P-CONV-CANDIDATE-01`, `P-CONV-COMPARE-01`, `P-CONV-APPLY-01`,
+  `P-CONV-NOTIFY-01`, `P-CONV-SETTLED-VIEW-01`, `P-CONV-LIVENESS-01`) in
+  `properties/convergence_policy_properties.qnt` with non-vacuity predicates and
+  witness runs covering 29 previously unowned convergence obligations; the
+  remaining 4 unowned clauses map to existing properties
+  (`P-RET-APPWIN-01` for the app-payload window, `P-WIT-QUORUM-01` for
+  independent per-epoch witness evaluation, and `P-RET-ANCHOR-01` for missing
+  retained anchor reporting and unchanged canonical state). All 45 verified
+  obligations of `protocol-core/convergence.md` are now owned.
+- Extended `protocol/retained_history.qnt` with a 5-event-list rules slice
+  (retained-state sufficiency, cryptographic material table availability/release,
+  late replay at/after anchor, future-epoch app-message deferral, pruning and
+  crypto release) and added 5 properties (`P-RET-STORE-01`,
+  `P-RET-MATERIAL-01`, `P-RET-LATE-01`, `P-RET-FUTURE-01`,
+  `P-RET-PRUNE-01`) in `properties/retained_properties.qnt`; the ninth
+  previously unowned clause (missing retained state reporting and Unrecoverable
+  move) maps to existing `P-RET-ANCHOR-01`. All 11 verified obligations of
+  `protocol-core/retained-history.md` are now owned.
+- Added assumptions `A-CONV-RULES` and `A-RET-RULES` with upstream citations;
+  added the `convergence_policy` bounds entry, extended the
+  `retained_history` bounds property list and abstraction note, and regenerated
+  `tla/generated/convergence_policy.tla` and
+  `tla/generated/retained_history.tla`.
+- Attached all 42 newly owned verified obligations in
+  `spec/obligations-triage.yaml`; regenerated `spec/obligations.yaml`,
+  `spec/properties.yaml` ownership, `spec/claims.yaml` and the affected
+  regression record `conformance/corpus/regressions/REG-M-10.json`.
+- Added 19 primary mutants (`MUT-CONV-*` and `MUT-RET-*`) to
+  `spec/mutant-targets.yaml`; regenerated `reports/coverage-report.md`.
+
+**Validation state**
+
+- `quint typecheck` passed for both changed/new models and property modules; all
+  14 new convergence witness runs and all 9 retained-history witness runs pass.
+- `generate_spec_artifacts.py`: verified obligations 665, owned by property 337
+  (was 295; +42), normatively uncovered 0.
+- `property_checks.py --json`: ok, 0 errors (209 properties, 205 active, 208
+  mutants, 35 negative controls). `validate_bounds.py --json`: ok, 19 models,
+  206 mapped properties. `model_typecheck.py --json`: ok.
+- `generate_tla.py --check`: 19/19 generated, no drift.
+  `generate_scenarios.py --check` / `generate_regressions.py --check`: no drift.
+- Bounded simulation (`quint run --max-samples 2000 --max-steps 20`, seeds 7, 11,
+  20261231) over the 14 new convergence properties and 5 new retained-history
+  properties with their 19 non-vacuity predicates: 114 predicate/seed runs, 0
+  property violations, 0 unreached non-vacuity predicates.
+- `mutation_gate.py --json --jobs 8 --timeout 60`: passed, all 208 mutants killed
+  (206 property mutants + 2 model-repair controls), 0 survived. Full
+  `invariant_checks.py` is re-run at the Phase 3 exit gate and as part of the final
+  verify.
+
+**Not done in this work item**
+
+- 328 `verified` normative obligations still have no owning property (area 8
+  continues with application-message/encoding/wire/component/feature/transport
+  areas).
