@@ -523,7 +523,8 @@ def execute_check(root: Path, spec: dict, baseline: dict, inputs: dict, inputs_d
             elif kind == "conformance-corpus":
                 extra_ok = (obj.get("count") or 0) >= 100 and isinstance(obj.get("corpus_digest"), str)
             elif kind == "regression-ledger":
-                extra_ok = ((obj.get("regressions") or 0) >= 22
+                # 21 since REG-P-04 was withdrawn with the manufactured AMB-FORK-01 ambiguity.
+                extra_ok = ((obj.get("regressions") or 0) >= 21
                             and (obj.get("negative_controls") or 0) >= 20
                             and (obj.get("trace_pairs") or 0) >= 18)
             outcome = "passed" if (obj.get("ok") is True and r.get("exit_code") == 0 and extra_ok) else "failed"
