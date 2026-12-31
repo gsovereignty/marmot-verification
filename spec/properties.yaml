@@ -5334,3 +5334,1040 @@ properties:
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
+- property_id: P-DUR-FACTS-01
+  title: Needed protocol facts are retained or reconstructed and unneeded facts may be released
+  kind: safety
+  statement_formal: For every retained group, facts still needed to continue the protocol are retained or reconstructible
+    without changing the result; a fact is released only when not needed by the current or future protocol decision, and restart
+    does not shorten retention conditions.
+  owning_obligation_ids:
+  - protocol-core/durability.md#recoverable-protocol-facts@L23-L24/1
+  - protocol-core/durability.md#recoverable-protocol-facts@L50-L51/2
+  model: protocol/durability.qnt
+  property_module: properties/durability_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DUR_FACTS_01
+  nonvacuity_predicate: NV_P_DUR_FACTS_01
+  nonvacuity_predicates:
+  - NV_P_DUR_FACTS_01
+  witness_run: PropertyWitness_P_DUR_FACTS_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - fact_events
+    - fact_kind
+    - needed_by_future
+    - retained_or_reconstructible
+    - release_requested
+    - schedules
+    scope: witness
+  assumptions:
+  - A-DURABILITY
+  negative_control: MUT-DUR-FACTS-01
+  expected_falsification: A needed fact is released or continuation proceeds without the required retained/reconstructible
+    fact.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
+      blocking, publish and convergence interruption boundaries, observer-atomic transitions, missing/corrupt material handling,
+      derived reconstruction and application-effect identity/re-emission across crash/restart templates and 21 event branches;
+      storage, scheduling and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DUR-PREPUBLISH-01
+  title: Publishing requires recoverable obligation, prior state, and pending state
+  kind: safety
+  statement_formal: Before any publish attempt can make bytes externally observable, the exact obligation plus the prior and
+    pending states needed by uncertain-acceptance and confirmed-apply recovery are all recoverable.
+  owning_obligation_ids:
+  - protocol-core/durability.md#publish-interruption-boundaries@L90-L91/8
+  model: protocol/durability.qnt
+  property_module: properties/durability_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DUR_PREPUBLISH_01
+  nonvacuity_predicate: NV_P_DUR_PREPUBLISH_01
+  nonvacuity_predicates:
+  - NV_P_DUR_PREPUBLISH_01
+  witness_run: PropertyWitness_P_DUR_PREPUBLISH_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - prepublish_events
+    - publish_attempt
+    - obligation_recoverable
+    - prior_state_recoverable
+    - pending_state_recoverable
+    - schedules
+    scope: witness
+  assumptions:
+  - A-DURABILITY
+  negative_control: MUT-DUR-PREPUBLISH-01
+  expected_falsification: A publish attempt is permitted while the obligation, prior state, or pending state is unrecoverable.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
+      blocking, publish and convergence interruption boundaries, observer-atomic transitions, missing/corrupt material handling,
+      derived reconstruction and application-effect identity/re-emission across crash/restart templates and 21 event branches;
+      storage, scheduling and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DUR-RESTART-01
+  title: Restart preserves the canonical projection, disposition, gates, outbound work, and effects
+  kind: safety
+  statement_formal: A restart by itself does not change the canonical protocol-state projection, change an input disposition,
+    clear a local protocol gate, make unresolved outbound work successful, or make an application effect disappear.
+  owning_obligation_ids:
+  - protocol-core/durability.md#restart-equivalence@L56-L58/1
+  model: protocol/durability.qnt
+  property_module: properties/durability_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DUR_RESTART_01
+  nonvacuity_predicate: NV_P_DUR_RESTART_01
+  nonvacuity_predicates:
+  - NV_P_DUR_RESTART_01
+  witness_run: PropertyWitness_P_DUR_RESTART_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - restart_events
+    - projection_before
+    - projection_after
+    - schedules
+    scope: witness
+  assumptions:
+  - A-DURABILITY
+  negative_control: MUT-DUR-RESTART-01
+  expected_falsification: Restart changes canonical projection, disposition, gate, outbound resolution, or effect presence.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
+      blocking, publish and convergence interruption boundaries, observer-atomic transitions, missing/corrupt material handling,
+      derived reconstruction and application-effect identity/re-emission across crash/restart templates and 21 event branches;
+      storage, scheduling and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DUR-CONVERGENCE-01
+  title: Restart convergence is invariant to timers, pass partitioning, ordering, and device speed
+  kind: safety
+  statement_formal: Given the same retained authenticated inputs and dependencies, a restarted client continuing execution
+    reaches the same canonical projection and dispositions as uninterrupted execution; timer, pass-partition, work-order,
+    or device-speed differences may delay or change intermediate passes but not the eventual closed-input result.
+  owning_obligation_ids:
+  - protocol-core/durability.md#restart-equivalence@L60-L62/2
+  - protocol-core/durability.md#restart-equivalence@L63-L65/3
+  - protocol-core/durability.md#restart-equivalence@L63-L65/3.2
+  model: protocol/durability.qnt
+  property_module: properties/durability_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DUR_CONVERGENCE_01
+  nonvacuity_predicate: NV_P_DUR_CONVERGENCE_01
+  nonvacuity_predicates:
+  - NV_P_DUR_CONVERGENCE_01
+  witness_run: PropertyWitness_P_DUR_CONVERGENCE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - restart_events
+    - retained_inputs_same
+    - input_closed
+    - timers_changed
+    - pass_partition_changed
+    - work_order_changed
+    - device_speed_changed
+    - projection_values
+    - disposition_values
+    - schedules
+    scope: witness
+  assumptions:
+  - A-DURABILITY
+  negative_control: MUT-DUR-CONVERGENCE-01
+  expected_falsification: Restart with the same retained inputs and closed input reaches a different canonical projection
+    or disposition, or accepts that mismatch as converged.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
+      blocking, publish and convergence interruption boundaries, observer-atomic transitions, missing/corrupt material handling,
+      derived reconstruction and application-effect identity/re-emission across crash/restart templates and 21 event branches;
+      storage, scheduling and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DUR-BLOCK-01
+  title: Unreconstructible required facts keep transitions unapplied and outbound blocked
+  kind: safety
+  statement_formal: If the client cannot yet reconstruct a required fact, the affected transition stays unapplied and outbound
+    work remains blocked, with convergence work temporarily Blocked and publish work left in its current lifecycle state.
+  owning_obligation_ids:
+  - protocol-core/durability.md#restart-equivalence@L67-L68/4
+  model: protocol/durability.qnt
+  property_module: properties/durability_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DUR_BLOCK_01
+  nonvacuity_predicate: NV_P_DUR_BLOCK_01
+  nonvacuity_predicates:
+  - NV_P_DUR_BLOCK_01
+  witness_run: PropertyWitness_P_DUR_BLOCK_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - restart_events
+    - required_fact_reconstructible
+    - transition_unapplied
+    - outbound_blocked
+    - schedules
+    scope: witness
+  assumptions:
+  - A-DURABILITY
+  negative_control: MUT-DUR-BLOCK-01
+  expected_falsification: An unreconstructible required fact leaves the transition applied or outbound work unblocked.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
+      blocking, publish and convergence interruption boundaries, observer-atomic transitions, missing/corrupt material handling,
+      derived reconstruction and application-effect identity/re-emission across crash/restart templates and 21 event branches;
+      storage, scheduling and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DUR-PREPARED-01
+  title: Prepared-without-external-publish may abandon or retry exact and never exposes pending state
+  kind: safety
+  statement_formal: In the prepared boundary with no possible external publish, canonical state remains the prior state; the
+    client may abandon and return to Stable or retry the exact obligation, and must not expose pending state as canonical
+    or prepare a new commit.
+  owning_obligation_ids:
+  - protocol-core/durability.md#publish-interruption-boundaries@L76-L77/1
+  - protocol-core/durability.md#publish-interruption-boundaries@L77-L77/2
+  model: protocol/durability.qnt
+  property_module: properties/durability_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DUR_PREPARED_01
+  nonvacuity_predicate: NV_P_DUR_PREPARED_01
+  nonvacuity_predicates:
+  - NV_P_DUR_PREPARED_01
+  witness_run: PropertyWitness_P_DUR_PREPARED_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - prepared_events
+    - possible_external_publish
+    - choice
+    - exposes_pending_canonical
+    - lifecycle_after
+    - pending_exposed
+    - schedules
+    scope: witness
+  assumptions:
+  - A-DURABILITY
+  negative_control: MUT-DUR-PREPARED-01
+  expected_falsification: The prepared partition exposes pending canonical state, permits a new commit, or disallows exact
+    retry/abandon.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
+      blocking, publish and convergence interruption boundaries, observer-atomic transitions, missing/corrupt material handling,
+      derived reconstruction and application-effect identity/re-emission across crash/restart templates and 21 event branches;
+      storage, scheduling and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DUR-UNCERTAIN-01
+  title: Uncertain external acceptance stays PendingPublish and may only republish identical bytes
+  kind: safety
+  statement_formal: When external acceptance is possible and acknowledgement is unavailable, the obligation remains PendingPublish
+    unresolved; the client may stay pending or republish byte-identical bytes, must not assume success or failure, and must
+    not replace the uncertain obligation with newly generated Commit bytes.
+  owning_obligation_ids:
+  - protocol-core/durability.md#publish-interruption-boundaries@L79-L80/3
+  - protocol-core/durability.md#publish-interruption-boundaries@L79-L80/3.2
+  - protocol-core/durability.md#publish-interruption-boundaries@L80-L81/4
+  - protocol-core/durability.md#publish-interruption-boundaries@L81-L82/5
+  model: protocol/durability.qnt
+  property_module: properties/durability_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DUR_UNCERTAIN_01
+  nonvacuity_predicate: NV_P_DUR_UNCERTAIN_01
+  nonvacuity_predicates:
+  - NV_P_DUR_UNCERTAIN_01
+  witness_run: PropertyWitness_P_DUR_UNCERTAIN_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - uncertain_events
+    - external_acceptance_possible
+    - acknowledgement_available
+    - choice
+    - lifecycle_after
+    - remains_pending
+    - assumes_success
+    - assumes_failure
+    - same_obligation_republished
+    - replaced_with_new_commit
+    - schedules
+    scope: witness
+  assumptions:
+  - A-DURABILITY
+  negative_control: MUT-DUR-UNCERTAIN-01
+  expected_falsification: Uncertain external acceptance assumes success/failure, replaces the obligation with new Commit bytes,
+    or leaves PendingPublish.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
+      blocking, publish and convergence interruption boundaries, observer-atomic transitions, missing/corrupt material handling,
+      derived reconstruction and application-effect identity/re-emission across crash/restart templates and 21 event branches;
+      storage, scheduling and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DUR-CONFIRMED-01
+  title: Confirmed publication resumes Merging or deterministically replays exactly once
+  kind: safety
+  statement_formal: When publication is confirmed and canonical apply is incomplete, the client resumes Merging and applies
+    the exact confirmed transition once or deterministically replays from the prior state; it must not generate replacement
+    Commit bytes or expose a partially advanced canonical state.
+  owning_obligation_ids:
+  - protocol-core/durability.md#publish-interruption-boundaries@L84-L85/6
+  model: protocol/durability.qnt
+  property_module: properties/durability_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DUR_CONFIRMED_01
+  nonvacuity_predicate: NV_P_DUR_CONFIRMED_01
+  nonvacuity_predicates:
+  - NV_P_DUR_CONFIRMED_01
+  witness_run: PropertyWitness_P_DUR_CONFIRMED_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - confirmed_events
+    - publication_confirmed
+    - apply_incomplete
+    - choice
+    - lifecycle_after
+    - generated_replacement
+    - exposed_partial
+    - applied_once
+    - schedules
+    scope: witness
+  assumptions:
+  - A-DURABILITY
+  negative_control: MUT-DUR-CONFIRMED-01
+  expected_falsification: Confirmed incomplete apply generates replacement bytes, exposes partial state, or fails to resume/replay
+    exactly once.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
+      blocking, publish and convergence interruption boundaries, observer-atomic transitions, missing/corrupt material handling,
+      derived reconstruction and application-effect identity/re-emission across crash/restart templates and 21 event branches;
+      storage, scheduling and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DUR-DERIVED-01
+  title: Complete apply with incomplete derived work reconstructs only
+  kind: safety
+  statement_formal: When canonical apply is complete and derived work remains incomplete, the client keeps the applied canonical
+    state and reconstructs derived dispositions, gates, notifications, deliveries, withdrawals, and invalidations; it must
+    not reapply the Commit or reopen PendingPublish merely to finish derived work.
+  owning_obligation_ids:
+  - protocol-core/durability.md#publish-interruption-boundaries@L87-L88/7
+  model: protocol/durability.qnt
+  property_module: properties/durability_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DUR_DERIVED_01
+  nonvacuity_predicate: NV_P_DUR_DERIVED_01
+  nonvacuity_predicates:
+  - NV_P_DUR_DERIVED_01
+  witness_run: PropertyWitness_P_DUR_DERIVED_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - derived_events
+    - apply_complete
+    - derived_incomplete
+    - choice
+    - lifecycle_after
+    - reapplied_commit
+    - reopened_pending
+    - reconstructed_derived
+    - schedules
+    scope: witness
+  assumptions:
+  - A-DURABILITY
+  negative_control: MUT-DUR-DERIVED-01
+  expected_falsification: Complete apply with incomplete derived work reapplies the Commit, reopens PendingPublish, or does
+    not reconstruct only.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
+      blocking, publish and convergence interruption boundaries, observer-atomic transitions, missing/corrupt material handling,
+      derived reconstruction and application-effect identity/re-emission across crash/restart templates and 21 event branches;
+      storage, scheduling and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DUR-UNRECOVERABLE-01
+  title: Permanent unresolved external acceptance enters Unrecoverable without discarding uncertainty
+  kind: safety
+  statement_formal: If possible external acceptance cannot be excluded, the obligation or state needed to resolve it is permanently
+    missing or corrupt, and no verified repair path is available, the client enters Unrecoverable and must not discard the
+    uncertainty, prepare another group-state change, or select the only locally complete branch.
+  owning_obligation_ids:
+  - protocol-core/durability.md#publish-interruption-boundaries@L95-L97/9
+  model: protocol/durability.qnt
+  property_module: properties/durability_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DUR_UNRECOVERABLE_01
+  nonvacuity_predicate: NV_P_DUR_UNRECOVERABLE_01
+  nonvacuity_predicates:
+  - NV_P_DUR_UNRECOVERABLE_01
+  witness_run: PropertyWitness_P_DUR_UNRECOVERABLE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - unrecoverable_events
+    - external_acceptance_cannot_be_excluded
+    - obligation_or_state_permanently_missing
+    - verified_repair_available
+    - choice
+    - enters_unrecoverable
+    - discarded_uncertainty
+    - prepared_new_change
+    - selected_local_branch
+    - schedules
+    scope: witness
+  assumptions:
+  - A-DURABILITY
+  negative_control: MUT-DUR-UNRECOVERABLE-01
+  expected_falsification: The condition requiring Unrecoverable instead discards uncertainty, prepares a new change, or selects
+    the local branch.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
+      blocking, publish and convergence interruption boundaries, observer-atomic transitions, missing/corrupt material handling,
+      derived reconstruction and application-effect identity/re-emission across crash/restart templates and 21 event branches;
+      storage, scheduling and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DUR-COLLECTION-01
+  title: Collection restart resumes reconstructible windows or starts new passes and never omits admitted input
+  kind: safety
+  statement_formal: A crash during convergence does not invalidate admitted input; the client may resume the same collection
+    window only when its boundaries are reconstructible, may start a new bounded pass over still-eligible retained input,
+    and may restart local collection timers, but must not omit an admitted input because volatile membership or elapsed time
+    was lost.
+  owning_obligation_ids:
+  - protocol-core/durability.md#convergence-interruption-boundaries@L103-L104/1
+  - protocol-core/durability.md#convergence-interruption-boundaries@L104-L104/2
+  - protocol-core/durability.md#convergence-interruption-boundaries@L104-L105/3
+  model: protocol/durability.qnt
+  property_module: properties/durability_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DUR_COLLECTION_01
+  nonvacuity_predicate: NV_P_DUR_COLLECTION_01
+  nonvacuity_predicates:
+  - NV_P_DUR_COLLECTION_01
+  witness_run: PropertyWitness_P_DUR_COLLECTION_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - collection_events
+    - boundaries_reconstructible
+    - volatile_membership_lost
+    - elapsed_time_lost
+    - choice
+    - restarted_timers
+    - omitted_admitted_input
+    - resumed_pass
+    - started_new_pass
+    - schedules
+    scope: witness
+  assumptions:
+  - A-DURABILITY
+  negative_control: MUT-DUR-COLLECTION-01
+  expected_falsification: Same-pass resume proceeds without reconstructible boundaries, or admitted input is omitted because
+    volatile membership/time was lost.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
+      blocking, publish and convergence interruption boundaries, observer-atomic transitions, missing/corrupt material handling,
+      derived reconstruction and application-effect identity/re-emission across crash/restart templates and 21 event branches;
+      storage, scheduling and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DUR-BATCH-01
+  title: Frozen-batch restart resumes the exact full batch or abandons wholly unapplied passes
+  kind: safety
+  statement_formal: The client may resume deterministic resolution of the exact frozen batch in full, or abandon the wholly
+    unapplied pass admitting all still-eligible inputs and dependencies to a later pass; it must not resolve or apply an accidental
+    subset, and later-retained input stays outside the batch unless a new pass starts.
+  owning_obligation_ids:
+  - protocol-core/durability.md#convergence-interruption-boundaries@L106-L108/4
+  - protocol-core/durability.md#convergence-interruption-boundaries@L108-L109/5
+  model: protocol/durability.qnt
+  property_module: properties/durability_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DUR_BATCH_01
+  nonvacuity_predicate: NV_P_DUR_BATCH_01
+  nonvacuity_predicates:
+  - NV_P_DUR_BATCH_01
+  witness_run: PropertyWitness_P_DUR_BATCH_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - batch_events
+    - batch_size
+    - resolved_count
+    - applied_count
+    - all_still_eligible_admitted
+    - later_retained_excluded
+    - resolved_subset
+    - applied_subset
+    - schedules
+    scope: witness
+  assumptions:
+  - A-DURABILITY
+  negative_control: MUT-DUR-BATCH-01
+  expected_falsification: Frozen batch resolution or application proceeds on a subset, abandons applied work, or omits still-eligible
+    inputs.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
+      blocking, publish and convergence interruption boundaries, observer-atomic transitions, missing/corrupt material handling,
+      derived reconstruction and application-effect identity/re-emission across crash/restart templates and 21 event branches;
+      storage, scheduling and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DUR-BRANCH-01
+  title: Selected-branch recovery never mixes canonical state with the other side's components
+  kind: safety
+  statement_formal: Selected-branch application recovers either the complete observer projection from before application or
+    the complete projection after it and finishes or replays deterministic work from that boundary; it must not expose canonical
+    state from one side with dispositions, gates, or effects from the other.
+  owning_obligation_ids:
+  - protocol-core/durability.md#convergence-interruption-boundaries@L110-L111/6
+  - protocol-core/durability.md#convergence-interruption-boundaries@L111-L112/7
+  model: protocol/durability.qnt
+  property_module: properties/durability_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DUR_BRANCH_01
+  nonvacuity_predicate: NV_P_DUR_BRANCH_01
+  nonvacuity_predicates:
+  - NV_P_DUR_BRANCH_01
+  witness_run: PropertyWitness_P_DUR_BRANCH_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - branch_events
+    - choice
+    - canonical_side
+    - dispositions_side
+    - gates_side
+    - effects_side
+    - mixed_projection_exposed
+    - schedules
+    scope: witness
+  assumptions:
+  - A-DURABILITY
+  negative_control: MUT-DUR-BRANCH-01
+  expected_falsification: Recovery exposes canonical state from one side with dispositions, gates, or effects from the other
+    side.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
+      blocking, publish and convergence interruption boundaries, observer-atomic transitions, missing/corrupt material handling,
+      derived reconstruction and application-effect identity/re-emission across crash/restart templates and 21 event branches;
+      storage, scheduling and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DUR-SELECTLOSS-01
+  title: Selection-affecting missing material is handled as missing, not hidden locally
+  kind: safety
+  statement_formal: Loss or corruption of an admitted input, candidate-parent state, or dependency that could change selection
+    is handled under missing/corrupt material rules and must not be hidden by resolving the locally remaining branch.
+  owning_obligation_ids:
+  - protocol-core/durability.md#convergence-interruption-boundaries@L115-L117/8
+  model: protocol/durability.qnt
+  property_module: properties/durability_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DUR_SELECTLOSS_01
+  nonvacuity_predicate: NV_P_DUR_SELECTLOSS_01
+  nonvacuity_predicates:
+  - NV_P_DUR_SELECTLOSS_01
+  witness_run: PropertyWitness_P_DUR_SELECTLOSS_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - selectloss_events
+    - admitted_input_missing
+    - candidate_parent_missing
+    - dependency_missing
+    - affects_selection
+    - choice
+    - hidden_by_local_branch
+    - schedules
+    scope: witness
+  assumptions:
+  - A-DURABILITY
+  negative_control: MUT-DUR-SELECTLOSS-01
+  expected_falsification: Selection-affecting missing material is hidden by resolving the locally remaining branch.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
+      blocking, publish and convergence interruption boundaries, observer-atomic transitions, missing/corrupt material handling,
+      derived reconstruction and application-effect identity/re-emission across crash/restart templates and 21 event branches;
+      storage, scheduling and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DUR-ATOMIC-01
+  title: Multi-part transitions expose only complete self-consistent projections
+  kind: safety
+  statement_formal: 'Preparing a Commit, selected-branch application, local-leaf removal, disbanding, reinitialization, constructing
+    G_new, and installing G_new are observer-atomic: applied parts are zero or complete with a self-consistent projection,
+    and no partially applied transition is exposed.'
+  owning_obligation_ids:
+  - protocol-core/durability.md#observer-atomic-transitions@L121-L121/1
+  - protocol-core/durability.md#observer-atomic-transitions@L149-L149/3
+  model: protocol/durability.qnt
+  property_module: properties/durability_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DUR_ATOMIC_01
+  nonvacuity_predicate: NV_P_DUR_ATOMIC_01
+  nonvacuity_predicates:
+  - NV_P_DUR_ATOMIC_01
+  witness_run: PropertyWitness_P_DUR_ATOMIC_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - atomic_events
+    - transition_kind
+    - parts_total
+    - parts_applied
+    - observer_sees
+    - projection_consistent
+    - partial_transition_exposed
+    - inconsistent_projection_exposed
+    - schedules
+    scope: witness
+  assumptions:
+  - A-DURABILITY
+  negative_control: MUT-DUR-ATOMIC-01
+  expected_falsification: A multi-part transition exposes a partial or inconsistent projection to the observer.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
+      blocking, publish and convergence interruption boundaries, observer-atomic transitions, missing/corrupt material handling,
+      derived reconstruction and application-effect identity/re-emission across crash/restart templates and 21 event branches;
+      storage, scheduling and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DUR-LIFECYCLE-01
+  title: Transitional lifecycles are exposed only while work is incomplete
+  kind: safety
+  statement_formal: The lifecycle may expose PendingPublish, Merging, or Recovering while work is incomplete; at a complete
+    boundary those transitional lifecycles must not be exposed, and the last complete canonical projection remains authoritative.
+  owning_obligation_ids:
+  - protocol-core/durability.md#observer-atomic-transitions@L148-L148/2
+  model: protocol/durability.qnt
+  property_module: properties/durability_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DUR_LIFECYCLE_01
+  nonvacuity_predicate: NV_P_DUR_LIFECYCLE_01
+  nonvacuity_predicates:
+  - NV_P_DUR_LIFECYCLE_01
+  witness_run: PropertyWitness_P_DUR_LIFECYCLE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - lifecycle_events
+    - work_incomplete
+    - lifecycle
+    - schedules
+    scope: witness
+  assumptions:
+  - A-DURABILITY
+  negative_control: MUT-DUR-LIFECYCLE-01
+  expected_falsification: A transitional PendingPublish/Merging/Recovering lifecycle is exposed at a complete boundary.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
+      blocking, publish and convergence interruption boundaries, observer-atomic transitions, missing/corrupt material handling,
+      derived reconstruction and application-effect identity/re-emission across crash/restart templates and 21 event branches;
+      storage, scheduling and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DUR-REPRODUCE-01
+  title: Reproduced authenticated facts permit continuing from the reproduced fact
+  kind: safety
+  statement_formal: If authenticated retained inputs and dependencies reproduce a required fact, processing may continue from
+    the reproduced fact; producing an unreproduced fact does not justify forcing continuation.
+  owning_obligation_ids:
+  - protocol-core/durability.md#missing-or-corrupt-material@L161-L162/1
+  model: protocol/durability.qnt
+  property_module: properties/durability_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DUR_REPRODUCE_01
+  nonvacuity_predicate: NV_P_DUR_REPRODUCE_01
+  nonvacuity_predicates:
+  - NV_P_DUR_REPRODUCE_01
+  witness_run: PropertyWitness_P_DUR_REPRODUCE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - reproduce_events
+    - authenticated_inputs_reproduce_fact
+    - choice
+    - schedules
+    scope: witness
+  assumptions:
+  - A-DURABILITY
+  negative_control: MUT-DUR-REPRODUCE-01
+  expected_falsification: A reproduced authenticated fact does not permit continuation or an unreproduced fact is forced to
+    continue.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
+      blocking, publish and convergence interruption boundaries, observer-atomic transitions, missing/corrupt material handling,
+      derived reconstruction and application-effect identity/re-emission across crash/restart templates and 21 event branches;
+      storage, scheduling and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DUR-MISSING-01
+  title: Permanent missing material with no verified repair enters Unrecoverable
+  kind: safety
+  statement_formal: If canonical state, a possibly published transition, or selection-relevant material inside the rollback
+    horizon is permanently missing or corrupt with no verified repair path, the group enters Unrecoverable and must not select
+    the only locally available branch, shorten the rollback horizon, discard an uncertain published branch, or terminalize
+    affected input merely to resume operation.
+  owning_obligation_ids:
+  - protocol-core/durability.md#missing-or-corrupt-material@L172-L174/2
+  model: protocol/durability.qnt
+  property_module: properties/durability_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DUR_MISSING_01
+  nonvacuity_predicate: NV_P_DUR_MISSING_01
+  nonvacuity_predicates:
+  - NV_P_DUR_MISSING_01
+  witness_run: PropertyWitness_P_DUR_MISSING_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - missing_events
+    - canonical_missing_permanent
+    - maybe_published_transition
+    - selection_relevant_missing
+    - verified_repair_path
+    - choice
+    - permitted
+    - selected_local_branch
+    - shortened_horizon
+    - discarded_uncertain
+    - terminalized_input
+    - schedules
+    scope: witness
+  assumptions:
+  - A-DURABILITY
+  negative_control: MUT-DUR-MISSING-01
+  expected_falsification: Permanent missing material with no verified repair selects the local branch, shortens the horizon,
+    discards uncertainty, or terminalizes input.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
+      blocking, publish and convergence interruption boundaries, observer-atomic transitions, missing/corrupt material handling,
+      derived reconstruction and application-effect identity/re-emission across crash/restart templates and 21 event branches;
+      storage, scheduling and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DUR-REPAIR-01
+  title: Repair is permitted only on a verified repair path
+  kind: safety
+  statement_formal: A verified repair is permitted only when a verified repair path exists; unverified repair, local branch
+    selection, horizon shortening, or input termination cannot substitute for it.
+  owning_obligation_ids:
+  - protocol-core/durability.md#missing-or-corrupt-material@L174-L175/4
+  model: protocol/durability.qnt
+  property_module: properties/durability_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DUR_REPAIR_01
+  nonvacuity_predicate: NV_P_DUR_REPAIR_01
+  nonvacuity_predicates:
+  - NV_P_DUR_REPAIR_01
+  witness_run: PropertyWitness_P_DUR_REPAIR_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - missing_events
+    - choice
+    - verified_repair_path
+    - permitted
+    - repair_permitted
+    - schedules
+    scope: witness
+  assumptions:
+  - A-DURABILITY
+  negative_control: MUT-DUR-REPAIR-01
+  expected_falsification: Repair is permitted without a verified repair path.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
+      blocking, publish and convergence interruption boundaries, observer-atomic transitions, missing/corrupt material handling,
+      derived reconstruction and application-effect identity/re-emission across crash/restart templates and 21 event branches;
+      storage, scheduling and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DUR-DERIVED-RECOVERY-01
+  title: Derived-only loss is recovered without Unrecoverable and waits for exact reconstruction
+  kind: safety
+  statement_formal: Loss of only derived disposition or application-effect records does not require Unrecoverable when the
+    client can reconstruct them exactly from intact canonical state and admitted inputs; until reconstruction completes, the
+    client must not claim Settled or expose a guessed projection.
+  owning_obligation_ids:
+  - protocol-core/durability.md#missing-or-corrupt-material@L177-L178/5
+  - protocol-core/durability.md#missing-or-corrupt-material@L178-L179/3
+  model: protocol/durability.qnt
+  property_module: properties/durability_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DUR_DERIVED_RECOVERY_01
+  nonvacuity_predicate: NV_P_DUR_DERIVED_RECOVERY_01
+  nonvacuity_predicates:
+  - NV_P_DUR_DERIVED_RECOVERY_01
+  witness_run: PropertyWitness_P_DUR_DERIVED_RECOVERY_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - derived_loss_events
+    - reconstruct_events
+    - only_derived_lost
+    - canonical_intact
+    - admitted_inputs_intact
+    - reconstructible_exactly
+    - unrecoverable_required
+    - reconstruction_permitted
+    - derived_reconstruction_needed
+    - reconstruction_complete
+    - choice
+    - claimed_settled
+    - exposed_guessed_projection
+    - schedules
+    scope: witness
+  assumptions:
+  - A-DURABILITY
+  negative_control: MUT-DUR-DERIVED-RECOVERY-01
+  expected_falsification: Derived-only loss with exact reconstruction requires Unrecoverable, or incomplete reconstruction
+    claims Settled or exposes a guessed projection.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
+      blocking, publish and convergence interruption boundaries, observer-atomic transitions, missing/corrupt material handling,
+      derived reconstruction and application-effect identity/re-emission across crash/restart templates and 21 event branches;
+      storage, scheduling and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DUR-EFFECT-01
+  title: Duplicate replay creates no second effective output and ReInit notification does not duplicate
+  kind: safety
+  statement_formal: An accepted MLS application message has one effective delivered payload keyed by stable protocol message
+    identity, duplicate replay creates no second effective delivery or state change, and a ReInit commit-attributed state
+    notification remains one effective effect keyed by commit_digest without duplicating on restart.
+  owning_obligation_ids:
+  - protocol-core/durability.md#application-effects-after-restart@L188-L188/1
+  - protocol-core/durability.md#application-effects-after-restart@L193-L194/2
+  model: protocol/durability.qnt
+  property_module: properties/durability_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DUR_EFFECT_01
+  nonvacuity_predicate: NV_P_DUR_EFFECT_01
+  nonvacuity_predicates:
+  - NV_P_DUR_EFFECT_01
+  witness_run: PropertyWitness_P_DUR_EFFECT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - effect_events
+    - effect_kind
+    - effect_identity
+    - identity_basis
+    - already_effective
+    - replay_or_restart
+    - choice
+    - effective_output_created
+    - duplicate_effective
+    - schedules
+    scope: witness
+  assumptions:
+  - A-DURABILITY
+  negative_control: MUT-DUR-EFFECT-01
+  expected_falsification: Duplicate replay creates a second effective output or a ReInit notification duplicates on restart.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
+      blocking, publish and convergence interruption boundaries, observer-atomic transitions, missing/corrupt material handling,
+      derived reconstruction and application-effect identity/re-emission across crash/restart templates and 21 event branches;
+      storage, scheduling and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DUR-EFFECT-IDENTITY-01
+  title: Effect identity is deterministic from protocol inputs and never local ordering or storage
+  kind: safety
+  statement_formal: Each effect has a stable identity derived from accepted protocol inputs and selected state; it must not
+    use local receipt order, scheduling order, or a local storage identifier, and ReInit state notifications are keyed by
+    commit_digest.
+  owning_obligation_ids:
+  - protocol-core/durability.md#application-effects-after-restart@L203-L205/3
+  - protocol-core/durability.md#application-effects-after-restart@L203-L205/3.2
+  model: protocol/durability.qnt
+  property_module: properties/durability_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DUR_EFFECT_IDENTITY_01
+  nonvacuity_predicate: NV_P_DUR_EFFECT_IDENTITY_01
+  nonvacuity_predicates:
+  - NV_P_DUR_EFFECT_IDENTITY_01
+  witness_run: PropertyWitness_P_DUR_EFFECT_IDENTITY_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - effect_events
+    - effect_kind
+    - identity_basis
+    - identity_ok
+    - reinit_identity_ok
+    - schedules
+    scope: witness
+  assumptions:
+  - A-DURABILITY
+  negative_control: MUT-DUR-EFFECT-IDENTITY-01
+  expected_falsification: Effect identity uses local receipt/scheduling/storage identity or a ReInit notification is not keyed
+    by commit_digest.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
+      blocking, publish and convergence interruption boundaries, observer-atomic transitions, missing/corrupt material handling,
+      derived reconstruction and application-effect identity/re-emission across crash/restart templates and 21 event branches;
+      storage, scheduling and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DUR-OBSERVE-01
+  title: Projection-reliant clients re-expose the recovered projection before suppressing re-emission
+  kind: safety
+  statement_formal: A client that relies on a recoverable selected-branch projection to reconstruct effective outputs must
+    re-expose the recovered projection after restart before suppressing re-emission; merely invoking a callback or recording
+    the effect does not establish observation.
+  owning_obligation_ids:
+  - protocol-core/durability.md#application-effects-after-restart@L214-L215/4
+  model: protocol/durability.qnt
+  property_module: properties/durability_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DUR_OBSERVE_01
+  nonvacuity_predicate: NV_P_DUR_OBSERVE_01
+  nonvacuity_predicates:
+  - NV_P_DUR_OBSERVE_01
+  witness_run: PropertyWitness_P_DUR_OBSERVE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - observe_events
+    - restart_occurred
+    - observation_boundary_established
+    - relies_on_projection
+    - projection_reexposed_first
+    - choice
+    - permitted
+    - suppression_without_reexpose
+    - schedules
+    scope: witness
+  assumptions:
+  - A-DURABILITY
+  negative_control: MUT-DUR-OBSERVE-01
+  expected_falsification: A client relying on the recovered projection suppresses re-emission after restart without re-exposing
+    the projection.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
+      blocking, publish and convergence interruption boundaries, observer-atomic transitions, missing/corrupt material handling,
+      derived reconstruction and application-effect identity/re-emission across crash/restart templates and 21 event branches;
+      storage, scheduling and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-DUR-REEMIT-01
+  title: Unobserved effects are re-emitted with the same identity or re-exposed after restart
+  kind: safety
+  statement_formal: After restart a client must re-emit an effect whose observation boundary was not established, using the
+    same stable effect identity so repeated delivery can be deduplicated, or re-expose the equivalent reconstructible current
+    projection; suppression is forbidden.
+  owning_obligation_ids:
+  - protocol-core/durability.md#application-effects-after-restart@L219-L220/5
+  model: protocol/durability.qnt
+  property_module: properties/durability_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_DUR_REEMIT_01
+  nonvacuity_predicate: NV_P_DUR_REEMIT_01
+  nonvacuity_predicates:
+  - NV_P_DUR_REEMIT_01
+  witness_run: PropertyWitness_P_DUR_REEMIT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - observe_events
+    - restart_occurred
+    - observation_boundary_established
+    - choice
+    - permitted
+    - suppressed_without_observation
+    - reemitted_same_identity
+    - reexposed_projection
+    - schedules
+    scope: witness
+  assumptions:
+  - A-DURABILITY
+  negative_control: MUT-DUR-REEMIT-01
+  expected_falsification: After restart with no established observation boundary, an effect is suppressed instead of re-emitted
+    with the same identity or re-exposed.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
+      blocking, publish and convergence interruption boundaries, observer-atomic transitions, missing/corrupt material handling,
+      derived reconstruction and application-effect identity/re-emission across crash/restart templates and 21 event branches;
+      storage, scheduling and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer

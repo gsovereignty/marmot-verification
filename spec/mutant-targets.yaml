@@ -1322,3 +1322,244 @@ mutants:
   patches:
   - search: "  pure def raceWinner(x: RaceInput): int =\n    if (x.same_committer) x.digest_preferred_branch else x.policy_preferred_branch"
     replace: "  pure def raceWinner(x: RaceInput): int =\n    if (x.same_committer) x.digest_preferred_branch else x.transport_preferred_branch"
+
+- mutant_id: MUT-DUR-FACTS-01
+  target_model: protocol/durability.qnt
+  mutation: "Release a fact still needed by the current continuation or a future transition."
+  expected_violating_property: P-DUR-FACTS-01
+  expected_counterexample_class: "Needed fact is released and continuation proceeds without it"
+  must_be_killed: true
+  patches:
+  - search: "  pure def factCanRelease(x: FactInput): bool =\n    not(x.needed_by_future)"
+    replace: "  pure def factCanRelease(x: FactInput): bool =\n    true"
+
+- mutant_id: MUT-DUR-PREPUBLISH-01
+  target_model: protocol/durability.qnt
+  mutation: "Permit publishing before the pending state is recoverable."
+  expected_violating_property: P-DUR-PREPUBLISH-01
+  expected_counterexample_class: "Publish attempt permitted with unrecoverable pending state"
+  must_be_killed: true
+  patches:
+  - search: "  pure def prepublishAllowed(x: PrePublishInput): bool =\n    x.obligation_recoverable and x.prior_state_recoverable and x.pending_state_recoverable"
+    replace: "  pure def prepublishAllowed(x: PrePublishInput): bool =\n    x.obligation_recoverable and x.prior_state_recoverable"
+
+- mutant_id: MUT-DUR-RESTART-01
+  target_model: protocol/durability.qnt
+  mutation: "Drop the application-effect presence from the canonical projection during restart."
+  expected_violating_property: P-DUR-RESTART-01
+  expected_counterexample_class: "Restart changes the effect presence in the canonical projection"
+  must_be_killed: true
+  patches:
+  - search: "  pure def restartProjection(p: Projection): Projection = {\n    canonical: p.canonical,\n    disposition: p.disposition,\n    gate: p.gate,\n    outbound_resolved: p.outbound_resolved,\n    effect_present: p.effect_present\n  }"
+    replace: "  pure def restartProjection(p: Projection): Projection = {\n    canonical: p.canonical,\n    disposition: p.disposition,\n    gate: p.gate,\n    outbound_resolved: p.outbound_resolved,\n    effect_present: false\n  }"
+
+- mutant_id: MUT-DUR-CONVERGENCE-01
+  target_model: protocol/durability.qnt
+  mutation: "Ignore divergent projections/dispositions when retained inputs are the same and input is closed."
+  expected_violating_property: P-DUR-CONVERGENCE-01
+  expected_counterexample_class: "Restart convergence accepted with a different closed-input projection or disposition"
+  must_be_killed: true
+  patches:
+  - search: "  pure def restartConvergenceOk(x: RestartInput): bool =\n    if (x.retained_inputs_same and x.input_closed)\n      x.uninterrupted_projection == x.restarted_projection and\n        x.uninterrupted_disposition == x.restarted_disposition\n    else true"
+    replace: "  pure def restartConvergenceOk(x: RestartInput): bool =\n    true"
+
+- mutant_id: MUT-DUR-BLOCK-01
+  target_model: protocol/durability.qnt
+  mutation: "Allow an unreconstructible required fact to leave the transition applied or outbound unblocked."
+  expected_violating_property: P-DUR-BLOCK-01
+  expected_counterexample_class: "Missing required fact does not keep transition unapplied and outbound blocked"
+  must_be_killed: true
+  patches:
+  - search: "  pure def restartBlockingOk(x: RestartInput): bool =\n    if (not(x.required_fact_reconstructible))\n      x.transition_unapplied and x.outbound_blocked\n    else true"
+    replace: "  pure def restartBlockingOk(x: RestartInput): bool =\n    true"
+
+- mutant_id: MUT-DUR-PREPARED-01
+  target_model: protocol/durability.qnt
+  mutation: "Allow exposing the pending canonical state in the prepared-without-external-publish boundary."
+  expected_violating_property: P-DUR-PREPARED-01
+  expected_counterexample_class: "Pending canonical state exposed before any external publish"
+  must_be_killed: true
+  patches:
+  - search: "  pure def preparedAllowed(x: PreparedInput): bool =\n    (not(x.possible_external_publish)) and\n    (x.choice == \"abandon\" or x.choice == \"retry_exact\") and\n    not(x.exposes_pending_canonical)"
+    replace: "  pure def preparedAllowed(x: PreparedInput): bool =\n    (not(x.possible_external_publish)) and\n    (x.choice == \"abandon\" or x.choice == \"retry_exact\" or x.choice == \"expose_pending\") and\n    true"
+
+- mutant_id: MUT-DUR-UNCERTAIN-01
+  target_model: protocol/durability.qnt
+  mutation: "Allow replacing an uncertain obligation with newly generated Commit bytes."
+  expected_violating_property: P-DUR-UNCERTAIN-01
+  expected_counterexample_class: "Uncertain obligation is replaced by a new Commit instead of staying pending or republishing identical bytes"
+  must_be_killed: true
+  patches:
+  - search: "  pure def uncertainActionAllowed(x: UncertainInput): bool =\n    if (uncertainCase(x))\n      x.choice == \"stay_pending\" or x.choice == \"republish_identical\"\n    else true"
+    replace: "  pure def uncertainActionAllowed(x: UncertainInput): bool =\n    if (uncertainCase(x))\n      x.choice == \"stay_pending\" or x.choice == \"republish_identical\" or x.choice == \"replace_new_commit\"\n    else true"
+
+- mutant_id: MUT-DUR-CONFIRMED-01
+  target_model: protocol/durability.qnt
+  mutation: "Allow generating a replacement Commit or exposing partial state after confirmed publication."
+  expected_violating_property: P-DUR-CONFIRMED-01
+  expected_counterexample_class: "Confirmed incomplete apply generates replacement bytes or exposes a partial canonical state"
+  must_be_killed: true
+  patches:
+  - search: "  pure def confirmedActionAllowed(x: ConfirmedInput): bool =\n    if (x.publication_confirmed and x.apply_incomplete)\n      x.choice == \"resume_merging\" or x.choice == \"replay_deterministic\"\n    else true"
+    replace: "  pure def confirmedActionAllowed(x: ConfirmedInput): bool =\n    true"
+
+- mutant_id: MUT-DUR-DERIVED-01
+  target_model: protocol/durability.qnt
+  mutation: "Allow reapplying the Commit or reopening PendingPublish for incomplete derived work."
+  expected_violating_property: P-DUR-DERIVED-01
+  expected_counterexample_class: "Complete apply with incomplete derived work reapplies or reopens instead of reconstructing only"
+  must_be_killed: true
+  patches:
+  - search: "  pure def derivedActionAllowed(x: DerivedInput): bool =\n    if (x.apply_complete and x.derived_incomplete)\n      x.choice == \"reconstruct\"\n    else true"
+    replace: "  pure def derivedActionAllowed(x: DerivedInput): bool =\n    true"
+
+- mutant_id: MUT-DUR-UNRECOVERABLE-01
+  target_model: protocol/durability.qnt
+  mutation: "Allow discarding uncertainty or selecting a local branch when Unrecoverable is required."
+  expected_violating_property: P-DUR-UNRECOVERABLE-01
+  expected_counterexample_class: "Uncertainty discarded or local branch selected despite permanent missing obligation/state"
+  must_be_killed: true
+  patches:
+  - search: "  pure def unrecoverableActionAllowed(x: UnrecoverableInput): bool =\n    if (unrecoverableCondition(x))\n      x.choice == \"enter_unrecoverable\"\n    else true"
+    replace: "  pure def unrecoverableActionAllowed(x: UnrecoverableInput): bool =\n    true"
+
+- mutant_id: MUT-DUR-COLLECTION-01
+  target_model: protocol/durability.qnt
+  mutation: "Allow omitting an admitted input because volatile collection state was lost."
+  expected_violating_property: P-DUR-COLLECTION-01
+  expected_counterexample_class: "Admitted input omitted from collection after restart"
+  must_be_killed: true
+  patches:
+  - search: "  pure def collectionActionAllowed(x: CollectionInput): bool =\n    if (x.choice == \"resume_same_pass\") x.boundaries_reconstructible\n    else if (x.choice == \"start_new_pass\") true\n    else if (x.choice == \"restart_timers\") true\n    else false"
+    replace: "  pure def collectionActionAllowed(x: CollectionInput): bool =\n    if (x.choice == \"resume_same_pass\") x.boundaries_reconstructible\n    else if (x.choice == \"start_new_pass\") true\n    else if (x.choice == \"restart_timers\") true\n    else true"
+
+- mutant_id: MUT-DUR-BATCH-01
+  target_model: protocol/durability.qnt
+  mutation: "Resolve only a subset of the frozen batch instead of the exact full batch."
+  expected_violating_property: P-DUR-BATCH-01
+  expected_counterexample_class: "Accidental subset of frozen batch resolved or applied"
+  must_be_killed: true
+  patches:
+  - search: "  pure def batchActionAllowed(x: BatchInput): bool =\n    if (x.choice == \"resume_full\")\n      x.resolved_count == x.batch_size and\n        (x.applied_count == 0 or x.applied_count == x.batch_size)\n    else if (x.choice == \"abandon_readmit\")\n      x.applied_count == 0 and x.batch_size > 0 and\n        x.all_still_eligible_admitted and x.later_retained_excluded\n    else false"
+    replace: "  pure def batchActionAllowed(x: BatchInput): bool =\n    if (x.choice == \"resume_full\")\n      true and\n        (x.applied_count == 0 or x.applied_count == x.batch_size)\n    else if (x.choice == \"abandon_readmit\")\n      x.applied_count == 0 and x.batch_size > 0 and\n        x.all_still_eligible_admitted and x.later_retained_excluded\n    else false"
+
+- mutant_id: MUT-DUR-BRANCH-01
+  target_model: protocol/durability.qnt
+  mutation: "Expose a mixed projection using canonical state from one side and other components from the other side."
+  expected_violating_property: P-DUR-BRANCH-01
+  expected_counterexample_class: "Mixed before/after projection exposed after branch recovery"
+  must_be_killed: true
+  patches:
+  - search: "  pure def branchActionOk(x: BranchInput): bool =\n    (x.choice == \"recover_before\" or x.choice == \"recover_after\") and\n      branchSidesEqual(x) and\n      (x.canonical_side == \"before\" or x.canonical_side == \"after\")"
+    replace: "  pure def branchActionOk(x: BranchInput): bool =\n    (x.choice == \"recover_before\" or x.choice == \"recover_after\") and\n      true and\n      (x.canonical_side == \"before\" or x.canonical_side == \"after\")"
+
+- mutant_id: MUT-DUR-SELECTLOSS-01
+  target_model: protocol/durability.qnt
+  mutation: "Hide selection-affecting missing material by resolving the locally remaining branch."
+  expected_violating_property: P-DUR-SELECTLOSS-01
+  expected_counterexample_class: "Selection-affecting missing material hidden by local branch resolution"
+  must_be_killed: true
+  patches:
+  - search: "  pure def selectLossActionAllowed(x: SelectLossInput): bool =\n    if (selectLossCondition(x)) x.choice == \"handle_missing\" else true"
+    replace: "  pure def selectLossActionAllowed(x: SelectLossInput): bool =\n    true"
+
+- mutant_id: MUT-DUR-ATOMIC-01
+  target_model: protocol/durability.qnt
+  mutation: "Expose a partially applied multi-part transition to the observer."
+  expected_violating_property: P-DUR-ATOMIC-01
+  expected_counterexample_class: "Partial multi-part transition exposed"
+  must_be_killed: true
+  patches:
+  - search: "  pure def atomicExposureAllowed(x: AtomicInput): bool =\n    atomicComplete(x) and x.projection_consistent"
+    replace: "  pure def atomicExposureAllowed(x: AtomicInput): bool =\n    x.projection_consistent"
+
+- mutant_id: MUT-DUR-LIFECYCLE-01
+  target_model: protocol/durability.qnt
+  mutation: "Expose a transitional lifecycle even when no work remains incomplete."
+  expected_violating_property: P-DUR-LIFECYCLE-01
+  expected_counterexample_class: "PendingPublish/Merging/Recovering exposed at a complete boundary"
+  must_be_killed: true
+  patches:
+  - search: "  pure def lifecycleExposureAllowed(x: LifecycleInput): bool =\n    x.work_incomplete or\n      not(x.lifecycle == 1 or x.lifecycle == 2 or x.lifecycle == 3)"
+    replace: "  pure def lifecycleExposureAllowed(x: LifecycleInput): bool =\n    true"
+
+- mutant_id: MUT-DUR-REPRODUCE-01
+  target_model: protocol/durability.qnt
+  mutation: "Block continuation even when authenticated retained inputs reproduce the fact."
+  expected_violating_property: P-DUR-REPRODUCE-01
+  expected_counterexample_class: "Authenticated reproduction does not permit continuing from the reproduced fact"
+  must_be_killed: true
+  patches:
+  - search: "  pure def reproduceActionAllowed(x: ReproduceInput): bool =\n    if (x.authenticated_inputs_reproduce_fact)\n      x.choice == \"continue_from_reproduced\"\n    else true"
+    replace: "  pure def reproduceActionAllowed(x: ReproduceInput): bool =\n    true"
+
+- mutant_id: MUT-DUR-MISSING-01
+  target_model: protocol/durability.qnt
+  mutation: "Select the only locally complete branch instead of entering Unrecoverable for permanent missing material."
+  expected_violating_property: P-DUR-MISSING-01
+  expected_counterexample_class: "Local branch selected or uncertainty discarded for permanent missing material"
+  must_be_killed: true
+  patches:
+  - search: "  pure def missingActionAllowed(x: MissingInput): bool =\n    if (unrecoverableMissing(x))\n      x.choice == \"enter_unrecoverable\"\n    else true"
+    replace: "  pure def missingActionAllowed(x: MissingInput): bool =\n    true"
+
+- mutant_id: MUT-DUR-REPAIR-01
+  target_model: protocol/durability.qnt
+  mutation: "Permit repair without a verified repair path."
+  expected_violating_property: P-DUR-REPAIR-01
+  expected_counterexample_class: "Repair permitted without verified repair path"
+  must_be_killed: true
+  patches:
+  - search: "  pure def repairActionAllowed(x: MissingInput): bool =\n    x.choice == \"repair\" and x.verified_repair_path"
+    replace: "  pure def repairActionAllowed(x: MissingInput): bool =\n    x.choice == \"repair\""
+
+- mutant_id: MUT-DUR-DERIVED-RECOVERY-01
+  target_model: protocol/durability.qnt
+  mutation: "Allow claiming Settled or exposing a guessed projection before derived reconstruction completes."
+  expected_violating_property: P-DUR-DERIVED-RECOVERY-01
+  expected_counterexample_class: "Incomplete derived reconstruction claims settled or exposes guessed projection"
+  must_be_killed: true
+  patches:
+  - search: "  pure def reconstructActionAllowed(x: ReconstructInput): bool =\n    if (reconstructIncomplete(x))\n      x.choice == \"continue_waiting\" or x.choice == \"finish_reconstruct\"\n    else true"
+    replace: "  pure def reconstructActionAllowed(x: ReconstructInput): bool =\n    true"
+
+- mutant_id: MUT-DUR-EFFECT-01
+  target_model: protocol/durability.qnt
+  mutation: "Emit a second effective output on duplicate replay after restart."
+  expected_violating_property: P-DUR-EFFECT-01
+  expected_counterexample_class: "Duplicate replay creates a second effective output or ReInit notification"
+  must_be_killed: true
+  patches:
+  - search: "  pure def effectReplayAllowed(x: EffectInput): bool =\n    not(x.already_effective and x.replay_or_restart and x.choice == \"emit_duplicate\")"
+    replace: "  pure def effectReplayAllowed(x: EffectInput): bool =\n    true"
+
+- mutant_id: MUT-DUR-EFFECT-IDENTITY-01
+  target_model: protocol/durability.qnt
+  mutation: "Accept an effect identity derived from local receipt order or local storage identifier."
+  expected_violating_property: P-DUR-EFFECT-IDENTITY-01
+  expected_counterexample_class: "Non-deterministic local identity accepted as stable effect identity"
+  must_be_killed: true
+  patches:
+  - search: "  pure def effectIdentityValid(x: EffectInput): bool =\n    x.identity_basis == \"commit_digest\" or\n      x.identity_basis == \"stable_message_identity\" or\n      x.identity_basis == \"selected_state_and_inputs\""
+    replace: "  pure def effectIdentityValid(x: EffectInput): bool =\n    true"
+
+- mutant_id: MUT-DUR-OBSERVE-01
+  target_model: protocol/durability.qnt
+  mutation: "Suppress re-emission while relying on the recovered projection without re-exposing it first."
+  expected_violating_property: P-DUR-OBSERVE-01
+  expected_counterexample_class: "Projection-reliant effect suppressed after restart without re-exposure"
+  must_be_killed: true
+  patches:
+  - search: "    else if (x.restart_occurred and x.choice == \"suppress\" and x.relies_on_projection)\n      x.projection_reexposed_first"
+    replace: "    else if (x.restart_occurred and x.choice == \"suppress\" and x.relies_on_projection)\n      true"
+
+- mutant_id: MUT-DUR-REEMIT-01
+  target_model: protocol/durability.qnt
+  mutation: "Suppress an effect whose observation boundary was not established after restart."
+  expected_violating_property: P-DUR-REEMIT-01
+  expected_counterexample_class: "Unobserved effect suppressed instead of re-emitted or re-exposed"
+  must_be_killed: true
+  patches:
+  - search: "  pure def observationActionAllowed(x: ObservationInput): bool =\n    if (x.restart_occurred and not(x.observation_boundary_established))\n      x.choice == \"reemit_same\" or x.choice == \"reexpose\""
+    replace: "  pure def observationActionAllowed(x: ObservationInput): bool =\n    if (x.restart_occurred and not(x.observation_boundary_established))\n      true"
+

@@ -100,3 +100,9 @@ assumptions:
     scope: "Publish-before-apply, acknowledgement success rules, fanout release, empty creation obligation, founding re-invite, admin/non-admin Commit authorization, standalone proposal allowance and branch-race ordering properties; bounded simulation only."
     justification: "Covers every verified clause in protocol-core/publish-lifecycle.md L9-L78 and protocol-core/group-messaging.md L42-L78 over finite templates and 8 additional random action branches; transport and MLS encoding details are abstracted."
     owner: spec-model-author
+  - assumption_id: A-DURABILITY
+    description: "Recoverable-fact flags, restart convergence/blocking templates, publish and convergence interruption boundary choices, observer-atomic transition part counts, missing-corrupt material inputs, derived reconstruction states, and application-effect identity/observation choices are symbolic; storage formats, transaction mechanisms, scheduling and transport bindings are abstracted."
+    scope: "Recoverable fact retention/release, restart equivalence/convergence/blocking, publish and convergence interruption boundaries, missing/corrupt material handling, derived reconstruction, and application-effect identity/deduplication/re-exposure after restart; bounded simulation only."
+    justification: "Covers every verified clause in protocol-core/durability.md L23-L220 over finite templates and 21 random action branches plus crash/restart transitions; persistence and physical write mechanisms are abstracted."
+    owner: spec-model-author
+

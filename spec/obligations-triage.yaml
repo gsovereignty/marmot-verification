@@ -6492,7 +6492,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-EFFECT-01
   protocol-core/durability.md#application-effects-after-restart@L193-L194/2:
     sentence_sha256: 904c9d3ba84f1fe0a3927d41acdb1f570e48b8118ab4a4fcd19e2b60af02d0e7
     disposition: verified
@@ -6501,7 +6502,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-EFFECT-01
   protocol-core/durability.md#application-effects-after-restart@L203-L205/3:
     sentence_sha256: d0ad86723a8ff1ffbfdca2096b4813cb52539de510726b32a1d6b46411023b86
     disposition: verified
@@ -6510,7 +6512,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-EFFECT-IDENTITY-01
   protocol-core/durability.md#application-effects-after-restart@L203-L205/3.2:
     sentence_sha256: d0ad86723a8ff1ffbfdca2096b4813cb52539de510726b32a1d6b46411023b86
     disposition: verified
@@ -6519,7 +6522,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-EFFECT-IDENTITY-01
   protocol-core/durability.md#application-effects-after-restart@L214-L215/4:
     sentence_sha256: c96cbfca287cae52171118c4ae01a815f46232d79bc99d39d5c9a266f53cec75
     disposition: verified
@@ -6528,7 +6532,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-OBSERVE-01
   protocol-core/durability.md#application-effects-after-restart@L219-L220/5:
     sentence_sha256: 720eea2057eb4b9ed0848eb2a9133bbe05fc37cde8b68f675b1d50bfd1e81c76
     disposition: verified
@@ -6537,7 +6542,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-REEMIT-01
   protocol-core/durability.md#convergence-interruption-boundaries@L103-L104/1:
     sentence_sha256: 83d32df71a1a69d97046a913ea1f24aede621df2e41160b03adb498ab6af5846
     disposition: verified
@@ -6546,7 +6552,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-COLLECTION-01
   protocol-core/durability.md#convergence-interruption-boundaries@L104-L104/2:
     sentence_sha256: 11fcfadcbe51322ac1c0e0b0a9b6f64019111d8f2159d35782822a0dbe73725c
     disposition: verified
@@ -6555,7 +6562,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-COLLECTION-01
   protocol-core/durability.md#convergence-interruption-boundaries@L104-L105/3:
     sentence_sha256: f262545a173c070b12daa6514a27d15557517f7ca706ad54cb5cb7e78cc5bdc7
     disposition: verified
@@ -6564,7 +6572,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-COLLECTION-01
   protocol-core/durability.md#convergence-interruption-boundaries@L106-L108/4:
     sentence_sha256: ee47fcd68ce3350a992888a390a46d648b8d5043fd574f14c26c8dcfb36cdd03
     disposition: verified
@@ -6573,7 +6582,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-BATCH-01
   protocol-core/durability.md#convergence-interruption-boundaries@L108-L109/5:
     sentence_sha256: d0682e549b45f86943ff5082e25c8c6f1ee691ed0785c4f85823cd1a38454aa3
     disposition: verified
@@ -6582,7 +6592,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-BATCH-01
   protocol-core/durability.md#convergence-interruption-boundaries@L110-L111/6:
     sentence_sha256: 49d236d673d76c7277deb267c477eb4d9852c856abcb0b598e4ac14441e2ff27
     disposition: verified
@@ -6591,7 +6602,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-BRANCH-01
   protocol-core/durability.md#convergence-interruption-boundaries@L111-L112/7:
     sentence_sha256: 34e23403b3b9d672d648a371f6ec7383663f9c61cfc43266ddfc3a8cceb8861b
     disposition: verified
@@ -6600,7 +6612,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-BRANCH-01
   protocol-core/durability.md#convergence-interruption-boundaries@L115-L117/8:
     sentence_sha256: 21b5a9287ced7b9d8f8ea4d2c05b59be08e8395e9d2862030473418a50ab3db8
     disposition: verified
@@ -6609,7 +6622,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-SELECTLOSS-01
   protocol-core/durability.md#durability-and-restart@L13-L13/1:
     sentence_sha256: 0dd8c99c072a9aa76424a86f3431acb1dfef328d309d8b694ec3dff44473bf44
     disposition: out-of-scope
@@ -6627,7 +6641,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-REPRODUCE-01
   protocol-core/durability.md#missing-or-corrupt-material@L172-L174/2:
     sentence_sha256: a5abec90ba74688574dcdd6f8603906888661a1527603f7eb5b28c504a2e0643
     disposition: verified
@@ -6636,7 +6651,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-MISSING-01
   protocol-core/durability.md#missing-or-corrupt-material@L174-L175/4:
     sentence_sha256: 7f73b821a757d4db03eaf97e8e3d4bf931e6acef2a1988d5c76e35901e00353d
     disposition: verified
@@ -6645,7 +6661,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-REPAIR-01
   protocol-core/durability.md#missing-or-corrupt-material@L177-L178/5:
     sentence_sha256: 42f2121d394e19d12a3867fc00408701503690e969b0532331e032dce72e18f1
     disposition: verified
@@ -6654,7 +6671,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-DERIVED-RECOVERY-01
   protocol-core/durability.md#missing-or-corrupt-material@L178-L179/3:
     sentence_sha256: c23a637243acbb0f5a9ce297b1b8a5f1160c91565ddfdc45336ee1d6f83ea8b4
     disposition: verified
@@ -6663,7 +6681,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-DERIVED-RECOVERY-01
   protocol-core/durability.md#observer-atomic-transitions@L121-L121/1:
     sentence_sha256: 20a56508d3b0c9e0c89d8e46b762c89db691fd943a81b08136fd8ec0082ebb07
     disposition: verified
@@ -6672,7 +6691,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-ATOMIC-01
   protocol-core/durability.md#observer-atomic-transitions@L148-L148/2:
     sentence_sha256: f32aa8d95f0a16bd7378b48eeb8aaea665aad4e107d33e06f38b4796d390c662
     disposition: verified
@@ -6681,7 +6701,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-LIFECYCLE-01
   protocol-core/durability.md#observer-atomic-transitions@L149-L149/3:
     sentence_sha256: 97cae341301d3cdd35506ffdad6cd58db7f1cd326ad1e8d28a0d8915dc902430
     disposition: verified
@@ -6690,7 +6711,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-ATOMIC-01
   protocol-core/durability.md#observer-atomic-transitions@L150-L150/4:
     sentence_sha256: 932cae175799736150f6646128b0bdbe7499e46d348f2b71f2d037cae773ebb1
     disposition: out-of-scope
@@ -6708,7 +6730,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-PREPARED-01
   protocol-core/durability.md#publish-interruption-boundaries@L77-L77/2:
     sentence_sha256: d3d2634e257427a785ce63e0297c70389bc8db61e92105318c22599cb34d3ccb
     disposition: verified
@@ -6717,7 +6740,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-PREPARED-01
   protocol-core/durability.md#publish-interruption-boundaries@L79-L80/3:
     sentence_sha256: ca467bf1d66ba734ccea1068d110ddb99f947dc8c23f6b6cb842a39a6eee5e79
     disposition: verified
@@ -6726,7 +6750,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-UNCERTAIN-01
   protocol-core/durability.md#publish-interruption-boundaries@L79-L80/3.2:
     sentence_sha256: ca467bf1d66ba734ccea1068d110ddb99f947dc8c23f6b6cb842a39a6eee5e79
     disposition: verified
@@ -6735,7 +6760,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-UNCERTAIN-01
   protocol-core/durability.md#publish-interruption-boundaries@L80-L81/4:
     sentence_sha256: b25f12b072d980bba0fd7ed9867b22af5c74a4bbc251b7d4036a2382196138fe
     disposition: verified
@@ -6744,7 +6770,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-UNCERTAIN-01
   protocol-core/durability.md#publish-interruption-boundaries@L81-L82/5:
     sentence_sha256: ab61b996b1c192e41bf2a8ecf609df6a664d5c7621705a0faf33964fedd58738
     disposition: verified
@@ -6753,7 +6780,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-UNCERTAIN-01
   protocol-core/durability.md#publish-interruption-boundaries@L84-L85/6:
     sentence_sha256: 64c2b2daaf393c4d6da7f26e2181ef532ce28f4b78773e1dbc4364c2577a580e
     disposition: verified
@@ -6762,7 +6790,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-CONFIRMED-01
   protocol-core/durability.md#publish-interruption-boundaries@L87-L88/7:
     sentence_sha256: c4a4e904c59d5de3c82d022a2757b285215878f023eb5b96425b0c60f1e45b01
     disposition: verified
@@ -6771,7 +6800,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-DERIVED-01
   protocol-core/durability.md#publish-interruption-boundaries@L90-L91/8:
     sentence_sha256: eb186b237336443d0323efe2aa56c5a61b2f1ccf46bc65ef15df86854dc1f2fb
     disposition: verified
@@ -6780,7 +6810,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-PREPUBLISH-01
   protocol-core/durability.md#publish-interruption-boundaries@L95-L97/9:
     sentence_sha256: 3297eaf0e0f99d7ea87fd7031a7847f5c1b8600af5acf907424a87e2c081c2b7
     disposition: verified
@@ -6789,7 +6820,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-UNRECOVERABLE-01
   protocol-core/durability.md#recoverable-protocol-facts@L23-L24/1:
     sentence_sha256: 97944324e21db80acc115f6b571955a4941675534fb4c32da65000a2eaf6ca39
     disposition: verified
@@ -6798,7 +6830,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-FACTS-01
   protocol-core/durability.md#recoverable-protocol-facts@L50-L51/2:
     sentence_sha256: 424ec4a65e1485c05205e129ae82c7b952a7e318015feb2d1dfc42595349ec78
     disposition: verified
@@ -6807,7 +6840,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-FACTS-01
   protocol-core/durability.md#restart-equivalence@L56-L58/1:
     sentence_sha256: 25a0f31b8fff361553fc13af094c0cf12409d4eda3bd28090a71a2d23ed94e76
     disposition: verified
@@ -6816,7 +6850,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-RESTART-01
   protocol-core/durability.md#restart-equivalence@L60-L62/2:
     sentence_sha256: 6caf5c6616b06e9e0907b115bd1d92c65dac9275f78499394592fa34984b59d1
     disposition: verified
@@ -6825,7 +6860,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-CONVERGENCE-01
   protocol-core/durability.md#restart-equivalence@L63-L65/3:
     sentence_sha256: a6796a7ef0f265f3b46bd3e89816e070887672e1828d6fc4f7afd8d7bb08600b
     disposition: verified
@@ -6834,7 +6870,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-CONVERGENCE-01
   protocol-core/durability.md#restart-equivalence@L63-L65/3.2:
     sentence_sha256: a6796a7ef0f265f3b46bd3e89816e070887672e1828d6fc4f7afd8d7bb08600b
     disposition: verified
@@ -6843,7 +6880,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-CONVERGENCE-01
   protocol-core/durability.md#restart-equivalence@L67-L68/4:
     sentence_sha256: 69341727195e30169325c5e60627ea14e15ee528b863880aa60c35f848d4add0
     disposition: verified
@@ -6852,7 +6890,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-DUR-BLOCK-01
   protocol-core/group-messaging.md#commit-authorization@L42-L42/1:
     sentence_sha256: face5598c25365177d400f2893b48e0bd1c9da2dc23408f8876a6e5fbf41c4a8
     disposition: verified

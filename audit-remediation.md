@@ -669,3 +669,51 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
   with the durability crash/restart model, then inbound-processing/errors,
   member-departure and the remaining convergence/encoding/component/feature/transport
   areas).
+
+### Work item 6: durability and restart
+
+**Changes**
+
+- Added `protocol/durability.qnt` as an event-sourced finite model of
+  `protocol-core/durability.md`: recoverable-fact retention/release, restart
+  equivalence, convergence and blocking, publish interruption boundaries (prepared,
+  uncertain, confirmed, derived), convergence interruption boundaries (collection,
+  frozen batch, selected branch), missing selection-affecting material,
+  observer-atomic multi-part transitions and lifecycle exposure, reproduction of
+  missing material, permanent missing/corrupt material and verified repair, derived
+  loss/reconstruction, application-effect deduplication/identity and post-restart
+  observation/re-emission, over crash/restart templates and 21 event branches.
+- Added `properties/durability_properties.qnt` with 24 properties (`P-DUR-*`)
+  covering all 39 verified `protocol-core/durability.md` obligations, independent
+  expected-rule helpers, non-vacuity predicates and witness runs.
+- Added assumption `A-DURABILITY` with upstream citations; added the `durability`
+  bounds entry (slice M2, all 24 property ids and abstraction soundness note) and
+  regenerated `tla/generated/durability.tla`.
+- Attached all 39 verified obligations of `protocol-core/durability.md` in
+  `spec/obligations-triage.yaml`; regenerated `spec/obligations.yaml`,
+  `spec/properties.yaml` ownership and `spec/claims.yaml`.
+- Added 24 mutants (`MUT-DUR-*`) to `spec/mutant-targets.yaml`.
+
+**Validation state**
+
+- `quint typecheck` passed for the model and property module; all 24 witness runs pass.
+- `generate_spec_artifacts.py`: verified obligations 665, owned by property 233
+  (was 194; +39), normative uncovered 0; generated artifacts have no pending drift.
+- `property_checks.py --json`: ok, 0 errors (165 properties, 161 active, 164 mutants,
+  35 negative controls). `validate_bounds.py --json`: ok, 17 models, 162 mapped
+  properties. `model_typecheck.py --json`: ok.
+- `generate_tla.py --write/--check`: 17/17 generated, no drift.
+  `generate_scenarios.py --check` / `generate_regressions.py --check`: no drift.
+- Bounded simulation (`quint run --max-samples 2000 --max-steps 20`, seeds 7, 11,
+  20261231) over all 24 new properties and their 24 non-vacuity predicates: 144
+  predicate/seed runs, 0 property violations, 0 unreached non-vacuity predicates.
+- `mutation_gate.py --json --jobs 8 --timeout 60`: passed, all 164 mutants killed
+  (162 property mutants + 2 model-repair controls), 0 survived. Full
+  `invariant_checks.py` is re-run at the Phase 3 exit gate and as part of the final
+  verify.
+
+**Not done in this work item**
+
+- 432 `verified` normative obligations still have no owning property (area 5
+  continues with inbound-processing/errors, then member-departure and the remaining
+  convergence/encoding/component/feature/transport areas).

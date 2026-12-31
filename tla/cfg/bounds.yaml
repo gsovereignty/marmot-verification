@@ -395,6 +395,46 @@ models:
     - P-SETUP-REQCAP-01
     abstraction_soundness_note: Finite creation and update configuration abstraction over suites, invitee KP
       suites, proof availability, feature sets, components and admin/config event logs; bounded simulation only.
+  durability:
+    slice: M2
+    model: protocol/durability.qnt
+    generated_tla: tla/generated/durability.tla
+    checker: quint-bounded-simulation
+    constants: {}
+    bounds:
+      max_samples: 2000
+      max_steps: 20
+    timeout_ms: 120000
+    property_ids:
+    - P-DUR-FACTS-01
+    - P-DUR-PREPUBLISH-01
+    - P-DUR-RESTART-01
+    - P-DUR-CONVERGENCE-01
+    - P-DUR-BLOCK-01
+    - P-DUR-PREPARED-01
+    - P-DUR-UNCERTAIN-01
+    - P-DUR-CONFIRMED-01
+    - P-DUR-DERIVED-01
+    - P-DUR-UNRECOVERABLE-01
+    - P-DUR-COLLECTION-01
+    - P-DUR-BATCH-01
+    - P-DUR-BRANCH-01
+    - P-DUR-SELECTLOSS-01
+    - P-DUR-ATOMIC-01
+    - P-DUR-LIFECYCLE-01
+    - P-DUR-REPRODUCE-01
+    - P-DUR-MISSING-01
+    - P-DUR-REPAIR-01
+    - P-DUR-DERIVED-RECOVERY-01
+    - P-DUR-EFFECT-01
+    - P-DUR-EFFECT-IDENTITY-01
+    - P-DUR-OBSERVE-01
+    - P-DUR-REEMIT-01
+    abstraction_soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart
+      equivalence/convergence and blocking, publish and convergence interruption boundaries, observer-atomic
+      transitions, missing/corrupt material handling, derived reconstruction and application-effect
+      identity/re-emission across crash/restart templates and 21 event branches; storage, scheduling and
+      transport bindings are abstracted.
 retired_legacy_modelchecking:
   status: retired-not-evidence
   evidence_claimed: false
