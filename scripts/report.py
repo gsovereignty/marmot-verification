@@ -29,7 +29,7 @@ NON_CLAIMS = [
     "Evidence bundles use self-consistent SHA-256 hashes only; they are not digitally signed. Re-execution (verify-all/verify-evidence and release-bundle --check default) is the integrity defence against a fully consistent rewrite.",
     "Lean/Tamarin results carry explicit assumptions and are outside the active verify_all pipeline; computational/post-quantum security and metadata privacy remain outside scope unless separately specified and proved.",
     "Draft features remain labeled draft; their tests and models are not counted as active normative assurance.",
-    "Obligations listed as uncovered, expired or heuristically mapped are not counted as assurance and are reported separately.",
+    "Obligations dispositioned uncovered or out-of-scope are not counted as assurance; agent triage records are unreviewed by a human maintainer and are reported separately.",
     "Falsified properties are architectural/implementation findings reported as defects, not hidden assurance.",
 ]
 
@@ -230,48 +230,73 @@ def build_report(root: Path = ROOT, bundle: Path | None = None, baseline: dict |
                                      and (not is_quint or bool(sim_matches))),
         }
 
-    # ---- obligations (uncovered listed separately, never assurance) ----
-    mapped_obs = [o for o in obligations if o.get("disposition") == "mapped"]
-    uncovered_obs = [o for o in obligations if o.get("disposition") == "uncovered"]
-    review_status_counts = {}
-    for o in obligations:
-        rs = (o.get("mapping") or {}).get("review_status") or ("unmapped" if o.get("disposition") == "uncovered" else "unspecified")
-        review_status_counts[rs] = review_status_counts.get(rs, 0) + 1
-    mapped_substantively = [o for o in mapped_obs if (o.get("mapping") or {}).get("reviewed") is True]
-    mapped_heuristic = [o for o in mapped_obs if (o.get("mapping") or {}).get("review_status") == "heuristic-unreviewed"]
+    # ---- obligations by triage disposition (uncovered listed separately, never assurance) ----
+    dispositions = ["verified", "tested", "inherited", "out-of-scope", "uncovered"]
+    by_disp = {d: [o for o in obligations if o.get("disposition") == d] for d in dispositions}
+    uncovered_obs = by_disp["uncovered"]
+    triage_classes = ["state-machine", "crypto", "encoding", "interop", "advisory", "meta"]
+    triage_class_counts = {tc: sum(1 for o in obligations if o.get("triage_class") == tc) for tc in triage_classes}
+    normative_obligations = [o for o in obligations if o.get("status") == "normative"]
+    draft_obligations = [o for o in obligations if o.get("status") == "draft"]
+    norm_disp = {d: sum(1 for o in normative_obligations if o.get("disposition") == d) for d in dispositions}
+    draft_disp = {d: sum(1 for o in draft_obligations if o.get("disposition") == d) for d in dispositions}
+    normative_triage_classes = {tc: sum(1 for o in normative_obligations if o.get("triage_class") == tc)
+                                for tc in triage_classes}
     ob_counts = {
         "total": len(obligations),
-        "mapped": len(mapped_obs),
+        "normative": len(normative_obligations),
+        "draft": len(draft_obligations),
+        "verified": len(by_disp["verified"]),
+        "tested": len(by_disp["tested"]),
+        "inherited": len(by_disp["inherited"]),
+        "out_of_scope": len(by_disp["out-of-scope"]),
         "uncovered": len(uncovered_obs),
-        "normative": sum(1 for o in obligations if o.get("status") == "normative"),
-        "draft": sum(1 for o in obligations if o.get("status") == "draft"),
-        "mapped_normative": sum(1 for o in mapped_obs if o.get("status") == "normative"),
-        "mapped_draft": sum(1 for o in mapped_obs if o.get("status") == "draft"),
-        "mapped_substantively_reviewed": len(mapped_substantively),
-        "mapped_heuristic_unreviewed": len(mapped_heuristic),
-        "uncovered_normative": sum(1 for o in uncovered_obs if o.get("status") == "normative"),
-        "uncovered_draft": sum(1 for o in uncovered_obs if o.get("status") == "draft"),
-        "mapping_review_status_counts": dict(sorted(review_status_counts.items())),
+        "verified_normative": norm_disp["verified"],
+        "tested_normative": norm_disp["tested"],
+        "inherited_normative": norm_disp["inherited"],
+        "out_of_scope_normative": norm_disp["out-of-scope"],
+        "uncovered_normative": norm_disp["uncovered"],
+        "verified_draft": draft_disp["verified"],
+        "tested_draft": draft_disp["tested"],
+        "inherited_draft": draft_disp["inherited"],
+        "out_of_scope_draft": draft_disp["out-of-scope"],
+        "uncovered_draft": draft_disp["uncovered"],
+        "triaged_normative": sum(1 for o in normative_obligations if o.get("triage_status") == "triaged"),
+        "untriaged_normative": sum(1 for o in normative_obligations if o.get("triage_status") != "triaged"),
+        "verified_owned_by_property": sum(1 for o in by_disp["verified"] if o.get("property_ids")),
+        "verified_unowned": sum(1 for o in by_disp["verified"] if not o.get("property_ids")),
+        "reviewed_records": sum(1 for o in obligations if o.get("reviewed") is True),
+        "agent_checked_records": sum(1 for o in obligations if o.get("agent_checked") is True),
+        "triage_class_counts": triage_class_counts,
+        "normative_dipositions": norm_disp,
+        "draft_dispositions": draft_disp,
+        "normative_triage_class_counts": normative_triage_classes,
+        "disposition_by_document": {},
+        "triage_class_by_document": {},
     }
-    # Per-document coverage accounting (zero-coverage documents are an explicit
+    # Per-document coverage accounting (zero-verified documents are an explicit
     # scope limitation, not a mapping failure hidden in totals).
     doc_stats = {}
     for o in obligations:
         path = (o.get("source") or {}).get("path") or "<unknown>"
-        st = doc_stats.setdefault(path, {"normative_total": 0, "normative_mapped": 0,
-                                         "draft_total": 0, "draft_mapped": 0})
+        st = doc_stats.setdefault(path, {
+            "normative_total": 0, "draft_total": 0,
+            "dispositions": {d: 0 for d in dispositions},
+            "triage_classes": {tc: 0 for tc in triage_classes},
+        })
         if o.get("status") == "draft":
             st["draft_total"] += 1
-            if o.get("disposition") == "mapped":
-                st["draft_mapped"] += 1
         else:
             st["normative_total"] += 1
-            if o.get("disposition") == "mapped":
-                st["normative_mapped"] += 1
+        st["dispositions"][o.get("disposition")] = st["dispositions"].get(o.get("disposition"), 0) + 1
+        if o.get("triage_class"):
+            st["triage_classes"][o.get("triage_class")] = st["triage_classes"].get(o.get("triage_class"), 0) + 1
+    ob_counts["disposition_by_document"] = {p: s["dispositions"] for p, s in sorted(doc_stats.items())}
+    ob_counts["triage_class_by_document"] = {p: s["triage_classes"] for p, s in sorted(doc_stats.items())}
     zero_normative = {p: s["normative_total"] for p, s in sorted(doc_stats.items())
-                      if s["normative_total"] > 0 and s["normative_mapped"] == 0}
+                      if s["normative_total"] > 0 and s["dispositions"].get("verified", 0) == 0}
     zero_draft = {p: s["draft_total"] for p, s in sorted(doc_stats.items())
-                  if s["draft_total"] > 0 and s["draft_mapped"] == 0}
+                  if s["draft_total"] > 0}
     props_without_obligations = sorted(p["property_id"] for p in properties
                                        if not (p.get("owning_obligation_ids") or []))
     bounds_doc = load_yaml(root / "tla" / "cfg" / "bounds.yaml") if (root / "tla" / "cfg" / "bounds.yaml").exists() else {}
@@ -283,13 +308,20 @@ def build_report(root: Path = ROOT, bundle: Path | None = None, baseline: dict |
             claimed_models.add(mrel[len("protocol/"):-len(".qnt")])
     unclaimed_models = sorted(m for m in model_names if m not in claimed_models)
     coverage = {
-        "mapping_note": "Keyword-regex obligation mappings are recorded for ownership traceability only: reviewed=false, review_status=heuristic-unreviewed, assurance_counted=false. They do not count as substantive coverage or assurance.",
-        "mapped_normative": ob_counts["mapped_normative"],
-        "mapped_draft": ob_counts["mapped_draft"],
-        "mapped_substantively_reviewed": len(mapped_substantively),
-        "mapped_heuristic_unreviewed": len(mapped_heuristic),
+        "mapping_note": "Obligations are dispositioned from spec/obligations-triage.yaml. Agent triage records are reviewed=false, agent_checked=true and do not count as assurance; verified-class obligations still require exhaustive or better property evidence.",
+        "verified_normative": ob_counts["verified_normative"],
+        "tested_normative": ob_counts["tested_normative"],
+        "inherited_normative": ob_counts["inherited_normative"],
+        "out_of_scope_normative": ob_counts["out_of_scope_normative"],
         "uncovered_normative": ob_counts["uncovered_normative"],
         "uncovered_draft": ob_counts["uncovered_draft"],
+        "triaged_normative": ob_counts["triaged_normative"],
+        "untriaged_normative": ob_counts["untriaged_normative"],
+        "verified_owned_by_property": ob_counts["verified_owned_by_property"],
+        "verified_unowned": ob_counts["verified_unowned"],
+        "normative_triage_class_counts": normative_triage_classes,
+        "disposition_by_document": ob_counts["disposition_by_document"],
+        "triage_class_by_document": ob_counts["triage_class_by_document"],
         "zero_coverage_normative_documents": zero_normative,
         "zero_coverage_draft_documents": zero_draft,
         "properties_with_no_obligations": props_without_obligations,
@@ -685,10 +717,13 @@ def render_markdown(report: dict, root_bundle_prefix: str = "") -> str:
     lines.append(f"- Checks: {s['total_checks']} — outcomes {s['check_outcomes']}")
     lines.append(f"- Expected-outcome mismatches: {s['expected_outcome_mismatches'] or 'none'}")
     lines.append(f"- Properties: {s['properties_total']} ({s['property_status']}) — outcomes {s['property_outcomes']}")
-    lines.append(f"- Obligations: total {s['obligations']['total']}, mapped {s['obligations']['mapped']} "
-                 f"({s['obligations']['mapped_heuristic_unreviewed']} heuristic-unreviewed, "
-                 f"{s['obligations']['mapped_substantively_reviewed']} substantively reviewed), "
-                 f"uncovered {s['obligations']['uncovered']}, normative {s['obligations']['normative']}, draft {s['obligations']['draft']}")
+    obc = s['obligations']
+    lines.append(f"- Obligations: total {obc['total']} (normative {obc['normative']}, draft {obc['draft']}) — "
+                 f"normative verified {obc['verified_normative']}, tested {obc['tested_normative']}, "
+                 f"inherited {obc['inherited_normative']}, out-of-scope {obc['out_of_scope_normative']}, "
+                 f"uncovered {obc['uncovered_normative']}; triaged {obc['triaged_normative']}/{obc['normative']}; "
+                 f"verified owned by a property {obc['verified_owned_by_property']}, unowned {obc['verified_unowned']}")
+    lines.append(f"- Normative triage classes: {obc['normative_triage_class_counts']}")
     lines.append(f"- Active claims: {s['active_claims']}; passed: {len(s['claims_passed'])}; "
                  f"falsified findings: {len(s['claims_falsified'])}; not passed: {len(s['claims_not_passed'])}")
     lines.append(f"- Ambiguity probes: {s['ambiguity_probes']}; differing findings: {s['violating_ambiguities'] or 'none'}")
@@ -756,18 +791,13 @@ def render_markdown(report: dict, root_bundle_prefix: str = "") -> str:
     lines.append("")
     cov = report.get("coverage") or {}
     lines.append(f"- {cov.get('mapping_note')}")
-    lines.append(f"- Normative obligations: {cov.get('mapped_normative')} heuristically mapped, "
-                 f"{cov.get('uncovered_normative')} uncovered")
-    lines.append(f"- Draft obligations: {cov.get('mapped_draft')} mapped (draft obligations are excluded from mapped coverage), "
-                 f"{cov.get('uncovered_draft')} uncovered")
-    lines.append(f"- Substantively reviewed mappings: {cov.get('mapped_substantively_reviewed')}; "
-                 f"heuristic-unreviewed mappings: {cov.get('mapped_heuristic_unreviewed')}")
-    znd = cov.get("zero_coverage_normative_documents") or {}
-    lines.append(f"- Normative documents with zero mapped coverage ({len(znd)}): " +
-                 (", ".join(f"{p} ({n})" for p, n in znd.items()) or "none"))
-    zdd = cov.get("zero_coverage_draft_documents") or {}
-    lines.append(f"- Draft documents with zero mapped coverage ({len(zdd)}): " +
-                 (", ".join(f"{p} ({n})" for p, n in zdd.items()) or "none"))
+    nd = cov.get("disposition_by_document") or {}
+    lines.append(f"- Normative obligations by document (verified/tested/inherited/out-of-scope/uncovered): "
+                 + (", ".join(f"{p}: {d.get('verified', 0)}/{d.get('tested', 0)}/{d.get('inherited', 0)}/{d.get('out-of-scope', 0)}/{d.get('uncovered', 0)}"
+                              for p, d in nd.items()) or "none"))
+    lines.append(f"- Normative triage classes: {cov.get('normative_triage_class_counts')}")
+    lines.append(f"- Triaged normative obligations: {cov.get('triaged_normative')}; untriaged: {cov.get('untriaged_normative')}")
+    lines.append(f"- Verified obligations owned by a property: {cov.get('verified_owned_by_property')}; unowned: {cov.get('verified_unowned')}")
     pno = cov.get("properties_with_no_obligations") or []
     lines.append(f"- Properties owning no obligations ({len(pno)}): " + (", ".join(pno) or "none"))
     unclaimed = cov.get("unclaimed_models") or []
@@ -822,7 +852,7 @@ def render_assurance_case(report: dict) -> str:
     lines.append("## Assurance scope and evidence classes")
     lines.append("")
     lines.append("Assurance is counted only for active claims whose bound properties all finished with outcome "
-                 "`passed` and whose owned obligations are all mapped. Outcomes are kept separate "
+                 "`passed` and whose owned obligations are all verified. Outcomes are kept separate "
                  "from evidence classes:")
     lines.append("")
     lines.append("- Evidence classes: proved-under-assumptions, trace-witness, bounded-simulation-invariant, "
@@ -846,9 +876,11 @@ def render_assurance_case(report: dict) -> str:
     cov = report.get("coverage") or {}
     lines.append("## Coverage accounting")
     lines.append("")
-    lines.append(f"- Mapped normative obligations: {cov.get('mapped_normative')} (heuristic-unreviewed: "
-                 f"{cov.get('mapped_heuristic_unreviewed')}, substantively reviewed: {cov.get('mapped_substantively_reviewed')})")
-    lines.append(f"- Uncovered normative obligations: {cov.get('uncovered_normative')}; uncovered draft: {cov.get('uncovered_draft')}")
+    lines.append(f"- Normative dispositions: verified {cov.get('verified_normative')}, tested {cov.get('tested_normative')}, "
+                 f"inherited {cov.get('inherited_normative')}, out-of-scope {cov.get('out_of_scope_normative')}, "
+                 f"uncovered {cov.get('uncovered_normative')}; untriaged {cov.get('untriaged_normative')}")
+    lines.append(f"- Verified obligations owned by a property: {cov.get('verified_owned_by_property')}; unowned: {cov.get('verified_unowned')}")
+    lines.append(f"- Uncovered draft obligations: {cov.get('uncovered_draft')}")
     lines.append(f"- Zero-coverage normative documents: {len(cov.get('zero_coverage_normative_documents') or {})}; "
                  f"properties with no obligations: {len(cov.get('properties_with_no_obligations') or [])}; "
                  f"unclaimed models: {', '.join(cov.get('unclaimed_models') or []) or 'none'}")
@@ -863,7 +895,8 @@ def render_assurance_case(report: dict) -> str:
     lines.append("")
     ob = s.get("obligations") or {}
     lines.append(f"- Total obligations: {ob.get('total')}")
-    lines.append(f"- Mapped: {ob.get('mapped')}; uncovered (excluded from assurance): {ob.get('uncovered')}")
+    lines.append(f"- Verified: {ob.get('verified')}; tested: {ob.get('tested')}; inherited: {ob.get('inherited')}; "
+                 f"out-of-scope: {ob.get('out_of_scope')}; uncovered (excluded from assurance): {ob.get('uncovered')}")
     lines.append(f"- Normative: {ob.get('normative')}; draft (not active assurance): {ob.get('draft')}")
     lines.append("")
     lines.append("Uncovered obligations are listed separately in `report.json` under "

@@ -26,8 +26,7 @@
   "regression_id": "REG-M-01",
   "source_finding": "M-01",
   "specification_obligations": [
-    "protocol-core/convergence.md#candidate-branches@L209-L210/2",
-    "protocol-core/convergence.md#candidate-branches@L231-L231/4"
+    "protocol-core/convergence.md#candidate-branches@L209-L210/2"
   ],
   "trace_or_test_path": "conformance/corpus/regressions/traces/REG-M-01.before.json"
 }

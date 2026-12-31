@@ -20,9 +20,18 @@ Rules (each is a deliberate, documented choice):
   (including "Status: non-normative; draft ...") are excluded entirely: they
   produce neither normative nor draft obligations and are not counted.
   changes.md (a changelog) is not a candidate document.
-* Mapping rules in spec/obligations-review.yaml are word-bounded,
-  case-sensitive regexes; a mapped obligation is a heuristic candidate
-  (`reviewed: false`, `assurance_counted: false`), never assurance.
+* Declarative rule gap (decisions/ADR-007-declarative-obligation-extraction.md).
+  Upstream also states mandatory rules without a BCP-14 keyword: "is
+  invalid", "is rejected", imperative "Reject ...", numbered-step verbs and
+  table rows. Sentences with no uppercase keyword that match DECLARATIVE_RE
+  yield one obligation with modality `DECLARATIVE` (keyword null). They do
+  not shift existing modal-sentence ids: modal sentences keep the section
+  counter 1..K, declarative sentences are numbered after them (K+1..), so
+  triage records keyed by existing obligation ids stay valid.
+* Property ownership comes only from explicit triage records in
+  spec/obligations-triage.yaml (property_ids on verified records). The old
+  phrase-rule file spec/obligations-review.yaml is retired and no longer read
+  by extraction (ADR-009).
 """
 from __future__ import annotations
 import hashlib, re, subprocess
@@ -34,6 +43,9 @@ FORMAL = ROOT
 SPEC = FORMAL / "spec"
 SPEC_SOURCE = ROOT / "spec-source"
 UPSTREAM_SPEC_URL = "https://github.com/marmot-protocol/marmot.git"
+DISPOSITIONS = ("verified", "tested", "inherited", "out-of-scope", "uncovered")
+TRIAGE_CLASSES = ("state-machine", "crypto", "encoding", "interop", "advisory", "meta")
+TRIAGE_FILE = SPEC / "obligations-triage.yaml"
 
 
 def submodule_spec_url(root: Path = ROOT):
@@ -62,6 +74,15 @@ def pinned_spec_source_commit(root: Path = ROOT) -> str:
     raise RuntimeError("spec-source gitlink not found in git index; run git submodule update --init --recursive")
 # Case-sensitive on purpose (see module docstring). Longer alternatives first.
 MODAL_RE = re.compile(r"\b(MUST NOT|MUST|REQUIRED|SHALL NOT|SHALL|SHOULD NOT|SHOULD|RECOMMENDED|MAY|OPTIONAL)\b")
+# Keywordless mandatory rules (documented gap; ADR-007). Only applied to
+# sentences with no uppercase modal keyword above.
+DECLARATIVE_RE = re.compile(
+    r"\b(?:is|are|be|been|becomes?|remains?|makes?|make)\s+"
+    r"(?:invalid|rejected|required|forbidden|prohibited|refused|ignored|unreadable)\b"
+    r"|\breject(?:s|ed)?\b"
+    r"|\bRequire\b",
+    re.I,
+)
 MODALITY_CLASS = {
     "MUST": "MUST", "REQUIRED": "MUST", "SHALL": "MUST",
     "MUST NOT": "MUST NOT", "SHALL NOT": "MUST NOT",
@@ -92,6 +113,26 @@ def load_review():
 def load_property_ids():
     data = yaml.safe_load((SPEC / "properties.yaml").read_text())
     return {p["property_id"] for p in data["properties"]}
+
+
+def load_triage():
+    """Hand-maintained triage decisions keyed by obligation_id.
+
+    Each record is bound to the extracted sentence_sha256 so a decision goes
+    stale when the upstream sentence changes. Returns (decisions, meta).
+    """
+    if not TRIAGE_FILE.exists():
+        return {}, {}
+    data = yaml.safe_load(TRIAGE_FILE.read_text(encoding="utf-8")) or {}
+    decisions = data.get("decisions") or {}
+    if not isinstance(decisions, dict):
+        raise ValueError("spec/obligations-triage.yaml: decisions must be a mapping keyed by obligation_id")
+    return decisions, {
+        "schema_version": data.get("schema_version"),
+        "reviewer": data.get("default_reviewer"),
+        "reviewed_at": data.get("default_reviewed_at"),
+        "uncovered_default": data.get("uncovered_default") or {},
+    }
 
 
 def document_statuses():
@@ -228,17 +269,13 @@ def sentences_from_block(block):
 
 
 def extract_obligations():
-    review = load_review()
     property_ids = load_property_ids()
-    rules = []
-    for rule in review.get("rules", []):
-        rules.append({
-            "path_re": re.compile(rule["path_regex"]),
-            "sentence_re": re.compile(rule["sentence_regex"]),
-            "property_ids": list(rule["property_ids"]),
-            "max_matches": int(rule.get("max_matches", 1)),
-            "matched_sentences": [],
-        })
+    triage_decisions, triage_meta = load_triage()
+    triage_seen = set()
+    uncovered_default = triage_meta.get("uncovered_default") or {}
+    for key in ("reason", "blocker", "expiry"):
+        if not uncovered_default.get(key):
+            raise ValueError(f"spec/obligations-triage.yaml missing uncovered_default.{key}")
     obligations = []
     for doc_path, status in normative_documents():
         path = SPEC_SOURCE / doc_path
@@ -257,113 +294,159 @@ def extract_obligations():
             body_section = dict(section)
             body_section["lines"] = body_lines
             body_section["start_line"] = section["start_line"] + 1
-            idx = 0
+            sentences = []
             for block in blocks_from_section(body_section):
-                for sent in sentences_from_block(block):
-                    modal_matches = list(MODAL_RE.finditer(sent["text"]))
-                    if not modal_matches:
-                        continue
-                    idx += 1
-                    matched_props = set()
-                    matched_rule_indices = []
-                    for ridx, rule in enumerate(rules):
-                        if rule["path_re"].search(doc_path) and rule["sentence_re"].search(sent["text"]):
-                            matched_props.update(rule["property_ids"])
-                            rule["matched_sentences"].append(f"{doc_path}@L{sent['start_line']}")
-                            matched_rule_indices.append(ridx)
-                    unknown = matched_props - property_ids
-                    if unknown:
-                        raise ValueError(f"review maps unknown properties {sorted(unknown)} on {doc_path}")
-                    matched = sorted(matched_props)
-                    # Draft-document obligations are never counted as mapped
-                    # coverage or active assurance; keep candidate property ids
-                    # only as a non-authoritative hint inside the uncovered block.
-                    is_draft = status == "draft"
+                sentences.extend(sentences_from_block(block))
+            modal_sentences = [s for s in sentences if MODAL_RE.search(s["text"])]
+            kw_count = len(modal_sentences)
+            kw_idx = 0
+            decl_idx = 0
+            for sent in sentences:
+                modal_matches = list(MODAL_RE.finditer(sent["text"]))
+                if modal_matches:
+                    kw_idx += 1
+                    idx = kw_idx
+                    occurrences = [
+                        {"k": k, "keyword": mm.group(1), "modality": MODALITY_CLASS[mm.group(1)],
+                         "start": mm.start()}
+                        for k, mm in enumerate(modal_matches, start=1)
+                    ]
+                    modalities = [occ["modality"] for occ in occurrences]
+                elif DECLARATIVE_RE.search(sent["text"]):
+                    decl_idx += 1
+                    idx = kw_count + decl_idx
+                    occurrences = [{"k": 1, "keyword": None, "modality": "DECLARATIVE", "start": 0}]
+                    modalities = ["DECLARATIVE"]
+                else:
+                    continue
+                # Mapping candidates now live only in the explicit triage records;
+                # the retired obligations-review.yaml is not consulted.
+                matched = []
+                is_draft = status == "draft"
+                sentence_id = (
+                    f"{doc_path}#{section['anchor']}@L{sent['start_line']}-L{sent['end_line']}/{idx}"
+                )
+                sent_sha = sha256_text(sent["text"])
+                for occ in occurrences:
+                    k = occ["k"]
+                    before = sent["text"][:occ["start"]].strip()
+                    oid = sentence_id if k == 1 else f"{sentence_id}.{k}"
+                    src = {
+                        "path": doc_path,
+                        "anchor": section["anchor"],
+                        "clause_sha256": section["sha256"],
+                        "line_range": [sent["start_line"], sent["end_line"]],
+                        "sentence_sha256": sent_sha,
+                    }
                     if is_draft:
-                        mapped = []
                         disposition = "uncovered"
+                        triage_class = None
+                        verified_props = []
+                        inherited_from = None
+                        disposition_reason = None
+                        conformance_case_ids = []
+                        reviewed = False
+                        agent_checked = False
+                        reviewer = None
+                        reviewed_at = None
+                        triage_status = "draft-excluded"
                     else:
-                        mapped = matched
-                        disposition = "mapped" if mapped else "uncovered"
-                    modalities = [MODALITY_CLASS[x.group(1)] for x in modal_matches]
-                    sentence_id = (
-                        f"{doc_path}#{section['anchor']}@L{sent['start_line']}-L{sent['end_line']}/{idx}"
-                    )
-                    if disposition == "mapped":
-                        uncovered = None
-                        mapping = {
-                            "method": "keyword-regex",
-                            "rule_indices": matched_rule_indices,
-                            "reviewed": False,
-                            "review_status": "heuristic-unreviewed",
-                            "assurance_counted": False,
-                        }
-                    else:
+                        dec = triage_decisions.get(oid)
+                        if dec is not None:
+                            triage_seen.add(oid)
+                            if dec.get("sentence_sha256") != sent_sha:
+                                raise ValueError(
+                                    f"stale triage record for {oid}: sentence_sha256 mismatch "
+                                    f"(decision {dec.get('sentence_sha256')!r} != extracted {sent_sha!r})")
+                            disposition = dec.get("disposition")
+                            if disposition not in DISPOSITIONS:
+                                raise ValueError(f"triage record {oid} has invalid disposition {disposition!r}")
+                            triage_class = dec.get("triage_class")
+                            if triage_class not in TRIAGE_CLASSES:
+                                raise ValueError(f"triage record {oid} has invalid triage_class {triage_class!r}")
+                            verified_props = list(dec.get("property_ids") or []) if disposition == "verified" else []
+                            unknown_p = set(verified_props) - property_ids
+                            if unknown_p:
+                                raise ValueError(f"triage record {oid} maps unknown properties {sorted(unknown_p)}")
+                            inherited_from = dec.get("inherited_from")
+                            disposition_reason = dec.get("reason")
+                            conformance_case_ids = list(dec.get("conformance_case_ids") or []) if disposition == "tested" else []
+                            reviewed = bool(dec.get("reviewed", False))
+                            agent_checked = bool(dec.get("agent_checked", False))
+                            reviewer = dec.get("reviewer") or triage_meta.get("reviewer")
+                            reviewed_at = dec.get("reviewed_at") or triage_meta.get("reviewed_at")
+                            triage_status = "triaged"
+                        else:
+                            disposition = "uncovered"
+                            triage_class = None
+                            verified_props = []
+                            inherited_from = None
+                            disposition_reason = uncovered_default["reason"]
+                            conformance_case_ids = []
+                            reviewed = False
+                            agent_checked = False
+                            reviewer = None
+                            reviewed_at = None
+                            triage_status = "untriaged"
+                    if disposition == "uncovered":
                         if is_draft:
                             uncovered = {
                                 "reason": "Draft-document obligation is not counted as mapped coverage or active normative assurance.",
                                 "owner": f"{doc_path.split('/')[0]}-owner",
                                 "blocker": "draft feature requires promotion to adopted plus dedicated executable model/property review",
-                                "expiry": review["default_uncovered"]["expiry"],
+                                "expiry": uncovered_default["expiry"],
                                 "candidate_property_ids": matched,
                             }
                         else:
                             uncovered = {
-                                "reason": review["default_uncovered"]["reason"],
+                                "reason": disposition_reason or uncovered_default["reason"],
                                 "owner": f"{doc_path.split('/')[0]}-owner",
-                                "blocker": review["default_uncovered"]["blocker"],
-                                "expiry": review["default_uncovered"]["expiry"],
+                                "blocker": uncovered_default["blocker"],
+                                "expiry": uncovered_default["expiry"],
                             }
-                        mapping = {
-                            "method": "keyword-regex" if matched_rule_indices else None,
-                            "rule_indices": matched_rule_indices,
-                            "reviewed": False,
-                            "review_status": "unmapped" if not matched_rule_indices else "draft-excluded",
-                            "assurance_counted": False,
-                        }
-                    for k, m in enumerate(modal_matches, start=1):
-                        before = sent["text"][:m.start()].strip()
-                        record = {
-                            "obligation_id": sentence_id if k == 1 else f"{sentence_id}.{k}",
-                            "sentence_id": sentence_id,
-                            "source": {
-                                "path": doc_path,
-                                "anchor": section["anchor"],
-                                "clause_sha256": section["sha256"],
-                                "line_range": [sent["start_line"], sent["end_line"]],
-                                "sentence_sha256": sha256_text(sent["text"]),
-                            },
-                            "modality": MODALITY_CLASS[m.group(1)],
-                            "keyword": m.group(1),
-                            "modal_index": k,
-                            "modalities": modalities,
-                            "modal_count": len(modalities),
-                            "subject": before[-120:] if before else section["anchor"],
-                            "condition": "",
-                            "requirement": sent["text"],
-                            "status": status,
-                            "disposition": disposition,
-                            "property_ids": list(mapped),
-                            "mapping": dict(mapping, rule_indices=list(mapping["rule_indices"])),
-                            "uncovered": dict(uncovered) if uncovered else None,
-                            "updated_at": "2026-12-30",
-                        }
-                        obligations.append(record)
-    # A mapping rule must hit the sentence(s) it was written for and nothing else.
-    for ridx, rule in enumerate(rules):
-        n = len(rule["matched_sentences"])
-        if n == 0 or n > rule["max_matches"]:
-            raise ValueError(
-                f"obligations-review rule {ridx} ({rule['sentence_re'].pattern!r}) matches {n} sentences "
-                f"{rule['matched_sentences'][:5]}; expected 1..{rule['max_matches']}"
-            )
+                    else:
+                        uncovered = None
+                    record = {
+                        "obligation_id": oid,
+                        "sentence_id": sentence_id,
+                        "source": src,
+                        "modality": occ["modality"],
+                        "keyword": occ["keyword"],
+                        "modal_index": k,
+                        "modalities": modalities,
+                        "modal_count": len(modalities),
+                        "subject": before[-120:] if before else section["anchor"],
+                        "condition": "",
+                        "requirement": sent["text"],
+                        "status": status,
+                        "disposition": disposition,
+                        "triage_class": triage_class,
+                        "triage_status": triage_status,
+                        "reviewed": reviewed,
+                        "agent_checked": agent_checked,
+                        "reviewer": reviewer,
+                        "reviewed_at": reviewed_at,
+                        "property_ids": verified_props,
+                        "conformance_case_ids": conformance_case_ids,
+                        "inherited_from": inherited_from,
+                        "reason": disposition_reason if disposition != "uncovered" else None,
+                        "uncovered": uncovered,
+                        "candidate_property_ids": matched if is_draft else None,
+                        "updated_at": "2026-12-31",
+                    }
+                    obligations.append(record)
+    unknown_triage = sorted(set(triage_decisions) - triage_seen)
+    if unknown_triage:
+        raise ValueError(f"triage records reference unknown obligation_ids: {unknown_triage[:5]}")
     obligations.sort(key=lambda o: (o["source"]["path"], o["source"]["line_range"][0], o["obligation_id"]))
-    return obligations, review
+    return obligations, triage_meta
 
 
 def compute_ownership(obligations, properties_data, claims_data):
     prop_owner = {}
     for ob in obligations:
+        if ob.get("disposition") != "verified":
+            continue
         for pid in ob.get("property_ids", []):
             prop_owner.setdefault(pid, []).append(ob["obligation_id"])
     for prop in properties_data["properties"]:
@@ -372,7 +455,7 @@ def compute_ownership(obligations, properties_data, claims_data):
         cprops = set(claim.get("property_ids", []))
         owned = []
         for ob in obligations:
-            if ob["disposition"] == "mapped" and ob.get("property_ids"):
+            if ob.get("disposition") == "verified" and ob.get("property_ids"):
                 if set(ob["property_ids"]).issubset(cprops):
                     owned.append(ob["obligation_id"])
         claim["obligation_ids"] = sorted(set(owned))

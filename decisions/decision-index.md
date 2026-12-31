@@ -9,3 +9,6 @@
 | ADR-004 | Completion review and non-claims sign-off | accepted (local execution) | [ADR-004](ADR-004-completion-review.md) |
 | ADR-005 | Independent TypeScript fallback adapter for the second adapter requirement | accepted (local execution; Kotlin adapter remains future work) | [ADR-005](ADR-005-typescript-fallback-adapter.md) |
 | ADR-006 | Capped unbounded theorem targets: spike decisions and outcomes | accepted (local execution) | [ADR-006](ADR-006-capped-theorem-outcomes.md) |
+| ADR-007 | Declarative obligation extraction gap (keywordless mandatory rules) | accepted (agent execution; maintainer review pending) | [ADR-007](ADR-007-declarative-obligation-extraction.md) |
+| ADR-008 | Re-examination of the 41 legacy obligation mappings | accepted (agent checked; reviewed=false) | [ADR-008](ADR-008-legacy-mapping-reexamination.md) |
+| ADR-009 | Retire obligations-review phrase-rule mapping | accepted (agent execution; maintainer review pending) | [ADR-009](ADR-009-retire-obligations-review.md) |

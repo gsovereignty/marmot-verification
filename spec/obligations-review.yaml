@@ -1,3 +1,9 @@
+# RETIRED (2026-12-31, ADR-009): the phrase-rule candidate mapping below is
+# superseded by explicit per-obligation triage records in
+# spec/obligations-triage.yaml. scripts/spec_registry.py no longer reads this
+# file for mapping; it is kept only as retained historical input and as the
+# prior default-uncovered configuration was moved into obligations-triage.yaml.
+# status: retired
 schema_version: 2
 # Heuristic obligation -> property candidate mapping. NOT a review record.
 #

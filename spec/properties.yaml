@@ -195,7 +195,6 @@ properties:
     rollback horizon, and is never given a rejection category merely for the absent parent.
   owning_obligation_ids:
   - protocol-core/convergence.md#candidate-branches@L209-L210/2
-  - protocol-core/convergence.md#candidate-branches@L231-L231/4
   model: protocol/convergence.qnt
   property_module: properties/convergence_properties.qnt
   config: tla/cfg/bounds.yaml
@@ -231,7 +230,6 @@ properties:
   statement_formal: Every delivered application payload is well-formed, lies within app_payload_past_epoch_limit of the client's
     canonical tip, and decrypts on the selected canonical path.
   owning_obligation_ids:
-  - protocol-core/convergence.md#app-payload-witnesses@L288-L290/1
   - protocol-core/retained-history.md#app-payload-retention@L79-L79/1
   model: protocol/convergence.qnt
   property_module: properties/convergence_properties.qnt
@@ -483,8 +481,7 @@ properties:
   kind: safety
   statement_formal: 'Bounded safety statement of quiescence: when a client is settled after a full pass that changed nothing,
     no retained eligible candidate outranks its canonical chain. No temporal liveness property is checked.'
-  owning_obligation_ids:
-  - protocol-core/convergence.md#guarantees-and-assumptions@L24-L27/2
+  owning_obligation_ids: []
   model: protocol/convergence.qnt
   property_module: properties/convergence_properties.qnt
   config: tla/cfg/bounds.yaml
@@ -967,7 +964,6 @@ properties:
     result for disband; and at most one commit is applied per source epoch.'
   owning_obligation_ids:
   - app-components/admin-policy-v1.md#admin-gated-actions@L134-L134/4
-  - app-components/admin-policy-v1.md#authorization@L84-L84/1
   - app-components/admin-policy-v1.md#authorization@L86-L86/2
   - app-components/group-lifecycle-v1.md#disband-update-and-commit-shape@L57-L59/1
   - protocol-core/member-departure.md#behavior@L52-L52/2
@@ -1185,6 +1181,7 @@ properties:
     L253-262).
   owning_obligation_ids:
   - app-components/README.md#groupcontext-update-processing@L278-L278/3
+  - app-components/group-lifecycle-v1.md#enablement-for-existing-groups@L52-L53/3
   model: protocol/components.qnt
   property_module: properties/components_properties.qnt
   config: tla/cfg/bounds.yaml
@@ -1217,9 +1214,7 @@ properties:
   statement_formal: A payload with exactly the members id, pubkey, created_at, kind, tags and content (each once) and a matching
     id is decoded whatever its member order, whitespace, escape or numeric spelling; two payloads that differ only in spelling
     receive the same verdict (application-messages.md L52-66; canonical JSON is deferred to future kinds).
-  owning_obligation_ids:
-  - foundation/canonical-encoding.md#canonical-decoding@L84-L85/1
-  - foundation/canonical-encoding.md#canonical-decoding@L85-L86/2
+  owning_obligation_ids: []
   model: protocol/payload_encoding.qnt
   property_module: properties/payload_properties.qnt
   config: tla/cfg/bounds.yaml

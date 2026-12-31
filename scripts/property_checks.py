@@ -24,10 +24,12 @@ import spec_registry  # noqa: E402
 
 SPEC = ROOT / "spec"
 
-ALLOWED_MODALITIES = {"MUST", "MUST NOT", "SHOULD", "SHOULD NOT", "MAY"}
+ALLOWED_MODALITIES = {"MUST", "MUST NOT", "SHOULD", "SHOULD NOT", "MAY", "DECLARATIVE"}
 ALLOWED_KINDS = {"safety", "liveness", "relational", "refinement", "ambiguity", "mutation", "implementation-conformance", "reference-oracle-self-test"}
 ALLOWED_SCOPES = {"bounded", "witness", "inductive", "proof", "trace-replay"}
 ALLOWED_OUTCOMES = {"passed", "falsified", "failed", "inconclusive", "unsupported", "skipped", "uncovered"}
+ALLOWED_DISPOSITIONS = {"verified", "tested", "inherited", "out-of-scope", "uncovered"}
+ALLOWED_TRIAGE_CLASSES = {"state-machine", "crypto", "encoding", "interop", "advisory", "meta"}
 ALLOWED_CHECKERS = {"tlc", "apalache", "quint", "lean", "tlaps", "trace-validation", "implementation-conformance", "reference-oracle-self-test", "ambiguity-check"}
 ALLOWED_PROP_STATUS = {"active", "draft", "proposed"}
 ALLOWED_CLAIM_STATUS = {"active", "draft", "proposed", "deprecated"}
@@ -167,12 +169,21 @@ def validate_bundle(root: Path, docs: dict, *, check_registry_drift: bool = True
             add("SCHEMA", f"obligation {oid} invalid modality {ob.get('modality')}", oid)
         if ob.get("status") not in {"normative", "draft", "non-normative"}:
             add("SCHEMA", f"obligation {oid} invalid status {ob.get('status')}", oid)
-        if ob.get("disposition") not in {"mapped", "uncovered"}:
+        if ob.get("disposition") not in ALLOWED_DISPOSITIONS:
             add("SCHEMA", f"obligation {oid} invalid disposition {ob.get('disposition')}", oid)
         if not ob.get("requirement"):
             add("SCHEMA", f"obligation {oid} missing requirement", oid)
         if not isinstance(ob.get("property_ids"), list):
             add("SCHEMA", f"obligation {oid} property_ids must be a list", oid)
+        if not isinstance(ob.get("conformance_case_ids", []), list):
+            add("SCHEMA", f"obligation {oid} conformance_case_ids must be a list", oid)
+        if ob.get("status") == "normative":
+            if ob.get("triage_status") != "triaged":
+                add("UNTRIAGED_NORMATIVE", f"normative obligation {oid} has no triage record", oid)
+            elif ob.get("triage_class") not in ALLOWED_TRIAGE_CLASSES:
+                add("SCHEMA", f"normative obligation {oid} invalid triage_class {ob.get('triage_class')}", oid)
+        elif ob.get("triage_class") not in (None, *ALLOWED_TRIAGE_CLASSES):
+            add("SCHEMA", f"obligation {oid} invalid triage_class {ob.get('triage_class')}", oid)
 
     prop_by_id = {}
     for p in properties:
@@ -309,50 +320,103 @@ def validate_bundle(root: Path, docs: dict, *, check_registry_drift: bool = True
                 for key in ("source", "modality", "requirement", "status"):
                     if exp.get(key) != got.get(key):
                         add("REGISTRY_DRIFT", f"obligation drift {oid}: field {key} differs", oid)
-                # disposition and property_ids are review-driven and must equal extraction output as well
-                if exp.get("disposition") != got.get("disposition") or sorted(exp.get("property_ids") or []) != sorted(got.get("property_ids") or []):
-                    add("REGISTRY_DRIFT", f"obligation mapping drift {oid}: expected {exp.get('disposition')} {exp.get('property_ids')} got {got.get('disposition')} {got.get('property_ids')}", oid)
+                # disposition and triage-driven fields must equal extraction output
+                for key in ("disposition", "triage_class", "triage_status", "reviewed", "agent_checked",
+                            "reviewer", "reviewed_at", "inherited_from", "reason", "conformance_case_ids"):
+                    if exp.get(key) != got.get(key):
+                        add("REGISTRY_DRIFT", f"obligation triage drift {oid}: field {key} expected {exp.get(key)!r} got {got.get(key)!r}", oid)
+                if sorted(exp.get("property_ids") or []) != sorted(got.get("property_ids") or []):
+                    add("REGISTRY_DRIFT", f"obligation mapping drift {oid}: expected {exp.get('property_ids')} got {got.get('property_ids')}", oid)
             if len(expected_obs) != len(obligations):
                 add("REGISTRY_DRIFT", f"obligation count drift: expected {len(expected_obs)} got {len(obligations)}")
             # generated counts metadata
             counts = ob_doc.get("counts") or {}
+            def _c(status_filter, disposition_filter=None):
+                rows = [o for o in expected_obs if status_filter is None or o["status"] == status_filter]
+                if disposition_filter is None:
+                    return len(rows)
+                return sum(1 for o in rows if o["disposition"] == disposition_filter)
             exp_counts = {
                 "total": len(expected_obs),
-                "mapped": sum(1 for o in expected_obs if o["disposition"] == "mapped"),
-                "uncovered": sum(1 for o in expected_obs if o["disposition"] == "uncovered"),
-                "normative": sum(1 for o in expected_obs if o["status"] == "normative"),
-                "draft": sum(1 for o in expected_obs if o["status"] == "draft"),
+                "normative": _c("normative"),
+                "draft": _c("draft"),
+                "verified": _c(None, "verified"),
+                "tested": _c(None, "tested"),
+                "inherited": _c(None, "inherited"),
+                "out-of-scope": _c(None, "out-of-scope"),
+                "uncovered": _c(None, "uncovered"),
+                "verified_normative": _c("normative", "verified"),
+                "tested_normative": _c("normative", "tested"),
+                "inherited_normative": _c("normative", "inherited"),
+                "out_of_scope_normative": _c("normative", "out-of-scope"),
+                "uncovered_normative": _c("normative", "uncovered"),
+                "uncovered_draft": _c("draft", "uncovered"),
+                "triaged_normative": sum(1 for o in expected_obs
+                                         if o["status"] == "normative" and o.get("triage_status") == "triaged"),
+                "untriaged_normative": sum(1 for o in expected_obs
+                                           if o["status"] == "normative" and o.get("triage_status") == "untriaged"),
+                "verified_owned_by_property": sum(1 for o in expected_obs
+                                                  if o["disposition"] == "verified" and o.get("property_ids")),
             }
             if counts != exp_counts:
                 add("REGISTRY_DRIFT", f"obligation counts metadata stale: {counts} != {exp_counts}")
+            if ob_doc.get("schema_version") != 3:
+                add("SCHEMA", f"obligations schema_version must be 3, got {ob_doc.get('schema_version')}")
 
     # ---- obligation validation ----
     for oid, ob in ob_by_id.items():
         pids = ob.get("property_ids") or []
         disp = ob.get("disposition")
-        if disp == "mapped":
+        if disp == "verified":
             if not pids:
-                add("OBLIGATION_UNMAPPED", f"mapped obligation {oid} has no property_ids", oid)
+                warnings.append({"code": "VERIFIED_UNOWNED", "ref": oid,
+                                 "message": f"verified obligation {oid} has no owning property yet (Phase 3)"})
             if ob.get("uncovered") is not None:
-                add("SCHEMA", f"mapped obligation {oid} has uncovered block", oid)
+                add("SCHEMA", f"verified obligation {oid} has uncovered block", oid)
+        elif disp == "tested":
+            if pids:
+                add("SCHEMA", f"tested obligation {oid} must not have property_ids", oid)
+            if ob.get("uncovered") is not None:
+                add("SCHEMA", f"tested obligation {oid} has uncovered block", oid)
+            if not isinstance(ob.get("conformance_case_ids"), list):
+                add("SCHEMA", f"tested obligation {oid} missing conformance_case_ids list", oid)
+        elif disp == "inherited":
+            if pids:
+                add("SCHEMA", f"inherited obligation {oid} must not have property_ids", oid)
+            if not (ob.get("inherited_from") or "").strip():
+                add("SCHEMA", f"inherited obligation {oid} missing inherited_from", oid)
+            if ob.get("uncovered") is not None:
+                add("SCHEMA", f"inherited obligation {oid} has uncovered block", oid)
+        elif disp == "out-of-scope":
+            if pids:
+                add("SCHEMA", f"out-of-scope obligation {oid} must not have property_ids", oid)
+            if not (ob.get("reason") or "").strip():
+                add("SCHEMA", f"out-of-scope obligation {oid} missing reason", oid)
+            if ob.get("uncovered") is not None:
+                add("SCHEMA", f"out-of-scope obligation {oid} has uncovered block", oid)
         elif disp == "uncovered":
             if pids:
                 add("OBLIGATION_UNMAPPED", f"uncovered obligation {oid} must not have property_ids", oid)
-            unc = ob.get("uncovered")
-            if not isinstance(unc, dict):
-                add("UNCOVERED_FIELDS", f"uncovered obligation {oid} missing uncovered record", oid)
+            if ob.get("status") == "draft":
+                unc = ob.get("uncovered")
+                if not isinstance(unc, dict):
+                    add("UNCOVERED_FIELDS", f"uncovered obligation {oid} missing uncovered record", oid)
             else:
-                for key in ("reason", "owner", "blocker", "expiry"):
-                    if not unc.get(key):
-                        add("UNCOVERED_FIELDS", f"uncovered obligation {oid} missing {key}", oid)
-                exp = unc.get("expiry")
-                if exp:
-                    try:
-                        exp_date = _dt.date.fromisoformat(str(exp))
-                        if exp_date < _dt.date.today():
-                            add("EXPIRED_UNCOVERED", f"uncovered obligation {oid} expired on {exp}", oid)
-                    except ValueError:
-                        add("UNCOVERED_FIELDS", f"uncovered obligation {oid} expiry invalid: {exp}", oid)
+                unc = ob.get("uncovered")
+                if not isinstance(unc, dict):
+                    add("UNCOVERED_FIELDS", f"uncovered obligation {oid} missing uncovered record", oid)
+                else:
+                    for key in ("reason", "owner", "blocker", "expiry"):
+                        if not unc.get(key):
+                            add("UNCOVERED_FIELDS", f"uncovered obligation {oid} missing {key}", oid)
+                    exp = unc.get("expiry")
+                    if exp:
+                        try:
+                            exp_date = _dt.date.fromisoformat(str(exp))
+                            if exp_date < _dt.date.today():
+                                add("EXPIRED_UNCOVERED", f"uncovered obligation {oid} expired on {exp}", oid)
+                        except ValueError:
+                            add("UNCOVERED_FIELDS", f"uncovered obligation {oid} expiry invalid: {exp}", oid)
         for pid in pids:
             if pid not in prop_by_id:
                 add("DANGLING", f"obligation {oid} references unknown property {pid}", oid)
@@ -361,7 +425,7 @@ def validate_bundle(root: Path, docs: dict, *, check_registry_drift: bool = True
                 if prop.get("status") == "proposed":
                     add("OBLIGATION_UNMAPPED", f"obligation {oid} maps to proposed property {pid}", oid)
         # reverse ownership consistency
-        if disp == "mapped":
+        if disp == "verified":
             for pid in pids:
                 if pid in prop_by_id and oid not in (prop_by_id[pid].get("owning_obligation_ids") or []):
                     add("OWNERSHIP_DRIFT", f"property {pid} missing owning obligation {oid}", pid)
@@ -373,7 +437,7 @@ def validate_bundle(root: Path, docs: dict, *, check_registry_drift: bool = True
                 add("DANGLING", f"property {pid} references unknown obligation {oid}", pid)
             else:
                 ob = ob_by_id[oid]
-                if ob.get("disposition") == "mapped" and pid not in (ob.get("property_ids") or []):
+                if ob.get("disposition") == "verified" and pid not in (ob.get("property_ids") or []):
                     add("OWNERSHIP_DRIFT", f"property {pid} claims obligation {oid} that does not list it", pid)
         for aid in p.get("assumptions") or []:
             if aid not in ass_by_id:
@@ -529,15 +593,15 @@ def validate_bundle(root: Path, docs: dict, *, check_registry_drift: bool = True
             ob = ob_by_id.get(oid)
             if not ob:
                 continue
-            if ob.get("status") == "uncovered" or ob.get("disposition") == "uncovered":
-                add("UNSUPPORTED_CLAIM", f"claim {cid} owns uncovered obligation {oid}", cid)
+            if ob.get("disposition") != "verified":
+                add("UNSUPPORTED_CLAIM", f"claim {cid} owns non-verified obligation {oid} ({ob.get('disposition')})", cid)
             mapped_to_claim = set(ob.get("property_ids") or []) & set(cprops)
             if not mapped_to_claim:
                 add("UNSUPPORTED_CLAIM", f"claim {cid} owns obligation {oid} not covered by its property list", cid)
         # claim obligation completeness relative to generator semantics
         expected_claim_obs = sorted({
             ob["obligation_id"] for ob in obligations
-            if ob.get("disposition") == "mapped" and ob.get("property_ids") and set(ob.get("property_ids")).issubset(set(cprops))
+            if ob.get("disposition") == "verified" and ob.get("property_ids") and set(ob.get("property_ids")).issubset(set(cprops))
         })
         if sorted(cobs) != expected_claim_obs:
             add("OWNERSHIP_DRIFT", f"claim {cid} obligation_ids stale relative to properties", cid)
@@ -571,8 +635,12 @@ def validate_bundle(root: Path, docs: dict, *, check_registry_drift: bool = True
 
     summary = {
         "obligations": len(obligations),
-        "mapped": sum(1 for o in obligations if o.get("disposition") == "mapped"),
+        "verified": sum(1 for o in obligations if o.get("disposition") == "verified"),
+        "tested": sum(1 for o in obligations if o.get("disposition") == "tested"),
+        "inherited": sum(1 for o in obligations if o.get("disposition") == "inherited"),
+        "out_of_scope": sum(1 for o in obligations if o.get("disposition") == "out-of-scope"),
         "uncovered": sum(1 for o in obligations if o.get("disposition") == "uncovered"),
+        "untriaged_normative": sum(1 for o in obligations if o.get("status") == "normative" and o.get("triage_status") != "triaged"),
         "properties": len(properties),
         "active_properties": sum(1 for p in properties if p.get("status") == "active"),
         "claims": len(claims),
@@ -599,7 +667,7 @@ def run_self_tests(root: Path, docs: dict):
 
     def dangling_ob_prop(d, tx):
         for ob in d["obligations"]["obligations"]:
-            if ob["disposition"] == "mapped":
+            if ob["disposition"] == "verified":
                 ob["property_ids"].append("P-NON-EXISTENT-999")
                 break
     expect_reject("dangling property in obligation", dangling_ob_prop, "DANGLING")

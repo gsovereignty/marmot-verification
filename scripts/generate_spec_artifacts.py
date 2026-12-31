@@ -39,8 +39,36 @@ def main():
     properties_data = yaml.safe_load(props_path.read_text())
     claims_data = yaml.safe_load(claims_path.read_text())
     properties_data, claims_data = compute_ownership(obligations, properties_data, claims_data)
+    def _count(status_filter, disposition_filter=None):
+        rows = [o for o in obligations if status_filter is None or o["status"] == status_filter]
+        if disposition_filter is None:
+            return len(rows)
+        return sum(1 for o in rows if o["disposition"] == disposition_filter)
+
+    counts = {
+        "total": len(obligations),
+        "normative": _count("normative"),
+        "draft": _count("draft"),
+        "verified": _count(None, "verified"),
+        "tested": _count(None, "tested"),
+        "inherited": _count(None, "inherited"),
+        "out-of-scope": _count(None, "out-of-scope"),
+        "uncovered": _count(None, "uncovered"),
+        "verified_normative": _count("normative", "verified"),
+        "tested_normative": _count("normative", "tested"),
+        "inherited_normative": _count("normative", "inherited"),
+        "out_of_scope_normative": _count("normative", "out-of-scope"),
+        "uncovered_normative": _count("normative", "uncovered"),
+        "uncovered_draft": _count("draft", "uncovered"),
+        "triaged_normative": sum(1 for o in obligations
+                                 if o["status"] == "normative" and o.get("triage_status") == "triaged"),
+        "untriaged_normative": sum(1 for o in obligations
+                                   if o["status"] == "normative" and o.get("triage_status") == "untriaged"),
+        "verified_owned_by_property": sum(1 for o in obligations
+                                          if o["disposition"] == "verified" and o.get("property_ids")),
+    }
     obligations_doc = {
-        "schema_version": 2,
+        "schema_version": 3,
         "generated_by": "scripts/generate_spec_artifacts.py",
         "source": "specification tree at pinned baseline",
         "spec_source": {
@@ -48,16 +76,10 @@ def main():
             "upstream": submodule_spec_url(ROOT) or "",
             "pinned_commit": pinned_spec_source_commit(ROOT),
         },
-        "counts": {
-            "total": len(obligations),
-            "mapped": sum(1 for o in obligations if o["disposition"] == "mapped"),
-            "uncovered": sum(1 for o in obligations if o["disposition"] == "uncovered"),
-            "normative": sum(1 for o in obligations if o["status"] == "normative"),
-            "draft": sum(1 for o in obligations if o["status"] == "draft"),
-        },
+        "counts": counts,
         # One obligation per keyword occurrence; this is the number of distinct sentences.
         "sentence_count": len({o["sentence_id"] for o in obligations}),
-        "mapped_sentence_count": len({o["sentence_id"] for o in obligations if o["disposition"] == "mapped"}),
+        "verified_sentence_count": len({o["sentence_id"] for o in obligations if o["disposition"] == "verified"}),
         "excluded_non_normative_documents": excluded_documents(),
         "obligations": obligations,
     }

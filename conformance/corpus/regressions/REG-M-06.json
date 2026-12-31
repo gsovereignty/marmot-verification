@@ -24,7 +24,6 @@
   "source_finding": "M-06",
   "specification_obligations": [
     "app-components/admin-policy-v1.md#admin-gated-actions@L134-L134/4",
-    "app-components/admin-policy-v1.md#authorization@L84-L84/1",
     "app-components/admin-policy-v1.md#authorization@L86-L86/2",
     "app-components/group-lifecycle-v1.md#disband-update-and-commit-shape@L57-L59/1",
     "protocol-core/member-departure.md#behavior@L52-L52/2",
