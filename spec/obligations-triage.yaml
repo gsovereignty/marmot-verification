@@ -17,7 +17,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-FND-REDUNDANT-DELIVERY-01
   README.md#what-is-marmot@L27-L28/2:
     sentence_sha256: 85d560bad336090490f59be375bdfd0fd9c681be19799d8f710f959f610c325b
     disposition: out-of-scope
@@ -3761,7 +3762,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-FND-KIND-1210-01
   foundation/application-messages.md#group-system-events-kind-1210@L164-L165/4:
     sentence_sha256: c65cd94aae7115a3ebd1ee548a5eee553a6cf331cb2a74e97793e908bbe05fe7
     disposition: out-of-scope
@@ -3870,7 +3872,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-FND-APP-KIND-01
   foundation/application-messages.md#message-kinds@L85-L86/2:
     sentence_sha256: 76c43bf0f4cfdebe5c70d8be657a65e825a67b91d26e3118dd0884319528c579
     disposition: out-of-scope
@@ -3906,7 +3909,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-FND-APP-KIND-01
   foundation/application-messages.md#receiver-authentication@L70-L72/1:
     sentence_sha256: 6397625fe8bd5eeda0de9866faac7be89fd27b0c7fec07d68e7260383192d434
     disposition: tested
@@ -3925,7 +3929,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-FND-APP-AUTH-01
   foundation/application-messages.md#receiver-authentication@L72-L73/2.2:
     sentence_sha256: d27b65eba09e58048e7897628a62c37de404f2f42f8c283652c250f78d4ca425
     disposition: verified
@@ -3934,7 +3939,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-FND-APP-AUTH-01
   foundation/application-messages.md#relationship-to-transport-events@L219-L220/1:
     sentence_sha256: f6e3b3807d94079990e6329c60584ba79054ab84e8063d13a620785822583f17
     disposition: out-of-scope
@@ -4170,7 +4176,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-FND-CANON-INTERP-01
   foundation/canonical-encoding.md#canonical-encoding@L5-L5/1:
     sentence_sha256: f15387d323708e10d9cf3196a28b4782ee3f7ac5df503de3f93eabee2e632b9a
     disposition: tested
@@ -4438,7 +4445,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-FND-RESTART-EQUIV-01
   foundation/conformance.md#crash-and-restart-scenarios@L50-L50/2:
     sentence_sha256: f812b5a90d34c00d5b2deaedd8a043d0baeb0d4bd296fdd34d6806791567b55a
     disposition: out-of-scope
@@ -4456,7 +4464,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-FND-RESTART-PRESERVE-01
   foundation/conformance.md#crash-and-restart-scenarios@L89-L90/3:
     sentence_sha256: c4700cd3ab0cc85bd639eafc846be94f8ceffba3bf306006b5ce6d24346b6193
     disposition: out-of-scope
@@ -5318,7 +5327,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-FND-MLS-PROFILE-01
   foundation/mls-protocol.md#commit-attached-data-authenticated-data-and-exporters@L112-L113/1:
     sentence_sha256: 7ee7da768323e30ea1168a934451a2100e3c9aa703f28fc2e8a98d42c2aae70e
     disposition: out-of-scope
@@ -5628,7 +5638,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-FND-MESSAGE-ID-01
   foundation/wire-envelopes.md#mls-bytes@L27-L28/1:
     sentence_sha256: 8e3db975f64e71bb5ef7f9f6ccd18d2eb3563cdf04b8808ab4175fde2441ed48
     disposition: verified
@@ -5637,7 +5648,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-FND-TRANSPORT-BRANCH-01
   foundation/wire-envelopes.md#redundant-delivery@L43-L44/1:
     sentence_sha256: 92aa569f850f89bcd5daba1dadf21b44af0a94a4e907f689fb8ab031f694dbca
     disposition: verified
@@ -5646,7 +5658,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-FND-REDUNDANT-DELIVERY-01
   foundation/wire-envelopes.md#redundant-delivery@L47-L48/2:
     sentence_sha256: 56f3e5573645cb82e6c487f2768b0699a7c5282b734b86d2bda46c39803e0438
     disposition: verified
@@ -5655,7 +5668,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-FND-REDUNDANT-DELIVERY-01
   foundation/wire-envelopes.md#redundant-delivery@L47-L48/2.2:
     sentence_sha256: 56f3e5573645cb82e6c487f2768b0699a7c5282b734b86d2bda46c39803e0438
     disposition: verified
@@ -5664,7 +5678,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-FND-REDUNDANT-DELIVERY-01
   foundation/wire-envelopes.md#redundant-delivery@L48-L50/3:
     sentence_sha256: 2c11d81a5d2b5621a8fedb5057134c272684bc9c440e6bbdb7e1d7e0301db685
     disposition: out-of-scope
@@ -5826,7 +5841,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-FND-TRANSPORT-BRANCH-01
   principles.md#do-not-let-transport-behavior-choose-group-state@L133-L133/2:
     sentence_sha256: 5e350ad1ac4f774d7e1d6af86eb5db1e5e98bf6dd16fedc6f2dff616d5c81531
     disposition: out-of-scope
@@ -6024,7 +6040,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-FND-REDUNDANT-DELIVERY-01
   principles.md#write-the-stable-marmot-invariants-once@L19-L19/2:
     sentence_sha256: 4aebc5f099d459290122841672befd8cdb1968bc4f71be0196af23813323cbd8
     disposition: out-of-scope
@@ -6051,7 +6068,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-FND-TRANSPORT-BRANCH-01
   protocol-core/convergence.md#app-payload-witnesses@L288-L290/1:
     sentence_sha256: 7083d81bf6898109769da5857874c28a0aa6f79515b22baea4ad373c6e947b86
     disposition: verified

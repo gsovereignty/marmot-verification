@@ -2004,3 +2004,103 @@ mutants:
   patches:
   - search: "  pure def pruneCryptoReleased(x: PruneInput): bool =\n    if (pruneApplied(x) and x.release_condition_reached) true else x.crypto_release_choice"
     replace: "  pure def pruneCryptoReleased(x: PruneInput): bool =\n    x.crypto_release_choice"
+
+- mutant_id: MUT-FND-APP-AUTH-01
+  target_model: protocol/foundation_rules.qnt
+  mutation: "Deliver an app payload even when receiver authentication decoding or byte comparison failed."
+  expected_violating_property: P-FND-APP-AUTH-01
+  expected_counterexample_class: "A mismatched or undecodable inner pubkey payload is delivered to the application"
+  must_be_killed: true
+  patches:
+  - search: "  pure def appAuthDeliveredRule(x: AppAuthInput): bool =\n    appAuthRule(x)"
+    replace: "  pure def appAuthDeliveredRule(x: AppAuthInput): bool =\n    appAuthRule(x) or x.deliver_despite_mismatch_choice"
+
+- mutant_id: MUT-FND-APP-KIND-01
+  target_model: protocol/foundation_rules.qnt
+  mutation: "Reject otherwise-valid app payloads whose event kind is unknown."
+  expected_violating_property: P-FND-APP-KIND-01
+  expected_counterexample_class: "A structurally valid payload with an unknown event kind is rejected"
+  must_be_killed: true
+  patches:
+  - search: "  pure def appKindAcceptedRule(x: AppKindInput): bool =\n    x.structurally_valid"
+    replace: "  pure def appKindAcceptedRule(x: AppKindInput): bool =\n    x.structurally_valid and x.kind_known"
+
+- mutant_id: MUT-FND-KIND-1210-01
+  target_model: protocol/foundation_rules.qnt
+  mutation: "Require a received kind 1210 wire message before recognizing an authoritative state notification."
+  expected_violating_property: P-FND-KIND-1210-01
+  expected_counterexample_class: "State change is not known when the authoritative state notification is present but no kind 1210 wire message arrived"
+  must_be_killed: true
+  patches:
+  - search: "  pure def kind1210KnownRule(x: Kind1210Input): bool =\n    x.state_notification_present"
+    replace: "  pure def kind1210KnownRule(x: Kind1210Input): bool =\n    if (x.depends_on_wire_choice) x.wire_1210_received else x.state_notification_present"
+
+- mutant_id: MUT-FND-CANON-INTERP-01
+  target_model: protocol/foundation_rules.qnt
+  mutation: "Invalidate otherwise-valid state when application interpretation of its bytes fails."
+  expected_violating_property: P-FND-CANON-INTERP-01
+  expected_counterexample_class: "A UTF-8 or width-height interpretation failure invalidates otherwise-valid state"
+  must_be_killed: true
+  patches:
+  - search: "  pure def interpretationInvalidatedRule(x: InterpretationInput): bool =\n    not(x.valid_state)"
+    replace: "  pure def interpretationInvalidatedRule(x: InterpretationInput): bool =\n    if (x.valid_state and not(x.interpretation_succeeds)) x.invalidate_choice\n    else not(x.valid_state)"
+
+- mutant_id: MUT-FND-MLS-PROFILE-01
+  target_model: protocol/foundation_rules.qnt
+  mutation: "Accept GroupContext safe_aad in the current MLS component profile."
+  expected_violating_property: P-FND-MLS-PROFILE-01
+  expected_counterexample_class: "safe_aad is accepted even though the current component profile rejects it"
+  must_be_killed: true
+  patches:
+  - search: "  pure def profileRejectsRule(x: ProfileInput): bool =\n    x.feature_kind == \"app_ephemeral_proposal\" or x.feature_kind == \"safe_aad\""
+    replace: "  pure def profileRejectsRule(x: ProfileInput): bool =\n    x.feature_kind == \"app_ephemeral_proposal\""
+
+- mutant_id: MUT-FND-TRANSPORT-BRANCH-01
+  target_model: protocol/foundation_rules.qnt
+  mutation: "Let transport arrival order choose the canonical branch when transport evidence is available."
+  expected_violating_property: P-FND-TRANSPORT-BRANCH-01
+  expected_counterexample_class: "Transport arrival order selects a branch different from the policy branch"
+  must_be_killed: true
+  patches:
+  - search: "  pure def transportBranchSelectedRule(x: TransportBranchInput): int =\n    x.canonical_policy_pref"
+    replace: "  pure def transportBranchSelectedRule(x: TransportBranchInput): int =\n    if (x.use_transport_choice) x.arrival_order_pref else x.canonical_policy_pref"
+
+- mutant_id: MUT-FND-REDUNDANT-DELIVERY-01
+  target_model: protocol/foundation_rules.qnt
+  mutation: "Silently cancel additional required first-attempt fanout after one target succeeds."
+  expected_violating_property: P-FND-REDUNDANT-DELIVERY-01
+  expected_counterexample_class: "One successful target satisfies publish-before-apply and cancels required additional first-attempt fanout"
+  must_be_killed: true
+  patches:
+  - search: "  pure def redundantFanoutCancelledRule(x: RedundantInput): bool = false"
+    replace: "  pure def redundantFanoutCancelledRule(x: RedundantInput): bool =\n    x.one_success_cancels_fanout_choice and x.successful_targets >= 1 and\n      x.binding_declares_one_target_satisfies"
+
+- mutant_id: MUT-FND-MESSAGE-ID-01
+  target_model: protocol/foundation_rules.qnt
+  mutation: "Define the message id over transport evidence when asked instead of MLS security bytes."
+  expected_violating_property: P-FND-MESSAGE-ID-01
+  expected_counterexample_class: "Message id depends on transport evidence rather than the MLS security bytes"
+  must_be_killed: true
+  patches:
+  - search: "  pure def messageIdValueRule(x: MessageIdInput): int =\n    x.mls_message_bytes * 31 + 7"
+    replace: "  pure def messageIdValueRule(x: MessageIdInput): int =\n    if (x.define_over_transport_choice) x.transport_evidence_id * 31 + 7\n    else x.mls_message_bytes * 31 + 7"
+
+- mutant_id: MUT-FND-RESTART-EQUIV-01
+  target_model: protocol/foundation_rules.qnt
+  mutation: "Return a restarted client snapshot that differs from the reference after required work completes."
+  expected_violating_property: P-FND-RESTART-EQUIV-01
+  expected_counterexample_class: "Restarted client snapshot does not equal the reference snapshot after required work completes"
+  must_be_killed: true
+  patches:
+  - search: "  pure def restartEquivSnapshotAfterRule(x: RestartEquivInput): int =\n    if (x.required_work_complete) x.reference_snapshot\n    else x.snapshot_before_completion"
+    replace: "  pure def restartEquivSnapshotAfterRule(x: RestartEquivInput): int =\n    if (x.required_work_complete) x.snapshot_after_choice\n    else x.snapshot_before_completion"
+
+- mutant_id: MUT-FND-RESTART-PRESERVE-01
+  target_model: protocol/foundation_rules.qnt
+  mutation: "Drop required effective notification or tombstone reconstruction after restart."
+  expected_violating_property: P-FND-RESTART-PRESERVE-01
+  expected_counterexample_class: "Required effective notification or tombstone is not reconstructed after restart"
+  must_be_killed: true
+  patches:
+  - search: "  pure def restartPreserveEffectReconstructedRule(x: RestartPreserveInput): bool =\n    if (restartPreserveEffectRequiredRule(x)) true\n    else x.effect_reconstructed_choice"
+    replace: "  pure def restartPreserveEffectReconstructedRule(x: RestartPreserveInput): bool =\n    x.effect_reconstructed_choice"

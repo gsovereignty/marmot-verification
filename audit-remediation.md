@@ -897,3 +897,62 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
 - 328 `verified` normative obligations still have no owning property (area 8
   continues with application-message/encoding/wire/component/feature/transport
   areas).
+
+
+### Work item 10: foundation remaining rules
+
+**Changes**
+
+- Added `protocol/foundation_rules.qnt` with a 10-event-list foundation rules
+  slice covering receiver app payload authentication/drop behavior, unknown app
+  event kinds and NIP-88 poll semantics, kind-1210 state-notification authority,
+  application interpretation-failure isolation, current MLS component-profile
+  exclusions (AppEphemeral and safe_aad), transport-independent canonical branch
+  selection, redundant-delivery binding/fanout behavior, MLS-byte message ids,
+  crash/restart longer-interval snapshot equivalence, and recovery preservation
+  of outbound gates, single G_new, rejected KeyPackage/resumption_psk_secret
+  state and duplicate-free effective notification/tombstone reconstruction.
+- Added 10 safety properties (`P-FND-APP-AUTH-01`, `P-FND-APP-KIND-01`,
+  `P-FND-KIND-1210-01`, `P-FND-CANON-INTERP-01`, `P-FND-MLS-PROFILE-01`,
+  `P-FND-TRANSPORT-BRANCH-01`, `P-FND-REDUNDANT-DELIVERY-01`,
+  `P-FND-MESSAGE-ID-01`, `P-FND-RESTART-EQUIV-01`,
+  `P-FND-RESTART-PRESERVE-01`) in
+  `properties/foundation_rules_properties.qnt` with independent expected-rule
+  restatements, non-vacuity predicates and witness runs covering all 18
+  previously unowned verified obligations in `README.md`,
+  `foundation/application-messages.md`, `foundation/canonical-encoding.md`,
+  `foundation/conformance.md`, `foundation/mls-protocol.md`,
+  `foundation/wire-envelopes.md`, `principles.md` and
+  `protocol-core/README.md`.
+- Added assumption `A-FOUNDATION-RULES` with upstream citations to
+  `spec/assumptions.yaml`; added the `foundation_rules` bounds entry and
+  regenerated `tla/generated/foundation_rules.tla`.
+- Attached all 18 newly owned verified obligations in
+  `spec/obligations-triage.yaml`; regenerated `spec/obligations.yaml`,
+  `spec/properties.yaml` ownership and `spec/claims.yaml`.
+- Added 10 primary mutants (`MUT-FND-*`) to `spec/mutant-targets.yaml`.
+- Regenerated `reports/coverage-report.md` from the updated registries.
+
+**Validation state**
+
+- `quint typecheck` passed for the model and property module; all 10 witness
+  runs pass.
+- `generate_spec_artifacts.py`: verified obligations 665, owned by property 355
+  (was 337; +18), normatively uncovered 0.
+- `property_checks.py --json`: ok, 0 errors (219 properties, 215 active, 218
+  mutants, 35 negative controls). `validate_bounds.py --json`: ok, 20 models,
+  216 mapped properties. `model_typecheck.py --json`: ok.
+- `generate_tla.py --write/--check`: 20/20 generated, no drift.
+  `generate_scenarios.py --check` / `generate_regressions.py --check`: no drift.
+- Bounded simulation (`quint run --max-samples 2000 --max-steps 20`, seeds 7, 11,
+  20261231) over the 10 new properties and 10 non-vacuity predicates: 60
+  predicate/seed runs, 0 property violations, 0 unreached non-vacuity predicates.
+- `mutation_gate.py --json --jobs 8 --timeout 60`: passed, all 218 mutants killed
+  (216 property mutants + 2 model-repair controls), 0 survived. Full
+  `invariant_checks.py` is re-run at the Phase 3 exit gate and as part of the final
+  verify.
+
+**Not done in this work item**
+
+- 310 `verified` normative obligations still have no owning property (areas 9-11
+  continue with app-components, features and transport rules).

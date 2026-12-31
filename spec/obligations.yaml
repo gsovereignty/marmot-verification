@@ -22,7 +22,7 @@ counts:
   uncovered_draft: 630
   triaged_normative: 1081
   untriaged_normative: 0
-  verified_owned_by_property: 337
+  verified_owned_by_property: 355
 sentence_count: 1542
 verified_sentence_count: 616
 excluded_non_normative_documents:
@@ -60,7 +60,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-FND-REDUNDANT-DELIVERY-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -37946,7 +37947,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-FND-APP-AUTH-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -37980,7 +37982,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-FND-APP-AUTH-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -38014,7 +38017,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-FND-APP-KIND-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -38154,7 +38158,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-FND-APP-KIND-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -38570,7 +38575,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-FND-KIND-1210-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -39789,7 +39795,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-FND-CANON-INTERP-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -40377,7 +40384,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-FND-RESTART-EQUIV-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -40447,7 +40455,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-FND-RESTART-PRESERVE-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -43772,7 +43781,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-FND-MLS-PROFILE-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -44748,7 +44758,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-FND-TRANSPORT-BRANCH-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -44851,7 +44862,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-FND-REDUNDANT-DELIVERY-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -44887,7 +44899,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-FND-REDUNDANT-DELIVERY-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -44922,7 +44935,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-FND-REDUNDANT-DELIVERY-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -44992,7 +45006,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-FND-MESSAGE-ID-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -45301,7 +45316,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-FND-REDUNDANT-DELIVERY-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -45925,7 +45941,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-FND-TRANSPORT-BRANCH-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -46371,7 +46388,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-FND-TRANSPORT-BRANCH-01
   conformance_case_ids: []
   inherited_from: null
   reason: null

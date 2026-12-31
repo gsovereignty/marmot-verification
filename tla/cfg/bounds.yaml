@@ -514,6 +514,32 @@ models:
       interruption abandonment, timer-tuning prohibition, queued-intent preparation, candidate branch checks, comparison
       provenance, apply exposure, notification invalidations/settled view and bounded fair progress over 17 recorded
       event branches; MLS bytes, clocks, transport and notification shapes are abstracted.
+  foundation_rules:
+    slice: M2
+    model: protocol/foundation_rules.qnt
+    generated_tla: tla/generated/foundation_rules.tla
+    checker: quint-bounded-simulation
+    constants: {}
+    bounds:
+      max_samples: 2000
+      max_steps: 20
+    timeout_ms: 120000
+    property_ids:
+    - P-FND-APP-AUTH-01
+    - P-FND-APP-KIND-01
+    - P-FND-KIND-1210-01
+    - P-FND-CANON-INTERP-01
+    - P-FND-MLS-PROFILE-01
+    - P-FND-TRANSPORT-BRANCH-01
+    - P-FND-REDUNDANT-DELIVERY-01
+    - P-FND-MESSAGE-ID-01
+    - P-FND-RESTART-EQUIV-01
+    - P-FND-RESTART-PRESERVE-01
+    abstraction_soundness_note: Finite symbolic event-template slice for app payload receiver authentication,
+      unknown app kinds and NIP-88 poll semantics, kind-1210 state-notification authority, interpretation-failure
+      isolation, MLS component-profile exclusions, transport-independent branch selection, redundant-delivery
+      binding/fanout, MLS-byte message ids, and crash/restart equivalence and preservation over 10 recorded event
+      branches; MLS bytes, cryptographic primitives, transports, storage and UI presentation are abstracted.
 retired_legacy_modelchecking:
   status: retired-not-evidence
   evidence_claimed: false

@@ -8337,3 +8337,392 @@ properties:
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
+- property_id: P-FND-APP-AUTH-01
+  title: Receiver app payload authentication drops mismatched or undecodable inner pubkeys
+  kind: safety
+  statement_formal: After structural decoding, the inner app event pubkey must decode from exactly 64 lowercase hex characters
+    and its decoded bytes must equal the MLS-authenticated sender key for that leaf; if decoding fails or the bytes differ,
+    the receiver drops the payload and does not render or deliver it (foundation/application-messages.md L70-73).
+  owning_obligation_ids:
+  - foundation/application-messages.md#receiver-authentication@L72-L73/2
+  - foundation/application-messages.md#receiver-authentication@L72-L73/2.2
+  model: protocol/foundation_rules.qnt
+  property_module: properties/foundation_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_FND_APP_AUTH_01
+  nonvacuity_predicate: NV_P_FND_APP_AUTH_01
+  nonvacuity_predicates:
+  - NV_P_FND_APP_AUTH_01
+  witness_run: PropertyWitness_P_FND_APP_AUTH_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - app_auth_events
+    - structural_decode_ok
+    - pubkey_hex_valid
+    - inner_pubkey_bytes
+    - mls_authenticated_sender_bytes
+    scope: witness
+  assumptions:
+  - A-FOUNDATION-RULES
+  negative_control: MUT-FND-APP-AUTH-01
+  expected_falsification: A payload with failed inner pubkey decoding or unequal bytes is delivered or rendered instead of
+    dropped.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic app-auth event templates; hex decoding and MLS leaf key bytes are abstract integer values.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-FND-APP-KIND-01
+  title: Unknown app kinds and unsupported or invalid poll semantics do not reject otherwise-valid payloads or MLS state
+  kind: safety
+  statement_formal: Protocol processing does not reject an otherwise-valid app payload merely because its event kind is unknown,
+    and implementations that support a bounded subset of NIP-88 ignore unsupported or invalid poll semantics without rejecting
+    otherwise-valid MLS state (foundation/application-messages.md L83, L98-99).
+  owning_obligation_ids:
+  - foundation/application-messages.md#message-kinds@L83-L83/1
+  - foundation/application-messages.md#message-kinds@L98-L99/4.2
+  model: protocol/foundation_rules.qnt
+  property_module: properties/foundation_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_FND_APP_KIND_01
+  nonvacuity_predicate: NV_P_FND_APP_KIND_01
+  nonvacuity_predicates:
+  - NV_P_FND_APP_KIND_01
+  witness_run: PropertyWitness_P_FND_APP_KIND_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - app_kind_events
+    - structurally_valid
+    - kind_known
+    - poll_event
+    - poll_supported
+    - poll_semantics_valid
+    - mls_state_valid
+    scope: witness
+  assumptions:
+  - A-FOUNDATION-RULES
+  negative_control: MUT-FND-APP-KIND-01
+  expected_falsification: A structurally valid payload with an unknown event kind or ignored poll semantics is rejected as
+    protocol state.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic app-kind event templates; event kind and poll semantics are abstract boolean/int labels.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-FND-KIND-1210-01
+  title: Kind 1210 wire messages are not required for authoritative group state notifications
+  kind: safety
+  statement_formal: A client does not depend on receiving a kind 1210 message over the wire to know that group state changed;
+    the state notification is authoritative and any derived notification row follows it (foundation/application-messages.md
+    L163-164).
+  owning_obligation_ids:
+  - foundation/application-messages.md#group-system-events-kind-1210@L163-L164/3
+  model: protocol/foundation_rules.qnt
+  property_module: properties/foundation_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_FND_KIND_1210_01
+  nonvacuity_predicate: NV_P_FND_KIND_1210_01
+  nonvacuity_predicates:
+  - NV_P_FND_KIND_1210_01
+  witness_run: PropertyWitness_P_FND_KIND_1210_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - kind_1210_events
+    - wire_1210_received
+    - state_notification_present
+    scope: witness
+  assumptions:
+  - A-FOUNDATION-RULES
+  negative_control: MUT-FND-KIND-1210-01
+  expected_falsification: Group state change knowledge or the derived notification row requires a kind 1210 wire message instead
+    of the authoritative state notification.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event templates over wire receipt and state notification presence; event encoding and
+      UI rendering are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-FND-CANON-INTERP-01
+  title: Application interpretation failures do not invalidate otherwise-valid state
+  kind: safety
+  statement_formal: Interpreting component bytes as UTF-8 text, a width-by-height pair, or another application value is an
+    application concern; an interpretation failure does not invalidate otherwise-valid state and does not alter the state
+    bytes (foundation/canonical-encoding.md L93-94).
+  owning_obligation_ids:
+  - foundation/canonical-encoding.md#canonical-decoding@L93-L94/4
+  model: protocol/foundation_rules.qnt
+  property_module: properties/foundation_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_FND_CANON_INTERP_01
+  nonvacuity_predicate: NV_P_FND_CANON_INTERP_01
+  nonvacuity_predicates:
+  - NV_P_FND_CANON_INTERP_01
+  witness_run: PropertyWitness_P_FND_CANON_INTERP_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - interpretation_events
+    - valid_state
+    - interpretation_kind
+    - interpretation_succeeds
+    - state_bytes_before
+    scope: witness
+  assumptions:
+  - A-FOUNDATION-RULES
+  negative_control: MUT-FND-CANON-INTERP-01
+  expected_falsification: A failed UTF-8 or width-by-height interpretation invalidates otherwise-valid state or changes its
+    bytes.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic interpretation templates; byte content and UTF-8/width-height decoding are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-FND-MLS-PROFILE-01
+  title: Current MLS component profile rejects AppEphemeral proposals and GroupContext safe_aad
+  kind: safety
+  statement_formal: The current component profile rejects AppEphemeral proposals and GroupContext safe_aad (foundation/mls-protocol.md
+    L111-112).
+  owning_obligation_ids:
+  - foundation/mls-protocol.md#commit-attached-data-authenticated-data-and-exporters@L111-L112/12
+  model: protocol/foundation_rules.qnt
+  property_module: properties/foundation_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_FND_MLS_PROFILE_01
+  nonvacuity_predicate: NV_P_FND_MLS_PROFILE_01
+  nonvacuity_predicates:
+  - NV_P_FND_MLS_PROFILE_01
+  witness_run: PropertyWitness_P_FND_MLS_PROFILE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - profile_events
+    - feature_kind
+    - profile_choice
+    scope: witness
+  assumptions:
+  - A-FOUNDATION-RULES
+  negative_control: MUT-FND-MLS-PROFILE-01
+  expected_falsification: AppEphemeral proposals or GroupContext safe_aad are accepted by the current component profile.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic feature-kind templates; MLS proposal wire encoding and SafeAAD structure are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-FND-TRANSPORT-BRANCH-01
+  title: Transport arrival, timestamps, outer ids, fetch/subscription and local receive order never choose the canonical branch
+  kind: safety
+  statement_formal: Transport arrival order, transport timestamps, outer transport ids, fetch order, subscription order, local
+    receive order, and which transport source delivered first must not choose the canonical branch (foundation/wire-envelopes.md
+    L27-28; principles.md L129-130; protocol-core/README.md L82-83).
+  owning_obligation_ids:
+  - foundation/wire-envelopes.md#mls-bytes@L27-L28/1
+  - principles.md#do-not-let-transport-behavior-choose-group-state@L129-L130/1
+  - protocol-core/README.md#core-rule@L82-L83/1
+  model: protocol/foundation_rules.qnt
+  property_module: properties/foundation_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_FND_TRANSPORT_BRANCH_01
+  nonvacuity_predicate: NV_P_FND_TRANSPORT_BRANCH_01
+  nonvacuity_predicates:
+  - NV_P_FND_TRANSPORT_BRANCH_01
+  witness_run: PropertyWitness_P_FND_TRANSPORT_BRANCH_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - transport_branch_events
+    - arrival_order_pref
+    - timestamp_pref
+    - outer_event_id_pref
+    - fetch_order_pref
+    - subscription_order_pref
+    - local_receive_order_pref
+    - transport_source_pref
+    - canonical_policy_pref
+    scope: witness
+  assumptions:
+  - A-FOUNDATION-RULES
+  negative_control: MUT-FND-TRANSPORT-BRANCH-01
+  expected_falsification: A transport-evidence preference selects a canonical branch that differs from the policy-selected
+    canonical branch.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic branch-preference templates; real transport envelopes and timing are abstracted into integer
+      preferences.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-FND-REDUNDANT-DELIVERY-01
+  title: Required group delivery binds redundant publication and one-target success never cancels required first-attempt fanout
+  kind: safety
+  statement_formal: A transport binding used for required Marmot group delivery supports redundant publication over independently
+    selectable targets, except an optional acceleration transport that does not carry required MLS group delivery may state
+    the exemption; one successful target may satisfy publish-before-apply when the binding says so, but that success must
+    not silently cancel any additional first-attempt fanout the binding requires (README.md L24-25; principles.md L18; foundation/wire-envelopes.md
+    L43-48).
+  owning_obligation_ids:
+  - README.md#what-is-marmot@L24-L25/1
+  - foundation/wire-envelopes.md#redundant-delivery@L43-L44/1
+  - foundation/wire-envelopes.md#redundant-delivery@L47-L48/2
+  - foundation/wire-envelopes.md#redundant-delivery@L47-L48/2.2
+  - principles.md#write-the-stable-marmot-invariants-once@L18-L18/1
+  model: protocol/foundation_rules.qnt
+  property_module: properties/foundation_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_FND_REDUNDANT_DELIVERY_01
+  nonvacuity_predicate: NV_P_FND_REDUNDANT_DELIVERY_01
+  nonvacuity_predicates:
+  - NV_P_FND_REDUNDANT_DELIVERY_01
+  witness_run: PropertyWitness_P_FND_REDUNDANT_DELIVERY_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - redundant_events
+    - required_group_delivery
+    - binding_supports_redundant
+    - independently_selectable_targets
+    - binding_declares_one_target_satisfies
+    - successful_targets
+    - required_first_attempt_fanout
+    scope: witness
+  assumptions:
+  - A-FOUNDATION-RULES
+  negative_control: MUT-FND-REDUNDANT-DELIVERY-01
+  expected_falsification: A required group-delivery binding lacks redundant publication or a successful target cancels required
+    additional first-attempt fanout.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic binding and fanout templates; network target authentication and retirement are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-FND-MESSAGE-ID-01
+  title: Message id is defined over MLS security bytes and identical across transport copies
+  kind: safety
+  statement_formal: A Marmot message id is defined over the recovered MLS security bytes, never over transport evidence, so
+    two transport copies of the same MLS message yield the same id (foundation/wire-envelopes.md L54-55).
+  owning_obligation_ids:
+  - foundation/wire-envelopes.md#message-ids@L55-L55/1
+  model: protocol/foundation_rules.qnt
+  property_module: properties/foundation_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_FND_MESSAGE_ID_01
+  nonvacuity_predicate: NV_P_FND_MESSAGE_ID_01
+  nonvacuity_predicates:
+  - NV_P_FND_MESSAGE_ID_01
+  witness_run: PropertyWitness_P_FND_MESSAGE_ID_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - message_id_events
+    - mls_message_bytes
+    - envelope_id
+    - inner_payload_id
+    - transport_evidence_id
+    scope: witness
+  assumptions:
+  - A-FOUNDATION-RULES
+  negative_control: MUT-FND-MESSAGE-ID-01
+  expected_falsification: A message id depends on transport envelope, outer event, transport source or inner payload id rather
+    than the MLS security bytes.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic message-id templates with an abstract deterministic hash over MLS bytes; SHA-256 itself
+      is abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-FND-RESTART-EQUIV-01
+  title: Restarted client may expose a longer transitional interval but converges to the reference snapshot after required
+    work
+  kind: safety
+  statement_formal: A restarted client may expose a longer PendingPublish, Merging, Recovering, or Blocked interval, but after
+    required work completes its canonical snapshot must equal the uninterrupted reference snapshot (foundation/conformance.md
+    L48-50).
+  owning_obligation_ids:
+  - foundation/conformance.md#crash-and-restart-scenarios@L48-L50/1.2
+  model: protocol/foundation_rules.qnt
+  property_module: properties/foundation_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_FND_RESTART_EQUIV_01
+  nonvacuity_predicate: NV_P_FND_RESTART_EQUIV_01
+  nonvacuity_predicates:
+  - NV_P_FND_RESTART_EQUIV_01
+  witness_run: PropertyWitness_P_FND_RESTART_EQUIV_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - restart_equiv_events
+    - restarted
+    - transitional_kind
+    - required_work_complete
+    - reference_snapshot
+    - snapshot_after_choice
+    scope: witness
+  assumptions:
+  - A-FOUNDATION-RULES
+  negative_control: MUT-FND-RESTART-EQUIV-01
+  expected_falsification: After required work completes, the restarted client snapshot differs from the reference snapshot.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic restart templates; actual crash timing, storage and scheduling are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-FND-RESTART-PRESERVE-01
+  title: Recovery preserves outbound gate, single G_new, rejected KeyPackage and resumption secret and reconstructs effects
+    without duplication
+  kind: safety
+  statement_formal: Recovery preserves the outbound gate, never mints a second divergent G_new, preserves rejected KeyPackage
+    and resumption_psk_secret state across restarts, and reconstructs the required effective notification or tombstone without
+    a duplicate effect (foundation/conformance.md L85-87).
+  owning_obligation_ids:
+  - foundation/conformance.md#crash-and-restart-scenarios@L85-L87/4
+  model: protocol/foundation_rules.qnt
+  property_module: properties/foundation_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_FND_RESTART_PRESERVE_01
+  nonvacuity_predicate: NV_P_FND_RESTART_PRESERVE_01
+  nonvacuity_predicates:
+  - NV_P_FND_RESTART_PRESERVE_01
+  witness_run: PropertyWitness_P_FND_RESTART_PRESERVE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - restart_preserve_events
+    - restart_point
+    - outbound_gate_before
+    - g_new_before
+    - rejected_keypackage_before
+    - resumption_secret_before
+    - required_effect_kind
+    scope: witness
+  assumptions:
+  - A-FOUNDATION-RULES
+  negative_control: MUT-FND-RESTART-PRESERVE-01
+  expected_falsification: Recovery loses the outbound gate, mints a second divergent G_new, drops rejected KeyPackage/resumption
+    secret state, or fails to reconstruct the required effect without duplication.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic recovery templates; keys, secrets, storage and actual Welcome/validation machinery are
+      abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
