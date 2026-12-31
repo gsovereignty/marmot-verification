@@ -1325,3 +1325,62 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
 
 - 28 `verified` normative obligations still have no owning property
   (`transports/nostr.md` delivery and selection clauses).
+
+### Work item 17: Nostr transport delivery, publication and selection properties
+
+**Changes**
+
+- Added `protocol/nostr_transport_delivery.qnt` and
+  `properties/nostr_transport_delivery_properties.qnt` with 19 independent
+  properties covering the remaining 28 previously unowned verified obligations
+  in `transports/nostr.md`:
+  `P-NOSTR-KP-PUBLICATION-01`, `P-NOSTR-KP-CLIENT-TAG-01`,
+  `P-NOSTR-KP-APP-COMPONENTS-01`, `P-NOSTR-KP-SLOT-NEWEST-01`,
+  `P-NOSTR-KP-SLOT-ID-01`, `P-NOSTR-KP-SLOT-DEDUP-01`,
+  `P-NOSTR-KP-SLOT-ORDER-01`, `P-NOSTR-WELCOME-MIXED-COMMIT-01`,
+  `P-NOSTR-WELCOME-DECODE-FAILURE-01`, `P-NOSTR-PUBLISH-FANOUT-01`,
+  `P-NOSTR-REQ-ACK-01`, `P-NOSTR-SELECT-0X8014-01`,
+  `P-NOSTR-SELECT-FAILCLOSED-01`, `P-NOSTR-SELECT-NEWER-0X8014-01`,
+  `P-NOSTR-SELECT-TRANSITIONAL-01`, `P-NOSTR-SELECT-RECEIVER-POLICY-01`,
+  `P-NOSTR-SLOT-DELETION-01`, `P-NOSTR-SUBSCRIPTION-01` and
+  `P-NOSTR-WIRE-SIZE-TREE-SOURCE-01`, each with a matching `NV_P_*`
+  non-vacuity predicate and `PropertyWitness_P_*` run.
+- Added assumption `A-NOSTR-TRANSPORT-DELIVERY` with upstream citations to
+  `spec/assumptions.yaml`, the `nostr_transport_delivery` bounds entry to
+  `tla/cfg/bounds.yaml`, and regenerated
+  `tla/generated/nostr_transport_delivery.tla`.
+- Attached all 28 newly owned verified obligations in
+  `spec/obligations-triage.yaml`, all with `reviewed: false`.
+- Registered 19 primary mutants `MUT-NOSTR-*` in
+  `spec/mutant-targets.yaml`.
+- Regenerated `spec/obligations.yaml`, ownership in `spec/properties.yaml`,
+  `spec/claims.yaml` and `reports/coverage-report.md`.
+
+**Validation state**
+
+- `quint typecheck` passed for the model and property module; all 19 witness
+  runs pass.
+- Bounded simulation (`quint run --max-samples 2000 --max-steps 20`, seeds 7, 11,
+  20261231) over all 19 properties and 19 non-vacuity predicates: 114 runs, 0
+  property violations, 0 unreached non-vacuity predicates.
+- `generate_spec_artifacts.py`: verified obligations 665, owned by property 665
+  (was 637; +28), normatively uncovered 0, untriaged normative 0; `--check` ok.
+- `property_checks.py --json`: ok, 0 errors (356 properties, 352 active, 355
+  mutants, 35 negative controls). `validate_bounds.py --json`: ok, 30 models,
+  353 mapped properties. `model_typecheck.py --json`: ok (60 modules).
+- `generate_tla.py --write/--check`: 30/30 generated, no drift.
+  `generate_scenarios.py --check`: corpus digest
+  `20518467ec6303738f9a891e8d44d1ae52d0a8835178460c168eb2d2b81a6cd2`, count
+  180. `generate_regressions.py --check`: 21 regressions, 18 trace pairs, 35
+  negative controls, 0 removed orphans.
+- `mutation_gate.py --json --jobs 8 --timeout 60`: passed, all 355 mutants
+  killed, 0 survived/invalid/failed.
+- `coverage_report.py --write-report`: 665 verified obligations owned by
+  property, 0 not yet owned. Full `invariant_checks.py` and `verify_all.py`
+  are run at the Phase 3 exit gate.
+
+**Not done in this work item**
+
+- The Phase 3 exit gate checks (full invariant sweep and `verify_all.py`) and
+  the observation/ownership labelling of 19 properties without owning
+  obligations remain.

@@ -9328,7 +9328,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-NOSTR-WELCOME-DECODE-FAILURE-01
   transports/nostr.md#event-identity-and-tag-cardinality@L61-L62/1:
     sentence_sha256: e3e6098895dd46123c2a2005d1e7b0ceea3fa3c3a1636e87c1afdd4b653a63bb
     disposition: verified
@@ -9554,7 +9555,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-NOSTR-KP-PUBLICATION-01
   transports/nostr.md#keypackage-publication@L688-L688/2:
     sentence_sha256: 264f435bcb86d1b465c2d682e61646d1fca7a93552ac317a95eda7ec999c6c1a
     disposition: tested
@@ -9623,7 +9625,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-NOSTR-KP-CLIENT-TAG-01
   transports/nostr.md#keypackage-publication@L709-L710/7:
     sentence_sha256: 7e6bc66e8fdd86963f790c65ae71f37f77cd9b056f56330458d58718ccfd4522
     disposition: tested
@@ -9672,7 +9675,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-NOSTR-KP-APP-COMPONENTS-01
   transports/nostr.md#keypackage-publication@L720-L721/17:
     sentence_sha256: 10efd5466c66be8eaa61c8446a357faad6ac0a7d64c78036b8cf6e39b3287c09
     disposition: out-of-scope
@@ -9700,7 +9704,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-NOSTR-KP-SLOT-NEWEST-01
   transports/nostr.md#keypackage-publication@L747-L748/13:
     sentence_sha256: 696fb260ac3e8eb43cfa8f0389f401ec1d8757bf3f54b7c18050c92770c00d18
     disposition: verified
@@ -9709,7 +9714,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-NOSTR-KP-SLOT-ID-01
   transports/nostr.md#keypackage-publication@L748-L750/14:
     sentence_sha256: e95edd6748f48b03485c2583491bf4a18988d95cfd61878d79da8fe70a8df0bc
     disposition: tested
@@ -9728,7 +9734,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-NOSTR-KP-SLOT-DEDUP-01
   transports/nostr.md#keypackage-publication@L760-L761/16:
     sentence_sha256: 8e26d1ccf9f6e39c6d8f163e20b5757e5c87e57e15ac93b7bf52b6376c82e8e1
     disposition: verified
@@ -9737,7 +9744,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-NOSTR-KP-SLOT-ORDER-01
   transports/nostr.md#keypackage-wrap-key-0x8014@L369-L371/1:
     sentence_sha256: 25b26a224992a9cc34404a699640c19125ab6db4f34f69beef9c3e12b6fa353e
     disposition: verified
@@ -9746,7 +9754,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-NOSTR-WELCOME-MIXED-COMMIT-01
   transports/nostr.md#kind-444-legacy-classical-welcome-rumor@L281-L281/1:
     sentence_sha256: 5aa538f701d6cc87a6620681ee7a3152f7bfdc6ec108b69217de8e03426e7277
     disposition: tested
@@ -10110,7 +10119,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-NOSTR-PUBLISH-FANOUT-01
   transports/nostr.md#publish-targets-and-acknowledgements@L952-L953/2:
     sentence_sha256: 829a21be4475b804768065a465acdb194c70e07ac5b67b7f42685c5a9b9e44aa
     disposition: verified
@@ -10119,7 +10129,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-NOSTR-REQ-ACK-01
   transports/nostr.md#publish-targets-and-acknowledgements@L953-L954/3:
     sentence_sha256: 6cd857d158c592e1f24ac17f2de8ba63fdc17bee367ca6bb347e33eca6b63e3e
     disposition: out-of-scope
@@ -10234,7 +10245,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-NOSTR-SELECT-0X8014-01
   transports/nostr.md#selection-downgrade-resistance-and-fallback@L537-L537/2:
     sentence_sha256: c9ba4d3102067f0647139a89dcc125051f40b0d14e94f352e906d9ec9ec7f3da
     disposition: verified
@@ -10243,7 +10255,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-NOSTR-SELECT-0X8014-01
   transports/nostr.md#selection-downgrade-resistance-and-fallback@L539-L539/3:
     sentence_sha256: 4dbd88126b1a945c9623634af1090625aae22a9316932836527baceb2c010279
     disposition: verified
@@ -10252,7 +10265,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-NOSTR-SELECT-FAILCLOSED-01
   transports/nostr.md#selection-downgrade-resistance-and-fallback@L540-L541/10:
     sentence_sha256: 15922f37f704c9b98c068518cd9149b169cf8d9ee4a46e5ebb1e839679220550
     disposition: verified
@@ -10261,7 +10275,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-NOSTR-SELECT-FAILCLOSED-01
   transports/nostr.md#selection-downgrade-resistance-and-fallback@L542-L547/4:
     sentence_sha256: b6a6f30a89ca6dfc41f0568348d4bd0cc845fa3c68cea89992e2533226120045
     disposition: verified
@@ -10270,7 +10285,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-NOSTR-SELECT-FAILCLOSED-01
   transports/nostr.md#selection-downgrade-resistance-and-fallback@L542-L547/4.2:
     sentence_sha256: b6a6f30a89ca6dfc41f0568348d4bd0cc845fa3c68cea89992e2533226120045
     disposition: verified
@@ -10279,7 +10295,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-NOSTR-SELECT-FAILCLOSED-01
   transports/nostr.md#selection-downgrade-resistance-and-fallback@L549-L552/5:
     sentence_sha256: 5d71d6e5c50a60a67d7d337cb502f89ad4a9ef22a6165788d2e5c095c0b0121f
     disposition: verified
@@ -10288,7 +10305,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-NOSTR-SELECT-NEWER-0X8014-01
   transports/nostr.md#selection-downgrade-resistance-and-fallback@L549-L552/5.2:
     sentence_sha256: 5d71d6e5c50a60a67d7d337cb502f89ad4a9ef22a6165788d2e5c095c0b0121f
     disposition: verified
@@ -10297,7 +10315,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-NOSTR-SELECT-NEWER-0X8014-01
   transports/nostr.md#selection-downgrade-resistance-and-fallback@L553-L555/6:
     sentence_sha256: ddbfc08d7fa3dfcbbcd2fa9519a2d7f88373fd0a7ac693e6e25c137bea0583f1
     disposition: verified
@@ -10306,7 +10325,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-NOSTR-SELECT-TRANSITIONAL-01
   transports/nostr.md#selection-downgrade-resistance-and-fallback@L555-L558/7:
     sentence_sha256: bad93b4a4b55625f4aeaca109683f964f593283f8911b76b4c0ad16a3b8c484b
     disposition: verified
@@ -10315,7 +10335,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-NOSTR-SELECT-TRANSITIONAL-01
   transports/nostr.md#selection-downgrade-resistance-and-fallback@L555-L558/7.2:
     sentence_sha256: bad93b4a4b55625f4aeaca109683f964f593283f8911b76b4c0ad16a3b8c484b
     disposition: verified
@@ -10324,7 +10345,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-NOSTR-SELECT-TRANSITIONAL-01
   transports/nostr.md#selection-downgrade-resistance-and-fallback@L565-L566/8:
     sentence_sha256: f5bad603a8da2c259f2fe6528c3c3ec7b9eadf63015f7d55d893ef355a941ba8
     disposition: verified
@@ -10333,7 +10355,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-NOSTR-SELECT-RECEIVER-POLICY-01
   transports/nostr.md#selection-downgrade-resistance-and-fallback@L566-L570/9:
     sentence_sha256: 0111a2611581d282fa6e876f6086c2a0b17afd5f5199cbde8053ddd3027ab324
     disposition: verified
@@ -10342,7 +10365,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-NOSTR-SELECT-RECEIVER-POLICY-01
   transports/nostr.md#slot-deletion@L790-L791/1:
     sentence_sha256: 21e18a9a28b88bff7d99f401e9342435dc2eb27d39997fec1551e9863066dc14
     disposition: out-of-scope
@@ -10360,7 +10384,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-NOSTR-SLOT-DELETION-01
   transports/nostr.md#subscriptions-and-fetch-rules@L897-L901/3:
     sentence_sha256: f627d5db442e899b29e743e23cbf419b08255e69c4eacf77e276f291cb3c901c
     disposition: verified
@@ -10369,7 +10394,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-NOSTR-SUBSCRIPTION-01
   transports/nostr.md#subscriptions-and-fetch-rules@L909-L911/1:
     sentence_sha256: 52e14dd1021e1056226a4411076a485f0301bb73ef66dd898d5d6ddeb0f154d8
     disposition: out-of-scope
@@ -10526,7 +10552,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-NOSTR-WIRE-SIZE-TREE-SOURCE-01
   transports/nostr.md#wire-size-accounting@L583-L585/1.2:
     sentence_sha256: f05b5256e48a27f8f95d399dafb0e464a11e1d6eeeffbae0c5b9f5af0c2d6d63
     disposition: verified
@@ -10535,4 +10562,5 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-NOSTR-WIRE-SIZE-TREE-SOURCE-01

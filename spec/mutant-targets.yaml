@@ -3240,3 +3240,175 @@ mutants:
   patches:
   - search: "  pure def orderChoosesGroupStateRule(x: OrderEvidenceInput): bool = false"
     replace: "  pure def orderChoosesGroupStateRule(x: OrderEvidenceInput): bool =\n    x.used_to_choose_group_state"
+
+- mutant_id: MUT-NOSTR-KP-PUBLICATION-01
+  target_model: protocol/nostr_transport_delivery.qnt
+  mutation: "Publish private init_key material in a kind 30443 KeyPackage event."
+  expected_violating_property: P-NOSTR-KP-PUBLICATION-01
+  expected_counterexample_class: "Private init_key published."
+  must_be_killed: true
+  patches:
+  - search: "  pure def publicationValidRule(x: KeyPackagePublicationInput): bool =\n    x.content_is_base64_mls_key_package and x.authored_by_keypackage_owner_account and\n      x.signed_as_normal_nostr_event and not(x.private_init_key_published)"
+    replace: "  pure def publicationValidRule(x: KeyPackagePublicationInput): bool =\n    x.content_is_base64_mls_key_package and x.authored_by_keypackage_owner_account and\n      x.signed_as_normal_nostr_event"
+- mutant_id: MUT-NOSTR-KP-CLIENT-TAG-01
+  target_model: protocol/nostr_transport_delivery.qnt
+  mutation: "Let the NIP-89 client tag affect KeyPackage validity, selection or group state."
+  expected_violating_property: P-NOSTR-KP-CLIENT-TAG-01
+  expected_counterexample_class: "Client tag affects validity/selection/state."
+  must_be_killed: true
+  patches:
+  - search: "  pure def clientTagAffectsRule(x: KeyPackageClientTagInput): bool = false"
+    replace: "  pure def clientTagAffectsRule(x: KeyPackageClientTagInput): bool =\n    true"
+- mutant_id: MUT-NOSTR-KP-APP-COMPONENTS-01
+  target_model: protocol/nostr_transport_delivery.qnt
+  mutation: "Drop the requirement to validate decoded LeafNode support and proof data."
+  expected_violating_property: P-NOSTR-KP-APP-COMPONENTS-01
+  expected_counterexample_class: "LeafNode validation requirement dropped."
+  must_be_killed: true
+  patches:
+  - search: "  pure def leafnodeValidationRequiredRule(x: KeyPackageAppComponentsInput): bool = true"
+    replace: "  pure def leafnodeValidationRequiredRule(x: KeyPackageAppComponentsInput): bool =\n    false"
+- mutant_id: MUT-NOSTR-KP-SLOT-NEWEST-01
+  target_model: protocol/nostr_transport_delivery.qnt
+  mutation: "Keep any valid event in a slot regardless of created_at or id tie-break."
+  expected_violating_property: P-NOSTR-KP-SLOT-NEWEST-01
+  expected_counterexample_class: "Older or higher-id slot event kept."
+  must_be_killed: true
+  patches:
+  - search: "  pure def keptAsNewestRule(x: KeyPackageSlotNewestInput): bool =\n    x.same_slot_author_kind_d and x.valid_event and\n      (x.timestamp_relation_to_held == \"newer\" or\n        (x.timestamp_relation_to_held == \"equal\" and x.lower_event_id_on_equal_timestamp) or\n        x.timestamp_relation_to_held == \"no_held\")"
+    replace: "  pure def keptAsNewestRule(x: KeyPackageSlotNewestInput): bool =\n    x.same_slot_author_kind_d and x.valid_event"
+- mutant_id: MUT-NOSTR-KP-SLOT-ID-01
+  target_model: protocol/nostr_transport_delivery.qnt
+  mutation: "Permit generating an unrelated second random d for an account."
+  expected_violating_property: P-NOSTR-KP-SLOT-ID-01
+  expected_counterexample_class: "Unrelated second random d accepted."
+  must_be_killed: true
+  patches:
+  - search: "  pure def slotIdCompliantRule(x: KeyPackageSlotIdInput): bool =\n    not(x.generates_unrelated_second_random_d) and\n      not(x.d_primary_derived_from_identity_material) and"
+    replace: "  pure def slotIdCompliantRule(x: KeyPackageSlotIdInput): bool =\n    not(x.d_primary_derived_from_identity_material) and"
+- mutant_id: MUT-NOSTR-KP-SLOT-DEDUP-01
+  target_model: protocol/nostr_transport_delivery.qnt
+  mutation: "Do not treat an unrelated slot as a separate logical device."
+  expected_violating_property: P-NOSTR-KP-SLOT-DEDUP-01
+  expected_counterexample_class: "Unrelated slot not treated as separate device."
+  must_be_killed: true
+  patches:
+  - search: "  pure def unrelatedSlotSeparateRule(x: KeyPackageSlotDedupInput): bool =\n    x.publishes_into_unrelated_slot"
+    replace: "  pure def unrelatedSlotSeparateRule(x: KeyPackageSlotDedupInput): bool =\n    false"
+- mutant_id: MUT-NOSTR-KP-SLOT-ORDER-01
+  target_model: protocol/nostr_transport_delivery.qnt
+  mutation: "Order candidates without hex-decoding the i tag before comparison."
+  expected_violating_property: P-NOSTR-KP-SLOT-ORDER-01
+  expected_counterexample_class: "i tag compared before hex decoding."
+  must_be_killed: true
+  patches:
+  - search: "  pure def candidateAOrderedBeforeBRule(x: KeyPackageSlotOrderInput): bool =\n    x.i_tag_hex_decoded_before_comparison and\n      x.candidates_equivalent_after_foundation_ranking and x.selection_must_leave_some_out and\n      x.candidate_a_decoded_i_tag_lower and not(x.candidate_b_decoded_i_tag_lower)"
+    replace: "  pure def candidateAOrderedBeforeBRule(x: KeyPackageSlotOrderInput): bool =\n    x.candidates_equivalent_after_foundation_ranking and x.selection_must_leave_some_out and\n      x.candidate_a_decoded_i_tag_lower and not(x.candidate_b_decoded_i_tag_lower)"
+- mutant_id: MUT-NOSTR-WELCOME-MIXED-COMMIT-01
+  target_model: protocol/nostr_transport_delivery.qnt
+  mutation: "Downgrade a sibling 0x8014 delivery in a mixed Add Commit."
+  expected_violating_property: P-NOSTR-WELCOME-MIXED-COMMIT-01
+  expected_counterexample_class: "Sibling 0x8014 delivery downgraded."
+  must_be_killed: true
+  patches:
+  - search: "  pure def siblingDowngradeRule(x: WelcomeMixedCommitInput): bool = false"
+    replace: "  pure def siblingDowngradeRule(x: WelcomeMixedCommitInput): bool = true"
+- mutant_id: MUT-NOSTR-WELCOME-DECODE-FAILURE-01
+  target_model: protocol/nostr_transport_delivery.qnt
+  mutation: "Mutate candidate K state on a step 4 or step 6 decoding failure."
+  expected_violating_property: P-NOSTR-WELCOME-DECODE-FAILURE-01
+  expected_counterexample_class: "Candidate K not left untouched on failure."
+  must_be_killed: true
+  patches:
+  - search: "  pure def candidateKeyUntouchedRule(x: WelcomeDecodeFailureInput): bool = true"
+    replace: "  pure def candidateKeyUntouchedRule(x: WelcomeDecodeFailureInput): bool =\n    not(decodeFailurePresentRule(x))"
+- mutant_id: MUT-NOSTR-PUBLISH-FANOUT-01
+  target_model: protocol/nostr_transport_delivery.qnt
+  mutation: "Let a first accepted acknowledgement permit skipping remaining permitted targets."
+  expected_violating_property: P-NOSTR-PUBLISH-FANOUT-01
+  expected_counterexample_class: "First ack permits skipping other targets."
+  must_be_killed: true
+  patches:
+  - search: "  pure def firstAckPermitsSkippingRule(x: PublishFanoutInput): bool = false"
+    replace: "  pure def firstAckPermitsSkippingRule(x: PublishFanoutInput): bool =\n    x.first_accepted_ack_received"
+- mutant_id: MUT-NOSTR-REQ-ACK-01
+  target_model: protocol/nostr_transport_delivery.qnt
+  mutation: "Treat REQ-without-event as evidence that publication failed."
+  expected_violating_property: P-NOSTR-REQ-ACK-01
+  expected_counterexample_class: "REQ-without-event treated as publication failure evidence."
+  must_be_killed: true
+  patches:
+  - search: "  pure def treatedAsEvidenceFailedRule(x: ReqAckInput): bool = false"
+    replace: "  pure def treatedAsEvidenceFailedRule(x: ReqAckInput): bool =\n    x.reply_kind == \"req_without_event\""
+- mutant_id: MUT-NOSTR-SELECT-0X8014-01
+  target_model: protocol/nostr_transport_delivery.qnt
+  mutation: "Allow legacy kind 444 delivery for a valid 0x8014 KeyPackage."
+  expected_violating_property: P-NOSTR-SELECT-0X8014-01
+  expected_counterexample_class: "Valid 0x8014 not delivered as kind 442."
+  must_be_killed: true
+  patches:
+  - search: "  pure def kind442RequiredRule(x: Select0x8014Input): bool =\n    x.valid_0x8014_entry_present_in_extensions"
+    replace: "  pure def kind442RequiredRule(x: Select0x8014Input): bool =\n    false"
+- mutant_id: MUT-NOSTR-SELECT-FAILCLOSED-01
+  target_model: protocol/nostr_transport_delivery.qnt
+  mutation: "Silently fall back to legacy kind 444 on malformed or unsupported 0x8014."
+  expected_violating_property: P-NOSTR-SELECT-FAILCLOSED-01
+  expected_counterexample_class: "Silent fallback permitted."
+  must_be_killed: true
+  patches:
+  - search: "  pure def silentFallbackPermittedRule(x: SelectFailclosedInput): bool = false"
+    replace: "  pure def silentFallbackPermittedRule(x: SelectFailclosedInput): bool = true"
+- mutant_id: MUT-NOSTR-SELECT-NEWER-0X8014-01
+  target_model: protocol/nostr_transport_delivery.qnt
+  mutation: "Permit selecting an older pre-0x8014 candidate despite a newer 0x8014 one."
+  expected_violating_property: P-NOSTR-SELECT-NEWER-0X8014-01
+  expected_counterexample_class: "Older pre-0x8014 candidate selected."
+  must_be_killed: true
+  patches:
+  - search: "  pure def olderSelectionPermittedRule(x: SelectNewer0x8014Input): bool =\n    not(olderSelectionForbiddenRule(x))"
+    replace: "  pure def olderSelectionPermittedRule(x: SelectNewer0x8014Input): bool =\n    true"
+- mutant_id: MUT-NOSTR-SELECT-TRANSITIONAL-01
+  target_model: protocol/nostr_transport_delivery.qnt
+  mutation: "Permit downgrading sibling 0x8014 deliveries under transitional policy."
+  expected_violating_property: P-NOSTR-SELECT-TRANSITIONAL-01
+  expected_counterexample_class: "Sibling 0x8014 downgrade permitted."
+  must_be_killed: true
+  patches:
+  - search: "  pure def siblingDowngradePermittedRule(x: SelectTransitionalInput): bool = false"
+    replace: "  pure def siblingDowngradePermittedRule(x: SelectTransitionalInput): bool =\n    true"
+- mutant_id: MUT-NOSTR-SELECT-RECEIVER-POLICY-01
+  target_model: protocol/nostr_transport_delivery.qnt
+  mutation: "Reject kinds 452..456 device-pairing gift wraps."
+  expected_violating_property: P-NOSTR-SELECT-RECEIVER-POLICY-01
+  expected_counterexample_class: "Pairing gift wrap rejected."
+  must_be_killed: true
+  patches:
+  - search: "  pure def pairingAcceptedRule(x: SelectReceiverPolicyInput): bool = true"
+    replace: "  pure def pairingAcceptedRule(x: SelectReceiverPolicyInput): bool = false"
+- mutant_id: MUT-NOSTR-SLOT-DELETION-01
+  target_model: protocol/nostr_transport_delivery.qnt
+  mutation: "Select a candidate covered by a held kind 5 deletion request."
+  expected_violating_property: P-NOSTR-SLOT-DELETION-01
+  expected_counterexample_class: "Covered candidate selected."
+  must_be_killed: true
+  patches:
+  - search: "  pure def candidateSelectionPermittedRule(x: SlotDeletionInput): bool =\n    not(coveredByHeldRequestRule(x))"
+    replace: "  pure def candidateSelectionPermittedRule(x: SlotDeletionInput): bool =\n    true"
+- mutant_id: MUT-NOSTR-SUBSCRIPTION-01
+  target_model: protocol/nostr_transport_delivery.qnt
+  mutation: "Let the kind 445 #h filter replace signed-event and exact h-tag validation."
+  expected_violating_property: P-NOSTR-SUBSCRIPTION-01
+  expected_counterexample_class: "Filter replaces receiver validation."
+  must_be_killed: true
+  patches:
+  - search: "  pure def filterReplacesValidationRule(x: SubscriptionInput): bool = false"
+    replace: "  pure def filterReplacesValidationRule(x: SubscriptionInput): bool =\n    x.filter_replaces_signed_event_and_exact_h_validation"
+- mutant_id: MUT-NOSTR-WIRE-SIZE-TREE-SOURCE-01
+  target_model: protocol/nostr_transport_delivery.qnt
+  mutation: "Treat every 64 KiB inline/external tree-source choice as compliant."
+  expected_violating_property: P-NOSTR-WIRE-SIZE-TREE-SOURCE-01
+  expected_counterexample_class: "Non-compliant tree-source choice accepted."
+  must_be_killed: true
+  patches:
+  - search: "  pure def treeSourceCompliantRule(x: WireSizeTreeSourceInput): bool =\n    if (mustStayInlineRule(x)) x.stays_inline\n    else if (externalTreeShouldRule(x)) x.external_ratchet_tree_used\n    else true"
+    replace: "  pure def treeSourceCompliantRule(x: WireSizeTreeSourceInput): bool =\n    true"

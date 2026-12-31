@@ -13566,3 +13566,789 @@ properties:
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
+- property_id: P-NOSTR-KP-PUBLICATION-01
+  title: Kind 30443 KeyPackage content, authorship, signature and private key secrecy
+  kind: safety
+  statement_formal: A kind 30443 KeyPackage event content is serialized MLSMessage(mls_key_package) bytes base64-encoded and
+    wraps only the public KeyPackage; private init_key material is never published; the event is authored by the account identity
+    that owns the KeyPackage and MUST be signed as a normal Nostr event (transports/nostr.md L674/1).
+  owning_obligation_ids:
+  - transports/nostr.md#keypackage-publication@L674-L674/1
+  model: protocol/nostr_transport_delivery.qnt
+  property_module: properties/nostr_transport_delivery_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_KP_PUBLICATION_01
+  nonvacuity_predicate: NV_P_NOSTR_KP_PUBLICATION_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_KP_PUBLICATION_01
+  witness_run: PropertyWitness_P_NOSTR_KP_PUBLICATION_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - kp_publication_events
+    - content_is_base64_mls_key_package
+    - authored_by_keypackage_owner_account
+    - signed_as_normal_nostr_event
+    - private_init_key_published
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-DELIVERY
+  negative_control: MUT-NOSTR-KP-PUBLICATION-01
+  expected_falsification: A KeyPackage event is accepted without the required content framing, owner authorship or Nostr signature,
+    or private init_key is published.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
+      and decode failure, publish fanout and acknowledgement, 0x8014 selection/failclosed/transitional/receiver policies,
+      slot deletion, subscriptions and wire-size tree source; NIP-01/NIP-44/NIP-59 cryptography and serialization, HPKE, MLS
+      parsing, relay networking, clocks and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-KP-CLIENT-TAG-01
+  title: NIP-89 client tag is self-reported display metadata only
+  kind: safety
+  statement_formal: A kind 30443 event MAY carry one NIP-89 client tag whose sender value is valid UTF-8 of 1 to 64 bytes
+    and no optional handler or relay hint; it is self-reported display metadata and MUST NOT affect KeyPackage validity, candidate
+    selection or group state; a receiver reading multiple client tags or an out-of-bounds/missing first value treats the event
+    as having no client tag (transports/nostr.md L702-L703/6).
+  owning_obligation_ids:
+  - transports/nostr.md#keypackage-publication@L702-L703/6
+  model: protocol/nostr_transport_delivery.qnt
+  property_module: properties/nostr_transport_delivery_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_KP_CLIENT_TAG_01
+  nonvacuity_predicate: NV_P_NOSTR_KP_CLIENT_TAG_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_KP_CLIENT_TAG_01
+  witness_run: PropertyWitness_P_NOSTR_KP_CLIENT_TAG_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - kp_client_tag_events
+    - client_tag_count
+    - first_value_valid_utf8_1_64
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-DELIVERY
+  negative_control: MUT-NOSTR-KP-CLIENT-TAG-01
+  expected_falsification: The client tag affects KeyPackage validity, selection or group state, or invalid/multiple tags are
+    treated as present.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
+      and decode failure, publish fanout and acknowledgement, 0x8014 selection/failclosed/transitional/receiver policies,
+      slot deletion, subscriptions and wire-size tree source; NIP-01/NIP-44/NIP-59 cryptography and serialization, HPKE, MLS
+      parsing, relay networking, clocks and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-KP-APP-COMPONENTS-01
+  title: KeyPackage app_components advertisement and decoded LeafNode validation
+  kind: safety
+  statement_formal: The app_components tag MUST include 0x8009 and v3-capable clients also include 0x8011; receivers MUST
+    still validate the decoded KeyPackage LeafNode's support list and proof data, and the transport tag is only an advertisement
+    and fetch filter (transports/nostr.md L719-L720/10).
+  owning_obligation_ids:
+  - transports/nostr.md#keypackage-publication@L719-L720/10
+  model: protocol/nostr_transport_delivery.qnt
+  property_module: properties/nostr_transport_delivery_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_KP_APP_COMPONENTS_01
+  nonvacuity_predicate: NV_P_NOSTR_KP_APP_COMPONENTS_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_KP_APP_COMPONENTS_01
+  witness_run: PropertyWitness_P_NOSTR_KP_APP_COMPONENTS_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - kp_app_components_events
+    - includes_0x8009
+    - v3_capable_client
+    - includes_0x8011_when_v3
+    - leafnode_support_list_validated
+    - leafnode_proof_data_validated
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-DELIVERY
+  negative_control: MUT-NOSTR-KP-APP-COMPONENTS-01
+  expected_falsification: A tag missing a required component id is accepted, or the transport tag replaces decoded LeafNode
+    support/proof validation.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
+      and decode failure, publish fanout and acknowledgement, 0x8014 selection/failclosed/transitional/receiver policies,
+      slot deletion, subscriptions and wire-size tree source; NIP-01/NIP-44/NIP-59 cryptography and serialization, HPKE, MLS
+      parsing, relay networking, clocks and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-KP-SLOT-NEWEST-01
+  title: Per-slot newest valid KeyPackage with lower-id tie-breaker
+  kind: safety
+  statement_formal: Two kind 30443 events occupy the same slot when author, kind and d tag bytes are equal; for one (author,
+    kind, d) slot clients SHOULD keep the newest valid event by created_at, with lower event id as deterministic tie-breaker
+    when timestamps are equal (transports/nostr.md L734-L735/12).
+  owning_obligation_ids:
+  - transports/nostr.md#keypackage-publication@L734-L735/12
+  model: protocol/nostr_transport_delivery.qnt
+  property_module: properties/nostr_transport_delivery_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_KP_SLOT_NEWEST_01
+  nonvacuity_predicate: NV_P_NOSTR_KP_SLOT_NEWEST_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_KP_SLOT_NEWEST_01
+  witness_run: PropertyWitness_P_NOSTR_KP_SLOT_NEWEST_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - kp_slot_newest_events
+    - same_slot_author_kind_d
+    - valid_event
+    - timestamp_relation_to_held
+    - lower_event_id_on_equal_timestamp
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-DELIVERY
+  negative_control: MUT-NOSTR-KP-SLOT-NEWEST-01
+  expected_falsification: An older, invalid, different-slot or higher-tie-break-id event replaces the kept newest valid slot
+    event.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
+      and decode failure, publish fanout and acknowledgement, 0x8014 selection/failclosed/transitional/receiver policies,
+      slot deletion, subscriptions and wire-size tree source; NIP-01/NIP-44/NIP-59 cryptography and serialization, HPKE, MLS
+      parsing, relay networking, clocks and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-KP-SLOT-ID-01
+  title: Canonical primary and derived secondary KeyPackage slot ids
+  kind: safety
+  statement_formal: A device creates d_primary once from 32 random bytes, retains it locally and publishes 0x0001 KeyPackages
+    there; for any other ciphersuite it derives d_secondary = derive_suite_slot(d_primary, cs) and reuses it for replacements;
+    it MUST NOT generate an unrelated second random d and d_primary MUST NOT be derived from identity material (transports/nostr.md
+    L747-L748/13).
+  owning_obligation_ids:
+  - transports/nostr.md#keypackage-publication@L747-L748/13
+  model: protocol/nostr_transport_delivery.qnt
+  property_module: properties/nostr_transport_delivery_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_KP_SLOT_ID_01
+  nonvacuity_predicate: NV_P_NOSTR_KP_SLOT_ID_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_KP_SLOT_ID_01
+  witness_run: PropertyWitness_P_NOSTR_KP_SLOT_ID_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - kp_slot_id_events
+    - ciphersuite
+    - uses_canonical_primary_slot_for_0x0001
+    - derives_secondary_from_primary
+    - generates_unrelated_second_random_d
+    - d_primary_derived_from_identity_material
+    - retains_primary_locally_for_device_lifetime
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-DELIVERY
+  negative_control: MUT-NOSTR-KP-SLOT-ID-01
+  expected_falsification: An unrelated second random d is generated, d_primary is derived from identity material, or canonical/derived
+    slot usage is missing.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
+      and decode failure, publish fanout and acknowledgement, 0x8014 selection/failclosed/transitional/receiver policies,
+      slot deletion, subscriptions and wire-size tree source; NIP-01/NIP-44/NIP-59 cryptography and serialization, HPKE, MLS
+      parsing, relay networking, clocks and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-KP-SLOT-DEDUP-01
+  title: Unrelated slot cleanup and separate logical device treatment
+  kind: safety
+  statement_formal: 'Extra unrelated slots are covered by slot cleanup: a client still publishing into unrelated slots keeps
+    publishing into its canonical slots and SHOULD delete the others; until it does an inviter treats each unrelated slot
+    as a separate logical device, and a device can join through only one Welcome (transports/nostr.md L754-L758/15).'
+  owning_obligation_ids:
+  - transports/nostr.md#keypackage-publication@L754-L758/15
+  model: protocol/nostr_transport_delivery.qnt
+  property_module: properties/nostr_transport_delivery_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_KP_SLOT_DEDUP_01
+  nonvacuity_predicate: NV_P_NOSTR_KP_SLOT_DEDUP_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_KP_SLOT_DEDUP_01
+  witness_run: PropertyWitness_P_NOSTR_KP_SLOT_DEDUP_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - kp_slot_dedup_events
+    - publishes_into_unrelated_slot
+    - keeps_publishing_canonical_slots
+    - slots_share_logical_device
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-DELIVERY
+  negative_control: MUT-NOSTR-KP-SLOT-DEDUP-01
+  expected_falsification: Unrelated slots are not cleaned up, canonical publishing is abandoned, unrelated slots are deduplicated
+    instead of treated separately, or a device joins through more than one Welcome.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
+      and decode failure, publish fanout and acknowledgement, 0x8014 selection/failclosed/transitional/receiver policies,
+      slot deletion, subscriptions and wire-size tree source; NIP-01/NIP-44/NIP-59 cryptography and serialization, HPKE, MLS
+      parsing, relay networking, clocks and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-KP-SLOT-ORDER-01
+  title: Equivalent-candidate ordering by decoded lower KeyPackageRef i tag
+  kind: safety
+  statement_formal: When candidates from different (author, kind, d) slots are otherwise equivalent after foundation ranking,
+    clients SHOULD order them by the lexicographically lower decoded KeyPackageRef from the i tag (hex-decoded before comparison);
+    this order applies only when selection must leave some out and never removes a fresh candidate selection would add (transports/nostr.md
+    L760-L761/16).
+  owning_obligation_ids:
+  - transports/nostr.md#keypackage-publication@L760-L761/16
+  model: protocol/nostr_transport_delivery.qnt
+  property_module: properties/nostr_transport_delivery_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_KP_SLOT_ORDER_01
+  nonvacuity_predicate: NV_P_NOSTR_KP_SLOT_ORDER_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_KP_SLOT_ORDER_01
+  witness_run: PropertyWitness_P_NOSTR_KP_SLOT_ORDER_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - kp_slot_order_events
+    - candidates_equivalent_after_foundation_ranking
+    - i_tag_hex_decoded_before_comparison
+    - candidate_a_decoded_i_tag_lower
+    - candidate_b_decoded_i_tag_lower
+    - selection_must_leave_some_out
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-DELIVERY
+  negative_control: MUT-NOSTR-KP-SLOT-ORDER-01
+  expected_falsification: Candidates are ordered without hex-decoding the i tag, when not equivalent or not cutting, or a
+    fresh candidate is removed.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
+      and decode failure, publish fanout and acknowledgement, 0x8014 selection/failclosed/transitional/receiver policies,
+      slot deletion, subscriptions and wire-size tree source; NIP-01/NIP-44/NIP-59 cryptography and serialization, HPKE, MLS
+      parsing, relay networking, clocks and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-WELCOME-MIXED-COMMIT-01
+  title: One Add Commit may mix kind 442 and legacy kind 444 deliveries
+  kind: safety
+  statement_formal: Unlike 0xf2e1 ratchet_tree_reference, one Add Commit MAY mix kind 442 (0x8014) and legacy kind 444 (non-0x8014)
+    deliveries under the default transitional policy because Welcome envelopes are per-delivery rather than Commit-wide (transports/nostr.md
+    L369-L371/1).
+  owning_obligation_ids:
+  - transports/nostr.md#keypackage-wrap-key-0x8014@L369-L371/1
+  model: protocol/nostr_transport_delivery.qnt
+  property_module: properties/nostr_transport_delivery_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_WELCOME_MIXED_COMMIT_01
+  nonvacuity_predicate: NV_P_NOSTR_WELCOME_MIXED_COMMIT_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_WELCOME_MIXED_COMMIT_01
+  witness_run: PropertyWitness_P_NOSTR_WELCOME_MIXED_COMMIT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - welcome_mixed_commit_events
+    - commit_adds_multiple_members
+    - kind442_delivery_for_0x8014_member_present
+    - legacy_kind444_non_0x8014_delivery_present
+    - default_transitional_policy
+    - kind442_delivery_uses_target_wrap_pk_and_ref
+    - kind444_delivery_carries_relays_tag
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-DELIVERY
+  negative_control: MUT-NOSTR-WELCOME-MIXED-COMMIT-01
+  expected_falsification: Mixed kind 442 and legacy kind 444 deliveries are prohibited or permitted outside the default transitional
+    policy, a kind 442 delivery omits the target wrap key/ref, a legacy delivery omits relays, or a sibling 0x8014 delivery
+    is downgraded.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
+      and decode failure, publish fanout and acknowledgement, 0x8014 selection/failclosed/transitional/receiver policies,
+      slot deletion, subscriptions and wire-size tree source; NIP-01/NIP-44/NIP-59 cryptography and serialization, HPKE, MLS
+      parsing, relay networking, clocks and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-WELCOME-DECODE-FAILURE-01
+  title: Kind 442 decoding, padding or payload failure rejects and leaves K untouched
+  kind: safety
+  statement_formal: On any decoding, padding or payload-validation failure in step 4 or step 6, reject the delivery and leave
+    candidate KeyPackage K untouched; an unmatched trial decapsulation in step 5 is silently ignored as a non-target delivery
+    (transports/nostr.md L510-L511/7).
+  owning_obligation_ids:
+  - transports/nostr.md#envelope-format-kind-442-and-marmotpqwelcomev1@L510-L511/7
+  model: protocol/nostr_transport_delivery.qnt
+  property_module: properties/nostr_transport_delivery_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_WELCOME_DECODE_FAILURE_01
+  nonvacuity_predicate: NV_P_NOSTR_WELCOME_DECODE_FAILURE_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_WELCOME_DECODE_FAILURE_01
+  witness_run: PropertyWitness_P_NOSTR_WELCOME_DECODE_FAILURE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - welcome_decode_failure_events
+    - failure_stage
+    - trial_decapsulation_unmatched_non_target
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-DELIVERY
+  negative_control: MUT-NOSTR-WELCOME-DECODE-FAILURE-01
+  expected_falsification: A decoding/padding/payload failure is not rejected, mutates candidate K, or an unmatched trial decapsulation
+    is not silently ignored as non-target.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
+      and decode failure, publish fanout and acknowledgement, 0x8014 selection/failclosed/transitional/receiver policies,
+      slot deletion, subscriptions and wire-size tree source; NIP-01/NIP-44/NIP-59 cryptography and serialization, HPKE, MLS
+      parsing, relay networking, clocks and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-PUBLISH-FANOUT-01
+  title: Snapshot publish fanout, restart persistence and lifecycle isolation
+  kind: safety
+  statement_formal: The sender MUST attempt publication of the same signed event to every snapshotted relay local policy permits;
+    a first accepted acknowledgement can satisfy the publish lifecycle but does not permit skipping other permitted targets;
+    each target remains outstanding across restart until at least one attempt or recorded local policy prohibition; the obligation
+    ends when every target is complete or the transport object reaches authenticated expiration; later fanout does not keep
+    or return the group to PendingPublish, undo canonical apply or re-stage the Commit, and a later routing rotation does
+    not rewrite the fanout obligation (transports/nostr.md L927/1).
+  owning_obligation_ids:
+  - transports/nostr.md#publish-targets-and-acknowledgements@L927-L927/1
+  model: protocol/nostr_transport_delivery.qnt
+  property_module: properties/nostr_transport_delivery_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_PUBLISH_FANOUT_01
+  nonvacuity_predicate: NV_P_NOSTR_PUBLISH_FANOUT_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_PUBLISH_FANOUT_01
+  witness_run: PropertyWitness_P_NOSTR_PUBLISH_FANOUT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - publish_fanout_events
+    - first_accepted_ack_received
+    - remaining_permitted_targets_unattempted
+    - targets_complete_or_transport_expired
+    - target_has_no_attempt_and_policy_permits
+    - routing_rotated_after_snapshot
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-DELIVERY
+  negative_control: MUT-NOSTR-PUBLISH-FANOUT-01
+  expected_falsification: A first acknowledgement permits skipping other permitted targets, a target is not outstanding across
+    restart, completion is misjudged, a routing rotation rewrites the obligation, or later fanout alters publish lifecycle/apply
+    state.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
+      and decode failure, publish fanout and acknowledgement, 0x8014 selection/failclosed/transitional/receiver policies,
+      slot deletion, subscriptions and wire-size tree source; NIP-01/NIP-44/NIP-59 cryptography and serialization, HPKE, MLS
+      parsing, relay networking, clocks and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-REQ-ACK-01
+  title: Publish acknowledgement forms and REQ-without-event non-evidence
+  kind: safety
+  statement_formal: A publish is acknowledged by a NIP-01 OK accepting the event or by the relay returning that exact event
+    with valid id and signature in answer to a REQ including an existing subscription; anything else is not an acknowledgement;
+    a REQ that does not return the event shows nothing about whether the relay stored or forwarded it earlier and a client
+    MUST NOT treat it as evidence that publication failed (transports/nostr.md L952-L953/2).
+  owning_obligation_ids:
+  - transports/nostr.md#publish-targets-and-acknowledgements@L952-L953/2
+  model: protocol/nostr_transport_delivery.qnt
+  property_module: properties/nostr_transport_delivery_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_REQ_ACK_01
+  nonvacuity_predicate: NV_P_NOSTR_REQ_ACK_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_REQ_ACK_01
+  witness_run: PropertyWitness_P_NOSTR_REQ_ACK_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - req_ack_events
+    - reply_kind
+    - returned_event_id_and_sig_valid
+    - existing_subscription
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-DELIVERY
+  negative_control: MUT-NOSTR-REQ-ACK-01
+  expected_falsification: A non-accepting response acknowledges publication, an exact valid returned event is not acknowledged,
+    or REQ-without-event is treated as evidence publication failed.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
+      and decode failure, publish fanout and acknowledgement, 0x8014 selection/failclosed/transitional/receiver policies,
+      slot deletion, subscriptions and wire-size tree source; NIP-01/NIP-44/NIP-59 cryptography and serialization, HPKE, MLS
+      parsing, relay networking, clocks and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-SELECT-0X8014-01
+  title: Valid 0x8014 entry forces kind 442 delivery and forbids downgrade
+  kind: safety
+  statement_formal: When a valid 0x8014 entry is present in KeyPackage.extensions, the inviter MUST deliver the Welcome as
+    kind 442 (MarmotPqWelcomeV1) under that KeyPackage's 0x8014 wrap_pk and key_package_ref inside standard NIP-59 kind 1059
+    + ephemeral kind 13 omitting relays, and MUST NOT downgrade that delivery to legacy classical kind 444 (transports/nostr.md
+    L535-L536/1, L537/2).
+  owning_obligation_ids:
+  - transports/nostr.md#selection-downgrade-resistance-and-fallback@L535-L536/1
+  - transports/nostr.md#selection-downgrade-resistance-and-fallback@L537-L537/2
+  model: protocol/nostr_transport_delivery.qnt
+  property_module: properties/nostr_transport_delivery_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_SELECT_0X8014_01
+  nonvacuity_predicate: NV_P_NOSTR_SELECT_0X8014_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_SELECT_0X8014_01
+  witness_run: PropertyWitness_P_NOSTR_SELECT_0X8014_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - select_0x8014_events
+    - valid_0x8014_entry_present_in_extensions
+    - delivered_as_kind442
+    - delivered_as_kind444
+    - uses_target_wrap_pk_and_keypackage_ref
+    - omits_relays_tag
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-DELIVERY
+  negative_control: MUT-NOSTR-SELECT-0X8014-01
+  expected_falsification: A valid 0x8014 KeyPackage is not delivered as kind 442 with wrap_pk/key_package_ref and no relays,
+    or is downgraded to kind 444.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
+      and decode failure, publish fanout and acknowledgement, 0x8014 selection/failclosed/transitional/receiver policies,
+      slot deletion, subscriptions and wire-size tree source; NIP-01/NIP-44/NIP-59 cryptography and serialization, HPKE, MLS
+      parsing, relay networking, clocks and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-SELECT-FAILCLOSED-01
+  title: Malformed/missing 0x8014 fails closed with no silent downgrade
+  kind: safety
+  statement_formal: A malformed or unsupported 0x8014 entry, or app_components listing 0x8014 without a 0x8014 extension entry,
+    fails closed with NO silent downgrade to legacy kind 444; a kind 30443 candidate is rejected during validation; an invalid
+    kind 463 ReInit offer is rejected, primary_creator MUST NOT omit the surviving leaf and MUST hold or abort Phase-1 ReInit
+    until a valid offer exists (transports/nostr.md L539/3, L540-L541/10, L542-L547/4, /4.2).
+  owning_obligation_ids:
+  - transports/nostr.md#selection-downgrade-resistance-and-fallback@L539-L539/3
+  - transports/nostr.md#selection-downgrade-resistance-and-fallback@L540-L541/10
+  - transports/nostr.md#selection-downgrade-resistance-and-fallback@L542-L547/4
+  - transports/nostr.md#selection-downgrade-resistance-and-fallback@L542-L547/4.2
+  model: protocol/nostr_transport_delivery.qnt
+  property_module: properties/nostr_transport_delivery_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_SELECT_FAILCLOSED_01
+  nonvacuity_predicate: NV_P_NOSTR_SELECT_FAILCLOSED_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_SELECT_FAILCLOSED_01
+  witness_run: PropertyWitness_P_NOSTR_SELECT_FAILCLOSED_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - select_failclosed_events
+    - failure_case
+    - candidate_kind
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-DELIVERY
+  negative_control: MUT-NOSTR-SELECT-FAILCLOSED-01
+  expected_falsification: An invalid 0x8014 shape silently falls back to kind 444, a kind 30443 candidate or kind 463 offer
+    is accepted, or primary_creator omits the leaf or mixes Remove.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
+      and decode failure, publish fanout and acknowledgement, 0x8014 selection/failclosed/transitional/receiver policies,
+      slot deletion, subscriptions and wire-size tree source; NIP-01/NIP-44/NIP-59 cryptography and serialization, HPKE, MLS
+      parsing, relay networking, clocks and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-SELECT-NEWER-0X8014-01
+  title: Older pre-0x8014 candidate forbidden when newer 0x8014 observed
+  kind: safety
+  statement_formal: An inviter MUST NOT select an older pre-0x8014 candidate in slot (author, kind 30443, d) when it has observed
+    a newer valid 0x8014-bearing candidate in that slot, and MAY query multiple write-capable relays from the account's kind
+    10002 list to reduce single-relay withholding risk (transports/nostr.md L549-L552/5, /5.2).
+  owning_obligation_ids:
+  - transports/nostr.md#selection-downgrade-resistance-and-fallback@L549-L552/5
+  - transports/nostr.md#selection-downgrade-resistance-and-fallback@L549-L552/5.2
+  model: protocol/nostr_transport_delivery.qnt
+  property_module: properties/nostr_transport_delivery_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_SELECT_NEWER_0X8014_01
+  nonvacuity_predicate: NV_P_NOSTR_SELECT_NEWER_0X8014_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_SELECT_NEWER_0X8014_01
+  witness_run: PropertyWitness_P_NOSTR_SELECT_NEWER_0X8014_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - select_newer_0x8014_events
+    - newer_valid_0x8014_candidate_in_slot_observed
+    - considering_older_pre_0x8014_candidate_same_slot
+    - client_selects_older_pre_0x8014_candidate
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-DELIVERY
+  negative_control: MUT-NOSTR-SELECT-NEWER-0X8014-01
+  expected_falsification: An older pre-0x8014 candidate is selected when a newer valid 0x8014 candidate was observed in the
+    same slot, or multiple-relay queries are prohibited.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
+      and decode failure, publish fanout and acknowledgement, 0x8014 selection/failclosed/transitional/receiver policies,
+      slot deletion, subscriptions and wire-size tree source; NIP-01/NIP-44/NIP-59 cryptography and serialization, HPKE, MLS
+      parsing, relay networking, clocks and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-SELECT-TRANSITIONAL-01
+  title: Default transitional and strict PQ-Welcome policy selection
+  kind: safety
+  statement_formal: If the selected valid KeyPackage genuinely omits 0x8014, default transitional policy MAY deliver legacy
+    kind 444 (including relays) for that non-0x8014 KeyPackage only and never downgrade sibling 0x8014 deliveries of the same
+    Commit; strict PQ-Welcome-required policy MUST exclude non-0x8014 kind 30443 KeyPackages before committing and MUST hold
+    or abort Phase-1 ReInit for a non-0x8014 kind 463 offer (transports/nostr.md L553-L555/6, L555-L558/7, /7.2).
+  owning_obligation_ids:
+  - transports/nostr.md#selection-downgrade-resistance-and-fallback@L553-L555/6
+  - transports/nostr.md#selection-downgrade-resistance-and-fallback@L555-L558/7
+  - transports/nostr.md#selection-downgrade-resistance-and-fallback@L555-L558/7.2
+  model: protocol/nostr_transport_delivery.qnt
+  property_module: properties/nostr_transport_delivery_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_SELECT_TRANSITIONAL_01
+  nonvacuity_predicate: NV_P_NOSTR_SELECT_TRANSITIONAL_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_SELECT_TRANSITIONAL_01
+  witness_run: PropertyWitness_P_NOSTR_SELECT_TRANSITIONAL_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - select_transitional_events
+    - selected_valid_keypackage_omits_0x8014
+    - default_transitional_policy
+    - strict_pq_welcome_required_policy
+    - kind444_targets_only_the_non_0x8014_keypackage
+    - strict_excludes_non_0x8014_30443_before_commit
+    - strict_holds_or_aborts_non_0x8014_reinit_offer
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-DELIVERY
+  negative_control: MUT-NOSTR-SELECT-TRANSITIONAL-01
+  expected_falsification: Legacy kind 444 is used outside default transitional policy or for non-omitting/target-broader delivery,
+    a sibling 0x8014 delivery is downgraded, or strict policy fails to exclude/hold.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
+      and decode failure, publish fanout and acknowledgement, 0x8014 selection/failclosed/transitional/receiver policies,
+      slot deletion, subscriptions and wire-size tree source; NIP-01/NIP-44/NIP-59 cryptography and serialization, HPKE, MLS
+      parsing, relay networking, clocks and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-SELECT-RECEIVER-POLICY-01
+  title: Receiver transitional acceptance and opt-in strict PQ-Welcome-only policy
+  kind: safety
+  statement_formal: By default a 0x8014-capable receiver MUST accept both kind 442 and legacy classical kind 444 Welcome rumors;
+    clients MAY offer an opt-in strict PQ-Welcome-only receiver policy that rejects legacy kind 444 deliveries; any such refusal
+    applies solely to that delivery leaving KeyPackages untouched, and kinds 452..456 device-pairing gift wraps are never
+    rejected (transports/nostr.md L565-L566/8, L566-L570/9).
+  owning_obligation_ids:
+  - transports/nostr.md#selection-downgrade-resistance-and-fallback@L565-L566/8
+  - transports/nostr.md#selection-downgrade-resistance-and-fallback@L566-L570/9
+  model: protocol/nostr_transport_delivery.qnt
+  property_module: properties/nostr_transport_delivery_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_SELECT_RECEIVER_POLICY_01
+  nonvacuity_predicate: NV_P_NOSTR_SELECT_RECEIVER_POLICY_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_SELECT_RECEIVER_POLICY_01
+  witness_run: PropertyWitness_P_NOSTR_SELECT_RECEIVER_POLICY_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - select_receiver_policy_events
+    - receiver_is_0x8014_capable
+    - default_transitional_receiver_policy
+    - strict_pq_welcome_only_opt_in
+    - delivery_kind
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-DELIVERY
+  negative_control: MUT-NOSTR-SELECT-RECEIVER-POLICY-01
+  expected_falsification: A default 0x8014-capable receiver rejects kind 442 or legacy kind 444, strict refusal is not confined
+    to the legacy delivery leaving KeyPackages untouched, or pairing gift wraps are rejected.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
+      and decode failure, publish fanout and acknowledgement, 0x8014 selection/failclosed/transitional/receiver policies,
+      slot deletion, subscriptions and wire-size tree source; NIP-01/NIP-44/NIP-59 cryptography and serialization, HPKE, MLS
+      parsing, relay networking, clocks and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-SLOT-DELETION-01
+  title: Fetch kind 5 deletion requests and never select a covered candidate
+  kind: safety
+  statement_formal: An inviter SHOULD fetch the account's kind 5 deletion requests for kind 30443 together with its KeyPackages,
+    and MUST NOT select a candidate covered by a deletion request it holds (transports/nostr.md L790-L791/1.2).
+  owning_obligation_ids:
+  - transports/nostr.md#slot-deletion@L790-L791/1.2
+  model: protocol/nostr_transport_delivery.qnt
+  property_module: properties/nostr_transport_delivery_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_SLOT_DELETION_01
+  nonvacuity_predicate: NV_P_NOSTR_SLOT_DELETION_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_SLOT_DELETION_01
+  witness_run: PropertyWitness_P_NOSTR_SLOT_DELETION_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - slot_deletion_events
+    - inviter_holds_deletion_request
+    - request_valid_signed_kind5_same_author_matching_a_tag
+    - candidate_at_or_before_request_created_at
+    - slot_covered_directly_or_derived_secondary
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-DELIVERY
+  negative_control: MUT-NOSTR-SLOT-DELETION-01
+  expected_falsification: A candidate covered by a held valid kind 5 deletion request is selected, or kind 5 requests are
+    not fetched with KeyPackages.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
+      and decode failure, publish fanout and acknowledgement, 0x8014 selection/failclosed/transitional/receiver policies,
+      slot deletion, subscriptions and wire-size tree source; NIP-01/NIP-44/NIP-59 cryptography and serialization, HPKE, MLS
+      parsing, relay networking, clocks and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-SUBSCRIPTION-01
+  title: Kind 445 group-message subscription filter and receiver-validation independence
+  kind: safety
+  statement_formal: 'A client subscribes to group messages (kind 445) with a #h filter equal to the current nostr_group_id
+    or each prior routing id rotation still requires, fetched from one or more relays in the routing state associated with
+    that id; fetching from every relay is not an interop requirement, and the filter does not replace receiver validation
+    of the signed event and exact h tag (transports/nostr.md L897-L901/3).'
+  owning_obligation_ids:
+  - transports/nostr.md#subscriptions-and-fetch-rules@L897-L901/3
+  model: protocol/nostr_transport_delivery.qnt
+  property_module: properties/nostr_transport_delivery_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_SUBSCRIPTION_01
+  nonvacuity_predicate: NV_P_NOSTR_SUBSCRIPTION_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_SUBSCRIPTION_01
+  witness_run: PropertyWitness_P_NOSTR_SUBSCRIPTION_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - subscription_events
+    - subscription_kind
+    - h_filter_matches_current_routing_id
+    - h_filter_matches_prior_required_routing_id
+    - fetched_from_one_or_more_relays_in_routing_state
+    - filter_replaces_signed_event_and_exact_h_validation
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-DELIVERY
+  negative_control: MUT-NOSTR-SUBSCRIPTION-01
+  expected_falsification: 'A kind 445 subscription uses an unmatched #h filter, fetches from no routing-state relay, requires
+    every relay, or lets the filter replace signature/tag validation.'
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
+      and decode failure, publish fanout and acknowledgement, 0x8014 selection/failclosed/transitional/receiver policies,
+      slot deletion, subscriptions and wire-size tree source; NIP-01/NIP-44/NIP-59 cryptography and serialization, HPKE, MLS
+      parsing, relay networking, clocks and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-NOSTR-WIRE-SIZE-TREE-SOURCE-01
+  title: Inline 64 KiB threshold and 0xf2e1 external ratchet-tree source choice
+  kind: safety
+  statement_formal: Above the inline 64 KiB threshold, an inviter SHOULD use 0xf2e1 external ratchet-tree delivery when every
+    added KeyPackage advertises 0xf2e1, and MUST stay inline when any added KeyPackage lacks 0xf2e1 (transports/nostr.md L583-L585/1,
+    /1.2).
+  owning_obligation_ids:
+  - transports/nostr.md#wire-size-accounting@L583-L585/1
+  - transports/nostr.md#wire-size-accounting@L583-L585/1.2
+  model: protocol/nostr_transport_delivery.qnt
+  property_module: properties/nostr_transport_delivery_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_NOSTR_WIRE_SIZE_TREE_SOURCE_01
+  nonvacuity_predicate: NV_P_NOSTR_WIRE_SIZE_TREE_SOURCE_01
+  nonvacuity_predicates:
+  - NV_P_NOSTR_WIRE_SIZE_TREE_SOURCE_01
+  witness_run: PropertyWitness_P_NOSTR_WIRE_SIZE_TREE_SOURCE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - wire_size_tree_source_events
+    - serialized_welcome_size_above_64kib_threshold
+    - every_added_keypackage_advertises_0xf2e1
+    - any_added_keypackage_lacks_0xf2e1
+    - welcome_envelope
+    - external_ratchet_tree_used
+    - stays_inline
+    scope: witness
+  assumptions:
+  - A-NOSTR-TRANSPORT-DELIVERY
+  negative_control: MUT-NOSTR-WIRE-SIZE-TREE-SOURCE-01
+  expected_falsification: Above the threshold any KeyPackage lacking 0xf2e1 does not stay inline, or every KeyPackage advertising
+    0xf2e1 does not use the external ratchet tree.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
+      and decode failure, publish fanout and acknowledgement, 0x8014 selection/failclosed/transitional/receiver policies,
+      slot deletion, subscriptions and wire-size tree source; NIP-01/NIP-44/NIP-59 cryptography and serialization, HPKE, MLS
+      parsing, relay networking, clocks and UI are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer

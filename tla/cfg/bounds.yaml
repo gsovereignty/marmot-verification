@@ -766,6 +766,37 @@ models:
     - P-NOSTR-DEDUP-01
     - P-NOSTR-ORDER-EVIDENCE-01
     abstraction_soundness_note: "Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL, group-message outer key/kdf/nonce/decrypt/evidence, outer decryption candidates/failure/refused, expiration, inbox relays, welcome delivery/reinit/kind 444/pairing, validation-before-peeling, dedup and order evidence over 26 recorded event branches; NIP-01/NIP-44/NIP-59 cryptography and serialization, MLS parsing, relay networking, clocks and UI are abstracted."
+  nostr_transport_delivery:
+    slice: M2
+    model: protocol/nostr_transport_delivery.qnt
+    generated_tla: tla/generated/nostr_transport_delivery.tla
+    checker: quint-bounded-simulation
+    constants: {}
+    bounds:
+      max_samples: 2000
+      max_steps: 20
+    timeout_ms: 120000
+    property_ids:
+    - P-NOSTR-KP-PUBLICATION-01
+    - P-NOSTR-KP-CLIENT-TAG-01
+    - P-NOSTR-KP-APP-COMPONENTS-01
+    - P-NOSTR-KP-SLOT-NEWEST-01
+    - P-NOSTR-KP-SLOT-ID-01
+    - P-NOSTR-KP-SLOT-DEDUP-01
+    - P-NOSTR-KP-SLOT-ORDER-01
+    - P-NOSTR-WELCOME-MIXED-COMMIT-01
+    - P-NOSTR-WELCOME-DECODE-FAILURE-01
+    - P-NOSTR-PUBLISH-FANOUT-01
+    - P-NOSTR-REQ-ACK-01
+    - P-NOSTR-SELECT-0X8014-01
+    - P-NOSTR-SELECT-FAILCLOSED-01
+    - P-NOSTR-SELECT-NEWER-0X8014-01
+    - P-NOSTR-SELECT-TRANSITIONAL-01
+    - P-NOSTR-SELECT-RECEIVER-POLICY-01
+    - P-NOSTR-SLOT-DELETION-01
+    - P-NOSTR-SUBSCRIPTION-01
+    - P-NOSTR-WIRE-SIZE-TREE-SOURCE-01
+    abstraction_soundness_note: "Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit and decode failure, publish fanout and acknowledgement, 0x8014 selection/failclosed/transitional/receiver policies, slot deletion, subscriptions and wire-size tree source over 19 recorded event branches; NIP-01/NIP-44/NIP-59 cryptography and serialization, HPKE, MLS parsing, relay networking, clocks and UI are abstracted."
 retired_legacy_modelchecking:
   status: retired-not-evidence
   evidence_claimed: false
