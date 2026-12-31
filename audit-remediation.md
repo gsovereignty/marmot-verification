@@ -1445,6 +1445,13 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
   `scripts/verify_all.py` from 600000 ms to 1800000 ms because the growing
   mutant set (355) takes about 13 minutes at `--jobs 8`; this is an
   operational timeout for the same gate, not a lowered assurance check.
-- `verify_all.py --mode verify --baseline HEAD --offline --json` is run from
-  the clean committed tree after this ledger update; its result is recorded
-  below when complete.
+- `verify_all.py --mode verify --baseline HEAD --offline --json` from the
+  clean committed tree at `99d0c63` completed with exit code 0: `ok: true`,
+  `partial: false`, 370 checks, `expected_outcome_mismatches: []`, `errors: []`,
+  every aggregate check `passed` (registry, validator, validator self-test,
+  toolchain, bounds, model typecheck, oracle KAT/differential, ambiguity,
+  conformance corpus, regression ledger, mutation gate, invariants, TLA drift),
+  and the two expected falsified findings (`P-CONV-DEPTH-01`,
+  `P-CONV-PART-01`) matched their declared expected outcomes.
+  `report_digest` `1d3c122a4cef0bc3818c0ee57993cf7806fa9893fae67741742c32c0f9cb9a0e`,
+  `bundle_manifest_digest` `d4f8b53e1971bafef52dbf0fd4a04d4f98fbc676f3197fedf1a36287c22ace40`.
