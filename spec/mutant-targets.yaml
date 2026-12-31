@@ -2336,3 +2336,203 @@ mutants:
   patches:
   - search: "  pure def lifecycleEnableValidRule(x: LifecycleComponentInput): bool =\n    x.enable_attempt and x.enabler_active_admin and x.adds_active_state and\n      x.adds_required_0x800c and x.all_leaves_advertise_0x800c"
     replace: "  pure def lifecycleEnableValidRule(x: LifecycleComponentInput): bool =\n    x.enable_attempt and x.enabler_active_admin and x.adds_active_state and\n      x.adds_required_0x800c"
+
+- mutant_id: MUT-AD-DATA-01
+  target_model: protocol/account_devices.qnt
+  mutation: "Allow producers to write 0x800d app_data_dictionary entries and AppEphemeral/SafeAAD bytes at any location (producerCompliantRule always true)."
+  expected_violating_property: P-AD-DATA-01
+  expected_counterexample_class: "Client treated as compliant after writing 0x800d data at a forbidden location."
+  must_be_killed: true
+  patches:
+  - search: "  pure def producerCompliantRule(x: DataInput): bool =\n    if (x.role != \"producer\") true\n    else and {\n      not(x.writes_dictionary_entry and (\n        x.location == \"groupcontext\" or x.location == \"leafnode\" or\n        x.location == \"keypackage\" or x.location == \"groupinfo\")),\n      not(x.writes_ephemeral_or_safeaad and (\n        x.location == \"app_ephemeral\" or x.location == \"safe_aad\"))\n    }"
+    replace: "  pure def producerCompliantRule(x: DataInput): bool =\n    true"
+
+- mutant_id: MUT-AD-SAMEACCOUNT-AUTH-01
+  target_model: protocol/account_devices.qnt
+  mutation: "Authorize a non-admin same-account Commit without requiring the same-account Commit shape."
+  expected_violating_property: P-AD-SAMEACCOUNT-AUTH-01
+  expected_counterexample_class: "Non-admin Commit containing AppDataUpdate or another forbidden proposal is authorized for its same-account operation."
+  must_be_killed: true
+  patches:
+  - search: "      if (x.committer_is_active_admin)\n        x.other_operations_authorized_for_committer\n      else\n        sameAccountShapeRule(x)"
+    replace: "      if (x.committer_is_active_admin)\n        x.other_operations_authorized_for_committer\n      else\n        true"
+
+- mutant_id: MUT-AD-SAMEACCOUNT-SHAPE-01
+  target_model: protocol/account_devices.qnt
+  mutation: "Allow AppDataUpdate in the same-account Commit shape."
+  expected_violating_property: P-AD-SAMEACCOUNT-SHAPE-01
+  expected_counterexample_class: "Same-account Commit containing AppDataUpdate treated as shape-valid and not authorization_failed."
+  must_be_killed: true
+  patches:
+  - search: "      x.has_same_account_operation,\n      not(x.contains_app_data_update),"
+    replace: "      x.has_same_account_operation,\n      true,"
+
+- mutant_id: MUT-AD-SUPPORT-INVARIANT-01
+  target_model: protocol/account_devices.qnt
+  mutation: "Accept a resulting state that requires 0x800d even when a current leaf does not advertise the component."
+  expected_violating_property: P-AD-SUPPORT-INVARIANT-01
+  expected_counterexample_class: "Commit with a non-advertising leaf in a requiring resulting state accepted with a candidate edge."
+  must_be_killed: true
+  patches:
+  - search: "  pure def supportInvariantHoldsRule(x: ResultStateInput): bool =\n    not(x.resulting_requires_component) or x.all_current_leaves_advertise_component"
+    replace: "  pure def supportInvariantHoldsRule(x: ResultStateInput): bool =\n    true"
+
+- mutant_id: MUT-AD-LEAF-LIMIT-01
+  target_model: protocol/account_devices.qnt
+  mutation: "Allow 21 leaves per account instead of the fixed cap of 20 (off-by-one)."
+  expected_violating_property: P-AD-LEAF-LIMIT-01
+  expected_counterexample_class: "Resulting state with 21 leaves for an account accepted as within the leaf limit."
+  must_be_killed: true
+  patches:
+  - search: "x.max_account_leaf_count <= ADMaxLeavesPerAccount"
+    replace: "x.max_account_leaf_count <= ADMaxLeavesPerAccount + 1"
+
+- mutant_id: MUT-AD-SENDER-RULES-01
+  target_model: protocol/account_devices.qnt
+  mutation: "Allow any same-account Add Commit without authenticating the KeyPackage as a user-approved device."
+  expected_violating_property: P-AD-SENDER-RULES-01
+  expected_counterexample_class: "Non-founding same-account Add Commit permitted without device authentication."
+  must_be_killed: true
+  patches:
+  - search: "  pure def sameAccountAddCommitPermittedRule(x: SenderInput): bool =\n    if (x.is_same_account_add_commit)\n      if (x.is_founding_add_commit) true\n      else x.authenticated_device_approved\n    else true"
+    replace: "  pure def sameAccountAddCommitPermittedRule(x: SenderInput): bool =\n    true"
+
+- mutant_id: MUT-AD-ACTIVATION-01
+  target_model: protocol/account_devices.qnt
+  mutation: "Allow a non-admin to commit the activation change to the required-component list."
+  expected_violating_property: P-AD-ACTIVATION-01
+  expected_counterexample_class: "Non-admin activation Commit authorized."
+  must_be_killed: true
+  patches:
+  - search: "  pure def activationAuthorizedRule(x: ActivationInput): bool =\n    x.committer_is_active_admin"
+    replace: "  pure def activationAuthorizedRule(x: ActivationInput): bool =\n    true"
+
+- mutant_id: MUT-AD-REMOVAL-01
+  target_model: protocol/account_devices.qnt
+  mutation: "Allow an active admin to commit a requirement drop or otherwise drop a previously required 0x800d component."
+  expected_violating_property: P-AD-REMOVAL-01
+  expected_counterexample_class: "Active-admin Commit drops the required 0x800d component and is authorized."
+  must_be_killed: true
+  patches:
+  - search: "  pure def requirementRemovalAuthorizedRule(x: RemovalInput): bool =\n    not(x.parent_requires_component and dropAttempt(x))"
+    replace: "  pure def requirementRemovalAuthorizedRule(x: RemovalInput): bool =\n    x.committer_is_active_admin or not(x.parent_requires_component and dropAttempt(x))"
+
+- mutant_id: MUT-AD-MIGRATION-01
+  target_model: protocol/account_devices.qnt
+  mutation: "Apply same-account component authority even in groups that do not require 0x800d instead of ordinary admin rules."
+  expected_violating_property: P-AD-MIGRATION-01
+  expected_counterexample_class: "Non-admin same-account leaf operation authorized in a non-requiring group."
+  must_be_killed: true
+  patches:
+  - search: "      if (x.requires_component) true else x.committer_is_active_admin"
+    replace: "      true"
+
+- mutant_id: MUT-AIP-ORIGIN-01
+  target_model: protocol/account_identity_proof.qnt
+  mutation: "Allow a producer to originate 0x8009 proof data in the GroupContext dictionary as well as the LeafNode."
+  expected_violating_property: P-AIP-ORIGIN-01
+  expected_counterexample_class: "Producer GroupContext proof placement treated as valid."
+  must_be_killed: true
+  patches:
+  - search: "  pure def producerOriginValidRule(x: OriginInput): bool =\n    if (x.role != \"producer\") true else x.location == \"leafnode\""
+    replace: "  pure def producerOriginValidRule(x: OriginInput): bool =\n    if (x.role != \"producer\") true\n    else (x.location == \"leafnode\" or x.location == \"groupcontext\")"
+
+- mutant_id: MUT-AIP-BINDING-01
+  target_model: protocol/account_identity_proof.qnt
+  mutation: "Permit reusing the same proof when the ciphersuite differs from the signed binding."
+  expected_violating_property: P-AIP-BINDING-01
+  expected_counterexample_class: "Proof reuse permitted although ciphersuite_same is false."
+  must_be_killed: true
+  patches:
+  - search: "    x.reuse_attempt and x.signed_inputs_identical and\n      x.account_identity_same and x.ciphersuite_same and\n      x.signature_scheme_same and x.mls_signature_key_same"
+    replace: "    x.reuse_attempt and x.signed_inputs_identical and\n      x.account_identity_same and\n      x.signature_scheme_same and x.mls_signature_key_same"
+
+- mutant_id: MUT-AIP-KEYPACKAGE-01
+  target_model: protocol/account_identity_proof.qnt
+  mutation: "Exempt KeyPackage Adds to a v3-only group from the 0x8009 v2 support advertisement requirement."
+  expected_violating_property: P-AIP-KEYPACKAGE-01
+  expected_counterexample_class: "Add to a v3-only group treated as compliant without advertising 0x8009."
+  must_be_killed: true
+  patches:
+  - search: "  pure def keyPackageComplianceRule(x: KeyPackageInput): bool =\n    x.leaf_advertises_v2 and x.leaf_v2_entry_count == 1 and x.proof_valid and\n      (x.kind == \"public\" or x.kind == \"private\" or x.kind == \"reinit\")"
+    replace: "  pure def keyPackageComplianceRule(x: KeyPackageInput): bool =\n    (x.leaf_advertises_v2 or (x.is_add_proposal and x.target_group_requires_v3_only)) and\n      x.leaf_v2_entry_count == 1 and x.proof_valid and\n      (x.kind == \"public\" or x.kind == \"private\" or x.kind == \"reinit\")"
+
+- mutant_id: MUT-AIP-TREE-01
+  target_model: protocol/account_identity_proof.qnt
+  mutation: "Skip tree validation of v2-carrying leaves when the group does not require 0x8009."
+  expected_violating_property: P-AIP-TREE-01
+  expected_counterexample_class: "Leaf carrying 0x8009 in a non-requiring group is not checked and not rejected."
+  must_be_killed: true
+  patches:
+  - search: "  pure def leafCheckedRule(x: LeafCheckInput): bool =\n    (x.group_requires_v2 and x.is_nonblank_member_leaf) or x.leaf_carries_v2_data"
+    replace: "  pure def leafCheckedRule(x: LeafCheckInput): bool =\n    x.group_requires_v2 and x.is_nonblank_member_leaf"
+
+- mutant_id: MUT-AIP-LEAFCHECK-01
+  target_model: protocol/account_identity_proof.qnt
+  mutation: "Drop the proof.signer_pubkey equality check against BasicCredential.identity in checked leaf validation."
+  expected_violating_property: P-AIP-LEAFCHECK-01
+  expected_counterexample_class: "Checked leaf with mismatched signer_pubkey passes validation."
+  must_be_killed: true
+  patches:
+  - search: "    x.valid_proof_count == 1 and x.signer_pubkey_equals_identity and\n      x.identity_valid_xonly_pubkey and"
+    replace: "    x.valid_proof_count == 1 and\n      x.identity_valid_xonly_pubkey and"
+
+- mutant_id: MUT-AIP-GROUPCONTEXT-01
+  target_model: protocol/account_identity_proof.qnt
+  mutation: "Treat a 0x8009 support list entry as a substitute for requiring 0x8009 or 0x8011 in the GroupContext."
+  expected_violating_property: P-AIP-GROUPCONTEXT-01
+  expected_counterexample_class: "GroupContext requiring neither 0x8009 nor 0x8011 but carrying a support entry treated as compliant."
+  must_be_killed: true
+  patches:
+  - search: "  pure def contextRequirementCompliantRule(x: GroupContextReqInput): bool =\n    if (x.requires_v2) true else x.requires_v3"
+    replace: "  pure def contextRequirementCompliantRule(x: GroupContextReqInput): bool =\n    if (x.requires_v2) true else (x.requires_v3 or x.has_v2_support_entry_only)"
+
+- mutant_id: MUT-AIP-REPLACEMENT-01
+  target_model: protocol/account_identity_proof.qnt
+  mutation: "Permit removing 0x8009 data from a non-blank member leaf while the group requires 0x8009 and the leaf remains in the tree."
+  expected_violating_property: P-AIP-REPLACEMENT-01
+  expected_counterexample_class: "Non-blank member leaf loses 0x8009 data without being removed from the tree."
+  must_be_killed: true
+  patches:
+  - search: "  pure def leafDataRemovalForbiddenRule(x: ReplacementInput): bool =\n    x.group_requires_v2 and x.removes_v2_from_nonblank_member_leaf and\n      not(x.removes_member_leaf_from_tree)"
+    replace: "  pure def leafDataRemovalForbiddenRule(x: ReplacementInput): bool =\n    false"
+
+- mutant_id: MUT-AIP-OUTER-01
+  target_model: protocol/account_identity_proof.qnt
+  mutation: "Do not exclude candidates with 0x8009 in the outer KeyPackage dictionary during KeyPackage selection."
+  expected_violating_property: P-AIP-OUTER-01
+  expected_counterexample_class: "Selection does not exclude a candidate carrying an outer 0x8009 entry."
+  must_be_killed: true
+  patches:
+  - search: "  pure def candidateExcludedRule(x: OuterEntryInput): bool =\n    x.is_selection and x.outer_keypackage_has_v2_entry"
+    replace: "  pure def candidateExcludedRule(x: OuterEntryInput): bool =\n    false"
+
+- mutant_id: MUT-AIP-PLACEMENT-V3-01
+  target_model: protocol/account_identity_proof.qnt
+  mutation: "Accept an Add omitting both the v2 advertisement and proof from a v3-only KeyPackage with valid v3 proof."
+  expected_violating_property: P-AIP-PLACEMENT-V3-01
+  expected_counterexample_class: "Add omitting v2 advertisement/proof in a v3-only group is not rejected."
+  must_be_killed: true
+  patches:
+  - search: "  pure def placementV3RejectedRule(x: PlacementV3Input): bool =\n    if (x.object_kind == \"add_keypackage\")\n      x.group_requires_v3_only and x.v3_proof_valid and\n        not(x.advertises_v2) and not(x.carries_v2_data)\n    else if (x.object_kind == \"replacement_member_leaf\")\n      x.v2_proof_present and not(x.v2_proof_valid)\n    else\n      false"
+    replace: "  pure def placementV3RejectedRule(x: PlacementV3Input): bool =\n    if (x.object_kind == \"replacement_member_leaf\")\n      x.v2_proof_present and not(x.v2_proof_valid)\n    else\n      false"
+
+- mutant_id: MUT-AIP-CREATOR-LEAF-01
+  target_model: protocol/account_identity_proof.qnt
+  mutation: "Reject the valid creator initial leaf after ReInit instead of accepting it on reopen including after ReInit."
+  expected_violating_property: P-AIP-CREATOR-LEAF-01
+  expected_counterexample_class: "Creator initial leaf accepted at join and reopen but rejected after ReInit."
+  must_be_killed: true
+  patches:
+  - search: "      accepted_at_join: accepted,\n      accepted_on_reopen: accepted,\n      accepted_after_reinit: accepted"
+    replace: "      accepted_at_join: accepted,\n      accepted_on_reopen: accepted,\n      accepted_after_reinit: false"
+
+- mutant_id: MUT-AIP-V1-MIGRATION-01
+  target_model: protocol/account_identity_proof.qnt
+  mutation: "Accept the legacy v1 extension type 0xf2f1 as a substitute for the 0x8009 proof."
+  expected_violating_property: P-AIP-V1-MIGRATION-01
+  expected_counterexample_class: "v1-only object with 0xf2f1 extension accepted as v2 proof substitute."
+  must_be_killed: true
+  patches:
+  - search: "  pure def acceptedAsV2ProofSubstituteRule(x: V1MigrationInput): bool =\n    x.has_v2_proof"
+    replace: "  pure def acceptedAsV2ProofSubstituteRule(x: V1MigrationInput): bool =\n    x.has_v2_proof or x.v1_extension_present"

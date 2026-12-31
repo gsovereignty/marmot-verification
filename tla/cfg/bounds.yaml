@@ -575,6 +575,50 @@ models:
     - P-ADMIN-REMOVE-01
     - P-LIFE-COMPONENT-01
     abstraction_soundness_note: Finite symbolic event-template slice for component placement, negotiation, support advertising, activation, common authorization and required-state removal, diff-style and independent update rules, update proposal forms, special component ids, opaque entry handling/use/updates, conformance cases, required component sets, admin-policy state/self-remove/gating/welcome/removal and lifecycle component rules over 23 recorded event branches; MLS encodings, cryptography, transports, storage and UI presentation are abstracted.
+  account_devices:
+    slice: M2
+    model: protocol/account_devices.qnt
+    generated_tla: tla/generated/account_devices.tla
+    checker: quint-bounded-simulation
+    constants: {}
+    bounds:
+      max_samples: 2000
+      max_steps: 20
+    timeout_ms: 120000
+    property_ids:
+    - P-AD-DATA-01
+    - P-AD-SAMEACCOUNT-AUTH-01
+    - P-AD-SAMEACCOUNT-SHAPE-01
+    - P-AD-SUPPORT-INVARIANT-01
+    - P-AD-LEAF-LIMIT-01
+    - P-AD-SENDER-RULES-01
+    - P-AD-ACTIVATION-01
+    - P-AD-REMOVAL-01
+    - P-AD-MIGRATION-01
+    abstraction_soundness_note: Finite symbolic event-template slice for account-devices data creation/placement checks, same-account authorization and commit shape, support invariant, leaf limit, sender rules, activation readiness, requirement non-removal and migration behavior over 7 recorded event branches; MLS encodings, cryptography, transports, storage and UI presentation are abstracted.
+  account_identity_proof:
+    slice: M2
+    model: protocol/account_identity_proof.qnt
+    generated_tla: tla/generated/account_identity_proof.tla
+    checker: quint-bounded-simulation
+    constants: {}
+    bounds:
+      max_samples: 2000
+      max_steps: 20
+    timeout_ms: 120000
+    property_ids:
+    - P-AIP-ORIGIN-01
+    - P-AIP-BINDING-01
+    - P-AIP-KEYPACKAGE-01
+    - P-AIP-TREE-01
+    - P-AIP-LEAFCHECK-01
+    - P-AIP-GROUPCONTEXT-01
+    - P-AIP-REPLACEMENT-01
+    - P-AIP-OUTER-01
+    - P-AIP-PLACEMENT-V3-01
+    - P-AIP-CREATOR-LEAF-01
+    - P-AIP-V1-MIGRATION-01
+    abstraction_soundness_note: Finite symbolic event-template slice for account identity proof v2 origin/placement, signer binding and reuse, KeyPackage presence and inference, tree/leaf validation, GroupContext requirement, replacement lifecycle, outer KeyPackage dictionary handling, placement cases, creator initial leaf and v1 migration over 11 recorded event branches; BIP-340/NIP-01 cryptography, canonical bytes, ciphersuites and transports are abstracted.
 retired_legacy_modelchecking:
   status: retired-not-evidence
   evidence_claimed: false

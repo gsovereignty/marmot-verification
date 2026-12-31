@@ -137,3 +137,13 @@ assumptions:
     scope: "GroupContext component placement/negotiation/support/activation/common/removal, opaque data, conformance and required-set rules, admin-policy state/authorization/welcome/removal rules and group-lifecycle component rules; bounded simulation only."
     justification: "Covers every verified clause in app-components/README.md L104-505, app-components/admin-policy-v1.md L38-163 and app-components/group-lifecycle-v1.md L39-120 over finite symbolic templates and 23 recorded event branches; MLS encodings, cryptography, transports and UI presentation are abstracted."
     owner: spec-model-author
+  - assumption_id: A-ACCOUNT-DEVICES
+    description: "Account-devices 0x800d locations, actor roles, operations, commit shapes, proposal presence flags, resulting leaf support and per-account leaf counts, sender-rule flags/purposes, activation readiness and requirement drops are symbolic over finite event templates; MLS encodings, cryptography, transports, storage and UI presentation are abstracted."
+    scope: "Account-devices data prohibition/placement/receiver checks, same-account authorization/shape, support invariant, leaf limit, sender rules, activation, requirement removal and migration properties; bounded simulation only."
+    justification: "Covers every verified clause in app-components/account-devices-v1.md L31-L236 over finite symbolic templates and 7 recorded event branches; MLS byte encodings, signatures, implementation-defined activation delays and UI presentation are abstracted."
+    owner: spec-model-author
+  - assumption_id: A-ACCOUNT-IDENTITY-PROOF
+    description: "Account-identity-proof-v2 origin locations/operations, signer binding and signed-input identity fields, KeyPackage presence counts, leaf-source inference flags, leaf validation checks, GroupContext requirement flags, replacement identity/proof/removal gates, outer dictionary selection/opacity/rejection, v3 placement cases, creator-leaf context flags and v1 migration fields are symbolic over finite event templates; BIP-340 signatures, NIP-01 serialization, canonical bytes, ciphersuites and transports are abstracted."
+    scope: "Account identity proof v2 origin/placement, binding/reuse, KeyPackage presence/inference, tree and leaf validation, GroupContext requirement, replacement lifecycle, outer dictionary handling, placement cases, creator initial leaf and v1 migration properties; bounded simulation only."
+    justification: "Covers every verified clause in app-components/account-identity-proof-v2.md L20-L207 over finite symbolic templates and 11 recorded event branches; cryptographic verification, byte encodings and transport publication are abstracted."
+    owner: spec-model-author

@@ -1020,3 +1020,65 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
 - 240 `verified` normative obligations still have no owning property (areas 12-15
   continue with account-devices/identity-proof-v2, small components, features and
   transport rules).
+
+### Work item 12: account-devices and identity-proof rules
+
+**Changes**
+
+- Added `protocol/account_devices.qnt` and its property module
+  `properties/account_devices_properties.qnt` with 9 independent expected-rule
+  properties (`P-AD-DATA-01`, `P-AD-SAMEACCOUNT-AUTH-01`,
+  `P-AD-SAMEACCOUNT-SHAPE-01`, `P-AD-SUPPORT-INVARIANT-01`,
+  `P-AD-LEAF-LIMIT-01`, `P-AD-SENDER-RULES-01`, `P-AD-ACTIVATION-01`,
+  `P-AD-REMOVAL-01`, `P-AD-MIGRATION-01`) owning all 25 previously unowned
+  verified obligations in `account-devices`. Each property has matching
+  non-vacuity predicates (`NV_P_AD_*`) reached on all three declared seeds and a
+  witness run (`PropertyWitness_P_AD_*`).
+- Added `protocol/account_identity_proof.qnt` and its property module
+  `properties/account_identity_proof_properties.qnt` with 11 properties
+  (`P-AIP-ORIGIN-01`, `P-AIP-BINDING-01`, `P-AIP-KEYPACKAGE-01`,
+  `P-AIP-TREE-01`, `P-AIP-LEAFCHECK-01`, `P-AIP-GROUPCONTEXT-01`,
+  `P-AIP-REPLACEMENT-01`, `P-AIP-OUTER-01`, `P-AIP-PLACEMENT-V3-01`,
+  `P-AIP-CREATOR-LEAF-01`, `P-AIP-V1-MIGRATION-01`) owning all 30 previously
+  unowned verified obligations in `account-identity-proof-v2`, with matching
+  `NV_P_AIP_*` predicates and `PropertyWitness_P_AIP_*` runs.
+- Added assumptions `A-ACCOUNT-DEVICES` and `A-ACCOUNT-IDENTITY-PROOF` with
+  upstream citations to `spec/assumptions.yaml`, bounds entries
+  `account_devices` and `account_identity_proof` to `tla/cfg/bounds.yaml`,
+  and regenerated `tla/generated/account_devices.tla` and
+  `tla/generated/account_identity_proof.tla`.
+- Attached all 55 newly owned verified obligations (25 + 30) in
+  `spec/obligations-triage.yaml`, all with `reviewed: false`.
+- Registered 20 primary mutants `MUT-AD-*` / `MUT-AIP-*` in
+  `spec/mutant-targets.yaml`.
+- Regenerated `spec/obligations.yaml`, ownership in `spec/properties.yaml`,
+  `spec/claims.yaml` and `reports/coverage-report.md`.
+
+**Validation state**
+
+- `quint typecheck` passed for both models and property modules; all 20 witness
+  runs pass.
+- Bounded simulation (`quint run --max-samples 2000 --max-steps 20`, seeds 7, 11,
+  20261231) over all 20 properties and 20 non-vacuity predicates: 120 runs, 0
+  property violations, 0 unreached non-vacuity predicates.
+- `generate_spec_artifacts.py`: verified obligations 665, owned by property 480
+  (was 425; +55), normatively uncovered 0, untriaged normative 0; `--check` ok.
+- `property_checks.py --json`: ok, 0 errors (262 properties, 258 active, 261
+  mutants, 35 negative controls). `validate_bounds.py --json`: ok, 23 models,
+  259 mapped properties. `model_typecheck.py --json`: ok (46 modules).
+- `generate_tla.py --write/--check`: 23/23 generated, no drift.
+  `generate_scenarios.py --check`: corpus digest
+  `20518467ec6303738f9a891e8d44d1ae52d0a8835178460c168eb2d2b81a6cd2`, count
+  180. `generate_regressions.py --check`: 21 regressions, 18 trace pairs, 35
+  negative controls, 0 removed orphans.
+- `mutation_gate.py --json --jobs 8 --timeout 60`: passed, all 261 mutants
+  killed, 0 survived/invalid/failed.
+- `coverage_report.py --write-report`: 480 verified obligations owned by
+  property, 185 not yet owned. Full `invariant_checks.py` is re-run at the
+  Phase 3 exit gate and as part of the final verify.
+
+**Not done in this work item**
+
+- 185 `verified` normative obligations still have no owning property (small
+  group components, agents-in-chats/encrypted-media features and Nostr transport
+  rules remain).
