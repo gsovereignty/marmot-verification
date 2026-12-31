@@ -956,3 +956,67 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
 
 - 310 `verified` normative obligations still have no owning property (areas 9-11
   continue with app-components, features and transport rules).
+
+
+### Work item 11: app-components, admin-policy and lifecycle rules
+
+**Changes**
+
+- Added `protocol/component_rules.qnt`, a 23-event-list component rules slice
+  covering AppDataUpdate placement, negotiation requirements, support
+  advertising/retention/stale-leaf replacement, activation cleanup and request
+  gating, common component authorization and required-state removal, diff-style
+  and independent update rules, update proposal forms, special component-id
+  handling, opaque entry preservation/mismatch tolerance/use validation/update
+  and remove semantics, conformance examples, required component sets,
+  admin-policy state/self-remove/admin-gating/Welcome/removal rules and
+  lifecycle component predating/enablement/removal rules.
+- Added 23 safety properties (`P-COMP-PLACEMENT-01`, `P-COMP-NEGOTIATION-01`,
+  `P-COMP-SUPPORT-01`, `P-COMP-ACTIVATION-01`, `P-COMP-COMMON-AUTH-01`,
+  `P-COMP-DIFF-01`, `P-COMP-INDEP-01`, `P-COMP-UPDATE-FORM-01`,
+  `P-COMP-REMOVE-01`, `P-COMP-DETERM-01`, `P-COMP-SPECIAL-ID-01`,
+  `P-COMP-OPAQUE-01`, `P-COMP-OPAQUE-USE-01`, `P-COMP-OPAQUE-UPDATE-01`,
+  `P-COMP-CONF-ACTIVATION-01`, `P-COMP-CONF-WRAPKEY-01`,
+  `P-COMP-REQUIRED-SET-01`, `P-ADMIN-STATE-01`, `P-ADMIN-SELFREMOVE-01`,
+  `P-ADMIN-GATE-01`, `P-ADMIN-WELCOME-01`, `P-ADMIN-REMOVE-01`,
+  `P-LIFE-COMPONENT-01`) in `properties/component_rules_properties.qnt` with
+  independent expected-rule restatements, non-vacuity predicates and witness
+  runs covering all 69 previously unowned verified obligations in
+  `app-components/README.md`, `app-components/admin-policy-v1.md` and
+  `app-components/group-lifecycle-v1.md`; also mapped
+  `app-components/README.md#groupcontext-update-processing@L261-L262/1` to the
+  existing `P-COMP-DET-01`.
+- Added assumption `A-COMPONENT-RULES` with upstream citations to
+  `spec/assumptions.yaml`; added the `component_rules` bounds entry and
+  regenerated `tla/generated/component_rules.tla`.
+- Attached all 70 newly owned verified obligations in
+  `spec/obligations-triage.yaml`; regenerated `spec/obligations.yaml`,
+  `spec/properties.yaml` ownership and `spec/claims.yaml`.
+- Added 23 primary mutants (`MUT-COMP-*`, `MUT-ADMIN-*`,
+  `MUT-LIFE-COMPONENT-01`) to `spec/mutant-targets.yaml`.
+- Regenerated `reports/coverage-report.md` from the updated registries.
+
+**Validation state**
+
+- `quint typecheck` passed for the model and property module; all 23 witness
+  runs pass.
+- `generate_spec_artifacts.py`: verified obligations 665, owned by property 425
+  (was 355; +70), normatively uncovered 0.
+- `property_checks.py --json`: ok, 0 errors (242 properties, 238 active, 241
+  mutants, 35 negative controls). `validate_bounds.py --json`: ok, 21 models,
+  239 mapped properties. `model_typecheck.py --json`: ok (42 modules).
+- `generate_tla.py --write/--check`: 21/21 generated, no drift.
+  `generate_scenarios.py --check` / `generate_regressions.py --check`: no drift.
+- Bounded simulation (`quint run --max-samples 2000 --max-steps 20`, seeds 7, 11,
+  20261231) over the 23 new properties and 23 non-vacuity predicates: 138
+  predicate/seed runs, 0 property violations, 0 unreached non-vacuity predicates.
+- `mutation_gate.py --json --jobs 8 --timeout 60`: passed, all 241 mutants killed
+  (239 property mutants + 2 model-repair controls), 0 survived. Full
+  `invariant_checks.py` is re-run at the Phase 3 exit gate and as part of the final
+  verify.
+
+**Not done in this work item**
+
+- 240 `verified` normative obligations still have no owning property (areas 12-15
+  continue with account-devices/identity-proof-v2, small components, features and
+  transport rules).

@@ -540,6 +540,41 @@ models:
       isolation, MLS component-profile exclusions, transport-independent branch selection, redundant-delivery
       binding/fanout, MLS-byte message ids, and crash/restart equivalence and preservation over 10 recorded event
       branches; MLS bytes, cryptographic primitives, transports, storage and UI presentation are abstracted.
+  component_rules:
+    slice: M2
+    model: protocol/component_rules.qnt
+    generated_tla: tla/generated/component_rules.tla
+    checker: quint-bounded-simulation
+    constants: {}
+    bounds:
+      max_samples: 2000
+      max_steps: 20
+    timeout_ms: 120000
+    property_ids:
+    - P-COMP-PLACEMENT-01
+    - P-COMP-NEGOTIATION-01
+    - P-COMP-SUPPORT-01
+    - P-COMP-ACTIVATION-01
+    - P-COMP-COMMON-AUTH-01
+    - P-COMP-DIFF-01
+    - P-COMP-INDEP-01
+    - P-COMP-UPDATE-FORM-01
+    - P-COMP-REMOVE-01
+    - P-COMP-DETERM-01
+    - P-COMP-SPECIAL-ID-01
+    - P-COMP-OPAQUE-01
+    - P-COMP-OPAQUE-USE-01
+    - P-COMP-OPAQUE-UPDATE-01
+    - P-COMP-CONF-ACTIVATION-01
+    - P-COMP-CONF-WRAPKEY-01
+    - P-COMP-REQUIRED-SET-01
+    - P-ADMIN-STATE-01
+    - P-ADMIN-SELFREMOVE-01
+    - P-ADMIN-GATE-01
+    - P-ADMIN-WELCOME-01
+    - P-ADMIN-REMOVE-01
+    - P-LIFE-COMPONENT-01
+    abstraction_soundness_note: Finite symbolic event-template slice for component placement, negotiation, support advertising, activation, common authorization and required-state removal, diff-style and independent update rules, update proposal forms, special component ids, opaque entry handling/use/updates, conformance cases, required component sets, admin-policy state/self-remove/gating/welcome/removal and lifecycle component rules over 23 recorded event branches; MLS encodings, cryptography, transports, storage and UI presentation are abstracted.
 retired_legacy_modelchecking:
   status: retired-not-evidence
   evidence_claimed: false

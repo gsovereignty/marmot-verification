@@ -1187,6 +1187,7 @@ properties:
     Commit and leaves every entry unchanged; a valid Commit changes exactly the targeted entries (app-components/README.md
     L253-262).
   owning_obligation_ids:
+  - app-components/README.md#groupcontext-update-processing@L261-L262/1
   - app-components/README.md#groupcontext-update-processing@L278-L278/3
   - app-components/group-lifecycle-v1.md#enablement-for-existing-groups@L52-L53/3
   model: protocol/components.qnt
@@ -8723,6 +8724,976 @@ properties:
     constants: {}
     soundness_note: Finite symbolic recovery templates; keys, secrets, storage and actual Welcome/validation machinery are
       abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-COMP-PLACEMENT-01
+  title: AppDataUpdate targets only the GroupContext dictionary
+  kind: safety
+  statement_formal: An AppDataUpdate targets only the GroupContext dictionary and MUST NOT be used or reinterpreted as an
+    update mechanism for a LeafNode, KeyPackage, or GroupInfo component (app-components/README.md L104-L105/4).
+  owning_obligation_ids:
+  - app-components/README.md#placement@L104-L105/4
+  model: protocol/component_rules.qnt
+  property_module: properties/component_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_COMP_PLACEMENT_01
+  nonvacuity_predicate: NV_P_COMP_PLACEMENT_01
+  nonvacuity_predicates:
+  - NV_P_COMP_PLACEMENT_01
+  witness_run: PropertyWitness_P_COMP_PLACEMENT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - placement_events
+    - update_mechanism
+    - target_location
+    scope: witness
+  assumptions:
+  - A-COMPONENT-RULES
+  negative_control: MUT-COMP-PLACEMENT-01
+  expected_falsification: An AppDataUpdate targeting LeafNode, KeyPackage or GroupInfo is accepted or reinterpreted as an
+    update for that component.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
+      transports, storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-COMP-NEGOTIATION-01
+  title: Negotiation requires app_components, safe_aad, app_data_update proposal and lifecycle 0x800c
+  kind: safety
+  statement_formal: Implementations advertising app_data_dictionary MUST understand and advertise app_components and understand
+    safe_aad; every current-profile KeyPackage MUST advertise the app_data_update proposal (0x0008); every new group MUST
+    require app_data_update and marmot.group.lifecycle.v1 (0x800c) with active state (app-components/README.md L113-L114/1,/1.2,
+    L123-L124/4,/4.2, L128-L129/5).
+  owning_obligation_ids:
+  - app-components/README.md#negotiation@L113-L114/1
+  - app-components/README.md#negotiation@L113-L114/1.2
+  - app-components/README.md#negotiation@L123-L124/4
+  - app-components/README.md#negotiation@L123-L124/4.2
+  - app-components/README.md#negotiation@L128-L129/5
+  model: protocol/component_rules.qnt
+  property_module: properties/component_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_COMP_NEGOTIATION_01
+  nonvacuity_predicate: NV_P_COMP_NEGOTIATION_01
+  nonvacuity_predicates:
+  - NV_P_COMP_NEGOTIATION_01
+  witness_run: PropertyWitness_P_COMP_NEGOTIATION_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - negotiation_events
+    - advertises_app_data_dictionary
+    - is_current_profile_keypackage
+    - is_new_group
+    scope: witness
+  assumptions:
+  - A-COMPONENT-RULES
+  negative_control: MUT-COMP-NEGOTIATION-01
+  expected_falsification: An implementation advertises app_data_dictionary without app_components/safe_aad, a current-profile
+    KeyPackage omits the app_data_update proposal, or a new group omits 0x800c active state.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
+      transports, storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-COMP-SUPPORT-01
+  title: Component support advertising, dropping, required retention and stale-leaf replacement
+  kind: safety
+  statement_formal: Replacement LeafNodes SHOULD advertise every supported component id and MUST advertise every required
+    id; clients MUST NOT advertise unsupported ids; a client dropping support stops advertising it in new KeyPackages and
+    SHOULD stop advertising it in the next replacement LeafNode where not required; a client MUST NOT drop a component required
+    by a group it belongs to; a client with a stale own leaf SHOULD replace it (app-components/README.md L146-L147/1, L149/3,
+    L149-L151/4, L151-L153/5, L156-L157/6).
+  owning_obligation_ids:
+  - app-components/README.md#advertising-support@L146-L147/1
+  - app-components/README.md#advertising-support@L149-L149/3
+  - app-components/README.md#advertising-support@L149-L151/4
+  - app-components/README.md#advertising-support@L151-L153/5
+  - app-components/README.md#advertising-support@L156-L157/6
+  model: protocol/component_rules.qnt
+  property_module: properties/component_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_COMP_SUPPORT_01
+  nonvacuity_predicate: NV_P_COMP_SUPPORT_01
+  nonvacuity_predicates:
+  - NV_P_COMP_SUPPORT_01
+  witness_run: PropertyWitness_P_COMP_SUPPORT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - support_events
+    - event_kind
+    - group_requires_component
+    - leaf_stale
+    scope: witness
+  assumptions:
+  - A-COMPONENT-RULES
+  negative_control: MUT-COMP-SUPPORT-01
+  expected_falsification: A client advertises an unsupported id, fails to advertise supported/required ids on replacement,
+    keeps advertising a dropped id where unrequired, drops a required id while a member, or leaves a stale own leaf unreplaced.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
+      transports, storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-COMP-ACTIVATION-01
+  title: Activation cleanup, user or document request, and policy compliance fields
+  kind: safety
+  statement_formal: A Commit activating a component with no GroupContext data MUST remove any pre-existing opaque entry in
+    the same Commit; a client MUST NOT activate a component unless its user or the component's own document asks it to; a
+    component whose required status changes validation or state selection MUST forbid removing it and MUST say which state's
+    GroupContext decides its effect (app-components/README.md L173-L174/2, L178-L179/3, L197-L199/6,/6.2).
+  owning_obligation_ids:
+  - app-components/README.md#activation@L173-L174/2
+  - app-components/README.md#activation@L178-L179/3
+  - app-components/README.md#activation@L197-L199/6
+  - app-components/README.md#activation@L197-L199/6.2
+  model: protocol/component_rules.qnt
+  property_module: properties/component_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_COMP_ACTIVATION_01
+  nonvacuity_predicate: NV_P_COMP_ACTIVATION_01
+  nonvacuity_predicates:
+  - NV_P_COMP_ACTIVATION_01
+  witness_run: PropertyWitness_P_COMP_ACTIVATION_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - activation_events
+    - has_groupcontext_data
+    - preexisting_opaque_entry
+    - user_or_document_requests
+    - required_status_affects_validation_selection
+    scope: witness
+  assumptions:
+  - A-COMPONENT-RULES
+  negative_control: MUT-COMP-ACTIVATION-01
+  expected_falsification: Activation leaves a pre-existing opaque entry, activates without user/document request, or a validation-affecting
+    required component does not forbid removal and declare its deciding state.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
+      transports, storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-COMP-COMMON-AUTH-01
+  title: Common component authorization and required-state removal rules
+  kind: safety
+  statement_formal: For admin-gated components an inline AppDataUpdate sender MUST be an active admin; required GroupContext
+    state MUST NOT be removed while its component remains required; for opaque GroupContext updates the proposal sender and
+    committer MUST each be an active admin (app-components/README.md L245-L246/4, L247/5, L374/1).
+  owning_obligation_ids:
+  - app-components/README.md#common-rules@L245-L246/4
+  - app-components/README.md#common-rules@L247-L247/5
+  - app-components/README.md#opaque-groupcontext-updates@L374-L374/1
+  model: protocol/component_rules.qnt
+  property_module: properties/component_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_COMP_COMMON_AUTH_01
+  nonvacuity_predicate: NV_P_COMP_COMMON_AUTH_01
+  nonvacuity_predicates:
+  - NV_P_COMP_COMMON_AUTH_01
+  witness_run: PropertyWitness_P_COMP_COMMON_AUTH_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - common_auth_events
+    - is_opaque_id
+    - admin_gated_component
+    - inline_update
+    - remove_required_component
+    scope: witness
+  assumptions:
+  - A-COMPONENT-RULES
+  negative_control: MUT-COMP-COMMON-AUTH-01
+  expected_falsification: An inline admin-gated update lacks an active-admin sender, required state is removed while the component
+    remains required, or an opaque update lacks an active-admin sender or committer.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
+      transports, storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-COMP-DIFF-01
+  title: Diff-style update rules are explicit, parent-defined and order-independent
+  kind: safety
+  statement_formal: A component MAY define a diff-style update rule only if it says so explicitly in its own document, defines
+    how the update applies to the candidate parent's state, and makes the result independent of the order of its operations
+    (app-components/README.md L274-L275/2.2).
+  owning_obligation_ids:
+  - app-components/README.md#groupcontext-update-processing@L274-L275/2.2
+  model: protocol/component_rules.qnt
+  property_module: properties/component_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_COMP_DIFF_01
+  nonvacuity_predicate: NV_P_COMP_DIFF_01
+  nonvacuity_predicates:
+  - NV_P_COMP_DIFF_01
+  witness_run: PropertyWitness_P_COMP_DIFF_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - diff_rule_events
+    - diff_style
+    - explicitly_documented
+    - defines_application_from_parent
+    - result_first_order
+    - result_second_order
+    scope: witness
+  assumptions:
+  - A-COMPONENT-RULES
+  negative_control: MUT-COMP-DIFF-01
+  expected_falsification: A component uses a diff-style rule that is undocumented, does not apply to the candidate parent
+    state, or yields order-dependent results.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
+      transports, storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-COMP-INDEP-01
+  title: Update rules do not read wall clock, transport, randomness, local UI or storage order
+  kind: safety
+  statement_formal: Update rules MUST be deterministic and MUST NOT read local wall-clock time, transport state, random numbers,
+    local UI state, or local storage order (app-components/README.md L278-L279/4).
+  owning_obligation_ids:
+  - app-components/README.md#groupcontext-update-processing@L278-L279/4
+  model: protocol/component_rules.qnt
+  property_module: properties/component_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_COMP_INDEP_01
+  nonvacuity_predicate: NV_P_COMP_INDEP_01
+  nonvacuity_predicates:
+  - NV_P_COMP_INDEP_01
+  witness_run: PropertyWitness_P_COMP_INDEP_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - update_indep_events
+    - reads_wall_clock
+    - reads_transport_state
+    - reads_random
+    - reads_local_ui
+    - reads_local_storage_order
+    scope: witness
+  assumptions:
+  - A-COMPONENT-RULES
+  negative_control: MUT-COMP-INDEP-01
+  expected_falsification: An update rule reads local wall-clock time, transport state, random numbers, local UI state or local
+    storage order.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
+      transports, storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-COMP-UPDATE-FORM-01
+  title: AppDataUpdate proposals may be inline or standalone referenced by a Commit
+  kind: safety
+  statement_formal: AppDataUpdate proposals MAY appear inline in a Commit or as standalone MLS proposals later referenced
+    by a Commit (app-components/README.md L281/5, L505/3).
+  owning_obligation_ids:
+  - app-components/README.md#groupcontext-update-processing@L281-L281/5
+  - app-components/README.md#resolved-direction@L505-L505/3
+  model: protocol/component_rules.qnt
+  property_module: properties/component_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_COMP_UPDATE_FORM_01
+  nonvacuity_predicate: NV_P_COMP_UPDATE_FORM_01
+  nonvacuity_predicates:
+  - NV_P_COMP_UPDATE_FORM_01
+  witness_run: PropertyWitness_P_COMP_UPDATE_FORM_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - update_form_events
+    - form
+    - otherwise_valid
+    - referenced_by_commit
+    scope: witness
+  assumptions:
+  - A-COMPONENT-RULES
+  negative_control: MUT-COMP-UPDATE-FORM-01
+  expected_falsification: A valid inline update or a valid standalone update referenced by the Commit is rejected, or an unreferenced/invalid
+    update is accepted.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
+      transports, storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-COMP-REMOVE-01
+  title: Required-state removal list clearing, atomic unrequire/remove and 0x0001 removal rejection
+  kind: safety
+  statement_formal: Removal of required GroupContext state MUST leave its component out of the resulting required list; one
+    authorized Commit MAY atomically update app_components to stop requiring a component and remove it unless the owning component
+    freezes stricter sequencing; removal of 0x0001 is rejected (app-components/README.md L309/1, L310-L312/2, L330/13).
+  owning_obligation_ids:
+  - app-components/README.md#groupcontext-removal@L309-L309/1
+  - app-components/README.md#groupcontext-removal@L310-L312/2
+  - app-components/README.md#which-rules-apply@L330-L330/13
+  model: protocol/component_rules.qnt
+  property_module: properties/component_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_COMP_REMOVE_01
+  nonvacuity_predicate: NV_P_COMP_REMOVE_01
+  nonvacuity_predicates:
+  - NV_P_COMP_REMOVE_01
+  witness_run: PropertyWitness_P_COMP_REMOVE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - removal_rule_events
+    - component_id
+    - component_required_now
+    - removes_groupcontext_entry
+    - result_required_list_contains
+    scope: witness
+  assumptions:
+  - A-COMPONENT-RULES
+  negative_control: MUT-COMP-REMOVE-01
+  expected_falsification: Required state is removed while its component remains required, atomic unrequire/remove is allowed
+    despite frozen sequencing, or removal of 0x0001 is not rejected.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
+      transports, storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-COMP-DETERM-01
+  title: Component checks agree across receipt, replay and reopening and depend only on authenticated state
+  kind: safety
+  statement_formal: For a given authenticated state, component checks MUST agree on receipt, replay and reopening stored state,
+    and the rule choice MUST NOT depend on locally installed features, trust decisions or which client produced the bytes
+    (app-components/README.md L319/1, L325-L326/2).
+  owning_obligation_ids:
+  - app-components/README.md#which-rules-apply@L319-L319/1
+  - app-components/README.md#which-rules-apply@L325-L326/2
+  model: protocol/component_rules.qnt
+  property_module: properties/component_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_COMP_DETERM_01
+  nonvacuity_predicate: NV_P_COMP_DETERM_01
+  nonvacuity_predicates:
+  - NV_P_COMP_DETERM_01
+  witness_run: PropertyWitness_P_COMP_DETERM_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - check_agreement_events
+    - state_digest
+    - path
+    - installed_features
+    - trust_decision
+    - producer_client
+    scope: witness
+  assumptions:
+  - A-COMPONENT-RULES
+  negative_control: MUT-COMP-DETERM-01
+  expected_falsification: Component checks produce different outcomes for the same authenticated state across receipt, replay
+    or reopen, or depend on locally installed features, trust decisions or producing client.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
+      transports, storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-COMP-SPECIAL-ID-01
+  title: Special component-id acceptance rules for 0x0001, 0x0002, 0x0004, forbidden requirements and 0x8013/0x8014
+  kind: safety
+  statement_formal: 0x0001 requires a valid draft-10 ComponentsList and rejects removal; 0x0002 rejects GroupContext safe_aad
+    including an empty list; 0x0004 accepts an empty KeyPackage entry as last-resort marker and rejects a nonempty one while
+    other locations stay opaque; requirements for 0x0000, 0x0003, 0x0005, 0x800a, 0x0004, 0x8013 and 0x8014 are rejected (app-components/README.md
+    L330/12, L331/14, L332/15, L346/16, L405/7).
+  owning_obligation_ids:
+  - app-components/README.md#conformance-cases@L405-L405/7
+  - app-components/README.md#which-rules-apply@L330-L330/12
+  - app-components/README.md#which-rules-apply@L331-L331/14
+  - app-components/README.md#which-rules-apply@L332-L332/15
+  - app-components/README.md#which-rules-apply@L346-L346/16
+  model: protocol/component_rules.qnt
+  property_module: properties/component_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_COMP_SPECIAL_ID_01
+  nonvacuity_predicate: NV_P_COMP_SPECIAL_ID_01
+  nonvacuity_predicates:
+  - NV_P_COMP_SPECIAL_ID_01
+  witness_run: PropertyWitness_P_COMP_SPECIAL_ID_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - special_id_events
+    - component_id
+    - location
+    - operation
+    - payload_components_list_valid
+    - empty_entry
+    - nonempty_entry
+    scope: witness
+  assumptions:
+  - A-COMPONENT-RULES
+  negative_control: MUT-COMP-SPECIAL-ID-01
+  expected_falsification: A malformed ComponentsList, 0x0001 removal, GroupContext safe_aad entry, nonempty KeyPackage 0x0004
+    entry or requirement for a forbidden/never-required id is accepted.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
+      transports, storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-COMP-OPAQUE-01
+  title: Opaque entry preservation, mismatch tolerance and local refusal non-veto
+  kind: safety
+  statement_formal: New optional components MUST preserve the opaque rule until negotiated; an opaque entry's presence, absence,
+    placement, contents or advertisement mismatch MUST NOT by itself invalidate a KeyPackage in Add, LeafNode, proposal, Commit
+    or Welcome and authenticated bytes are preserved exactly; rewriting MUST NOT parse, normalize, sort inside, partially
+    copy or re-encode opaque data; a local refusal to use it MUST NOT veto an otherwise valid shared transition (app-components/README.md
+    L353-L354/7, L356-L357/8, L358-L359/9, L364/11).
+  owning_obligation_ids:
+  - app-components/README.md#which-rules-apply@L353-L354/7
+  - app-components/README.md#which-rules-apply@L356-L357/8
+  - app-components/README.md#which-rules-apply@L358-L359/9
+  - app-components/README.md#which-rules-apply@L364-L364/11
+  model: protocol/component_rules.qnt
+  property_module: properties/component_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_COMP_OPAQUE_01
+  nonvacuity_predicate: NV_P_COMP_OPAQUE_01
+  nonvacuity_predicates:
+  - NV_P_COMP_OPAQUE_01
+  witness_run: PropertyWitness_P_COMP_OPAQUE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - opaque_handling_events
+    - is_new_optional_component
+    - unrequired
+    - opaque_entry_present
+    - other_validation_failure
+    - rewrite_attempt
+    - local_refusal_choice
+    scope: witness
+  assumptions:
+  - A-COMPONENT-RULES
+  negative_control: MUT-COMP-OPAQUE-01
+  expected_falsification: A new optional component does not preserve the opaque rule, opaque placement/contents mismatch alone
+    invalidates an object, bytes are not preserved exactly during rewrite, or local refusal vetoes an otherwise valid transition.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
+      transports, storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-COMP-OPAQUE-USE-01
+  title: Optional data validated under owning rules before use and invalid data supplies no verified value
+  kind: safety
+  statement_formal: A client MUST validate optional data under its owning rules before using it, including for invitation
+    selection, pinning or key transfer; invalid data supplies no verified value (app-components/README.md L362-L363/10).
+  owning_obligation_ids:
+  - app-components/README.md#which-rules-apply@L362-L363/10
+  model: protocol/component_rules.qnt
+  property_module: properties/component_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_COMP_OPAQUE_USE_01
+  nonvacuity_predicate: NV_P_COMP_OPAQUE_USE_01
+  nonvacuity_predicates:
+  - NV_P_COMP_OPAQUE_USE_01
+  witness_run: PropertyWitness_P_COMP_OPAQUE_USE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - optional_use_events
+    - optional_data_valid_under_owning_rules
+    - use_requested
+    - used_for_invitation_selection
+    - used_for_pinning
+    - used_for_key_transfer
+    scope: witness
+  assumptions:
+  - A-COMPONENT-RULES
+  negative_control: MUT-COMP-OPAQUE-USE-01
+  expected_falsification: Optional data is used without owning-rule validation or invalid data supplies a verified value or
+    is permitted for use.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
+      transports, storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-COMP-OPAQUE-UPDATE-01
+  title: Opaque update/remove semantics, GroupContextExtensions dictionary prohibition, AppEphemeral rejection and conformance
+    rejections
+  kind: safety
+  statement_formal: An update sets the entire entry to exactly the supplied bytes including empty values, a remove deletes
+    an existing entry and MUST fail if absent, and untargeted entries stay unchanged; a GroupContextExtensions proposal MUST
+    NOT add, remove or change the dictionary if current or proposed GroupContext requires app_data_update; clients MUST NOT
+    send and MUST reject all AppEphemeral proposals; for 0x800f and 0x8013 a non-admin proposal even when referenced by an
+    admin, a non-admin Commit, two operations on the same id, removal of an absent entry and a dictionary change via GroupContextExtensions
+    while AppDataUpdate is required are rejected (app-components/README.md L376-L377/2, L378-L379/3, L382/4,/4.2, L399-L401/3).
+  owning_obligation_ids:
+  - app-components/README.md#conformance-cases@L399-L401/3
+  - app-components/README.md#opaque-groupcontext-updates@L376-L377/2
+  - app-components/README.md#opaque-groupcontext-updates@L378-L379/3
+  - app-components/README.md#opaque-groupcontext-updates@L382-L382/4
+  - app-components/README.md#opaque-groupcontext-updates@L382-L382/4.2
+  model: protocol/component_rules.qnt
+  property_module: properties/component_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_COMP_OPAQUE_UPDATE_01
+  nonvacuity_predicate: NV_P_COMP_OPAQUE_UPDATE_01
+  nonvacuity_predicates:
+  - NV_P_COMP_OPAQUE_UPDATE_01
+  witness_run: PropertyWitness_P_COMP_OPAQUE_UPDATE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - opaque_update_events
+    - operation
+    - entry_present
+    - supplied_value
+    - app_data_update_required
+    - dictionary_change_attempt
+    - proposal_sender_active_admin
+    - committer_active_admin
+    - operations_same_id
+    scope: witness
+  assumptions:
+  - A-COMPONENT-RULES
+  negative_control: MUT-COMP-OPAQUE-UPDATE-01
+  expected_falsification: An update fails to set supplied bytes, an absent-entry remove succeeds, a required-dictionary GroupContextExtensions
+    changes the dictionary, an AppEphemeral proposal is sent or accepted, or a listed non-admin/duplicate/absent/dictionary
+    conformance case is accepted.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
+      transports, storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-COMP-CONF-ACTIVATION-01
+  title: 0x800d activation stray-entry handling and subsequent-update rejection conformance
+  kind: safety
+  statement_formal: For 0x800d activation with every leaf advertising support, a stray entry left in GroupContext or on one
+    unchanged leaf is rejected; with clean leaves and the stray GroupContext entry present, activation with its removal is
+    accepted in either proposal order; a subsequent update under that id is rejected (app-components/README.md L407/8, L408/9).
+  owning_obligation_ids:
+  - app-components/README.md#conformance-cases@L407-L407/8
+  - app-components/README.md#conformance-cases@L408-L408/9
+  model: protocol/component_rules.qnt
+  property_module: properties/component_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_COMP_CONF_ACTIVATION_01
+  nonvacuity_predicate: NV_P_COMP_CONF_ACTIVATION_01
+  nonvacuity_predicates:
+  - NV_P_COMP_CONF_ACTIVATION_01
+  witness_run: PropertyWitness_P_COMP_CONF_ACTIVATION_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - conf_activation_events
+    - every_leaf_advertises
+    - stray_groupcontext_entry
+    - stray_unchanged_leaf_entry
+    - removal_included_in_commit
+    - proposal_removal_first
+    - subsequent_update_attempt
+    scope: witness
+  assumptions:
+  - A-COMPONENT-RULES
+  negative_control: MUT-COMP-CONF-ACTIVATION-01
+  expected_falsification: Activation with stray entry left in GroupContext or on an unchanged leaf is accepted, removal-in-either-order
+    is rejected, or a subsequent update under the id is accepted.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
+      transports, storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-COMP-CONF-WRAPKEY-01
+  title: '0x8014 stray wrap-key conformance: supporting inviter rejects candidate, receivers accept Add and Welcome, bytes
+    never used as key'
+  kind: safety
+  statement_formal: A KeyPackage advertising 0x8014 but carrying one byte 00 as its wrap key is rejected as a candidate by
+    a supporting inviter; both receivers accept an otherwise valid Add of that package and an otherwise valid Welcome with
+    the same stray entry in GroupInfo; neither may use those bytes as a key (app-components/README.md L409-L410/10).
+  owning_obligation_ids:
+  - app-components/README.md#conformance-cases@L409-L410/10
+  model: protocol/component_rules.qnt
+  property_module: properties/component_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_COMP_CONF_WRAPKEY_01
+  nonvacuity_predicate: NV_P_COMP_CONF_WRAPKEY_01
+  nonvacuity_predicates:
+  - NV_P_COMP_CONF_WRAPKEY_01
+  witness_run: PropertyWitness_P_COMP_CONF_WRAPKEY_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - conf_wrapkey_events
+    - supporting_inviter
+    - advertises_0x8014
+    - wrap_key_one_byte_00
+    - candidate_otherwise_valid
+    - stray_groupinfo_entry
+    - welcome_otherwise_valid
+    scope: witness
+  assumptions:
+  - A-COMPONENT-RULES
+  negative_control: MUT-COMP-CONF-WRAPKEY-01
+  expected_falsification: A supporting inviter accepts the malformed candidate, a receiver rejects the otherwise valid Add
+    or stray-GroupInfo Welcome, or the stray bytes are used as a key.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
+      transports, storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-COMP-REQUIRED-SET-01
+  title: Required component set for Marmot groups, Nostr-routed groups and new groups
+  kind: safety
+  statement_formal: marmot.group.admin-policy.v1 and at least one account identity proof component (0x8009 or 0x8011) are
+    required for every Marmot group; marmot.transport.nostr.routing.v1 is required for Nostr-routed groups; the retired agent-text-stream.quic
+    component must not be included in new groups (app-components/README.md L496-L498/4, L501/5, L503/2).
+  owning_obligation_ids:
+  - app-components/README.md#resolved-direction@L496-L498/4
+  - app-components/README.md#resolved-direction@L501-L501/5
+  - app-components/README.md#resolved-direction@L503-L503/2
+  model: protocol/component_rules.qnt
+  property_module: properties/component_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_COMP_REQUIRED_SET_01
+  nonvacuity_predicate: NV_P_COMP_REQUIRED_SET_01
+  nonvacuity_predicates:
+  - NV_P_COMP_REQUIRED_SET_01
+  witness_run: PropertyWitness_P_COMP_REQUIRED_SET_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - required_set_events
+    - group_kind
+    - requires_admin_policy
+    - requires_identity_proof_v2
+    - requires_identity_proof_v3
+    - requires_nostr_routing
+    - includes_retired_agent_text_stream
+    scope: witness
+  assumptions:
+  - A-COMPONENT-RULES
+  negative_control: MUT-COMP-REQUIRED-SET-01
+  expected_falsification: A Marmot group omits admin-policy or both account identity proof components, a Nostr-routed group
+    omits nostr routing, or a new group includes retired agent-text-stream.quic.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
+      transports, storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-ADMIN-STATE-01
+  title: Admin-policy state and commit validity across component membership, dictionary and member leaf coupling
+  kind: safety
+  statement_formal: An admin-policy state listing an account with no member leaf is invalid in the resulting epoch; a commit
+    whose resulting epoch lists an admin key with no member leaf is invalid; a Commit omitting 0x8003 from resulting app_components,
+    removing the dictionary entry, or removing a listed account's last member leaf without updating this component is invalid
+    whether or not it re-serializes this component's bytes (admin-policy-v1.md L38-L39/2, L72-L73/1, L78-L80/2).
+  owning_obligation_ids:
+  - app-components/admin-policy-v1.md#active-admins@L38-L39/2
+  - app-components/admin-policy-v1.md#validation@L72-L73/1
+  - app-components/admin-policy-v1.md#validation@L78-L80/2
+  model: protocol/component_rules.qnt
+  property_module: properties/component_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_ADMIN_STATE_01
+  nonvacuity_predicate: NV_P_ADMIN_STATE_01
+  nonvacuity_predicates:
+  - NV_P_ADMIN_STATE_01
+  witness_run: PropertyWitness_P_ADMIN_STATE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - admin_state_events
+    - admins_count
+    - admin_without_member_leaf
+    - omits_component_required
+    - removes_dictionary_entry
+    - removes_last_leaf_without_policy_update
+    - re_serializes_bytes
+    scope: witness
+  assumptions:
+  - A-COMPONENT-RULES
+  negative_control: MUT-ADMIN-STATE-01
+  expected_falsification: An admin-policy state or Commit lists an admin key with no member leaf, or a Commit omits 0x8003,
+    removes its dictionary entry or removes a listed account's last leaf without updating the component.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
+      transports, storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-ADMIN-SELFREMOVE-01
+  title: SelfRemove never triggers coupling and an active-admin sender makes the proposal invalid
+  kind: safety
+  statement_formal: 'SelfRemove never triggers the coupling rule: a SelfRemove proposal whose sender is still an active admin
+    is invalid at the sender check, the admin-policy update removing a departing admin lands in an earlier commit, and the
+    account is no longer listed in admins by the time its SelfRemove commits (admin-policy-v1.md L43-L46/3).'
+  owning_obligation_ids:
+  - app-components/admin-policy-v1.md#active-admins@L43-L46/3
+  model: protocol/component_rules.qnt
+  property_module: properties/component_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_ADMIN_SELFREMOVE_01
+  nonvacuity_predicate: NV_P_ADMIN_SELFREMOVE_01
+  nonvacuity_predicates:
+  - NV_P_ADMIN_SELFREMOVE_01
+  witness_run: PropertyWitness_P_ADMIN_SELFREMOVE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - admin_selfremove_events
+    - self_remove_proposal
+    - sender_active_admin_source_epoch
+    - earlier_policy_update_removed_admin
+    - admin_still_listed_at_commit
+    scope: witness
+  assumptions:
+  - A-COMPONENT-RULES
+  negative_control: MUT-ADMIN-SELFREMOVE-01
+  expected_falsification: SelfRemove triggers the coupling rule, a SelfRemove proposal from a source-epoch active admin is
+    accepted, or an earlier admin-policy update fails to remove the account from admins before SelfRemove.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
+      transports, storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-ADMIN-GATE-01
+  title: Admin gating for standalone proposals, non-component operations, same-account exceptions and SelfRemove
+  kind: safety
+  statement_formal: Only an active admin MAY send a standalone admin policy update proposal; non-component invite, remove-other,
+    required-component, required-capability and reinit operations require an active admin to commit; when the candidate parent
+    requires account-devices a member MAY commit an Add of its own account and a Remove of another current leaf of its own
+    account; a non-admin member MAY self-remove; a SelfRemove proposal from a source-epoch active admin is invalid; any remaining
+    authorized member MAY commit a SelfRemove proposal, but not the leaving member (admin-policy-v1.md L84/1, L100/5, L110-L113/1,
+    L129/2, L130/8, L133/3).
+  owning_obligation_ids:
+  - app-components/admin-policy-v1.md#admin-gated-actions@L100-L100/5
+  - app-components/admin-policy-v1.md#admin-gated-actions@L110-L113/1
+  - app-components/admin-policy-v1.md#admin-gated-actions@L129-L129/2
+  - app-components/admin-policy-v1.md#admin-gated-actions@L130-L130/8
+  - app-components/admin-policy-v1.md#admin-gated-actions@L133-L133/3
+  - app-components/admin-policy-v1.md#authorization@L84-L84/1
+  model: protocol/component_rules.qnt
+  property_module: properties/component_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_ADMIN_GATE_01
+  nonvacuity_predicate: NV_P_ADMIN_GATE_01
+  nonvacuity_predicates:
+  - NV_P_ADMIN_GATE_01
+  witness_run: PropertyWitness_P_ADMIN_GATE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - admin_gate_events
+    - action_kind
+    - committer_is_active_admin
+    - sender_is_active_admin
+    - account_devices_required_in_parent
+    - same_account_own_credential
+    - target_other_leaf_same_account
+    - self_remove_sender_active_admin_source
+    scope: witness
+  assumptions:
+  - A-COMPONENT-RULES
+  negative_control: MUT-ADMIN-GATE-01
+  expected_falsification: A non-admin sends a standalone admin update, a listed non-component operation is committed without
+    an active admin, a same-account exception applies without the required parent component, a SelfRemove proposal from an
+    active admin source is accepted, or the leaving member commits its own SelfRemove.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
+      transports, storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-ADMIN-WELCOME-01
+  title: Welcome inviter authorization by active admin or own-account exception and admin-policy presence
+  kind: safety
+  statement_formal: The receiver identifies the inviter from the GroupInfo signer leaf and rejects the Welcome unless that
+    leaf's account identity is an active admin in the joined group state, or is the receiver's own account identity in a joined
+    state that requires marmot.group.account-devices.v1; if the admin-policy component is absent no member is authorized to
+    add, so the receiver rejects the Welcome (admin-policy-v1.md L119-L122/6, L122-L123/7).
+  owning_obligation_ids:
+  - app-components/admin-policy-v1.md#admin-gated-actions@L119-L122/6
+  - app-components/admin-policy-v1.md#admin-gated-actions@L122-L123/7
+  model: protocol/component_rules.qnt
+  property_module: properties/component_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_ADMIN_WELCOME_01
+  nonvacuity_predicate: NV_P_ADMIN_WELCOME_01
+  nonvacuity_predicates:
+  - NV_P_ADMIN_WELCOME_01
+  witness_run: PropertyWitness_P_ADMIN_WELCOME_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - admin_welcome_events
+    - signer_account_active_admin_joined
+    - signer_account_is_receiver_own
+    - joined_state_requires_account_devices
+    - admin_policy_component_present
+    - otherwise_valid
+    scope: witness
+  assumptions:
+  - A-COMPONENT-RULES
+  negative_control: MUT-ADMIN-WELCOME-01
+  expected_falsification: A Welcome is accepted although the admin-policy component is absent, the inviter is neither an active
+    admin nor the receiver's own account under account-devices, or the inviter is the receiver's own account without requiring
+    account-devices.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
+      transports, storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-ADMIN-REMOVE-01
+  title: Admin-policy permanence, removal invalidity, local deletion, terminal disband and frozen-group elevation
+  kind: safety
+  statement_formal: The admin-policy component remains present and required for the lifetime of a Marmot group; an AppDataUpdate
+    remove targeting it is invalid; deleting or abandoning a local group is not a component removal and does not require a
+    group-state commit; a terminal disband Commit's resulting admin list contains exactly the authenticated committer's account
+    so the mechanical state still satisfies the nonempty-admin and admin/leaf invariants; local or out-of-band policy MUST
+    NOT elevate another account inside a frozen group (admin-policy-v1.md L147-L148/1, L148-L149/4, L149-L150/5, L154-L157/2,
+    L161-L163/3).
+  owning_obligation_ids:
+  - app-components/admin-policy-v1.md#removal@L147-L148/1
+  - app-components/admin-policy-v1.md#removal@L148-L149/4
+  - app-components/admin-policy-v1.md#removal@L149-L150/5
+  - app-components/admin-policy-v1.md#removal@L154-L157/2
+  - app-components/admin-policy-v1.md#removal@L161-L163/3
+  model: protocol/component_rules.qnt
+  property_module: properties/component_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_ADMIN_REMOVE_01
+  nonvacuity_predicate: NV_P_ADMIN_REMOVE_01
+  nonvacuity_predicates:
+  - NV_P_ADMIN_REMOVE_01
+  witness_run: PropertyWitness_P_ADMIN_REMOVE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - admin_removal_events
+    - scenario
+    - admin_policy_present
+    - admin_policy_required
+    - appdataupdate_targets_admin_policy
+    - local_delete_or_abandon
+    - terminal_committer_active_admin
+    - resulting_admin_list_equals_committer
+    - elevation_attempt_choice
+    scope: witness
+  assumptions:
+  - A-COMPONENT-RULES
+  negative_control: MUT-ADMIN-REMOVE-01
+  expected_falsification: Admin-policy is removed or left unrequired, a remove targeting it is valid, local deletion requires
+    a group-state commit, terminal disband is valid without exactly the committer as resulting admin, or an elevation inside
+    a frozen group is permitted.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
+      transports, storage and UI presentation are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-LIFE-COMPONENT-01
+  title: Lifecycle component predating omission, enablement commit validity and removal invalidity
+  kind: safety
+  statement_formal: A group predating the lifecycle component MAY omit it and MAY omit 0x800c from its required app_components
+    list and remains valid; an active admin MAY enable disbanding in one Commit that adds active state if absent and adds
+    0x800c to the required list, valid only when every resulting member leaf advertises 0x800c; an AppDataUpdate remove targeting
+    it is invalid (group-lifecycle-v1.md L39-L40/1,/1.2, L43/2, L119-L120/1).
+  owning_obligation_ids:
+  - app-components/group-lifecycle-v1.md#enablement-for-existing-groups@L39-L40/1
+  - app-components/group-lifecycle-v1.md#enablement-for-existing-groups@L39-L40/1.2
+  - app-components/group-lifecycle-v1.md#enablement-for-existing-groups@L43-L43/2
+  - app-components/group-lifecycle-v1.md#removal@L119-L120/1
+  model: protocol/component_rules.qnt
+  property_module: properties/component_rules_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_LIFE_COMPONENT_01
+  nonvacuity_predicate: NV_P_LIFE_COMPONENT_01
+  nonvacuity_predicates:
+  - NV_P_LIFE_COMPONENT_01
+  witness_run: PropertyWitness_P_LIFE_COMPONENT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - lifecycle_component_events
+    - predates_component
+    - omits_component
+    - omits_required_0x800c
+    - enable_attempt
+    - enabler_active_admin
+    - adds_active_state
+    - adds_required_0x800c
+    - all_leaves_advertise_0x800c
+    - remove_targets_0x800c
+    scope: witness
+  assumptions:
+  - A-COMPONENT-RULES
+  negative_control: MUT-LIFE-COMPONENT-01
+  expected_falsification: A predating group is invalid for omitting the component or 0x800c, enablement is valid without an
+    active admin, added active/required state or all leaves advertising 0x800c, or a remove targeting the lifecycle component
+    is valid.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
+      transports, storage and UI presentation are abstracted.
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer

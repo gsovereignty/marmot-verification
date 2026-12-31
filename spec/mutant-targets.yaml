@@ -2104,3 +2104,235 @@ mutants:
   patches:
   - search: "  pure def restartPreserveEffectReconstructedRule(x: RestartPreserveInput): bool =\n    if (restartPreserveEffectRequiredRule(x)) true\n    else x.effect_reconstructed_choice"
     replace: "  pure def restartPreserveEffectReconstructedRule(x: RestartPreserveInput): bool =\n    x.effect_reconstructed_choice"
+
+- mutant_id: MUT-COMP-PLACEMENT-01
+  target_model: protocol/component_rules.qnt
+  mutation: "Allow AppDataUpdate to target LeafNode, KeyPackage or GroupInfo locations (placementValidRule always true)."
+  expected_violating_property: P-COMP-PLACEMENT-01
+  expected_counterexample_class: "AppDataUpdate targeting a non-GroupContext location is accepted as a valid placement."
+  must_be_killed: true
+  patches:
+  - search: "  pure def placementValidRule(x: PlacementInput): bool =\n    if (x.update_mechanism == \"app_data_update\") x.target_location == \"groupcontext\" else true"
+    replace: "  pure def placementValidRule(x: PlacementInput): bool =\n    true"
+
+- mutant_id: MUT-COMP-NEGOTIATION-01
+  target_model: protocol/component_rules.qnt
+  mutation: "Drop the requirement to understand safe_aad when advertising app_data_dictionary."
+  expected_violating_property: P-COMP-NEGOTIATION-01
+  expected_counterexample_class: "Implementation advertising app_data_dictionary without understanding safe_aad is treated as compliant."
+  must_be_killed: true
+  patches:
+  - search: "  pure def negotiationImplementationCompliantRule(x: NegotiationInput): bool =\n    not(x.advertises_app_data_dictionary) or\n      (x.understands_app_components and x.advertises_app_components and x.understands_safe_aad)"
+    replace: "  pure def negotiationImplementationCompliantRule(x: NegotiationInput): bool =\n    not(x.advertises_app_data_dictionary) or\n      (x.understands_app_components and x.advertises_app_components)"
+
+- mutant_id: MUT-COMP-SUPPORT-01
+  target_model: protocol/component_rules.qnt
+  mutation: "Advertise a component id the client does not support when requested."
+  expected_violating_property: P-COMP-SUPPORT-01
+  expected_counterexample_class: "Client advertises an unsupported component id."
+  must_be_killed: true
+  patches:
+  - search: "  pure def supportAdvertisedUnsupportedRule(x: SupportInput): bool = false"
+    replace: "  pure def supportAdvertisedUnsupportedRule(x: SupportInput): bool =\n    x.advertises_unsupported_choice"
+
+- mutant_id: MUT-COMP-ACTIVATION-01
+  target_model: protocol/component_rules.qnt
+  mutation: "Activate a component without a user or owning-document request."
+  expected_violating_property: P-COMP-ACTIVATION-01
+  expected_counterexample_class: "Component activated without a user or component-document request."
+  must_be_killed: true
+  patches:
+  - search: "  pure def activationWithoutRequestRule(x: ActivationInput): bool = false"
+    replace: "  pure def activationWithoutRequestRule(x: ActivationInput): bool =\n    x.activate_without_request_choice"
+
+- mutant_id: MUT-COMP-COMMON-AUTH-01
+  target_model: protocol/component_rules.qnt
+  mutation: "Allow removal of required GroupContext state while its component remains required."
+  expected_violating_property: P-COMP-COMMON-AUTH-01
+  expected_counterexample_class: "Required GroupContext state removed while its component remains required."
+  must_be_killed: true
+  patches:
+  - search: "  pure def commonRequiredRemovalAllowedRule(x: CommonAuthInput): bool =\n    not(x.remove_required_component and x.component_stays_required)"
+    replace: "  pure def commonRequiredRemovalAllowedRule(x: CommonAuthInput): bool =\n    true"
+
+- mutant_id: MUT-COMP-DIFF-01
+  target_model: protocol/component_rules.qnt
+  mutation: "Accept a diff-style update rule whose result depends on operation order."
+  expected_violating_property: P-COMP-DIFF-01
+  expected_counterexample_class: "Diff-style update result depends on operation order."
+  must_be_killed: true
+  patches:
+  - search: "  pure def diffOrderIndependentRule(x: DiffRuleInput): bool =\n    not(x.diff_style) or x.result_first_order == x.result_second_order"
+    replace: "  pure def diffOrderIndependentRule(x: DiffRuleInput): bool =\n    true"
+
+- mutant_id: MUT-COMP-INDEP-01
+  target_model: protocol/component_rules.qnt
+  mutation: "Stop treating random-number reads as a forbidden update-rule input."
+  expected_violating_property: P-COMP-INDEP-01
+  expected_counterexample_class: "Update rule reads random numbers and is still treated as allowed."
+  must_be_killed: true
+  patches:
+  - search: "  pure def updateIndepForbiddenRule(x: UpdateIndepInput): bool =\n    x.reads_wall_clock or x.reads_transport_state or x.reads_random or\n      x.reads_local_ui or x.reads_local_storage_order"
+    replace: "  pure def updateIndepForbiddenRule(x: UpdateIndepInput): bool =\n    x.reads_wall_clock or x.reads_transport_state or\n      x.reads_local_ui or x.reads_local_storage_order"
+
+- mutant_id: MUT-COMP-UPDATE-FORM-01
+  target_model: protocol/component_rules.qnt
+  mutation: "Accept an invalid inline AppDataUpdate proposal."
+  expected_violating_property: P-COMP-UPDATE-FORM-01
+  expected_counterexample_class: "Invalid inline AppDataUpdate proposal accepted."
+  must_be_killed: true
+  patches:
+  - search: "  pure def updateFormAcceptedRule(x: UpdateFormInput): bool =\n    if (x.form == \"inline\") x.otherwise_valid"
+    replace: "  pure def updateFormAcceptedRule(x: UpdateFormInput): bool =\n    if (x.form == \"inline\") true"
+
+- mutant_id: MUT-COMP-REMOVE-01
+  target_model: protocol/component_rules.qnt
+  mutation: "Stop rejecting removal of component 0x0001."
+  expected_violating_property: P-COMP-REMOVE-01
+  expected_counterexample_class: "Removal of 0x0001 is not rejected."
+  must_be_killed: true
+  patches:
+  - search: "  pure def removalSpecial0x0001RejectedRule(x: RemovalRuleInput): bool =\n    x.component_id == \"0x0001\" and x.removes_groupcontext_entry"
+    replace: "  pure def removalSpecial0x0001RejectedRule(x: RemovalRuleInput): bool =\n    false"
+
+- mutant_id: MUT-COMP-DETERM-01
+  target_model: protocol/component_rules.qnt
+  mutation: "Make the component-check outcome depend on locally installed features."
+  expected_violating_property: P-COMP-DETERM-01
+  expected_counterexample_class: "Component-check outcomes for the same authenticated state diverge by locally installed features."
+  must_be_killed: true
+  patches:
+  - search: "  pure def checkAgreementOutcomeRule(x: CheckAgreementInput): int =\n    x.state_digest * 3 + 1"
+    replace: "  pure def checkAgreementOutcomeRule(x: CheckAgreementInput): int =\n    x.state_digest * 3 + x.installed_features"
+
+- mutant_id: MUT-COMP-SPECIAL-ID-01
+  target_model: protocol/component_rules.qnt
+  mutation: "Accept requirements for forbidden or never-required component ids."
+  expected_violating_property: P-COMP-SPECIAL-ID-01
+  expected_counterexample_class: "Requirement for a forbidden component id such as 0x8013 or 0x8014 is accepted."
+  must_be_killed: true
+  patches:
+  - search: "  pure def specialForbiddenRequirementRule(x: SpecialIdInput): bool =\n    x.operation == \"requirement\" and\n      (x.component_id == \"0x0000\" or x.component_id == \"0x0003\" or\n       x.component_id == \"0x0005\" or x.component_id == \"0x800a\" or\n       x.component_id == \"0x0004\" or x.component_id == \"0x8013\" or\n       x.component_id == \"0x8014\")"
+    replace: "  pure def specialForbiddenRequirementRule(x: SpecialIdInput): bool =\n    false"
+
+- mutant_id: MUT-COMP-OPAQUE-01
+  target_model: protocol/component_rules.qnt
+  mutation: "Invalidate an object because an opaque entry mismatches its placement or advertisement."
+  expected_violating_property: P-COMP-OPAQUE-01
+  expected_counterexample_class: "Opaque entry placement and advertisement mismatch alone invalidate an otherwise valid object."
+  must_be_killed: true
+  patches:
+  - search: "  pure def opaqueObjectValidRule(x: OpaqueHandlingInput): bool =\n    not(x.other_validation_failure)"
+    replace: "  pure def opaqueObjectValidRule(x: OpaqueHandlingInput): bool =\n    not(x.other_validation_failure or x.placement_mismatch or\n      x.contents_mismatch_advert)"
+
+- mutant_id: MUT-COMP-OPAQUE-USE-01
+  target_model: protocol/component_rules.qnt
+  mutation: "Use optional data without checking that it is valid under its owning rules."
+  expected_violating_property: P-COMP-OPAQUE-USE-01
+  expected_counterexample_class: "Invalid optional data is permitted for use."
+  must_be_killed: true
+  patches:
+  - search: "  pure def optionalUsePermittedRule(x: OptionalUseInput): bool =\n    x.use_requested and optionalValidatedBeforeUseRule(x) and\n      x.optional_data_valid_under_owning_rules"
+    replace: "  pure def optionalUsePermittedRule(x: OptionalUseInput): bool =\n    x.use_requested"
+
+- mutant_id: MUT-COMP-OPAQUE-UPDATE-01
+  target_model: protocol/component_rules.qnt
+  mutation: "Allow GroupContextExtensions to change the dictionary while app_data_update is required (base-success and dictionary-changed rules ignore the requirement)."
+  expected_violating_property: P-COMP-OPAQUE-UPDATE-01
+  expected_counterexample_class: "Dictionary change via GroupContextExtensions accepted while AppDataUpdate is required."
+  must_be_killed: true
+  patches:
+  - search: "  pure def opaqueUpdateBaseSuccessRule(x: OpaqueUpdateInput): bool =\n    if (x.operation == \"update\") true\n    else if (x.operation == \"remove\") x.entry_present\n    else if (x.operation == \"group_context_extensions\")\n      not(x.app_data_update_required and x.dictionary_change_attempt)\n    else false"
+    replace: "  pure def opaqueUpdateBaseSuccessRule(x: OpaqueUpdateInput): bool =\n    if (x.operation == \"update\") true\n    else if (x.operation == \"remove\") x.entry_present\n    else if (x.operation == \"group_context_extensions\") true\n    else false"
+  - search: "  pure def opaqueUpdateDictionaryChangedRule(x: OpaqueUpdateInput): bool =\n    if (x.operation == \"group_context_extensions\")\n      x.dictionary_change_attempt and not(x.app_data_update_required)\n    else false"
+    replace: "  pure def opaqueUpdateDictionaryChangedRule(x: OpaqueUpdateInput): bool =\n    if (x.operation == \"group_context_extensions\")\n      x.dictionary_change_attempt\n    else false"
+
+- mutant_id: MUT-COMP-CONF-ACTIVATION-01
+  target_model: protocol/component_rules.qnt
+  mutation: "Accept a subsequent update under a 0x800d id after activation."
+  expected_violating_property: P-COMP-CONF-ACTIVATION-01
+  expected_counterexample_class: "Subsequent update under 0x800d accepted after activation."
+  must_be_killed: true
+  patches:
+  - search: "  pure def confActivationSubsequentUpdateAcceptedRule(x: ConfActivationInput): bool = false"
+    replace: "  pure def confActivationSubsequentUpdateAcceptedRule(x: ConfActivationInput): bool =\n    x.subsequent_update_attempt"
+
+- mutant_id: MUT-COMP-CONF-WRAPKEY-01
+  target_model: protocol/component_rules.qnt
+  mutation: "Let a supporting inviter accept a 0x8014 wrap-key candidate carrying one byte 00."
+  expected_violating_property: P-COMP-CONF-WRAPKEY-01
+  expected_counterexample_class: "Supporting inviter accepts a malformed one-byte 0x8014 wrap key as candidate."
+  must_be_killed: true
+  patches:
+  - search: "  pure def confWrapKeyCandidateAcceptedRule(x: ConfWrapKeyInput): bool =\n    x.candidate_otherwise_valid and\n      not(x.supporting_inviter and x.advertises_0x8014 and x.wrap_key_one_byte_00)"
+    replace: "  pure def confWrapKeyCandidateAcceptedRule(x: ConfWrapKeyInput): bool =\n    x.candidate_otherwise_valid"
+
+- mutant_id: MUT-COMP-REQUIRED-SET-01
+  target_model: protocol/component_rules.qnt
+  mutation: "Drop the requirement for at least one account identity proof component."
+  expected_violating_property: P-COMP-REQUIRED-SET-01
+  expected_counterexample_class: "Required-component set without any account identity proof component treated as compliant."
+  must_be_killed: true
+  patches:
+  - search: "  pure def requiredSetCompliantRule(x: RequiredSetInput): bool =\n    x.requires_admin_policy and\n      (x.requires_identity_proof_v2 or x.requires_identity_proof_v3) and"
+    replace: "  pure def requiredSetCompliantRule(x: RequiredSetInput): bool =\n    x.requires_admin_policy and\n      true and"
+
+- mutant_id: MUT-ADMIN-STATE-01
+  target_model: protocol/component_rules.qnt
+  mutation: "Accept a Commit omitting required component 0x8003 from resulting app_components."
+  expected_violating_property: P-ADMIN-STATE-01
+  expected_counterexample_class: "Commit omitting required 0x8003 accepted."
+  must_be_killed: true
+  patches:
+  - search: "  pure def adminCommitValidRule(x: AdminStateInput): bool =\n    x.admins_count > 0 and\n      not(x.admin_without_member_leaf or x.omits_component_required or\n        x.removes_dictionary_entry or x.removes_last_leaf_without_policy_update)"
+    replace: "  pure def adminCommitValidRule(x: AdminStateInput): bool =\n    x.admins_count > 0 and\n      not(x.admin_without_member_leaf or\n        x.removes_dictionary_entry or x.removes_last_leaf_without_policy_update)"
+
+- mutant_id: MUT-ADMIN-SELFREMOVE-01
+  target_model: protocol/component_rules.qnt
+  mutation: "Treat every SelfRemove proposal as invalid regardless of sender admin status."
+  expected_violating_property: P-ADMIN-SELFREMOVE-01
+  expected_counterexample_class: "SelfRemove proposal from a non-admin sender is treated as invalid."
+  must_be_killed: true
+  patches:
+  - search: "  pure def adminSelfRemoveProposalInvalidRule(x: AdminSelfRemoveInput): bool =\n    x.self_remove_proposal and x.sender_active_admin_source_epoch"
+    replace: "  pure def adminSelfRemoveProposalInvalidRule(x: AdminSelfRemoveInput): bool =\n    x.self_remove_proposal"
+
+- mutant_id: MUT-ADMIN-GATE-01
+  target_model: protocol/component_rules.qnt
+  mutation: "Allow same-account Add without requiring marmot.group.account-devices.v1 in the candidate parent."
+  expected_violating_property: P-ADMIN-GATE-01
+  expected_counterexample_class: "Member commits own-account Add without the account-devices component required."
+  must_be_killed: true
+  patches:
+  - search: "      x.account_devices_required_in_parent and x.same_account_own_credential"
+    replace: "      x.same_account_own_credential"
+
+- mutant_id: MUT-ADMIN-WELCOME-01
+  target_model: protocol/component_rules.qnt
+  mutation: "Accept an otherwise valid Welcome without an authorized inviter."
+  expected_violating_property: P-ADMIN-WELCOME-01
+  expected_counterexample_class: "Welcome accepted although the admin-policy component is absent or the inviter is unauthorized."
+  must_be_killed: true
+  patches:
+  - search: "  pure def adminWelcomeAcceptedRule(x: AdminWelcomeInput): bool =\n    x.otherwise_valid and adminWelcomeAuthorizedRule(x)"
+    replace: "  pure def adminWelcomeAcceptedRule(x: AdminWelcomeInput): bool =\n    x.otherwise_valid"
+
+- mutant_id: MUT-ADMIN-REMOVE-01
+  target_model: protocol/component_rules.qnt
+  mutation: "Accept a terminal disband Commit whose resulting admin list is not exactly the committer's account."
+  expected_violating_property: P-ADMIN-REMOVE-01
+  expected_counterexample_class: "Terminal disband accepted with resulting admin list not equal to the committer account."
+  must_be_killed: true
+  patches:
+  - search: "  pure def adminTerminalStateValidRule(x: AdminRemovalInput): bool =\n    if (x.scenario == \"terminal_disband\")\n      x.terminal_committer_active_admin and x.resulting_admin_list_equals_committer\n    else true"
+    replace: "  pure def adminTerminalStateValidRule(x: AdminRemovalInput): bool =\n    if (x.scenario == \"terminal_disband\")\n      x.terminal_committer_active_admin\n    else true"
+
+- mutant_id: MUT-LIFE-COMPONENT-01
+  target_model: protocol/component_rules.qnt
+  mutation: "Accept lifecycle enablement when a resulting member leaf does not advertise 0x800c."
+  expected_violating_property: P-LIFE-COMPONENT-01
+  expected_counterexample_class: "Enablement accepted although a host leaf does not advertise support for 0x800c."
+  must_be_killed: true
+  patches:
+  - search: "  pure def lifecycleEnableValidRule(x: LifecycleComponentInput): bool =\n    x.enable_attempt and x.enabler_active_admin and x.adds_active_state and\n      x.adds_required_0x800c and x.all_leaves_advertise_0x800c"
+    replace: "  pure def lifecycleEnableValidRule(x: LifecycleComponentInput): bool =\n    x.enable_attempt and x.enabler_active_admin and x.adds_active_state and\n      x.adds_required_0x800c"

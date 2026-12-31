@@ -91,7 +91,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-ACTIVATION-01
   app-components/README.md#activation@L178-L179/3:
     sentence_sha256: c242d514296c8823db5d4ea02be9942c6096207839caca23a60109095bea1665
     disposition: verified
@@ -100,7 +101,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-ACTIVATION-01
   app-components/README.md#activation@L193-L194/4:
     sentence_sha256: 905d66a5b3d8deb4f94f22cb55195c49ef072b17b11d24a0cd53c9773a67388a
     disposition: out-of-scope
@@ -127,7 +129,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-ACTIVATION-01
   app-components/README.md#activation@L197-L199/6.2:
     sentence_sha256: 2bb863e899c1419df5759b2fdd5536f33c6d9ff614a60ef3f389ed77c5a18cca
     disposition: verified
@@ -136,7 +139,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-ACTIVATION-01
   app-components/README.md#advertising-support@L146-L147/1:
     sentence_sha256: 083e290fec52234c8e94d39a550f8dadeeb9aa1035416df6b350e7544cb0a027
     disposition: verified
@@ -145,7 +149,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-SUPPORT-01
   app-components/README.md#advertising-support@L147-L147/2:
     sentence_sha256: 9c3bea4c4ad3010d95724965eca099d132dcbae518fc69e0ad8724e4119a8b53
     disposition: verified
@@ -164,7 +169,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-SUPPORT-01
   app-components/README.md#advertising-support@L149-L151/4:
     sentence_sha256: 26f1d9009d846941bbf4953b3042ebf517c071a9ada2037c21d111ecc42b305c
     disposition: verified
@@ -173,7 +179,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-SUPPORT-01
   app-components/README.md#advertising-support@L151-L153/5:
     sentence_sha256: 0f8a8c69003bde19d8e81d9fc092f46942d3455ac253c6027b30812cbb2d77bc
     disposition: verified
@@ -182,7 +189,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-SUPPORT-01
   app-components/README.md#advertising-support@L156-L157/6:
     sentence_sha256: c15d6ed0c6979bf6765972204646831b7242745c955b462de511b86308d751cb
     disposition: verified
@@ -191,7 +199,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-SUPPORT-01
   app-components/README.md#advertising-support@L157-L159/7:
     sentence_sha256: e7af7e0ace46dbdec72f4902f67467540a3dc97eb284965250eab251498a41da
     disposition: out-of-scope
@@ -245,7 +254,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-COMMON-AUTH-01
   app-components/README.md#common-rules@L247-L247/5:
     sentence_sha256: 2e42cb5dab49e72d7fa5fe546ac00be195792eebbfda697d25a45d550a43b599
     disposition: verified
@@ -254,7 +264,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-COMMON-AUTH-01
   app-components/README.md#common-rules@L249-L251/6:
     sentence_sha256: adff388fdac47a797eb4c059cb5fd8c561a2b4a4e14c791e8229e56ee19596d7
     disposition: tested
@@ -303,7 +314,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-OPAQUE-UPDATE-01
   app-components/README.md#conformance-cases@L402-L402/4:
     sentence_sha256: fe188e729e0d0e2dbf3829abe33acd7dfc1de49b21c5e81b16f6b167d96151fb
     disposition: tested
@@ -342,7 +354,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-SPECIAL-ID-01
   app-components/README.md#conformance-cases@L407-L407/8:
     sentence_sha256: 7b2aa36a4bc0eccf05206d4b7ecbbaff96dfe12b919b23ae9fb7b7df1b3cbeeb
     disposition: verified
@@ -351,7 +364,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-CONF-ACTIVATION-01
   app-components/README.md#conformance-cases@L408-L408/9:
     sentence_sha256: 40395e1a18fad50ae4e27f5aa750a97eb96da9834ab25d3512ce07d206029323
     disposition: verified
@@ -360,7 +374,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-CONF-ACTIVATION-01
   app-components/README.md#conformance-cases@L409-L410/10:
     sentence_sha256: 4e371d1179aeb128a79aa54282c74359a13eb46775b35f9a49e89c8fbcd17e81
     disposition: verified
@@ -369,7 +384,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-CONF-WRAPKEY-01
   app-components/README.md#current-marmot-components@L446-L447/1:
     sentence_sha256: e5091cf0f47bbcba7d9f80fe2150267f7c759d5248feee475fe2c5196e324eed
     disposition: out-of-scope
@@ -441,7 +457,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-REMOVE-01
   app-components/README.md#groupcontext-removal@L310-L312/2:
     sentence_sha256: 1db62695679604da05f51e1850de27129788703184fd657bb5fbd579d0b3f649
     disposition: verified
@@ -450,7 +467,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-REMOVE-01
   app-components/README.md#groupcontext-update-processing@L261-L262/1:
     sentence_sha256: 6c026c97a8cb7f2beb77a306e9c521829350ece1002113c13f600ba9a8e866fe
     disposition: verified
@@ -459,7 +477,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-DET-01
   app-components/README.md#groupcontext-update-processing@L274-L275/2:
     sentence_sha256: 1659c6acb27bb36b6330191354a396c2850eecfc2a951a66b611774e3b617136
     disposition: out-of-scope
@@ -477,7 +496,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-DIFF-01
   app-components/README.md#groupcontext-update-processing@L278-L278/3:
     sentence_sha256: 3f3dd659ee4554a0a6e157ad82df6a4cc70a7e56b3be42f786a03db545233d34
     disposition: verified
@@ -496,7 +516,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-INDEP-01
   app-components/README.md#groupcontext-update-processing@L281-L281/5:
     sentence_sha256: c20058393c1c179194db3e5c9acf4440d2dae7276b5b2144fcc81512519ac587
     disposition: verified
@@ -505,7 +526,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-UPDATE-FORM-01
   app-components/README.md#negotiation@L113-L114/1:
     sentence_sha256: 7d979ad87ab65f6bdaad578ad467f3047f7a80ee315bd3229cbaad058efc90df
     disposition: verified
@@ -514,7 +536,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-NEGOTIATION-01
   app-components/README.md#negotiation@L113-L114/1.2:
     sentence_sha256: 7d979ad87ab65f6bdaad578ad467f3047f7a80ee315bd3229cbaad058efc90df
     disposition: verified
@@ -523,7 +546,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-NEGOTIATION-01
   app-components/README.md#negotiation@L118-L119/2:
     sentence_sha256: 7a36f32ca9f37193ebda70c1c05f095a4ef1883e0099b41d3b75e2de9ddad185
     disposition: out-of-scope
@@ -551,7 +575,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-NEGOTIATION-01
   app-components/README.md#negotiation@L123-L124/4.2:
     sentence_sha256: e628a1f2fae5e868a0a284e29b03ee5fdde269ea4ba98cf49dee5c574789d525
     disposition: verified
@@ -560,7 +585,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-NEGOTIATION-01
   app-components/README.md#negotiation@L128-L129/5:
     sentence_sha256: cb6e1c35b35356ef860fba339d309cd64163b26fb5ac19ccd02f43fa13f53c04
     disposition: verified
@@ -569,7 +595,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-NEGOTIATION-01
   app-components/README.md#opaque-groupcontext-updates@L374-L374/1:
     sentence_sha256: d73fb9d92c88393ccd9dc2de58d5537cd57d903ac9f6b1bfb0b1d420f4113079
     disposition: verified
@@ -578,7 +605,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-COMMON-AUTH-01
   app-components/README.md#opaque-groupcontext-updates@L376-L377/2:
     sentence_sha256: aad6d7728f1ed08b164ba89ab42378b63bc273d07ae52e123143b4e2261994c2
     disposition: verified
@@ -587,7 +615,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-OPAQUE-UPDATE-01
   app-components/README.md#opaque-groupcontext-updates@L378-L379/3:
     sentence_sha256: eff092c778cb78629df7d45fa9387bda87a449d9552bf3a24e262fc4afc340e8
     disposition: verified
@@ -596,7 +625,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-OPAQUE-UPDATE-01
   app-components/README.md#opaque-groupcontext-updates@L382-L382/4:
     sentence_sha256: 035a7b458eceeb08841baeccbc5e53a2c86b0654377a5a27afc7f75bd32b680f
     disposition: verified
@@ -605,7 +635,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-OPAQUE-UPDATE-01
   app-components/README.md#opaque-groupcontext-updates@L382-L382/4.2:
     sentence_sha256: 035a7b458eceeb08841baeccbc5e53a2c86b0654377a5a27afc7f75bd32b680f
     disposition: verified
@@ -614,7 +645,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-OPAQUE-UPDATE-01
   app-components/README.md#placement@L104-L105/4:
     sentence_sha256: 1b67bbae5efc0b8884d3b953cccc3674e3473f9113277ef7ddefde52af6cfe98
     disposition: verified
@@ -623,7 +655,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-PLACEMENT-01
   app-components/README.md#placement@L83-L83/1:
     sentence_sha256: a7ff4e898981257e28698e2b0e06f8d8a34601ce7ebd668ab2d3b4dacb0d6765
     disposition: out-of-scope
@@ -659,7 +692,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-REQUIRED-SET-01
   app-components/README.md#resolved-direction@L500-L500/1:
     sentence_sha256: acdbb320a6a4069bb5b8564ce4a4eec51b0c7cc3e4df1e9de13fd68497479ee2
     disposition: out-of-scope
@@ -677,7 +711,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-REQUIRED-SET-01
   app-components/README.md#resolved-direction@L503-L503/2:
     sentence_sha256: c949e6df45de6d77320d7ff924302b24c4ff87a045cd07a51ad01dfa6e893006
     disposition: verified
@@ -686,7 +721,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-REQUIRED-SET-01
   app-components/README.md#resolved-direction@L503-L504/6:
     sentence_sha256: 5be30387c4871d5f69ad2971e0940ca0ea49a73b5398b791738de76ac2217106
     disposition: out-of-scope
@@ -704,7 +740,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-UPDATE-FORM-01
   app-components/README.md#telling-users-what-activation-waits-on@L204-L204/1:
     sentence_sha256: fa233985fe0d7edc29c6d058c787e29a4d13869ba15bbd32065892a569cac86d
     disposition: out-of-scope
@@ -767,7 +804,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-DETERM-01
   app-components/README.md#which-rules-apply@L325-L326/2:
     sentence_sha256: 6581d02eaf687d1a2547f27ca1937388cd4bfa9320a53e98b8b3cc014f284e19
     disposition: verified
@@ -776,7 +814,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-DETERM-01
   app-components/README.md#which-rules-apply@L330-L330/12:
     sentence_sha256: 9d89d60cddcb65a82a0d85066c9a1b1dec4d80aec2f9750989f0ba8f05330f10
     disposition: verified
@@ -785,7 +824,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-SPECIAL-ID-01
   app-components/README.md#which-rules-apply@L330-L330/13:
     sentence_sha256: e35889e71a5c975f0239bf15050acb4af6c873dded636b164bcaca7882657bf3
     disposition: verified
@@ -794,7 +834,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-REMOVE-01
   app-components/README.md#which-rules-apply@L331-L331/14:
     sentence_sha256: be099e7da37ad80c562632a04f88ff2b851091b4df52dfdad94e3570cf53a1bd
     disposition: verified
@@ -803,7 +844,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-SPECIAL-ID-01
   app-components/README.md#which-rules-apply@L332-L332/15:
     sentence_sha256: fad805aeaacb6becfa0ebe039f80952f8603fad1a0cba27473eba14776a3116a
     disposition: verified
@@ -812,7 +854,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-SPECIAL-ID-01
   app-components/README.md#which-rules-apply@L343-L343/3:
     sentence_sha256: e0f21b8cf339088db531889d026c274e7c6b7b910aeeb602e73594cc9aee4709
     disposition: tested
@@ -861,7 +904,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-SPECIAL-ID-01
   app-components/README.md#which-rules-apply@L352-L352/17:
     sentence_sha256: af3f18a251eefd543637e4c58061fa57fe62b530bafe0fb31ae91be88f4856e9
     disposition: out-of-scope
@@ -889,7 +933,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-OPAQUE-01
   app-components/README.md#which-rules-apply@L356-L357/8:
     sentence_sha256: 70ff5e892c824935dbfa5bdcdcde1ca7b0a08b0dde4786ebbc7d7a70e3369db7
     disposition: verified
@@ -898,7 +943,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-OPAQUE-01
   app-components/README.md#which-rules-apply@L358-L359/9:
     sentence_sha256: 43c23f7f018e9f5a98e0f424a6696e0a0e21e00d922151538c13fb8e9af5d5be
     disposition: verified
@@ -907,7 +953,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-OPAQUE-01
   app-components/README.md#which-rules-apply@L362-L363/10:
     sentence_sha256: 7e77215afb64f24d5acac0ce3d3c8e2d2ae8a7ec69eefb27d73ab403ea2b5acb
     disposition: verified
@@ -916,7 +963,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-OPAQUE-USE-01
   app-components/README.md#which-rules-apply@L364-L364/11:
     sentence_sha256: a2e59c56178b351de050d1dc5dec94d89a202ed8082334984544f110aacef562
     disposition: verified
@@ -925,7 +973,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-COMP-OPAQUE-01
   app-components/account-devices-v1.md#activation-in-an-existing-group@L186-L187/1:
     sentence_sha256: 342d56ea96ba6b2e44d51a6bfd29a54de4a66fb1076078bd3ae6608051d95f3f
     disposition: verified
@@ -1516,7 +1565,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-ADMIN-STATE-01
   app-components/admin-policy-v1.md#active-admins@L43-L46/3:
     sentence_sha256: 083334b9f8931c58f776534fcce82979c01e6c1e998e4222033b97ac7b7b10c6
     disposition: verified
@@ -1525,7 +1575,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-ADMIN-SELFREMOVE-01
   app-components/admin-policy-v1.md#admin-gated-actions@L100-L100/5:
     sentence_sha256: c9d626afe242a78ac2dc933c6079e1dc31400bea797aed704b29ab4a05db8639
     disposition: verified
@@ -1534,7 +1585,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-ADMIN-GATE-01
   app-components/admin-policy-v1.md#admin-gated-actions@L110-L113/1:
     sentence_sha256: 760f603d41be15e26381eb806fa24165bd01c797fba8155f1bf1bc23ebeba070
     disposition: verified
@@ -1543,7 +1595,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-ADMIN-GATE-01
   app-components/admin-policy-v1.md#admin-gated-actions@L119-L122/6:
     sentence_sha256: 4e6c01ce306daa28a790f69b8296e76a1dc6279adc98abc9cc3ad2d4b6f526fc
     disposition: verified
@@ -1552,7 +1605,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-ADMIN-WELCOME-01
   app-components/admin-policy-v1.md#admin-gated-actions@L122-L123/7:
     sentence_sha256: 60c7a15ba4d8aad735a9c0ea0215608e92e58b84c51138b11b8cc0ec01788353
     disposition: verified
@@ -1561,7 +1615,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-ADMIN-WELCOME-01
   app-components/admin-policy-v1.md#admin-gated-actions@L129-L129/2:
     sentence_sha256: 13b885486e405b9575aec55ef88cbae1930600c5436ad9d6aef1bc9c2b8f7340
     disposition: verified
@@ -1570,7 +1625,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-ADMIN-GATE-01
   app-components/admin-policy-v1.md#admin-gated-actions@L130-L130/8:
     sentence_sha256: f8d3d765487e86e83061d1d8ed64ba996190cc8beca4f78af8c22bedb6c1b66f
     disposition: verified
@@ -1579,7 +1635,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-ADMIN-GATE-01
   app-components/admin-policy-v1.md#admin-gated-actions@L133-L133/3:
     sentence_sha256: df3a6b01d494b72c7d05a205cd95a3d74ea8b048f0915144a995a9119c3afb3b
     disposition: verified
@@ -1588,7 +1645,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-ADMIN-GATE-01
   app-components/admin-policy-v1.md#admin-gated-actions@L134-L134/4:
     sentence_sha256: 8188d2c15edb7963e38345f6a9a07a459966cf788df8152d4a82ae1f35285294
     disposition: verified
@@ -1607,7 +1665,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-ADMIN-GATE-01
   app-components/admin-policy-v1.md#authorization@L86-L86/2:
     sentence_sha256: fe4e80e249e14f178087f80c07e635eb3a02881aa404b7282f81beb575b0945f
     disposition: verified
@@ -1626,7 +1685,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-ADMIN-REMOVE-01
   app-components/admin-policy-v1.md#removal@L148-L149/4:
     sentence_sha256: 92770dee0ee4404edcd4486cba4f92c0ca11fb1c6ba5d9fa3ca7c3f91c6c03b4
     disposition: verified
@@ -1635,7 +1695,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-ADMIN-REMOVE-01
   app-components/admin-policy-v1.md#removal@L149-L150/5:
     sentence_sha256: 347221fb8050c80757501a123c448638de937918d51ee8070736b1345258f71c
     disposition: verified
@@ -1644,7 +1705,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-ADMIN-REMOVE-01
   app-components/admin-policy-v1.md#removal@L154-L157/2:
     sentence_sha256: a213919ea60a0f10aaa40ca51a5d42f887e91bfa48594d870989945b8e2a4007
     disposition: verified
@@ -1653,7 +1715,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-ADMIN-REMOVE-01
   app-components/admin-policy-v1.md#removal@L161-L163/3:
     sentence_sha256: 8677f68778919f7f6dbe05bdc49d1175307858cfcb0ea80a7db3df68e972a1d6
     disposition: verified
@@ -1662,7 +1725,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-ADMIN-REMOVE-01
   app-components/admin-policy-v1.md#validation@L72-L73/1:
     sentence_sha256: 93e3d3ae4818bf2020386f2b90fac17fb96b4a99ef68815d802854e848dbaa53
     disposition: verified
@@ -1671,7 +1735,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-ADMIN-STATE-01
   app-components/admin-policy-v1.md#validation@L78-L80/2:
     sentence_sha256: 3b8a4d7bebfa0af4c0c7a5016a93b999c75e24309e8af4d8ddd61ff3913bc1bd
     disposition: verified
@@ -1680,7 +1745,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-ADMIN-STATE-01
   app-components/agent-text-stream-quic-v1.md#authorization@L179-L179/1:
     sentence_sha256: 744ba8838045ef6691605f2a0de1b8d91e221ba537163807fef48e6f3a12c8a7
     disposition: verified
@@ -2378,7 +2444,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-LIFE-COMPONENT-01
   app-components/group-lifecycle-v1.md#enablement-for-existing-groups@L39-L40/1.2:
     sentence_sha256: 13307fc47409f3507dd222e5363d25501805f2f1fab19f392d801135af6c5ab9
     disposition: verified
@@ -2387,7 +2454,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-LIFE-COMPONENT-01
   app-components/group-lifecycle-v1.md#enablement-for-existing-groups@L43-L43/2:
     sentence_sha256: 169f3ae8b8f2de49ac8575e42ad7cdb7aa2f39a4a222987ef88cd45134f099db
     disposition: verified
@@ -2396,7 +2464,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-LIFE-COMPONENT-01
   app-components/group-lifecycle-v1.md#enablement-for-existing-groups@L52-L53/3:
     sentence_sha256: 6dccfd2c165682acc7bcc5e3f02b417659870f2ef91a7d45de59998f2878b23b
     disposition: verified
@@ -2416,7 +2485,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-LIFE-COMPONENT-01
   app-components/group-lifecycle-v1.md#state@L22-L23/1:
     sentence_sha256: 73bc4629eba0528b48b0c93061eab82203908fdbf9c5c918e13f6b54b743ea1c
     disposition: tested

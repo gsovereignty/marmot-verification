@@ -198,6 +198,7 @@ claims:
   obligation_ids:
   - app-components/README.md#activation@L172-L173/1
   - app-components/README.md#advertising-support@L147-L147/2
+  - app-components/README.md#groupcontext-update-processing@L261-L262/1
   - app-components/README.md#groupcontext-update-processing@L278-L278/3
   - app-components/README.md#negotiation@L121-L121/3
   - app-components/README.md#which-rules-apply@L352-L353/6
