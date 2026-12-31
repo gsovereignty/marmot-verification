@@ -22,7 +22,7 @@ counts:
   uncovered_draft: 630
   triaged_normative: 1081
   untriaged_normative: 0
-  verified_owned_by_property: 233
+  verified_owned_by_property: 252
 sentence_count: 1542
 verified_sentence_count: 616
 excluded_non_normative_documents:
@@ -40653,7 +40653,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-INB-OUTCOME-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -40689,7 +40690,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-INB-OUTCOME-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -40724,7 +40726,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-INB-TRANSPORT-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -40759,7 +40762,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-INB-LIVE-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -40793,7 +40797,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-INB-OUTCOME-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -52132,7 +52137,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-INB-OUTCOME-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -52166,7 +52172,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-INB-DUPLICATE-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -52200,7 +52207,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-INB-IDENTITY-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -52234,7 +52242,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-INB-IDENTITY-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -52269,7 +52278,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-INB-DUPLICATE-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -52303,7 +52313,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-INB-CLASSIFY-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -52337,7 +52348,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-INB-CLASSIFY-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -52372,7 +52384,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-INB-TRANSPORT-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -52406,7 +52419,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-INB-TRANSPORT-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -52440,7 +52454,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-INB-RESOURCE-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -52474,7 +52489,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-INB-RESOURCE-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -52510,7 +52526,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-INB-RESOURCE-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -52544,7 +52561,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-INB-RESOURCE-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -52723,7 +52741,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-INB-INVALIDATION-01
   conformance_case_ids: []
   inherited_from: null
   reason: null

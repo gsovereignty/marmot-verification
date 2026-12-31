@@ -1563,3 +1563,84 @@ mutants:
   - search: "  pure def observationActionAllowed(x: ObservationInput): bool =\n    if (x.restart_occurred and not(x.observation_boundary_established))\n      x.choice == \"reemit_same\" or x.choice == \"reexpose\""
     replace: "  pure def observationActionAllowed(x: ObservationInput): bool =\n    if (x.restart_occurred and not(x.observation_boundary_established))\n      true"
 
+- mutant_id: MUT-INB-OUTCOME-01
+  target_model: protocol/inbound.qnt
+  mutation: "Accept malformed input before convergence instead of failing closed with invalid_encoding."
+  expected_violating_property: P-INB-OUTCOME-01
+  expected_counterexample_class: "Malformed input reaches convergence without a pre-convergence rejection category"
+  must_be_killed: true
+  patches:
+  - search: "  pure def outcomePreCategory(x: OutcomeInput): str =\n    if (x.malformed) \"invalid_encoding\"\n    else if (not(x.group_known)) \"unknown_group\""
+    replace: "  pure def outcomePreCategory(x: OutcomeInput): str =\n    if (not(x.group_known)) \"unknown_group\""
+
+- mutant_id: MUT-INB-IDENTITY-01
+  target_model: protocol/inbound.qnt
+  mutation: "Accept a deduplication message id derived from local receive order or local storage identifiers."
+  expected_violating_property: P-INB-IDENTITY-01
+  expected_counterexample_class: "Local-context-based message id accepted as stable for the carried protocol bytes"
+  must_be_killed: true
+  patches:
+  - search: "  pure def identityBasisAllowed(basis: str): bool =\n    basis == \"protocol_bytes\" or basis == \"stable_message_id\""
+    replace: "  pure def identityBasisAllowed(basis: str): bool =\n    true"
+
+- mutant_id: MUT-INB-DUPLICATE-01
+  target_model: protocol/inbound.qnt
+  mutation: "Apply duplicate input instead of deduplicating it before state changes."
+  expected_violating_property: P-INB-DUPLICATE-01
+  expected_counterexample_class: "Duplicate input is applied again and not mapped to the duplicate category"
+  must_be_killed: true
+  patches:
+  - search: "  pure def duplicateShouldDeduplicate(x: DupInput): bool =\n    x.seen_before"
+    replace: "  pure def duplicateShouldDeduplicate(x: DupInput): bool =\n    false"
+
+- mutant_id: MUT-INB-CLASSIFY-01
+  target_model: protocol/inbound.qnt
+  mutation: "Accept malformed input as admitted rather than failing closed."
+  expected_violating_property: P-INB-CLASSIFY-01
+  expected_counterexample_class: "Malformed input admitted to convergence"
+  must_be_killed: true
+  patches:
+  - search: "  pure def classifyOutcome(x: ClassifyInput): str =\n    if (x.malformed) \"invalid_encoding\"\n    else if (x.unsupported_required and x.policy_requires_support)\n      \"unsupported_required_feature\"\n    else \"admitted\""
+    replace: "  pure def classifyOutcome(x: ClassifyInput): str =\n    if (x.unsupported_required and x.policy_requires_support)\n      \"unsupported_required_feature\"\n    else \"admitted\""
+
+- mutant_id: MUT-INB-TRANSPORT-01
+  target_model: protocol/inbound.qnt
+  mutation: "Accept stale, invalid_encoding, or duplicate labels for an undecryptable transport object."
+  expected_violating_property: P-INB-TRANSPORT-01
+  expected_counterexample_class: "Undecryptable transport object mislabeled as stale, invalid encoding, or duplicate"
+  must_be_killed: true
+  patches:
+  - search: "  pure def deferLabelAllowed(x: DeferInput): bool =\n    x.label_choice == \"transport_deferred\""
+    replace: "  pure def deferLabelAllowed(x: DeferInput): bool =\n    true"
+
+- mutant_id: MUT-INB-RESOURCE-01
+  target_model: protocol/inbound.qnt
+  mutation: "Allow refusal variants that mark the object invalid, permanently unreadable, or a terminal duplicate."
+  expected_violating_property: P-INB-RESOURCE-01
+  expected_counterexample_class: "Resource-refused object marked invalid or as a terminal duplicate"
+  must_be_killed: true
+  patches:
+  - search: "  pure def resourceActionAllowed(x: ResourceInput): bool =\n    x.choice == \"retain\" or (x.choice == \"refuse\" and x.bound_exceeded)"
+    replace: "  pure def resourceActionAllowed(x: ResourceInput): bool =\n    x.choice == \"retain\" or x.bound_exceeded"
+
+- mutant_id: MUT-INB-INVALIDATION-01
+  target_model: protocol/inbound.qnt
+  mutation: "Keep a superseded applied commit notification without emitting invalidation."
+  expected_violating_property: P-INB-INVALIDATION-01
+  expected_counterexample_class: "Contradictory group-state notification remains visible after superseding commit"
+  must_be_killed: true
+  patches:
+  - search: "  pure def invalidationAllowed(x: InvalidationInput): bool =\n    not(x.supersedes_previously_applied) or x.choice == \"invalidate\""
+    replace: "  pure def invalidationAllowed(x: InvalidationInput): bool =\n    true"
+
+- mutant_id: MUT-INB-LIVE-01
+  target_model: protocol/inbound.qnt
+  mutation: "Change a current disposition without missing state arrival or a later pass selecting a different branch."
+  expected_violating_property: P-INB-LIVE-01
+  expected_counterexample_class: "Disposition changes without an allowed convergence trigger"
+  must_be_killed: true
+  patches:
+  - search: "  pure def liveChangeAllowed(x: LiveInput): bool =\n    x.trigger == \"missing_state_arrives\" or x.trigger == \"later_pass_selects_branch\""
+    replace: "  pure def liveChangeAllowed(x: LiveInput): bool =\n    true"
+
+

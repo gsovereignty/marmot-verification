@@ -105,4 +105,10 @@ assumptions:
     scope: "Recoverable fact retention/release, restart equivalence/convergence/blocking, publish and convergence interruption boundaries, missing/corrupt material handling, derived reconstruction, and application-effect identity/deduplication/re-exposure after restart; bounded simulation only."
     justification: "Covers every verified clause in protocol-core/durability.md L23-L220 over finite templates and 21 random action branches plus crash/restart transitions; persistence and physical write mechanisms are abstracted."
     owner: spec-model-author
+  - assumption_id: A-INBOUND-OUTCOMES
+    description: "Inbound outcome categories/dispositions, message identity bases and local context fields, deduplication flags, classification failure flags, transport context/retry/label choices, resource refusal and synchronization flags, invalidation visibility and live disposition transition templates are symbolic; MLS byte parsing, cryptographic authentication, transport decryption and relay bindings are abstracted."
+    scope: "Inbound processing shape/outcome categories, message identity and deduplication, malformed/unsupported classification, transport-deferred retry and unclassified-object labels, resource refusal, superseded-commit invalidation and live disposition transitions; bounded simulation only."
+    justification: "Covers every verified clause in protocol-core/inbound-processing.md L13-L139 and foundation/errors.md L11-L86 over finite templates and 8 recorded-result event branches alongside 4 legacy classification branches; cryptographic and transport mechanisms are abstracted."
+    owner: spec-model-author
+
 

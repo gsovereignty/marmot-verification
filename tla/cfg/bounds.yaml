@@ -109,8 +109,18 @@ models:
     - P-INB-AUTH-01
     - P-INB-DEFER-01
     - P-INB-STALE-01
-    abstraction_soundness_note: Finite arrival-order and commit-category slice; sources and parents drawn from bounded
-      finite commits.
+    - P-INB-OUTCOME-01
+    - P-INB-IDENTITY-01
+    - P-INB-DUPLICATE-01
+    - P-INB-CLASSIFY-01
+    - P-INB-TRANSPORT-01
+    - P-INB-RESOURCE-01
+    - P-INB-INVALIDATION-01
+    - P-INB-LIVE-01
+    abstraction_soundness_note: Finite arrival-order and commit-category slice plus event-template slice for inbound
+      outcomes/categories, message identity and deduplication, malformed/unsupported fail-closed admission,
+      transport-deferred retry and labels, resource refusal, superseded-commit invalidation and live dispositions;
+      sources and parents drawn from bounded finite commits, MLS bytes and transport bindings abstracted.
   convergence:
     slice: M2
     model: protocol/convergence.qnt

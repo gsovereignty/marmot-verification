@@ -717,3 +717,54 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
 - 432 `verified` normative obligations still have no owning property (area 5
   continues with inbound-processing/errors, then member-departure and the remaining
   convergence/encoding/component/feature/transport areas).
+
+### Work item 7: inbound processing and error outcomes
+
+**Changes**
+
+- Extended `protocol/inbound.qnt` with an event-sourced inbound-processing and
+  error-outcome slice merged into the existing state record (legacy generative
+  classification actions and witnesses remain intact): processing-shape outcomes and
+  category vocabulary, message identity and local-context independence, deduplication
+  before state application, malformed/policy-unsupported fail-closed classification,
+  transport-deferred retry/suppression and label restrictions, resource-refusal
+  synchronization and non-duplicate/non-invalid claims, superseded-commit
+  invalidation and live disposition transitions.
+- Added 8 properties (`P-INB-OUTCOME-01`, `P-INB-IDENTITY-01`,
+  `P-INB-DUPLICATE-01`, `P-INB-CLASSIFY-01`, `P-INB-TRANSPORT-01`,
+  `P-INB-RESOURCE-01`, `P-INB-INVALIDATION-01`, `P-INB-LIVE-01`) to
+  `properties/inbound_properties.qnt` covering all 19 verified obligations of
+  `protocol-core/inbound-processing.md` (14) and `foundation/errors.md` (5), with
+  independent expected-rule helpers, non-vacuity predicates and witness runs.
+- Added assumption `A-INBOUND-OUTCOMES` with upstream citations; updated the
+  `inbound` bounds entry with the 8 new property ids and abstraction soundness note
+  and regenerated `tla/generated/inbound.tla`.
+- Attached all 19 verified obligations in `spec/obligations-triage.yaml`;
+  regenerated `spec/obligations.yaml`, `spec/properties.yaml` ownership and
+  `spec/claims.yaml`.
+- Added 8 mutants (`MUT-INB-*`) to `spec/mutant-targets.yaml`.
+
+**Validation state**
+
+- `quint typecheck` passed for the model and property module; all 11 witness runs
+  (3 legacy + 8 new) pass.
+- `generate_spec_artifacts.py`: verified obligations 665, owned by property 252
+  (was 233; +19), normative uncovered 0.
+- `property_checks.py --json`: ok, 0 errors (173 properties, 169 active, 172 mutants,
+  35 negative controls). `validate_bounds.py --json`: ok, 17 models, 170 mapped
+  properties. `model_typecheck.py --json`: ok.
+- `generate_tla.py --write/--check`: 17/17 generated, no drift.
+  `generate_scenarios.py --check` / `generate_regressions.py --check`: no drift.
+- Bounded simulation (`quint run --max-samples 2000 --max-steps 20`, seeds 7, 11,
+  20261231) over all 11 inbound properties and their 11 non-vacuity predicates: 66
+  predicate/seed runs, 0 property violations, 0 unreached non-vacuity predicates.
+- `mutation_gate.py --json --jobs 8 --timeout 60`: passed, all 172 mutants killed
+  (170 property mutants + 2 model-repair controls), 0 survived. Full
+  `invariant_checks.py` is re-run at the Phase 3 exit gate and as part of the final
+  verify.
+
+**Not done in this work item**
+
+- 413 `verified` normative obligations still have no owning property (area 6
+  continues with member-departure, then the remaining convergence/retained-history,
+  encoding/component/feature/transport areas).

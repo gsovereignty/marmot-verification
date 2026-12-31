@@ -6371,3 +6371,371 @@ properties:
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
+- property_id: P-INB-OUTCOME-01
+  title: Every inbound input yields one rejection category or convergence disposition and visible output only on state change
+  kind: safety
+  statement_formal: 'Each recovered inbound input produces exactly one protocol outcome: a pre-convergence rejection category
+    with no convergence disposition for malformed, unknown-group, duplicate, own-echo, wrong-recipient, unsupported-required-feature,
+    or branch-independent signature failures, or one of accepted/deferred/stale/invalidated; state notifications and delivered
+    payload outputs are emitted only for accepted input whose canonical state or delivered payload changed, stale/deferred
+    outcomes carry a category from the pinned vocabulary, and no input that fails closed produces application content (protocol-core/inbound-processing.md
+    L13-L21; foundation/errors.md L11, L46-L50, L85-L86).'
+  owning_obligation_ids:
+  - foundation/errors.md#dispositions@L46-L50/4
+  - foundation/errors.md#dispositions@L85-L86/3
+  - foundation/errors.md#input-categories@L11-L11/1
+  - protocol-core/inbound-processing.md#processing-shape@L13-L21/1
+  model: protocol/inbound.qnt
+  property_module: properties/inbound_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_INB_OUTCOME_01
+  nonvacuity_predicate: NV_P_INB_OUTCOME_01
+  nonvacuity_predicates:
+  - NV_P_INB_OUTCOME_01
+  witness_run: PropertyWitness_P_INB_OUTCOME_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - outcome_events
+    - defer_events
+    - resource_events
+    - input_rejection_flags
+    - disposition_choice
+    - reason_category
+    - canonical_changed
+    - payload_accepted
+    - schedules
+    scope: witness
+  assumptions:
+  - A-INBOUND-OUTCOMES
+  negative_control: MUT-INB-OUTCOME-01
+  expected_falsification: An input yields both a rejection category and convergence disposition or neither, emits application
+    output while rejected or non-accepted, or uses a category outside the pinned vocabulary.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for inbound outcome/category classification, message identity and
+      deduplication, malformed/unsupported fail-closed admission, transport-deferred retry and label handling, resource-refusal
+      synchronization, superseded-commit invalidation and live disposition changes, alongside the legacy generative inbound
+      classification model; MLS authentication, bytes, and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-INB-IDENTITY-01
+  title: Deduplication message id is stable for protocol bytes and independent of local context
+  kind: safety
+  statement_formal: The message id used for deduplication is stable for the carried protocol bytes and must not depend on
+    local receive order, transport source order, subscription id, or a local storage identifier; bases derived from local
+    context are rejected (protocol-core/inbound-processing.md L32-L33).
+  owning_obligation_ids:
+  - protocol-core/inbound-processing.md#message-identity@L32-L32/2
+  - protocol-core/inbound-processing.md#message-identity@L32-L33/3
+  model: protocol/inbound.qnt
+  property_module: properties/inbound_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_INB_IDENTITY_01
+  nonvacuity_predicate: NV_P_INB_IDENTITY_01
+  nonvacuity_predicates:
+  - NV_P_INB_IDENTITY_01
+  witness_run: PropertyWitness_P_INB_IDENTITY_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - identity_events
+    - carried_bytes
+    - receive_order
+    - transport_source
+    - subscription_id
+    - storage_id
+    - identity_basis
+    - computed_id
+    - schedules
+    scope: witness
+  assumptions:
+  - A-INBOUND-OUTCOMES
+  negative_control: MUT-INB-IDENTITY-01
+  expected_falsification: Message id is accepted with a local receive-order, transport-source, subscription, or storage basis,
+    or the same carried bytes produce different ids under a valid basis.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for inbound outcome/category classification, message identity and
+      deduplication, malformed/unsupported fail-closed admission, transport-deferred retry and label handling, resource-refusal
+      synchronization, superseded-commit invalidation and live disposition changes, alongside the legacy generative inbound
+      classification model; MLS authentication, bytes, and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-INB-DUPLICATE-01
+  title: Duplicate input is deduplicated before state changes and never applied twice
+  kind: safety
+  statement_formal: A client deduplicates before applying state changes; duplicate input maps to the duplicate category, receives
+    no convergence disposition, and mutates state zero times, while first-seen input is applied at most once (protocol-core/inbound-processing.md
+    L30, L35-L36).
+  owning_obligation_ids:
+  - protocol-core/inbound-processing.md#message-identity@L30-L30/1
+  - protocol-core/inbound-processing.md#message-identity@L35-L36/4
+  model: protocol/inbound.qnt
+  property_module: properties/inbound_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_INB_DUPLICATE_01
+  nonvacuity_predicate: NV_P_INB_DUPLICATE_01
+  nonvacuity_predicates:
+  - NV_P_INB_DUPLICATE_01
+  witness_run: PropertyWitness_P_INB_DUPLICATE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - dup_events
+    - seen_before
+    - apply_requested
+    - category
+    - disposition
+    - applied_count
+    - state_mutations
+    - schedules
+    scope: witness
+  assumptions:
+  - A-INBOUND-OUTCOMES
+  negative_control: MUT-INB-DUPLICATE-01
+  expected_falsification: Duplicate input is applied to state or fails to map to duplicate with no disposition, or first-seen
+    input mutates state more than once.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for inbound outcome/category classification, message identity and
+      deduplication, malformed/unsupported fail-closed admission, transport-deferred retry and label handling, resource-refusal
+      synchronization, superseded-commit invalidation and live disposition changes, alongside the legacy generative inbound
+      classification model; MLS authentication, bytes, and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-INB-CLASSIFY-01
+  title: Malformed and policy-unsupported input fail closed before convergence
+  kind: safety
+  statement_formal: Malformed input fails closed as invalid_encoding and unsupported input fails closed as unsupported_required_feature
+    when the active group policy requires support for that input; otherwise classification admits input to convergence (protocol-core/inbound-processing.md
+    L51-L52).
+  owning_obligation_ids:
+  - protocol-core/inbound-processing.md#classification@L51-L51/1
+  - protocol-core/inbound-processing.md#classification@L51-L52/2
+  model: protocol/inbound.qnt
+  property_module: properties/inbound_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_INB_CLASSIFY_01
+  nonvacuity_predicate: NV_P_INB_CLASSIFY_01
+  nonvacuity_predicates:
+  - NV_P_INB_CLASSIFY_01
+  witness_run: PropertyWitness_P_INB_CLASSIFY_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - classify_events
+    - malformed
+    - unsupported_required
+    - policy_requires_support
+    - outcome
+    - failed_closed
+    - reached_convergence
+    - schedules
+    scope: witness
+  assumptions:
+  - A-INBOUND-OUTCOMES
+  negative_control: MUT-INB-CLASSIFY-01
+  expected_falsification: Malformed input or policy-required unsupported input reaches convergence, or valid input is rejected
+    before convergence.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for inbound outcome/category classification, message identity and
+      deduplication, malformed/unsupported fail-closed admission, transport-deferred retry and label handling, resource-refusal
+      synchronization, superseded-commit invalidation and live disposition changes, alongside the legacy generative inbound
+      classification model; MLS authentication, bytes, and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-INB-TRANSPORT-01
+  title: Transport-deferred objects are retried on context change and never mislabeled
+  kind: safety
+  statement_formal: A retained transport object that cannot yet be decrypted is classified transport_deferred, never stale,
+    invalid_encoding, or duplicate, and is retried whenever the transport decryption context changes in a way that could change
+    the result; suppression is allowed while that context is unchanged (protocol-core/inbound-processing.md L71-L73; foundation/errors.md
+    L70-L72).
+  owning_obligation_ids:
+  - foundation/errors.md#dispositions@L70-L72/1
+  - protocol-core/inbound-processing.md#transport-deferred-input@L71-L72/1
+  - protocol-core/inbound-processing.md#transport-deferred-input@L73-L73/2
+  model: protocol/inbound.qnt
+  property_module: properties/inbound_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_INB_TRANSPORT_01
+  nonvacuity_predicate: NV_P_INB_TRANSPORT_01
+  nonvacuity_predicates:
+  - NV_P_INB_TRANSPORT_01
+  witness_run: PropertyWitness_P_INB_TRANSPORT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - defer_events
+    - retained
+    - decryptable_now
+    - later_context_possible
+    - context_changed
+    - could_change_result
+    - retry_choice
+    - label_choice
+    - schedules
+    scope: witness
+  assumptions:
+  - A-INBOUND-OUTCOMES
+  negative_control: MUT-INB-TRANSPORT-01
+  expected_falsification: A transport-deferred object is mislabeled stale, invalid_encoding, or duplicate, or retry is suppressed
+    when a context change could change the result.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for inbound outcome/category classification, message identity and
+      deduplication, malformed/unsupported fail-closed admission, transport-deferred retry and label handling, resource-refusal
+      synchronization, superseded-commit invalidation and live disposition changes, alongside the legacy generative inbound
+      classification model; MLS authentication, bytes, and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-INB-RESOURCE-01
+  title: Resource-refused objects are not terminal duplicates or synchronized before another delivery
+  kind: safety
+  statement_formal: A client may refuse to retain an unclassified transport object only under a local resource bound, producing
+    category resource_refused with no convergence disposition and no claim that the object is invalid or permanently unreadable;
+    the refused object is not a terminal duplicate and transport history is not claimed synchronized until the binding's recovery
+    rule gives it another delivery opportunity (protocol-core/inbound-processing.md L75-L78).
+  owning_obligation_ids:
+  - protocol-core/inbound-processing.md#transport-deferred-input@L75-L75/3
+  - protocol-core/inbound-processing.md#transport-deferred-input@L75-L76/5
+  - protocol-core/inbound-processing.md#transport-deferred-input@L76-L78/4
+  - protocol-core/inbound-processing.md#transport-deferred-input@L76-L78/4.2
+  model: protocol/inbound.qnt
+  property_module: properties/inbound_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_INB_RESOURCE_01
+  nonvacuity_predicate: NV_P_INB_RESOURCE_01
+  nonvacuity_predicates:
+  - NV_P_INB_RESOURCE_01
+  witness_run: PropertyWitness_P_INB_RESOURCE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - resource_events
+    - bound_exceeded
+    - choice
+    - another_delivery_opportunity
+    - claim_synchronized
+    - permitted
+    - refused
+    - terminal_duplicate
+    - history_synchronized
+    - schedules
+    scope: witness
+  assumptions:
+  - A-INBOUND-OUTCOMES
+  negative_control: MUT-INB-RESOURCE-01
+  expected_falsification: Refusal occurs without a resource bound, marks the object invalid or permanently unreadable or as
+    a terminal duplicate, or claims synchronization before another delivery opportunity.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for inbound outcome/category classification, message identity and
+      deduplication, malformed/unsupported fail-closed admission, transport-deferred retry and label handling, resource-refusal
+      synchronization, superseded-commit invalidation and live disposition changes, alongside the legacy generative inbound
+      classification model; MLS authentication, bytes, and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-INB-INVALIDATION-01
+  title: Superseding a previously applied commit invalidates its notification
+  kind: safety
+  statement_formal: When convergence supersedes a commit the client previously applied, the client emits a group-state-change
+    invalidation naming the superseded commit and withdraws state notifications attributed to that commit, so no contradictory
+    group-state change remains visible (protocol-core/inbound-processing.md L136-L139).
+  owning_obligation_ids:
+  - protocol-core/inbound-processing.md#application-visible-output@L136-L139/1
+  model: protocol/inbound.qnt
+  property_module: properties/inbound_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_INB_INVALIDATION_01
+  nonvacuity_predicate: NV_P_INB_INVALIDATION_01
+  nonvacuity_predicates:
+  - NV_P_INB_INVALIDATION_01
+  witness_run: PropertyWitness_P_INB_INVALIDATION_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - invalidation_events
+    - supersedes_previously_applied
+    - superseded_commit
+    - notification_visible
+    - choice
+    - permitted
+    - invalidation_emitted
+    - named_superseded_commit
+    - notification_withdrawn
+    - schedules
+    scope: witness
+  assumptions:
+  - A-INBOUND-OUTCOMES
+  negative_control: MUT-INB-INVALIDATION-01
+  expected_falsification: A superseded previously applied commit notification is not invalidated or withdrawn, or a contradictory
+    notification remains visible.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for inbound outcome/category classification, message identity and
+      deduplication, malformed/unsupported fail-closed admission, transport-deferred retry and label handling, resource-refusal
+      synchronization, superseded-commit invalidation and live disposition changes, alongside the legacy generative inbound
+      classification model; MLS authentication, bytes, and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-INB-LIVE-01
+  title: Convergence dispositions may change only on allowed triggers and always have one current value
+  kind: safety
+  statement_formal: A convergence disposition is a live classification that may change when missing state arrives or a later
+    pass selects a different canonical branch, but at every point the input has only one current disposition from accepted,
+    deferred, stale, or invalidated (foundation/errors.md L78-L79).
+  owning_obligation_ids:
+  - foundation/errors.md#dispositions@L78-L79/2
+  model: protocol/inbound.qnt
+  property_module: properties/inbound_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_INB_LIVE_01
+  nonvacuity_predicate: NV_P_INB_LIVE_01
+  nonvacuity_predicates:
+  - NV_P_INB_LIVE_01
+  witness_run: PropertyWitness_P_INB_LIVE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - live_events
+    - input_id
+    - old_disposition
+    - trigger
+    - proposed_disposition
+    - changed
+    - current_disposition
+    - active_disposition_count
+    - schedules
+    scope: witness
+  assumptions:
+  - A-INBOUND-OUTCOMES
+  negative_control: MUT-INB-LIVE-01
+  expected_falsification: A disposition changes without missing state arriving or a later branch-selecting pass, or an input
+    has more than one current disposition.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for inbound outcome/category classification, message identity and
+      deduplication, malformed/unsupported fail-closed admission, transport-deferred retry and label handling, resource-refusal
+      synchronization, superseded-commit invalidation and live disposition changes, alongside the legacy generative inbound
+      classification model; MLS authentication, bytes, and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer

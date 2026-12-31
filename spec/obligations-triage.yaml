@@ -4492,7 +4492,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-INB-OUTCOME-01
   foundation/errors.md#dispositions@L70-L72/1:
     sentence_sha256: fc22e0fba1c1be603008e8c22a6c7253b5a967721fa59799144bd0569cf5c118
     disposition: verified
@@ -4501,7 +4502,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-INB-TRANSPORT-01
   foundation/errors.md#dispositions@L78-L79/2:
     sentence_sha256: 8c4f291510c2d125ac3c18404584b28854ccb289491976e7dd9a41ea1ef249ea
     disposition: verified
@@ -4510,7 +4512,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-INB-LIVE-01
   foundation/errors.md#dispositions@L85-L86/3:
     sentence_sha256: 31bffda7564f04cee992d931cddc0eedc2391ddd6ec7878e4ae8e942575ec399
     disposition: verified
@@ -4519,7 +4522,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-INB-OUTCOME-01
   foundation/errors.md#input-categories@L11-L11/1:
     sentence_sha256: f348c511253e7273a51bdfb402c27b7078810a165e810046e55061913cc18ab2
     disposition: verified
@@ -4528,7 +4532,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-INB-OUTCOME-01
   foundation/errors.md#privacy@L134-L135/1:
     sentence_sha256: 1257dc0b05a726b077934b4403f5f42de18d640d320b8ead4f2c2d9600c96d64
     disposition: out-of-scope
@@ -7625,7 +7630,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-INB-INVALIDATION-01
   protocol-core/inbound-processing.md#classification@L51-L51/1:
     sentence_sha256: de581ad2b549c6fd802958818fae248819953531900d83d0abace0eb5b378395
     disposition: verified
@@ -7634,7 +7640,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-INB-CLASSIFY-01
   protocol-core/inbound-processing.md#classification@L51-L52/2:
     sentence_sha256: bca720dd708e93ffc8f34d301dff41d438c3e88d824172fd7b045fd077c36c1b
     disposition: verified
@@ -7643,7 +7650,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-INB-CLASSIFY-01
   protocol-core/inbound-processing.md#deferred-input@L82-L83/1:
     sentence_sha256: 92eda185629326ca439e31655448d44d94a3f287b26d1afddacd89352b4735f5
     disposition: verified
@@ -7682,7 +7690,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-INB-DUPLICATE-01
   protocol-core/inbound-processing.md#message-identity@L32-L32/2:
     sentence_sha256: ecbdc798e95f3c40bce1979f8fab9d6180d80134129bf2c268a0b47f078e20a6
     disposition: verified
@@ -7691,7 +7700,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-INB-IDENTITY-01
   protocol-core/inbound-processing.md#message-identity@L32-L33/3:
     sentence_sha256: 59274df2c63e6e9c6f9f29f63ca1af90d9956de94421704e2f9ceca1394434ef
     disposition: verified
@@ -7700,7 +7710,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-INB-IDENTITY-01
   protocol-core/inbound-processing.md#message-identity@L35-L36/4:
     sentence_sha256: fef0b2ec445bf1e8491b7723cdd9a99ff5110f090c9050c836174ac90a437630
     disposition: verified
@@ -7709,7 +7720,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-INB-DUPLICATE-01
   protocol-core/inbound-processing.md#processing-shape@L13-L21/1:
     sentence_sha256: ada6ccd9fce49069330ed2a4c90fd2d3e45fe94728d3104f170f242103f53f30
     disposition: verified
@@ -7718,7 +7730,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-INB-OUTCOME-01
   protocol-core/inbound-processing.md#stale-input@L109-L109/2:
     sentence_sha256: 3e582cb72457a1edd23e265e036053cd85701d53835aa545d5b1ecdde50e949b
     disposition: verified
@@ -7747,7 +7760,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-INB-TRANSPORT-01
   protocol-core/inbound-processing.md#transport-deferred-input@L73-L73/2:
     sentence_sha256: 8661da339011f2fd06e9ba9475bbfa4ed0dac30c4a83b8ec4dcdfab45795d35d
     disposition: verified
@@ -7756,7 +7770,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-INB-TRANSPORT-01
   protocol-core/inbound-processing.md#transport-deferred-input@L75-L75/3:
     sentence_sha256: 4bd5f70db547ccc9d3a914331050fabefe11c1867f64fdfb87a4ce4e932544d8
     disposition: verified
@@ -7765,7 +7780,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-INB-RESOURCE-01
   protocol-core/inbound-processing.md#transport-deferred-input@L75-L76/5:
     sentence_sha256: 9fdd6d5868766d648f6dffbe6d100f5ec3d283b80dbf507f455f31b38be05dd1
     disposition: verified
@@ -7774,7 +7790,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-INB-RESOURCE-01
   protocol-core/inbound-processing.md#transport-deferred-input@L76-L78/4:
     sentence_sha256: b0782b6c0549a65f2243cfd4c25b103d09f573aa456c3b03e5e978d95954465e
     disposition: verified
@@ -7783,7 +7800,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-INB-RESOURCE-01
   protocol-core/inbound-processing.md#transport-deferred-input@L76-L78/4.2:
     sentence_sha256: b0782b6c0549a65f2243cfd4c25b103d09f573aa456c3b03e5e978d95954465e
     disposition: verified
@@ -7792,7 +7810,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-INB-RESOURCE-01
   protocol-core/joining.md#behavior@L19-L20/1:
     sentence_sha256: 80824411fc970a3ae6b1a33b18453fb869ca2ed4bce292606e637cfdedb2d670
     disposition: verified
