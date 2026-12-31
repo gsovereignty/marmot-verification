@@ -560,6 +560,7 @@ def input_files(root: Path = ROOT):
         "spec-source/features/*.md", "spec-source/transports/*.md",
         "*.md",
         "protocol/*.qnt", "properties/*.qnt", "spec/*.yaml",
+        "lean/*.lean",
         "scripts/*.py", "oracle/spec-ref/*.py", "oracle/variants/*.py",
         "conformance/*.py", "conformance/*.json",
         "conformance/generators/*.py",

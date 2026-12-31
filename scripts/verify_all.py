@@ -218,6 +218,15 @@ def build_property_specs(root: Path):
                                 "explored_states": {}},
                 "ambiguity_id": aid,
             })
+        elif checker == "lean":
+            argv = ["python3", "scripts/run_lean_checks.py", "--json", "--property", pid]
+            specs.append({
+                "check_id": pid, "property": p, "kind": "lean-proof", "argv": argv,
+                "timeout_ms": 180000,
+                "expected_outcome": p.get("expected_outcome") or "passed",
+                "base_bounds": {"constants": {"property_id": pid}, "max_depth": 0,
+                                "explored_states": {}},
+            })
         elif checker in ("implementation-conformance", "reference-oracle-self-test"):
             argv = ["python3", "conformance/run_conformance_tests.py", "--json"]
             specs.append({
@@ -257,6 +266,7 @@ def build_aggregate_specs(root: Path):
         ("CHECK-MUTATION-GATE", "mutation-gate", ["python3", "scripts/mutation_gate.py", "--json", "--jobs", "8", "--timeout", "60"], 1800000),
         ("CHECK-INVARIANTS", "invariant-checks", ["python3", "scripts/invariant_checks.py", "--json", "--jobs", "8"], 2400000),
         ("CHECK-BOUNDED-MODELCHECK", "bounded-modelcheck", ["python3", "scripts/bounded_modelcheck.py", "--json", "--jobs", "4"], 1800000),
+        ("CHECK-LEAN-PROOFS", "lean-proofs", ["python3", "scripts/run_lean_checks.py", "--json"], 600000),
         ("CHECK-TLA-DRIFT", "tla-drift", ["python3", "scripts/generate_tla.py", "--check", "--json"], 300000),
     ]
     specs = []
@@ -497,6 +507,39 @@ def execute_check(root: Path, spec: dict, baseline: dict, inputs: dict, inputs_d
                 "tlc_findings": sum(1 for rec in results_obj.values()
                                     if isinstance(rec, dict) and rec.get("tool") == "tlc"),
             }
+    elif kind in ("lean-proof", "lean-proofs"):
+        obj, perr = _parse_json_output(r)
+        if r.get("timed_out"):
+            outcome = "inconclusive"
+            failure_reason = "timeout"
+        elif not r.get("ran"):
+            outcome = "unsupported"
+            failure_reason = r.get("error") or "tool not run"
+        elif perr or obj is None:
+            outcome = "failed"
+            failure_reason = perr or "invalid_output"
+            truncated = perr == "truncated_output"
+        else:
+            parsed = obj
+            details = obj
+            cand = obj.get("outcome")
+            outcome = cand if cand in ("passed", "failed", "inconclusive", "unsupported") else "failed"
+            if outcome == "passed" and (r.get("exit_code") != 0 or obj.get("ok") is not True):
+                outcome = "failed"
+            if outcome == "passed":
+                resmap = obj.get("results") if isinstance(obj.get("results"), dict) else {}
+                if kind == "lean-proof" and (not resmap or cid not in resmap
+                                             or (resmap.get(cid) or {}).get("outcome") != "passed"):
+                    outcome = "failed"
+                if kind == "lean-proofs" and (not resmap or any((v or {}).get("outcome") != "passed"
+                                                               for v in resmap.values())):
+                    outcome = "failed"
+            if outcome != "passed":
+                errs = obj.get("errors") or []
+                failure_reason = (errs[0] if errs else "lean_proof_" + outcome)
+            bounds["constants"] = {"checker": obj.get("checker")}
+            bounds["max_depth"] = 0
+            bounds["explored_states"] = {"proofs_checked": obj.get("proof_count") or 0}
     elif kind == "modelcheck":
         obj, perr = _parse_json_output(r)
         if r.get("timed_out"):

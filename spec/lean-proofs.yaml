@@ -1,0 +1,194 @@
+schema_version: 1
+# Metadata for unbounded Lean 4 proofs run by scripts/run_lean_checks.py.
+# Each theorem carries -- @property / -- @assumptions annotations in its Lean
+# module; citations point at the pinned spec-source text.
+proofs:
+  - property_id: P-CONV-AGREE-01
+    theorem: P_CONV_AGREE_01
+    file: lean/ConvergenceSafety.lean
+    assumptions: "Same frozen finite candidate set and base, six ordered branch-selection criteria with total strict branch order, both passes resolved to an order-maximal admitted candidate; unbounded branch histories."
+    upstream_citations:
+      - path: protocol-core/convergence.md
+        line_range: [16, 18]
+      - path: protocol-core/convergence.md
+        line_range: [119, 120]
+  - property_id: P-CONV-ORDER-01
+    theorem: P_CONV_ORDER_01
+    file: lean/ConvergenceSafety.lean
+    assumptions: "Six ordered branch-selection criteria and total strict branch order; resolved candidate set equals eligible set; unbounded branch histories."
+    upstream_citations:
+      - path: protocol-core/convergence.md
+        line_range: [136, 137]
+      - path: protocol-core/convergence.md
+        line_range: [351, 352]
+  - property_id: P-CONV-FORK-01
+    theorem: P_CONV_FORK_01
+    file: lean/ConvergenceSafety.lean
+    assumptions: "Each chain path is a shared canonical prefix to fork epoch plus tagged own commits after the fork; tip epoch at least fork epoch; canonical chain fork epoch zero; unbounded chain lengths."
+    upstream_citations:
+      - path: protocol-core/convergence.md
+        line_range: [234, 238]
+  - property_id: P-CONV-PARENT-01
+    theorem: P_CONV_PARENT_01
+    file: lean/ConvergenceSafety.lean
+    assumptions: "Missing candidate parent commits are classified from authenticated source epoch and live tip with pinned max_rewind_commits = 5; no rejection category is assigned for an absent parent."
+    upstream_citations:
+      - path: protocol-core/convergence.md
+        line_range: [209, 210]
+      - path: protocol-core/convergence.md
+        line_range: [219, 226]
+  - property_id: P-CONV-SOURCE-EPOCH-01
+    theorem: P_CONV_SOURCE_EPOCH_01
+    file: lean/ConvergenceSafety.lean
+    assumptions: "Authenticated source_epoch at or after retained anchor; pinned max_rewind_commits = 5; missing-parent expiry compares canonical tip epoch minus source_epoch."
+    upstream_citations:
+      - path: protocol-core/convergence.md
+        line_range: [219, 226]
+  - property_id: P-RET-ANCHOR-01
+    theorem: P_RET_ANCHOR_01
+    file: lean/RetainedSafety.lean
+    assumptions: "Reached states of the projected retained-history transition relation with pinned max_rewind_commits = 5 and app_payload_past_epoch_limit = 5; unbounded commit/message/witness identifiers; no storage or crypto-erasure claim."
+    upstream_citations:
+      - path: protocol-core/convergence.md
+        line_range: [441, 442]
+      - path: protocol-core/retained-history.md
+        line_range: [53, 56]
+  - property_id: P-RET-APPWIN-01
+    theorem: P_RET_APPWIN_01
+    file: lean/RetainedSafety.lean
+    assumptions: "Reached states of the projected retained-history transition relation; pinned app_payload_past_epoch_limit = 5; delivery uses selected canonical tip and witness counting uses candidate tip; unbounded identifiers."
+    upstream_citations:
+      - path: protocol-core/convergence.md
+        line_range: [52, 53]
+      - path: protocol-core/retained-history.md
+        line_range: [79, 82]
+  - property_id: P-RET-RECLASS-01
+    theorem: P_RET_RECLASS_01
+    file: lean/RetainedSafety.lean
+    assumptions: "Reached states of the projected retained-history transition relation; pinned max_rewind_commits = 5; deferred commits and retained losing candidates reclassify on the live canonical tip; unbounded commit identifiers."
+    upstream_citations:
+      - path: protocol-core/convergence.md
+        line_range: [212, 226]
+      - path: protocol-core/convergence.md
+        line_range: [275, 279]
+  - property_id: P-RET-STORE-01
+    theorem: P_RET_STORE_01
+    file: lean/RetainedEvents.lean
+    assumptions: "Reached event histories of the StoreEvent constructor slice with pinned max_rewind_commits = 5; unbounded event list; no storage implementation or crypto-erasure claim."
+    upstream_citations:
+      - path: protocol-core/retained-history.md
+        line_range: [14, 14]
+      - path: protocol-core/retained-history.md
+        line_range: [91, 92]
+  - property_id: P-RET-MATERIAL-01
+    theorem: P_RET_MATERIAL_01
+    file: lean/RetainedEvents.lean
+    assumptions: "Reached event histories of the MaterialEvent constructor slice using the retained cryptographic-material availability table; unbounded event list; no crypto-erasure claim."
+    upstream_citations:
+      - path: protocol-core/retained-history.md
+        line_range: [37, 37]
+      - path: protocol-core/retained-history.md
+        line_range: [43, 44]
+  - property_id: P-RET-LATE-01
+    theorem: P_RET_LATE_01
+    file: lean/RetainedEvents.lean
+    assumptions: "Reached event histories of the LateReplayEvent constructor slice with pinned max_rewind_commits = 5; unbounded source epochs; no transport replay claim."
+    upstream_citations:
+      - path: protocol-core/retained-history.md
+        line_range: [52, 56]
+  - property_id: P-RET-FUTURE-01
+    theorem: P_RET_FUTURE_01
+    file: lean/RetainedEvents.lean
+    assumptions: "Reached event histories of the FutureEvent constructor slice with pinned app_payload_past_epoch_limit = 5; unbounded message epochs; no transport-delay claim."
+    upstream_citations:
+      - path: protocol-core/retained-history.md
+        line_range: [79, 82]
+  - property_id: P-RET-PRUNE-01
+    theorem: P_RET_PRUNE_01
+    file: lean/RetainedEvents.lean
+    assumptions: "Reached event histories of the PruneEvent constructor slice with pinned max_rewind_commits = 5 and active lifecycle codes 1-4; unbounded event list; no storage or crypto-erasure claim."
+    upstream_citations:
+      - path: protocol-core/retained-history.md
+        line_range: [91, 98]
+  - property_id: P-AUTHZ-AUTH-01
+    theorem: P_AUTHZ_AUTH_01
+    file: lean/AuthorizationProofs.lean
+    assumptions: "Reached states of the projected authorization transition relation with fresh commit identifiers, attempt inputs, pending snapshots and member/admin coupling; unbounded commit and epoch identifiers."
+    upstream_citations:
+      - path: app-components/admin-policy-v1.md
+        line_range: [86, 86]
+      - path: app-components/admin-policy-v1.md
+        line_range: [134, 134]
+      - path: app-components/group-lifecycle-v1.md
+        line_range: [57, 59]
+      - path: protocol-core/member-departure.md
+        line_range: [52, 52]
+  - property_id: P-AUTHZ-COUPLE-01
+    theorem: P_AUTHZ_COUPLE_01
+    file: lean/AuthorizationProofs.lean
+    assumptions: "Reached states of the projected authorization transition relation with initial admin set and member leaves; admin set stays coupled to member leaves; unbounded histories."
+    upstream_citations:
+      - path: app-components/admin-policy-v1.md
+        line_range: [37, 38]
+      - path: app-components/group-lifecycle-v1.md
+        line_range: [52, 53]
+  - property_id: P-AUTHZ-DISP-01
+    theorem: P_AUTHZ_DISP_01
+    file: lean/AuthorizationProofs.lean
+    assumptions: "Reached states of the projected authorization transition relation; applied and pending are duplicate-free lists implementing finite sets; epoch starts at 1 and advances by one on each applied commit."
+    upstream_citations:
+      - path: protocol-core/convergence.md
+        line_range: [441, 442]
+      - path: foundation/authorization-proofs.md
+        line_range: [1, 60]
+  - property_id: P-AUTHZ-TERMINAL-01
+    theorem: P_AUTHZ_TERMINAL_01
+    file: lean/AuthorizationProofs.lean
+    assumptions: "Reached states of the projected authorization transition relation; terminalization only through selection of disband or reinit; outbound gate recorded per commit parent gate."
+    upstream_citations:
+      - path: app-components/group-lifecycle-v1.md
+        line_range: [57, 59]
+      - path: protocol-core/group-state.md
+        line_range: [122, 126]
+  - property_id: P-INB-OUTCOME-01
+    theorem: P_INB_OUTCOME_01
+    file: lean/InboundOutcome.lean
+    assumptions: "Reached event histories of the projected inbound transition relation; outcome inputs drawn from the twelve OutcomeChoices of protocol/inbound.qnt; unbounded event histories."
+    upstream_citations:
+      - path: foundation/errors.md
+        line_range: [11, 11]
+      - path: foundation/errors.md
+        line_range: [46, 50]
+      - path: foundation/errors.md
+        line_range: [85, 86]
+      - path: protocol-core/inbound-processing.md
+        line_range: [13, 21]
+  - property_id: P-DEP-REMOVED-01
+    theorem: P_DEP_REMOVED_01
+    file: lean/MemberDepartureRemoved.lean
+    assumptions: "Reached event histories of the projected member-departure slice; removed_events receives deterministic RemovedEvent records from the RemovedEvent constructor; unbounded event histories."
+    upstream_citations:
+      - path: protocol-core/member-departure.md
+        line_range: [221, 222]
+      - path: protocol-core/member-departure.md
+        line_range: [224, 227]
+      - path: protocol-core/member-departure.md
+        line_range: [231, 231]
+  - property_id: P-GS-REINIT-01
+    theorem: P_GS_REINIT_01
+    file: lean/GroupStateReinit.lean
+    assumptions: "Reached states of the projected group-state transition relation; tracked lifecycle, convergence, canonical/terminal epoch, ReInitInfo, PSK presence, G_new installation, history read-only flag, and traffic/event histories; unbounded epochs."
+    upstream_citations:
+      - path: protocol-core/group-state.md
+        line_range: [122, 126]
+  - property_id: P-REINIT-ATOMIC-01
+    theorem: P_REINIT_ATOMIC_01
+    file: lean/ReinitAtomic.lean
+    assumptions: "Reached states of the projected re-init transition relation; phase, G_new installation, resumption PSK, lineage, offers as duplicate-free keys, accepted Welcome digests, Welcome install count and Welcome log."
+    upstream_citations:
+      - path: protocol-core/reinit.md
+        line_range: [105, 130]
+      - path: protocol-core/reinit.md
+        line_range: [140, 196]
+      - path: protocol-core/reinit.md
+        line_range: [262, 265]

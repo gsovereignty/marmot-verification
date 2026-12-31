@@ -161,6 +161,40 @@ def _bounded_modelcheck_section(bundle: Path, manifests: dict):
     }
 
 
+def _lean_proofs_section(bundle: Path, manifests: dict):
+    m = manifests.get("CHECK-LEAN-PROOFS")
+    if not m:
+        return None
+    res = _read_result(bundle, m) or {}
+    details = res.get("details") if isinstance(res.get("details"), dict) else {}
+    results = details.get("results") if isinstance(details.get("results"), dict) else {}
+    rows = {}
+    for pid, rec in sorted(results.items()):
+        if not isinstance(rec, dict):
+            continue
+        rows[pid] = {
+            "theorem": rec.get("theorem"),
+            "file": rec.get("file"),
+            "outcome": rec.get("outcome"),
+            "kernel_check": rec.get("kernel_check"),
+            "axioms": rec.get("axioms") or [],
+            "assumptions": rec.get("assumptions"),
+            "upstream_citations": rec.get("upstream_citations") or [],
+        }
+    return {
+        "check_id": "CHECK-LEAN-PROOFS",
+        "outcome": (m.get("result") or {}).get("outcome"),
+        "expected_outcome": (m.get("result") or {}).get("expected_outcome"),
+        "checker": details.get("checker"),
+        "universal_claim": details.get("universal_claim"),
+        "unbounded_proof": details.get("unbounded_proof"),
+        "tools": details.get("tools") or {},
+        "proof_count": details.get("proof_count"),
+        "errors": details.get("errors") or [],
+        "results": rows,
+    }
+
+
 def _tla_generation_section(bundle: Path, manifests: dict):
     m = manifests.get("CHECK-TLA-DRIFT")
     if not m:
@@ -503,6 +537,7 @@ def build_report(root: Path = ROOT, bundle: Path | None = None, baseline: dict |
     model_checking = None
     bounded_invariant_simulation = _bounded_simulation_section(bundle, manifests)
     bounded_modelcheck = _bounded_modelcheck_section(bundle, manifests)
+    lean_proofs = _lean_proofs_section(bundle, manifests)
     tla_generation = _tla_generation_section(bundle, manifests)
 
     # ---- findings and counterexamples ----
@@ -628,6 +663,7 @@ def build_report(root: Path = ROOT, bundle: Path | None = None, baseline: dict |
         "model_checking": model_checking,
         "bounded_invariant_simulation": bounded_invariant_simulation,
         "bounded_modelcheck": bounded_modelcheck,
+        "lean_proofs": lean_proofs,
         "tla_generation": tla_generation,
         "counterexamples": sorted(counterexamples, key=lambda x: (x["property_id"], x["path"])),
         "implementation_adapters": dict(sorted(adapter_rows.items())),
@@ -756,6 +792,24 @@ def _render_bounded_evidence(lines, report: dict):
                      "Apalache checks are bounded to the declared symbolic steps; TLC focused wrappers search "
                      "the generated TLA+ to the declared depth. Timeouts or out-of-memory results are "
                      "inconclusive and never passes.")
+        lines.append("")
+    lp = report.get("lean_proofs")
+    if lp:
+        lines.append("## Unbounded Lean proofs")
+        lines.append("")
+        lines.append(f"- Check: CHECK-LEAN-PROOFS outcome `{lp.get('outcome')}` (expected `{lp.get('expected_outcome')}`)")
+        lines.append(f"- Checker: `{lp.get('checker')}`; universal_claim={lp.get('universal_claim')}; "
+                     f"unbounded_proof={lp.get('unbounded_proof')}; "
+                     f"lean `{(lp.get('tools') or {}).get('lean', {}).get('version')}`")
+        lines.append(f"- Proved theorems checked with #print axioms: {lp.get('proof_count')}; errors: {lp.get('errors') or 'none'}")
+        lines.append("")
+        lines.append("| Property | Theorem | File | Outcome | Axioms | Assumptions | Upstream citations |")
+        lines.append("|---|---|---|---|---|---|---|")
+        for pid, row in sorted((lp.get("results") or {}).items()):
+            cites = "; ".join(f"{c.get('path')} L{c.get('line_range')[0]}-L{c.get('line_range')[1]}"
+                              for c in (row.get("upstream_citations") or []) if isinstance(c, dict) and c.get("line_range"))
+            lines.append(f"| {pid} | {row.get('theorem')} | {row.get('file')} | {row.get('outcome')} | "
+                         f"{', '.join(row.get('axioms') or []) or 'none'} | {row.get('assumptions')} | {cites} |")
         lines.append("")
     tla = report.get("tla_generation")
     if tla:

@@ -20,6 +20,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import yaml
+
 sys.dont_write_bytecode = True
 
 HERE = Path(__file__).resolve().parent
@@ -33,6 +35,7 @@ AGGREGATE_CHECK_IDS = [
     "CHECK-AMBIGUITY",
     "CHECK-BOUNDED-MODELCHECK",
     "CHECK-BOUNDS",
+    "CHECK-LEAN-PROOFS",
     "CHECK-CONFORMANCE-CORPUS",
     "CHECK-INVARIANTS",
     "CHECK-MODEL-TYPECHECK",
@@ -242,6 +245,213 @@ def _validate_manifest_schema(m: dict, cid: str, errors: list):
     return not [e for e in errors if e.startswith(f"manifest {cid}:")]
 
 
+LEAN_ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+LEAN_RESULT_KEYS = {"property_id", "theorem", "file", "outcome", "axioms", "kernel_check",
+                     "assumptions", "upstream_citations"}
+_SPEC_CACHE: dict = {}
+
+
+def _properties_map(root: Path) -> dict:
+    key = str(Path(root).resolve() / "spec" / "properties.yaml")
+    if key not in _SPEC_CACHE:
+        try:
+            doc = yaml.safe_load(Path(root, "spec", "properties.yaml").read_text(encoding="utf-8")) or {}
+        except Exception:
+            doc = {}
+        _SPEC_CACHE[key] = {p["property_id"]: p for p in (doc.get("properties") or [])
+                            if isinstance(p, dict) and p.get("property_id")}
+    return _SPEC_CACHE[key]
+
+
+def _lean_proofs_registry(root: Path) -> dict:
+    key = str(Path(root).resolve() / "spec" / "lean-proofs.yaml")
+    if key not in _SPEC_CACHE:
+        out = {}
+        try:
+            doc = yaml.safe_load(Path(root, "spec", "lean-proofs.yaml").read_text(encoding="utf-8")) or {}
+            for rec in doc.get("proofs") or []:
+                if isinstance(rec, dict) and rec.get("property_id"):
+                    out[rec["property_id"]] = rec
+        except Exception:
+            out = {}
+        _SPEC_CACHE[key] = out
+    return _SPEC_CACHE[key]
+
+
+def _strip_lean_comments_for_validation(text: str) -> str:
+    out = []
+    i = 0
+    n = len(text)
+    depth = 0
+    while i < n:
+        if depth == 0 and text.startswith("--", i):
+            j = text.find("\n", i)
+            if j < 0:
+                break
+            out.append("\n")
+            i = j + 1
+            continue
+        if text.startswith("/-", i):
+            depth += 1
+            i += 2
+            continue
+        if depth > 0:
+            if text.startswith("-/", i):
+                depth -= 1
+                i += 2
+            else:
+                i += 1
+            continue
+        out.append(text[i])
+        i += 1
+    return "".join(out)
+
+
+def _validate_lean_record(pid: str, rec, expected: dict, errors: list, root: Path):
+    cid = "CHECK-LEAN-PROOFS"
+    if not isinstance(rec, dict):
+        errors.append(f"manifest {cid}: Lean result {pid} invalid")
+        return
+    if set(rec.keys()) != LEAN_RESULT_KEYS:
+        errors.append(f"manifest {cid}: Lean result {pid} key set invalid")
+        return
+    if rec.get("property_id") != pid:
+        errors.append(f"manifest {cid}: Lean result {pid} property_id mismatch")
+    if rec.get("theorem") != expected.get("theorem"):
+        errors.append(f"manifest {cid}: Lean result {pid} theorem mismatch")
+    if rec.get("file") != expected.get("file"):
+        errors.append(f"manifest {cid}: Lean result {pid} file mismatch")
+    if rec.get("outcome") != "passed" or rec.get("kernel_check") != "passed":
+        errors.append(f"manifest {cid}: Lean result {pid} not passing")
+    if rec.get("assumptions") != expected.get("assumptions"):
+        errors.append(f"manifest {cid}: Lean result {pid} assumptions mismatch")
+    if rec.get("upstream_citations") != expected.get("upstream_citations"):
+        errors.append(f"manifest {cid}: Lean result {pid} upstream_citations mismatch")
+    ax = rec.get("axioms")
+    if not isinstance(ax, list) or not all(isinstance(a, str) for a in ax):
+        errors.append(f"manifest {cid}: Lean result {pid} axioms invalid")
+    else:
+        if "sorryAx" in ax or set(ax) - LEAN_ALLOWED_AXIOMS:
+            errors.append(f"manifest {cid}: Lean result {pid} uses disallowed axioms")
+    rel = expected.get("file") or ""
+    src = root / rel
+    if not src.is_file():
+        errors.append(f"manifest {cid}: Lean result {pid} source file missing")
+        return
+    text = src.read_text(encoding="utf-8")
+    code = _strip_lean_comments_for_validation(text)
+    if re.search(r"\b(?:sorry|admit)\b", code):
+        errors.append(f"manifest {cid}: Lean result {pid} source contains code-level sorry/admit")
+    if re.search(r"(?m)^\s*(?:axiom|constant)\s+[A-Za-z_]", code):
+        errors.append(f"manifest {cid}: Lean result {pid} source declares custom axiom/constant")
+    thm = expected.get("theorem") or ""
+    m = re.search(r"(?m)^\s*theorem\s+" + re.escape(thm) + r"\b", text)
+    if not m:
+        errors.append(f"manifest {cid}: Lean result {pid} theorem declaration missing")
+    else:
+        tail = "\n".join([ln for ln in text[:m.start()].splitlines() if ln.strip()][-12:])
+        if f"-- @property {pid}" not in tail or "-- @assumptions " not in tail:
+            errors.append(f"manifest {cid}: Lean result {pid} missing theorem annotations")
+    cites = expected.get("upstream_citations")
+    if not isinstance(cites, list) or not cites:
+        errors.append(f"manifest {cid}: Lean result {pid} citations missing")
+    else:
+        for c in cites:
+            if not isinstance(c, dict) or set(c.keys()) != {"path", "line_range"}:
+                errors.append(f"manifest {cid}: Lean result {pid} citation schema invalid")
+                continue
+            cf = root / "spec-source" / str(c.get("path") or "")
+            lr = c.get("line_range")
+            if not cf.is_file() or not (isinstance(lr, list) and len(lr) == 2
+                                        and all(isinstance(x, int) for x in lr)
+                                        and 1 <= lr[0] <= lr[1] <= len(cf.read_text(encoding="utf-8").splitlines())):
+                errors.append(f"manifest {cid}: Lean result {pid} citation invalid")
+
+
+def _validate_lean_tools(details: dict, errors: list, root: Path):
+    cid = "CHECK-LEAN-PROOFS"
+    tools = details.get("tools")
+    if not isinstance(tools, dict) or set(tools.keys()) != {"lean"}:
+        errors.append(f"manifest {cid}: Lean tools missing")
+        return
+    t = tools.get("lean")
+    if not isinstance(t, dict):
+        errors.append(f"manifest {cid}: Lean tool record invalid")
+        return
+    ver = t.get("version")
+    if not isinstance(ver, str) or not ver.strip() or ver.strip().lower() == "unknown":
+        errors.append(f"manifest {cid}: Lean tool version missing")
+    try:
+        desc = hermetic.load_descriptor(root)
+        prefix = next((x.get("version_prefix") or "4.33.1" for x in (desc.get("tools") or [])
+                       if x.get("name") == "lean"), "4.33.1")
+        if isinstance(ver, str) and prefix not in ver:
+            errors.append(f"manifest {cid}: Lean version does not match pinned prefix")
+    except Exception:
+        errors.append(f"manifest {cid}: toolchain descriptor unavailable")
+
+
+def _validate_lean_proofs_result(details: dict, m: dict, errors: list, root: Path):
+    cid = "CHECK-LEAN-PROOFS"
+    if not isinstance(details, dict):
+        errors.append(f"manifest {cid}: Lean proof details missing")
+        return
+    if details.get("schema_version") != 2:
+        errors.append(f"manifest {cid}: Lean proof schema_version invalid")
+    if details.get("checker") != "lean-kernel-axiom-check":
+        errors.append(f"manifest {cid}: Lean proof checker invalid")
+    if details.get("ok") is not True or details.get("outcome") != "passed":
+        errors.append(f"manifest {cid}: Lean proof details not passing")
+    if details.get("universal_claim") is not True or details.get("unbounded_proof") is not True:
+        errors.append(f"manifest {cid}: Lean proof must be marked universal/unbounded")
+    if details.get("errors"):
+        errors.append(f"manifest {cid}: Lean proof errors recorded")
+    _validate_lean_tools(details, errors, root)
+    expected = _lean_proofs_registry(root)
+    results = details.get("results")
+    if not isinstance(results, dict) or not results:
+        errors.append(f"manifest {cid}: Lean proof results missing/empty")
+        return
+    if set(results.keys()) != set(expected.keys()):
+        errors.append(f"manifest {cid}: Lean proof coverage mismatch: "
+                      f"missing={sorted(set(expected) - set(results))[:5]} extra={sorted(set(results) - set(expected))[:5]}")
+    if details.get("proof_count") != len(results):
+        errors.append(f"manifest {cid}: Lean proof_count mismatch")
+    for pid, rec in results.items():
+        if pid in expected:
+            _validate_lean_record(pid, rec, expected[pid], errors, root)
+        else:
+            errors.append(f"manifest {cid}: Lean result {pid} not registered")
+    claimed = {pid for pid, p in _properties_map(root).items() if p.get("checker") == "lean"}
+    if claimed != set(expected.keys()):
+        errors.append(f"manifest {cid}: properties.yaml Lean claim set differs from lean-proofs registry")
+
+
+def _validate_lean_property_result(pid: str, details: dict, errors: list, root: Path):
+    expected = _lean_proofs_registry(root).get(pid)
+    if expected is None:
+        errors.append(f"manifest {pid}: checker lean but property has no lean-proofs metadata")
+        return
+    if not isinstance(details, dict):
+        errors.append(f"manifest {pid}: Lean property details missing")
+        return
+    if details.get("schema_version") != 2 or details.get("checker") != "lean-kernel-axiom-check":
+        errors.append(f"manifest {pid}: Lean property checker/schema invalid")
+    if details.get("ok") is not True or details.get("outcome") != "passed":
+        errors.append(f"manifest {pid}: Lean property details not passing")
+    if details.get("universal_claim") is not True or details.get("unbounded_proof") is not True:
+        errors.append(f"manifest {pid}: Lean property missing universal/unbounded markers")
+    if details.get("errors"):
+        errors.append(f"manifest {pid}: Lean property errors recorded")
+    _validate_lean_tools(details, errors, root)
+    results = details.get("results")
+    if not isinstance(results, dict) or set(results.keys()) != {pid}:
+        errors.append(f"manifest {pid}: Lean property result coverage invalid")
+        return
+    if details.get("proof_count") != 1:
+        errors.append(f"manifest {pid}: Lean property proof_count invalid")
+    _validate_lean_record(pid, results.get(pid), expected, errors, root)
+
 def _validate_result_artifact(bundle: Path, m: dict, cid: str, errors: list, root: Path | None = None):
     arts = m.get("artifacts") or {}
     art = arts.get("result") or {}
@@ -288,8 +498,13 @@ def _validate_result_artifact(bundle: Path, m: dict, cid: str, errors: list, roo
             _validate_tla_result(details, m, errors)
         elif cid == "CHECK-BOUNDED-MODELCHECK":
             _validate_bounded_modelcheck_result(details, m, errors, root or ROOT)
+        elif cid == "CHECK-LEAN-PROOFS":
+            _validate_lean_proofs_result(details, m, errors, root or ROOT)
         elif cid in MODELCHECK_IDS:
             _validate_modelcheck_result(cid, details, m, errors)
+        pp = _properties_map(root or ROOT).get(cid)
+        if isinstance(details, dict) and pp is not None and pp.get("checker") == "lean":
+            _validate_lean_property_result(cid, details, errors, root or ROOT)
 
 
 def _validate_invariants_result(details: dict, m: dict, errors: list):
