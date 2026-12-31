@@ -2656,3 +2656,153 @@ mutants:
   patches:
   - search: "  pure def retentionProposalAuthorizedRule(x: AuthInput): bool =\n    x.operation == \"proposal\" and x.sender_is_active_admin"
     replace: "  pure def retentionProposalAuthorizedRule(x: AuthInput): bool =\n    x.operation == \"proposal\""
+
+- mutant_id: MUT-ATS-RETIREMENT-01
+  target_model: protocol/agent_text_stream.qnt
+  mutation: "Allow including the retired component in a new group."
+  expected_violating_property: P-ATS-RETIREMENT-01
+  expected_counterexample_class: "New group includes retired component."
+  must_be_killed: true
+  patches:
+  - search: "  pure def newGroupIncludesComponentRule(x: RetirementInput): bool = false"
+    replace: "  pure def newGroupIncludesComponentRule(x: RetirementInput): bool =\n    x.includes_component_in_new_group"
+
+- mutant_id: MUT-ATS-SUPPORT-01
+  target_model: protocol/agent_text_stream.qnt
+  mutation: "Allow dropping required component support while a member of a requiring group."
+  expected_violating_property: P-ATS-SUPPORT-01
+  expected_counterexample_class: "Requiring-group member drops support."
+  must_be_killed: true
+  patches:
+  - search: "  pure def droppedRequiredSupportRule(x: SupportInput): bool = false"
+    replace: "  pure def droppedRequiredSupportRule(x: SupportInput): bool =\n    x.member_of_requiring_group and not(x.keeps_supporting_component)"
+
+- mutant_id: MUT-ATS-REMOVAL-01
+  target_model: protocol/agent_text_stream.qnt
+  mutation: "Permit component removal without the user requesting it."
+  expected_violating_property: P-ATS-REMOVAL-01
+  expected_counterexample_class: "Removal committed without user request."
+  must_be_killed: true
+  patches:
+  - search: "  pure def removalCommitPermittedRule(x: RemovalInput): bool =\n    adminSingleCommitRemovalShapeRule(x) and x.user_requests_removal"
+    replace: "  pure def removalCommitPermittedRule(x: RemovalInput): bool =\n    adminSingleCommitRemovalShapeRule(x)"
+
+- mutant_id: MUT-ATS-ROLES-01
+  target_model: protocol/agent_text_stream.qnt
+  mutation: "Allow inviting a member whose KeyPackage lacks a required role capability."
+  expected_violating_property: P-ATS-ROLES-01
+  expected_counterexample_class: "Invite permitted despite missing required role."
+  must_be_killed: true
+  patches:
+  - search: "  pure def invitePermittedRule(x: RoleInput): bool =\n    uniqueRoleSubsetRule(x.required_member_roles, x.keypackage_advertised_roles)"
+    replace: "  pure def invitePermittedRule(x: RoleInput): bool =\n    true"
+
+- mutant_id: MUT-ATS-AUTH-01
+  target_model: protocol/agent_text_stream.qnt
+  mutation: "Allow non-admin committers to authorize agent text stream updates."
+  expected_violating_property: P-ATS-AUTH-01
+  expected_counterexample_class: "Non-admin update commit authorized."
+  must_be_killed: true
+  patches:
+  - search: "  pure def atsUpdateCommitAuthorizedRule(x: AtsAuthInput): bool =\n    x.operation == \"commit_update\" and x.committer_is_active_admin"
+    replace: "  pure def atsUpdateCommitAuthorizedRule(x: AtsAuthInput): bool =\n    x.operation == \"commit_update\""
+
+- mutant_id: MUT-ATS-REMOVAL-COMMIT-01
+  target_model: protocol/agent_text_stream.qnt
+  mutation: "Treat same-Commit component removal as valid while the resulting state still requires the component."
+  expected_violating_property: P-ATS-REMOVAL-COMMIT-01
+  expected_counterexample_class: "Removal valid while still required."
+  must_be_killed: true
+  patches:
+  - search: "  pure def atsRemovalCommitValidRule(x: RemovalCommitInput): bool =\n    x.commit_authorized and not(x.resulting_state_still_lists_component_required)"
+    replace: "  pure def atsRemovalCommitValidRule(x: RemovalCommitInput): bool =\n    x.commit_authorized"
+
+- mutant_id: MUT-ROUTE-RANDOM-01
+  target_model: protocol/nostr_routing.qnt
+  mutation: "Ignore the forbidden-derivation ban when judging nostr_group_id compliance."
+  expected_violating_property: P-ROUTE-RANDOM-01
+  expected_counterexample_class: "Derived nostr_group_id accepted as compliant."
+  must_be_killed: true
+  patches:
+  - search: "  pure def routeIdCompliantRule(x: RouteRandomInput): bool =\n    x.generated_from_csprng and not(routeIdAnyForbiddenDerivationRule(x))"
+    replace: "  pure def routeIdCompliantRule(x: RouteRandomInput): bool =\n    x.generated_from_csprng"
+
+- mutant_id: MUT-ROUTE-UPDATE-01
+  target_model: protocol/nostr_routing.qnt
+  mutation: "Reject routing updates that change only nostr_group_id."
+  expected_violating_property: P-ROUTE-UPDATE-01
+  expected_counterexample_class: "Id-only routing rotation rejected."
+  must_be_killed: true
+  patches:
+  - search: "  pure def routeUpdatePermittedRule(x: RouteUpdateInput): bool =\n    x.update_otherwise_valid and (x.changes_relays or x.changes_nostr_group_id)"
+    replace: "  pure def routeUpdatePermittedRule(x: RouteUpdateInput): bool =\n    x.update_otherwise_valid and x.changes_relays"
+
+- mutant_id: MUT-ROUTE-ROTATION-PUBLISH-01
+  target_model: protocol/nostr_routing.qnt
+  mutation: "Accept publishing a routing rotation only to the new address."
+  expected_violating_property: P-ROUTE-ROTATION-PUBLISH-01
+  expected_counterexample_class: "Rotation published only at new address accepted."
+  must_be_killed: true
+  patches:
+  - search: "  pure def routeRotationPublishCompliantRule(x: RotationPublishInput): bool =\n    not(x.carries_routing_change) or x.published_to_prior_epoch_delivery_address"
+    replace: "  pure def routeRotationPublishCompliantRule(x: RotationPublishInput): bool =\n    not(x.carries_routing_change) or x.published_to_prior_epoch_delivery_address or x.published_only_to_new_address"
+
+- mutant_id: MUT-ROUTE-RETAINED-ADDRESS-01
+  target_model: protocol/nostr_routing.qnt
+  mutation: "Drop the app-payload retained window when deciding prior routing address requirements."
+  expected_violating_property: P-ROUTE-RETAINED-ADDRESS-01
+  expected_counterexample_class: "Prior address dropped while app-payload window retains an epoch."
+  must_be_killed: true
+  patches:
+  - search: "  pure def priorAddressWindowActiveRule(x: RetainedAddressInput): bool =\n    x.any_epoch_used_prior_address and\n      (x.commit_window_has_epoch_on_prior_address or\n        x.app_payload_window_has_epoch_on_prior_address)"
+    replace: "  pure def priorAddressWindowActiveRule(x: RetainedAddressInput): bool =\n    x.any_epoch_used_prior_address and\n      x.commit_window_has_epoch_on_prior_address"
+
+- mutant_id: MUT-ROUTE-ADDRESS-MODEL-01
+  target_model: protocol/nostr_routing.qnt
+  mutation: "Accept v1 routing state with any number of current routing ids."
+  expected_violating_property: P-ROUTE-ADDRESS-MODEL-01
+  expected_counterexample_class: "v1 state with multiple current ids accepted."
+  must_be_killed: true
+  patches:
+  - search: "  pure def v1StateValidRule(x: AddressModelInput): bool =\n    if (x.component_version == \"v1\") x.current_routing_id_count_claimed == 1\n    else true"
+    replace: "  pure def v1StateValidRule(x: AddressModelInput): bool =\n    true"
+
+- mutant_id: MUT-ROUTE-NORMALIZATION-01
+  target_model: protocol/nostr_routing.qnt
+  mutation: "Rewrite relay URL bytes while applying signed group state."
+  expected_violating_property: P-ROUTE-NORMALIZATION-01
+  expected_counterexample_class: "Relay URL bytes rewritten on apply."
+  must_be_killed: true
+  patches:
+  - search: "  pure def rewroteRelayBytesOnApplyRule(x: NormalizationInput): bool = false"
+    replace: "  pure def rewroteRelayBytesOnApplyRule(x: NormalizationInput): bool =\n    x.rewrites_relay_url_bytes_on_apply"
+
+- mutant_id: MUT-ROUTE-AUTH-01
+  target_model: protocol/nostr_routing.qnt
+  mutation: "Allow non-admin committers to authorize routing updates."
+  expected_violating_property: P-ROUTE-AUTH-01
+  expected_counterexample_class: "Non-admin routing update commit authorized."
+  must_be_killed: true
+  patches:
+  - search: "  pure def routeUpdateCommitAuthorizedRule(x: RouteAuthInput): bool =\n    x.operation == \"commit_update\" and x.committer_is_active_admin"
+    replace: "  pure def routeUpdateCommitAuthorizedRule(x: RouteAuthInput): bool =\n    x.operation == \"commit_update\""
+
+- mutant_id: MUT-ROUTE-REMOVAL-01
+  target_model: protocol/nostr_routing.qnt
+  mutation: "Allow removing the routing component from a group that still routes over Nostr."
+  expected_violating_property: P-ROUTE-REMOVAL-01
+  expected_counterexample_class: "Routing component removed from Nostr-routed group."
+  must_be_killed: true
+  patches:
+  - search: "  pure def routeComponentRemovalPermittedRule(x: RouteRemovalInput): bool =\n    x.removal_commit_otherwise_authorized_valid and not(x.group_routes_over_nostr)"
+    replace: "  pure def routeComponentRemovalPermittedRule(x: RouteRemovalInput): bool =\n    x.removal_commit_otherwise_authorized_valid"
+
+- mutant_id: MUT-ROUTE-REINIT-01
+  target_model: protocol/nostr_routing.qnt
+  mutation: "Allow a ReInit to reuse G_old's nostr_group_id."
+  expected_violating_property: P-ROUTE-REINIT-01
+  expected_counterexample_class: "ReInit reuses G_old nostr_group_id."
+  must_be_killed: true
+  patches:
+  - search: "  pure def reinitIdCompliantRule(x: ReinitInput): bool =\n    x.extensions_retain_0x8004 and x.nostr_group_id_32_bytes and\n      x.nostr_group_id_generated_random and not(x.nostr_group_id_reuses_g_old)"
+    replace: "  pure def reinitIdCompliantRule(x: ReinitInput): bool =\n    x.extensions_retain_0x8004 and x.nostr_group_id_32_bytes and\n      x.nostr_group_id_generated_random"

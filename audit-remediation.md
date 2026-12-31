@@ -1140,3 +1140,63 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
 - 151 `verified` normative obligations still have no owning property
   (agent-text-stream-quic, nostr-routing, features and Nostr transport rules
   remain).
+
+### Work item 14: retired agent text stream and Nostr routing components
+
+**Changes**
+
+- Added `protocol/agent_text_stream.qnt` and
+  `properties/agent_text_stream_properties.qnt` with 6 independent properties
+  covering all 19 previously unowned verified obligations in
+  `app-components/agent-text-stream-quic-v1.md`:
+  `P-ATS-RETIREMENT-01`, `P-ATS-SUPPORT-01`, `P-ATS-REMOVAL-01`,
+  `P-ATS-ROLES-01`, `P-ATS-AUTH-01` and `P-ATS-REMOVAL-COMMIT-01`, each with
+  matching `NV_P_*` predicates and `PropertyWitness_P_*` runs.
+- Added `protocol/nostr_routing.qnt` and
+  `properties/nostr_routing_properties.qnt` with 9 properties covering all 18
+  previously unowned verified obligations in
+  `app-components/nostr-routing-v1.md`: `P-ROUTE-RANDOM-01`,
+  `P-ROUTE-UPDATE-01`, `P-ROUTE-ROTATION-PUBLISH-01`,
+  `P-ROUTE-RETAINED-ADDRESS-01`, `P-ROUTE-ADDRESS-MODEL-01`,
+  `P-ROUTE-NORMALIZATION-01`, `P-ROUTE-AUTH-01`, `P-ROUTE-REMOVAL-01` and
+  `P-ROUTE-REINIT-01`, with matching non-vacuity predicates and witness runs.
+- Added assumptions `A-AGENT-TEXT-STREAM` and `A-NOSTR-ROUTING` with upstream
+  citations to `spec/assumptions.yaml`; added `agent_text_stream` and
+  `nostr_routing` bounds entries and regenerated
+  `tla/generated/agent_text_stream.tla` and
+  `tla/generated/nostr_routing.tla`.
+- Attached all 37 newly owned verified obligations (19 + 18) in
+  `spec/obligations-triage.yaml`, all with `reviewed: false`.
+- Registered 15 primary mutants `MUT-ATS-*` and `MUT-ROUTE-*` in
+  `spec/mutant-targets.yaml`.
+- Regenerated `spec/obligations.yaml`, ownership in `spec/properties.yaml`,
+  `spec/claims.yaml` and `reports/coverage-report.md`.
+
+**Validation state**
+
+- `quint typecheck` passed for both models and property modules; all 15 witness
+  runs pass.
+- Bounded simulation (`quint run --max-samples 2000 --max-steps 20`, seeds 7, 11,
+  20261231) over all 15 properties and 15 non-vacuity predicates: 90 runs, 0
+  property violations, 0 unreached non-vacuity predicates.
+- `generate_spec_artifacts.py`: verified obligations 665, owned by property 551
+  (was 514; +37), normatively uncovered 0, untriaged normative 0; `--check` ok.
+- `property_checks.py --json`: ok, 0 errors (289 properties, 285 active, 288
+  mutants, 35 negative controls). `validate_bounds.py --json`: ok, 26 models,
+  286 mapped properties. `model_typecheck.py --json`: ok (52 modules).
+- `generate_tla.py --write/--check`: 26/26 generated, no drift.
+  `generate_scenarios.py --check`: corpus digest
+  `20518467ec6303738f9a891e8d44d1ae52d0a8835178460c168eb2d2b81a6cd2`, count
+  180. `generate_regressions.py --check`: 21 regressions, 18 trace pairs, 35
+  negative controls, 0 removed orphans.
+- `mutation_gate.py --json --jobs 8 --timeout 60`: passed, all 288 mutants
+  killed, 0 survived/invalid/failed.
+- `coverage_report.py --write-report`: 551 verified obligations owned by
+  property, 114 not yet owned. Full `invariant_checks.py` is re-run at the
+  Phase 3 exit gate and as part of the final verify.
+
+**Not done in this work item**
+
+- 114 `verified` normative obligations still have no owning property
+  (features/agents-in-chats, features/encrypted-media and transports/nostr
+  remain).

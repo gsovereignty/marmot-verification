@@ -643,6 +643,45 @@ models:
     - P-RETENTION-VALIDATION-01
     - P-RETENTION-AUTH-01
     abstraction_soundness_note: "Finite symbolic event-template slice for group avatar-url validation/local-policy/coexistence, blossom-image key material/validation, encryption/removal/migration and profile/retention authorization and local-policy rules over 12 recorded event branches; WHATWG URL normalization, AEAD/SHA-256 cryptography, blob stores, MLS encodings, transports, storage and UI presentation are abstracted."
+  agent_text_stream:
+    slice: M2
+    model: protocol/agent_text_stream.qnt
+    generated_tla: tla/generated/agent_text_stream.tla
+    checker: quint-bounded-simulation
+    constants: {}
+    bounds:
+      max_samples: 2000
+      max_steps: 20
+    timeout_ms: 120000
+    property_ids:
+    - P-ATS-RETIREMENT-01
+    - P-ATS-SUPPORT-01
+    - P-ATS-REMOVAL-01
+    - P-ATS-ROLES-01
+    - P-ATS-AUTH-01
+    - P-ATS-REMOVAL-COMMIT-01
+    abstraction_soundness_note: "Finite symbolic event-template slice for retired agent text stream send prohibitions, continued advertising/validation/role retirement, user-requested removal, role capability invite/join checks, authorization and same-Commit removal over 6 recorded event branches; MLS encodings, cryptography and QUIC mechanics are abstracted."
+  nostr_routing:
+    slice: M2
+    model: protocol/nostr_routing.qnt
+    generated_tla: tla/generated/nostr_routing.tla
+    checker: quint-bounded-simulation
+    constants: {}
+    bounds:
+      max_samples: 2000
+      max_steps: 20
+    timeout_ms: 120000
+    property_ids:
+    - P-ROUTE-RANDOM-01
+    - P-ROUTE-UPDATE-01
+    - P-ROUTE-ROTATION-PUBLISH-01
+    - P-ROUTE-RETAINED-ADDRESS-01
+    - P-ROUTE-ADDRESS-MODEL-01
+    - P-ROUTE-NORMALIZATION-01
+    - P-ROUTE-AUTH-01
+    - P-ROUTE-REMOVAL-01
+    - P-ROUTE-REINIT-01
+    abstraction_soundness_note: "Finite symbolic event-template slice for Nostr routing group-id randomness/derivation, update shapes, rotation publish targets, retained prior-address windows and multi-id mapping, v1/future current-id shape, relay-byte normalization, authorization, removal and ReInit rules over 9 recorded event branches; CSPRNG, cryptography and relay mechanics are abstracted."
 retired_legacy_modelchecking:
   status: retired-not-evidence
   evidence_claimed: false

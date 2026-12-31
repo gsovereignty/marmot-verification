@@ -152,3 +152,13 @@ assumptions:
     scope: "Group avatar-url, blossom-image, encrypted-media-v2, group-profile and message-retention validation, local-policy independence, authorization, removal and migration properties; bounded simulation only."
     justification: "Covers every verified clause in app-components/group-avatar-url-v1.md L49-L97, group-blossom-image-v1.md L73-L132, group-encrypted-media-v2.md L41-L122, group-profile-v1.md L47-L56 and message-retention-v1.md L59-L77 over finite symbolic templates and 12 recorded event branches; WHATWG URL normalization, AEAD/SHA-256 cryptography, Blossom servers and MLS byte encodings are abstracted."
     owner: spec-model-author
+  - assumption_id: A-AGENT-TEXT-STREAM
+    description: "Retired agent text stream component inclusion/addition/update-attempt flags, persisted advertising artifact flags, commit validation and member role check flags, requiring-group membership and support flags, active-admin/user-requested single-Commit removal flags and required/allowed/advertised role capability list choices are symbolic over finite event templates; MLS-leaf and KeyPackage capability byte encodings and timers are abstracted."
+    scope: "Retired agent text stream component send prohibitions, continued support/validation/role retirement, user-requested removal, role-capability invite/join checks, authorization and same-Commit removal properties; bounded simulation only."
+    justification: "Covers every verified clause in app-components/agent-text-stream-quic-v1.md L10-L191 over finite symbolic templates and 6 recorded event branches; MLS extensions, role capability encoding and QUIC stream mechanics are abstracted."
+    owner: spec-model-author
+  - assumption_id: A-NOSTR-ROUTING
+    description: "Nostr routing group id generation/derivation flags, update change combinations, rotation publish targets, retained-history window flags, component version/current-id count shapes, producer/client normalization flags, authorization operations, removal routing flags and ReInit id/relay/traffic flags are symbolic over finite event templates; CSPRNG, Nostr cryptographic ids and byte normalization are abstracted."
+    scope: "Nostr routing group-id randomness/derivation, update shapes, rotation publish targets, prior-address acceptance and multi-id mapping windows, v1/future current-id model, normalization, authorization, removal and ReInit properties; bounded simulation only."
+    justification: "Covers every verified clause in app-components/nostr-routing-v1.md L27-L131 over finite symbolic templates and 9 recorded event branches; cryptographic randomness, MLS ReInit bytes and transport relay mechanics are abstracted."
+    owner: spec-model-author

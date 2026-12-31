@@ -11082,3 +11082,607 @@ properties:
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
+- property_id: P-ATS-RETIREMENT-01
+  title: Retired agent text stream component send prohibitions
+  kind: safety
+  statement_formal: New groups MUST NOT include the retired 0x8006 component; a client MUST NOT include it in a new group;
+    it MUST NOT add it to an existing group's required app_components; and it MUST NOT propose or commit an update that replaces
+    this component's state (agent-text-stream-quic-v1.md L10/1, L23/1, L23-L24/2, L23-L24/2.2).
+  owning_obligation_ids:
+  - app-components/agent-text-stream-quic-v1.md#registry@L10-L10/1
+  - app-components/agent-text-stream-quic-v1.md#what-clients-stop-doing@L23-L23/1
+  - app-components/agent-text-stream-quic-v1.md#what-clients-stop-doing@L23-L24/2
+  - app-components/agent-text-stream-quic-v1.md#what-clients-stop-doing@L23-L24/2.2
+  model: protocol/agent_text_stream.qnt
+  property_module: properties/agent_text_stream_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_ATS_RETIREMENT_01
+  nonvacuity_predicate: NV_P_ATS_RETIREMENT_01
+  nonvacuity_predicates:
+  - NV_P_ATS_RETIREMENT_01
+  witness_run: PropertyWitness_P_ATS_RETIREMENT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - retirement_events
+    - is_new_group
+    - existing_group_exists
+    - includes_component_in_new_group
+    - adds_to_existing_required_list
+    - proposes_or_commits_update_replaces_state
+    scope: witness
+  assumptions:
+  - A-AGENT-TEXT-STREAM
+  negative_control: MUT-ATS-RETIREMENT-01
+  expected_falsification: A client includes the retired component in a new group, adds it to an existing required list, or
+    proposes or commits a replacement update.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
+      are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-ATS-SUPPORT-01
+  title: Retired agent text stream continued support, validation and role retirement
+  kind: safety
+  statement_formal: A client SHOULD keep advertising support for the component and receive role in its KeyPackages and leaves;
+    a client advertising support MUST validate its state on every Commit including the member role check; a client MUST keep
+    supporting the component while a member of a requiring group; and a client SHOULD stop advertising the retired send and
+    fanout roles in new KeyPackages and its next replacement LeafNode (agent-text-stream-quic-v1.md L49-L50/1, L51-L52/2,
+    L55-L56/3, L58-L59/4).
+  owning_obligation_ids:
+  - app-components/agent-text-stream-quic-v1.md#what-clients-keep-doing@L49-L50/1
+  - app-components/agent-text-stream-quic-v1.md#what-clients-keep-doing@L51-L52/2
+  - app-components/agent-text-stream-quic-v1.md#what-clients-keep-doing@L55-L56/3
+  - app-components/agent-text-stream-quic-v1.md#what-clients-keep-doing@L58-L59/4
+  model: protocol/agent_text_stream.qnt
+  property_module: properties/agent_text_stream_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_ATS_SUPPORT_01
+  nonvacuity_predicate: NV_P_ATS_SUPPORT_01
+  nonvacuity_predicates:
+  - NV_P_ATS_SUPPORT_01
+  witness_run: PropertyWitness_P_ATS_SUPPORT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - support_events
+    - artifact_kind
+    - advertises_component
+    - advertises_receive_role
+    - advertises_send_or_fanout_role
+    - client_advertises_component_support
+    - commit_observed
+    - validated_state_on_commit
+    - member_role_check_performed
+    - member_of_requiring_group
+    - keeps_supporting_component
+    scope: witness
+  assumptions:
+  - A-AGENT-TEXT-STREAM
+  negative_control: MUT-ATS-SUPPORT-01
+  expected_falsification: A requiring-group member drops support, a supporting client skips commit or member-role validation,
+    or a new artifact advertises the retired send/fanout roles.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
+      are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-ATS-REMOVAL-01
+  title: Retired agent text stream user-requested single-Commit removal and post-removal support
+  kind: safety
+  statement_formal: An active admin MAY stop requiring the component and remove its state in one Commit; a client MUST NOT
+    commit this removal unless its user asks it to; after removal members MAY stop advertising support and the group can add
+    members that do not support it (agent-text-stream-quic-v1.md L66-L67/1, L67/2, L69-L71/3).
+  owning_obligation_ids:
+  - app-components/agent-text-stream-quic-v1.md#removing-the-component-from-a-group@L66-L67/1
+  - app-components/agent-text-stream-quic-v1.md#removing-the-component-from-a-group@L67-L67/2
+  - app-components/agent-text-stream-quic-v1.md#removing-the-component-from-a-group@L69-L71/3
+  model: protocol/agent_text_stream.qnt
+  property_module: properties/agent_text_stream_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_ATS_REMOVAL_01
+  nonvacuity_predicate: NV_P_ATS_REMOVAL_01
+  nonvacuity_predicates:
+  - NV_P_ATS_REMOVAL_01
+  witness_run: PropertyWitness_P_ATS_REMOVAL_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - removal_events
+    - is_active_admin
+    - stops_requiring_component
+    - removes_component_state
+    - one_commit
+    - user_requests_removal
+    scope: witness
+  assumptions:
+  - A-AGENT-TEXT-STREAM
+  negative_control: MUT-ATS-REMOVAL-01
+  expected_falsification: A client commits component removal without its user requesting it, or the permitted after-removal
+    support changes are rejected.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
+      are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-ATS-ROLES-01
+  title: Retired agent text stream required, invite and join role capabilities
+  kind: safety
+  statement_formal: required_member_roles is the set of role capabilities every current member MUST advertise; a client MUST
+    NOT invite a member whose KeyPackage does not advertise every required role; a joiner not supporting every required role
+    MUST NOT join; a member MAY advertise additional role capabilities not in allowed_member_roles without granting permission
+    to exercise them or making them required (agent-text-stream-quic-v1.md L124/1, L127-L128/2, L129/3, L132-L134/4).
+  owning_obligation_ids:
+  - app-components/agent-text-stream-quic-v1.md#state@L124-L124/1
+  - app-components/agent-text-stream-quic-v1.md#state@L127-L128/2
+  - app-components/agent-text-stream-quic-v1.md#state@L129-L129/3
+  - app-components/agent-text-stream-quic-v1.md#state@L132-L134/4
+  model: protocol/agent_text_stream.qnt
+  property_module: properties/agent_text_stream_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_ATS_ROLES_01
+  nonvacuity_predicate: NV_P_ATS_ROLES_01
+  nonvacuity_predicates:
+  - NV_P_ATS_ROLES_01
+  witness_run: PropertyWitness_P_ATS_ROLES_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - role_events
+    - required_member_roles
+    - allowed_member_roles
+    - current_member_advertised_roles
+    - keypackage_advertised_roles
+    - joiner_advertised_roles
+    - advertises_role_outside_allowed
+    scope: witness
+  assumptions:
+  - A-AGENT-TEXT-STREAM
+  negative_control: MUT-ATS-ROLES-01
+  expected_falsification: Inviting a member or joining a group missing a required role capability succeeds, or advertising
+    an additional role grants permission or makes it required.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
+      are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-ATS-AUTH-01
+  title: Retired agent text stream proposal, commit and removal authorization
+  kind: safety
+  statement_formal: Only an active admin MAY send a standalone agent text stream QUIC update proposal; only an active admin
+    MAY commit an update; only an active admin MAY commit removal of this component (agent-text-stream-quic-v1.md L179/1,
+    L181/2, L188/1).
+  owning_obligation_ids:
+  - app-components/agent-text-stream-quic-v1.md#authorization@L179-L179/1
+  - app-components/agent-text-stream-quic-v1.md#authorization@L181-L181/2
+  - app-components/agent-text-stream-quic-v1.md#removal@L188-L188/1
+  model: protocol/agent_text_stream.qnt
+  property_module: properties/agent_text_stream_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_ATS_AUTH_01
+  nonvacuity_predicate: NV_P_ATS_AUTH_01
+  nonvacuity_predicates:
+  - NV_P_ATS_AUTH_01
+  witness_run: PropertyWitness_P_ATS_AUTH_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - auth_events
+    - operation
+    - sender_is_active_admin
+    - committer_is_active_admin
+    scope: witness
+  assumptions:
+  - A-AGENT-TEXT-STREAM
+  negative_control: MUT-ATS-AUTH-01
+  expected_falsification: A non-admin proposal, update commit or removal commit for the retired agent text stream component
+    is authorized.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
+      are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-ATS-REMOVAL-COMMIT-01
+  title: Retired agent text stream same-Commit removal validity
+  kind: safety
+  statement_formal: This component MAY be removed in the same authorized Commit that removes it from resulting GroupContext
+    app_components; it is invalid if the resulting state still lists it as required (agent-text-stream-quic-v1.md L190-L191/2).
+  owning_obligation_ids:
+  - app-components/agent-text-stream-quic-v1.md#removal@L190-L191/2
+  model: protocol/agent_text_stream.qnt
+  property_module: properties/agent_text_stream_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_ATS_REMOVAL_COMMIT_01
+  nonvacuity_predicate: NV_P_ATS_REMOVAL_COMMIT_01
+  nonvacuity_predicates:
+  - NV_P_ATS_REMOVAL_COMMIT_01
+  witness_run: PropertyWitness_P_ATS_REMOVAL_COMMIT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - removal_commit_events
+    - commit_authorized
+    - same_commit_updates_app_components
+    - resulting_state_still_lists_component_required
+    scope: witness
+  assumptions:
+  - A-AGENT-TEXT-STREAM
+  negative_control: MUT-ATS-REMOVAL-COMMIT-01
+  expected_falsification: Component removal is accepted while the resulting state still lists the component as required, or
+    permitted same-Commit removal is rejected.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
+      are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-ROUTE-RANDOM-01
+  title: Nostr routing group id randomness and derivation prohibition
+  kind: safety
+  statement_formal: Every nostr_group_id value at group creation and in any routing rotation replacement MUST be generated
+    from cryptographically secure randomness, and MUST NOT be derived from any account id, member id, public key, MLS group
+    id, KeyPackage id, message id or relay URL (nostr-routing-v1.md L27-L28/1, L28-L29/2).
+  owning_obligation_ids:
+  - app-components/nostr-routing-v1.md#state@L27-L28/1
+  - app-components/nostr-routing-v1.md#state@L28-L29/2
+  model: protocol/nostr_routing.qnt
+  property_module: properties/nostr_routing_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_ROUTE_RANDOM_01
+  nonvacuity_predicate: NV_P_ROUTE_RANDOM_01
+  nonvacuity_predicates:
+  - NV_P_ROUTE_RANDOM_01
+  witness_run: PropertyWitness_P_ROUTE_RANDOM_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - route_random_events
+    - source_kind
+    - generated_from_csprng
+    - derived_from_account_id
+    - derived_from_member_id
+    - derived_from_public_key
+    - derived_from_mls_group_id
+    - derived_from_keypackage_id
+    - derived_from_message_id
+    - derived_from_relay_url
+    scope: witness
+  assumptions:
+  - A-NOSTR-ROUTING
+  negative_control: MUT-ROUTE-RANDOM-01
+  expected_falsification: A nostr_group_id is not generated from secure randomness or is derived from a forbidden account,
+    member, key, MLS id, KeyPackage id, message id or relay URL input.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
+      are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-ROUTE-UPDATE-01
+  title: Nostr routing update change shapes
+  kind: safety
+  statement_formal: A routing update MAY change the relay list, nostr_group_id, or both (nostr-routing-v1.md L45/1).
+  owning_obligation_ids:
+  - app-components/nostr-routing-v1.md#update@L45-L45/1
+  model: protocol/nostr_routing.qnt
+  property_module: properties/nostr_routing_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_ROUTE_UPDATE_01
+  nonvacuity_predicate: NV_P_ROUTE_UPDATE_01
+  nonvacuity_predicates:
+  - NV_P_ROUTE_UPDATE_01
+  witness_run: PropertyWitness_P_ROUTE_UPDATE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - route_update_events
+    - changes_relays
+    - changes_nostr_group_id
+    - update_otherwise_valid
+    scope: witness
+  assumptions:
+  - A-NOSTR-ROUTING
+  negative_control: MUT-ROUTE-UPDATE-01
+  expected_falsification: A valid routing update changing only nostr_group_id, only relays, or both is rejected.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
+      are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-ROUTE-ROTATION-PUBLISH-01
+  title: Nostr routing rotation published to prior epoch address
+  kind: safety
+  statement_formal: The commit carrying a routing change MUST be published to the delivery address of the prior epoch's routing
+    state (nostr-routing-v1.md L50-L51/1).
+  owning_obligation_ids:
+  - app-components/nostr-routing-v1.md#routing-rotation@L50-L51/1
+  model: protocol/nostr_routing.qnt
+  property_module: properties/nostr_routing_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_ROUTE_ROTATION_PUBLISH_01
+  nonvacuity_predicate: NV_P_ROUTE_ROTATION_PUBLISH_01
+  nonvacuity_predicates:
+  - NV_P_ROUTE_ROTATION_PUBLISH_01
+  witness_run: PropertyWitness_P_ROUTE_ROTATION_PUBLISH_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - rotation_publish_events
+    - carries_routing_change
+    - published_to_prior_epoch_delivery_address
+    - published_only_to_new_address
+    scope: witness
+  assumptions:
+  - A-NOSTR-ROUTING
+  negative_control: MUT-ROUTE-ROTATION-PUBLISH-01
+  expected_falsification: A routing-rotation commit is published only to the new address instead of the prior epoch delivery
+    address.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
+      are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-ROUTE-RETAINED-ADDRESS-01
+  title: Nostr routing prior-address acceptance and multi-id mapping across retained windows
+  kind: safety
+  statement_formal: Members MUST continue to accept and fetch traffic at a prior routing address while any epoch that used
+    it remains inside either retained-history window (commit/proposal retained anchor or application-message app-payload window);
+    members MUST be able to map more than one routing id to the same group until no epoch using the prior address remains
+    in either window (nostr-routing-v1.md L56-L59/2, L59-L60/3).
+  owning_obligation_ids:
+  - app-components/nostr-routing-v1.md#routing-rotation@L56-L59/2
+  - app-components/nostr-routing-v1.md#routing-rotation@L59-L60/3
+  model: protocol/nostr_routing.qnt
+  property_module: properties/nostr_routing_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_ROUTE_RETAINED_ADDRESS_01
+  nonvacuity_predicate: NV_P_ROUTE_RETAINED_ADDRESS_01
+  nonvacuity_predicates:
+  - NV_P_ROUTE_RETAINED_ADDRESS_01
+  witness_run: PropertyWitness_P_ROUTE_RETAINED_ADDRESS_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - retained_address_events
+    - any_epoch_used_prior_address
+    - commit_window_has_epoch_on_prior_address
+    - app_payload_window_has_epoch_on_prior_address
+    scope: witness
+  assumptions:
+  - A-NOSTR-ROUTING
+  negative_control: MUT-ROUTE-RETAINED-ADDRESS-01
+  expected_falsification: A prior routing address is dropped from acceptance/fetching or multi-id mapping while an epoch using
+    it remains in the commit or app-payload retained window.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
+      are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-ROUTE-ADDRESS-MODEL-01
+  title: Nostr routing multi-address lifetime and v1/future current-id shape
+  kind: safety
+  statement_formal: A group MAY be reachable at more than one Nostr routing address over its lifetime; v1 state carries exactly
+    one current nostr_group_id, and a future component version MAY carry multiple concurrent routing ids (nostr-routing-v1.md
+    L66/4, L66-L67/5).
+  owning_obligation_ids:
+  - app-components/nostr-routing-v1.md#routing-rotation@L66-L66/4
+  - app-components/nostr-routing-v1.md#routing-rotation@L66-L67/5
+  model: protocol/nostr_routing.qnt
+  property_module: properties/nostr_routing_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_ROUTE_ADDRESS_MODEL_01
+  nonvacuity_predicate: NV_P_ROUTE_ADDRESS_MODEL_01
+  nonvacuity_predicates:
+  - NV_P_ROUTE_ADDRESS_MODEL_01
+  witness_run: PropertyWitness_P_ROUTE_ADDRESS_MODEL_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - address_model_events
+    - component_version
+    - distinct_routing_addresses_over_lifetime
+    - current_routing_id_count_claimed
+    scope: witness
+  assumptions:
+  - A-NOSTR-ROUTING
+  negative_control: MUT-ROUTE-ADDRESS-MODEL-01
+  expected_falsification: v1 routing state is accepted with a number of current nostr_group_id values other than one, or future
+    multi-id support is forbidden.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
+      are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-ROUTE-NORMALIZATION-01
+  title: Nostr routing producer normalization and client relay-byte preservation
+  kind: safety
+  statement_formal: Producers SHOULD normalize before proposing a group-state update, but a client MUST NOT rewrite relay
+    URL bytes while applying signed group state (nostr-routing-v1.md L100-L101/2.2).
+  owning_obligation_ids:
+  - app-components/nostr-routing-v1.md#validation@L100-L101/2.2
+  model: protocol/nostr_routing.qnt
+  property_module: properties/nostr_routing_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_ROUTE_NORMALIZATION_01
+  nonvacuity_predicate: NV_P_ROUTE_NORMALIZATION_01
+  nonvacuity_predicates:
+  - NV_P_ROUTE_NORMALIZATION_01
+  witness_run: PropertyWitness_P_ROUTE_NORMALIZATION_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - normalization_events
+    - role
+    - proposes_group_state_update
+    - normalizes_before_proposing
+    - applies_signed_group_state
+    - rewrites_relay_url_bytes_on_apply
+    scope: witness
+  assumptions:
+  - A-NOSTR-ROUTING
+  negative_control: MUT-ROUTE-NORMALIZATION-01
+  expected_falsification: A client rewrites relay URL bytes while applying signed group state, or a proposing producer does
+    not normalize.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
+      are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-ROUTE-AUTH-01
+  title: Nostr routing update proposal, commit and removal authorization
+  kind: safety
+  statement_formal: Only an active admin MAY send a standalone routing update proposal; only an active admin MAY commit a
+    routing update, including rotations; only an active admin MAY commit removal of this component (nostr-routing-v1.md L105/1,
+    L107/2, L115/1).
+  owning_obligation_ids:
+  - app-components/nostr-routing-v1.md#authorization@L105-L105/1
+  - app-components/nostr-routing-v1.md#authorization@L107-L107/2
+  - app-components/nostr-routing-v1.md#removal@L115-L115/1
+  model: protocol/nostr_routing.qnt
+  property_module: properties/nostr_routing_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_ROUTE_AUTH_01
+  nonvacuity_predicate: NV_P_ROUTE_AUTH_01
+  nonvacuity_predicates:
+  - NV_P_ROUTE_AUTH_01
+  witness_run: PropertyWitness_P_ROUTE_AUTH_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - auth_events
+    - operation
+    - sender_is_active_admin
+    - committer_is_active_admin
+    scope: witness
+  assumptions:
+  - A-NOSTR-ROUTING
+  negative_control: MUT-ROUTE-AUTH-01
+  expected_falsification: A non-admin routing proposal, update commit or removal commit is authorized.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
+      are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-ROUTE-REMOVAL-01
+  title: Nostr routing component removal only from non-Nostr-routed group
+  kind: safety
+  statement_formal: This component MUST NOT be removed while the group is Nostr-routed and lists it as required in GroupContext
+    app_components; it MAY be removed only from a group that no longer routes over Nostr (nostr-routing-v1.md L117-L118/2,
+    L118/3).
+  owning_obligation_ids:
+  - app-components/nostr-routing-v1.md#removal@L117-L118/2
+  - app-components/nostr-routing-v1.md#removal@L118-L118/3
+  model: protocol/nostr_routing.qnt
+  property_module: properties/nostr_routing_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_ROUTE_REMOVAL_01
+  nonvacuity_predicate: NV_P_ROUTE_REMOVAL_01
+  nonvacuity_predicates:
+  - NV_P_ROUTE_REMOVAL_01
+  witness_run: PropertyWitness_P_ROUTE_REMOVAL_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - removal_events
+    - group_routes_over_nostr
+    - group_lists_component_required
+    - removal_commit_otherwise_authorized_valid
+    scope: witness
+  assumptions:
+  - A-NOSTR-ROUTING
+  negative_control: MUT-ROUTE-REMOVAL-01
+  expected_falsification: The routing component is removed from a group that still routes over Nostr.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
+      are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-ROUTE-REINIT-01
+  title: Nostr routing ReInit fresh id, relays and post-ReInit traffic
+  kind: safety
+  statement_formal: ReInit.extensions MUST retain 0x8004 with a freshly generated random 32-byte nostr_group_id; a ReInit
+    MUST NOT reuse G_old's nostr_group_id; ReInit.extensions SHOULD carry forward relays from G_old unless an active admin
+    updates them; once G_old transitions to Reinitialized clients MUST stop publishing ordinary traffic to G_old's nostr_group_id
+    and route successor commits and messages using G_new's nostr_group_id (nostr-routing-v1.md L126/1, L126-L127/2, L128-L129/3,
+    L130-L131/4).
+  owning_obligation_ids:
+  - app-components/nostr-routing-v1.md#reinitialization@L126-L126/1
+  - app-components/nostr-routing-v1.md#reinitialization@L126-L127/2
+  - app-components/nostr-routing-v1.md#reinitialization@L128-L129/3
+  - app-components/nostr-routing-v1.md#reinitialization@L130-L131/4
+  model: protocol/nostr_routing.qnt
+  property_module: properties/nostr_routing_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_ROUTE_REINIT_01
+  nonvacuity_predicate: NV_P_ROUTE_REINIT_01
+  nonvacuity_predicates:
+  - NV_P_ROUTE_REINIT_01
+  witness_run: PropertyWitness_P_ROUTE_REINIT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - reinit_events
+    - is_reinit_commit
+    - extensions_retain_0x8004
+    - nostr_group_id_32_bytes
+    - nostr_group_id_generated_random
+    - nostr_group_id_reuses_g_old
+    - relays_carried_forward
+    - active_admin_updates_relays
+    - g_old_transitioned_to_reinitialized
+    - client_stops_publishing_ordinary_traffic_to_g_old
+    - client_routes_successor_using_g_new
+    scope: witness
+  assumptions:
+  - A-NOSTR-ROUTING
+  negative_control: MUT-ROUTE-REINIT-01
+  expected_falsification: ReInit omits 0x8004 or reuses G_old's nostr_group_id, relays are dropped without admin update, or
+    traffic continues on G_old after Reinitialized.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
+      are abstracted.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
