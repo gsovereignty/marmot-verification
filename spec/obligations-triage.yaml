@@ -6861,7 +6861,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-GM-ADMIN-01
   protocol-core/group-messaging.md#commit-authorization@L42-L45/2:
     sentence_sha256: b51e1d79eb850415ab41a8287a11bffc7f15945f0be2989609bd2f478a379135
     disposition: verified
@@ -6870,7 +6871,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-GM-REINIT-01
   protocol-core/group-messaging.md#commit-authorization@L47-L47/3:
     sentence_sha256: 836a6f61e653c0e76de5c7cf5b6650e902722dc03dcd634ea45407fa29dceaa9
     disposition: verified
@@ -6879,7 +6881,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-GM-NONADMIN-01
   protocol-core/group-messaging.md#commit-authorization@L56-L56/4:
     sentence_sha256: c76c64bbbc5c8fae6b5b206aad1cbfa689dd4ee17f3905e746a1f4b7a052f873
     disposition: verified
@@ -6888,7 +6891,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-GM-NONADMIN-01
   protocol-core/group-messaging.md#commit-authorization@L58-L58/6:
     sentence_sha256: 6708b30c327dd4ec52f615d1671ad4bfe8f7ba431ec119511c6d1d605d52f826
     disposition: verified
@@ -6897,7 +6901,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-GM-NONADMIN-01
   protocol-core/group-messaging.md#commit-authorization@L62-L62/5:
     sentence_sha256: e2b7929606d712994461617c6ad5b2649e66403997915a99aed9d1aaf64751ea
     disposition: verified
@@ -6906,7 +6911,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-GM-STANDALONE-01
   protocol-core/group-messaging.md#publish-before-apply@L68-L68/1:
     sentence_sha256: ecc099a85373924405dd4ea0e1288b0a26139a9f25650935064655f67a42cca5
     disposition: verified
@@ -6915,7 +6921,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-PUB-BEFORE-APPLY-01
   protocol-core/group-messaging.md#race-handling@L77-L78/1:
     sentence_sha256: 57029a4ab0d1616ab8dae63722338dc5d1d74ebe97c589a7245bd85753691f9e
     disposition: verified
@@ -6924,7 +6931,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-GM-RACE-01
   protocol-core/group-setup.md#admin-policy@L152-L153/2:
     sentence_sha256: 5064e56219fb9662372db550e4d8d5947540f0a2b657c19a44ebe9403b8eb7f0
     disposition: verified
@@ -8565,7 +8573,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-PUB-ACK-01
   protocol-core/publish-lifecycle.md#publish-obligation@L56-L58/2.2:
     sentence_sha256: 81e5b576e6f205877f0af4a2366074d1015f88ef54f1de154cfa75055e1802b2
     disposition: verified
@@ -8574,7 +8583,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-PUB-ACK-01
   protocol-core/publish-lifecycle.md#publish-obligation@L60-L60/3:
     sentence_sha256: 6d8738a27d49fe749261d945cbc26e94a631b24a33077cd7566bdb9b9c468762
     disposition: out-of-scope
@@ -8592,7 +8602,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-PUB-FANOUT-01
   protocol-core/publish-lifecycle.md#publish-obligation@L63-L64/7:
     sentence_sha256: 8f24b1ffd848ea9fce507be3e0382eaccb1d18fd1b299c5ee3f1b06f19be10c7
     disposition: out-of-scope
@@ -8610,7 +8621,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-PUB-EMPTY-01
   protocol-core/publish-lifecycle.md#publish-obligation@L76-L78/6:
     sentence_sha256: 2437ae572c69d45c4075b28df4f7f422dc77cf3d8712c6cec99ff94c23e69681
     disposition: verified
@@ -8619,7 +8631,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-PUB-REINVITE-01
   protocol-core/publish-lifecycle.md#rule@L9-L10/1:
     sentence_sha256: b199c3898c9f6dd07a6a4e112df5e50959cbab0f0a67000a174fc4597f1d6542
     disposition: verified
@@ -8628,7 +8641,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-PUB-BEFORE-APPLY-01
   protocol-core/retained-history.md#app-payload-retention@L79-L79/1:
     sentence_sha256: 77303e7155a6e1b4c17cf145ee662f3dc668a216fa5e0e04b09630e1651a9696
     disposition: verified

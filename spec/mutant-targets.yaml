@@ -1222,3 +1222,103 @@ mutants:
   patches:
   - search: "    x.capability_supported,"
     replace: "    true,"
+
+- mutant_id: MUT-PUB-BEFORE-APPLY-01
+  target_model: protocol/publication.qnt
+  mutation: "Allow locally generated group-state changes to become canonical without publish confirmation."
+  expected_violating_property: P-PUB-BEFORE-APPLY-01
+  expected_counterexample_class: "Locally generated unconfirmed Commit changes canonical state"
+  must_be_killed: true
+  patches:
+  - search: "  pure def applyAllowed(x: ApplyInput): bool =\n    (not(x.locally_generated)) or x.empty_obligation or x.publish_confirmed"
+    replace: "  pure def applyAllowed(x: ApplyInput): bool =\n    true"
+
+- mutant_id: MUT-PUB-ACK-01
+  target_model: protocol/publication.qnt
+  mutation: "Treat zero acknowledged accepts as publish success."
+  expected_violating_property: P-PUB-ACK-01
+  expected_counterexample_class: "Queued or sent-only evidence counted as publish success"
+  must_be_killed: true
+  patches:
+  - search: "  pure def ackRuleOk(x: AckInput): bool =\n    x.acknowledged_accepts >= 1 and"
+    replace: "  pure def ackRuleOk(x: AckInput): bool =\n    x.acknowledged_accepts >= 0 and"
+
+- mutant_id: MUT-PUB-FANOUT-01
+  target_model: protocol/publication.qnt
+  mutation: "Keep PendingPublish while acknowledged outstanding fanout targets remain."
+  expected_violating_property: P-PUB-FANOUT-01
+  expected_counterexample_class: "Outstanding fanout keeps the group in PendingPublish after acknowledgement"
+  must_be_killed: true
+  patches:
+  - search: "  pure def fanoutLifecycle(x: FanoutInput): int =\n    if (x.acknowledged) 0 else 1"
+    replace: "  pure def fanoutLifecycle(x: FanoutInput): int =\n    if (x.acknowledged and x.outstanding_targets == 0) 0 else 1"
+
+- mutant_id: MUT-PUB-EMPTY-01
+  target_model: protocol/publication.qnt
+  mutation: "Fail to treat an empty one-member creation obligation as immediately satisfied."
+  expected_violating_property: P-PUB-EMPTY-01
+  expected_counterexample_class: "One-member creation is not immediately satisfied and does not reach epoch 0"
+  must_be_killed: true
+  patches:
+  - search: "  pure def creationSatisfied(x: CreationInput): bool =\n    x.one_member_creation and x.outbound_bytes == 0 and x.recipient_scope == 0"
+    replace: "  pure def creationSatisfied(x: CreationInput): bool =\n    x.outbound_bytes > 0 or x.recipient_scope > 0"
+
+- mutant_id: MUT-PUB-REINVITE-01
+  target_model: protocol/publication.qnt
+  mutation: "Permit founding re-invite without a fresh KeyPackage after Welcome delivery failure."
+  expected_violating_property: P-PUB-REINVITE-01
+  expected_counterexample_class: "Re-invite permitted without a fresh KeyPackage"
+  must_be_killed: true
+  patches:
+  - search: "  pure def reinviteAllowed(x: ReinviteInput): bool =\n    x.welcome_delivery_failed and x.new_add_commit and x.fresh_keypackage and\n    x.canonical_epoch >= 1 and not(x.reuses_consumed_material)"
+    replace: "  pure def reinviteAllowed(x: ReinviteInput): bool =\n    x.welcome_delivery_failed and x.new_add_commit and\n    x.canonical_epoch >= 1 and not(x.reuses_consumed_material)"
+
+- mutant_id: MUT-GM-ADMIN-01
+  target_model: protocol/publication.qnt
+  mutation: "Allow an active admin Commit without owning-rule authorization."
+  expected_violating_property: P-GM-ADMIN-01
+  expected_counterexample_class: "Admin Commit succeeds without owning-rule authorization"
+  must_be_killed: true
+  patches:
+  - search: "  pure def commitAllowed(x: CommitAuthInput): bool =\n    if (x.is_admin)\n      x.owning_rule_authorizes and reinitShapeOk(x)\n    else nonAdminShapeOk(x)"
+    replace: "  pure def commitAllowed(x: CommitAuthInput): bool =\n    if (x.is_admin)\n      true\n    else nonAdminShapeOk(x)"
+
+- mutant_id: MUT-GM-REINIT-01
+  target_model: protocol/publication.qnt
+  mutation: "Allow ReInit Commits combined with other proposals or non-inline ReInit proposals."
+  expected_violating_property: P-GM-REINIT-01
+  expected_counterexample_class: "Non-single or non-inline ReInit Commit accepted as valid"
+  must_be_killed: true
+  patches:
+  - search: "  pure def reinitShapeOk(x: CommitAuthInput): bool =\n    if (x.shapes.contains(\"reinit\"))\n      x.is_admin and x.reinit_in_commit and x.reinit_inline and\n        x.reinit_alone_in_commit and x.shapes.size() == 1\n    else true"
+    replace: "  pure def reinitShapeOk(x: CommitAuthInput): bool =\n    if (x.shapes.contains(\"reinit\"))\n      x.is_admin and x.reinit_in_commit\n    else true"
+
+- mutant_id: MUT-GM-NONADMIN-01
+  target_model: protocol/publication.qnt
+  mutation: "Allow non-admin Commits combining multiple allowed shapes."
+  expected_violating_property: P-GM-NONADMIN-01
+  expected_counterexample_class: "Non-admin Commit combining self-update and SelfRemove shapes accepted"
+  must_be_killed: true
+  patches:
+  - search: "  pure def nonAdminShapeOk(x: CommitAuthInput): bool =\n    x.shapes.size() == 1 and"
+    replace: "  pure def nonAdminShapeOk(x: CommitAuthInput): bool =\n    x.shapes.size() >= 1 and"
+
+- mutant_id: MUT-GM-STANDALONE-01
+  target_model: protocol/publication.qnt
+  mutation: "Allow standalone MLS proposals other than ReInit as valid."
+  expected_violating_property: P-GM-STANDALONE-01
+  expected_counterexample_class: "Admin-gated request or other standalone proposal accepted"
+  must_be_killed: true
+  patches:
+  - search: "  pure def standaloneAllowed(x: StandaloneInput): bool =\n    x.proposal_kind == \"self_remove\""
+    replace: "  pure def standaloneAllowed(x: StandaloneInput): bool =\n    x.proposal_kind != \"reinit\""
+
+- mutant_id: MUT-GM-RACE-01
+  target_model: protocol/publication.qnt
+  mutation: "Use transport preference to select the winning branch for different committers."
+  expected_violating_property: P-GM-RACE-01
+  expected_counterexample_class: "Transport evidence selects the branch over authenticated ordering"
+  must_be_killed: true
+  patches:
+  - search: "  pure def raceWinner(x: RaceInput): int =\n    if (x.same_committer) x.digest_preferred_branch else x.policy_preferred_branch"
+    replace: "  pure def raceWinner(x: RaceInput): int =\n    if (x.same_committer) x.digest_preferred_branch else x.transport_preferred_branch"

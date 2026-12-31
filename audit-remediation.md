@@ -620,3 +620,52 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
   with publish-lifecycle/durability/group-messaging, inbound-processing/errors,
   member-departure and the remaining convergence/encoding/component/feature/transport
   areas).
+
+
+### Work item 5: publish lifecycle and group messaging
+
+**Changes**
+
+- Extended `protocol/publication.qnt` with an event-sourced publish-lifecycle and
+  group-messaging slice while preserving the existing legacy S1 vars/actions/invariants
+  (legacy witnesses still pass): publish-before-apply gating, acknowledged-accept and
+  stricter success rules, fanout release, one-member empty creation obligation,
+  founding Welcome failure re-invite, admin owning-rule authorization, inline-alone
+  ReInit commits and standalone ReInit rejection, non-admin Commit shape limits and
+  non-combination, standalone SelfRemove-only proposals, and branch-race ordering with
+  transport evidence ignored and digest ordering only as same-committer fallback.
+- Added 10 properties (`P-PUB-*`, `P-GM-*`) to `properties/publication.qnt` covering
+  all 14 verified `protocol-core/publish-lifecycle.md` (6) and
+  `protocol-core/group-messaging.md` (8) obligations, with independent expected-rule
+  helpers, non-vacuity predicates and witness runs.
+- Added assumption `A-PUBLICATION` with upstream citations; updated the `publication`
+  bounds entry (all 10 property ids and abstraction soundness note) and regenerated
+  `tla/generated/publication.tla`.
+- Attached all 14 verified obligations in `spec/obligations-triage.yaml`; regenerated
+  `spec/obligations.yaml`, `spec/properties.yaml` ownership and `spec/claims.yaml`.
+- Added 10 mutants (`MUT-PUB-*`, `MUT-GM-*`) to `spec/mutant-targets.yaml`.
+
+**Validation state**
+
+- `quint typecheck` passed for the model and property module; all 10 new witness runs
+  and all 5 legacy publication witness runs pass.
+- `generate_spec_artifacts.py --check`: verified obligations 665, owned by property 194
+  (was 180; +14), normative uncovered 0.
+- `property_checks.py --json`: ok, 0 errors (141 properties, 137 active, 140 mutants,
+  35 negative controls). `validate_bounds.py --json`: ok, 16 models, 138 mapped
+  properties. `model_typecheck.py --json`: ok.
+- `generate_tla.py --write/--check`: 16/16 generated, no drift.
+  `generate_scenarios.py --check` / `generate_regressions.py --check`: no drift.
+- Bounded simulation (`quint run --max-samples 2000 --max-steps 20`, seeds 7, 11,
+  20261231) over all 10 new properties and their 10 non-vacuity predicates: 60
+  predicate/seed runs, 0 property violations, 0 unreached non-vacuity predicates.
+- `mutation_gate.py --json --jobs 8 --timeout 60`: 140/140 killed (138 property mutants +
+  2 model-repair controls), 0 survived, 0 invalid. Full `invariant_checks.py` is re-run at
+  the Phase 3 exit gate and as part of the final verify.
+
+**Not done in this work item**
+
+- 471 `verified` normative obligations still have no owning property (area 4 continues
+  with the durability crash/restart model, then inbound-processing/errors,
+  member-departure and the remaining convergence/encoding/component/feature/transport
+  areas).

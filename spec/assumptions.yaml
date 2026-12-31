@@ -95,3 +95,8 @@ assumptions:
     scope: "Inviter delivery planning, ratchet-tree source selection/rejection, receiving-flow authorization/retained-id/atomicity/rollback checks, reference failure isolation, Welcome author authentication/trust, and failure-behavior refusal/retry properties; bounded simulation only."
     justification: "Covers every verified clause in protocol-core/joining.md L19-L196 over finite input templates and 14 random action branches; MLS processing, cryptographic verification and byte encodings are abstracted."
     owner: spec-model-author
+  - assumption_id: A-PUBLICATION
+    description: "Publish acknowledgement and fanout states, creation and Welcome retry templates, commit-authorization shapes/ReInit flags, standalone proposal kinds and branch-race preference inputs are symbolic; transport timing, byte encodings and MLS commit bytes are abstracted."
+    scope: "Publish-before-apply, acknowledgement success rules, fanout release, empty creation obligation, founding re-invite, admin/non-admin Commit authorization, standalone proposal allowance and branch-race ordering properties; bounded simulation only."
+    justification: "Covers every verified clause in protocol-core/publish-lifecycle.md L9-L78 and protocol-core/group-messaging.md L42-L78 over finite templates and 8 additional random action branches; transport and MLS encoding details are abstracted."
+    owner: spec-model-author

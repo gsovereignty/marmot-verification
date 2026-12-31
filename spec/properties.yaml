@@ -4952,3 +4952,385 @@ properties:
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
+- property_id: P-PUB-BEFORE-APPLY-01
+  title: Locally generated group-state changes do not become canonical before publish success
+  kind: safety
+  statement_formal: A locally generated group-state change, including a locally generated Commit, does not become local canonical
+    state until its publish obligation succeeds or the obligation is the immediately satisfied empty creation obligation (protocol-core/publish-lifecycle.md
+    L9-L10; protocol-core/group-messaging.md L68).
+  owning_obligation_ids:
+  - protocol-core/group-messaging.md#publish-before-apply@L68-L68/1
+  - protocol-core/publish-lifecycle.md#rule@L9-L10/1
+  model: protocol/publication.qnt
+  property_module: properties/publication.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_PUB_BEFORE_APPLY_01
+  nonvacuity_predicate: NV_P_PUB_BEFORE_APPLY_01
+  nonvacuity_predicates:
+  - NV_P_PUB_BEFORE_APPLY_01
+  witness_run: PropertyWitness_P_PUB_BEFORE_APPLY_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - apply_events
+    - publish_confirmation_status
+    - creation_empty_obligation
+    - schedules
+    scope: witness
+  assumptions:
+  - A-PUBLICATION
+  negative_control: MUT-PUB-BEFORE-APPLY-01
+  expected_falsification: A locally generated unconfirmed Commit changes canonical state.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for publish lifecycle, founding re-invite, commit authorization,
+      standalone proposal and branch-race rules over 16 commit shapes and 8 event branches, alongside the legacy S1 publication
+      pilot state; transport timing and MLS encodings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-PUB-ACK-01
+  title: Publish success requires an acknowledged accept and honors stricter rules
+  kind: safety
+  statement_formal: A publish obligation succeeds only with at least one acknowledged accept from an endpoint in scope; a
+    transport binding or client may apply a stricter success rule, and queued or sent-without-acknowledgement evidence is
+    never success (protocol-core/publish-lifecycle.md L56-L58).
+  owning_obligation_ids:
+  - protocol-core/publish-lifecycle.md#publish-obligation@L56-L58/2
+  - protocol-core/publish-lifecycle.md#publish-obligation@L56-L58/2.2
+  model: protocol/publication.qnt
+  property_module: properties/publication.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_PUB_ACK_01
+  nonvacuity_predicate: NV_P_PUB_ACK_01
+  nonvacuity_predicates:
+  - NV_P_PUB_ACK_01
+  witness_run: PropertyWitness_P_PUB_ACK_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - ack_events
+    - acknowledged_accept_counts
+    - stricter_rule_flags
+    - schedules
+    scope: witness
+  assumptions:
+  - A-PUBLICATION
+  negative_control: MUT-PUB-ACK-01
+  expected_falsification: Queued or sent-only evidence, or an unsatisfied stricter rule, is treated as publish success.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for publish lifecycle, founding re-invite, commit authorization,
+      standalone proposal and branch-race rules over 16 commit shapes and 8 event branches, alongside the legacy S1 publication
+      pilot state; transport timing and MLS encodings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-PUB-FANOUT-01
+  title: Satisfying acknowledgement releases publish-before-apply despite outstanding fanout
+  kind: safety
+  statement_formal: The acknowledgement satisfying the transport rule releases publish-before-apply; outstanding transport
+    fanout does not keep the group in PendingPublish, reopen that state after apply, undo applied state, or require the Commit
+    to be re-staged (protocol-core/publish-lifecycle.md L60-L62).
+  owning_obligation_ids:
+  - protocol-core/publish-lifecycle.md#publish-obligation@L60-L62/4
+  model: protocol/publication.qnt
+  property_module: properties/publication.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_PUB_FANOUT_01
+  nonvacuity_predicate: NV_P_PUB_FANOUT_01
+  nonvacuity_predicates:
+  - NV_P_PUB_FANOUT_01
+  witness_run: PropertyWitness_P_PUB_FANOUT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - fanout_events
+    - acknowledgement_status
+    - outstanding_target_counts
+    - applied_state_flags
+    - schedules
+    scope: witness
+  assumptions:
+  - A-PUBLICATION
+  negative_control: MUT-PUB-FANOUT-01
+  expected_falsification: Outstanding fanout keeps the group in PendingPublish after acknowledgement or reopens or undoes
+    applied state.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for publish lifecycle, founding re-invite, commit authorization,
+      standalone proposal and branch-race rules over 16 commit shapes and 8 event branches, alongside the legacy S1 publication
+      pilot state; transport timing and MLS encodings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-PUB-EMPTY-01
+  title: One-member epoch-0 creation satisfies its empty obligation immediately
+  kind: safety
+  statement_formal: The one-member epoch-0 group creation has empty outbound bytes and recipient scope; the creator treats
+    that empty obligation as immediately satisfied and makes epoch 0 canonical without publishing group-message bytes (protocol-core/publish-lifecycle.md
+    L68-L69).
+  owning_obligation_ids:
+  - protocol-core/publish-lifecycle.md#publish-obligation@L68-L69/5
+  model: protocol/publication.qnt
+  property_module: properties/publication.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_PUB_EMPTY_01
+  nonvacuity_predicate: NV_P_PUB_EMPTY_01
+  nonvacuity_predicates:
+  - NV_P_PUB_EMPTY_01
+  witness_run: PropertyWitness_P_PUB_EMPTY_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - creation_events
+    - outbound_byte_counts
+    - recipient_scope_counts
+    - schedules
+    scope: witness
+  assumptions:
+  - A-PUBLICATION
+  negative_control: MUT-PUB-EMPTY-01
+  expected_falsification: One-member creation is not treated as satisfied or publishes group-message bytes before epoch 0
+    is canonical.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for publish lifecycle, founding re-invite, commit authorization,
+      standalone proposal and branch-race rules over 16 commit shapes and 8 event branches, alongside the legacy S1 publication
+      pilot state; transport timing and MLS encodings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-PUB-REINVITE-01
+  title: Founding creator may re-invite with a fresh KeyPackage after Welcome failure
+  kind: safety
+  statement_formal: Consumed KeyPackage material for founding invitees cannot be restored on Welcome delivery failure; if
+    a Welcome cannot be delivered, the founding creator may re-invite the unreachable member using a new Add commit against
+    the now-canonical group with a fresh KeyPackage (protocol-core/publish-lifecycle.md L76-L78).
+  owning_obligation_ids:
+  - protocol-core/publish-lifecycle.md#publish-obligation@L76-L78/6
+  model: protocol/publication.qnt
+  property_module: properties/publication.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_PUB_REINVITE_01
+  nonvacuity_predicate: NV_P_PUB_REINVITE_01
+  nonvacuity_predicates:
+  - NV_P_PUB_REINVITE_01
+  witness_run: PropertyWitness_P_PUB_REINVITE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - reinvite_events
+    - welcome_delivery_failure
+    - keypackage_freshness
+    - canonical_epoch_values
+    - schedules
+    scope: witness
+  assumptions:
+  - A-PUBLICATION
+  negative_control: MUT-PUB-REINVITE-01
+  expected_falsification: Consumed material is restored or re-invite is permitted without a fresh KeyPackage or against a
+    non-canonical group.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for publish lifecycle, founding re-invite, commit authorization,
+      standalone proposal and branch-race rules over 16 commit shapes and 8 event branches, alongside the legacy S1 publication
+      pilot state; transport timing and MLS encodings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-GM-ADMIN-01
+  title: Active admin commits only when its owning rule authorizes it
+  kind: safety
+  statement_formal: An active admin may commit a group-state change when its owning rule authorizes that admin (protocol-core/group-messaging.md
+    L42).
+  owning_obligation_ids:
+  - protocol-core/group-messaging.md#commit-authorization@L42-L42/1
+  model: protocol/publication.qnt
+  property_module: properties/publication.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_GM_ADMIN_01
+  nonvacuity_predicate: NV_P_GM_ADMIN_01
+  nonvacuity_predicates:
+  - NV_P_GM_ADMIN_01
+  witness_run: PropertyWitness_P_GM_ADMIN_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - commit_events
+    - admin_status
+    - owning_rule_authorization
+    - schedules
+    scope: witness
+  assumptions:
+  - A-PUBLICATION
+  negative_control: MUT-GM-ADMIN-01
+  expected_falsification: An active admin commits without owning-rule authorization.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for publish lifecycle, founding re-invite, commit authorization,
+      standalone proposal and branch-race rules over 16 commit shapes and 8 event branches, alongside the legacy S1 publication
+      pilot state; transport timing and MLS encodings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-GM-REINIT-01
+  title: ReInit commits require one inline ReInit proposal alone in an admin Commit
+  kind: safety
+  statement_formal: An active admin may issue a single inline ReInit proposal committed alone in one Commit to upgrade protocol
+    version or ciphersuite; standalone ReInit proposals outside a Commit and Commits combining ReInit with any other proposal
+    are invalid (protocol-core/group-messaging.md L42-L45).
+  owning_obligation_ids:
+  - protocol-core/group-messaging.md#commit-authorization@L42-L45/2
+  model: protocol/publication.qnt
+  property_module: properties/publication.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_GM_REINIT_01
+  nonvacuity_predicate: NV_P_GM_REINIT_01
+  nonvacuity_predicates:
+  - NV_P_GM_REINIT_01
+  witness_run: PropertyWitness_P_GM_REINIT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - commit_events
+    - proposal_shape_sets
+    - reinit_inline_and_commit_flags
+    - standalone_proposals
+    - schedules
+    scope: witness
+  assumptions:
+  - A-PUBLICATION
+  negative_control: MUT-GM-REINIT-01
+  expected_falsification: A standalone ReInit proposal, non-inline ReInit, or ReInit Commit combined with other proposals
+    is accepted.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for publish lifecycle, founding re-invite, commit authorization,
+      standalone proposal and branch-race rules over 16 commit shapes and 8 event branches, alongside the legacy S1 publication
+      pilot state; transport timing and MLS encodings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-GM-NONADMIN-01
+  title: Non-admin commits are limited to single allowed shapes
+  kind: safety
+  statement_formal: A non-admin member may commit only as a single self-update-own-LeafNode Commit, a single dedicated SelfRemove-only
+    Commit, or a single same-account Add/Remove Commit when account-devices is required; shapes cannot combine, and all other
+    non-admin Commits are invalid (protocol-core/group-messaging.md L47-L58).
+  owning_obligation_ids:
+  - protocol-core/group-messaging.md#commit-authorization@L47-L47/3
+  - protocol-core/group-messaging.md#commit-authorization@L56-L56/4
+  - protocol-core/group-messaging.md#commit-authorization@L58-L58/6
+  model: protocol/publication.qnt
+  property_module: properties/publication.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_GM_NONADMIN_01
+  nonvacuity_predicate: NV_P_GM_NONADMIN_01
+  nonvacuity_predicates:
+  - NV_P_GM_NONADMIN_01
+  witness_run: PropertyWitness_P_GM_NONADMIN_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - commit_events
+    - non_admin_status
+    - proposal_shape_sets
+    - account_devices_requirement
+    - schedules
+    scope: witness
+  assumptions:
+  - A-PUBLICATION
+  negative_control: MUT-GM-NONADMIN-01
+  expected_falsification: A non-admin commit combines shapes, adds other proposal types, or commits a shape outside the allowed
+    flows.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for publish lifecycle, founding re-invite, commit authorization,
+      standalone proposal and branch-race rules over 16 commit shapes and 8 event branches, alongside the legacy S1 publication
+      pilot state; transport timing and MLS encodings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-GM-STANDALONE-01
+  title: Standalone MLS proposals are allowed only for SelfRemove
+  kind: safety
+  statement_formal: Non-admin members may send standalone MLS proposals only where the spec explicitly allows them; in v1
+    protocol core that flow is SelfRemove, not standalone ReInit or admin-gated request proposals (protocol-core/group-messaging.md
+    L62).
+  owning_obligation_ids:
+  - protocol-core/group-messaging.md#commit-authorization@L62-L62/5
+  model: protocol/publication.qnt
+  property_module: properties/publication.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_GM_STANDALONE_01
+  nonvacuity_predicate: NV_P_GM_STANDALONE_01
+  nonvacuity_predicates:
+  - NV_P_GM_STANDALONE_01
+  witness_run: PropertyWitness_P_GM_STANDALONE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - standalone_events
+    - proposal_kind_templates
+    - schedules
+    scope: witness
+  assumptions:
+  - A-PUBLICATION
+  negative_control: MUT-GM-STANDALONE-01
+  expected_falsification: A standalone ReInit, admin-gated request, or other proposal is accepted as a standalone MLS proposal.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for publish lifecycle, founding re-invite, commit authorization,
+      standalone proposal and branch-race rules over 16 commit shapes and 8 event branches, alongside the legacy S1 publication
+      pilot state; transport timing and MLS encodings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-GM-RACE-01
+  title: Transport evidence does not choose branches; digest ordering is same-committer fallback
+  kind: safety
+  statement_formal: Convergence uses authenticated commit ordering, retained MLS states and the pinned convergence policy;
+    transport evidence does not choose the winning branch, and digest ordering is only the final same-committer fallback (protocol-core/group-messaging.md
+    L77-L78).
+  owning_obligation_ids:
+  - protocol-core/group-messaging.md#race-handling@L77-L78/1
+  model: protocol/publication.qnt
+  property_module: properties/publication.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_GM_RACE_01
+  nonvacuity_predicate: NV_P_GM_RACE_01
+  nonvacuity_predicates:
+  - NV_P_GM_RACE_01
+  witness_run: PropertyWitness_P_GM_RACE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - race_events
+    - branch_ordering_inputs
+    - transport_preference
+    - same_committer_flags
+    - schedules
+    scope: witness
+  assumptions:
+  - A-PUBLICATION
+  negative_control: MUT-GM-RACE-01
+  expected_falsification: Transport preference selects the branch or digest ordering decides different-committer branches.
+  checker: quint
+  bounds_and_abstraction:
+    constants: {}
+    soundness_note: Finite symbolic event-template slice for publish lifecycle, founding re-invite, commit authorization,
+      standalone proposal and branch-race rules over 16 commit shapes and 8 event branches, alongside the legacy S1 publication
+      pilot state; transport timing and MLS encodings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer

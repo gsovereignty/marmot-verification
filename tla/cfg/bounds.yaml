@@ -28,9 +28,21 @@ models:
       max_samples: 2000
       max_steps: 20
     timeout_ms: 120000
-    property_ids: []
-    abstraction_soundness_note: Bounded simulation of publication eligibility and confirmation ordering; non-exhaustive
-      random exploration, not model-checking or proof.
+    property_ids:
+    - P-PUB-BEFORE-APPLY-01
+    - P-PUB-ACK-01
+    - P-PUB-FANOUT-01
+    - P-PUB-EMPTY-01
+    - P-PUB-REINVITE-01
+    - P-GM-ADMIN-01
+    - P-GM-REINIT-01
+    - P-GM-NONADMIN-01
+    - P-GM-STANDALONE-01
+    - P-GM-RACE-01
+    abstraction_soundness_note: Finite symbolic event-template slice for publish lifecycle, founding re-invite,
+      commit authorization, standalone proposal and branch-race rules over 16 commit shapes and 8 event
+      branches, alongside the legacy S1 publication pilot state; transport timing and MLS encodings are
+      abstracted.
   welcome:
     slice: M1
     model: protocol/welcome.qnt
