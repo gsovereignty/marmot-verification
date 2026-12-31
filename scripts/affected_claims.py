@@ -27,6 +27,8 @@ sys.path.insert(0, str(HERE))
 import hermetic  # noqa: E402
 import property_checks  # noqa: E402
 import spec_registry  # noqa: E402
+import core_safety  # noqa: E402
+import evidence_classes as ec  # noqa: E402
 
 REGS = (
     "spec/obligations.yaml",
@@ -229,11 +231,58 @@ def compute_affected(root: Path, changed, registry=None):
             if p.get("model") == path or p.get("property_module") == path:
                 touch_property(p["property_id"], f"{why}: {path}")
 
-    # bounds config affects all quint model-checked properties
+    # bounds config affects all simulation-backed properties
     if "tla/cfg/bounds.yaml" in changed:
         for p in props:
-            if p.get("checker") == "quint":
+            if ec.is_quint_backed_property(p):
                 touch_property(p["property_id"], "bounds/exploration configuration changed")
+
+    # bounded modelcheck config and finding wrappers/configs
+    if "tla/cfg/modelcheck.yaml" in changed:
+        for p in props:
+            if ec.is_quint_backed_property(p):
+                touch_property(p["property_id"], "bounded modelcheck configuration changed")
+    mc_doc = {}
+    mc_path = root / "tla" / "cfg" / "modelcheck.yaml"
+    if mc_path.is_file():
+        try:
+            mc_doc = load_yaml(mc_path) or {}
+        except Exception:
+            mc_doc = {}
+    findings = mc_doc.get("findings") or {}
+    for path in changed:
+        if path.startswith("tla/cfg/modelcheck/") or path.startswith("tla/properties/"):
+            for pid, rec in findings.items():
+                if isinstance(rec, dict) and path in (rec.get("wrapper"), rec.get("config")):
+                    touch_property(pid, f"modelcheck finding wrapper/config changed: {path}")
+
+    # Lean proof registry, Lean sources and core-safety mapping
+    lp_path = root / "spec" / "lean-proofs.yaml"
+    lp_doc = {}
+    if lp_path.is_file():
+        try:
+            lp_doc = load_yaml(lp_path) or {}
+        except Exception:
+            lp_doc = {}
+    lp_proofs = [r for r in (lp_doc.get("proofs") or []) if isinstance(r, dict)]
+    if "spec/lean-proofs.yaml" in changed:
+        for rec in lp_proofs:
+            touch_property(rec.get("property_id"), "lean proof registry changed")
+    cs_doc = core_safety.load_doc(root)
+    cs_support_files = {st.get("file") for st in core_safety.supporting_theorems(cs_doc) if st.get("file")}
+    for path in changed:
+        if path.startswith("lean/"):
+            for rec in lp_proofs:
+                if rec.get("file") == path:
+                    touch_property(rec.get("property_id"), f"Lean proof source changed: {path}")
+            if path in cs_support_files:
+                for rec in cs_doc.get("core_safety") or []:
+                    for pid in rec.get("property_ids") or []:
+                        touch_property(pid, f"core-safety supporting theorem source changed: {path}")
+    if "spec/core-safety.yaml" in changed:
+        for rec in cs_doc.get("core_safety") or []:
+            for pid in rec.get("property_ids") or []:
+                touch_property(pid, "core safety mapping changed")
 
     # liveness configs and wrappers affect the tlc liveness properties
     liveness_paths = {"tla/cfg/liveness.yaml"}
@@ -337,6 +386,8 @@ def compute_affected(root: Path, changed, registry=None):
         elif path.startswith("oracle/") or path.startswith("conformance/") or path in REGS or path.startswith("tla/cfg/"):
             mapped_paths.add(path)
         elif path.startswith("tla/properties/") or path.startswith("tla/generated/") or path.startswith("tla/support/"):
+            mapped_paths.add(path)
+        elif path.startswith("lean/") or path in ("spec/lean-proofs.yaml", "spec/core-safety.yaml"):
             mapped_paths.add(path)
     unmapped = sorted(p for p in changed if p not in mapped_paths)
 

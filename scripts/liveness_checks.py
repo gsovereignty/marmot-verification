@@ -353,8 +353,9 @@ def validate_config(root: Path, cfg: dict, props_doc, file_texts=None):
     # Registry coverage: every liveness-checked property must be declared exactly once.
     liveness_pids = {
         p.get("property_id") for p in props
-        if isinstance(p, dict) and (p.get("checker") == "tlc"
-                                    or (p.get("quantifiers") or {}).get("scope") == "liveness")
+        if isinstance(p, dict) and p.get("checker") == "tlc"
+        and p.get("kind") == "liveness"
+        and (p.get("quantifiers") or {}).get("scope") == "liveness"
     }
     missing = sorted(liveness_pids - set(configured_pids))
     extra = sorted(set(configured_pids) - liveness_pids)

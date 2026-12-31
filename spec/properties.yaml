@@ -21,13 +21,13 @@ properties:
     - branches
     - commits
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-CONV-POLICY
   negative_control: MUT-CONV-DEPTH-01
   expected_falsification: The canonical suffix carrying a privileged removal competes as a candidate and loses to a longer
     self-update-only chain, restoring the removed account.
-  checker: quint
+  checker: tlc
   bounds_and_abstraction:
     constants:
       MaxRewind: 5
@@ -61,12 +61,12 @@ properties:
     - branches
     - passes
     - schedules
-    scope: witness
+    scope: proof
   assumptions:
   - A-CONV-POLICY
   negative_control: MUT-CONV-AGREE-01
   expected_falsification: Two clients with equal frozen batches and bases select different chains.
-  checker: quint
+  checker: lean
   bounds_and_abstraction:
     constants:
       MaxRewind: 5
@@ -98,7 +98,7 @@ properties:
     - passes
     - partitions
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-CONV-POLICY
   - A-FAIR-CONV
@@ -108,7 +108,7 @@ properties:
     moves its pass base, and the rollback-horizon eligibility rule (convergence.md L265-279) then excludes the other chain
     for one client but not the other, so both are quiescent on different canonical chains. Recorded as a tension between L139-142
     and L265-279 for upstream review; it is a result about this model of the two passages, not a confirmed upstream defect.
-  checker: quint
+  checker: tlc
   bounds_and_abstraction:
     constants:
       MaxRewind: 5
@@ -142,12 +142,12 @@ properties:
     - clients
     - passes
     - admission_orders
-    scope: witness
+    scope: proof
   assumptions:
   - A-CONV-POLICY
   negative_control: MUT-CONV-ORDER-01
   expected_falsification: The selected chain is ineligible or is outranked by another eligible candidate.
-  checker: quint
+  checker: lean
   bounds_and_abstraction:
     constants:
       MaxRewind: 5
@@ -175,12 +175,12 @@ properties:
     - branches
     - commits
     - histories
-    scope: witness
+    scope: proof
   assumptions:
   - A-CONV-POLICY
   negative_control: MUT-CONV-FORK-01
   expected_falsification: A recorded fork epoch differs from the length of the shared commit path.
-  checker: quint
+  checker: lean
   bounds_and_abstraction:
     constants:
       MaxRewind: 5
@@ -215,12 +215,12 @@ properties:
     - retained_states
     - clients
     - schedules
-    scope: witness
+    scope: proof
   assumptions:
   - A-CONV-POLICY
   negative_control: MUT-CONV-PARENT-01
   expected_falsification: A missing-parent commit is rejected, accepted or invalidated.
-  checker: quint
+  checker: lean
   bounds_and_abstraction:
     constants:
       MaxRewind: 5
@@ -250,12 +250,12 @@ properties:
     - branches
     - clients
     - tips
-    scope: witness
+    scope: bounded
   assumptions:
   - A-CONV-POLICY
   negative_control: MUT-CONV-CLOCK-01
   expected_falsification: A delivered payload lies outside the canonical-tip window or decrypts only off the canonical path.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       MaxRewind: 5
@@ -285,12 +285,12 @@ properties:
     - clocks
     - clients
     - passes
-    scope: witness
+    scope: proof
   assumptions:
   - A-CONV-POLICY
   negative_control: MUT-CONV-SOURCE-EPOCH-01
   expected_falsification: Deferred expiry verdict differs from canonical_tip_epoch - source_epoch > max_rewind_commits.
-  checker: quint
+  checker: lean
   bounds_and_abstraction:
     constants:
       MaxRewind: 5
@@ -323,12 +323,12 @@ properties:
     - accounts
     - leaves
     - epochs
-    scope: witness
+    scope: bounded
   assumptions:
   - A-CONV-POLICY
   negative_control: MUT-CONV-WITNESS-01
   expected_falsification: Selection ignores the witness score or applies the criteria in a different order.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       WitnessQuorumSendersPerEpoch: 2
@@ -362,12 +362,12 @@ properties:
     - branches
     - witnesses
     - accounts
-    scope: witness
+    scope: bounded
   assumptions:
   - A-CONV-POLICY
   negative_control: MUT-WIT-QUORUM-01
   expected_falsification: Quorum, score or effective depth differs from the declared policy.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       WitnessQuorumSendersPerEpoch: 2
@@ -395,12 +395,12 @@ properties:
     - accounts
     - leaves
     - epochs
-    scope: witness
+    scope: bounded
   assumptions:
   - A-CONV-POLICY
   negative_control: MUT-WIT-DISTINCT-01
   expected_falsification: Two leaves of one account satisfy the two-sender quorum.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       WitnessQuorumSendersPerEpoch: 2
@@ -431,12 +431,12 @@ properties:
     - witnesses
     - branches
     - epochs
-    scope: witness
+    scope: bounded
   assumptions:
   - A-CONV-POLICY
   negative_control: MUT-WIT-WINDOW-01
   expected_falsification: A witness at fork_epoch, after the tip or outside the window is counted.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       AppPayloadPastEpochLimit: 5
@@ -471,13 +471,13 @@ properties:
     - app_messages
     - branches
     - clients
-    scope: witness
+    scope: bounded
   assumptions:
   - A-CONV-POLICY
   negative_control: MUT-CONV-DISP-01
   expected_falsification: A losing-chain payload is not invalidated, a losing-chain commit is accepted, or a rejection category
     is stored as a disposition.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       MaxRewind: 5
@@ -505,13 +505,13 @@ properties:
     - clients
     - branches
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-CONV-POLICY
   - A-FAIR-CONV
   negative_control: MUT-CONV-LIVE-01
   expected_falsification: A quiescent client retains an eligible candidate that outranks its canonical chain.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       MaxRewind: 5
@@ -547,13 +547,13 @@ properties:
     - messages
     - parents
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-INBOUND-AUTH
   negative_control: MUT-INB-DEFER-01
   expected_falsification: A parentless Commit is terminally rejected, or stays deferred after the live tip moved it outside
     the horizon.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       anchor: 1
@@ -583,13 +583,13 @@ properties:
     - messages
     - parents
     - authorization_decisions
-    scope: witness
+    scope: bounded
   assumptions:
   - A-INBOUND-AUTH
   negative_control: MUT-INB-AUTH-01
   expected_falsification: An authorization failure after parent authentication is deferred or accepted, or is inferred while
     the parent is absent.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       anchor: 1
@@ -619,12 +619,12 @@ properties:
     - messages
     - anchors
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-INBOUND-AUTH
   negative_control: MUT-INB-STALE-01
   expected_falsification: A message below the retained anchor is accepted instead of stale.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       anchor: 1
@@ -657,13 +657,13 @@ properties:
     - commits
     - anchors
     - tips
-    scope: witness
+    scope: proof
   assumptions:
   - A-RET-HORIZON
   negative_control: MUT-RET-SOURCE-EPOCH-01
   expected_falsification: The canonical tip advances after Unrecoverable, or lost state outside the rollback horizon is reported
     as MissingRetainedAnchor.
-  checker: quint
+  checker: lean
   bounds_and_abstraction:
     constants:
       MaxRewind: 5
@@ -696,12 +696,12 @@ properties:
     - app_messages
     - witnesses
     - tips
-    scope: witness
+    scope: proof
   assumptions:
   - A-RET-HORIZON
   negative_control: MUT-RET-APPWIN-01
   expected_falsification: A message outside the retained app-payload window is delivered or counted as a witness.
-  checker: quint
+  checker: lean
   bounds_and_abstraction:
     constants:
       AppPayloadPastEpochLimit: 5
@@ -729,13 +729,13 @@ properties:
     - commits
     - deferred_queues
     - tips
-    scope: witness
+    scope: proof
   assumptions:
   - A-RET-HORIZON
   negative_control: MUT-RET-RECLASS-01
   expected_falsification: A deferred commit or a losing candidate stays live after the canonical tip moved it outside the
     rollback horizon.
-  checker: quint
+  checker: lean
   bounds_and_abstraction:
     constants:
       MaxRewind: 5
@@ -765,13 +765,13 @@ properties:
     - lifecycle_states
     - candidates
     - observers
-    scope: witness
+    scope: bounded
   assumptions:
   - A-LIFECYCLE
   negative_control: MUT-LIFE-RECOVER-01
   expected_falsification: Convergence-relevant input observed while Merging enters Recovering directly, or a terminal state
     is entered without a selected candidate of that kind.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       states: 7
@@ -799,12 +799,12 @@ properties:
     - lifecycle_states
     - transitions
     - epochs
-    scope: witness
+    scope: bounded
   assumptions:
   - A-LIFECYCLE
   negative_control: MUT-LIFE-TERM-01
   expected_falsification: Traffic is applied or a transition occurs after terminalization.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       states: 7
@@ -831,12 +831,12 @@ properties:
     over:
     - lifecycle_states
     - transitions
-    scope: witness
+    scope: bounded
   assumptions:
   - A-LIFECYCLE
   negative_control: MUT-LIFE-TRANS-01
   expected_falsification: An unlisted transition is recorded, or a local commit is accepted outside Stable.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       states: 7
@@ -864,12 +864,12 @@ properties:
     over:
     - presentation_rows
     - lifecycle_events
-    scope: witness
+    scope: bounded
   assumptions:
   - A-LIFECYCLE
   negative_control: MUT-LIFE-SUPPRESS-01
   expected_falsification: A disband Commit also produces member-removal rows, or the local membership outcome is discarded.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       rows: 10
@@ -896,12 +896,12 @@ properties:
     - offers
     - members
     - deadlines
-    scope: witness
+    scope: bounded
   assumptions:
   - A-DRAFT-REINIT
   negative_control: MUT-REINIT-DEADLINE-01
   expected_falsification: The deadline uses an offer the settled ReInit could not have selected, or the PSK outlives the deadline.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       MaxOfferLifetime: 7261200
@@ -933,12 +933,12 @@ properties:
     - welcomes
     - offers
     - psk_states
-    scope: witness
+    scope: proof
   assumptions:
   - A-DRAFT-REINIT
   negative_control: MUT-REINIT-ATOMIC-01
   expected_falsification: G_new is installed with the PSK still present, or a duplicate or rejected Welcome mutates state.
-  checker: quint
+  checker: lean
   bounds_and_abstraction:
     constants:
       MaxOfferLifetime: 7261200
@@ -968,13 +968,13 @@ properties:
     - welcomes
     - epochs
     - predecessor_states
-    scope: witness
+    scope: bounded
   assumptions:
   - A-DRAFT-REINIT
   negative_control: MUT-REINIT-WELCOME-01
   expected_falsification: A non-ReInit Welcome naming an active unjoined ReInitInfo or a Disbanded predecessor is processed
     as an ordinary join, or mutates ReInit state.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       epochs: 2
@@ -1015,13 +1015,13 @@ properties:
     - admins
     - members
     - epochs
-    scope: witness
+    scope: proof
   assumptions:
   - A-AUTHZ
   negative_control: MUT-AUTHZ-SELF-01
   expected_falsification: A commit is validated without leaf ownership, admin authority, the required component, or with a
     stale source epoch.
-  checker: quint
+  checker: lean
   bounds_and_abstraction:
     constants:
       accounts: 4
@@ -1052,13 +1052,13 @@ properties:
     - members
     - components
     - lifecycle
-    scope: witness
+    scope: proof
   assumptions:
   - A-AUTHZ
   negative_control: MUT-AUTHZ-COUPLE-01
   expected_falsification: An admin account loses its last leaf without a policy update and the commit is accepted, silently
     stripping the admin.
-  checker: quint
+  checker: lean
   bounds_and_abstraction:
     constants:
       accounts: 4
@@ -1084,13 +1084,13 @@ properties:
     - commits
     - dispositions
     - applied_effects
-    scope: witness
+    scope: proof
   assumptions:
   - A-AUTHZ
   negative_control: MUT-AUTHZ-DISP-01
   expected_falsification: A rejected, blocked or losing commit is recorded as accepted or mutates state, or an accepted one
     is not applied.
-  checker: quint
+  checker: lean
   bounds_and_abstraction:
     constants:
       accounts: 4
@@ -1120,13 +1120,13 @@ properties:
     - commits
     - terminal_states
     - epochs
-    scope: witness
+    scope: proof
   assumptions:
   - A-AUTHZ
   negative_control: MUT-AUTHZ-TERMINAL-01
   expected_falsification: An inbound commit is blocked by the local Disbanding gate, a terminal candidate is applied before
     selection, or a commit is validated after terminalization.
-  checker: quint
+  checker: lean
   bounds_and_abstraction:
     constants:
       accounts: 4
@@ -1161,12 +1161,12 @@ properties:
     - components
     - leaves
     - activation_attempts
-    scope: witness
+    scope: bounded
   assumptions:
   - A-COMPONENTS
   negative_control: MUT-COMP-ELIG-01
   expected_falsification: A component is activated although a non-blank leaf does not advertise it.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       components: 4
@@ -1197,13 +1197,13 @@ properties:
     - components
     - updates
     - required_sets
-    scope: witness
+    scope: bounded
   assumptions:
   - A-COMPONENTS
   negative_control: MUT-COMP-UNKNOWN-01
   expected_falsification: An update to a registered but unrequired component is rejected as inactive or handled as opaque
     where the owning document applies, or opaque data is interpreted.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       components: 4
@@ -1235,12 +1235,12 @@ properties:
     - components
     - updates
     - entries
-    scope: witness
+    scope: bounded
   assumptions:
   - A-COMPONENTS
   negative_control: MUT-COMP-DET-01
   expected_falsification: A Commit with a repeated component id or one invalid operation is applied, wholly or partially.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       components: 4
@@ -1268,12 +1268,12 @@ properties:
     over:
     - payloads
     - bytes
-    scope: witness
+    scope: bounded
   assumptions:
   - A-PAYLOAD
   negative_control: MUT-PAY-CANON-01
   expected_falsification: A well-formed payload is rejected because of member order, whitespace, escape or numeric spelling.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       payloads: 150
@@ -1302,12 +1302,12 @@ properties:
     over:
     - payloads
     - forbidden_members
-    scope: witness
+    scope: bounded
   assumptions:
   - A-PAYLOAD
   negative_control: MUT-PAY-DUP-01
   expected_falsification: A payload with a sig member, unknown member, duplicate key or id mismatch is decoded.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       payloads: 150
@@ -1333,12 +1333,12 @@ properties:
     - payloads
     - witnesses
     - deliveries
-    scope: witness
+    scope: bounded
   assumptions:
   - A-PAYLOAD
   negative_control: MUT-PAY-WITNESS-01
   expected_falsification: A rejected payload (for example one carrying a sig member) is counted as a witness or delivered.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       payloads: 150
@@ -1369,12 +1369,12 @@ properties:
     over:
     - kind9_messages
     - tags
-    scope: witness
+    scope: bounded
   assumptions:
   - A-AGENTS
   negative_control: MUT-AGENT-TAG-01
   expected_falsification: A repeated phase tag reads as commentary, or a repeated turn tag changes the phase reading.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       tagCases: 12
@@ -1399,12 +1399,12 @@ properties:
     over:
     - keys
     - comparisons
-    scope: witness
+    scope: bounded
   assumptions:
   - A-AGENTS
   negative_control: MUT-AGENT-KEY-01
   expected_falsification: An uppercase or wrong-length key is accepted, or keys differing only in case are matched.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       keyCases: 6
@@ -1432,12 +1432,12 @@ properties:
     over:
     - settings
     - option_lists
-    scope: witness
+    scope: bounded
   assumptions:
   - A-AGENTS
   negative_control: MUT-AGENT-SETTING-01
   expected_falsification: Options are fabricated for a setting whose options are absent.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       settings: 4
@@ -1588,12 +1588,12 @@ properties:
     - candidates
     - pending_states
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-STATE
   negative_control: MUT-GS-CANON-01
   expected_falsification: A pending or candidate state becomes visible alongside the canonical state.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       lifecycle_states: 7
@@ -1625,12 +1625,12 @@ properties:
     - outbound_events
     - delivery_events
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-STATE
   negative_control: MUT-GS-STABLE-01
   expected_falsification: Stable at Settled does not process inbound or prepare normal outbound work.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       lifecycle_states: 7
@@ -1669,12 +1669,12 @@ properties:
     - commit_events
     - transitions
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-STATE
   negative_control: MUT-GS-COMMIT-01
   expected_falsification: A local commit is prepared while PendingPublish, Merging, Recovering or Unrecoverable.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       lifecycle_states: 7
@@ -1710,12 +1710,12 @@ properties:
     - local_intents
     - outbound_events
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-STATE
   negative_control: MUT-GS-OUTBOUND-01
   expected_falsification: An outbound app payload or commit is prepared during Syncing, Resolving or Blocked.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       lifecycle_states: 7
@@ -1756,13 +1756,13 @@ properties:
     - retained_input
     - inbound_events
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-STATE
   negative_control: MUT-GS-RETAIN-01
   expected_falsification: Retained inbound is applied during PendingPublish, Merging or Unrecoverable, or a terminal state
     retains inbound.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       lifecycle_states: 7
@@ -1802,12 +1802,12 @@ properties:
     - retained_input
     - delivery_events
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-STATE
   negative_control: MUT-GS-RECOVER-01
   expected_falsification: Recovering releases outbound work or emits a delivered app payload before returning to Stable.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       lifecycle_states: 7
@@ -1839,12 +1839,12 @@ properties:
     - terminal_traffic
     - transitions
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-STATE
   negative_control: MUT-GS-TERM-01
   expected_falsification: Disbanded accepts or retains traffic or has an outgoing transition.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       lifecycle_states: 7
@@ -1877,13 +1877,13 @@ properties:
     - outbound_traffic
     - install_events
     - schedules
-    scope: witness
+    scope: proof
   assumptions:
   - A-GROUP-STATE
   negative_control: MUT-GS-REINIT-01
   expected_falsification: A Reinitialized predecessor accepts old-group traffic or fails to erase resumption_psk_secret when
     G_new is installed.
-  checker: quint
+  checker: lean
   bounds_and_abstraction:
     constants:
       lifecycle_states: 7
@@ -1919,12 +1919,12 @@ properties:
     - repair_paths
     - inbound_messages
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-STATE
   negative_control: MUT-GS-UNREC-01
   expected_falsification: Unrecoverable changes state, accepts outbound work or leaves without a verified repair path.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       lifecycle_states: 7
@@ -1956,12 +1956,12 @@ properties:
     - restart_exceptions
     - abandon_events
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-STATE
   negative_control: MUT-GS-ABANDON-01
   expected_falsification: A frozen batch is abandoned without the all-input restart exception.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       lifecycle_states: 7
@@ -1995,12 +1995,12 @@ properties:
     - transport_sync
     - status_events
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-STATE
   negative_control: MUT-GS-CONVSTATUS-01
   expected_falsification: A convergence status appears in an illegal lifecycle state or Settled flips transport synchronization.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       lifecycle_states: 7
@@ -2032,12 +2032,12 @@ properties:
     - branch_selections
     - epochs
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-STATE
   negative_control: MUT-GS-STAGED-01
   expected_falsification: A staged commit from before branch selection is accepted after the canonical epoch changed.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       lifecycle_states: 7
@@ -2073,12 +2073,12 @@ properties:
     - feature_sets
     - creation_events
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-SETUP
   negative_control: MUT-SETUP-FEATURES-01
   expected_falsification: A group is accepted with a required feature unsupported by an initial member.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       CipherSuites: 3
@@ -2115,12 +2115,12 @@ properties:
     - setting_events
     - applied_settings
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-SETUP
   negative_control: MUT-SETUP-AUTHSTATE-01
   expected_falsification: A local preference, observed delivery value or cached transport value is accepted as a group setting.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       CipherSuites: 3
@@ -2163,13 +2163,13 @@ properties:
     - components
     - creation_events
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-SETUP
   negative_control: MUT-SETUP-CONTEXT-01
   expected_falsification: A created GroupContext omits a required extension, dictionary entry, account-proof component or
     0x0008 capability advertisement.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       CipherSuites: 3
@@ -2205,12 +2205,12 @@ properties:
     - proof_validity
     - creation_events
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-SETUP
   negative_control: MUT-SETUP-PROOF-PREF-01
   expected_falsification: A v3-capable founding group requires v2, or a v2 fallback group requires v3.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       CipherSuites: 3
@@ -2245,12 +2245,12 @@ properties:
     - lifecycle_component
     - group_states
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-SETUP
   negative_control: MUT-SETUP-LIFECYCLE-01
   expected_falsification: A created group omits 0x800c or records a non-active lifecycle state.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       CipherSuites: 3
@@ -2289,13 +2289,13 @@ properties:
     - device_advertisements
     - welcome_events
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-SETUP
   negative_control: MUT-SETUP-DEVICES-01
   expected_falsification: 0x800d is omitted despite universal founding support, or a confirmed device-link Welcome omission
     is accepted or an unconfirmed omission rejected.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       CipherSuites: 3
@@ -2340,13 +2340,13 @@ properties:
     - member_leaves
     - update_events
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-SETUP
   negative_control: MUT-SETUP-LIFETIME-01
   expected_falsification: A resulting epoch drops a required account-proof or admin-policy invariant or accepts a violating
     app_components change.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       CipherSuites: 3
@@ -2394,13 +2394,13 @@ properties:
     - admin_events
     - member_roles
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-SETUP
   negative_control: MUT-SETUP-ADMIN-01
   expected_falsification: A non-admin changes group settings, an admin uses SelfRemove without leaving the admin list, or
     an admin set becomes empty.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       CipherSuites: 3
@@ -2447,13 +2447,13 @@ properties:
     - invitee_keypackages
     - creation_events
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-SETUP
   negative_control: MUT-SETUP-CIPHER-01
   expected_falsification: Creation selects a non-preferred, pinned-violating or mixed ciphersuite or includes an incompatible
     invitee.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       CipherSuites: 3
@@ -2499,12 +2499,12 @@ properties:
     - components
     - creation_events
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-SETUP
   negative_control: MUT-SETUP-COMPONENTS-01
   expected_falsification: A selected feature's required component is absent or the retired component is included in creation.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       CipherSuites: 3
@@ -2545,13 +2545,13 @@ properties:
     - admin_actors
     - reqcap_events
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-SETUP
   negative_control: MUT-SETUP-REQCAP-01
   expected_falsification: A non-admin proposes or commits a required-capability change, or changed GroupContext applies before
     publication succeeds.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       CipherSuites: 3
@@ -2584,13 +2584,13 @@ properties:
     - capability_sets
     - events
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-IDENTITY
   negative_control: MUT-IDENTITY-MULTILEAF-01
   expected_falsification: A valid leaf for an account that already has a member leaf on another device is rejected, or an
     accepted joining leaf is not retained.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       ProofComponents: 2
@@ -2621,12 +2621,12 @@ properties:
     - credentials
     - events
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-IDENTITY
   negative_control: MUT-IDENTITY-CRED-01
   expected_falsification: A leaf with an invalid credential identity is accepted into the group or into a creation event.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       ProofComponents: 2
@@ -2657,12 +2657,12 @@ properties:
     - proof_states
     - events
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-IDENTITY
   negative_control: MUT-IDENTITY-PROOF-01
   expected_falsification: An accepted leaf omits a required account-identity proof component.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       ProofComponents: 2
@@ -2694,13 +2694,13 @@ properties:
     - required_proof_components
     - events
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-IDENTITY
   negative_control: MUT-IDENTITY-PROOF-REJECT-01
   expected_falsification: A required proof that is malformed, mismatched or non-verifying is accepted or retained on a member
     leaf.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       ProofComponents: 2
@@ -2732,13 +2732,13 @@ properties:
     - advertised_capability_sets
     - creation_events
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-IDENTITY
   negative_control: MUT-IDENTITY-CREATE-CAPS-01
   expected_falsification: A group creation requires a feature that an intended initial member does not advertise or process,
     or rejects supported valid initial members.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       ProofComponents: 2
@@ -2769,13 +2769,13 @@ properties:
     - advertised_capability_sets
     - join_events
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-IDENTITY
   negative_control: MUT-IDENTITY-JOIN-CAPS-01
   expected_falsification: A candidate that does not advertise the group's required feature set is accepted, or a supporting
     valid candidate is rejected.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       ProofComponents: 2
@@ -2805,13 +2805,13 @@ properties:
     - advertised_capability_sets
     - creation_and_join_events
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-IDENTITY
   negative_control: MUT-IDENTITY-VARIED-CAPS-01
   expected_falsification: A valid leaf is rejected solely because its advertised feature set differs from another client's
     set.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       ProofComponents: 2
@@ -2842,13 +2842,13 @@ properties:
     - member_capability_sets
     - creation_and_upgrade_events
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-IDENTITY
   negative_control: MUT-IDENTITY-RECORD-01
   expected_falsification: Group state does not record an accepted required-feature change or records a set a current member
     does not advertise.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       ProofComponents: 2
@@ -2881,13 +2881,13 @@ properties:
     - member_capability_sets
     - upgrade_events
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-IDENTITY
   negative_control: MUT-IDENTITY-UPGRADE-01
   expected_falsification: An upgrade is accepted although a current member does not support the requested set, or a supported
     superset upgrade is rejected.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       ProofComponents: 2
@@ -2921,13 +2921,13 @@ properties:
     - signer_responses
     - produce_events
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-AUTHZ-PROOF
   negative_control: MUT-AUTHZ-PROOF-PRODUCE-01
   expected_falsification: The producer extracts an envelope from a signer response whose fields differ, whose event id does
     not match the recomputed id, or whose signature does not verify.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       Accounts: 4
@@ -2962,12 +2962,12 @@ properties:
     - substitution_cases
     - produce_events
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-AUTHZ-PROOF
   negative_control: MUT-AUTHZ-PROOF-EXACT-01
   expected_falsification: A substituted field, additional tag, alternate content or stale signer response is accepted.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       Accounts: 4
@@ -2997,12 +2997,12 @@ properties:
     - proof_envelopes
     - validate_events
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-AUTHZ-PROOF
   negative_control: MUT-AUTHZ-PROOF-KEY-01
   expected_falsification: A proof envelope with an invalid x-only secp256k1 signer public key is accepted.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       Accounts: 4
@@ -3032,12 +3032,12 @@ properties:
     - proof_envelopes
     - validate_events
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-AUTHZ-PROOF
   negative_control: MUT-AUTHZ-PROOF-TIME-01
   expected_falsification: A proof envelope with created_at equal to zero or greater than 2^53 - 1 is accepted.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       Accounts: 4
@@ -3069,13 +3069,13 @@ properties:
     - local_clocks
     - validate_events
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-AUTHZ-PROOF
   negative_control: MUT-AUTHZ-PROOF-CLOCK-01
   expected_falsification: An otherwise valid proof envelope is rejected or accepted based on comparison of created_at with
     the receiver's local wall clock when no owning class defines a bounded-time rule and deterministic evaluation point.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       Accounts: 4
@@ -3107,12 +3107,12 @@ properties:
     - publication_templates
     - proof_component_states
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-PROOF-01
   expected_falsification: A publication missing a required proof or carrying an invalid or non-binding v2/v3 proof is accepted.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3144,12 +3144,12 @@ properties:
     - advertised_component_sets
     - v3_capability_flags
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-ADVERTISE-01
   expected_falsification: A v3 publication omitting 0x8009 or 0x8011 advertisement is accepted.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3180,13 +3180,13 @@ properties:
     - capability_change_events
     - supported_before_after_sets
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-CAPCHANGE-01
   expected_falsification: A supported-set change leaves replacement_published false or fails to advertise a new supported
     id.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3217,12 +3217,12 @@ properties:
     - capability_change_events
     - supported_before_after_sets
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-CAPRETAIN-01
   expected_falsification: Replacement advertisement omits an id the client still supports.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3254,12 +3254,12 @@ properties:
     - last_resort_flags
     - outer_entry_flags
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-LASTRESORT-01
   expected_falsification: A non-last-resort publication with an outer last-resort entry is accepted.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3290,12 +3290,12 @@ properties:
     - device_events
     - account_device_sets
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-MULTIDEVICE-01
   expected_falsification: A second device sign-in for the same account is rejected.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3328,13 +3328,13 @@ properties:
     - publish_events
     - slot_kind_suite_derivation_triples
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-SLOTS-01
   expected_falsification: A publication violates primary, secondary derivation, classical-secondary or no-extra-slot slot
     rules.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3366,12 +3366,12 @@ properties:
     - publish_events
     - slot_owner_flags
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-SLOT-OWNER-01
   expected_falsification: A foreign slot operation or publication is accepted without feature permission.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3408,13 +3408,13 @@ properties:
     - add_events
     - lifetime_ranges
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-LIFETIME-01
   expected_falsification: A missing or out-of-window Lifetime is accepted, or a range within 7,261,200 longer than 2,595,600
     is rejected.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3446,12 +3446,12 @@ properties:
     - slot_activity_flags
     - refresh_triggers
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-REFRESH-01
   expected_falsification: An active slot fails to publish for a listed trigger such as the weekly refresh.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3483,13 +3483,13 @@ properties:
     - superseded_events
     - grace_timestamps
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-SUPERSEDED-01
   expected_falsification: An unconsumed superseded KeyPackage is not retained within the grace window before min(confirmed+86400,
     not_after).
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3522,12 +3522,12 @@ properties:
     - welcome_outcomes
     - last_resort_flags
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-INITKEY-NONLR-01
   expected_falsification: A non-last-resort consumed KeyPackage retains init_key after successful Welcome processing.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3560,12 +3560,12 @@ properties:
     - last_resort_flags
     - grace_timestamps
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-INITKEY-LR-01
   expected_falsification: A last-resort init_key is retained at or after the earlier grace or Lifetime.not_after bound.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3597,12 +3597,12 @@ properties:
     - retention_policy_flags
     - grace_timestamps
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-BOUNDS-01
   expected_falsification: A local retention policy extends the effective deadline beyond grace_end or not_after.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3634,12 +3634,12 @@ properties:
     - signout_key_events
     - signout_choices
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-SIGNEDOUT-KEY-01
   expected_falsification: A signed-out device is recorded as still accepting Welcomes or early deletion is disallowed.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3671,12 +3671,12 @@ properties:
     - acceptance_flags
     - deletion_requests
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-EARLY-DELETE-01
   expected_falsification: Early deletion is permitted while still accepting or denied after acceptance stops.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3708,12 +3708,12 @@ properties:
     - welcome_outcomes
     - init_key_presence
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-WELCOME-FAIL-01
   expected_falsification: A failed Welcome rotates the KeyPackage or deletes its init_key.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3744,12 +3744,12 @@ properties:
     - welcome_events
     - welcome_outcomes
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-WELCOME-REPLACE-01
   expected_falsification: A successful Welcome does not publish a replacement.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3781,12 +3781,12 @@ properties:
     - slot_suites
     - observed_publication_times
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-MONITOR-01
   expected_falsification: A foreign publication triggers a republish with the same or earlier publication time.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3818,12 +3818,12 @@ properties:
     - slot_ownership_flags
     - observed_publication_times
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-DELETE-AHEAD-01
   expected_falsification: Delete-ahead is requested for a foreign slot or the republish is not later than observed publications.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3855,12 +3855,12 @@ properties:
     - read_results
     - slot_suites
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-EMPTY-SLOT-01
   expected_falsification: An emptied slot republishes the latest KeyPackage again or fails to publish a new one.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3892,12 +3892,12 @@ properties:
     - secondary_slot_maps
     - deletion_times
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-REPUBLISH-SECONDARY-01
   expected_falsification: Secondary slots keep publication times at or before the primary whole-slot deletion.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3928,12 +3928,12 @@ properties:
     - signout_slot_events
     - own_foreign_slot_sets
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-SIGNOUT-SLOTS-01
   expected_falsification: Sign-out deletes a foreign slot or fails to delete an own slot.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3965,12 +3965,12 @@ properties:
     - signed_in_flags
     - device_group_flags
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-STOP-SUITE-01
   expected_falsification: Stopping a suite fails to delete its slot or omit it from primary capabilities.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -4001,12 +4001,12 @@ properties:
     - selection_events
     - candidate_device_maps
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-SELECT-DEVICE-01
   expected_falsification: Two selected KeyPackages belong to the same logical device.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -4038,12 +4038,12 @@ properties:
     - selection_events
     - candidate_validation_flags
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-SELECT-VALIDATE-01
   expected_falsification: A malformed, transport-deleted or primary-slot-deleted candidate is selected.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -4075,12 +4075,12 @@ properties:
     - candidate_validation_flags
     - would_exclude_flags
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-ADD-RECEIVER-01
   expected_falsification: An invalid candidate is accepted on Add when would_exclude is true.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -4113,12 +4113,12 @@ properties:
     - requirement_sets
     - founding_flags
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-REQ-01
   expected_falsification: Founding selection uses group_required instead of creator_required or omits a requirement.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -4150,12 +4150,12 @@ properties:
     - candidate_capability_sets
     - group_requirements
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-COMPAT-01
   expected_falsification: An incompatible candidate is selected despite freshness or being the only candidate.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -4189,12 +4189,12 @@ properties:
     - candidate_validation_flags
     - group_state_counts
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-VALIDITY-01
   expected_falsification: A selected candidate has invalid credential or other core validity, or selection changes group state.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -4226,12 +4226,12 @@ properties:
     - candidate_pools
     - freshness_windows
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-SELECT-ALL-01
   expected_falsification: A fresh per-device candidate is omitted from a selection with at most 20 fresh candidates.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -4263,12 +4263,12 @@ properties:
     - candidate_pools
     - ranking_keys
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-SELECT-LIMIT-01
   expected_falsification: More than 20 KeyPackages are selected or the top-20 ranking is not applied.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -4300,12 +4300,12 @@ properties:
     - stale_candidate_pools
     - ranking_keys
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-SELECT-FALLBACK-01
   expected_falsification: Stale fallback selects multiple candidates instead of the single highest-ranked one.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -4339,12 +4339,12 @@ properties:
     - publication_templates
     - rejection_flags
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-KEYPACKAGES
   negative_control: MUT-KP-REJECT-01
   expected_falsification: A publication with an invalid field such as invalid transport encoding is accepted.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -4376,12 +4376,12 @@ properties:
     - commit_publish_status
     - founding_flag
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-JOINING
   negative_control: MUT-JOIN-PUBLISH-01
   expected_falsification: A non-founding Welcome send succeeds before the Commit publication obligation is met.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4413,13 +4413,13 @@ properties:
     - source_choice_events
     - added_keypackage_reference_advertisement
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-JOINING
   negative_control: MUT-JOIN-SOURCE-CHOICE-01
   expected_falsification: Inviter chooses the by-reference ratchet tree source when an added KeyPackage does not advertise
     ratchet_tree_reference.v1.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4453,13 +4453,13 @@ properties:
     - ratchet_tree_source_presence
     - welcome_entry_counts
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-JOINING
   negative_control: MUT-JOIN-SOURCE-REJECT-01
   expected_falsification: A delivery with both or neither ratchet tree source is accepted, or an inline multi-entry Welcome
     is rejected.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4491,12 +4491,12 @@ properties:
     - added_keypackage_deliveries
     - same_account_devices
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-JOINING
   negative_control: MUT-JOIN-DELIVERIES-01
   expected_falsification: A delivery plan missing a delivery for one added KeyPackage is accepted.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4530,12 +4530,12 @@ properties:
     - entry_package_lists
     - ratchet_tree_reference_flag
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-JOINING
   negative_control: MUT-JOIN-CONTENT-01
   expected_falsification: A Welcome with multiple entries or an entry for another KeyPackage is accepted.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4568,13 +4568,13 @@ properties:
     - account_device_addressing
     - own_delivery_availability
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-JOINING
   negative_control: MUT-JOIN-WRONGDEVICE-01
   expected_falsification: A wrong-device delivery reports a failed invite, changes KeyPackage state, or blocks processing
     of the device's own delivery.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4605,12 +4605,12 @@ properties:
     - envelope_events
     - group_state_snapshots
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-JOINING
   negative_control: MUT-JOIN-ENVELOPE-01
   expected_falsification: Envelope metadata, such as a group hint, changes group state by itself.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4643,12 +4643,12 @@ properties:
     - author_authorization_flags
     - group_state_snapshots
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-JOINING
   negative_control: MUT-JOIN-AUTHOR-01
   expected_falsification: A Welcome from an unauthorized author is accepted or recorded as authorized.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4683,12 +4683,12 @@ properties:
     - retained_group_id_flag
     - keypackage_material_preservation
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-JOINING
   negative_control: MUT-JOIN-RETAINEDID-01
   expected_falsification: A Welcome with a retained group id joins, rotates/deletes KeyPackage material or changes group state.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4723,12 +4723,12 @@ properties:
     - pin_hold_flag
     - keypackage_material_preservation
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-JOINING
   negative_control: MUT-JOIN-ATOMIC-01
   expected_falsification: A failed or pin-held Welcome changes group state or rotates/deletes KeyPackage or init_key material.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4761,12 +4761,12 @@ properties:
     - early_consume_flag
     - keypackage_material_preservation
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-JOINING
   negative_control: MUT-JOIN-ROLLBACK-01
   expected_falsification: Rejection after early KeyPackage consumption leaves consumed KeyPackage or init_key material missing.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4799,12 +4799,12 @@ properties:
     - reference_failure_flags
     - alternate_delivery_availability
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-JOINING
   negative_control: MUT-JOIN-REFFAIL-01
   expected_falsification: A reference fetch or bytes failure rejects the Welcome or blocks processing of another delivery.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4836,13 +4836,13 @@ properties:
     - author_identity_authentication
     - identity_presentation
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-JOINING
   negative_control: MUT-JOIN-AUTHENTICATE-01
   expected_falsification: A join proceeds without authenticating the Welcome author account identity or without presenting
     it.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4875,13 +4875,13 @@ properties:
     - unverified_state
     - message_author_and_branch_authentication
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-JOINING
   negative_control: MUT-JOIN-UNVERIFIED-01
   expected_falsification: An unverified group clears on a Welcome-author or unauthenticated message, or fails to clear on
     an authenticating other-account message.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4913,13 +4913,13 @@ properties:
     - retry_events
     - retry_choice_flags
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-JOINING
   negative_control: MUT-JOIN-RETRY-01
   expected_falsification: Retry is permitted without a previous failure, or an alternative KeyPackage choice is not permitted
     after failure.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4953,13 +4953,13 @@ properties:
     - refusal_scope_flags
     - other_delivery_choice
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-JOINING
   negative_control: MUT-JOIN-REFUSAL-01
   expected_falsification: A delivery-specific refusal prevents processing another delivery or a Welcome-only refusal is treated
     as delivery-specific.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4992,12 +4992,12 @@ properties:
     - receive_events
     - receive_rejection_conditions
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-JOINING
   negative_control: MUT-JOIN-REJECT-01
   expected_falsification: A Welcome failing one of the listed receiving-flow conditions is accepted.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -5031,12 +5031,12 @@ properties:
     - publish_confirmation_status
     - creation_empty_obligation
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-PUBLICATION
   negative_control: MUT-PUB-BEFORE-APPLY-01
   expected_falsification: A locally generated unconfirmed Commit changes canonical state.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for publish lifecycle, founding re-invite, commit authorization,
@@ -5069,12 +5069,12 @@ properties:
     - acknowledged_accept_counts
     - stricter_rule_flags
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-PUBLICATION
   negative_control: MUT-PUB-ACK-01
   expected_falsification: Queued or sent-only evidence, or an unsatisfied stricter rule, is treated as publish success.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for publish lifecycle, founding re-invite, commit authorization,
@@ -5107,13 +5107,13 @@ properties:
     - outstanding_target_counts
     - applied_state_flags
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-PUBLICATION
   negative_control: MUT-PUB-FANOUT-01
   expected_falsification: Outstanding fanout keeps the group in PendingPublish after acknowledgement or reopens or undoes
     applied state.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for publish lifecycle, founding re-invite, commit authorization,
@@ -5145,13 +5145,13 @@ properties:
     - outbound_byte_counts
     - recipient_scope_counts
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-PUBLICATION
   negative_control: MUT-PUB-EMPTY-01
   expected_falsification: One-member creation is not treated as satisfied or publishes group-message bytes before epoch 0
     is canonical.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for publish lifecycle, founding re-invite, commit authorization,
@@ -5184,13 +5184,13 @@ properties:
     - keypackage_freshness
     - canonical_epoch_values
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-PUBLICATION
   negative_control: MUT-PUB-REINVITE-01
   expected_falsification: Consumed material is restored or re-invite is permitted without a fresh KeyPackage or against a
     non-canonical group.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for publish lifecycle, founding re-invite, commit authorization,
@@ -5221,12 +5221,12 @@ properties:
     - admin_status
     - owning_rule_authorization
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-PUBLICATION
   negative_control: MUT-GM-ADMIN-01
   expected_falsification: An active admin commits without owning-rule authorization.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for publish lifecycle, founding re-invite, commit authorization,
@@ -5259,13 +5259,13 @@ properties:
     - reinit_inline_and_commit_flags
     - standalone_proposals
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-PUBLICATION
   negative_control: MUT-GM-REINIT-01
   expected_falsification: A standalone ReInit proposal, non-inline ReInit, or ReInit Commit combined with other proposals
     is accepted.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for publish lifecycle, founding re-invite, commit authorization,
@@ -5300,13 +5300,13 @@ properties:
     - proposal_shape_sets
     - account_devices_requirement
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-PUBLICATION
   negative_control: MUT-GM-NONADMIN-01
   expected_falsification: A non-admin commit combines shapes, adds other proposal types, or commits a shape outside the allowed
     flows.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for publish lifecycle, founding re-invite, commit authorization,
@@ -5337,12 +5337,12 @@ properties:
     - standalone_events
     - proposal_kind_templates
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-PUBLICATION
   negative_control: MUT-GM-STANDALONE-01
   expected_falsification: A standalone ReInit, admin-gated request, or other proposal is accepted as a standalone MLS proposal.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for publish lifecycle, founding re-invite, commit authorization,
@@ -5375,12 +5375,12 @@ properties:
     - transport_preference
     - same_committer_flags
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-PUBLICATION
   negative_control: MUT-GM-RACE-01
   expected_falsification: Transport preference selects the branch or digest ordering decides different-committer branches.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for publish lifecycle, founding re-invite, commit authorization,
@@ -5415,13 +5415,13 @@ properties:
     - retained_or_reconstructible
     - release_requested
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-DURABILITY
   negative_control: MUT-DUR-FACTS-01
   expected_falsification: A needed fact is released or continuation proceeds without the required retained/reconstructible
     fact.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -5455,12 +5455,12 @@ properties:
     - prior_state_recoverable
     - pending_state_recoverable
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-DURABILITY
   negative_control: MUT-DUR-PREPUBLISH-01
   expected_falsification: A publish attempt is permitted while the obligation, prior state, or pending state is unrecoverable.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -5492,12 +5492,12 @@ properties:
     - projection_before
     - projection_after
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-DURABILITY
   negative_control: MUT-DUR-RESTART-01
   expected_falsification: Restart changes canonical projection, disposition, gate, outbound resolution, or effect presence.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -5538,13 +5538,13 @@ properties:
     - projection_values
     - disposition_values
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-DURABILITY
   negative_control: MUT-DUR-CONVERGENCE-01
   expected_falsification: Restart with the same retained inputs and closed input reaches a different canonical projection
     or disposition, or accepts that mismatch as converged.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -5577,12 +5577,12 @@ properties:
     - transition_unapplied
     - outbound_blocked
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-DURABILITY
   negative_control: MUT-DUR-BLOCK-01
   expected_falsification: An unreconstructible required fact leaves the transition applied or outbound work unblocked.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -5619,13 +5619,13 @@ properties:
     - lifecycle_after
     - pending_exposed
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-DURABILITY
   negative_control: MUT-DUR-PREPARED-01
   expected_falsification: The prepared partition exposes pending canonical state, permits a new commit, or disallows exact
     retry/abandon.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -5668,13 +5668,13 @@ properties:
     - same_obligation_republished
     - replaced_with_new_commit
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-DURABILITY
   negative_control: MUT-DUR-UNCERTAIN-01
   expected_falsification: Uncertain external acceptance assumes success/failure, replaces the obligation with new Commit bytes,
     or leaves PendingPublish.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -5712,13 +5712,13 @@ properties:
     - exposed_partial
     - applied_once
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-DURABILITY
   negative_control: MUT-DUR-CONFIRMED-01
   expected_falsification: Confirmed incomplete apply generates replacement bytes, exposes partial state, or fails to resume/replay
     exactly once.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -5756,13 +5756,13 @@ properties:
     - reopened_pending
     - reconstructed_derived
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-DURABILITY
   negative_control: MUT-DUR-DERIVED-01
   expected_falsification: Complete apply with incomplete derived work reapplies the Commit, reopens PendingPublish, or does
     not reconstruct only.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -5801,13 +5801,13 @@ properties:
     - prepared_new_change
     - selected_local_branch
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-DURABILITY
   negative_control: MUT-DUR-UNRECOVERABLE-01
   expected_falsification: The condition requiring Unrecoverable instead discards uncertainty, prepares a new change, or selects
     the local branch.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -5849,13 +5849,13 @@ properties:
     - resumed_pass
     - started_new_pass
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-DURABILITY
   negative_control: MUT-DUR-COLLECTION-01
   expected_falsification: Same-pass resume proceeds without reconstructible boundaries, or admitted input is omitted because
     volatile membership/time was lost.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -5894,13 +5894,13 @@ properties:
     - resolved_subset
     - applied_subset
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-DURABILITY
   negative_control: MUT-DUR-BATCH-01
   expected_falsification: Frozen batch resolution or application proceeds on a subset, abandons applied work, or omits still-eligible
     inputs.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -5938,13 +5938,13 @@ properties:
     - effects_side
     - mixed_projection_exposed
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-DURABILITY
   negative_control: MUT-DUR-BRANCH-01
   expected_falsification: Recovery exposes canonical state from one side with dispositions, gates, or effects from the other
     side.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -5980,12 +5980,12 @@ properties:
     - choice
     - hidden_by_local_branch
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-DURABILITY
   negative_control: MUT-DUR-SELECTLOSS-01
   expected_falsification: Selection-affecting missing material is hidden by resolving the locally remaining branch.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -6024,12 +6024,12 @@ properties:
     - partial_transition_exposed
     - inconsistent_projection_exposed
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-DURABILITY
   negative_control: MUT-DUR-ATOMIC-01
   expected_falsification: A multi-part transition exposes a partial or inconsistent projection to the observer.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -6061,12 +6061,12 @@ properties:
     - work_incomplete
     - lifecycle
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-DURABILITY
   negative_control: MUT-DUR-LIFECYCLE-01
   expected_falsification: A transitional PendingPublish/Merging/Recovering lifecycle is exposed at a complete boundary.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -6098,13 +6098,13 @@ properties:
     - authenticated_inputs_reproduce_fact
     - choice
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-DURABILITY
   negative_control: MUT-DUR-REPRODUCE-01
   expected_falsification: A reproduced authenticated fact does not permit continuation or an unreproduced fact is forced to
     continue.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -6146,13 +6146,13 @@ properties:
     - discarded_uncertain
     - terminalized_input
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-DURABILITY
   negative_control: MUT-DUR-MISSING-01
   expected_falsification: Permanent missing material with no verified repair selects the local branch, shortens the horizon,
     discards uncertainty, or terminalizes input.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -6186,12 +6186,12 @@ properties:
     - permitted
     - repair_permitted
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-DURABILITY
   negative_control: MUT-DUR-REPAIR-01
   expected_falsification: Repair is permitted without a verified repair path.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -6235,13 +6235,13 @@ properties:
     - claimed_settled
     - exposed_guessed_projection
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-DURABILITY
   negative_control: MUT-DUR-DERIVED-RECOVERY-01
   expected_falsification: Derived-only loss with exact reconstruction requires Unrecoverable, or incomplete reconstruction
     claims Settled or exposes a guessed projection.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -6281,12 +6281,12 @@ properties:
     - effective_output_created
     - duplicate_effective
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-DURABILITY
   negative_control: MUT-DUR-EFFECT-01
   expected_falsification: Duplicate replay creates a second effective output or a ReInit notification duplicates on restart.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -6322,13 +6322,13 @@ properties:
     - identity_ok
     - reinit_identity_ok
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-DURABILITY
   negative_control: MUT-DUR-EFFECT-IDENTITY-01
   expected_falsification: Effect identity uses local receipt/scheduling/storage identity or a ReInit notification is not keyed
     by commit_digest.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -6366,13 +6366,13 @@ properties:
     - permitted
     - suppression_without_reexpose
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-DURABILITY
   negative_control: MUT-DUR-OBSERVE-01
   expected_falsification: A client relying on the recovered projection suppresses re-emission after restart without re-exposing
     the projection.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -6410,13 +6410,13 @@ properties:
     - reemitted_same_identity
     - reexposed_projection
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-DURABILITY
   negative_control: MUT-DUR-REEMIT-01
   expected_falsification: After restart with no established observation boundary, an effect is suppressed instead of re-emitted
     with the same identity or re-exposed.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -6460,13 +6460,13 @@ properties:
     - canonical_changed
     - payload_accepted
     - schedules
-    scope: witness
+    scope: proof
   assumptions:
   - A-INBOUND-OUTCOMES
   negative_control: MUT-INB-OUTCOME-01
   expected_falsification: An input yields both a rejection category and convergence disposition or neither, emits application
     output while rejected or non-accepted, or uses a category outside the pinned vocabulary.
-  checker: quint
+  checker: lean
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for inbound outcome/category classification, message identity and
@@ -6505,13 +6505,13 @@ properties:
     - identity_basis
     - computed_id
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-INBOUND-OUTCOMES
   negative_control: MUT-INB-IDENTITY-01
   expected_falsification: Message id is accepted with a local receive-order, transport-source, subscription, or storage basis,
     or the same carried bytes produce different ids under a valid basis.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for inbound outcome/category classification, message identity and
@@ -6549,13 +6549,13 @@ properties:
     - applied_count
     - state_mutations
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-INBOUND-OUTCOMES
   negative_control: MUT-INB-DUPLICATE-01
   expected_falsification: Duplicate input is applied to state or fails to map to duplicate with no disposition, or first-seen
     input mutates state more than once.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for inbound outcome/category classification, message identity and
@@ -6593,13 +6593,13 @@ properties:
     - failed_closed
     - reached_convergence
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-INBOUND-OUTCOMES
   negative_control: MUT-INB-CLASSIFY-01
   expected_falsification: Malformed input or policy-required unsupported input reaches convergence, or valid input is rejected
     before convergence.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for inbound outcome/category classification, message identity and
@@ -6640,13 +6640,13 @@ properties:
     - retry_choice
     - label_choice
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-INBOUND-OUTCOMES
   negative_control: MUT-INB-TRANSPORT-01
   expected_falsification: A transport-deferred object is mislabeled stale, invalid_encoding, or duplicate, or retry is suppressed
     when a context change could change the result.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for inbound outcome/category classification, message identity and
@@ -6689,13 +6689,13 @@ properties:
     - terminal_duplicate
     - history_synchronized
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-INBOUND-OUTCOMES
   negative_control: MUT-INB-RESOURCE-01
   expected_falsification: Refusal occurs without a resource bound, marks the object invalid or permanently unreadable or as
     a terminal duplicate, or claims synchronization before another delivery opportunity.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for inbound outcome/category classification, message identity and
@@ -6734,13 +6734,13 @@ properties:
     - named_superseded_commit
     - notification_withdrawn
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-INBOUND-OUTCOMES
   negative_control: MUT-INB-INVALIDATION-01
   expected_falsification: A superseded previously applied commit notification is not invalidated or withdrawn, or a contradictory
     notification remains visible.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for inbound outcome/category classification, message identity and
@@ -6778,13 +6778,13 @@ properties:
     - current_disposition
     - active_disposition_count
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-INBOUND-OUTCOMES
   negative_control: MUT-INB-LIVE-01
   expected_falsification: A disposition changes without missing state arriving or a later branch-selecting pass, or an input
     has more than one current disposition.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for inbound outcome/category classification, message identity and
@@ -6823,13 +6823,13 @@ properties:
     - removes_only_some_leaves
     - normal_mls_valid
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-MEMBER-DEPARTURE
   negative_control: MUT-DEP-ACCOUNT-01
   expected_falsification: An account removal Commit omits a current leaf or splits leaves across Commits, omits the admin
     entry, or a receiver rejects a Commit only for removing some of an accounts leaves.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -6867,13 +6867,13 @@ properties:
     - targets_authenticated_sender
     - sender_active_admin_source_epoch
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-MEMBER-DEPARTURE
   negative_control: MUT-DEP-CREATE-01
   expected_falsification: A SelfRemove proposal is created by a non-member, while the account is on the admin list, or with
     a sender that is an active admin in its authenticated source-epoch state.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -6910,13 +6910,13 @@ properties:
     - attempts_remove_admin_account
     - accepts_leave_request
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-MEMBER-DEPARTURE
   negative_control: MUT-DEP-LEAVE-01
   expected_falsification: An admin-policy removal is valid without another active admin, the last active admin leaves without
     designating another admin, or a leave request for a last active admin is accepted.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -6964,13 +6964,13 @@ properties:
     - generated_other_epoch
     - attempted_action
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-MEMBER-DEPARTURE
   negative_control: MUT-DEP-LEAVING-01
   expected_falsification: A Leaving member sends an application message, non-step-down Commit, or non-SelfRemove proposal;
     publishes fresh SelfRemove bytes for an epoch already generated; or counts another epochs SelfRemove as current.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -7010,13 +7010,13 @@ properties:
     - attempted_action
     - admin_list_before
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-MEMBER-DEPARTURE
   negative_control: MUT-DEP-ADMIN-01
   expected_falsification: A step-down removes another admin or adds an entry, a blocked last-admin leave sends a new message,
     or an already-generated other-epoch SelfRemove transport retry is refused.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -7056,13 +7056,13 @@ properties:
     - canonical_last_active_admin
     - attempt_cancel
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-MEMBER-DEPARTURE
   negative_control: MUT-DEP-CANCEL-01
   expected_falsification: Cancel is permitted when the leave is not blocked or any check fails, or cancel withdraws published
     proposals/Commits or changes an invitation decision.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -7099,13 +7099,13 @@ properties:
     - lifecycle_permits
     - consumed_before_prepare
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-MEMBER-DEPARTURE
   negative_control: MUT-DEP-COMMIT-01
   expected_falsification: A valid peer SelfRemove is not scheduled while lifecycle permits, prepares despite consumed proposal,
     or prepares when lifecycle forbids local commits.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -7140,13 +7140,13 @@ properties:
     - base_duplicate
     - base_validation
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-MEMBER-DEPARTURE
   negative_control: MUT-DEP-JITTER-01
   expected_falsification: Changing the scheduling jitter changes branch scoring, same-epoch ordering, message identity, duplicate
     handling, or validation.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -7180,13 +7180,13 @@ properties:
     - selfremove_valid
     - selfremove_consumed
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-MEMBER-DEPARTURE
   negative_control: MUT-DEP-PUBLISH-01
   expected_falsification: A failed publish applies pending state, retains the pending state, drops a valid unconsumed SelfRemove,
     or keeps an invalid/consumed SelfRemove.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -7223,13 +7223,13 @@ properties:
     - sender_is_leaving_member_committing_own
     - complete_state_invariants_hold
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-MEMBER-DEPARTURE
   negative_control: MUT-DEP-AUTH-01
   expected_falsification: A commit is permitted for an unauthorized or non-remaining member, without invariants satisfied,
     for a leaving members own proposal, or a single deterministic committer is elected.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -7265,13 +7265,13 @@ properties:
     - same_source_epoch
     - all_valid
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-MEMBER-DEPARTURE
   negative_control: MUT-DEP-RETAIN-01
   expected_falsification: Only some distinct valid SelfRemove proposals from the same leaf and epoch are retained before one
     is consumed, or byte-identical repeats are retained as separate alternatives.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -7307,13 +7307,13 @@ properties:
     - ordinary_mls_release_rule
     - release_attempted
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-MEMBER-DEPARTURE
   negative_control: MUT-DEP-RELEASE-01
   expected_falsification: Alternatives are released without one of the allowed grounds, or a retained non-selected alternative
     is treated as stale.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -7346,13 +7346,13 @@ properties:
     - arrival
     - consumed_digests
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-MEMBER-DEPARTURE
   negative_control: MUT-DEP-SELECT-01
   expected_falsification: Local arrival order chooses the proposal, the selected digest is not the lowest eligible digest,
     or non-selected alternatives are marked stale.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -7395,13 +7395,13 @@ properties:
     - invalid_individual_proposals
     - references_retained_valid_proposals
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-MEMBER-DEPARTURE
   negative_control: MUT-DEP-VALIDATE-01
   expected_falsification: A SelfRemove-only Commit is accepted despite one of the listed invalidating conditions or despite
     one invalid referenced proposal.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -7441,13 +7441,13 @@ properties:
     - account_has_other_leaf_after
     - departing_choice
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-MEMBER-DEPARTURE
   negative_control: MUT-DEP-DEVICE-01
   expected_falsification: Device removal is denied for an active admin or allowed without the account-devices component or
     another own-account leaf, triggers admin coupling, or an active admin is permitted to SelfRemove instead.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -7495,14 +7495,14 @@ properties:
     - disband
     - other_same_account_leaf_remains
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-MEMBER-DEPARTURE
   negative_control: MUT-DEP-REALIZE-01
   expected_falsification: A required realization is skipped on apply/restore/load/process, does not emit the self-removed
     notification or mark the copy removed, loses the membership outcome or evidence when the duplicate row is suppressed,
     or presents the group as removed from the account while another same-account leaf remains.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -7545,14 +7545,14 @@ properties:
     - attempted_action
     - trigger
     - schedules
-    scope: witness
+    scope: proof
   assumptions:
   - A-MEMBER-DEPARTURE
   negative_control: MUT-DEP-REMOVED-01
   expected_falsification: Undecryptable input makes a removed group active, absence of authenticated evidence presents the
     group as removed, the removed copy prepares/publishes/retains old secrets/runs convergence, or later traffic gets a convergence
     disposition instead of unknown_group.
-  checker: quint
+  checker: lean
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -7593,13 +7593,13 @@ properties:
     - quorum_epochs
     - override_depth
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-CONV-RULES
   negative_control: MUT-CONV-POLICY-01
   expected_falsification: A client accepts a wrong v1 policy constant or a future policy component whose max_witness_override_depth
     exceeds max_rewind_commits.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite policy-configuration event templates over pinned constants and a bounded future-policy probe; bounded
@@ -7634,13 +7634,13 @@ properties:
     - required_state_epoch
     - retained_anchor
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-CONV-RULES
   negative_control: MUT-CONV-ELIGIBLE-01
   expected_falsification: A branch outside the rollback horizon or requiring retained state older than the retained anchor
     is selected.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic eligibility templates over small epoch values; bounded simulation only, no unbounded branch
@@ -7678,13 +7678,13 @@ properties:
     - change_kind
     - pass_base_before
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-CONV-RULES
   negative_control: MUT-CONV-SETTLE-01
   expected_falsification: A pass settles before the quiescence interval, the absolute deadline is restarted or extended by
     later input, pass_base_epoch is resnapshotted, or the formerly linear edge is applied early.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic timer and lifecycle-change templates; bounded simulation only, local monotonic clock abstracted
@@ -7722,13 +7722,13 @@ properties:
     - advance_choice
     - divergent_edge_before_cutoff
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-CONV-RULES
   negative_control: MUT-CONV-ADMIT-01
   expected_falsification: Input is admitted during PendingPublish or Merging, a linear Commit advances canonical state before
     cutoff, or a divergent edge does not move Stable to Recovering.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic admission and lifecycle templates; bounded simulation only, concrete queue and message
@@ -7768,13 +7768,13 @@ properties:
     - yields_locally
     - starts_next_pass
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-CONV-RULES
   negative_control: MUT-CONV-RESOLVE-01
   expected_falsification: Resolving waits for a fetch, admits new input, restarts a timer, or a new pass starts before the
     immutable batch resolution completes.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic resolution-phase templates; bounded simulation only, local yielding and device scheduling
@@ -7814,13 +7814,13 @@ properties:
     - resolve_subset_choice
     - apply_result_choice
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-CONV-RULES
   negative_control: MUT-CONV-ABANDON-01
   expected_falsification: A batch is abandoned without interruption or while partly applied, input is discarded, a subset
     is resolved, or a result is applied from the abandoned batch.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic interruption and abandonment templates; bounded simulation only, physical crash timing
@@ -7853,13 +7853,13 @@ properties:
     - prior_selected
     - proposed_selected
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-CONV-RULES
   negative_control: MUT-CONV-NO-TUNING-01
   expected_falsification: Timer tuning or pass partitioning changes the selected result while a deterministic difference is
     open.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic tuning-attempt templates; bounded simulation only, scheduler timing and pass partitioning
@@ -7899,13 +7899,13 @@ properties:
     - new_pass_before_attempt_choice
     - inbound_retained_input
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-CONV-RULES
   negative_control: MUT-CONV-PREPARE-01
   expected_falsification: A queued eligible intent is skipped before a queued-input pass, self-update or Leave receives an
     attempt, inbound input is not retained, a blocked attempt waits, or a prepared Commit bypasses normal rules.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic scheduling-order templates; bounded simulation only, preparation attempt internals and
@@ -7947,13 +7947,13 @@ properties:
     - metadata_source
     - build_choice
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-CONV-RULES
   negative_control: MUT-CONV-CANDIDATE-01
   expected_falsification: An MLS authentication mismatch is treated as authorization failure or rejects the Commit, an invariant-failing
     candidate edge is created, or transport parent metadata is trusted.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic candidate-branch checks; bounded simulation only, MLS authentication and component-invariant
@@ -7990,13 +7990,13 @@ properties:
     - compare_choice
     - key_attempt
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-CONV-RULES
   negative_control: MUT-CONV-COMPARE-01
   expected_falsification: A comparison value comes from an unallowed source or the same-epoch ordering key uses transport
     source, relay metadata, or an unauthenticated sender claim.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic provenance templates over allowed and disallowed sources; bounded simulation only, actual
@@ -8035,13 +8035,13 @@ properties:
     - interrupted
     - partially_applied
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-CONV-RULES
   negative_control: MUT-CONV-APPLY-01
   expected_falsification: A result is exposed before all projection fields are computed, or an interrupted partially applied
     branch is exposed.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic projection/interruption templates; bounded simulation only, observer-atomic storage mechanics
@@ -8082,13 +8082,13 @@ properties:
     - superseded_commit_id
     - attributed_notifications
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-CONV-RULES
   negative_control: MUT-CONV-NOTIFY-01
   expected_falsification: A spurious or malformed notification is emitted, or a superseded applied Commit does not emit an
     invalidation naming it or fails to withdraw attributed notifications.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic notification and supersession templates; bounded simulation only, exact notification object
@@ -8123,13 +8123,13 @@ properties:
     - losing_visible_choice
     - derived_choice
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-CONV-RULES
   negative_control: MUT-CONV-SETTLED-VIEW-01
   expected_falsification: At settlement a notification not derivable from selected accepted Commits remains visible, or a
     losing branch change remains visible as completed.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic settled-view templates; bounded simulation only, notification presentation shape abstracted.
@@ -8166,13 +8166,13 @@ properties:
     - client_a_tip
     - client_b_tip
     - schedules
-    scope: witness
+    scope: bounded
   assumptions:
   - A-CONV-RULES
   negative_control: MUT-CONV-LIVENESS-01
   expected_falsification: Under closed input, same policy, retained state, revisited deferred work, sufficient resources and
     fair execution, clients fail to reach equivalent canonical state.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Bounded finite-step fairness model only; does not establish unbounded liveness, which remains outside
@@ -8206,12 +8206,12 @@ properties:
     - needs_replay_inside_horizon
     - state_retained_choice
     - schedules
-    scope: witness
+    scope: proof
   assumptions:
   - A-RET-RULES
   negative_control: MUT-RET-STORE-01
   expected_falsification: A branch inside the rollback horizon that needs replay is not retained enough to replay.
-  checker: quint
+  checker: lean
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic retention templates over small epoch values; bounded simulation only, storage format abstracted.
@@ -8249,13 +8249,13 @@ properties:
     - snapshot_contains_material
     - available_choice
     - schedules
-    scope: witness
+    scope: proof
   assumptions:
   - A-RET-RULES
   negative_control: MUT-RET-MATERIAL-01
   expected_falsification: Material with no remaining function remains available to protocol processing, or an exporter value
     remains available without in-window use or valid on-demand derivation.
-  checker: quint
+  checker: lean
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic material-availability templates; bounded simulation only, physical overwrite, backups
@@ -8287,13 +8287,13 @@ properties:
     - retained_anchor
     - replay_choice
     - schedules
-    scope: witness
+    scope: proof
   assumptions:
   - A-RET-RULES
   negative_control: MUT-RET-LATE-01
   expected_falsification: A Commit older than the retained anchor is permitted to replay, or an at-or-after-anchor Commit
     cannot be replayed.
-  checker: quint
+  checker: lean
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic late-replay templates; bounded simulation only, transport timing abstracted.
@@ -8327,13 +8327,13 @@ properties:
     - expired
     - deliver_choice
     - schedules
-    scope: witness
+    scope: proof
   assumptions:
   - A-RET-RULES
   negative_control: MUT-RET-FUTURE-01
   expected_falsification: A future-epoch application message is delivered without a selected branch decrypting it or while
     expired.
-  checker: quint
+  checker: lean
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic future-epoch delivery templates; bounded simulation only, actual MLS decryption abstracted.
@@ -8373,13 +8373,13 @@ properties:
     - crypto_release_choice
     - release_condition_reached
     - schedules
-    scope: witness
+    scope: proof
   assumptions:
   - A-RET-RULES
   negative_control: MUT-RET-PRUNE-01
   expected_falsification: State is pruned before a settled selected branch or while inside the horizon or needed for an active
     lifecycle, or pruning fails to release material whose release condition is reached.
-  checker: quint
+  checker: lean
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic pruning templates; bounded simulation only, storage erasure and background pruning schedule
@@ -8412,13 +8412,13 @@ properties:
     - pubkey_hex_valid
     - inner_pubkey_bytes
     - mls_authenticated_sender_bytes
-    scope: witness
+    scope: bounded
   assumptions:
   - A-FOUNDATION-RULES
   negative_control: MUT-FND-APP-AUTH-01
   expected_falsification: A payload with failed inner pubkey decoding or unequal bytes is delivered or rendered instead of
     dropped.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic app-auth event templates; hex decoding and MLS leaf key bytes are abstract integer values.
@@ -8452,13 +8452,13 @@ properties:
     - poll_supported
     - poll_semantics_valid
     - mls_state_valid
-    scope: witness
+    scope: bounded
   assumptions:
   - A-FOUNDATION-RULES
   negative_control: MUT-FND-APP-KIND-01
   expected_falsification: A structurally valid payload with an unknown event kind or ignored poll semantics is rejected as
     protocol state.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic app-kind event templates; event kind and poll semantics are abstract boolean/int labels.
@@ -8487,13 +8487,13 @@ properties:
     - kind_1210_events
     - wire_1210_received
     - state_notification_present
-    scope: witness
+    scope: bounded
   assumptions:
   - A-FOUNDATION-RULES
   negative_control: MUT-FND-KIND-1210-01
   expected_falsification: Group state change knowledge or the derived notification row requires a kind 1210 wire message instead
     of the authoritative state notification.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event templates over wire receipt and state notification presence; event encoding and
@@ -8525,13 +8525,13 @@ properties:
     - interpretation_kind
     - interpretation_succeeds
     - state_bytes_before
-    scope: witness
+    scope: bounded
   assumptions:
   - A-FOUNDATION-RULES
   negative_control: MUT-FND-CANON-INTERP-01
   expected_falsification: A failed UTF-8 or width-by-height interpretation invalidates otherwise-valid state or changes its
     bytes.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic interpretation templates; byte content and UTF-8/width-height decoding are abstracted.
@@ -8559,12 +8559,12 @@ properties:
     - profile_events
     - feature_kind
     - profile_choice
-    scope: witness
+    scope: bounded
   assumptions:
   - A-FOUNDATION-RULES
   negative_control: MUT-FND-MLS-PROFILE-01
   expected_falsification: AppEphemeral proposals or GroupContext safe_aad are accepted by the current component profile.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic feature-kind templates; MLS proposal wire encoding and SafeAAD structure are abstracted.
@@ -8601,13 +8601,13 @@ properties:
     - local_receive_order_pref
     - transport_source_pref
     - canonical_policy_pref
-    scope: witness
+    scope: bounded
   assumptions:
   - A-FOUNDATION-RULES
   negative_control: MUT-FND-TRANSPORT-BRANCH-01
   expected_falsification: A transport-evidence preference selects a canonical branch that differs from the policy-selected
     canonical branch.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic branch-preference templates; real transport envelopes and timing are abstracted into integer
@@ -8647,13 +8647,13 @@ properties:
     - binding_declares_one_target_satisfies
     - successful_targets
     - required_first_attempt_fanout
-    scope: witness
+    scope: bounded
   assumptions:
   - A-FOUNDATION-RULES
   negative_control: MUT-FND-REDUNDANT-DELIVERY-01
   expected_falsification: A required group-delivery binding lacks redundant publication or a successful target cancels required
     additional first-attempt fanout.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic binding and fanout templates; network target authentication and retirement are abstracted.
@@ -8683,13 +8683,13 @@ properties:
     - envelope_id
     - inner_payload_id
     - transport_evidence_id
-    scope: witness
+    scope: bounded
   assumptions:
   - A-FOUNDATION-RULES
   negative_control: MUT-FND-MESSAGE-ID-01
   expected_falsification: A message id depends on transport envelope, outer event, transport source or inner payload id rather
     than the MLS security bytes.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic message-id templates with an abstract deterministic hash over MLS bytes; SHA-256 itself
@@ -8723,12 +8723,12 @@ properties:
     - required_work_complete
     - reference_snapshot
     - snapshot_after_choice
-    scope: witness
+    scope: bounded
   assumptions:
   - A-FOUNDATION-RULES
   negative_control: MUT-FND-RESTART-EQUIV-01
   expected_falsification: After required work completes, the restarted client snapshot differs from the reference snapshot.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic restart templates; actual crash timing, storage and scheduling are abstracted.
@@ -8762,13 +8762,13 @@ properties:
     - rejected_keypackage_before
     - resumption_secret_before
     - required_effect_kind
-    scope: witness
+    scope: bounded
   assumptions:
   - A-FOUNDATION-RULES
   negative_control: MUT-FND-RESTART-PRESERVE-01
   expected_falsification: Recovery loses the outbound gate, mints a second divergent G_new, drops rejected KeyPackage/resumption
     secret state, or fails to reconstruct the required effect without duplication.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic recovery templates; keys, secrets, storage and actual Welcome/validation machinery are
@@ -8797,13 +8797,13 @@ properties:
     - placement_events
     - update_mechanism
     - target_location
-    scope: witness
+    scope: bounded
   assumptions:
   - A-COMPONENT-RULES
   negative_control: MUT-COMP-PLACEMENT-01
   expected_falsification: An AppDataUpdate targeting LeafNode, KeyPackage or GroupInfo is accepted or reinterpreted as an
     update for that component.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -8839,13 +8839,13 @@ properties:
     - advertises_app_data_dictionary
     - is_current_profile_keypackage
     - is_new_group
-    scope: witness
+    scope: bounded
   assumptions:
   - A-COMPONENT-RULES
   negative_control: MUT-COMP-NEGOTIATION-01
   expected_falsification: An implementation advertises app_data_dictionary without app_components/safe_aad, a current-profile
     KeyPackage omits the app_data_update proposal, or a new group omits 0x800c active state.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -8882,13 +8882,13 @@ properties:
     - event_kind
     - group_requires_component
     - leaf_stale
-    scope: witness
+    scope: bounded
   assumptions:
   - A-COMPONENT-RULES
   negative_control: MUT-COMP-SUPPORT-01
   expected_falsification: A client advertises an unsupported id, fails to advertise supported/required ids on replacement,
     keeps advertising a dropped id where unrequired, drops a required id while a member, or leaves a stale own leaf unreplaced.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -8924,13 +8924,13 @@ properties:
     - preexisting_opaque_entry
     - user_or_document_requests
     - required_status_affects_validation_selection
-    scope: witness
+    scope: bounded
   assumptions:
   - A-COMPONENT-RULES
   negative_control: MUT-COMP-ACTIVATION-01
   expected_falsification: Activation leaves a pre-existing opaque entry, activates without user/document request, or a validation-affecting
     required component does not forbid removal and declare its deciding state.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -8964,13 +8964,13 @@ properties:
     - admin_gated_component
     - inline_update
     - remove_required_component
-    scope: witness
+    scope: bounded
   assumptions:
   - A-COMPONENT-RULES
   negative_control: MUT-COMP-COMMON-AUTH-01
   expected_falsification: An inline admin-gated update lacks an active-admin sender, required state is removed while the component
     remains required, or an opaque update lacks an active-admin sender or committer.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9003,13 +9003,13 @@ properties:
     - defines_application_from_parent
     - result_first_order
     - result_second_order
-    scope: witness
+    scope: bounded
   assumptions:
   - A-COMPONENT-RULES
   negative_control: MUT-COMP-DIFF-01
   expected_falsification: A component uses a diff-style rule that is undocumented, does not apply to the candidate parent
     state, or yields order-dependent results.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9041,13 +9041,13 @@ properties:
     - reads_random
     - reads_local_ui
     - reads_local_storage_order
-    scope: witness
+    scope: bounded
   assumptions:
   - A-COMPONENT-RULES
   negative_control: MUT-COMP-INDEP-01
   expected_falsification: An update rule reads local wall-clock time, transport state, random numbers, local UI state or local
     storage order.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9078,13 +9078,13 @@ properties:
     - form
     - otherwise_valid
     - referenced_by_commit
-    scope: witness
+    scope: bounded
   assumptions:
   - A-COMPONENT-RULES
   negative_control: MUT-COMP-UPDATE-FORM-01
   expected_falsification: A valid inline update or a valid standalone update referenced by the Commit is rejected, or an unreferenced/invalid
     update is accepted.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9118,13 +9118,13 @@ properties:
     - component_required_now
     - removes_groupcontext_entry
     - result_required_list_contains
-    scope: witness
+    scope: bounded
   assumptions:
   - A-COMPONENT-RULES
   negative_control: MUT-COMP-REMOVE-01
   expected_falsification: Required state is removed while its component remains required, atomic unrequire/remove is allowed
     despite frozen sequencing, or removal of 0x0001 is not rejected.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9158,13 +9158,13 @@ properties:
     - installed_features
     - trust_decision
     - producer_client
-    scope: witness
+    scope: bounded
   assumptions:
   - A-COMPONENT-RULES
   negative_control: MUT-COMP-DETERM-01
   expected_falsification: Component checks produce different outcomes for the same authenticated state across receipt, replay
     or reopen, or depend on locally installed features, trust decisions or producing client.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9203,13 +9203,13 @@ properties:
     - payload_components_list_valid
     - empty_entry
     - nonempty_entry
-    scope: witness
+    scope: bounded
   assumptions:
   - A-COMPONENT-RULES
   negative_control: MUT-COMP-SPECIAL-ID-01
   expected_falsification: A malformed ComponentsList, 0x0001 removal, GroupContext safe_aad entry, nonempty KeyPackage 0x0004
     entry or requirement for a forbidden/never-required id is accepted.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9248,13 +9248,13 @@ properties:
     - other_validation_failure
     - rewrite_attempt
     - local_refusal_choice
-    scope: witness
+    scope: bounded
   assumptions:
   - A-COMPONENT-RULES
   negative_control: MUT-COMP-OPAQUE-01
   expected_falsification: A new optional component does not preserve the opaque rule, opaque placement/contents mismatch alone
     invalidates an object, bytes are not preserved exactly during rewrite, or local refusal vetoes an otherwise valid transition.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9286,13 +9286,13 @@ properties:
     - used_for_invitation_selection
     - used_for_pinning
     - used_for_key_transfer
-    scope: witness
+    scope: bounded
   assumptions:
   - A-COMPONENT-RULES
   negative_control: MUT-COMP-OPAQUE-USE-01
   expected_falsification: Optional data is used without owning-rule validation or invalid data supplies a verified value or
     is permitted for use.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9336,14 +9336,14 @@ properties:
     - proposal_sender_active_admin
     - committer_active_admin
     - operations_same_id
-    scope: witness
+    scope: bounded
   assumptions:
   - A-COMPONENT-RULES
   negative_control: MUT-COMP-OPAQUE-UPDATE-01
   expected_falsification: An update fails to set supplied bytes, an absent-entry remove succeeds, a required-dictionary GroupContextExtensions
     changes the dictionary, an AppEphemeral proposal is sent or accepted, or a listed non-admin/duplicate/absent/dictionary
     conformance case is accepted.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9378,13 +9378,13 @@ properties:
     - removal_included_in_commit
     - proposal_removal_first
     - subsequent_update_attempt
-    scope: witness
+    scope: bounded
   assumptions:
   - A-COMPONENT-RULES
   negative_control: MUT-COMP-CONF-ACTIVATION-01
   expected_falsification: Activation with stray entry left in GroupContext or on an unchanged leaf is accepted, removal-in-either-order
     is rejected, or a subsequent update under the id is accepted.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9419,13 +9419,13 @@ properties:
     - candidate_otherwise_valid
     - stray_groupinfo_entry
     - welcome_otherwise_valid
-    scope: witness
+    scope: bounded
   assumptions:
   - A-COMPONENT-RULES
   negative_control: MUT-COMP-CONF-WRAPKEY-01
   expected_falsification: A supporting inviter accepts the malformed candidate, a receiver rejects the otherwise valid Add
     or stray-GroupInfo Welcome, or the stray bytes are used as a key.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9461,13 +9461,13 @@ properties:
     - requires_identity_proof_v3
     - requires_nostr_routing
     - includes_retired_agent_text_stream
-    scope: witness
+    scope: bounded
   assumptions:
   - A-COMPONENT-RULES
   negative_control: MUT-COMP-REQUIRED-SET-01
   expected_falsification: A Marmot group omits admin-policy or both account identity proof components, a Nostr-routed group
     omits nostr routing, or a new group includes retired agent-text-stream.quic.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9504,13 +9504,13 @@ properties:
     - removes_dictionary_entry
     - removes_last_leaf_without_policy_update
     - re_serializes_bytes
-    scope: witness
+    scope: bounded
   assumptions:
   - A-COMPONENT-RULES
   negative_control: MUT-ADMIN-STATE-01
   expected_falsification: An admin-policy state or Commit lists an admin key with no member leaf, or a Commit omits 0x8003,
     removes its dictionary entry or removes a listed account's last leaf without updating the component.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9542,13 +9542,13 @@ properties:
     - sender_active_admin_source_epoch
     - earlier_policy_update_removed_admin
     - admin_still_listed_at_commit
-    scope: witness
+    scope: bounded
   assumptions:
   - A-COMPONENT-RULES
   negative_control: MUT-ADMIN-SELFREMOVE-01
   expected_falsification: SelfRemove triggers the coupling rule, a SelfRemove proposal from a source-epoch active admin is
     accepted, or an earlier admin-policy update fails to remove the account from admins before SelfRemove.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9591,14 +9591,14 @@ properties:
     - same_account_own_credential
     - target_other_leaf_same_account
     - self_remove_sender_active_admin_source
-    scope: witness
+    scope: bounded
   assumptions:
   - A-COMPONENT-RULES
   negative_control: MUT-ADMIN-GATE-01
   expected_falsification: A non-admin sends a standalone admin update, a listed non-component operation is committed without
     an active admin, a same-account exception applies without the required parent component, a SelfRemove proposal from an
     active admin source is accepted, or the leaving member commits its own SelfRemove.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9633,14 +9633,14 @@ properties:
     - joined_state_requires_account_devices
     - admin_policy_component_present
     - otherwise_valid
-    scope: witness
+    scope: bounded
   assumptions:
   - A-COMPONENT-RULES
   negative_control: MUT-ADMIN-WELCOME-01
   expected_falsification: A Welcome is accepted although the admin-policy component is absent, the inviter is neither an active
     admin nor the receiver's own account under account-devices, or the inviter is the receiver's own account without requiring
     account-devices.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9683,14 +9683,14 @@ properties:
     - terminal_committer_active_admin
     - resulting_admin_list_equals_committer
     - elevation_attempt_choice
-    scope: witness
+    scope: bounded
   assumptions:
   - A-COMPONENT-RULES
   negative_control: MUT-ADMIN-REMOVE-01
   expected_falsification: Admin-policy is removed or left unrequired, a remove targeting it is valid, local deletion requires
     a group-state commit, terminal disband is valid without exactly the committer as resulting admin, or an elevation inside
     a frozen group is permitted.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9731,14 +9731,14 @@ properties:
     - adds_required_0x800c
     - all_leaves_advertise_0x800c
     - remove_targets_0x800c
-    scope: witness
+    scope: bounded
   assumptions:
   - A-COMPONENT-RULES
   negative_control: MUT-LIFE-COMPONENT-01
   expected_falsification: A predating group is invalid for omitting the component or 0x800c, enablement is valid without an
     active admin, added active/required state or all leaves advertising 0x800c, or a remove targeting the lifecycle component
     is valid.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9789,13 +9789,13 @@ properties:
     - added_keypackage_has_800d_entry
     - groupinfo_has_800d_entry
     - has_app_data_update_targeting_800d
-    scope: witness
+    scope: bounded
   assumptions:
   - A-ACCOUNT-DEVICES
   negative_control: MUT-AD-DATA-01
   expected_falsification: A producer is treated as compliant after writing 0x800d data at a forbidden location, or a Commit/Welcome/AppDataUpdate
     that must be rejected by the component data rules is accepted.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 7 recorded event branches; MLS encodings, cryptography, transports,
@@ -9839,14 +9839,14 @@ properties:
     - proposal_carried_by_value
     - keypackage_advertises_required_capabilities
     - has_same_account_operation
-    scope: witness
+    scope: bounded
   assumptions:
   - A-ACCOUNT-DEVICES
   negative_control: MUT-AD-SAMEACCOUNT-AUTH-01
   expected_falsification: A non-admin Commit containing a same-account operation is authorized without the same-account shape,
     the component authorizes a same-account operation when the candidate parent does not require it, or an active admin is
     denied combination with another authorized operation.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 7 recorded event branches; MLS encodings, cryptography, transports,
@@ -9885,13 +9885,13 @@ properties:
     - contains_self_remove
     - contains_any_other_proposal
     - references_proposal_ref
-    scope: witness
+    scope: bounded
   assumptions:
   - A-ACCOUNT-DEVICES
   negative_control: MUT-AD-SAMEACCOUNT-SHAPE-01
   expected_falsification: A same-account Commit containing AppDataUpdate or another forbidden proposal/reference is treated
     as having the same-account Commit shape and is not classified authorization_failed.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 7 recorded event branches; MLS encodings, cryptography, transports,
@@ -9924,13 +9924,13 @@ properties:
     - committer_is_active_admin
     - is_same_account_commit
     - is_activation_commit
-    scope: witness
+    scope: bounded
   assumptions:
   - A-ACCOUNT-DEVICES
   negative_control: MUT-AD-SUPPORT-INVARIANT-01
   expected_falsification: A Commit whose resulting state requires 0x800d but has a leaf that does not advertise it is accepted
     and creates a candidate edge.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 7 recorded event branches; MLS encodings, cryptography, transports,
@@ -9964,13 +9964,13 @@ properties:
     - committer_is_active_admin
     - is_same_account_commit
     - is_activation_commit
-    scope: witness
+    scope: bounded
   assumptions:
   - A-ACCOUNT-DEVICES
   negative_control: MUT-AD-LEAF-LIMIT-01
   expected_falsification: A resulting state leaving an account with more than 20 leaves in a group requiring 0x800d is accepted
     and creates a candidate edge.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 7 recorded event branches; MLS encodings, cryptography, transports,
@@ -10014,13 +10014,13 @@ properties:
     - ordinary_selection_rules_followed
     - drops_or_omits_group_requirement
     - remove_purpose
-    scope: witness
+    scope: bounded
   assumptions:
   - A-ACCOUNT-DEVICES
   negative_control: MUT-AD-SENDER-RULES-01
   expected_falsification: A same-account Add Commit is permitted without authenticated user-approved device authentication
     outside the founding exemption.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 7 recorded event branches; MLS encodings, cryptography, transports,
@@ -10055,12 +10055,12 @@ properties:
     - all_current_leaves_advertise_component
     - any_leaf_carries_800d_entry
     - any_account_over_leaf_limit
-    scope: witness
+    scope: bounded
   assumptions:
   - A-ACCOUNT-DEVICES
   negative_control: MUT-AD-ACTIVATION-01
   expected_falsification: A non-admin activation Commit is authorized.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 7 recorded event branches; MLS encodings, cryptography, transports,
@@ -10096,13 +10096,13 @@ properties:
     - committer_is_active_admin
     - would_drop_requirement
     - has_app_data_update_remove_targeting_800d
-    scope: witness
+    scope: bounded
   assumptions:
   - A-ACCOUNT-DEVICES
   negative_control: MUT-AD-REMOVAL-01
   expected_falsification: An active admin is authorized to commit a requirement drop or a state dropping a previously required
     0x800d.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 7 recorded event branches; MLS encodings, cryptography, transports,
@@ -10136,13 +10136,13 @@ properties:
     - committer_is_current_member
     - credential_identity_matches_committer
     - target_other_leaf_same_account
-    scope: witness
+    scope: bounded
   assumptions:
   - A-ACCOUNT-DEVICES
   negative_control: MUT-AD-MIGRATION-01
   expected_falsification: A non-admin same-account operation is authorized in a group that does not require 0x800d instead
     of following ordinary admin rules.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 7 recorded event branches; MLS encodings, cryptography, transports,
@@ -10181,13 +10181,13 @@ properties:
     - group_requires_v3_only
     - is_welcome
     - every_leaf_has_valid_proof
-    scope: witness
+    scope: bounded
   assumptions:
   - A-ACCOUNT-IDENTITY-PROOF
   negative_control: MUT-AIP-ORIGIN-01
   expected_falsification: A producer originates proof data outside the LeafNode, or receiver placement rejection fails for
     a forbidden location or Welcome GroupInfo case.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 11 recorded event branches; BIP-340/NIP-01 cryptography, canonical
@@ -10228,13 +10228,13 @@ properties:
     - multi_ciphersuite_client
     - independent_proofs_concurrent
     - concurrent_retain_attempt
-    scope: witness
+    scope: bounded
   assumptions:
   - A-ACCOUNT-IDENTITY-PROOF
   negative_control: MUT-AIP-BINDING-01
   expected_falsification: Proof reuse is permitted although a signed input differs (ciphersuite), or signer binding / concurrent
     multi-binding permission is miscomputed.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 11 recorded event branches; BIP-340/NIP-01 cryptography, canonical
@@ -10273,13 +10273,13 @@ properties:
     - inference_events
     - leaf_node_source_is_key_package
     - has_explicit_keypackage_origin
-    scope: witness
+    scope: bounded
   assumptions:
   - A-ACCOUNT-IDENTITY-PROOF
   negative_control: MUT-AIP-KEYPACKAGE-01
   expected_falsification: An Add to a v3-only group is treated as compliant without the required 0x8009 advertisement, or
     a creator initial leaf with source key_package and no explicit origin is inferred as a KeyPackage.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 11 recorded event branches; BIP-340/NIP-01 cryptography, canonical
@@ -10318,13 +10318,13 @@ properties:
     - event_uses_validated_ciphersuite_scheme_and_key
     - event_id_valid
     - signature_valid
-    scope: witness
+    scope: bounded
   assumptions:
   - A-ACCOUNT-IDENTITY-PROOF
   negative_control: MUT-AIP-TREE-01
   expected_falsification: A v2-carrying leaf in a non-requiring group is not checked and a failing checked leaf does not reject
     the enclosing object.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 11 recorded event branches; BIP-340/NIP-01 cryptography, canonical
@@ -10365,12 +10365,12 @@ properties:
     - event_uses_validated_ciphersuite_scheme_and_key
     - event_id_valid
     - signature_valid
-    scope: witness
+    scope: bounded
   assumptions:
   - A-ACCOUNT-IDENTITY-PROOF
   negative_control: MUT-AIP-LEAFCHECK-01
   expected_falsification: A checked leaf with signer_pubkey different from BasicCredential.identity passes leaf validation.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 11 recorded event branches; BIP-340/NIP-01 cryptography, canonical
@@ -10405,13 +10405,13 @@ properties:
     - is_replacement_member_leaf
     - replacement_advertises_v2
     - replacement_has_v2_data_entry
-    scope: witness
+    scope: bounded
   assumptions:
   - A-ACCOUNT-IDENTITY-PROOF
   negative_control: MUT-AIP-GROUPCONTEXT-01
   expected_falsification: A group requiring neither 0x8009 nor 0x8011 is treated as compliant because a 0x8009 support list
     entry is present.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 11 recorded event branches; BIP-340/NIP-01 cryptography, canonical
@@ -10454,13 +10454,13 @@ properties:
     - removes_member_leaf_from_tree
     - drops_v2_from_groupcontext
     - resulting_epoch_requires_v3
-    scope: witness
+    scope: bounded
   assumptions:
   - A-ACCOUNT-IDENTITY-PROOF
   negative_control: MUT-AIP-REPLACEMENT-01
   expected_falsification: Removing 0x8009 component data from a non-blank member leaf while the leaf remains in the tree is
     permitted.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 11 recorded event branches; BIP-340/NIP-01 cryptography, canonical
@@ -10505,12 +10505,12 @@ properties:
     - is_standalone_add_v2_only
     - is_commit_referencing_add_keeps_v2_only
     - proof_moved_to_outer
-    scope: witness
+    scope: bounded
   assumptions:
   - A-ACCOUNT-IDENTITY-PROOF
   negative_control: MUT-AIP-OUTER-01
   expected_falsification: A candidate with 0x8009 in the outer KeyPackage dictionary is not excluded from selection.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 11 recorded event branches; BIP-340/NIP-01 cryptography, canonical
@@ -10546,12 +10546,12 @@ properties:
     - carries_v2_data
     - v2_proof_present
     - v2_proof_valid
-    scope: witness
+    scope: bounded
   assumptions:
   - A-ACCOUNT-IDENTITY-PROOF
   negative_control: MUT-AIP-PLACEMENT-V3-01
   expected_falsification: An Add omitting both the v2 advertisement and proof in a v3-only group is accepted.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 11 recorded event branches; BIP-340/NIP-01 cryptography, canonical
@@ -10587,12 +10587,12 @@ properties:
     - evaluated_at_join
     - evaluated_on_reopen
     - reinit_present
-    scope: witness
+    scope: bounded
   assumptions:
   - A-ACCOUNT-IDENTITY-PROOF
   negative_control: MUT-AIP-CREATOR-LEAF-01
   expected_falsification: A valid creator initial leaf with v3 proof and no v2 data is rejected after ReInit.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 11 recorded event branches; BIP-340/NIP-01 cryptography, canonical
@@ -10634,12 +10634,12 @@ properties:
     - is_future_migration
     - migration_weakens_v2_proof
     - migration_some_member_leaves_v1_only
-    scope: witness
+    scope: bounded
   assumptions:
   - A-ACCOUNT-IDENTITY-PROOF
   negative_control: MUT-AIP-V1-MIGRATION-01
   expected_falsification: A v1-only object carrying only the 0xf2f1 extension is accepted as a v2 proof substitute.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 11 recorded event branches; BIP-340/NIP-01 cryptography, canonical
@@ -10678,13 +10678,13 @@ properties:
     - hint_uninterpretable
     - local_contact_or_render_allowed
     - both_components_present
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-COMPONENT-POLICIES
   negative_control: MUT-AVATAR-VALIDATION-01
   expected_falsification: A mixed partial avatar state is accepted as valid or a local render/contact policy or uninterpretable
     hint invalidates otherwise-valid group state.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
@@ -10716,12 +10716,12 @@ properties:
     - operation
     - sender_is_active_admin
     - committer_is_active_admin
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-COMPONENT-POLICIES
   negative_control: MUT-AVATAR-AUTH-01
   expected_falsification: A non-admin proposal, update commit or removal commit for the avatar component is authorized.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
@@ -10764,13 +10764,13 @@ properties:
     - decrypt_attempted
     - verified_hash_before_decrypt
     - failure_kind
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-COMPONENT-POLICIES
   negative_control: MUT-BLOSSOM-MATERIAL-01
   expected_falsification: A producer reuses key material or decrypts before hash verification, or an application-level media
     fetch failure invalidates component or commit state.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
@@ -10805,13 +10805,13 @@ properties:
     - media_type_present
     - all_required_lengths_ok
     - media_type_valid_canonical
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-COMPONENT-POLICIES
   negative_control: MUT-BLOSSOM-VALIDATION-01
   expected_falsification: A mixed partial Blossom image state, including image_hash present with image_key empty, is accepted
     as valid.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
@@ -10843,12 +10843,12 @@ properties:
     - operation
     - sender_is_active_admin
     - committer_is_active_admin
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-COMPONENT-POLICIES
   negative_control: MUT-BLOSSOM-AUTH-01
   expected_falsification: A non-admin proposal, update commit or removal commit for the Blossom image component is authorized.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
@@ -10884,13 +10884,13 @@ properties:
     - permitted_to_contact_endpoint
     - component_bytes_otherwise_valid
     - commit_otherwise_valid
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-COMPONENT-POLICIES
   negative_control: MUT-MEDIA-VALIDATION-01
   expected_falsification: A media message uses a locator kind absent from allowed_locator_kinds or local endpoint contact
     policy invalidates otherwise-valid component bytes or Commit.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
@@ -10923,13 +10923,13 @@ properties:
     - operation
     - sender_is_active_admin
     - committer_is_active_admin
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-COMPONENT-POLICIES
   negative_control: MUT-MEDIA-AUTH-01
   expected_falsification: A non-admin proposal, update commit or removal commit for the encrypted-media policy component is
     authorized.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
@@ -10963,13 +10963,13 @@ properties:
     - same_commit_updates_groupcontext_app_components
     - resulting_state_still_lists_component_required
     - application_profile_policy_disallows_removal
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-COMPONENT-POLICIES
   negative_control: MUT-MEDIA-REMOVAL-01
   expected_falsification: Removal is invalid after the resulting state stops requiring the component, or app-profile policy
     invalidates otherwise-valid removal.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
@@ -11001,13 +11001,13 @@ properties:
     - replaces_0x8008_with_0x800b_in_app_components
     - removes_v1_component_state
     - commit_otherwise_valid
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-COMPONENT-POLICIES
   negative_control: MUT-MEDIA-MIGRATION-01
   expected_falsification: An authorized atomic v1-to-v2 migration Commit is rejected or an incomplete/unauthorized migration
     is permitted.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
@@ -11039,12 +11039,12 @@ properties:
     - operation
     - sender_is_active_admin
     - committer_is_active_admin
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-COMPONENT-POLICIES
   negative_control: MUT-PROFILE-AUTH-01
   expected_falsification: A non-admin proposal, update commit or removal commit for the group profile component is authorized.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
@@ -11079,13 +11079,13 @@ properties:
     - local_ui_refuses_to_enable
     - protocol_retention_allows_discard
     - protocol_data_kind
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-COMPONENT-POLICIES
   negative_control: MUT-RETENTION-VALIDATION-01
   expected_falsification: A local UI duration cap invalidates received retention state or the component forces deletion before
     protocol retention rules allow it.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
@@ -11118,12 +11118,12 @@ properties:
     - operation
     - sender_is_active_admin
     - committer_is_active_admin
-    scope: witness
+    scope: bounded
   assumptions:
   - A-GROUP-COMPONENT-POLICIES
   negative_control: MUT-RETENTION-AUTH-01
   expected_falsification: A non-admin proposal, update commit or removal commit for the message-retention component is authorized.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
@@ -11159,13 +11159,13 @@ properties:
     - includes_component_in_new_group
     - adds_to_existing_required_list
     - proposes_or_commits_update_replaces_state
-    scope: witness
+    scope: bounded
   assumptions:
   - A-AGENT-TEXT-STREAM
   negative_control: MUT-ATS-RETIREMENT-01
   expected_falsification: A client includes the retired component in a new group, adds it to an existing required list, or
     proposes or commits a replacement update.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
@@ -11208,13 +11208,13 @@ properties:
     - member_role_check_performed
     - member_of_requiring_group
     - keeps_supporting_component
-    scope: witness
+    scope: bounded
   assumptions:
   - A-AGENT-TEXT-STREAM
   negative_control: MUT-ATS-SUPPORT-01
   expected_falsification: A requiring-group member drops support, a supporting client skips commit or member-role validation,
     or a new artifact advertises the retired send/fanout roles.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
@@ -11249,13 +11249,13 @@ properties:
     - removes_component_state
     - one_commit
     - user_requests_removal
-    scope: witness
+    scope: bounded
   assumptions:
   - A-AGENT-TEXT-STREAM
   negative_control: MUT-ATS-REMOVAL-01
   expected_falsification: A client commits component removal without its user requesting it, or the permitted after-removal
     support changes are rejected.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
@@ -11293,13 +11293,13 @@ properties:
     - keypackage_advertised_roles
     - joiner_advertised_roles
     - advertises_role_outside_allowed
-    scope: witness
+    scope: bounded
   assumptions:
   - A-AGENT-TEXT-STREAM
   negative_control: MUT-ATS-ROLES-01
   expected_falsification: Inviting a member or joining a group missing a required role capability succeeds, or advertising
     an additional role grants permission or makes it required.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
@@ -11332,13 +11332,13 @@ properties:
     - operation
     - sender_is_active_admin
     - committer_is_active_admin
-    scope: witness
+    scope: bounded
   assumptions:
   - A-AGENT-TEXT-STREAM
   negative_control: MUT-ATS-AUTH-01
   expected_falsification: A non-admin proposal, update commit or removal commit for the retired agent text stream component
     is authorized.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
@@ -11368,13 +11368,13 @@ properties:
     - commit_authorized
     - same_commit_updates_app_components
     - resulting_state_still_lists_component_required
-    scope: witness
+    scope: bounded
   assumptions:
   - A-AGENT-TEXT-STREAM
   negative_control: MUT-ATS-REMOVAL-COMMIT-01
   expected_falsification: Component removal is accepted while the resulting state still lists the component as required, or
     permitted same-Commit removal is rejected.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
@@ -11412,13 +11412,13 @@ properties:
     - derived_from_keypackage_id
     - derived_from_message_id
     - derived_from_relay_url
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-ROUTING
   negative_control: MUT-ROUTE-RANDOM-01
   expected_falsification: A nostr_group_id is not generated from secure randomness or is derived from a forbidden account,
     member, key, MLS id, KeyPackage id, message id or relay URL input.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
@@ -11447,12 +11447,12 @@ properties:
     - changes_relays
     - changes_nostr_group_id
     - update_otherwise_valid
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-ROUTING
   negative_control: MUT-ROUTE-UPDATE-01
   expected_falsification: A valid routing update changing only nostr_group_id, only relays, or both is rejected.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
@@ -11482,13 +11482,13 @@ properties:
     - carries_routing_change
     - published_to_prior_epoch_delivery_address
     - published_only_to_new_address
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-ROUTING
   negative_control: MUT-ROUTE-ROTATION-PUBLISH-01
   expected_falsification: A routing-rotation commit is published only to the new address instead of the prior epoch delivery
     address.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
@@ -11521,13 +11521,13 @@ properties:
     - any_epoch_used_prior_address
     - commit_window_has_epoch_on_prior_address
     - app_payload_window_has_epoch_on_prior_address
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-ROUTING
   negative_control: MUT-ROUTE-RETAINED-ADDRESS-01
   expected_falsification: A prior routing address is dropped from acceptance/fetching or multi-id mapping while an epoch using
     it remains in the commit or app-payload retained window.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
@@ -11559,13 +11559,13 @@ properties:
     - component_version
     - distinct_routing_addresses_over_lifetime
     - current_routing_id_count_claimed
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-ROUTING
   negative_control: MUT-ROUTE-ADDRESS-MODEL-01
   expected_falsification: v1 routing state is accepted with a number of current nostr_group_id values other than one, or future
     multi-id support is forbidden.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
@@ -11597,13 +11597,13 @@ properties:
     - normalizes_before_proposing
     - applies_signed_group_state
     - rewrites_relay_url_bytes_on_apply
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-ROUTING
   negative_control: MUT-ROUTE-NORMALIZATION-01
   expected_falsification: A client rewrites relay URL bytes while applying signed group state, or a proposing producer does
     not normalize.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
@@ -11636,12 +11636,12 @@ properties:
     - operation
     - sender_is_active_admin
     - committer_is_active_admin
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-ROUTING
   negative_control: MUT-ROUTE-AUTH-01
   expected_falsification: A non-admin routing proposal, update commit or removal commit is authorized.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
@@ -11673,12 +11673,12 @@ properties:
     - group_routes_over_nostr
     - group_lists_component_required
     - removal_commit_otherwise_authorized_valid
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-ROUTING
   negative_control: MUT-ROUTE-REMOVAL-01
   expected_falsification: The routing component is removed from a group that still routes over Nostr.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
@@ -11721,13 +11721,13 @@ properties:
     - g_old_transitioned_to_reinitialized
     - client_stops_publishing_ordinary_traffic_to_g_old
     - client_routes_successor_using_g_new
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-ROUTING
   negative_control: MUT-ROUTE-REINIT-01
   expected_falsification: ReInit omits 0x8004 or reuses G_old's nostr_group_id, relays are dropped without admin update, or
     traffic continues on G_old after Reinitialized.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
@@ -11756,13 +11756,13 @@ properties:
     - multi_attachment_events
     - message_is_kind9
     - imeta_tag_count
-    scope: witness
+    scope: bounded
   assumptions:
   - A-ENCRYPTED-MEDIA
   negative_control: MUT-EM-MULTI-ATTACHMENT-01
   expected_falsification: A kind-9 media message with multiple imeta tags is rejected or a non-kind-9 message is treated as
     a media message.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; AEAD, key derivation, hash computations, Blossom transport, MLS
@@ -11792,12 +11792,12 @@ properties:
     - locator_url_contains_hash
     - encoded_hash_matches_ciphertext
     - client_verifies_encoded_hash
-    scope: witness
+    scope: bounded
   assumptions:
   - A-ENCRYPTED-MEDIA
   negative_control: MUT-EM-LOCATOR-HASH-01
   expected_falsification: An encoded locator URL content hash that does not match ciphertext_sha256 is not detected as a mismatch.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; AEAD, key derivation, hash computations, Blossom transport, MLS
@@ -11830,13 +11830,13 @@ properties:
     - secret_handling_events
     - secret_kind
     - handling_operation
-    scope: witness
+    scope: bounded
   assumptions:
   - A-ENCRYPTED-MEDIA
   negative_control: MUT-EM-SECRET-HANDLING-01
   expected_falsification: media_secret is transmitted or exposed, a file_key is logged, exposed or sent outside own-account
     history bundles, or media_secret is exported.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; AEAD, key derivation, hash computations, Blossom transport, MLS
@@ -11868,13 +11868,13 @@ properties:
     - nonce_sampled_fresh_uniform_csprng
     - nonce_length_12_bytes
     - nonce_reused_with_same_file_key
-    scope: witness
+    scope: bounded
   assumptions:
   - A-ENCRYPTED-MEDIA
   negative_control: MUT-EM-NONCE-01
   expected_falsification: An encryption operation uses a non-fresh, non-uniform, wrong-length or reused nonce and is judged
     compliant.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; AEAD, key derivation, hash computations, Blossom transport, MLS
@@ -11910,13 +11910,13 @@ properties:
     - fails_reference_locator_rule
     - missing_required_field
     - duplicate_single_occurrence_field
-    scope: witness
+    scope: bounded
   assumptions:
   - A-ENCRYPTED-MEDIA
   negative_control: MUT-EM-VALIDATION-01
   expected_falsification: A malformed, locator-failing, missing-field or duplicate-field reference is accepted, or rejection
     drops the carrying payload, caption or other attachment.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; AEAD, key derivation, hash computations, Blossom transport, MLS
@@ -11949,13 +11949,13 @@ properties:
     - failure_kind
     - locator_out_of_policy
     - locator_kind_unsupported
-    scope: witness
+    scope: bounded
   assumptions:
   - A-ENCRYPTED-MEDIA
   negative_control: MUT-EM-FETCH-AVAILABILITY-01
   expected_falsification: An availability failure or out-of-policy or unsupported locator invalidates the reference or drops
     the carrying payload or containing message, or a usable attachment is marked unavailable.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; AEAD, key derivation, hash computations, Blossom transport, MLS
@@ -11987,13 +11987,13 @@ properties:
     - repeated_single_tag_decides_readability
     - repeated_optional_tag
     - repeated_turn_or_phase
-    scope: witness
+    scope: bounded
   assumptions:
   - A-AGENTS-IN-CHATS
   negative_control: MUT-AGENTS-TAG-CARDINALITY-01
   expected_falsification: A repeated readability-deciding single tag is accepted as readable, a repeated optional tag is not
     ignored, or a repeated kind-9 turn or phase makes the message unreadable.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12024,13 +12024,13 @@ properties:
     - e_tag_events
     - nip22_parent_beside_E
     - sender_includes_e
-    scope: witness
+    scope: bounded
   assumptions:
   - A-AGENTS-IN-CHATS
   negative_control: MUT-AGENTS-E-TAG-01
   expected_falsification: A disallowed e-tag is sent, or a receiver reads such an e as a thread parent, reply or edit target
     instead of reading the item as usual.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12066,13 +12066,13 @@ properties:
     - first_event_expired
     - sends_new_kind1201
     - version_rising
-    scope: witness
+    scope: bounded
   assumptions:
   - A-AGENTS-IN-CHATS
   negative_control: MUT-AGENTS-ITEM-IDENTITY-01
   expected_falsification: A closed item cannot reopen, an expired-item resend is not treated as a new item, or items are merged
     by item_id.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12104,12 +12104,12 @@ properties:
     - question_item
     - question_id_count
     - distinct_question_ids
-    scope: witness
+    scope: bounded
   assumptions:
   - A-AGENTS-IN-CHATS
   negative_control: MUT-AGENTS-ITEM-SHAPE-01
   expected_falsification: A missing required field is accepted or duplicate question ids within one item are accepted.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12139,13 +12139,13 @@ properties:
     - cut_kind
     - item_shortened_notice_available
     - client_depends_on_provisional_field
-    scope: witness
+    scope: bounded
   assumptions:
   - A-AGENTS-IN-CHATS
   negative_control: MUT-AGENTS-SHORTENING-01
   expected_falsification: A client depends on provisional cut markers, drops or hides an item because of them, or reports
     shortening without the marker.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12184,13 +12184,13 @@ properties:
     - member_sent_session_item
     - client_shows_author
     - client_marks_agent
-    scope: witness
+    scope: bounded
   assumptions:
   - A-AGENTS-IN-CHATS
   negative_control: MUT-AGENTS-SESSION-RIGHTS-01
   expected_falsification: A client grants or denies on the strength of rights or a session item, or does not permit marking
     a session-item sender as an agent.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12226,13 +12226,13 @@ properties:
     - f_v
     - f_readable
     - author_not_deleted_e
-    scope: witness
+    scope: bounded
   assumptions:
   - A-AGENTS-IN-CHATS
   negative_control: MUT-AGENTS-VERSION-ACCEPT-01
   expected_falsification: A failing kind 1009 is accepted or changes the item, or an unreadable first event is counted as
     a nonzero version.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12263,13 +12263,13 @@ properties:
     - first_event_v
     - has_other_accepted_version
     - other_accepted_v
-    scope: witness
+    scope: bounded
   assumptions:
   - A-AGENTS-IN-CHATS
   negative_control: MUT-AGENTS-CURRENT-VERSION-01
   expected_falsification: The current version is not the highest accepted v or an unreadable first event is treated as having
     a nonzero version.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12302,13 +12302,13 @@ properties:
     - target_received
     - within_retention
     - target_arrives_later_within_retention
-    scope: witness
+    scope: bounded
   assumptions:
   - A-AGENTS-IN-CHATS
   negative_control: MUT-AGENTS-ORPHAN-VERSION-01
   expected_falsification: An otherwise readable edit is dropped because its target is missing or is not applied when the target
     arrives within retention.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12339,12 +12339,12 @@ properties:
     - item_author
     - version_author
     - row_author_from_first_edit
-    scope: witness
+    scope: bounded
   assumptions:
   - A-AGENTS-IN-CHATS
   negative_control: MUT-AGENTS-VERSION-AUTHOR-01
   expected_falsification: A version from a different author changes or replaces a row built from another author's versions.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12374,13 +12374,13 @@ properties:
     - details_readable
     - action_known
     - fields_valid
-    scope: witness
+    scope: bounded
   assumptions:
   - A-AGENTS-IN-CHATS
   negative_control: MUT-AGENTS-REQUEST-ACTION-01
   expected_falsification: An unknown action is refused as invalid or treated as unreadable, a known action with invalid fields
     is accepted, or an unreadable request is not settled.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12414,13 +12414,13 @@ properties:
     - event_accepted_first
     - already_settled
     - settles_tag_count
-    scope: witness
+    scope: bounded
   assumptions:
   - A-AGENTS-IN-CHATS
   negative_control: MUT-AGENTS-SETTLE-01
   expected_falsification: A non-agent or non-naming event settles a request, or a multi-settles event fails to settle the
     requests it names.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12454,13 +12454,13 @@ properties:
     - notice_content_present
     - body_has_unknown_member
     - payload_shape
-    scope: witness
+    scope: bounded
   assumptions:
   - A-AGENTS-IN-CHATS
   negative_control: MUT-AGENTS-TOLERANT-READING-01
   expected_falsification: An unknown reason is rejected or its content hidden, an unknown body member breaks the item, or
     an app payload is rejected for an unknown, unreadable or retired shape.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12492,13 +12492,13 @@ properties:
     - choice_ids_same
     - choice_effects_same
     - different_action
-    scope: witness
+    scope: bounded
   assumptions:
   - A-AGENTS-IN-CHATS
   negative_control: MUT-AGENTS-APPROVAL-STABILITY-01
   expected_falsification: A still-waiting approval changes subject, choice ids or effects and continues as the same approval,
     or a different action is not a new approval item.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12527,13 +12527,13 @@ properties:
     - other_agent_events
     - sender_is_agent
     - owner_listed_sender_agent
-    scope: witness
+    scope: bounded
   assumptions:
   - A-AGENTS-IN-CHATS
   negative_control: MUT-AGENTS-OTHER-AGENT-01
   expected_falsification: A request from an unlisted agent is not refused as not_allowed, or a listed agent or human request
     is refused.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12566,13 +12566,13 @@ properties:
     - otherwise_valid
     - needs_stand_in
     - stand_in_has_notice_shape_and_kept_fields
-    scope: witness
+    scope: bounded
   assumptions:
   - A-AGENTS-IN-CHATS
   negative_control: MUT-AGENTS-SIZE-01
   expected_falsification: A stand-in is sent without the warning too_large shape or kept fields, or a receiver rejects an
     otherwise valid event for its size.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12603,13 +12603,13 @@ properties:
     - event_auth_events
     - nip01_id_and_signature_verified
     - field_role
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-ENVELOPE
   negative_control: MUT-NOSTR-EVENT-AUTH-01
   expected_falsification: An unverified event's fields are treated as authenticated metadata or used as trusted routing, replay,
     telemetry or KeyPackage evidence.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -12642,13 +12642,13 @@ properties:
     - e_tag_claims_keypackage_event
     - fetched_referenced_kind30443
     - verified_decoded_keypackageref
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-ENVELOPE
   negative_control: MUT-NOSTR-TAG-TRUST-01
   expected_falsification: The e tag is treated as proof or KeyPackage evidence is trusted without fetching and verifying the
     referenced kind 30443 event.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -12680,12 +12680,12 @@ properties:
     - relay_url_valid
     - local_safety_policy_refuses
     - rewrites_signed_group_state
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-ENVELOPE
   negative_control: MUT-NOSTR-RELAY-URL-01
   expected_falsification: A local policy decision rewrites or does not preserve signed group state, or a refusal is not honored.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -12722,13 +12722,13 @@ properties:
     - signed_by_matching_ephemeral_key
     - ephemeral_equals_sender_account
     - ephemeral_reused_across_events
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-ENVELOPE
   negative_control: MUT-NOSTR-GROUP-MSG-KEY-01
   expected_falsification: An ephemeral key that is reused, equal to the sender account identity, not fresh or not signed by
     its matching key is judged compliant.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -12759,13 +12759,13 @@ properties:
     - group_msg_kdf_events
     - usage
     - same_label_context_pair
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-ENVELOPE
   negative_control: MUT-NOSTR-GROUP-MSG-KDF-01
   expected_falsification: A label/context pair is permitted for another usage or marked reused outside the kind 445 outer
     layer.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -12797,12 +12797,12 @@ properties:
     - length_12_bytes
     - sampled_independently
     - uniform_csprng
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-ENVELOPE
   negative_control: MUT-NOSTR-GROUP-MSG-NONCE-01
   expected_falsification: A non-12-byte, non-independent or non-CSPRNG-uniform nonce is judged compliant.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -12836,13 +12836,13 @@ properties:
     - attempts_outer_decrypt
     - infers_account_identity_from_signature
     - sender_identity_from_mls_after_decrypt
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-ENVELOPE
   negative_control: MUT-NOSTR-GROUP-MSG-DECRYPT-01
   expected_falsification: Decryption is permitted without id/signature verification, or account identity is inferred from
     the signature instead of the MLS message.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -12873,12 +12873,12 @@ properties:
     - group_msg_evidence_events
     - evidence_kind
     - used_to_choose_group_state
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-ENVELOPE
   negative_control: MUT-NOSTR-GROUP-MSG-EVIDENCE-01
   expected_falsification: Transport evidence or transport-only metadata chooses group state.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -12917,13 +12917,13 @@ properties:
     - transport_evidence_widens_set
     - trial_decryption_chooses_branch
     - staged_trial_applies_inbound_during_pending
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-ENVELOPE
   negative_control: MUT-NOSTR-DECRYPT-CANDIDATES-01
   expected_falsification: The candidate set is widened by transport evidence, trial decryption chooses the branch, or a staged
     trial applies inbound while pending.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -12960,13 +12960,13 @@ properties:
     - records_terminally_seen
     - candidate_set_changed
     - retried_after_candidate_change
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-ENVELOPE
   negative_control: MUT-NOSTR-DECRYPT-FAILURE-01
   expected_falsification: A resource-refused event is recorded as terminally seen or removed from later eligibility, or a
     deferred event fails to require retry after a candidate change.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13012,13 +13012,13 @@ properties:
     - budget_drops_or_defers_input
     - budget_makes_invalid_input_valid
     - budget_changes_candidate_key_set
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-ENVELOPE
   negative_control: MUT-NOSTR-DECRYPT-REFUSED-01
   expected_falsification: A resource-refused range is marked synchronized, recovery does not refetch after capacity, refused
     events block valid input or choose state, or a budget decision makes input valid or changes candidates.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13052,12 +13052,12 @@ properties:
     - uses_tag_for_validity
     - uses_tag_for_ordering
     - uses_tag_for_branch_selection
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-ENVELOPE
   negative_control: MUT-NOSTR-EXPIRATION-01
   expected_falsification: The expiration tag invalidates a message or is used for validity, ordering or branch selection.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13092,13 +13092,13 @@ properties:
     - sender_has_contextual_hint
     - hint_treated_as_authenticated_metadata
     - hint_marks_event_invalid
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-ENVELOPE
   negative_control: MUT-NOSTR-INBOX-RELAY-01
   expected_falsification: A recipient's inbox set is ignored, a hint is treated as authenticated metadata or invalidates an
     event, or the hint changes the publication target rules.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13129,13 +13129,13 @@ properties:
     - welcome_inline_events
     - serialized_mls_welcome_covers_other_members
     - keypackage_pointer_names_single_keypackage
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-ENVELOPE
   negative_control: MUT-NOSTR-WELCOME-INLINE-01
   expected_falsification: Inline delivery covering other members is prohibited, or a non-single KeyPackage pointer is accepted
     as valid.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13170,13 +13170,13 @@ properties:
     - travels_kind442_delivery_kind_2
     - travels_i_tagged_kind444
     - travels_kind461_sibling_welcome
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-ENVELOPE
   negative_control: MUT-NOSTR-WELCOME-REINIT-ROUTE-01
   expected_falsification: A kind 461 sibling Welcome is used for an Epoch-1 ReInit offer or an Epoch-1 ReInit Welcome travels
     on an invalid route.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13208,12 +13208,12 @@ properties:
     - is_epoch1_reinit_welcome
     - consumes_private_kind460_sibling_keypackage
     - consumes_published_kind30443_keypackage
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-ENVELOPE
   negative_control: MUT-NOSTR-WELCOME-REINIT-CONSUME-01
   expected_falsification: An Epoch-1 ReInit Welcome consumes a private kind 460 sibling or published kind 30443 KeyPackage.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13246,13 +13246,13 @@ properties:
     - relays_tag_count
     - unique_valid_relay_url_count
     - treated_as_authoritative
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-ENVELOPE
   negative_control: MUT-NOSTR-KIND444-RELAYS-01
   expected_falsification: A malformed relays tag is accepted, the tag is treated as authoritative, or it is not superseded
     by MLS GroupInfo.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13286,12 +13286,12 @@ properties:
     - seal_id_and_sig_verified
     - seal_kind_13_empty_tags
     - rumor_pubkey_equals_seal_pubkey
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-ENVELOPE
   negative_control: MUT-NOSTR-KIND444-SEAL-01
   expected_falsification: A Welcome is processed despite a rumor sig, unverified seal, non-empty seal tags or pubkey mismatch.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13321,13 +13321,13 @@ properties:
     over:
     - welcome_addressed_events
     - addressed_to_own_account_identity
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-ENVELOPE
   negative_control: MUT-NOSTR-WELCOME-ADDRESSED-01
   expected_falsification: A Welcome not addressed to the receiver's own account identity is accepted, or an addressed Welcome
     is rejected.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13362,13 +13362,13 @@ properties:
     - opened_by_local_retained_wrap_sk
     - e_names_keypackage_published_by_this_device
     - i_matches_local_kind463_offer
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-ENVELOPE
   negative_control: MUT-NOSTR-WELCOME-NONTARGET-01
   expected_falsification: A non-target delivery is joined through, a non-addressed device leaves KeyPackages touched or treats
     it as a failed join, or it blocks own delivery.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13400,13 +13400,13 @@ properties:
     - is_epoch1_reinit_welcome
     - keypackageref_matches_local_kind463_offer
     - reinit_only_consumption_guard_satisfied
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-ENVELOPE
   negative_control: MUT-NOSTR-WELCOME-REINIT-GUARD-01
   expected_falsification: A guard-violating Welcome is accepted, or a refused Welcome does not leave the offer and private
     keys intact.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13439,13 +13439,13 @@ properties:
     - rumor_kind
     - seal_signer_is_own_account
     - rumor_pubkey_is_own_account
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-ENVELOPE
   negative_control: MUT-NOSTR-PAIRING-01
   expected_falsification: A pairing rumor with a foreign signer or pubkey is not dropped, a non-pairing rumor is treated as
     pairing, or pairing rumors are not accepted when both match own account.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13478,13 +13478,13 @@ properties:
     - peel_validation_events
     - validates_complete_event_shape_before_peel
     - requires_inner_decoded_field_before_parser_recovers
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-ENVELOPE
   negative_control: MUT-NOSTR-PEEL-VALIDATION-01
   expected_falsification: Peeling is permitted before complete event shape validation, or a checklist requires an inner decoded
     field before the parser recovers it.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13523,13 +13523,13 @@ properties:
     - every_owning_shape_rule_satisfied
     - carries_mls_bytes
     - client_links_devices
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-ENVELOPE
   negative_control: MUT-NOSTR-PEEL-SHAPES-01
   expected_falsification: A shape violating its owning rules is peeled, or a pairing wrap is dropped as unsupported or not
     kept.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13563,13 +13563,13 @@ properties:
     - uses_nostr_event_id_for_dedup
     - uses_recovered_mls_message_id
     - deduplicates_before_applying_state
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-ENVELOPE
   negative_control: MUT-NOSTR-DEDUP-01
   expected_falsification: The Nostr event id is used as the dedup id, dedup is not over the recovered MLS message id, or dedup
     happens after applying state.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13600,12 +13600,12 @@ properties:
     - order_evidence_events
     - hint_kind
     - used_to_choose_group_state
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-ENVELOPE
   negative_control: MUT-NOSTR-ORDER-EVIDENCE-01
   expected_falsification: A relay timestamp, arrival order or subscription order chooses group state.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13639,13 +13639,13 @@ properties:
     - authored_by_keypackage_owner_account
     - signed_as_normal_nostr_event
     - private_init_key_published
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-DELIVERY
   negative_control: MUT-NOSTR-KP-PUBLICATION-01
   expected_falsification: A KeyPackage event is accepted without the required content framing, owner authorship or Nostr signature,
     or private init_key is published.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -13678,13 +13678,13 @@ properties:
     - kp_client_tag_events
     - client_tag_count
     - first_value_valid_utf8_1_64
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-DELIVERY
   negative_control: MUT-NOSTR-KP-CLIENT-TAG-01
   expected_falsification: The client tag affects KeyPackage validity, selection or group state, or invalid/multiple tags are
     treated as present.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -13719,13 +13719,13 @@ properties:
     - includes_0x8011_when_v3
     - leafnode_support_list_validated
     - leafnode_proof_data_validated
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-DELIVERY
   negative_control: MUT-NOSTR-KP-APP-COMPONENTS-01
   expected_falsification: A tag missing a required component id is accepted, or the transport tag replaces decoded LeafNode
     support/proof validation.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -13759,13 +13759,13 @@ properties:
     - valid_event
     - timestamp_relation_to_held
     - lower_event_id_on_equal_timestamp
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-DELIVERY
   negative_control: MUT-NOSTR-KP-SLOT-NEWEST-01
   expected_falsification: An older, invalid, different-slot or higher-tie-break-id event replaces the kept newest valid slot
     event.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -13802,13 +13802,13 @@ properties:
     - generates_unrelated_second_random_d
     - d_primary_derived_from_identity_material
     - retains_primary_locally_for_device_lifetime
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-DELIVERY
   negative_control: MUT-NOSTR-KP-SLOT-ID-01
   expected_falsification: An unrelated second random d is generated, d_primary is derived from identity material, or canonical/derived
     slot usage is missing.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -13841,13 +13841,13 @@ properties:
     - publishes_into_unrelated_slot
     - keeps_publishing_canonical_slots
     - slots_share_logical_device
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-DELIVERY
   negative_control: MUT-NOSTR-KP-SLOT-DEDUP-01
   expected_falsification: Unrelated slots are not cleaned up, canonical publishing is abandoned, unrelated slots are deduplicated
     instead of treated separately, or a device joins through more than one Welcome.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -13883,13 +13883,13 @@ properties:
     - candidate_a_decoded_i_tag_lower
     - candidate_b_decoded_i_tag_lower
     - selection_must_leave_some_out
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-DELIVERY
   negative_control: MUT-NOSTR-KP-SLOT-ORDER-01
   expected_falsification: Candidates are ordered without hex-decoding the i tag, when not equivalent or not cutting, or a
     fresh candidate is removed.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -13925,14 +13925,14 @@ properties:
     - default_transitional_policy
     - kind442_delivery_uses_target_wrap_pk_and_ref
     - kind444_delivery_carries_relays_tag
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-DELIVERY
   negative_control: MUT-NOSTR-WELCOME-MIXED-COMMIT-01
   expected_falsification: Mixed kind 442 and legacy kind 444 deliveries are prohibited or permitted outside the default transitional
     policy, a kind 442 delivery omits the target wrap key/ref, a legacy delivery omits relays, or a sibling 0x8014 delivery
     is downgraded.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -13964,13 +13964,13 @@ properties:
     - welcome_decode_failure_events
     - failure_stage
     - trial_decapsulation_unmatched_non_target
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-DELIVERY
   negative_control: MUT-NOSTR-WELCOME-DECODE-FAILURE-01
   expected_falsification: A decoding/padding/payload failure is not rejected, mutates candidate K, or an unmatched trial decapsulation
     is not silently ignored as non-target.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -14008,14 +14008,14 @@ properties:
     - targets_complete_or_transport_expired
     - target_has_no_attempt_and_policy_permits
     - routing_rotated_after_snapshot
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-DELIVERY
   negative_control: MUT-NOSTR-PUBLISH-FANOUT-01
   expected_falsification: A first acknowledgement permits skipping other permitted targets, a target is not outstanding across
     restart, completion is misjudged, a routing rotation rewrites the obligation, or later fanout alters publish lifecycle/apply
     state.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -14049,13 +14049,13 @@ properties:
     - reply_kind
     - returned_event_id_and_sig_valid
     - existing_subscription
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-DELIVERY
   negative_control: MUT-NOSTR-REQ-ACK-01
   expected_falsification: A non-accepting response acknowledges publication, an exact valid returned event is not acknowledged,
     or REQ-without-event is treated as evidence publication failed.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -14092,13 +14092,13 @@ properties:
     - delivered_as_kind444
     - uses_target_wrap_pk_and_keypackage_ref
     - omits_relays_tag
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-DELIVERY
   negative_control: MUT-NOSTR-SELECT-0X8014-01
   expected_falsification: A valid 0x8014 KeyPackage is not delivered as kind 442 with wrap_pk/key_package_ref and no relays,
     or is downgraded to kind 444.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -14134,13 +14134,13 @@ properties:
     - select_failclosed_events
     - failure_case
     - candidate_kind
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-DELIVERY
   negative_control: MUT-NOSTR-SELECT-FAILCLOSED-01
   expected_falsification: An invalid 0x8014 shape silently falls back to kind 444, a kind 30443 candidate or kind 463 offer
     is accepted, or primary_creator omits the leaf or mixes Remove.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -14174,13 +14174,13 @@ properties:
     - newer_valid_0x8014_candidate_in_slot_observed
     - considering_older_pre_0x8014_candidate_same_slot
     - client_selects_older_pre_0x8014_candidate
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-DELIVERY
   negative_control: MUT-NOSTR-SELECT-NEWER-0X8014-01
   expected_falsification: An older pre-0x8014 candidate is selected when a newer valid 0x8014 candidate was observed in the
     same slot, or multiple-relay queries are prohibited.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -14219,13 +14219,13 @@ properties:
     - kind444_targets_only_the_non_0x8014_keypackage
     - strict_excludes_non_0x8014_30443_before_commit
     - strict_holds_or_aborts_non_0x8014_reinit_offer
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-DELIVERY
   negative_control: MUT-NOSTR-SELECT-TRANSITIONAL-01
   expected_falsification: Legacy kind 444 is used outside default transitional policy or for non-omitting/target-broader delivery,
     a sibling 0x8014 delivery is downgraded, or strict policy fails to exclude/hold.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -14261,13 +14261,13 @@ properties:
     - default_transitional_receiver_policy
     - strict_pq_welcome_only_opt_in
     - delivery_kind
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-DELIVERY
   negative_control: MUT-NOSTR-SELECT-RECEIVER-POLICY-01
   expected_falsification: A default 0x8014-capable receiver rejects kind 442 or legacy kind 444, strict refusal is not confined
     to the legacy delivery leaving KeyPackages untouched, or pairing gift wraps are rejected.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -14300,13 +14300,13 @@ properties:
     - request_valid_signed_kind5_same_author_matching_a_tag
     - candidate_at_or_before_request_created_at
     - slot_covered_directly_or_derived_secondary
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-DELIVERY
   negative_control: MUT-NOSTR-SLOT-DELETION-01
   expected_falsification: A candidate covered by a held valid kind 5 deletion request is selected, or kind 5 requests are
     not fetched with KeyPackages.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -14342,13 +14342,13 @@ properties:
     - h_filter_matches_prior_required_routing_id
     - fetched_from_one_or_more_relays_in_routing_state
     - filter_replaces_signed_event_and_exact_h_validation
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-DELIVERY
   negative_control: MUT-NOSTR-SUBSCRIPTION-01
   expected_falsification: 'A kind 445 subscription uses an unmatched #h filter, fetches from no routing-state relay, requires
     every relay, or lets the filter replace signature/tag validation.'
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -14385,13 +14385,13 @@ properties:
     - welcome_envelope
     - external_ratchet_tree_used
     - stays_inline
-    scope: witness
+    scope: bounded
   assumptions:
   - A-NOSTR-TRANSPORT-DELIVERY
   negative_control: MUT-NOSTR-WIRE-SIZE-TREE-SOURCE-01
   expected_falsification: Above the threshold any KeyPackage lacking 0xf2e1 does not stay inline, or every KeyPackage advertising
     0xf2e1 does not use the external ratchet tree.
-  checker: quint
+  checker: apalache
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit

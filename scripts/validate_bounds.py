@@ -10,6 +10,8 @@ from pathlib import Path
 
 import yaml
 
+import evidence_classes as ec
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 
@@ -191,7 +193,7 @@ def validate(root: Path = ROOT):
             if p.get("config") != "tla/cfg/bounds.yaml":
                 errors.append(f"property {p.get('property_id')} config must reference tla/cfg/bounds.yaml")
         rel = p.get("model") or ""
-        if p.get("checker") == "quint" and rel.startswith("protocol/"):
+        if ec.is_quint_backed_property(p) and rel.startswith("protocol/"):
             name = rel.split("/")[-1][:-4]
             if p.get("property_id") not in (models.get(name, {}).get("property_ids") or []):
                 errors.append(f"property {p.get('property_id')} not mapped in bounds model {name}")

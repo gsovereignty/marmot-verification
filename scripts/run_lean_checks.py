@@ -25,6 +25,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import hermetic  # noqa: E402
+import core_safety  # noqa: E402
 
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 PROOF_ID_RE = re.compile(r"^P-[A-Z0-9-]+$")
@@ -132,6 +133,45 @@ def _load_registry(root: Path):
     return cols, errors
 
 
+def _load_core_supporting(root: Path):
+    doc = core_safety.load_doc(root)
+    if not doc:
+        return [], ["spec/core-safety.yaml missing or empty"]
+    items = core_safety.supporting_theorems(doc)
+    seen = set()
+    for st in items:
+        key = (st.get("file"), st.get("theorem"))
+        if key in seen:
+            return [], [f"core-safety duplicate supporting theorem {key[0]}:{key[1]}"]
+        seen.add(key)
+    return items, []
+
+
+def _check_supporting_annotations(root: Path, st: dict, errors: list):
+    cid, thm, rel = st.get("core_safety_id"), st.get("theorem"), st.get("file")
+    label = f"core-safety {cid} supporting theorem {thm}"
+    if not isinstance(rel, str) or not (root / rel).is_file():
+        errors.append(f"{label}: file missing {rel}")
+        return
+    text = (root / rel).read_text(encoding="utf-8")
+    code = _strip_lean_comments(text)
+    if re.search(r"\b(?:sorry|admit)\b", code):
+        errors.append(f"{label}: source contains code-level sorry/admit")
+    if re.search(r"(?m)^\s*(?:axiom|constant)\s+[A-Za-z_]", code):
+        errors.append(f"{label}: source declares a custom axiom/constant")
+    m = re.search(r"(?m)^\s*theorem\s+" + re.escape(thm or "") + r"\b", text)
+    if not m:
+        errors.append(f"{label}: theorem {thm} not found in {rel}")
+        return
+    prefix = text[:m.start()]
+    tail_lines = [ln for ln in prefix.splitlines() if ln.strip()][-12:]
+    tail = "\n".join(tail_lines)
+    if f"-- @core-safety {cid}" not in tail:
+        errors.append(f"{label}: missing '-- @core-safety {cid}' annotation")
+    if "-- @assumptions " not in tail:
+        errors.append(f"{label}: missing '-- @assumptions' annotation")
+
+
 def _check_source_annotations(root: Path, rec: dict, errors: list):
     pid, thm, rel = rec["property_id"], rec["theorem"], rec["file"]
     text = (root / rel).read_text(encoding="utf-8")
@@ -177,10 +217,11 @@ def _module_deps(root: Path, rel: str, errors: list, seen=None, order=None):
     return order
 
 
-def _probe_axioms(lean: Path, td: Path, mod: str, records: list, errors: list, results: dict):
-    names = {r["theorem"] for r in records}
+def _probe_axioms(lean: Path, td: Path, mod: str, records: list, supporting: list,
+                  errors: list, results: dict, supporting_results: dict):
+    names = {r["theorem"] for r in records} | {st["theorem"] for st in supporting}
     check = td / f"check_{mod}.lean"
-    check.write_text("import " + mod + "\n" + "\n".join("#print axioms " + r["theorem"] for r in records) + "\n", encoding="utf-8")
+    check.write_text("import " + mod + "\n" + "\n".join("#print axioms " + n for n in sorted(names)) + "\n", encoding="utf-8")
     env = hermetic.subprocess_env()
     env["LEAN_PATH"] = str(td)
     try:
@@ -219,7 +260,20 @@ def _probe_axioms(lean: Path, td: Path, mod: str, records: list, errors: list, r
             results[pid]["kernel_check"] = "passed" if ok else "failed"
         if not ok:
             results[pid]["outcome"] = "failed" if pid in results else results.get(pid, {}).get("outcome", "failed")
-
+    for st in supporting:
+        cid, thm = st.get("core_safety_id"), st.get("theorem")
+        ax = parsed.get(thm)
+        ok = ax is not None and all(a in ALLOWED_AXIOMS for a in ax) and "sorryAx" not in ax
+        if ax is not None and not ok:
+            errors.append(f"core-safety {cid} supporting theorem {thm}: disallowed axioms {sorted(set(ax) - ALLOWED_AXIOMS)}")
+        supporting_results[thm] = {
+            "theorem": thm,
+            "file": st.get("file"),
+            "core_safety_id": cid,
+            "axioms": sorted(ax or []),
+            "kernel_check": "passed" if ok else "failed",
+            "outcome": "passed" if ok else "failed",
+        }
 
 def _unsupported(reason: str, as_json: bool) -> int:
     obj = {"schema_version": 2, "ok": False, "available": False, "outcome": "unsupported",
@@ -258,6 +312,8 @@ def main(argv=None):
         return _unsupported(f"lean version does not match pinned {prefix!r}", args.json)
 
     all_records, errors = _load_registry(ROOT)
+    supporting, sup_errors = _load_core_supporting(ROOT)
+    errors.extend(sup_errors)
     if args.property:
         selected = [r for r in all_records if r.get("property_id") == args.property]
         if not selected:
@@ -280,12 +336,30 @@ def main(argv=None):
         }
         _check_source_annotations(ROOT, rec, errors)
 
+    supporting_results = {}
+    for st in supporting:
+        thm = st.get("theorem")
+        if isinstance(thm, str) and thm:
+            supporting_results[thm] = {
+                "theorem": thm,
+                "file": st.get("file"),
+                "core_safety_id": st.get("core_safety_id"),
+                "axioms": [],
+                "kernel_check": "failed",
+                "outcome": "failed",
+            }
+            _check_supporting_annotations(ROOT, st, errors)
+
     if errors:
         selected = []
     unique_files = []
     for rec in selected:
         if rec["file"] not in unique_files:
             unique_files.append(rec["file"])
+    for st in supporting:
+        rel = st.get("file")
+        if isinstance(rel, str) and rel and rel not in unique_files:
+            unique_files.append(rel)
     compile_order = []
     dep_seen = set()
     for rel in unique_files:
@@ -319,9 +393,14 @@ def main(argv=None):
         for rec in selected:
             mod = Path(rec["file"]).stem
             if mod in compiled:
-                by_module.setdefault(mod, []).append(rec)
-        for mod, recs in sorted(by_module.items()):
-            _probe_axioms(lean, td, mod, recs, errors, results)
+                by_module.setdefault(mod, {"records": [], "supporting": []})["records"].append(rec)
+        for st in supporting:
+            mod = Path(st.get("file") or "").stem
+            if mod in compiled:
+                by_module.setdefault(mod, {"records": [], "supporting": []})["supporting"].append(st)
+        for mod, group in sorted(by_module.items()):
+            _probe_axioms(lean, td, mod, group["records"], group["supporting"],
+                          errors, results, supporting_results)
 
     failed_pids = []
     for pid, r in results.items():
@@ -329,7 +408,12 @@ def main(argv=None):
         r["outcome"] = "passed" if passed else "failed"
         if not passed:
             failed_pids.append(pid)
-    ok = not errors and not failed_pids and bool(results)
+    for thm, rec in supporting_results.items():
+        ok_sup = rec.get("kernel_check") == "passed" and not [
+            e for e in errors if e.startswith(f"core-safety {rec.get('core_safety_id')} supporting theorem {thm}:")]
+        rec["outcome"] = "passed" if ok_sup else "failed"
+    supporting_ok = all((v or {}).get("outcome") == "passed" for v in supporting_results.values())
+    ok = not errors and not failed_pids and bool(results) and supporting_ok
     obj = {
         "schema_version": 2,
         "checker": "lean-kernel-axiom-check",
@@ -338,6 +422,8 @@ def main(argv=None):
         "universal_claim": True,
         "unbounded_proof": True,
         "proof_count": len(results),
+        "supporting_theorem_count": len(supporting_results),
+        "supporting_theorems": {k: supporting_results[k] for k in sorted(supporting_results)},
         "errors": sorted(set(errors)),
         "tools": {"lean": {"version": vout, "pinned_version_prefix": prefix, "resolved_via": via}},
         "results": {k: results[k] for k in sorted(results)},

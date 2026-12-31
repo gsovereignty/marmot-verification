@@ -1,0 +1,144 @@
+schema_version: 1
+# Core safety obligations from formal-spec-completion-instructions.md Phase 4
+# item 3, mapped to active properties whose evidence is unbounded Lean 4
+# proofs (spec/lean-proofs.yaml). Supporting theorems discharge clauses that
+# are broader than the property predicates themselves (for example monotonicity
+# of canonicalTip across every retained-history transition).
+core_safety:
+  - id: CS-CONVERGENCE
+    requirement: "Convergence agreement, ordering, parent and fork consistency."
+    property_ids:
+      - P-CONV-AGREE-01
+      - P-CONV-ORDER-01
+      - P-CONV-FORK-01
+      - P-CONV-PARENT-01
+      - P-CONV-SOURCE-EPOCH-01
+    supporting_theorems: []
+    upstream_citations:
+      - path: protocol-core/convergence.md
+        line_range: [16, 18]
+      - path: protocol-core/convergence.md
+        line_range: [119, 120]
+      - path: protocol-core/convergence.md
+        line_range: [136, 137]
+      - path: protocol-core/convergence.md
+        line_range: [209, 210]
+      - path: protocol-core/convergence.md
+        line_range: [219, 226]
+      - path: protocol-core/convergence.md
+        line_range: [234, 238]
+      - path: protocol-core/convergence.md
+        line_range: [351, 352]
+  - id: CS-EPOCH-MONOTONICITY
+    requirement: "Epoch monotonicity and no rollback past the retained anchor."
+    property_ids:
+      - P-RET-ANCHOR-01
+    supporting_theorems:
+      - file: lean/RetainedSafety.lean
+        theorem: RetStep_anchor_same
+        assumptions: "Every single retained-history transition of the projected protocol/retained_history.qnt transition relation preserves the retained anchor."
+        description: "The retained anchor is invariant under every retained-history transition."
+      - file: lean/RetainedSafety.lean
+        theorem: RetStep_tip_mono
+        assumptions: "Every single retained-history transition preserves or advances canonicalTip (advanceTip requires newTip >= canonicalTip)."
+        description: "Canonical tip epochs never decrease across retained-history transitions."
+      - file: lean/RetainedSafety.lean
+        theorem: RetReach_anchor_le_tip
+        assumptions: "Induction over the projected retained-history transition relation starting from emptyRet (anchor 1, canonicalTip 6)."
+        description: "Every reachable retained-history state keeps the retained anchor at or below the canonical tip."
+    upstream_citations:
+      - path: protocol-core/convergence.md
+        line_range: [441, 442]
+      - path: protocol-core/retained-history.md
+        line_range: [53, 56]
+  - id: CS-AUTHORIZATION
+    requirement: "Authorization: no state change without a valid proof by an authorized actor."
+    property_ids:
+      - P-AUTHZ-AUTH-01
+      - P-AUTHZ-COUPLE-01
+      - P-AUTHZ-DISP-01
+      - P-AUTHZ-TERMINAL-01
+    supporting_theorems: []
+    upstream_citations:
+      - path: app-components/admin-policy-v1.md
+        line_range: [37, 38]
+      - path: app-components/admin-policy-v1.md
+        line_range: [86, 86]
+      - path: app-components/admin-policy-v1.md
+        line_range: [134, 134]
+      - path: app-components/group-lifecycle-v1.md
+        line_range: [52, 53]
+      - path: app-components/group-lifecycle-v1.md
+        line_range: [57, 59]
+      - path: foundation/authorization-proofs.md
+        line_range: [1, 60]
+      - path: protocol-core/member-departure.md
+        line_range: [52, 52]
+  - id: CS-REMOVED-MEMBER
+    requirement: "Removed members cannot re-enter without an authorized add."
+    property_ids:
+      - P-DEP-REMOVED-01
+      - P-AUTHZ-AUTH-01
+    supporting_theorems: []
+    upstream_citations:
+      - path: protocol-core/member-departure.md
+        line_range: [221, 222]
+      - path: protocol-core/member-departure.md
+        line_range: [224, 227]
+      - path: protocol-core/member-departure.md
+        line_range: [231, 231]
+  - id: CS-INBOUND-TERMINAL
+    requirement: "Inbound processing reaches exactly one terminal disposition per message."
+    property_ids:
+      - P-INB-OUTCOME-01
+    supporting_theorems: []
+    upstream_citations:
+      - path: foundation/errors.md
+        line_range: [11, 11]
+      - path: foundation/errors.md
+        line_range: [46, 50]
+      - path: foundation/errors.md
+        line_range: [85, 86]
+      - path: protocol-core/inbound-processing.md
+        line_range: [13, 21]
+  - id: CS-RETAINED-BOUNDS
+    requirement: "Retained-history bounds."
+    property_ids:
+      - P-RET-ANCHOR-01
+      - P-RET-APPWIN-01
+      - P-RET-RECLASS-01
+      - P-RET-STORE-01
+      - P-RET-MATERIAL-01
+      - P-RET-LATE-01
+      - P-RET-FUTURE-01
+      - P-RET-PRUNE-01
+    supporting_theorems: []
+    upstream_citations:
+      - path: protocol-core/convergence.md
+        line_range: [52, 53]
+      - path: protocol-core/convergence.md
+        line_range: [212, 226]
+      - path: protocol-core/convergence.md
+        line_range: [275, 279]
+      - path: protocol-core/convergence.md
+        line_range: [441, 442]
+      - path: protocol-core/retained-history.md
+        line_range: [14, 14]
+      - path: protocol-core/retained-history.md
+        line_range: [37, 37]
+      - path: protocol-core/retained-history.md
+        line_range: [43, 44]
+      - path: protocol-core/retained-history.md
+        line_range: [52, 56]
+      - path: protocol-core/retained-history.md
+        line_range: [79, 82]
+      - path: protocol-core/retained-history.md
+        line_range: [91, 98]
+  - id: CS-REINIT
+    requirement: "Reinit: old-group closure and PSK handling."
+    property_ids:
+      - P-GS-REINIT-01
+    supporting_theorems: []
+    upstream_citations:
+      - path: protocol-core/group-state.md
+        line_range: [122, 126]

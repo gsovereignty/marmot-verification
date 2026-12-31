@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+"""Shared evidence-class claims and tool-evidence cross-validation helpers.
+
+A property's claimed evidence class is derived structurally from its declared
+checker, scope, kind and expected outcome.  The effective class is only
+awarded when the executed aggregate tool evidence contains a matching row and
+the per-property manifest agrees with the registry.  Missing, incomplete or
+mismatched evidence degrades the effective class to "unverified".
+"""
+from __future__ import annotations
+
+ASSURANCE_EVIDENCE_CLASSES = {"proved-under-assumptions", "model-checked-bounded"}
+ALL_CLAIMED_EVIDENCE_CLASSES = [
+    "proved-under-assumptions",
+    "model-checked-bounded",
+    "model-checked-liveness",
+    "trace-witness",
+    "bounded-simulation-invariant",
+    "reference-oracle-self-test",
+    "trace-validated",
+    "ambiguity-probe",
+]
+ALL_EVIDENCE_CLASSES = ALL_CLAIMED_EVIDENCE_CLASSES + ["unverified", "uncovered"]
+LEAN_ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+APALACHE_TOOL = "quint verify --backend apalache"
+TLC_TOOL = "tlc"
+
+
+def is_quint_backed_property(p: dict) -> bool:
+    """Structural predicate matching the Quint protocol/property module
+    simulation-backed property set (bounded_modelcheck._simulation_properties)."""
+    if not isinstance(p, dict):
+        return False
+    model = p.get("model") or ""
+    mod = p.get("property_module") or ""
+    return (
+        model.startswith("protocol/")
+        and model.endswith(".qnt")
+        and mod.startswith("properties/")
+        and mod.endswith(".qnt")
+        and bool(p.get("formal_predicate"))
+        and bool(p.get("witness_run"))
+    )
+
+
+def claimed_evidence_class(p: dict) -> str:
+    checker = p.get("checker")
+    scope = (p.get("quantifiers") or {}).get("scope")
+    if checker == "ambiguity-check":
+        return "ambiguity-probe"
+    if checker in ("implementation-conformance", "reference-oracle-self-test"):
+        return "reference-oracle-self-test"
+    if scope == "trace-replay":
+        return "trace-validated"
+    if scope in ("proof", "inductive") and checker in ("lean", "tlaps"):
+        return "proved-under-assumptions"
+    if checker in ("apalache", "tlc") and scope == "bounded":
+        return "model-checked-bounded"
+    if checker == "tlc" and scope == "liveness":
+        return "model-checked-liveness"
+    if checker == "quint":
+        return "trace-witness"
+    return "unclassified"
+
+
+def evidence_class_shape_errors(p: dict) -> list[str]:
+    """Reject claims that do not name the class actually achieved by the
+    declared checker/scope/kind/expected outcome combination."""
+    errs: list[str] = []
+    checker = p.get("checker")
+    q = p.get("quantifiers") or {}
+    scope = q.get("scope")
+    kind = p.get("kind")
+    expected = p.get("expected_outcome")
+    sim = is_quint_backed_property(p)
+    if sim:
+        if expected == "passed":
+            if not ((checker == "apalache" and scope == "bounded")
+                    or (checker == "lean" and scope == "proof")):
+                errs.append(
+                    "simulation-backed expected-pass property must claim apalache/bounded "
+                    f"or lean/proof evidence, got checker={checker!r} scope={scope!r}"
+                )
+        elif expected == "falsified":
+            if not (checker == "tlc" and scope == "bounded"):
+                errs.append(
+                    "simulation-backed expected-falsified property must claim tlc/bounded "
+                    f"evidence, got checker={checker!r} scope={scope!r}"
+                )
+    else:
+        if kind == "liveness":
+            if not (checker == "tlc" and scope == "liveness" and expected == "passed"):
+                errs.append(
+                    "liveness property must claim tlc/liveness evidence with expected outcome "
+                    f"passed, got checker={checker!r} scope={scope!r} expected={expected!r}"
+                )
+        elif kind == "ambiguity":
+            if not (checker == "ambiguity-check" and scope == "bounded"):
+                errs.append(
+                    "ambiguity property must claim ambiguity-check/bounded evidence, got "
+                    f"checker={checker!r} scope={scope!r}"
+                )
+        elif kind in ("implementation-conformance", "reference-oracle-self-test") or checker in (
+                "implementation-conformance", "reference-oracle-self-test"):
+            if not (checker in ("implementation-conformance", "reference-oracle-self-test")
+                    and scope == "trace-replay"):
+                errs.append(
+                    "conformance/oracle property must claim trace-replay evidence, got "
+                    f"checker={checker!r} scope={scope!r}"
+                )
+    if scope in ("proof", "inductive") and checker not in ("lean", "tlaps"):
+        errs.append(f"scope {scope!r} requires proof checker lean/tlaps, got checker={checker!r}")
+    if checker in ("lean", "tlaps") and scope not in ("proof", "inductive"):
+        errs.append(f"checker {checker!r} requires proof/inductive scope, got scope={scope!r}")
+    if checker == "apalache" and scope != "bounded":
+        errs.append(f"checker apalache requires bounded scope, got scope={scope!r}")
+    if scope == "liveness" and not (checker == "tlc" and kind == "liveness"):
+        errs.append("liveness scope requires a tlc liveness property")
+    if checker == "tlc":
+        if scope == "liveness":
+            if not (kind == "liveness" and expected == "passed"):
+                errs.append("tlc liveness requires kind liveness and expected outcome passed")
+        elif scope == "bounded":
+            if not (sim and expected == "falsified"):
+                errs.append("tlc bounded checker is only allowed for expected-falsified simulation-backed findings")
+        else:
+            errs.append("checker tlc requires liveness scope or bounded finding scope")
+    if checker == "quint" and scope in ("proof", "inductive"):
+        errs.append("quint checker cannot claim proof/inductive scope")
+    return errs
+
+
+def bmc_row_errors(pid: str, p: dict, row, aggregate_outcome=None) -> list[str]:
+    errs: list[str] = []
+    if aggregate_outcome is not None and aggregate_outcome != "passed":
+        errs.append(f"CHECK-BOUNDED-MODELCHECK aggregate outcome {aggregate_outcome!r} != 'passed'")
+    if not isinstance(row, dict):
+        return errs + [f"missing CHECK-BOUNDED-MODELCHECK result row for {pid}"]
+    expected = p.get("expected_outcome") or "passed"
+    if row.get("expected_outcome") != expected:
+        errs.append(f"bounded result expected_outcome {row.get('expected_outcome')!r} != {expected!r}")
+    if row.get("outcome") != expected:
+        errs.append(f"bounded result outcome {row.get('outcome')!r} != expected {expected!r}")
+    for key in ("model", "property_module", "formal_predicate"):
+        if row.get(key) != p.get(key):
+            errs.append(f"bounded result {key} {row.get(key)!r} != {p.get(key)!r}")
+    if expected == "passed":
+        if row.get("tool") != APALACHE_TOOL:
+            errs.append(f"expected-pass bounded result tool {row.get('tool')!r} != {APALACHE_TOOL!r}")
+        if row.get("outcome") != "passed":
+            errs.append("expected-pass bounded result lacks Apalache pass")
+    elif expected == "falsified":
+        if row.get("tool") != TLC_TOOL:
+            errs.append(f"expected-falsified bounded result tool {row.get('tool')!r} != {TLC_TOOL!r}")
+        if row.get("outcome") != "falsified":
+            errs.append("expected-falsified bounded result lacks TLC counterexample")
+    return errs
+
+
+def lean_row_errors(pid: str, p: dict, row, aggregate_outcome=None, meta=None) -> list[str]:
+    errs: list[str] = []
+    if aggregate_outcome is not None and aggregate_outcome != "passed":
+        errs.append(f"CHECK-LEAN-PROOFS aggregate outcome {aggregate_outcome!r} != 'passed'")
+    if not isinstance(meta, dict):
+        errs.append(f"missing spec/lean-proofs.yaml metadata for {pid}")
+    if not isinstance(row, dict):
+        return errs + [f"missing CHECK-LEAN-PROOFS result row for {pid}"]
+    if row.get("outcome") != "passed":
+        errs.append(f"Lean proof outcome {row.get('outcome')!r} != 'passed'")
+    if row.get("kernel_check") != "passed":
+        errs.append(f"Lean kernel_check {row.get('kernel_check')!r} != 'passed'")
+    axioms = row.get("axioms")
+    if not isinstance(axioms, list) or any(a not in LEAN_ALLOWED_AXIOMS for a in axioms):
+        errs.append(f"Lean proof reports disallowed or missing axioms: {axioms!r}")
+    if isinstance(meta, dict):
+        if row.get("theorem") != meta.get("theorem"):
+            errs.append(f"Lean theorem {row.get('theorem')!r} != registry {meta.get('theorem')!r}")
+        if row.get("file") != meta.get("file"):
+            errs.append(f"Lean file {row.get('file')!r} != registry {meta.get('file')!r}")
+    return errs
+
+
+def liveness_row_errors(pid: str, p: dict, row, aggregate_outcome=None) -> list[str]:
+    errs: list[str] = []
+    if aggregate_outcome is not None and aggregate_outcome != "passed":
+        errs.append(f"CHECK-LIVENESS aggregate outcome {aggregate_outcome!r} != 'passed'")
+    if not isinstance(row, dict):
+        return errs + [f"missing CHECK-LIVENESS result row for {pid}"]
+    if row.get("outcome") != "passed":
+        errs.append(f"liveness outcome {row.get('outcome')!r} != 'passed'")
+    for key in ("model", "property_module", "formal_predicate", "config", "unfair_config"):
+        if row.get(key) != p.get(key):
+            errs.append(f"liveness {key} {row.get(key)!r} != {p.get(key)!r}")
+    fair = row.get("fair") if isinstance(row.get("fair"), dict) else {}
+    unfair = row.get("unfair") if isinstance(row.get("unfair"), dict) else {}
+    if fair.get("outcome") != "passed":
+        errs.append(f"fair liveness run outcome {fair.get('outcome')!r} != 'passed'")
+    if unfair.get("outcome") != "expected_counterexample":
+        errs.append(f"unfair liveness control outcome {unfair.get('outcome')!r} != 'expected_counterexample'")
+    return errs
+
+
+def effective_evidence_class(p: dict, *, outcome, expected,
+                             bmc_row=None, lean_row=None, live_row=None,
+                             bmc_outcome=None, lean_outcome=None, live_outcome=None,
+                             lean_meta=None, ambiguity_probe=None, oracle_ok=None):
+    """Return (effective_class, reasons).  Effective class is 'unverified'
+    whenever the per-property manifest or matching aggregate tool row is
+    missing, disagrees with the registry or reports a non-passing result."""
+    pid = p.get("property_id") or ""
+    claimed = claimed_evidence_class(p)
+    if claimed == "unclassified":
+        return "unverified", ["property evidence class is unclassified"]
+    if outcome is None:
+        return "unverified", ["missing per-property check manifest"]
+    exp = expected if expected is not None else (p.get("expected_outcome") or "passed")
+    if outcome != exp:
+        return "unverified", [f"per-property manifest outcome {outcome!r} != expected {exp!r}"]
+    errs: list[str] = []
+    if claimed in ("ambiguity-probe", "reference-oracle-self-test", "trace-validated"):
+        if claimed == "ambiguity-probe" and isinstance(ambiguity_probe, dict):
+            probe_out = ambiguity_probe.get("outcome")
+            if probe_out is not None and probe_out != exp:
+                errs.append(f"ambiguity probe outcome {probe_out!r} != expected {exp!r}")
+        if claimed == "reference-oracle-self-test" and oracle_ok is False:
+            errs.append("reference-oracle self-test did not report ok=true")
+        return (claimed, []) if not errs else ("unverified", errs)
+    if is_quint_backed_property(p):
+        errs.extend(bmc_row_errors(pid, p, bmc_row, aggregate_outcome=bmc_outcome))
+    if claimed == "model-checked-bounded":
+        pass
+    elif claimed == "proved-under-assumptions":
+        errs.extend(lean_row_errors(pid, p, lean_row, aggregate_outcome=lean_outcome, meta=lean_meta))
+    elif claimed == "model-checked-liveness":
+        errs.extend(liveness_row_errors(pid, p, live_row, aggregate_outcome=live_outcome))
+    else:
+        errs.append(f"unsupported claimed evidence class {claimed!r}")
+    if errs:
+        return "unverified", errs
+    return claimed, []

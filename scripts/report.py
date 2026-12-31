@@ -18,16 +18,17 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import hermetic  # noqa: E402
+import evidence_classes as ec  # noqa: E402
 
-ASSURANCE_EVIDENCE_CLASSES = {"proved-under-assumptions", "model-checked-bounded"}
+ASSURANCE_EVIDENCE_CLASSES = ec.ASSURANCE_EVIDENCE_CLASSES
 
 NON_CLAIMS = [
-    "A passing 'quint' property check executes one hand-written trace witness and evaluates the predicate at that trace's final state; it is trace-witness evidence, not model checking and not assurance.",
+    "Per-property Quint trace-witness manifests execute one hand-written trace witness and evaluate the predicate at that trace's final state; a passing witness is trace-witness evidence, not model checking and not assurance by itself. Bounded, proof and liveness evidence is supplied by CHECK-BOUNDED-MODELCHECK, CHECK-LEAN-PROOFS and CHECK-LIVENESS and cross-validated against each property's claimed evidence class; missing or mismatched tool evidence downgrades the effective class to unverified.",
     "CHECK-INVARIANTS runs quotient 'quint run --invariant' bounded random simulation over each model's step relation (finite sample/step budget, deterministic seed). No violation found is bounded-simulation-invariant evidence, not an exhaustive or universal proof, and it does not count as assurance.",
     "TLA+ under tla/generated is compile-checked for drift against protocol/*.qnt (CHECK-TLA-DRIFT). Legacy hand-written M1-M4 TLC/Apalache configurations under tla/cfg/M* are retired and are not evidence. CHECK-BOUNDED-MODELCHECK runs bounded Apalache on Quint and TLC focused finding wrappers declared in tla/cfg/modelcheck.yaml; bounded results carry no universal claim and are not unbounded proofs. CHECK-LIVENESS runs paired fair/unfair TLC liveness on compiled TLA+ declared in tla/cfg/liveness.yaml over finite declared slices; the properties are conditional on explicit fairness premises, the unfair controls must produce temporal counterexamples, and these finite-slice observations are not unbounded liveness proofs and do not count as assurance.",
     "The reference-oracle self-test validates the repository's reference oracle and adapter classification contracts against generated traces; no live MDK/Android/iOS/TypeScript implementation is exercised, so this is not implementation conformance evidence.",
     "Evidence bundles use self-consistent SHA-256 hashes only; they are not digitally signed. Re-execution (verify-all/verify-evidence and release-bundle --check default) is the integrity defence against a fully consistent rewrite.",
-    "Lean/Tamarin results carry explicit assumptions and are outside the active verify_all pipeline; computational/post-quantum security and metadata privacy remain outside scope unless separately specified and proved.",
+    "Lean results carry explicit assumptions and are checked in the active CHECK-LEAN-PROOFS pipeline; Tamarin results are not yet in the active verify_all pipeline. Computational/post-quantum security and metadata privacy remain outside scope unless separately specified and proved.",
     "Draft features remain labeled draft; their tests and models are not counted as active normative assurance.",
     "Obligations dispositioned uncovered or out-of-scope are not counted as assurance; agent triage records are unreviewed by a human maintainer and are reported separately.",
     "Falsified properties are architectural/implementation findings reported as defects, not hidden assurance.",
@@ -47,23 +48,12 @@ def load_json(path: Path):
 
 
 def evidence_class_for_property(p: dict) -> str:
-    checker = p.get("checker")
-    scope = (p.get("quantifiers") or {}).get("scope")
-    if checker == "ambiguity-check":
-        return "ambiguity-probe"
-    if checker in ("implementation-conformance", "reference-oracle-self-test"):
-        return "reference-oracle-self-test"
-    if scope == "trace-replay":
-        return "trace-validated"
-    # A proof evidence class needs a proof checker. A `quantifiers.scope` label
-    # on a simulation or witness property never upgrades its evidence class.
-    if scope in ("proof", "inductive") and checker in ("lean", "tlaps"):
-        return "proved-under-assumptions"
-    if checker == "tlc" and scope == "liveness":
-        return "model-checked-liveness"
-    if checker == "quint":
-        return "trace-witness"
-    return "unclassified"
+    """Return the claimed evidence class for a property definition.
+
+    The effective class is computed separately in build_report and is
+    downgraded to `unverified` unless executed tool evidence matches.
+    """
+    return ec.claimed_evidence_class(p)
 
 
 def _read_manifest_checks(bundle: Path):
@@ -240,6 +230,8 @@ def _lean_proofs_section(bundle: Path, manifests: dict):
         "unbounded_proof": details.get("unbounded_proof"),
         "tools": details.get("tools") or {},
         "proof_count": details.get("proof_count"),
+        "supporting_theorem_count": details.get("supporting_theorem_count"),
+        "supporting_theorems": details.get("supporting_theorems") or {},
         "errors": details.get("errors") or [],
         "results": rows,
     }
@@ -277,6 +269,72 @@ def _tla_generation_section(bundle: Path, manifests: dict):
         "models": rows,
     }
 
+def _core_safety_section(root: Path, prop_reports: dict, lean_proofs):
+    path = Path(root) / "spec" / "core-safety.yaml"
+    if not path.is_file():
+        return None
+    doc = load_yaml(path) or {}
+    lp_sup = (lean_proofs or {}).get("supporting_theorems") or {}
+    bullets = []
+    for rec in doc.get("core_safety") or []:
+        if not isinstance(rec, dict):
+            continue
+        pids = list(rec.get("property_ids") or [])
+        prop_rows = []
+        ok = bool(pids)
+        for pid in pids:
+            pr = prop_reports.get(pid) or {}
+            eff = pr.get("evidence_class")
+            outcome = pr.get("outcome")
+            status = pr.get("status")
+            proved = status == "active" and outcome == "passed" and eff == "proved-under-assumptions"
+            prop_rows.append({
+                "property_id": pid,
+                "status": status,
+                "claimed_evidence_class": pr.get("claimed_evidence_class"),
+                "effective_evidence_class": eff,
+                "outcome": outcome,
+                "proved": proved,
+            })
+            ok = ok and proved
+        sup_rows = []
+        for st in rec.get("supporting_theorems") or []:
+            if not isinstance(st, dict):
+                continue
+            thm = st.get("theorem")
+            row = lp_sup.get(thm) if isinstance(lp_sup, dict) else None
+            row_ok = (isinstance(row, dict) and row.get("outcome") == "passed"
+                      and row.get("kernel_check") == "passed")
+            sup_rows.append({
+                "theorem": thm,
+                "file": st.get("file"),
+                "outcome": row.get("outcome") if isinstance(row, dict) else "missing",
+                "kernel_check": row.get("kernel_check") if isinstance(row, dict) else "missing",
+                "axioms": row.get("axioms") if isinstance(row, dict) else [],
+                "proved": row_ok,
+            })
+            ok = ok and row_ok
+        bullets.append({
+            "id": rec.get("id"),
+            "requirement": rec.get("requirement"),
+            "property_ids": pids,
+            "properties": prop_rows,
+            "supporting_theorems": sup_rows,
+            "status": "satisfied" if ok else "not_satisfied",
+            "upstream_citations": rec.get("upstream_citations") or [],
+        })
+    satisfied = sorted(b["id"] for b in bullets if b["status"] == "satisfied")
+    unsatisfied = sorted(b["id"] for b in bullets if b["status"] != "satisfied")
+    return {
+        "schema_version": doc.get("schema_version"),
+        "checker": "core-safety-mapping",
+        "evidence_source": "lean-kernel-axiom-check",
+        "bullets": bullets,
+        "summary": {"total": len(bullets), "satisfied": len(satisfied),
+                    "satisfied_ids": satisfied, "unsatisfied_ids": unsatisfied},
+    }
+
+
 def build_report(root: Path = ROOT, bundle: Path | None = None, baseline: dict | None = None, toolchain_digest: str | None = None):
     root = Path(root)
     bundle = Path(bundle) if bundle else root / "evaluation"
@@ -302,6 +360,26 @@ def build_report(root: Path = ROOT, bundle: Path | None = None, baseline: dict |
         inv_details = {}
     sim_results = inv_details.get("results") if isinstance(inv_details.get("results"), dict) else {}
 
+    # ---- aggregate tool sections (cross-validated against claimed evidence classes) ----
+    model_checking = None
+    bounded_invariant_simulation = _bounded_simulation_section(bundle, manifests)
+    bounded_modelcheck = _bounded_modelcheck_section(bundle, manifests)
+    liveness = _liveness_section(bundle, manifests)
+    lean_proofs = _lean_proofs_section(bundle, manifests)
+    tla_generation = _tla_generation_section(bundle, manifests)
+    bmc_rows = ((bounded_modelcheck or {}).get("results") or {})
+    bmc_outcome = (bounded_modelcheck or {}).get("outcome")
+    lean_rows = ((lean_proofs or {}).get("results") or {})
+    lean_outcome = (lean_proofs or {}).get("outcome")
+    live_rows = ((liveness or {}).get("results") or {})
+    live_outcome = (liveness or {}).get("outcome")
+    lean_meta = {}
+    lp_path = spec / "lean-proofs.yaml"
+    if lp_path.is_file():
+        for rec in (load_yaml(lp_path) or {}).get("proofs") or []:
+            if isinstance(rec, dict) and rec.get("property_id"):
+                lean_meta[rec["property_id"]] = rec
+
     # ---- per-property outcomes derived from executed checks ----
     prop_reports = {}
     for p in properties:
@@ -320,23 +398,40 @@ def build_report(root: Path = ROOT, bundle: Path | None = None, baseline: dict |
             exit_code = None
             ce = None
         status = p.get("status")
-        pclass = evidence_class_for_property(p)
-        is_quint = p.get("checker") == "quint"
-        sim = sim_results.get(pid) if is_quint else None
-        sim_outcome = (sim or {}).get("outcome") if is_quint else None
-        sim_matches = (sim_outcome == p.get("expected_outcome")) if is_quint else None
+        claimed_class = evidence_class_for_property(p)
+        is_sim = ec.is_quint_backed_property(p)
+        sim = sim_results.get(pid) if is_sim else None
+        sim_outcome = (sim or {}).get("outcome") if is_sim else None
+        sim_matches = (sim_outcome == p.get("expected_outcome")) if is_sim else None
+        eff_class, eff_reasons = ec.effective_evidence_class(
+            p,
+            outcome=(outcome if m else None),
+            expected=expected,
+            bmc_row=bmc_rows.get(pid),
+            lean_row=lean_rows.get(pid),
+            live_row=live_rows.get(pid),
+            bmc_outcome=bmc_outcome,
+            lean_outcome=lean_outcome,
+            live_outcome=live_outcome,
+            lean_meta=lean_meta.get(pid),
+        )
         prop_reports[pid] = {
             "property_id": pid,
             "title": p.get("title"),
             "kind": p.get("kind"),
             "checker": p.get("checker"),
             "status": status,
-            "evidence_class": pclass,
-            "simulation_evidence_class": "bounded-simulation-invariant" if is_quint else None,
+            "claimed_evidence_class": claimed_class,
+            "evidence_class": eff_class,
+            "evidence_unverified_reasons": eff_reasons,
+            "simulation_evidence_class": "bounded-simulation-invariant" if is_sim else None,
             "simulation_outcome": sim_outcome,
-            "simulation_expected_outcome": p.get("expected_outcome") if is_quint else None,
+            "simulation_expected_outcome": p.get("expected_outcome") if is_sim else None,
             "simulation_matches_expected": sim_matches,
-            "simulation_summary": (sim or {}).get("summary") if is_quint else None,
+            "simulation_summary": (sim or {}).get("summary") if is_sim else None,
+            "bounded_modelcheck": bmc_rows.get(pid),
+            "lean_proof": lean_rows.get(pid),
+            "liveness": live_rows.get(pid),
             "outcome": outcome,
             "expected_outcome": expected,
             "expected_outcome_matched": outcome == expected,
@@ -351,9 +446,11 @@ def build_report(root: Path = ROOT, bundle: Path | None = None, baseline: dict |
             "replay_command": ("scripts/verify_all.py --mode verify --baseline "
                                + str(baseline.get("spec_commit")) + " --only " + pid + " --offline"),
             "counts_for_assurance": (status == "active" and outcome == "passed"
-                                     and pclass in ASSURANCE_EVIDENCE_CLASSES
-                                     and (not is_quint or bool(sim_matches))),
+                                     and eff_class in ASSURANCE_EVIDENCE_CLASSES
+                                     and (not is_sim or sim_matches is True)),
         }
+
+    core_safety = _core_safety_section(root, prop_reports, lean_proofs)
 
     # ---- obligations by triage disposition (uncovered listed separately, never assurance) ----
     dispositions = ["verified", "tested", "inherited", "out-of-scope", "uncovered"]
@@ -505,17 +602,42 @@ def build_report(root: Path = ROOT, bundle: Path | None = None, baseline: dict |
         claim_uncovered = [o["obligation_id"] for o in uncovered if o["obligation_id"] in cobs]
         if claim_uncovered:
             result = "not_passed"
+        prop_assurance_bad = []
+        for pid in pids:
+            pr = prop_reports.get(pid) or {}
+            if not pr:
+                prop_assurance_bad.append(f"{pid}: missing property")
+            elif pr.get("status") != "active":
+                prop_assurance_bad.append(f"{pid}: status {pr.get('status')}")
+            elif pr.get("outcome") != "passed":
+                prop_assurance_bad.append(f"{pid}: outcome {pr.get('outcome')}")
+            elif pr.get("evidence_class") not in ASSURANCE_EVIDENCE_CLASSES:
+                prop_assurance_bad.append(f"{pid}: effective class {pr.get('evidence_class')}")
+            elif pr.get("simulation_evidence_class") and pr.get("simulation_matches_expected") is not True:
+                prop_assurance_bad.append(
+                    f"{pid}: simulation outcome {pr.get('simulation_outcome')} != expected {pr.get('simulation_expected_outcome')}"
+                )
         active_assurance = (c.get("status") == "active" and result == "passed"
-                            and bool(pids)
-                            and all((prop_reports.get(pid) or {}).get("status") == "active" for pid in pids)
-                            and all((prop_reports.get(pid) or {}).get("evidence_class") in ASSURANCE_EVIDENCE_CLASSES for pid in pids)
-                            and all((prop_reports.get(pid) or {}).get("simulation_matches_expected") is not False for pid in pids)
-                            and not claim_uncovered)
-        assurance_reason = (
-            "counted: active claim with proof/model-checked evidence" if active_assurance else
-            "not counted: requires exhaustive/proof evidence class in " + str(sorted(ASSURANCE_EVIDENCE_CLASSES))
-            + "; registered property evidence is trace-witness/bounded-simulation-invariant/reference-oracle-self-test/ambiguity-probe"
-        )
+                            and bool(pids) and not prop_assurance_bad and not claim_uncovered)
+        if active_assurance:
+            assurance_reason = (
+                "counted: active claim whose bound properties are all active, passed, "
+                "simulation-consistent and backed by effective evidence classes "
+                + ", ".join(sorted(ASSURANCE_EVIDENCE_CLASSES))
+            )
+        else:
+            reasons = []
+            if c.get("status") != "active":
+                reasons.append(f"claim status {c.get('status')!r} is not active")
+            if result != "passed":
+                reasons.append(f"claim result is {result!r}")
+            if not pids:
+                reasons.append("claim binds no properties")
+            if prop_assurance_bad:
+                reasons.append("bound properties not assurance-backed: " + "; ".join(prop_assurance_bad))
+            if claim_uncovered:
+                reasons.append("claim owns uncovered obligations: " + ", ".join(claim_uncovered))
+            assurance_reason = "not counted: " + "; ".join(reasons)
         claim_reports[cid] = {
             "claim_id": cid,
             "statement": c.get("statement"),
@@ -583,18 +705,6 @@ def build_report(root: Path = ROOT, bundle: Path | None = None, baseline: dict |
             "manifest": "checks/" + _safe(cid) + ".json",
         })
 
-    # ---- bounded invariant simulation, TLA drift; legacy modelchecking retired ----
-    model_checking = None
-    bounded_invariant_simulation = _bounded_simulation_section(bundle, manifests)
-    bounded_modelcheck = _bounded_modelcheck_section(bundle, manifests)
-    liveness = _liveness_section(bundle, manifests)
-    if liveness:
-        for pid, row in (liveness.get("results") or {}).items():
-            if pid in prop_reports:
-                prop_reports[pid]["liveness"] = row
-    lean_proofs = _lean_proofs_section(bundle, manifests)
-    tla_generation = _tla_generation_section(bundle, manifests)
-
     # ---- findings and counterexamples ----
     findings = []
     counterexamples = []
@@ -653,6 +763,29 @@ def build_report(root: Path = ROOT, bundle: Path | None = None, baseline: dict |
     expected_falsified_not_reproduced = sorted(pid for pid in expected_falsified if prop_reports[pid]["outcome"] != "falsified")
     unexpected_falsified = sorted(pid for pid, pr in prop_reports.items() if pr["outcome"] == "falsified" and pr["expected_outcome"] != "falsified")
     mismatch_checks = sorted(row["check_or_property_id"] for row in check_rows if row["outcome"] != row["expected_outcome"])
+    evidence_class_counts = {}
+    claimed_class_counts = {}
+    for pr in prop_reports.values():
+        evidence_class_counts[pr["evidence_class"]] = evidence_class_counts.get(pr["evidence_class"], 0) + 1
+        claimed_class_counts[pr["claimed_evidence_class"]] = claimed_class_counts.get(pr["claimed_evidence_class"], 0) + 1
+    counted_assurance_claims = sorted(cid for cid in active_claims if claim_reports[cid]["counts_for_assurance"])
+    active_claims_not_counted = sorted(cid for cid in active_claims if not claim_reports[cid]["counts_for_assurance"])
+    if counted_assurance_claims:
+        assurance_statement = (
+            "Claims counted as assurance: " + ", ".join(counted_assurance_claims)
+            + " — active claims whose bound properties are active, passed, simulation-consistent and backed by "
+            "effective proved-under-assumptions or model-checked-bounded evidence. Active claims not counted: "
+            + (", ".join(active_claims_not_counted) or "none")
+            + ". Bounded Apalache/TLC results carry no universal claim and Lean proofs carry explicit assumptions; "
+            "falsified findings are reported defects; uncovered obligations are excluded."
+        )
+    else:
+        assurance_statement = (
+            "No active claim counts as assurance; no active claim is backed by passed effective "
+            "proved-under-assumptions or model-checked-bounded evidence with matching bounded simulation. "
+            "Falsified findings are reported defects; uncovered obligations are excluded."
+        )
+    core_safety_summary = (core_safety or {}).get("summary") or {}
 
     adapters_doc = {}
     adapters_path = root / "conformance" / "adapters" / "adapters.yaml"
@@ -691,7 +824,10 @@ def build_report(root: Path = ROOT, bundle: Path | None = None, baseline: dict |
                 "proposed": sum(1 for pr in prop_reports.values() if pr["status"] == "proposed"),
             },
             "property_outcomes": dict(sorted(prop_outcomes.items())),
-            "evidence_classes": sorted({pr["evidence_class"] for pr in prop_reports.values()} | {"bounded-simulation-invariant", "uncovered"}),
+            "evidence_classes": sorted(set(evidence_class_counts) | {"uncovered"}),
+            "claimed_evidence_classes": sorted(set(claimed_class_counts) | {"bounded-simulation-invariant", "uncovered"}),
+            "evidence_class_counts": dict(sorted(evidence_class_counts.items())),
+            "claimed_evidence_class_counts": dict(sorted(claimed_class_counts.items())),
             "obligations": ob_counts,
             "coverage": coverage,
             "active_claims": len(active_claims),
@@ -706,7 +842,10 @@ def build_report(root: Path = ROOT, bundle: Path | None = None, baseline: dict |
             "violating_ambiguities": sorted(aid for aid, a in amb_reports.items() if a.get("actual_comparison") == "differ"),
             "uncovered_obligations": ob_counts["uncovered"],
             "regressions": {"total": reg_total, "trace_pairs": trace_pairs, "negative_controls": neg_count},
-            "assurance_statement": "No active claim counts as assurance unless backed by proof or exhaustive model-checked evidence; current Quint results are trace witnesses plus non-exhaustive bounded invariant simulation, reference-oracle self-tests and ambiguity probes, so assurance is false for all claims. Falsified findings are reported defects; uncovered obligations are excluded.",
+            "counted_assurance_claims": counted_assurance_claims,
+            "active_claims_not_counted": active_claims_not_counted,
+            "core_safety": core_safety_summary,
+            "assurance_statement": assurance_statement,
         },
         "properties": dict(sorted(prop_reports.items())),
         "claims": dict(sorted(claim_reports.items())),
@@ -721,6 +860,7 @@ def build_report(root: Path = ROOT, bundle: Path | None = None, baseline: dict |
         "liveness": liveness,
         "lean_proofs": lean_proofs,
         "tla_generation": tla_generation,
+        "core_safety": core_safety,
         "counterexamples": sorted(counterexamples, key=lambda x: (x["property_id"], x["path"])),
         "implementation_adapters": dict(sorted(adapter_rows.items())),
         "non_claims": NON_CLAIMS,
@@ -802,6 +942,35 @@ def _render_model_checking(lines, report: dict):
 
 
 def _render_bounded_evidence(lines, report: dict):
+    cs = report.get("core_safety")
+    if cs:
+        summ = cs.get("summary") or {}
+        lines.append("## Core safety mapping")
+        lines.append("")
+        lines.append(f"- Checker: `{cs.get('checker')}`; evidence source: `{cs.get('evidence_source')}`; "
+                     f"satisfied {summ.get('satisfied')}/{summ.get('total')}; "
+                     f"unsatisfied: {', '.join(summ.get('unsatisfied_ids') or []) or 'none'}")
+        lines.append("")
+        for b in cs.get("bullets") or []:
+            props = ", ".join(
+                f"{pr.get('property_id')}:{pr.get('effective_evidence_class')}/{pr.get('outcome')}"
+                for pr in (b.get("properties") or [])
+            ) or "none"
+            sups = ", ".join(
+                f"{x.get('theorem')}@{x.get('file')}:{x.get('outcome')}/{x.get('kernel_check')}"
+                for x in (b.get("supporting_theorems") or [])
+            ) or "none"
+            cites = "; ".join(
+                f"{(c or {}).get('path')} L{((c or {}).get('line_range') or [None, None])[0]}-L{((c or {}).get('line_range') or [None, None])[1]}"
+                for c in (b.get("upstream_citations") or []) if isinstance(c, dict) and c.get("line_range")
+            ) or "none"
+            lines.append(f"- **{b.get('id')}** [{b.get('status')}]: {b.get('requirement')} "
+                         f"— properties: {props}; supporting theorems: {sups}; upstream: {cites}")
+        lines.append("")
+        lines.append("Core safety bullets are satisfied only when every mapped active property has passed with "
+                     "effective proved-under-assumptions evidence and every registered supporting theorem passed "
+                     "kernel and axiom checks. This mapping is generated from `spec/core-safety.yaml` and executed results.")
+        lines.append("")
     sim = report.get("bounded_invariant_simulation")
     if sim:
         b = sim.get("bounds") or {}
@@ -884,7 +1053,8 @@ def _render_bounded_evidence(lines, report: dict):
         lines.append(f"- Checker: `{lp.get('checker')}`; universal_claim={lp.get('universal_claim')}; "
                      f"unbounded_proof={lp.get('unbounded_proof')}; "
                      f"lean `{(lp.get('tools') or {}).get('lean', {}).get('version')}`")
-        lines.append(f"- Proved theorems checked with #print axioms: {lp.get('proof_count')}; errors: {lp.get('errors') or 'none'}")
+        lines.append(f"- Proved theorems checked with #print axioms: {lp.get('proof_count')}; "
+                     f"supporting theorems: {lp.get('supporting_theorem_count') or 0}; errors: {lp.get('errors') or 'none'}")
         lines.append("")
         lines.append("| Property | Theorem | File | Outcome | Axioms | Assumptions | Upstream citations |")
         lines.append("|---|---|---|---|---|---|---|")
@@ -894,6 +1064,17 @@ def _render_bounded_evidence(lines, report: dict):
             lines.append(f"| {pid} | {row.get('theorem')} | {row.get('file')} | {row.get('outcome')} | "
                          f"{', '.join(row.get('axioms') or []) or 'none'} | {row.get('assumptions')} | {cites} |")
         lines.append("")
+        sup = lp.get("supporting_theorems") or {}
+        if sup:
+            lines.append("Supporting core-safety theorems checked with #print axioms:")
+            lines.append("")
+            lines.append("| Theorem | Core safety | File | Outcome | Kernel check | Axioms |")
+            lines.append("|---|---|---|---|---|---|")
+            for thm, row in sorted(sup.items()):
+                lines.append(f"| {thm} | {row.get('core_safety_id')} | {row.get('file')} | "
+                             f"{row.get('outcome')} | {row.get('kernel_check')} | "
+                             f"{', '.join(row.get('axioms') or []) or 'none'} |")
+            lines.append("")
     tla = report.get("tla_generation")
     if tla:
         lines.append("## Compiled TLA+ drift check")
@@ -948,10 +1129,16 @@ def render_markdown(report: dict, root_bundle_prefix: str = "") -> str:
     lines.append("")
     lines.append("- Evidence classes: proved-under-assumptions, model-checked-bounded, model-checked-liveness, "
                  "trace-witness, bounded-simulation-invariant, reference-oracle-self-test, trace-validated, "
-                 "ambiguity-probe, uncovered.")
+                 "ambiguity-probe, unverified, uncovered.")
     lines.append("- Outcomes: passed, falsified (reported defect), failed, inconclusive, unsupported, skipped, uncovered.")
     lines.append("- Timeouts, skipped checks, unsupported checks, truncated exploration and missing summaries never count as passed.")
-    lines.append("- No active claim counts as assurance: registered Quint checks are trace witnesses plus non-exhaustive bounded simulation; reference-oracle self-tests exercise no live implementation.")
+    counted_claims = s.get("counted_assurance_claims") or []
+    if counted_claims:
+        lines.append("- Active claims counted as assurance: " + ", ".join(counted_claims)
+                     + ". All other active claims are not counted; see claim dispositions.")
+    else:
+        lines.append("- No active claim counts as assurance: no active claim is backed by passed effective "
+                     "proved-under-assumptions or model-checked-bounded evidence with matching bounded simulation.")
     lines.append("")
     _render_bounded_evidence(lines, report)
     lines.append("## Active claims")
@@ -993,10 +1180,11 @@ def render_markdown(report: dict, root_bundle_prefix: str = "") -> str:
     lines.append("")
     lines.append("## Properties")
     lines.append("")
-    lines.append("| Property | Status | Evidence class | Outcome | Expected | Matched | Simulation outcome | Simulation matched |")
-    lines.append("|---|---|---|---|---|---|---|---|")
+    lines.append("| Property | Status | Claimed evidence class | Effective evidence class | Outcome | Expected | Matched | Simulation outcome | Simulation matched |")
+    lines.append("|---|---|---|---|---|---|---|---|---|")
     for pid, p in sorted(report["properties"].items()):
-        lines.append(f"| {pid} | {p['status']} | {p['evidence_class']} | {p['outcome']} | "
+        lines.append(f"| {pid} | {p['status']} | {p.get('claimed_evidence_class') or '-'} | "
+                     f"{p['evidence_class']} | {p['outcome']} | "
                      f"{p['expected_outcome']} | {p['expected_outcome_matched']} | "
                      f"{p.get('simulation_outcome') or '-'} | {p.get('simulation_matches_expected')} |")
     lines.append("")
@@ -1072,7 +1260,7 @@ def render_assurance_case(report: dict) -> str:
     lines.append("")
     lines.append("- Evidence classes: proved-under-assumptions, model-checked-bounded, model-checked-liveness, "
                  "trace-witness, bounded-simulation-invariant, reference-oracle-self-test, trace-validated, "
-                 "ambiguity-probe, uncovered.")
+                 "ambiguity-probe, unverified, uncovered.")
     lines.append("- Outcomes: passed, falsified (reported defect), failed, inconclusive, unsupported, "
                  "skipped, uncovered.")
     lines.append("- Counts as assurance is false unless a claim is backed by proved-under-assumptions or exhaustive model-checked-bounded evidence; trace witnesses, bounded simulation, paired finite-slice liveness observations, ambiguity probes and reference-oracle self-tests are not assurance.")
@@ -1103,6 +1291,8 @@ def render_assurance_case(report: dict) -> str:
                  f"unclaimed models: {', '.join(cov.get('unclaimed_models') or []) or 'none'}")
     lines.append("")
     lines.append("Active claims passed: " + (", ".join(s.get("claims_passed") or []) or "none"))
+    lines.append("")
+    lines.append("Active claims counted as assurance: " + (", ".join(s.get("counted_assurance_claims") or []) or "none"))
     lines.append("")
     lines.append("Active claims falsified (reported findings): " + (", ".join(s.get("claims_falsified") or []) or "none"))
     lines.append("")

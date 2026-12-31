@@ -24,6 +24,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import hermetic  # noqa: E402
+import evidence_classes as ec  # noqa: E402
 
 
 def load_properties(root: Path):
@@ -92,9 +93,9 @@ def run_one(root: Path, prop: dict, defaults: dict, quint_hint: str | None):
         "summary": None,
         "error": None,
     }
-    if prop.get("checker") != "quint":
+    if not ec.is_quint_backed_property(prop):
         record["outcome"] = "unsupported"
-        record["error"] = "not a quint property"
+        record["error"] = "not a quint-backed simulation property"
         return record
     if not module or not (root / module).is_file():
         record["outcome"] = "failed"
@@ -193,7 +194,7 @@ def run_one(root: Path, prop: dict, defaults: dict, quint_hint: str | None):
 def run(root: Path, jobs: int = 8):
     props = load_properties(root)
     defaults = load_invariant_defaults(root)
-    quint_props = [p for p in props if p.get("checker") == "quint"]
+    quint_props = [p for p in props if ec.is_quint_backed_property(p)]
     results = {}
     errors = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as ex:

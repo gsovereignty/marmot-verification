@@ -28,6 +28,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import hermetic  # noqa: E402
+import evidence_classes as ec  # noqa: E402
+import core_safety  # noqa: E402
 
 SCHEMA_VERSION = 2
 BUNDLE_KIND = "marmot-formal-evaluation-evidence"
@@ -426,6 +428,88 @@ def _validate_lean_proofs_result(details: dict, m: dict, errors: list, root: Pat
     claimed = {pid for pid, p in _properties_map(root).items() if p.get("checker") == "lean"}
     if claimed != set(expected.keys()):
         errors.append(f"manifest {cid}: properties.yaml Lean claim set differs from lean-proofs registry")
+    _validate_supporting_theorems(details, errors, root, f"manifest {cid}")
+    cs_doc = core_safety.load_doc(root)
+    try:
+        props_doc = yaml.safe_load((root / "spec" / "properties.yaml").read_text(encoding="utf-8")) or {}
+        lean_doc = yaml.safe_load((root / "spec" / "lean-proofs.yaml").read_text(encoding="utf-8")) or {}
+    except Exception as exc:
+        errors.append(f"manifest {cid}: core-safety registry read failed: {type(exc).__name__}")
+    else:
+        for e in core_safety.validate_core_safety(root, cs_doc, props_doc, lean_doc):
+            errors.append(f"manifest {cid}: core-safety: {e}")
+
+
+SUPPORTING_RESULT_KEYS = {"theorem", "file", "core_safety_id", "outcome", "kernel_check", "axioms"}
+
+
+def _core_safety_supporting_registry(root: Path) -> dict:
+    out = {}
+    for st in core_safety.supporting_theorems(core_safety.load_doc(root)):
+        thm = st.get("theorem")
+        if isinstance(thm, str) and thm:
+            out[thm] = st
+    return out
+
+
+def _validate_supporting_theorems(details: dict, errors: list, root: Path, label: str):
+    registry = _core_safety_supporting_registry(root)
+    if not registry:
+        errors.append(f"{label}: core-safety supporting theorem registry missing/empty")
+        return
+    got = details.get("supporting_theorems")
+    if not isinstance(got, dict):
+        errors.append(f"{label}: supporting_theorems missing")
+        return
+    if set(got.keys()) != set(registry.keys()):
+        errors.append(f"{label}: supporting theorem coverage mismatch: "
+                      f"missing={sorted(set(registry) - set(got))[:5]} extra={sorted(set(got) - set(registry))[:5]}")
+    if details.get("supporting_theorem_count") != len(got):
+        errors.append(f"{label}: supporting_theorem_count mismatch")
+    if details.get("supporting_theorem_count") != len(registry):
+        errors.append(f"{label}: supporting_theorem_count disagrees with core-safety registry")
+    for thm, rec in got.items():
+        exp = registry.get(thm)
+        if exp is None:
+            errors.append(f"{label}: supporting theorem {thm} not registered in core-safety.yaml")
+            continue
+        if not isinstance(rec, dict) or set(rec.keys()) != SUPPORTING_RESULT_KEYS:
+            errors.append(f"{label}: supporting theorem {thm} result key set invalid")
+            continue
+        if rec.get("theorem") != thm:
+            errors.append(f"{label}: supporting theorem {thm} theorem mismatch")
+        if rec.get("file") != exp.get("file"):
+            errors.append(f"{label}: supporting theorem {thm} file mismatch")
+        if rec.get("core_safety_id") != exp.get("core_safety_id"):
+            errors.append(f"{label}: supporting theorem {thm} core_safety_id mismatch")
+        if rec.get("outcome") != "passed" or rec.get("kernel_check") != "passed":
+            errors.append(f"{label}: supporting theorem {thm} not passing")
+        ax = rec.get("axioms")
+        if not isinstance(ax, list) or not all(isinstance(a, str) for a in ax):
+            errors.append(f"{label}: supporting theorem {thm} axioms invalid")
+        else:
+            if "sorryAx" in ax or set(ax) - LEAN_ALLOWED_AXIOMS:
+                errors.append(f"{label}: supporting theorem {thm} uses disallowed axioms")
+        rel = exp.get("file") or ""
+        src = root / rel
+        if not src.is_file():
+            errors.append(f"{label}: supporting theorem {thm} source file missing")
+            continue
+        text = src.read_text(encoding="utf-8")
+        code = _strip_lean_comments_for_validation(text)
+        if re.search(r"\b(?:sorry|admit)\b", code):
+            errors.append(f"{label}: supporting theorem {thm} source contains code-level sorry/admit")
+        if re.search(r"(?m)^\s*(?:axiom|constant)\s+[A-Za-z_]", code):
+            errors.append(f"{label}: supporting theorem {thm} source declares custom axiom/constant")
+        m = re.search(r"(?m)^\s*theorem\s+" + re.escape(thm) + r"\b", text)
+        if not m:
+            errors.append(f"{label}: supporting theorem {thm} declaration missing in {rel}")
+        else:
+            tail = "\n".join([ln for ln in text[:m.start()].splitlines() if ln.strip()][-12:])
+            if f"-- @core-safety {exp.get('core_safety_id')}" not in tail:
+                errors.append(f"{label}: supporting theorem {thm} missing @core-safety annotation")
+            if "-- @assumptions " not in tail:
+                errors.append(f"{label}: supporting theorem {thm} missing @assumptions annotation")
 
 
 def _validate_lean_property_result(pid: str, details: dict, errors: list, root: Path):
@@ -452,6 +536,8 @@ def _validate_lean_property_result(pid: str, details: dict, errors: list, root: 
     if details.get("proof_count") != 1:
         errors.append(f"manifest {pid}: Lean property proof_count invalid")
     _validate_lean_record(pid, results.get(pid), expected, errors, root)
+    if "supporting_theorems" in details or "supporting_theorem_count" in details:
+        _validate_supporting_theorems(details, errors, root, f"manifest {pid}")
 
 def _validate_result_artifact(bundle: Path, m: dict, cid: str, errors: list, root: Path | None = None):
     arts = m.get("artifacts") or {}
@@ -1256,6 +1342,215 @@ def _replay_counterexamples(root: Path, bundle: Path, errors: list):
             errors.append(f"unrecognized counterexample structure: {e.get('path')}")
 
 
+def _manifest_result_details(bundle: Path, m):
+    if not isinstance(m, dict):
+        return None
+    art = (m.get("artifacts") or {}).get("result")
+    if not isinstance(art, dict):
+        return None
+    rel = art.get("path")
+    if not isinstance(rel, str) or rel.startswith("/") or ".." in Path(rel).parts:
+        return None
+    p = bundle / rel
+    if not p.is_file():
+        return None
+    try:
+        res = load_json(p)
+    except Exception:
+        return None
+    details = res.get("details") if isinstance(res, dict) else None
+    return details if isinstance(details, dict) else None
+
+
+def _validate_evidence_class_claims(bundle: Path, manifests: dict, errors: list, root: Path) -> dict:
+    props = _properties_map(root)
+    lean_meta = _lean_proofs_registry(root)
+    bmc_m = manifests.get("CHECK-BOUNDED-MODELCHECK") or {}
+    bmc_details = _manifest_result_details(bundle, bmc_m)
+    bmc_rows = (bmc_details.get("results") if isinstance(bmc_details, dict) else None)
+    if not isinstance(bmc_rows, dict):
+        errors.append("CHECK-BOUNDED-MODELCHECK: result rows missing for evidence-class validation")
+        bmc_rows = {}
+    bmc_outcome = (bmc_m.get("result") or {}).get("outcome")
+    lean_m = manifests.get("CHECK-LEAN-PROOFS") or {}
+    lean_details = _manifest_result_details(bundle, lean_m)
+    lean_rows = (lean_details.get("results") if isinstance(lean_details, dict) else None)
+    if not isinstance(lean_rows, dict):
+        errors.append("CHECK-LEAN-PROOFS: result rows missing for evidence-class validation")
+        lean_rows = {}
+    lean_outcome = (lean_m.get("result") or {}).get("outcome")
+    liv_m = manifests.get("CHECK-LIVENESS") or {}
+    liv_details = _manifest_result_details(bundle, liv_m)
+    live_rows = {}
+    if isinstance(liv_details, dict) and isinstance(liv_details.get("cases"), dict):
+        for _cname, crec in liv_details["cases"].items():
+            if not isinstance(crec, dict):
+                continue
+            for rec in crec.get("properties") or []:
+                if isinstance(rec, dict) and isinstance(rec.get("property_id"), str):
+                    live_rows[rec["property_id"]] = rec
+    live_outcome = (liv_m.get("result") or {}).get("outcome")
+    inv_details = _manifest_result_details(bundle, manifests.get("CHECK-INVARIANTS") or {})
+    inv_rows = (inv_details.get("results") if isinstance(inv_details, dict) else None)
+    if not isinstance(inv_rows, dict):
+        inv_rows = {}
+    info = {}
+    for pid, p in props.items():
+        for e in ec.evidence_class_shape_errors(p):
+            errors.append(f"property {pid}: EVIDENCE_CLASS_CLAIM: {e}")
+        is_sim = ec.is_quint_backed_property(p)
+        reg_exp = p.get("expected_outcome") or "passed"
+        claimed = ec.claimed_evidence_class(p)
+        sim = inv_rows.get(pid) if is_sim else None
+        sim_outcome = sim.get("outcome") if isinstance(sim, dict) else None
+        sim_matches = (sim_outcome == reg_exp) if is_sim else None
+        m = manifests.get(pid)
+        if not isinstance(m, dict):
+            errors.append(f"property {pid}: EVIDENCE_CLASS: missing check manifest")
+            info[pid] = {"claimed": claimed, "effective": "unverified", "outcome": None,
+                         "expected": reg_exp, "status": p.get("status"), "is_sim": is_sim,
+                         "sim_matches": sim_matches, "reasons": ["missing check manifest"]}
+            continue
+        out = (m.get("result") or {}).get("outcome")
+        exp = (m.get("result") or {}).get("expected_outcome")
+        if exp != reg_exp:
+            errors.append(f"property {pid}: manifest expected_outcome {exp!r} != registry {reg_exp!r}")
+        amb_probe = None
+        if p.get("checker") == "ambiguity-check":
+            details = _manifest_result_details(bundle, m) or {}
+            aid = p.get("ambiguity_id")
+            probes = details.get("probes")
+            probe = probes.get(aid) if isinstance(probes, dict) else None
+            if not isinstance(probe, dict) and "actual_comparison" in details:
+                probe = details
+            if isinstance(probe, dict):
+                amb_probe = probe
+            else:
+                errors.append(f"property {pid}: ambiguity probe result missing for {aid}")
+        oracle_ok = None
+        if p.get("checker") in ("implementation-conformance", "reference-oracle-self-test"):
+            details = _manifest_result_details(bundle, m)
+            oracle_ok = bool(isinstance(details, dict) and details.get("ok") is True)
+            if not oracle_ok:
+                errors.append(f"property {pid}: reference-oracle-self-test details ok!=true")
+        eff, reasons = ec.effective_evidence_class(
+            p, outcome=out, expected=exp,
+            bmc_row=bmc_rows.get(pid), lean_row=lean_rows.get(pid),
+            live_row=live_rows.get(pid), bmc_outcome=bmc_outcome,
+            lean_outcome=lean_outcome, live_outcome=live_outcome,
+            lean_meta=lean_meta.get(pid), ambiguity_probe=amb_probe,
+            oracle_ok=oracle_ok,
+        )
+        for r in reasons:
+            errors.append(f"property {pid}: EVIDENCE_CLASS: {r}")
+        if eff != claimed and not reasons:
+            errors.append(f"property {pid}: EVIDENCE_CLASS: effective class {eff!r} != claimed {claimed!r}")
+        info[pid] = {"claimed": claimed, "effective": eff, "outcome": out, "expected": exp,
+                     "status": p.get("status"), "is_sim": is_sim,
+                     "sim_matches": sim_matches, "reasons": reasons}
+    for pid in bmc_rows:
+        p = props.get(pid)
+        if p is None or not ec.is_quint_backed_property(p):
+            errors.append(f"CHECK-BOUNDED-MODELCHECK: result row {pid} is not a simulation-backed property")
+    for pid in lean_rows:
+        p = props.get(pid)
+        if p is None or ec.claimed_evidence_class(p) != "proved-under-assumptions":
+            errors.append(f"CHECK-LEAN-PROOFS: result row {pid} is not a proved-under-assumptions property")
+    for pid in live_rows:
+        p = props.get(pid)
+        if p is None or ec.claimed_evidence_class(p) != "model-checked-liveness":
+            errors.append(f"CHECK-LIVENESS: result row {pid} is not a model-checked-liveness property")
+    return info
+
+
+def _validate_report_evidence_claims(rep: dict, info: dict, errors: list):
+    rep_props = rep.get("properties")
+    if not isinstance(rep_props, dict) or set(rep_props) != set(info):
+        errors.append("report properties set does not match property registry")
+        return
+    for pid, row in info.items():
+        rp = rep_props.get(pid) or {}
+        if rp.get("claimed_evidence_class") != row["claimed"]:
+            errors.append(f"report property {pid}: claimed_evidence_class {rp.get('claimed_evidence_class')!r} != {row['claimed']!r}")
+        if rp.get("evidence_class") != row["effective"]:
+            errors.append(f"report property {pid}: effective evidence_class {rp.get('evidence_class')!r} != computed {row['effective']!r}")
+        exp_assur = bool(row["status"] == "active" and row["outcome"] == "passed"
+                         and row["effective"] in ec.ASSURANCE_EVIDENCE_CLASSES
+                         and (not row["is_sim"] or row["sim_matches"] is True))
+        if bool(rp.get("counts_for_assurance")) != exp_assur:
+            errors.append(f"report property {pid}: counts_for_assurance {rp.get('counts_for_assurance')} != computed {exp_assur}")
+    rep_claims = rep.get("claims")
+    if not isinstance(rep_claims, dict):
+        errors.append("report claims section missing")
+        return
+    s = rep.get("summary") or {}
+    counted = []
+    for cid, c in rep_claims.items():
+        if not isinstance(c, dict):
+            errors.append(f"report claim {cid}: entry invalid")
+            continue
+        pids = list(c.get("property_ids") or [])
+        bad = False
+        for pid in pids:
+            row = info.get(pid)
+            if row is None:
+                bad = True
+                break
+            if row["status"] != "active" or row["outcome"] != "passed":
+                bad = True
+                break
+            if row["effective"] not in ec.ASSURANCE_EVIDENCE_CLASSES:
+                bad = True
+                break
+            if row["is_sim"] and row["sim_matches"] is not True:
+                bad = True
+                break
+        expected_assur = bool(c.get("status") == "active" and c.get("result") == "passed"
+                              and pids and not bad and not c.get("uncovered_obligation_ids"))
+        actual_assur = bool(c.get("counts_for_assurance"))
+        if actual_assur != expected_assur:
+            errors.append(f"report claim {cid}: counts_for_assurance {actual_assur} != computed {expected_assur}")
+        if actual_assur:
+            if not expected_assur:
+                errors.append(f"report claim {cid}: counts as assurance without assurance-backed active passed properties")
+            else:
+                counted.append(cid)
+    if sorted(counted) != sorted(s.get("counted_assurance_claims") or []):
+        errors.append("report summary.counted_assurance_claims does not match claim assurance flags")
+    cs = rep.get("core_safety")
+    if not isinstance(cs, dict):
+        errors.append("report core_safety section missing")
+    else:
+        bullets = cs.get("bullets") or []
+        seen_cs = set()
+        for b in bullets:
+            if not isinstance(b, dict):
+                errors.append("report core_safety bullet invalid")
+                continue
+            b_id = b.get("id")
+            seen_cs.add(b_id)
+            if b.get("status") != "satisfied":
+                errors.append(f"report core safety bullet {b_id}: status {b.get('status')} != satisfied")
+            for pr in b.get("properties") or []:
+                pid = pr.get("property_id")
+                row = info.get(pid)
+                if (row is None or row["effective"] != "proved-under-assumptions"
+                        or row["status"] != "active" or row["outcome"] != "passed"):
+                    errors.append(f"report core safety bullet {b_id}: property {pid} is not active/passed/proved-under-assumptions")
+            for st in b.get("supporting_theorems") or []:
+                if (not st.get("proved") or st.get("outcome") != "passed"
+                        or st.get("kernel_check") != "passed"):
+                    errors.append(f"report core safety bullet {b_id}: supporting theorem {st.get('theorem')} not proved")
+        expected_ids = set(core_safety.REQUIRED_CORE_IDS)
+        if seen_cs != expected_ids:
+            errors.append(f"report core safety bullet ids mismatch: missing={sorted(expected_ids - seen_cs)} extra={sorted(seen_cs - expected_ids)}")
+        summ = cs.get("summary") or {}
+        if (summ.get("total") != len(expected_ids)
+                or summ.get("satisfied") != len(expected_ids)
+                or summ.get("unsatisfied_ids")):
+            errors.append("report core safety summary does not record all required bullets satisfied")
+
+
 def validate_bundle_structure(root: Path, bundle: Path, *, verify_against_tree: bool = False,
                               require_expected_ids: bool = False, replay: bool = True):
     root = Path(root)
@@ -1419,6 +1714,7 @@ def validate_bundle_structure(root: Path, bundle: Path, *, verify_against_tree: 
         missing = sorted(set(req_ids) - set(manifests))
         if missing:
             errors.append(f"required checks missing from bundle: {missing[:10]}")
+    evidence_info = None
     if require_expected_ids:
         exp_ids = expected_required_check_ids(root)
         if sorted(set(req_ids or [])) != exp_ids:
@@ -1429,6 +1725,7 @@ def validate_bundle_structure(root: Path, bundle: Path, *, verify_against_tree: 
             exp = expected_outcome_for_check(root, cid)
             if (m.get("result") or {}).get("expected_outcome") != exp:
                 errors.append(f"check {cid}: expected_outcome {(m.get('result') or {}).get('expected_outcome')} != catalogue {exp}")
+        evidence_info = _validate_evidence_class_claims(bundle, manifests, errors, root)
 
     # ---- report validation ----
     rep_meta = bm.get("report") or {}
@@ -1492,6 +1789,8 @@ def validate_bundle_structure(root: Path, bundle: Path, *, verify_against_tree: 
                               if (m.get("result") or {}).get("outcome") != (m.get("result") or {}).get("expected_outcome")]
                 if mismatched:
                     errors.append(f"checks with outcome != expected_outcome: {mismatched[:5]}")
+                if evidence_info is not None:
+                    _validate_report_evidence_claims(rep, evidence_info, errors)
     # bundle run_id recompute
     if isinstance(rep_meta, dict) and rep_meta.get("normalized_report_digest"):
         try:
@@ -2341,6 +2640,254 @@ def run_tamper_tests(root: Path = ROOT):
                    f"valid_errors={ok_errs[:2]} part_errors={part_errs[:2]} bad_errors={len(bad_errs)}")
         except Exception as exc:
             record("liveness details validation test", False, f"{type(exc).__name__}: {exc}")
+
+
+        # 26. Claimed vs effective evidence-class cross-validation, core-safety
+        # supporting theorems and report assurance overclaim tampering
+        try:
+            import copy as _copy
+            import tempfile as _tempfile
+            props = _properties_map(root)
+            lean_meta = _lean_proofs_registry(root)
+            supporting_reg = _core_safety_supporting_registry(root)
+
+            def _build_evidence_fixture(tdir: Path, bmc_mut=None, lean_mut=None, liv_mut=None,
+                                        supporting_mut=None, aggregate_mut=None):
+                bundle = tdir / "bundle"
+                bundle.mkdir(parents=True, exist_ok=True)
+                (bundle / "artifacts").mkdir(parents=True, exist_ok=True)
+                bmc_rows = {}
+                lean_rows = {}
+                live_rows = []
+                for pid, p in props.items():
+                    if ec.is_quint_backed_property(p):
+                        exp = p.get("expected_outcome") or "passed"
+                        tool = "tlc" if exp == "falsified" else "quint verify --backend apalache"
+                        bmc_rows[pid] = {
+                            "property_id": pid, "expected_outcome": exp, "outcome": exp,
+                            "result": "ok", "tool": tool, "version": "v",
+                            "model": p.get("model"), "property_module": p.get("property_module"),
+                            "formal_predicate": p.get("formal_predicate"), "bound": {},
+                            "wall_time": "elapsed: 0.1s",
+                        }
+                        if ec.claimed_evidence_class(p) == "proved-under-assumptions":
+                            meta = lean_meta[pid]
+                            lean_rows[pid] = {
+                                "property_id": pid, "theorem": meta.get("theorem"),
+                                "file": meta.get("file"), "outcome": "passed",
+                                "axioms": ["propext"], "kernel_check": "passed",
+                                "assumptions": meta.get("assumptions"),
+                                "upstream_citations": meta.get("upstream_citations"),
+                            }
+                    if p.get("checker") == "tlc" and p.get("kind") == "liveness":
+                        live_rows.append({
+                            "property_id": pid, "outcome": "passed",
+                            "model": p.get("model"), "property_module": p.get("property_module"),
+                            "formal_predicate": p.get("formal_predicate"),
+                            "config": p.get("config"), "unfair_config": p.get("unfair_config"),
+                            "fair": {"outcome": "passed"},
+                            "unfair": {"outcome": "expected_counterexample"},
+                        })
+                if bmc_mut:
+                    bmc_mut(bmc_rows)
+                if lean_mut:
+                    lean_mut(lean_rows)
+                if liv_mut:
+                    live_rows = _copy.deepcopy(live_rows)
+                    liv_mut(live_rows)
+                supporting = {}
+                for thm, st in supporting_reg.items():
+                    supporting[thm] = {
+                        "theorem": thm, "file": st.get("file"),
+                        "core_safety_id": st.get("core_safety_id"),
+                        "outcome": "passed", "kernel_check": "passed",
+                        "axioms": ["propext"],
+                    }
+                if supporting_mut:
+                    supporting_mut(supporting)
+                inv_results = {
+                    pid: {"property_id": pid,
+                          "expected_outcome": p.get("expected_outcome") or "passed",
+                          "outcome": p.get("expected_outcome") or "passed"}
+                    for pid, p in props.items() if ec.is_quint_backed_property(p)
+                }
+                agg_specs = {
+                    "CHECK-BOUNDED-MODELCHECK": {
+                        "schema_version": 1, "checker": "quint-verify-apalache-bounded",
+                        "ok": True, "outcome": "passed", "results": bmc_rows,
+                    },
+                    "CHECK-LEAN-PROOFS": {
+                        "schema_version": 2, "checker": "lean-kernel-axiom-check",
+                        "ok": True, "outcome": "passed", "results": lean_rows,
+                        "supporting_theorems": supporting,
+                        "supporting_theorem_count": len(supporting),
+                    },
+                    "CHECK-LIVENESS": {
+                        "schema_version": 1, "checker": "tlc-paired-fair-unfair-liveness",
+                        "ok": True, "outcome": "passed",
+                        "cases": {"case": {"properties": live_rows}},
+                    },
+                    "CHECK-INVARIANTS": {
+                        "schema_version": 1, "checker": "quint-run-invariant",
+                        "ok": True, "outcome": "passed", "results": inv_results,
+                    },
+                }
+                manifests = {}
+                for cid, details in agg_specs.items():
+                    rel = f"artifacts/{cid}.json"
+                    dump_json(bundle / rel, {"details": details})
+                    manifests[cid] = {
+                        "check_or_property_id": cid,
+                        "result": {"outcome": "passed", "expected_outcome": "passed"},
+                        "artifacts": {"result": {"path": rel}},
+                    }
+                if aggregate_mut:
+                    aggregate_mut(manifests)
+                for pid, p in props.items():
+                    details = {"ok": True}
+                    if p.get("checker") == "ambiguity-check":
+                        details = {"ok": True, "probes": {
+                            p.get("ambiguity_id"): {"outcome": p.get("expected_outcome") or "falsified"}}}
+                    rel = f"artifacts/p_{safe_name(pid)}.json"
+                    dump_json(bundle / rel, {"details": details})
+                    exp = p.get("expected_outcome") or "passed"
+                    manifests[pid] = {
+                        "check_or_property_id": pid,
+                        "result": {"outcome": exp, "expected_outcome": exp},
+                        "artifacts": {"result": {"path": rel}},
+                    }
+                return bundle, manifests
+
+            clean_info = {}
+            with _tempfile.TemporaryDirectory() as td:
+                bundle, manifests = _build_evidence_fixture(Path(td))
+                ok_errs = []
+                clean_info = _validate_evidence_class_claims(bundle, manifests, ok_errs, root)
+                record("evidence-class cross-validation accepts consistent fixture",
+                       not ok_errs and len(clean_info) == len(props),
+                       f"errors={ok_errs[:3]} info={len(clean_info)}")
+            # Every tamper below must be rejected by the cross-validation.
+            tamper_errors = {}
+            apalache_pid = next(pid for pid, p in props.items()
+                                if ec.is_quint_backed_property(p)
+                                and ec.claimed_evidence_class(p) == "model-checked-bounded"
+                                and (p.get("expected_outcome") or "passed") == "passed")
+            lean_pid = next(iter(lean_meta))
+            live_pid = next(pid for pid, p in props.items()
+                            if ec.claimed_evidence_class(p) == "model-checked-liveness")
+            with _tempfile.TemporaryDirectory() as td:
+                def bmc_mut(rows, _pid=apalache_pid):
+                    rows[_pid]["tool"] = "tlc"
+                b, m = _build_evidence_fixture(Path(td) / "a", bmc_mut=bmc_mut)
+                e = []
+                _validate_evidence_class_claims(b, m, e, root)
+                tamper_errors["bmc_tool"] = e
+                b, m = _build_evidence_fixture(Path(td) / "b", bmc_mut=lambda rows: rows.pop(apalache_pid))
+                e = []
+                _validate_evidence_class_claims(b, m, e, root)
+                tamper_errors["bmc_missing_row"] = e
+                def lean_mut(rows):
+                    rows[lean_pid]["kernel_check"] = "failed"
+                b, m = _build_evidence_fixture(Path(td) / "c", lean_mut=lean_mut)
+                e = []
+                _validate_evidence_class_claims(b, m, e, root)
+                tamper_errors["lean_kernel"] = e
+                def liv_mut(rows):
+                    for r in rows:
+                        if r.get("property_id") == live_pid:
+                            r["unfair"]["outcome"] = "passed"
+                b, m = _build_evidence_fixture(Path(td) / "d", liv_mut=liv_mut)
+                e = []
+                _validate_evidence_class_claims(b, m, e, root)
+                tamper_errors["liveness_unfair"] = e
+                def agg_mut(manifests):
+                    manifests["CHECK-LEAN-PROOFS"]["result"]["outcome"] = "failed"
+                b, m = _build_evidence_fixture(Path(td) / "e", aggregate_mut=agg_mut)
+                e = []
+                _validate_evidence_class_claims(b, m, e, root)
+                tamper_errors["aggregate_outcome"] = e
+            record("evidence-class tamper (bmc/lean/liveness/aggregate) rejected",
+                   all(tamper_errors[k] for k in tamper_errors),
+                   ", ".join(f"{k}={len(v)}" for k, v in tamper_errors.items()))
+            # Supporting theorem tampering rejected by the Lean validator.
+            sup_errors = []
+            thm0 = next(iter(supporting_reg))
+            bad_supporting = {thm0: {
+                "theorem": thm0, "file": supporting_reg[thm0].get("file"),
+                "core_safety_id": supporting_reg[thm0].get("core_safety_id"),
+                "outcome": "passed", "kernel_check": "failed", "axioms": ["propext"],
+            }}
+            _validate_supporting_theorems(
+                {"supporting_theorems": bad_supporting,
+                 "supporting_theorem_count": len(bad_supporting)},
+                sup_errors, root, "selftest")
+            record("supporting theorem tamper rejected", len(sup_errors) >= 2,
+                   f"errors={sup_errors[:3]}")
+            # Report assurance overclaim and core-safety tampering.
+            assur_pid = next(pid for pid, row in clean_info.items()
+                             if row["status"] == "active" and row["outcome"] == "passed"
+                             and row["effective"] in ec.ASSURANCE_EVIDENCE_CLASSES
+                             and row["claimed"] == "model-checked-bounded")
+            rep_props = {}
+            for pid, row in clean_info.items():
+                exp_assur = bool(row["status"] == "active" and row["outcome"] == "passed"
+                                 and row["effective"] in ec.ASSURANCE_EVIDENCE_CLASSES
+                                 and (not row["is_sim"] or row["sim_matches"] is True))
+                rep_props[pid] = {"claimed_evidence_class": row["claimed"],
+                                  "evidence_class": row["effective"],
+                                  "counts_for_assurance": exp_assur}
+            cs_doc = core_safety.load_doc(root)
+            cs_bullets = []
+            for rec in cs_doc.get("core_safety") or []:
+                cs_bullets.append({
+                    "id": rec.get("id"), "status": "satisfied",
+                    "properties": [{"property_id": pid,
+                                    "effective_evidence_class": clean_info[pid]["effective"],
+                                    "outcome": clean_info[pid]["outcome"]}
+                                   for pid in rec.get("property_ids") or []],
+                    "supporting_theorems": [{"theorem": st.get("theorem"), "proved": True,
+                                             "outcome": "passed", "kernel_check": "passed"}
+                                            for st in rec.get("supporting_theorems") or []],
+                })
+            rep = {
+                "properties": rep_props,
+                "claims": {
+                    "C-SELFTEST": {"status": "active", "result": "passed",
+                                   "property_ids": [assur_pid],
+                                   "counts_for_assurance": True,
+                                   "uncovered_obligation_ids": []},
+                    "C-SELFTEST-NONE": {"status": "active", "result": "passed",
+                                        "property_ids": [],
+                                        "counts_for_assurance": False,
+                                        "uncovered_obligation_ids": []},
+                },
+                "summary": {"counted_assurance_claims": ["C-SELFTEST"]},
+                "core_safety": {
+                    "bullets": cs_bullets,
+                    "summary": {"total": len(cs_bullets), "satisfied": len(cs_bullets),
+                                "unsatisfied_ids": []},
+                },
+            }
+            rep_ok = []
+            _validate_report_evidence_claims(rep, clean_info, rep_ok)
+            bad_prop = _copy.deepcopy(rep)
+            bad_prop["properties"][assur_pid]["evidence_class"] = "proved-under-assumptions"
+            bad_prop["properties"][assur_pid]["claimed_evidence_class"] = "proved-under-assumptions"
+            e_prop = []
+            _validate_report_evidence_claims(bad_prop, clean_info, e_prop)
+            bad_claim = _copy.deepcopy(rep)
+            bad_claim["summary"]["counted_assurance_claims"] = []
+            e_claim = []
+            _validate_report_evidence_claims(bad_claim, clean_info, e_claim)
+            bad_cs = _copy.deepcopy(rep)
+            bad_cs["core_safety"]["bullets"][0]["status"] = "not_satisfied"
+            e_cs = []
+            _validate_report_evidence_claims(bad_cs, clean_info, e_cs)
+            record("report assurance/core-safety overclaim rejected",
+                   not rep_ok and e_prop and e_claim and e_cs,
+                   f"clean={rep_ok[:2]} prop={e_prop[:2]} claim={e_claim[:2]} cs={e_cs[:2]}")
+        except Exception as exc:
+            record("evidence-class cross-validation test", False, f"{type(exc).__name__}: {exc}")
 
     return {"schema_version": 2, "ok": not errors, "errors": errors, "tests": tests, "test_count": len(tests)}
 

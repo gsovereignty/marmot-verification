@@ -17,6 +17,8 @@ from pathlib import Path
 
 import yaml
 
+import evidence_classes as ec
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 SPEC = ROOT / "spec"
@@ -205,7 +207,7 @@ def run_baselines(root: Path, quint: str, props: dict, timeout=60):
     results = {}
     by_module = {}
     for p in props.values():
-        if p.get("checker") == "quint" and p.get("witness_run"):
+        if ec.is_quint_backed_property(p) and p.get("witness_run"):
             by_module.setdefault(p["property_module"], set()).add(p["witness_run"])
     for module, runs in sorted(by_module.items()):
         with tempfile.TemporaryDirectory(prefix="marmot-base-") as td:
@@ -267,7 +269,7 @@ def main(argv=None):
                 "detail": "expected property does not exist",
             })
             continue
-        if p.get("checker") != "quint" or not p.get("witness_run"):
+        if not ec.is_quint_backed_property(p) or not p.get("witness_run"):
             records.append({
                 "mutant_id": m["mutant_id"],
                 "expected_violating_property": p["property_id"],

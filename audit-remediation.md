@@ -1634,3 +1634,134 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
   cross-validation of claimed classes against tool results, and core-safety
   mapping with supporting theorems remain for the next work item.
 
+### Work item 22: Phase 4 evidence-class relabeling, cross-validation and core safety mapping
+
+**Changes**
+
+- Added `scripts/evidence_classes.py` as the single derivation of a
+  property's claimed evidence class from its declared checker, scope, kind and
+  expected outcome, plus the structural simulation-backed predicate matching
+  `bounded_modelcheck._simulation_properties`. Effective evidence is computed
+  with `effective_evidence_class`: a claimed class is accepted only when the
+  per-property manifest outcome matches the registry expectation and the
+  matching aggregate tool row (CHECK-BOUNDED-MODELCHECK, CHECK-LEAN-PROOFS or
+  CHECK-LIVENESS) agrees in tool identity, outcome, model/module/predicate
+  metadata and, for Lean, theorem/file metadata and allowed axioms. Missing,
+  incomplete or mismatched evidence downgrades the effective class to
+  `unverified`.
+- Relabeled all 353 simulation-backed properties in `spec/properties.yaml`
+  from the predecessor `quint`/`witness` declaration to the class each
+  property actually exercises: 330 expected-pass properties now declare
+  `apalache`/`bounded`, 21 Lean-proved properties declare `lean`/`proof`,
+  and 2 expected-falsified findings (`P-CONV-DEPTH-01`, `P-CONV-PART-01`)
+  declare `tlc`/`bounded`. Property definitions were otherwise unchanged
+  (the file remains canonical `yaml.safe_dump` output). The 9 liveness
+  properties remain `tlc`/`liveness`, the 2 ambiguity probes remain
+  `ambiguity-check`/`bounded` and the reference-oracle self-test remains
+  `reference-oracle-self-test`/`trace-replay`.
+- Replaced remaining `checker == "quint"` selectors with the structural
+  simulation-backed predicate in `scripts/mutation_gate.py`,
+  `scripts/invariant_checks.py`, `scripts/validate_bounds.py`,
+  `scripts/affected_claims.py` and `scripts/verify_all.py`. Per-property
+  verification manifests remain Quint trace-witness runs for simulation-backed
+  properties (Lean properties run their Lean proof, liveness properties their
+  TLC check, ambiguity and oracle properties their probes); aggregate tool
+  checks supply the claimed-class evidence and are cross-validated against
+  each property's declared class. `scripts/liveness_checks.py` now selects
+  liveness properties strictly by `checker=tlc`, `kind=liveness`,
+  `scope=liveness`.
+- Added `spec/core-safety.yaml` (schema version 1) mapping all seven required
+  core safety bullets to active `proved-under-assumptions` properties and
+  pinned upstream citations:
+  `CS-CONVERGENCE` -> `P-CONV-AGREE-01`, `P-CONV-ORDER-01`,
+  `P-CONV-FORK-01`, `P-CONV-PARENT-01`, `P-CONV-SOURCE-EPOCH-01`;
+  `CS-EPOCH-MONOTONICITY` -> `P-RET-ANCHOR-01` with supporting theorems;
+  `CS-AUTHORIZATION` -> `P-AUTHZ-AUTH-01`, `P-AUTHZ-COUPLE-01`,
+  `P-AUTHZ-DISP-01`, `P-AUTHZ-TERMINAL-01`;
+  `CS-REMOVED-MEMBER` -> `P-DEP-REMOVED-01`, `P-AUTHZ-AUTH-01`;
+  `CS-INBOUND-TERMINAL` -> `P-INB-OUTCOME-01`;
+  `CS-RETAINED-BOUNDS` -> all eight `P-RET-*` Lean-proved properties;
+  `CS-REINIT` -> `P-GS-REINIT-01` (old-group closure and PSK erasure).
+  Core safety is discharged by unbounded Lean proofs rather than Apalache
+  `Inv_` inductive checks; no inductive invariant checks were added.
+- Added `scripts/core_safety.py` validating the mapping schema, required
+  bullets, active proof-class properties, Lean registry/theorem presence,
+  supporting theorem annotations, absence of sorry/admit or custom axioms, and
+  upstream citation ranges.
+- Added three supporting Lean theorems to `lean/RetainedSafety.lean`
+  (`RetStep_anchor_same`, `RetStep_tip_mono`, `RetReach_anchor_le_tip`)
+  annotated with `-- @core-safety CS-EPOCH-MONOTONICITY` and
+  `-- @assumptions`, and extended `scripts/run_lean_checks.py` to compile
+  their dependency closure, probe `#print axioms`, reject disallowed axioms
+  and emit supporting theorem results alongside the 21 property proofs.
+- Updated `scripts/property_checks.py` to validate claimed-class shape
+  (`EVIDENCE_CLASS_CLAIM`), modelcheck configuration, Lean proof metadata and
+  core-safety mapping, and added self-tests for rejected claims and tampering.
+- Updated `scripts/report.py` to report claimed and effective evidence class
+  per property, embed matching bounded-modelcheck/Lean/liveness rows, compute
+  claim assurance dynamically, add a core-safety section, supporting-theorem
+  table and summary fields, and revise non-claims so they describe the active
+  bounded, Lean and liveness pipelines. Claim assurance counts only active
+  claims whose bound properties are active, passed, simulation-consistent and
+  backed by effective `proved-under-assumptions` or
+  `model-checked-bounded` evidence; falsified findings are not counted.
+- Updated `scripts/validate_evidence.py` to validate core-safety supporting
+  theorems and mapping, to cross-validate every claimed class against the
+  per-property manifest and aggregate tool rows (including reverse coverage),
+  and to cross-check report property classes, claim assurance flags, summary
+  counts and core-safety status; added tamper self-tests for missing/mismatched
+  bounded rows, Lean kernel failure, liveness unfair-control tampering,
+  aggregate failure, supporting theorem tampering and report overclaiming.
+
+**Validation state**
+
+- `python3 scripts/property_checks.py --json`: `ok: true`, 0 errors;
+  `--self-test --json`: `ok: true`, 35 tests passed.
+- `python3 scripts/run_lean_checks.py --json`: `ok: true`, outcome
+  `passed`, 21 property proofs and 3 supporting theorems kernel-checked with
+  only `propext`/`Quot.sound` (no sorry/admit, no disallowed axioms).
+- `python3 scripts/validate_bounds.py --json`: `ok: true`, 0 errors;
+  `python3 scripts/liveness_checks.py --json`: `ok: true`, outcome
+  `passed`, 9/9 properties, 3 cases;
+  `python3 scripts/affected_claims.py --check --json`: `ok: true`, no
+  unmapped paths, and synthetic changed-path checks for `lean/`,
+  `spec/core-safety.yaml`, `spec/lean-proofs.yaml`,
+  `tla/cfg/modelcheck.yaml` and `spec/properties.yaml` mapped to expected
+  properties.
+- `python3 scripts/validate_evidence.py --self-test --json`: `ok: true`,
+  41 tests passed (including the new evidence-class, supporting-theorem and
+  report-assurance tamper tests).
+- `generate_spec_artifacts.py --check`, `generate_tla.py --check` (30/30
+  models, no drift), `generate_regressions.py --check` and
+  `generate_scenarios.py --check` all exited 0.
+- Synthetic manifest-bundle smoke test of `report.build_report`: effective
+  class counts matched claims (332 `model-checked-bounded`, 21
+  `proved-under-assumptions`, 9 `model-checked-liveness`, 2
+  `ambiguity-probe`, 1 `reference-oracle-self-test`); 7 active claims were
+  counted (`C-AUTHZ`, `C-COMPONENTS`, `C-CONV-ORDERING`,
+  `C-CONV-WITNESS`, `C-INBOUND-TERMINAL`, `C-LIFECYCLE`,
+  `C-PAYLOAD`), `C-CONV-FINDINGS` was not counted because its bound
+  properties are falsified findings, and all 7 core-safety bullets were
+  satisfied. This was a synthetic fixture for report-rendering coverage, not
+  verification evidence.
+- Single-property `verify_all.py --mode verify --only <id>` partial replays
+  passed (`partial: true`) for representative classes: `P-RET-ANCHOR-01`
+  (Lean), `P-GS-CANON-01` (Apalache/witness), `P-CONV-DEPTH-01`
+  (expected falsified), `P-PUB-LIVENESS-01` (liveness),
+  `P-AMB-PAYLOAD-01` (ambiguity) and `P-CONF-TRACE-01`
+  (reference-oracle self-test).
+- Obligation accounting: all 665 `verified` obligations are owned by
+  properties whose declared class is `model-checked-bounded` or
+  `proved-under-assumptions`; zero normative obligations are uncovered.
+- Full `verify_all.py --mode verify --baseline HEAD --offline --json` on the
+  committed tree is recorded in Work item 23.
+
+**Not done in this work item**
+
+- No Apalache inductive `Inv_` checks were added; core safety is covered by
+  the unbounded Lean proofs above, with supporting epoch-monotonicity lemmas.
+- Security claims in Tamarin (Phase 5), conformance against a real
+  implementation (Phase 6), upstream finding notes (Phase 7), draft
+  obligations (Phase 8) and pin/CI/release/review work (Phase 9) remain.
+
+

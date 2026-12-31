@@ -1923,6 +1923,97 @@ theorem RetReach_inv (s : RetState) (h : RetReach s) : RetInv s ∧ StructInv s 
   | init => exact init_inv
   | step hreach hstep ih => exact RetStep_preserves _ _ hstep ih
 
+-- Core safety supporting theorems for epoch monotonicity / anchor stability.
+-- @core-safety CS-EPOCH-MONOTONICITY
+-- @assumptions Every single retained-history transition of the projected protocol/retained_history.qnt transition relation preserves the retained anchor.
+theorem RetStep_anchor_same (s s' : RetState) (h : RetStep s s') : s'.anchor = s.anchor := by
+  cases h with
+  | addCommit h =>
+      unfold stepAddCommit at h
+      rcases h with ⟨_, rfl⟩
+      rfl
+  | enqueue h =>
+      unfold stepEnqueue at h
+      rcases h with ⟨_, _, rfl⟩
+      unfold verdictUpdate
+      rfl
+  | supplyParent h =>
+      unfold stepSupplyParent at h
+      rcases h with ⟨_, _, _, rfl⟩
+      unfold verdictUpdate
+      rfl
+  | advanceTip h =>
+      unfold stepAdvanceTip at h
+      rcases h with ⟨_, hUnrec, hStable⟩
+      by_cases hl : s.lifecycle = .unrecoverable
+      · rw [hUnrec hl]
+      · rw [hStable hl]
+        unfold reclassUpdate
+        rfl
+  | addAppMsg h =>
+      unfold stepAddAppMsg at h
+      rcases h with ⟨_, rfl⟩
+      rfl
+  | deliverMsg h =>
+      unfold stepDeliverMsg at h
+      rcases h with ⟨_, _, _, rfl⟩
+      rfl
+  | recordWitness h =>
+      unfold stepRecordWitness at h
+      rcases h with ⟨_, rfl⟩
+      rfl
+
+-- @core-safety CS-EPOCH-MONOTONICITY
+-- @assumptions Every single retained-history transition preserves or advances canonicalTip (advanceTip requires newTip >= canonicalTip).
+theorem RetStep_tip_mono (s s' : RetState) (h : RetStep s s') :
+    s'.canonicalTip >= s.canonicalTip := by
+  cases h with
+  | addCommit h =>
+      unfold stepAddCommit at h
+      rcases h with ⟨_, rfl⟩
+      exact Nat.le_refl _
+  | enqueue h =>
+      unfold stepEnqueue at h
+      rcases h with ⟨_, _, rfl⟩
+      unfold verdictUpdate
+      simp
+  | supplyParent h =>
+      unfold stepSupplyParent at h
+      rcases h with ⟨_, _, _, rfl⟩
+      unfold verdictUpdate
+      simp
+  | advanceTip h =>
+      unfold stepAdvanceTip at h
+      rcases h with ⟨hle, hUnrec, hStable⟩
+      by_cases hl : s.lifecycle = .unrecoverable
+      · rw [hUnrec hl]
+        exact Nat.le_refl _
+      · rw [hStable hl]
+        simpa [reclassUpdate] using hle
+  | addAppMsg h =>
+      unfold stepAddAppMsg at h
+      rcases h with ⟨_, rfl⟩
+      exact Nat.le_refl _
+  | deliverMsg h =>
+      unfold stepDeliverMsg at h
+      rcases h with ⟨_, _, _, rfl⟩
+      exact Nat.le_refl _
+  | recordWitness h =>
+      unfold stepRecordWitness at h
+      rcases h with ⟨_, rfl⟩
+      exact Nat.le_refl _
+
+-- @core-safety CS-EPOCH-MONOTONICITY
+-- @assumptions Induction over the projected retained-history transition relation starting from emptyRet (anchor 1, canonicalTip 6).
+theorem RetReach_anchor_le_tip (s : RetState) (h : RetReach s) :
+    s.anchor <= s.canonicalTip := by
+  induction h with
+  | init =>
+      decide
+  | step hreach hstep ih =>
+      rw [RetStep_anchor_same _ _ hstep]
+      exact Nat.le_trans ih (RetStep_tip_mono _ _ hstep)
+
 -- @property P-RET-ANCHOR-01
 -- @assumptions Reached states of the projected retained-history transition relation of protocol/retained_history.qnt (retained-history.md L14-L98, convergence.md L212-L279); pinned max_rewind_commits = 5 and app_payload_past_epoch_limit = 5; unbounded commit/message/witness identifier spaces; no storage or cryptographic-erasure claim.
 theorem P_RET_ANCHOR_01 (s : RetState) (h : RetReach s) : PAnchor s :=

@@ -30,6 +30,7 @@ sys.path.insert(0, str(HERE))
 import hermetic  # noqa: E402
 import validate_evidence as ve  # noqa: E402
 import report as report_mod  # noqa: E402
+import evidence_classes as ec  # noqa: E402
 
 AGGREGATE_CHECK_IDS = ve.AGGREGATE_CHECK_IDS
 NORMALIZATION = ve.NORMALIZATION
@@ -196,7 +197,7 @@ def build_property_specs(root: Path):
         model_name = model_rel.split("/")[-1][:-4] if model_rel.startswith("protocol/") else None
         model_bounds = (models.get(model_name, {}) if model_name else {})
         max_depth = int((model_bounds.get("bounds") or {}).get("max_depth", ed.get("max_depth", 12)))
-        if checker == "quint":
+        if ec.is_quint_backed_property(p) and checker != "lean":
             argv = ["quint", "test", p["property_module"], "--match", "^" + p["witness_run"] + "$",
                     "--seed", "1", "--backend", "typescript"]
             specs.append({

@@ -22,6 +22,9 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import spec_registry  # noqa: E402
 import liveness_checks  # noqa: E402
+import bounded_modelcheck  # noqa: E402
+import core_safety  # noqa: E402
+import evidence_classes as ec  # noqa: E402
 
 SPEC = ROOT / "spec"
 
@@ -61,6 +64,12 @@ def load_docs(root: Path = ROOT):
         if (root / "conformance" / "corpus" / "negative_controls.yaml").exists() else {"negative_controls": []},
         "liveness": load_yaml(root / "tla" / "cfg" / "liveness.yaml")
         if (root / "tla" / "cfg" / "liveness.yaml").exists() else {},
+        "modelcheck": load_yaml(root / "tla" / "cfg" / "modelcheck.yaml")
+        if (root / "tla" / "cfg" / "modelcheck.yaml").exists() else {},
+        "lean_proofs": load_yaml(spec / "lean-proofs.yaml")
+        if (spec / "lean-proofs.yaml").exists() else {},
+        "core_safety": load_yaml(spec / "core-safety.yaml")
+        if (spec / "core-safety.yaml").exists() else {},
     }
 
 
@@ -212,15 +221,20 @@ def validate_bundle(root: Path, docs: dict, *, check_registry_drift: bool = True
         # check that never ran be reported as matching its expectation.
         if p.get("expected_outcome") not in ("passed", "falsified"):
             add("SCHEMA", f"property {pid} invalid expected_outcome {p.get('expected_outcome')} (only passed or falsified)", pid)
-        if p.get("checker") == "quint" and (p.get("quantifiers") or {}).get("scope") in ("proof", "inductive"):
-            add("SCHEMA", f"property {pid} declares proof scope for a simulation/witness checker", pid)
         q = p.get("quantifiers") or {}
         if q.get("scope") not in ALLOWED_SCOPES:
             add("SCHEMA", f"property {pid} invalid quantifier scope {q.get('scope')}", pid)
+        if q.get("scope") in ("proof", "inductive") and p.get("checker") not in ("lean", "tlaps"):
+            add("SCHEMA", f"property {pid} declares proof scope for non-proof checker {p.get('checker')}", pid)
         if q.get("scope") == "liveness" and not (p.get("checker") == "tlc" and p.get("kind") == "liveness"):
             add("SCHEMA", f"property {pid} declares liveness scope but is not a tlc liveness property", pid)
-        if p.get("checker") == "tlc" and not (p.get("kind") == "liveness" and q.get("scope") == "liveness"):
-            add("SCHEMA", f"property {pid} checker tlc requires kind liveness and liveness scope", pid)
+        if p.get("checker") == "tlc" and not (
+                (p.get("kind") == "liveness" and q.get("scope") == "liveness")
+                or (q.get("scope") == "bounded" and p.get("expected_outcome") == "falsified"
+                    and ec.is_quint_backed_property(p))):
+            add("SCHEMA", f"property {pid} checker tlc requires liveness scope for liveness properties or bounded scope for findings", pid)
+        for msg in ec.evidence_class_shape_errors(p):
+            add("EVIDENCE_CLASS_CLAIM", f"property {pid}: {msg}", pid)
         if not q.get("over"):
             add("SCHEMA", f"property {pid} missing quantifiers.over", pid)
         ba = p.get("bounds_and_abstraction") or {}
@@ -244,6 +258,31 @@ def validate_bundle(root: Path, docs: dict, *, check_registry_drift: bool = True
             for p in properties):
         errors.extend(liveness_checks.validate_config(
             root, docs.get("liveness") or {}, properties, file_texts=file_texts))
+    sim_props = [p for p in properties if ec.is_quint_backed_property(p)]
+    for msg in bounded_modelcheck.validate_config(root, docs.get("modelcheck") or {}, sim_props):
+        add("MODELCHECK_CONFIG", f"modelcheck config: {msg}")
+    for msg in core_safety.validate_core_safety(
+            root, docs.get("core_safety") or {}, prop_doc, docs.get("lean_proofs") or {},
+            file_texts=file_texts):
+        add("CORE_SAFETY", msg)
+    lean_by_pid = {
+        rec.get("property_id"): rec
+        for rec in ((docs.get("lean_proofs") or {}).get("proofs") or [])
+        if isinstance(rec, dict) and rec.get("property_id")
+    }
+    claimed_lean = {pid for pid, p in prop_by_id.items() if p.get("checker") == "lean"}
+    for pid in sorted(claimed_lean):
+        if pid not in lean_by_pid:
+            add("LEAN_PROOF_METADATA", f"property {pid} checker lean has no lean-proofs registry entry", pid)
+    for pid, rec in sorted(lean_by_pid.items()):
+        if pid not in prop_by_id or prop_by_id[pid].get("checker") != "lean":
+            add("LEAN_PROOF_METADATA", f"lean-proofs entry {pid} is not a checker lean property", pid)
+            continue
+        src = _read_text(root, rec.get("file") or "", file_texts)
+        if src is None:
+            add("LEAN_PROOF_METADATA", f"property {pid} lean proof file missing: {rec.get('file')}", pid)
+        elif not re.search(r"(?m)^\s*theorem\s+" + re.escape(str(rec.get("theorem") or "")) + r"\b", src):
+            add("LEAN_PROOF_METADATA", f"property {pid} lean theorem {rec.get('theorem')} not found in {rec.get('file')}", pid)
 
     ass_by_id = {}
     for a in assumptions:
@@ -475,7 +514,7 @@ def validate_bundle(root: Path, docs: dict, *, check_registry_drift: bool = True
         predicate = p.get("formal_predicate")
         witness_run = p.get("witness_run")
         kind = p.get("kind")
-        if checker == "quint":
+        if ec.is_quint_backed_property(p):
             if module_text is None:
                 add("DANGLING", f"property {pid} property_module missing", pid)
             else:
@@ -532,6 +571,20 @@ def validate_bundle(root: Path, docs: dict, *, check_registry_drift: bool = True
                 add("NEGATIVE_CONTROL", f"active property {pid} missing negative control", pid)
             if p.get("fairness_premise") and kind != "liveness":
                 warnings.append({"code": "INFO", "ref": pid, "message": "non-liveness property carries fairness_premise"})
+            if checker == "lean":
+                rec = lean_by_pid.get(pid)
+                if rec is None:
+                    add("LEAN_PROOF_METADATA", f"property {pid} checker lean has no lean-proofs registry entry", pid)
+                else:
+                    src = _read_text(root, rec.get("file") or "", file_texts)
+                    if src is None:
+                        add("LEAN_PROOF_METADATA", f"property {pid} lean proof file missing: {rec.get('file')}", pid)
+                    elif not re.search(r"(?m)^\s*theorem\s+" + re.escape(str(rec.get("theorem") or "")) + r"\b", src):
+                        add("LEAN_PROOF_METADATA", f"property {pid} lean theorem {rec.get('theorem')} not found in {rec.get('file')}", pid)
+            elif checker == "tlc":
+                findings = (docs.get("modelcheck") or {}).get("findings") or {}
+                if pid not in findings:
+                    add("MODELCHECK_CONFIG", f"expected-falsified property {pid} missing from modelcheck findings", pid)
         elif checker == "ambiguity-check":
             aid = p.get("ambiguity_id")
             if not aid or aid not in amb_by_id:
@@ -557,7 +610,8 @@ def validate_bundle(root: Path, docs: dict, *, check_registry_drift: bool = True
         elif checker == "tlc":
             # TLC liveness bindings (wrapper, paired fair/unfair configs, fairness
             # premise, negative-control unfair config) are validated centrally by
-            # liveness_checks.validate_config above.
+            # liveness_checks.validate_config above. Bounded TLC findings are
+            # handled above as simulation-backed properties.
             pass
         # static statement hints
         if p.get("status") == "active" and kind == "liveness":
@@ -752,7 +806,9 @@ def run_self_tests(root: Path, docs: dict):
     expect_reject("definitional alias", alias_prop, "TAUTOLOGY")
 
     def remove_conjunct_mutant(d, tx):
-        p = next(x for x in d["properties"]["properties"] if x["checker"] == "quint" and x.get("kind") == "safety")
+        p = next(x for x in d["properties"]["properties"]
+                 if ec.is_quint_backed_property(x) and x.get("kind") == "safety"
+                 and (x.get("expected_outcome") or "passed") == "passed")
         mod = p["property_module"]
         base = tx.get(mod) or (root / mod).read_text()
         t = base.rsplit("}", 1)[0] + "\n  val P_WEAKEN_REMOVE = s.clients.size() == s.clients.size()\n}\n"
@@ -761,17 +817,22 @@ def run_self_tests(root: Path, docs: dict):
     expect_reject("property mutant remove conjunct/identical lhs rhs", remove_conjunct_mutant, "TAUTOLOGY")
 
     def flip_implication_mutant(d, tx):
-        p = next(x for x in d["properties"]["properties"] if x["checker"] == "quint" and x.get("kind") == "safety")
+        p = next(x for x in d["properties"]["properties"]
+                 if ec.is_quint_backed_property(x) and x.get("kind") == "safety"
+                 and (x.get("expected_outcome") or "passed") == "passed")
         mod = p["property_module"]
         base = tx.get(mod) or (root / mod).read_text()
-        other = next(x for x in d["properties"]["properties"] if x["checker"] == "quint" and x["property_id"] != p["property_id"])
+        other = next(x for x in d["properties"]["properties"]
+                     if ec.is_quint_backed_property(x) and x["property_id"] != p["property_id"])
         t = base.rsplit("}", 1)[0] + "\n  val P_WEAKEN_FLIP = " + other["formal_predicate"] + "\n}\n"
         tx[mod] = t
         p["formal_predicate"] = "P_WEAKEN_FLIP"
     expect_reject("property mutant flip implication to definitional alias", flip_implication_mutant, "TAUTOLOGY")
 
     def forall_to_exists_mutant(d, tx):
-        p = next(x for x in d["properties"]["properties"] if x["checker"] == "quint" and x.get("kind") == "safety")
+        p = next(x for x in d["properties"]["properties"]
+                 if ec.is_quint_backed_property(x) and x.get("kind") == "safety"
+                 and (x.get("expected_outcome") or "passed") == "passed")
         mod = p["property_module"]
         base = tx.get(mod) or (root / mod).read_text()
         t = base.rsplit("}", 1)[0] + "\n  val P_WEAKEN_EXISTS = s.clients.exists(c => true)\n}\n"
@@ -807,7 +868,9 @@ def run_self_tests(root: Path, docs: dict):
         derives from a Quint safety property so the TLC liveness registry is
         never mutated in place."""
         props = d["properties"]["properties"]
-        base = next(x for x in props if x.get("checker") == "quint" and x.get("kind") == "safety")
+        base = next(x for x in props if x.get("checker") == "apalache"
+                    and x.get("kind") == "safety"
+                    and (x.get("expected_outcome") or "passed") == "passed")
         p = copy.deepcopy(base)
         p["property_id"] = "P-SELFTEST-LIVENESS"
         p["kind"] = "liveness"
@@ -866,6 +929,61 @@ def run_self_tests(root: Path, docs: dict):
         p["quantifiers"]["scope"] = "proof"
     expect_reject("tlc liveness with proof scope rejected", tlc_wrong_scope, "SCHEMA")
 
+    def sim_claims_quint(d, tx):
+        p = next(x for x in d["properties"]["properties"]
+                 if ec.is_quint_backed_property(x) and x.get("status") == "active"
+                 and (x.get("expected_outcome") or "passed") == "passed")
+        p["checker"] = "quint"
+        p["quantifiers"]["scope"] = "witness"
+    expect_reject("simulation-backed property claiming quint witness rejected", sim_claims_quint, "EVIDENCE_CLASS_CLAIM")
+
+    def apalache_proof_scope(d, tx):
+        p = next(x for x in d["properties"]["properties"]
+                 if x.get("checker") == "apalache" and x.get("status") == "active")
+        p["quantifiers"]["scope"] = "proof"
+    expect_reject("apalache property claiming proof scope rejected", apalache_proof_scope, "EVIDENCE_CLASS_CLAIM")
+
+    def tlc_bounded_passed(d, tx):
+        p = next(x for x in d["properties"]["properties"]
+                 if x.get("checker") == "tlc" and x.get("kind") != "liveness")
+        p["expected_outcome"] = "passed"
+    expect_reject("tlc bounded finding claiming expected pass rejected", tlc_bounded_passed, "EVIDENCE_CLASS_CLAIM")
+
+    def lean_missing_meta(d, tx):
+        p = next(x for x in d["properties"]["properties"] if x.get("checker") == "lean")
+        d["lean_proofs"]["proofs"] = [r for r in d["lean_proofs"]["proofs"]
+                                      if r.get("property_id") != p["property_id"]]
+    expect_reject("checker lean property missing lean-proofs metadata rejected", lean_missing_meta, "LEAN_PROOF_METADATA")
+
+    def lean_extra_meta(d, tx):
+        rec = copy.deepcopy(d["lean_proofs"]["proofs"][0])
+        rec["property_id"] = "P-LEAN-EXTRA-01"
+        d["lean_proofs"]["proofs"].append(rec)
+    expect_reject("stale lean-proofs entry without checker lean property rejected", lean_extra_meta, "LEAN_PROOF_METADATA")
+
+    def modelcheck_bounds_tamper(d, tx):
+        d["modelcheck"]["defaults"]["max_steps"] = 3
+    expect_reject("modelcheck config max_steps tamper rejected", modelcheck_bounds_tamper, "MODELCHECK_CONFIG")
+
+    def core_safety_unknown_property(d, tx):
+        d["core_safety"]["core_safety"][0]["property_ids"] = ["P-NON-EXISTENT-999"]
+    expect_reject("core safety bullet with unknown property rejected", core_safety_unknown_property, "CORE_SAFETY")
+
+    def core_safety_unknown_theorem(d, tx):
+        rec = next(x for x in d["core_safety"]["core_safety"] if x.get("supporting_theorems"))
+        rec["supporting_theorems"][0]["theorem"] = "NoSuchSupportedTheorem"
+    expect_reject("core safety bullet with missing supporting theorem rejected", core_safety_unknown_theorem, "CORE_SAFETY")
+
+    def core_safety_weak_class(d, tx):
+        rec = next(x for x in d["core_safety"]["core_safety"] if x.get("id") == "CS-CONVERGENCE")
+        pid = rec["property_ids"][0]
+        prop = next(x for x in d["properties"]["properties"] if x["property_id"] == pid)
+        prop["checker"] = "apalache"
+        prop["quantifiers"]["scope"] = "bounded"
+        d["lean_proofs"]["proofs"] = [r for r in d["lean_proofs"]["proofs"]
+                                      if r.get("property_id") != pid]
+    expect_reject("core safety property downgraded from proof class rejected", core_safety_weak_class, "CORE_SAFETY")
+
     def unsupported_claim(d, tx):
         c = next(x for x in d["claims"]["claims"] if x["status"] == "active")
         draft_prop = next(p["property_id"] for p in d["properties"]["properties"] if p["status"] == "draft")
@@ -884,7 +1002,9 @@ def run_self_tests(root: Path, docs: dict):
     expect_reject("unbounded wording on bounded claim", universal_claim, "UNSUPPORTED_CLAIM")
 
     def missing_nc(d, tx):
-        p = next(x for x in d["properties"]["properties"] if x["checker"] == "quint" and x["status"] == "active")
+        p = next(x for x in d["properties"]["properties"]
+                 if ec.is_quint_backed_property(x) and x["status"] == "active"
+                 and (x.get("expected_outcome") or "passed") == "passed")
         p["negative_control"] = "MUT-DOES-NOT-EXIST"
     expect_reject("missing negative control", missing_nc, "NEGATIVE_CONTROL")
 
