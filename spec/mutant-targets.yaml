@@ -1052,3 +1052,173 @@ mutants:
   patches:
   - search: "p.encoding_valid,"
     replace: "true,"
+
+- mutant_id: MUT-JOIN-PUBLISH-01
+  target_model: protocol/welcome.qnt
+  mutation: "Send the Welcome whenever attempted, ignoring the non-founding Commit publication prerequisite."
+  expected_violating_property: P-JOIN-PUBLISH-01
+  expected_counterexample_class: "Welcome sent before non-founding Commit publication succeeds"
+  must_be_killed: true
+  patches:
+  - search: "  pure def publishWaitSent(x: PublishWaitInput): bool =\n    x.attempted and (x.founding or x.commit_published)"
+    replace: "  pure def publishWaitSent(x: PublishWaitInput): bool =\n    x.attempted"
+
+- mutant_id: MUT-JOIN-SOURCE-CHOICE-01
+  target_model: protocol/welcome.qnt
+  mutation: "Allow by-reference ratchet tree choice even when not every added KeyPackage advertises the reference feature."
+  expected_violating_property: P-JOIN-SOURCE-CHOICE-01
+  expected_counterexample_class: "By-reference source accepted when an added KeyPackage lacks reference advertisement"
+  must_be_killed: true
+  patches:
+  - search: "  pure def sourceChoiceAccepted(x: SourceChoiceInput): bool =\n    not(x.choose_ref) or x.all_added_advertise_ref"
+    replace: "  pure def sourceChoiceAccepted(x: SourceChoiceInput): bool =\n    true"
+
+- mutant_id: MUT-JOIN-SOURCE-REJECT-01
+  target_model: protocol/welcome.qnt
+  mutation: "Drop the requirement that a delivery offers exactly one ratchet tree source."
+  expected_violating_property: P-JOIN-SOURCE-REJECT-01
+  expected_counterexample_class: "Delivery offering both ratchet tree sources accepted"
+  must_be_killed: true
+  patches:
+  - search: "  pure def sourceDeliveryAccepted(x: SourceRejectInput): bool =\n    (x.inline_present != x.ref_present) and x.entries >= 1 and\n    (not(x.ref_present) or x.entries == 1)"
+    replace: "  pure def sourceDeliveryAccepted(x: SourceRejectInput): bool =\n    x.entries >= 1 and\n    (not(x.ref_present) or x.entries == 1)"
+
+- mutant_id: MUT-JOIN-DELIVERIES-01
+  target_model: protocol/welcome.qnt
+  mutation: "Accept a delivery plan when only some added KeyPackages have a naming delivery."
+  expected_violating_property: P-JOIN-DELIVERIES-01
+  expected_counterexample_class: "Delivery plan missing a delivery for an added KeyPackage accepted"
+  must_be_killed: true
+  patches:
+  - search: "    x.added.indices().forall(i => x.deliveries.indices().exists(j =>\n      x.deliveries.nth(j).named_pkg == x.added.nth(i).pkg))"
+    replace: "    x.added.indices().exists(i => x.deliveries.indices().exists(j =>\n      x.deliveries.nth(j).named_pkg == x.added.nth(i).pkg))"
+
+- mutant_id: MUT-JOIN-CONTENT-01
+  target_model: protocol/welcome.qnt
+  mutation: "Accept Welcome content with multiple EncryptedGroupSecrets entries when the first entry names the KeyPackage."
+  expected_violating_property: P-JOIN-CONTENT-01
+  expected_counterexample_class: "Welcome with multiple entries accepted under only-named content rule"
+  must_be_killed: true
+  patches:
+  - search: "  pure def contentOnlyNamed(entryPkgs: List[int], namedPkg: int): bool =\n    entryPkgs.length() == 1 and entryPkgs.nth(0) == namedPkg"
+    replace: "  pure def contentOnlyNamed(entryPkgs: List[int], namedPkg: int): bool =\n    entryPkgs.length() >= 1 and entryPkgs.nth(0) == namedPkg"
+
+- mutant_id: MUT-JOIN-WRONGDEVICE-01
+  target_model: protocol/welcome.qnt
+  mutation: "Let a wrong-device delivery suppress processing of the device's own delivery."
+  expected_violating_property: P-JOIN-WRONGDEVICE-01
+  expected_counterexample_class: "Wrong-device delivery prevents processing of the device's own delivery"
+  must_be_killed: true
+  patches:
+  - search: "  pure def wrongDeviceOwnProcessed(wrong: bool, available: bool): bool =\n    available"
+    replace: "  pure def wrongDeviceOwnProcessed(wrong: bool, available: bool): bool =\n    available and not(wrong)"
+
+- mutant_id: MUT-JOIN-ENVELOPE-01
+  target_model: protocol/welcome.qnt
+  mutation: "Let a used group hint in the Welcome delivery envelope advance group state."
+  expected_violating_property: P-JOIN-ENVELOPE-01
+  expected_counterexample_class: "Envelope group hint chooses or changes group state"
+  must_be_killed: true
+  patches:
+  - search: "  pure def envelopeGroupAfter(before: int, hintUsed: bool): int =\n    before"
+    replace: "  pure def envelopeGroupAfter(before: int, hintUsed: bool): int =\n    if (hintUsed) before + 1 else before"
+
+- mutant_id: MUT-JOIN-AUTHOR-01
+  target_model: protocol/welcome.qnt
+  mutation: "Allow an unauthorized Welcome author (neither admin nor own account in account-devices state)."
+  expected_violating_property: P-JOIN-AUTHOR-01
+  expected_counterexample_class: "Welcome from unauthorized author accepted"
+  must_be_killed: true
+  patches:
+  - search: "  pure def authorAllowed(x: ReceiveInput): bool =\n    x.author_is_admin or (x.author_is_own_account and x.requires_account_devices)"
+    replace: "  pure def authorAllowed(x: ReceiveInput): bool =\n    true"
+
+- mutant_id: MUT-JOIN-RETAINEDID-01
+  target_model: protocol/welcome.qnt
+  mutation: "Skip the retained-group-id check in Welcome receiving validation."
+  expected_violating_property: P-JOIN-RETAINEDID-01
+  expected_counterexample_class: "Welcome matching retained MLS group id joined or mutates group/KeyPackage state"
+  must_be_killed: true
+  patches:
+  - search: "    not(x.group_id_retained),"
+    replace: "    true,"
+
+- mutant_id: MUT-JOIN-ATOMIC-01
+  target_model: protocol/welcome.qnt
+  mutation: "Skip restoring init_key presence on rejected Welcome processing."
+  expected_violating_property: P-JOIN-ATOMIC-01
+  expected_counterexample_class: "Rejected or pin-held Welcome loses init_key material"
+  must_be_killed: true
+  patches:
+  - search: "  pure def restoreInit(x: ReceiveInput): bool = x.init_key_present_before"
+    replace: "  pure def restoreInit(x: ReceiveInput): bool = false"
+
+- mutant_id: MUT-JOIN-ROLLBACK-01
+  target_model: protocol/welcome.qnt
+  mutation: "Fail to restore consumed KeyPackage state on rejection when MLS consumed material early."
+  expected_violating_property: P-JOIN-ROLLBACK-01
+  expected_counterexample_class: "Rejection after early KeyPackage consumption does not restore KeyPackage state"
+  must_be_killed: true
+  patches:
+  - search: "  pure def restoreKp(x: ReceiveInput): bool = x.kp_present_before"
+    replace: "  pure def restoreKp(x: ReceiveInput): bool = x.kp_present_before and not(x.mls_consumes_early)"
+
+- mutant_id: MUT-JOIN-REFFAIL-01
+  target_model: protocol/welcome.qnt
+  mutation: "Treat a ratchet tree reference failure as rejecting the Welcome."
+  expected_violating_property: P-JOIN-REFFAIL-01
+  expected_counterexample_class: "Reference failure rejects the Welcome itself"
+  must_be_killed: true
+  patches:
+  - search: "  pure def refFailRejectsWelcome(failed: bool): bool = false"
+    replace: "  pure def refFailRejectsWelcome(failed: bool): bool = failed"
+
+- mutant_id: MUT-JOIN-AUTHENTICATE-01
+  target_model: protocol/welcome.qnt
+  mutation: "Join without authenticating the Welcome author account identity, requiring only identity presentation."
+  expected_violating_property: P-JOIN-AUTHENTICATE-01
+  expected_counterexample_class: "Join proceeds without authenticating Welcome author identity"
+  must_be_killed: true
+  patches:
+  - search: "  pure def authTrustJoined(x: AuthTrustInput): bool =\n    x.author_identity_authenticated and x.identity_presented_to_user"
+    replace: "  pure def authTrustJoined(x: AuthTrustInput): bool =\n    x.identity_presented_to_user"
+
+- mutant_id: MUT-JOIN-UNVERIFIED-01
+  target_model: protocol/welcome.qnt
+  mutation: "Clear unverified status on an authenticating message from the Welcome author or without other-account branch authentication."
+  expected_violating_property: P-JOIN-UNVERIFIED-01
+  expected_counterexample_class: "Unverified group clears on a Welcome-author message"
+  must_be_killed: true
+  patches:
+  - search: "  pure def trustAfter(prior: bool, fromAuthor: bool, authenticates: bool): bool =\n    prior and not(not(fromAuthor) and authenticates)"
+    replace: "  pure def trustAfter(prior: bool, fromAuthor: bool, authenticates: bool): bool =\n    prior and not(authenticates)"
+
+- mutant_id: MUT-JOIN-RETRY-01
+  target_model: protocol/welcome.qnt
+  mutation: "Disallow choosing an alternative KeyPackage when retrying after failure."
+  expected_violating_property: P-JOIN-RETRY-01
+  expected_counterexample_class: "Alternative KeyPackage retry denied after failure"
+  must_be_killed: true
+  patches:
+  - search: "  pure def retryPermitted(x: RetryInput): bool =\n    x.previous_failed and (x.retry_same or x.alternative_available)"
+    replace: "  pure def retryPermitted(x: RetryInput): bool =\n    x.previous_failed and x.retry_same"
+
+- mutant_id: MUT-JOIN-REFUSAL-01
+  target_model: protocol/welcome.qnt
+  mutation: "Let refusal of one delivery stop processing another delivery even when the refusal is delivery-specific."
+  expected_violating_property: P-JOIN-REFUSAL-01
+  expected_counterexample_class: "Delivery-specific refusal blocks processing of another delivery"
+  must_be_killed: true
+  patches:
+  - search: "  pure def refusalOtherProcessed(x: RefusalInput): bool =\n    if (refusalMustProcessOther(x.same_welcome, x.refusal_from_welcome_only))\n      true\n    else x.other_processed_choice"
+    replace: "  pure def refusalOtherProcessed(x: RefusalInput): bool =\n    x.other_processed_choice"
+
+- mutant_id: MUT-JOIN-REJECT-01
+  target_model: protocol/welcome.qnt
+  mutation: "Skip the required-capability support check in Welcome receiving validation."
+  expected_violating_property: P-JOIN-REJECT-01
+  expected_counterexample_class: "Welcome requiring unsupported capability accepted"
+  must_be_killed: true
+  patches:
+  - search: "    x.capability_supported,"
+    replace: "    true,"

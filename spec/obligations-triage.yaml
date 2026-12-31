@@ -7754,7 +7754,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-JOIN-PUBLISH-01
   protocol-core/joining.md#delivery@L63-L66/1:
     sentence_sha256: 8f63fac9bfee2c5f292f4549af1a4230ac0c01b4c5481ccd2bbe104246d20ef5
     disposition: verified
@@ -7763,7 +7764,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-JOIN-DELIVERIES-01
   protocol-core/joining.md#delivery@L68-L69/2:
     sentence_sha256: 369f1fa00cc07669e75958b616ad9fdbf55891707c71eb9afc7233d190909eaa
     disposition: verified
@@ -7772,7 +7774,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-JOIN-CONTENT-01
   protocol-core/joining.md#delivery@L68-L69/2.2:
     sentence_sha256: 369f1fa00cc07669e75958b616ad9fdbf55891707c71eb9afc7233d190909eaa
     disposition: verified
@@ -7781,7 +7784,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-JOIN-CONTENT-01
   protocol-core/joining.md#delivery@L72-L72/3:
     sentence_sha256: 1bf4b50f143e38d5de823bc8762905ca05bc71c6f01d2229e732340183110fd6
     disposition: verified
@@ -7790,7 +7794,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-JOIN-SOURCE-REJECT-01
   protocol-core/joining.md#delivery@L76-L77/4:
     sentence_sha256: 82f1ce8176984662c8517aa6e8e7a1bed66264249d61586818af2f09fe02ce20
     disposition: verified
@@ -7799,7 +7804,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-JOIN-WRONGDEVICE-01
   protocol-core/joining.md#delivery@L79-L79/5:
     sentence_sha256: 5d34c87b74c896a0368911e16735ecbc345a073383eed2583cb38b79491a44da
     disposition: verified
@@ -7808,7 +7814,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-JOIN-ENVELOPE-01
   protocol-core/joining.md#failure-behavior@L183-L185/1:
     sentence_sha256: 37eef8caeb9286eaef5cc3c97853aacd9a48246de146e0052afdd46a1b65758a
     disposition: verified
@@ -7817,7 +7824,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-JOIN-ATOMIC-01
   protocol-core/joining.md#failure-behavior@L185-L186/2:
     sentence_sha256: 535792f07ed38ceb13f4ebbd2714fa82dd31ba1a00d90924d96caccdcb435800
     disposition: verified
@@ -7826,7 +7834,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-JOIN-RETRY-01
   protocol-core/joining.md#failure-behavior@L188-L189/3:
     sentence_sha256: e0295b47c554d9ea6094d9b23e22faf57937e727a47da8315b2b3b32e6f624da
     disposition: verified
@@ -7835,7 +7844,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-JOIN-REFUSAL-01
   protocol-core/joining.md#failure-behavior@L190-L191/5:
     sentence_sha256: 0d157cad71b990a2133975200fc4b2b261fb1efa2b90f061c108b5c37ffbe30a
     disposition: verified
@@ -7844,7 +7854,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-JOIN-REFUSAL-01
   protocol-core/joining.md#failure-behavior@L192-L194/4:
     sentence_sha256: f90b7acc3ab69f701ddade7f78112adc2b740bd2d3a334e6b0ab3eac2960f204
     disposition: out-of-scope
@@ -7862,7 +7873,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-JOIN-REJECT-01
   protocol-core/joining.md#ratchet-tree-source@L44-L45/1:
     sentence_sha256: 5282e6c96ef4b699897adebca9fa68172070540c530c1ba8694f30f3e4100f32
     disposition: verified
@@ -7871,7 +7883,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-JOIN-SOURCE-CHOICE-01
   protocol-core/joining.md#ratchet-tree-source@L45-L46/2:
     sentence_sha256: dabddcf4e2148c6bd2677168d2fc1d24e6e430691d8995ba952e5b003320223a
     disposition: verified
@@ -7880,7 +7893,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-JOIN-SOURCE-REJECT-01
   protocol-core/joining.md#receiving-flow@L104-L108/7:
     sentence_sha256: 5ce74e35623bc314f9d4c8ef8dd8604cc72d2c8e7abec3968f35366b50c37372
     disposition: verified
@@ -7889,7 +7903,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-JOIN-AUTHOR-01
   protocol-core/joining.md#receiving-flow@L109-L110/8:
     sentence_sha256: a3399a1bb1c69142b7e783eb378f0ef6020d98df706e443fe39f874c6c170179
     disposition: verified
@@ -7898,7 +7913,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-JOIN-RETAINEDID-01
   protocol-core/joining.md#receiving-flow@L123-L125/1:
     sentence_sha256: 05eaa125e28d008bd23b1e71d10cd71f345742493a93e33e529dfcaa14df4c9c
     disposition: verified
@@ -7907,7 +7923,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-JOIN-ATOMIC-01
   protocol-core/joining.md#receiving-flow@L125-L127/2:
     sentence_sha256: 4420907ee61e06cc02330c8f9f92f0a9905aac1e6dc0ebbf6f14c1711fe08c10
     disposition: verified
@@ -7916,7 +7933,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-JOIN-ROLLBACK-01
   protocol-core/joining.md#receiving-flow@L134-L136/9:
     sentence_sha256: dd4beb087382e6aa29096e2e24c623d9a0e8d1a5960c59fccbe2925ce6f81d9b
     disposition: verified
@@ -7925,7 +7943,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-JOIN-REFFAIL-01
   protocol-core/joining.md#receiving-flow@L138-L139/3:
     sentence_sha256: 6d27825fbe5326285a8e730fa101fd354a8b787cb416019b0edc32999057af23
     disposition: out-of-scope
@@ -7961,7 +7980,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-JOIN-RETAINEDID-01
   protocol-core/joining.md#receiving-flow@L146-L147/10:
     sentence_sha256: c96f1cd3df5686a893a613922578296761d92ee44f8197e1ed2fc51dc51e982e
     disposition: verified
@@ -7970,7 +7990,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-JOIN-RETAINEDID-01
   protocol-core/joining.md#receiving-flow@L148-L149/6:
     sentence_sha256: e28cc91fa977a529f43beb3647daec289a9f7f8db78f91011487568ceed7abda
     disposition: out-of-scope
@@ -7988,7 +8009,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-JOIN-AUTHENTICATE-01
   protocol-core/joining.md#welcome-bootstrap-trust@L164-L166/1.2:
     sentence_sha256: af37e4c4baab1cfb857b0a09469e978f3aca6255bf07876ef10f01d93241065d
     disposition: out-of-scope
@@ -8006,7 +8028,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+    - P-JOIN-UNVERIFIED-01
   protocol-core/member-departure.md#accounts-with-several-devices@L31-L32/1:
     sentence_sha256: a1689e745d2fcd25f36a7a4203d439139207f0158dda087b789635e226bee32c
     disposition: verified

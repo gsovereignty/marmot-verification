@@ -22,7 +22,7 @@ counts:
   uncovered_draft: 630
   triaged_normative: 1081
   untriaged_normative: 0
-  verified_owned_by_property: 157
+  verified_owned_by_property: 180
 sentence_count: 1542
 verified_sentence_count: 616
 excluded_non_normative_documents:
@@ -52747,7 +52747,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-JOIN-PUBLISH-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -52781,7 +52782,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-JOIN-SOURCE-CHOICE-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -52815,7 +52817,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-JOIN-SOURCE-REJECT-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -52851,7 +52854,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-JOIN-DELIVERIES-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -52887,7 +52891,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-JOIN-CONTENT-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -52922,7 +52927,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-JOIN-CONTENT-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -52956,7 +52962,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-JOIN-SOURCE-REJECT-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -52990,7 +52997,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-JOIN-WRONGDEVICE-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -53024,7 +53032,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-JOIN-ENVELOPE-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -53061,7 +53070,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-JOIN-AUTHOR-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -53096,7 +53106,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-JOIN-RETAINEDID-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -53131,7 +53142,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-JOIN-ATOMIC-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -53168,7 +53180,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-JOIN-ROLLBACK-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -53203,7 +53216,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-JOIN-REFFAIL-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -53343,7 +53357,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-JOIN-RETAINEDID-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -53377,7 +53392,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-JOIN-RETAINEDID-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -53448,7 +53464,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-JOIN-AUTHENTICATE-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -53519,7 +53536,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-JOIN-UNVERIFIED-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -53555,7 +53573,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-JOIN-ATOMIC-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -53589,7 +53608,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-JOIN-RETRY-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -53624,7 +53644,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-JOIN-REFUSAL-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -53659,7 +53680,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-JOIN-REFUSAL-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -53728,7 +53750,8 @@ obligations:
   agent_checked: true
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
-  property_ids: []
+  property_ids:
+  - P-JOIN-REJECT-01
   conformance_case_ids: []
   inherited_from: null
   reason: null

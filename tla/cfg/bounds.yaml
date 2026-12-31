@@ -36,14 +36,34 @@ models:
     model: protocol/welcome.qnt
     generated_tla: tla/generated/welcome.tla
     checker: quint-bounded-simulation
-    constants: {}
+    constants:
+      MaxEntries: 2
     bounds:
       max_samples: 2000
       max_steps: 20
     timeout_ms: 120000
-    property_ids: []
-    abstraction_soundness_note: Bounded simulation of Welcome commit ordering; non-exhaustive random exploration, not
-      model-checking or proof.
+    property_ids:
+    - P-JOIN-PUBLISH-01
+    - P-JOIN-SOURCE-CHOICE-01
+    - P-JOIN-SOURCE-REJECT-01
+    - P-JOIN-DELIVERIES-01
+    - P-JOIN-CONTENT-01
+    - P-JOIN-WRONGDEVICE-01
+    - P-JOIN-ENVELOPE-01
+    - P-JOIN-AUTHOR-01
+    - P-JOIN-RETAINEDID-01
+    - P-JOIN-ATOMIC-01
+    - P-JOIN-ROLLBACK-01
+    - P-JOIN-REFFAIL-01
+    - P-JOIN-AUTHENTICATE-01
+    - P-JOIN-UNVERIFIED-01
+    - P-JOIN-RETRY-01
+    - P-JOIN-REFUSAL-01
+    - P-JOIN-REJECT-01
+    abstraction_soundness_note: Finite symbolic event-template slice for Welcome publish ordering,
+      ratchet-tree source/delivery, receiving-flow authorization/retained-id/atomicity/rollback,
+      author trust and failure isolation across 14 random action branches; MLS cryptographic
+      processing, ratchet trees and transport bindings are abstracted.
   lifecycle:
     slice: M2
     model: protocol/lifecycle.qnt

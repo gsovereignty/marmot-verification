@@ -571,3 +571,52 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
   with joining/welcome, publish/lifecycle/durability/messaging, inbound/errors,
   member-departure and the remaining convergence/encoding/component/feature/transport
   areas).
+
+
+### Work item 4: joining and welcome
+
+**Changes**
+
+- Rewrote `protocol/welcome.qnt` as an event-sourced finite model of
+  `protocol-core/joining.md`: Welcome publish-wait ordering, ratchet-tree inline/reference
+  source choice and rejection, delivery plan coverage, Welcome content entries,
+  wrong-device delivery isolation, envelope neutrality, receiving-flow checks (author
+  authorization, retained group id, member proofs, tree source/entries/fetch,
+  capabilities, pin hold and feature checks), tentative atomicity and rollback,
+  ratchet-tree reference failure isolation, Welcome author authentication and
+  unverified-bootstrap trust, retry permission, refusal scoping and Welcome rejection.
+- Added `properties/welcome_properties.qnt` with 17 properties (`P-JOIN-*`) covering all
+  23 verified `protocol-core/joining.md` obligations, independent expected-rule helpers,
+  non-vacuity predicates and witness runs.
+- Added assumption `A-JOINING` with upstream citations; updated the `welcome` bounds
+  entry (constant `MaxEntries=2`, all 17 property ids and abstraction soundness note) and
+  regenerated `tla/generated/welcome.tla`.
+- Attached all 23 verified obligations of `protocol-core/joining.md` in
+  `spec/obligations-triage.yaml`; regenerated `spec/obligations.yaml`,
+  `spec/properties.yaml` ownership and `spec/claims.yaml`.
+- Added 17 mutants (`MUT-JOIN-*`) to `spec/mutant-targets.yaml`.
+
+**Validation state**
+
+- `quint typecheck` passed for the model and property module; all 17 witness runs pass.
+- `generate_spec_artifacts.py --check`: verified obligations 665, owned by property 180
+  (was 157; +23), normative uncovered 0.
+- `property_checks.py --json`: ok, 0 errors (131 properties, 127 active, 130 mutants,
+  35 negative controls). `validate_bounds.py --json`: ok, 16 models, 128 mapped
+  properties; welcome constant `MaxEntries=2` cross-checked.
+- `model_typecheck.py --json`: 29/29 modules passed. `generate_tla.py --write/--check`:
+  16/16 generated, no drift. `generate_scenarios.py --check` / `generate_regressions.py --check`:
+  no drift.
+- Bounded simulation (`quint run --max-samples 2000 --max-steps 20`, seeds 7, 11,
+  20261231) over all 17 new properties and their 17 non-vacuity predicates: 102
+  predicate/seed runs, 0 property violations, 0 unreached non-vacuity predicates.
+- `mutation_gate.py --json --jobs 8 --timeout 60`: 130/130 killed (128 property mutants +
+  2 model-repair controls), 0 survived, 0 invalid. Full `invariant_checks.py` is re-run at
+  the Phase 3 exit gate and as part of the final verify.
+
+**Not done in this work item**
+
+- 485 `verified` normative obligations still have no owning property (area 2 continues
+  with publish-lifecycle/durability/group-messaging, inbound-processing/errors,
+  member-departure and the remaining convergence/encoding/component/feature/transport
+  areas).

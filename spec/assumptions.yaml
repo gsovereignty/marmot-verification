@@ -90,3 +90,8 @@ assumptions:
     scope: "KeyPackage proof/capability advertising, slot ownership and ciphersuite slots, refresh/monitoring/deletion lifecycle, selection freshness/ranking/limit/fallback and rejection properties; bounded simulation only."
     justification: "Covers every verified clause in foundation/key-packages.md L34-L348 over finite templates and candidate scenarios including duplicate-device and 21-candidate limit cases; proof bytes and transport mechanisms are abstracted."
     owner: spec-model-author
+  - assumption_id: A-JOINING
+    description: "Welcome publish ordering, ratchet-tree source/delivery templates, receiving-flow check flags, tentative KeyPackage/init_key/PSK material states, author trust/unverified flags, refusal/retry choices and event templates are symbolic; MLS cryptographic processing, ratchet trees and transport bindings are abstracted."
+    scope: "Inviter delivery planning, ratchet-tree source selection/rejection, receiving-flow authorization/retained-id/atomicity/rollback checks, reference failure isolation, Welcome author authentication/trust, and failure-behavior refusal/retry properties; bounded simulation only."
+    justification: "Covers every verified clause in protocol-core/joining.md L19-L196 over finite input templates and 14 random action branches; MLS processing, cryptographic verification and byte encodings are abstracted."
+    owner: spec-model-author
