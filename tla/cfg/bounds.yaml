@@ -180,8 +180,42 @@ models:
       max_samples: 2000
       max_steps: 20
     timeout_ms: 120000
-    property_ids: []
-    abstraction_soundness_note: Finite KeyPackage suite-slot slice.
+    property_ids:
+    - P-KP-PROOF-01
+    - P-KP-ADVERTISE-01
+    - P-KP-CAPCHANGE-01
+    - P-KP-CAPRETAIN-01
+    - P-KP-LASTRESORT-01
+    - P-KP-MULTIDEVICE-01
+    - P-KP-SLOTS-01
+    - P-KP-SLOT-OWNER-01
+    - P-KP-LIFETIME-01
+    - P-KP-REFRESH-01
+    - P-KP-SUPERSEDED-01
+    - P-KP-INITKEY-NONLR-01
+    - P-KP-INITKEY-LR-01
+    - P-KP-BOUNDS-01
+    - P-KP-SIGNEDOUT-KEY-01
+    - P-KP-EARLY-DELETE-01
+    - P-KP-WELCOME-FAIL-01
+    - P-KP-WELCOME-REPLACE-01
+    - P-KP-MONITOR-01
+    - P-KP-DELETE-AHEAD-01
+    - P-KP-EMPTY-SLOT-01
+    - P-KP-REPUBLISH-SECONDARY-01
+    - P-KP-SIGNOUT-SLOTS-01
+    - P-KP-STOP-SUITE-01
+    - P-KP-SELECT-DEVICE-01
+    - P-KP-SELECT-VALIDATE-01
+    - P-KP-ADD-RECEIVER-01
+    - P-KP-REQ-01
+    - P-KP-COMPAT-01
+    - P-KP-VALIDITY-01
+    - P-KP-SELECT-ALL-01
+    - P-KP-SELECT-LIMIT-01
+    - P-KP-SELECT-FALLBACK-01
+    - P-KP-REJECT-01
+    abstraction_soundness_note: Finite symbolic KeyPackage event and candidate-selection slice over two ciphersuites, six scenario templates (including duplicate logical device and 21-candidate limit pools), finite lifecycle input templates and 18 random action branches; cryptographic proofs, encodings and transport bindings are abstracted.
   authz:
     slice: M3
     model: protocol/authz.qnt

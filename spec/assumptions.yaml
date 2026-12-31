@@ -85,3 +85,8 @@ assumptions:
     scope: "Producer response checks, signer-key and timestamp rejection, and receiver wall-clock independence properties; bounded simulation only."
     justification: "Covers verified clauses foundation/authorization-proofs.md L84-L88, L95-L96 and L104-L105; byte layout, NIP-01 serialization and signature primitives are abstracted."
     owner: spec-model-author
+  - assumption_id: A-KEYPACKAGES
+    description: "KeyPackage proof and capability flags, publication slot/header fields, lifecycle event templates, monitoring and deletion bounds, and selection scenarios over finite candidate pools are symbolic; cryptographic proofs, byte encodings and transport bindings are abstracted."
+    scope: "KeyPackage proof/capability advertising, slot ownership and ciphersuite slots, refresh/monitoring/deletion lifecycle, selection freshness/ranking/limit/fallback and rejection properties; bounded simulation only."
+    justification: "Covers every verified clause in foundation/key-packages.md L34-L348 over finite templates and candidate scenarios including duplicate-device and 21-candidate limit cases; proof bytes and transport mechanisms are abstracted."
+    owner: spec-model-author

@@ -3030,3 +3030,1272 @@ properties:
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
+- property_id: P-KP-PROOF-01
+  title: KeyPackages carry required valid account-identity proofs
+  kind: safety
+  statement_formal: An accepted KeyPackage carries a valid account-identity-proof.v2 (0x8009) in its embedded LeafNode app_data_dictionary,
+    and a v3-capable KeyPackage also carries a valid account-identity-proof.v3 (0x8011) (foundation/key-packages.md L34-L38).
+  owning_obligation_ids:
+  - foundation/key-packages.md#behavior@L34-L38/1
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_PROOF_01
+  nonvacuity_predicate: NV_P_KP_PROOF_01
+  nonvacuity_predicates:
+  - NV_P_KP_PROOF_01
+  witness_run: PropertyWitness_P_KP_PROOF_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - publish_events
+    - publication_templates
+    - proof_component_states
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-PROOF-01
+  expected_falsification: A publication missing a required proof or carrying an invalid or non-binding v2/v3 proof is accepted.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-ADVERTISE-01
+  title: KeyPackages advertise required proof component ids
+  kind: safety
+  statement_formal: An accepted KeyPackage advertises 0x8009 in its embedded LeafNode app_components support list, and a v3-capable
+    KeyPackage also advertises 0x8011 (foundation/key-packages.md L58-L59).
+  owning_obligation_ids:
+  - foundation/key-packages.md#capability-advertising@L58-L59/1
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_ADVERTISE_01
+  nonvacuity_predicate: NV_P_KP_ADVERTISE_01
+  nonvacuity_predicates:
+  - NV_P_KP_ADVERTISE_01
+  witness_run: PropertyWitness_P_KP_ADVERTISE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - publish_events
+    - advertised_component_sets
+    - v3_capability_flags
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-ADVERTISE-01
+  expected_falsification: A v3 publication omitting 0x8009 or 0x8011 advertisement is accepted.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-CAPCHANGE-01
+  title: Supported component change replaces the KeyPackage advertisement
+  kind: safety
+  statement_formal: When the supported component-id set changes, a replacement KeyPackage is published in the slot and advertises
+    the new supported set (foundation/key-packages.md L66-L67).
+  owning_obligation_ids:
+  - foundation/key-packages.md#capability-advertising@L66-L67/2
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_CAPCHANGE_01
+  nonvacuity_predicate: NV_P_KP_CAPCHANGE_01
+  nonvacuity_predicates:
+  - NV_P_KP_CAPCHANGE_01
+  witness_run: PropertyWitness_P_KP_CAPCHANGE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - capability_change_events
+    - supported_before_after_sets
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-CAPCHANGE-01
+  expected_falsification: A supported-set change leaves replacement_published false or fails to advertise a new supported
+    id.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-CAPRETAIN-01
+  title: Replacement advertisement keeps every still-supported component id
+  kind: safety
+  statement_formal: A published replacement advertisement contains every component id supported both before and after the
+    change (foundation/key-packages.md L67-L69).
+  owning_obligation_ids:
+  - foundation/key-packages.md#capability-advertising@L67-L69/4
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_CAPRETAIN_01
+  nonvacuity_predicate: NV_P_KP_CAPRETAIN_01
+  nonvacuity_predicates:
+  - NV_P_KP_CAPRETAIN_01
+  witness_run: PropertyWitness_P_KP_CAPRETAIN_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - capability_change_events
+    - supported_before_after_sets
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-CAPRETAIN-01
+  expected_falsification: Replacement advertisement omits an id the client still supports.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-LASTRESORT-01
+  title: Non-last-resort KeyPackages omit the last-resort entry
+  kind: safety
+  statement_formal: An accepted KeyPackage that is not last-resort does not contain the outer last_resort_key_package app_data_dictionary
+    entry; last-resort KeyPackages may contain it (foundation/key-packages.md L72-L74).
+  owning_obligation_ids:
+  - foundation/key-packages.md#capability-advertising@L74-L74/3
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_LASTRESORT_01
+  nonvacuity_predicate: NV_P_KP_LASTRESORT_01
+  nonvacuity_predicates:
+  - NV_P_KP_LASTRESORT_01
+  witness_run: PropertyWitness_P_KP_LASTRESORT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - publish_events
+    - last_resort_flags
+    - outer_entry_flags
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-LASTRESORT-01
+  expected_falsification: A non-last-resort publication with an outer last-resort entry is accepted.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-MULTIDEVICE-01
+  title: Accounts support multiple signed-in devices
+  kind: safety
+  statement_formal: Accepted device sign-ins keep prior devices mapped to the account and make the new device visible, permitting
+    several devices per account (foundation/key-packages.md L89).
+  owning_obligation_ids:
+  - foundation/key-packages.md#devices-and-publication-slots@L89-L89/1
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_MULTIDEVICE_01
+  nonvacuity_predicate: NV_P_KP_MULTIDEVICE_01
+  nonvacuity_predicates:
+  - NV_P_KP_MULTIDEVICE_01
+  witness_run: PropertyWitness_P_KP_MULTIDEVICE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - device_events
+    - account_device_sets
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-MULTIDEVICE-01
+  expected_falsification: A second device sign-in for the same account is rejected.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-SLOTS-01
+  title: KeyPackages use canonical primary and derived secondary suite slots
+  kind: safety
+  statement_formal: An accepted publication uses 0x0001 in the primary slot, a non-0x0001 suite only in a secondary slot derived
+    for that same suite, never 0x0001 in a secondary slot and never an extra random slot (foundation/key-packages.md L129-L131).
+  owning_obligation_ids:
+  - foundation/key-packages.md#devices-and-publication-slots@L129-L131/4
+  - foundation/key-packages.md#devices-and-publication-slots@L129-L131/4.2
+  - foundation/key-packages.md#devices-and-publication-slots@L129-L131/4.3
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_SLOTS_01
+  nonvacuity_predicate: NV_P_KP_SLOTS_01
+  nonvacuity_predicates:
+  - NV_P_KP_SLOTS_01
+  witness_run: PropertyWitness_P_KP_SLOTS_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - publish_events
+    - slot_kind_suite_derivation_triples
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-SLOTS-01
+  expected_falsification: A publication violates primary, secondary derivation, classical-secondary or no-extra-slot slot
+    rules.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-SLOT-OWNER-01
+  title: Devices only modify slots they created unless a feature allows it
+  kind: safety
+  statement_formal: Accepted publish, replace, delete and slot operations affect only the device's own slot unless feature_allows_foreign
+    is true (foundation/key-packages.md L132-L133).
+  owning_obligation_ids:
+  - foundation/key-packages.md#devices-and-publication-slots@L132-L133/5
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_SLOT_OWNER_01
+  nonvacuity_predicate: NV_P_KP_SLOT_OWNER_01
+  nonvacuity_predicates:
+  - NV_P_KP_SLOT_OWNER_01
+  witness_run: PropertyWitness_P_KP_SLOT_OWNER_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - slot_operation_events
+    - publish_events
+    - slot_owner_flags
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-SLOT-OWNER-01
+  expected_falsification: A foreign slot operation or publication is accepted without feature permission.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-LIFETIME-01
+  title: KeyPackage Lifetime presence, currency and validity range
+  kind: safety
+  statement_formal: An accepted KeyPackage or selected candidate has a present Lifetime, validation time within not_before..not_after,
+    and total range at most 7,261,200 seconds; a range longer than the 2,595,600 publishing target within that limit is accepted
+    (foundation/key-packages.md L145-L146, L296-L298).
+  owning_obligation_ids:
+  - foundation/key-packages.md#refreshing-a-slot@L145-L146/2
+  - foundation/key-packages.md#selection-and-lifecycle@L296-L298/12
+  - foundation/key-packages.md#selection-and-lifecycle@L296-L298/12.2
+  - foundation/key-packages.md#selection-and-lifecycle@L296-L298/12.3
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_LIFETIME_01
+  nonvacuity_predicate: NV_P_KP_LIFETIME_01
+  nonvacuity_predicates:
+  - NV_P_KP_LIFETIME_01
+  witness_run: PropertyWitness_P_KP_LIFETIME_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - publish_events
+    - selection_events
+    - add_events
+    - lifetime_ranges
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-LIFETIME-01
+  expected_falsification: A missing or out-of-window Lifetime is accepted, or a range within 7,261,200 longer than 2,595,600
+    is rejected.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-REFRESH-01
+  title: Active publication slots refresh on each lifecycle trigger
+  kind: safety
+  statement_formal: For every active slot, each refresh trigger (welcome consumed, capability change, weekly, before not_after)
+    publishes a new KeyPackage of that slot's ciphersuite; inactive slots do not publish (foundation/key-packages.md L148-L150).
+  owning_obligation_ids:
+  - foundation/key-packages.md#refreshing-a-slot@L148-L150/3
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_REFRESH_01
+  nonvacuity_predicate: NV_P_KP_REFRESH_01
+  nonvacuity_predicates:
+  - NV_P_KP_REFRESH_01
+  witness_run: PropertyWitness_P_KP_REFRESH_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - refresh_events
+    - slot_activity_flags
+    - refresh_triggers
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-REFRESH-01
+  expected_falsification: An active slot fails to publish for a listed trigger such as the weekly refresh.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-SUPERSEDED-01
+  title: Superseded unconsumed KeyPackages retain init_key until the grace bound
+  kind: safety
+  statement_formal: An unconsumed superseded KeyPackage retains init_key only while now is before min(confirmed_at+86400,
+    not_after), matching the replacement grace period or earlier not_after (foundation/key-packages.md L160-L162, L318-L319).
+  owning_obligation_ids:
+  - foundation/key-packages.md#refreshing-a-slot@L160-L162/4
+  - foundation/key-packages.md#selection-and-lifecycle@L318-L319/16
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_SUPERSEDED_01
+  nonvacuity_predicate: NV_P_KP_SUPERSEDED_01
+  nonvacuity_predicates:
+  - NV_P_KP_SUPERSEDED_01
+  witness_run: PropertyWitness_P_KP_SUPERSEDED_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - superseded_events
+    - grace_timestamps
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-SUPERSEDED-01
+  expected_falsification: An unconsumed superseded KeyPackage is not retained within the grace window before min(confirmed+86400,
+    not_after).
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-INITKEY-NONLR-01
+  title: Consumed non-last-resort KeyPackage init_key is deleted after Welcome
+  kind: safety
+  statement_formal: After successful Welcome processing consuming a non-last-resort KeyPackage its init_key is deleted (foundation/key-packages.md
+    L163-L164, L304-L305).
+  owning_obligation_ids:
+  - foundation/key-packages.md#refreshing-a-slot@L163-L164/5
+  - foundation/key-packages.md#selection-and-lifecycle@L304-L305/14
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_INITKEY_NONLR_01
+  nonvacuity_predicate: NV_P_KP_INITKEY_NONLR_01
+  nonvacuity_predicates:
+  - NV_P_KP_INITKEY_NONLR_01
+  witness_run: PropertyWitness_P_KP_INITKEY_NONLR_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - welcome_events
+    - welcome_outcomes
+    - last_resort_flags
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-INITKEY-NONLR-01
+  expected_falsification: A non-last-resort consumed KeyPackage retains init_key after successful Welcome processing.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-INITKEY-LR-01
+  title: Last-resort init_key retention ends at the earlier bound
+  kind: safety
+  statement_formal: For a successful last-resort Welcome, init_key is kept only before min(replacement_confirmed_at+86400,
+    not_after) and is deleted at or after that time (foundation/key-packages.md L305-L306).
+  owning_obligation_ids:
+  - foundation/key-packages.md#selection-and-lifecycle@L305-L306/15
+  - foundation/key-packages.md#selection-and-lifecycle@L305-L306/15.2
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_INITKEY_LR_01
+  nonvacuity_predicate: NV_P_KP_INITKEY_LR_01
+  nonvacuity_predicates:
+  - NV_P_KP_INITKEY_LR_01
+  witness_run: PropertyWitness_P_KP_INITKEY_LR_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - welcome_events
+    - last_resort_flags
+    - grace_timestamps
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-INITKEY-LR-01
+  expected_falsification: A last-resort init_key is retained at or after the earlier grace or Lifetime.not_after bound.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-BOUNDS-01
+  title: Local retention policy does not extend deletion bounds
+  kind: safety
+  statement_formal: The retention effective deadline equals min(grace_end, not_after) and never exceeds either grace_end or
+    not_after even when policy_extends is requested (foundation/key-packages.md L323-L324).
+  owning_obligation_ids:
+  - foundation/key-packages.md#selection-and-lifecycle@L323-L324/18
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_BOUNDS_01
+  nonvacuity_predicate: NV_P_KP_BOUNDS_01
+  nonvacuity_predicates:
+  - NV_P_KP_BOUNDS_01
+  witness_run: PropertyWitness_P_KP_BOUNDS_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - retention_events
+    - retention_policy_flags
+    - grace_timestamps
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-BOUNDS-01
+  expected_falsification: A local retention policy extends the effective deadline beyond grace_end or not_after.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-SIGNEDOUT-KEY-01
+  title: Signed-out devices stop accepting Welcomes and may delete key material
+  kind: safety
+  statement_formal: A signed-out key event records that Welcomes are no longer accepted, early deletion is allowed, and chosen
+    deletion removes the key at once (foundation/key-packages.md L163-L164, L227-L228).
+  owning_obligation_ids:
+  - foundation/key-packages.md#refreshing-a-slot@L163-L164/5
+  - foundation/key-packages.md#stopping-publication@L227-L228/3
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_SIGNEDOUT_KEY_01
+  nonvacuity_predicate: NV_P_KP_SIGNEDOUT_KEY_01
+  nonvacuity_predicates:
+  - NV_P_KP_SIGNEDOUT_KEY_01
+  witness_run: PropertyWitness_P_KP_SIGNEDOUT_KEY_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - signout_key_events
+    - signout_choices
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-SIGNEDOUT-KEY-01
+  expected_falsification: A signed-out device is recorded as still accepting Welcomes or early deletion is disallowed.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-EARLY-DELETE-01
+  title: Earlier deletion is permitted only after KeyPackage acceptance stops
+  kind: safety
+  statement_formal: Early deletion is permitted exactly when the client no longer accepts the KeyPackage; deletion occurs
+    only when permitted and requested (foundation/key-packages.md L323).
+  owning_obligation_ids:
+  - foundation/key-packages.md#selection-and-lifecycle@L323-L323/17
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_EARLY_DELETE_01
+  nonvacuity_predicate: NV_P_KP_EARLY_DELETE_01
+  nonvacuity_predicates:
+  - NV_P_KP_EARLY_DELETE_01
+  witness_run: PropertyWitness_P_KP_EARLY_DELETE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - early_delete_events
+    - acceptance_flags
+    - deletion_requests
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-EARLY-DELETE-01
+  expected_falsification: Early deletion is permitted while still accepting or denied after acceptance stops.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-WELCOME-FAIL-01
+  title: Failed Welcome processing preserves the consumed KeyPackage
+  kind: safety
+  statement_formal: When Welcome processing fails, the KeyPackage init_key is unchanged, it is not rotated and no replacement
+    is published (foundation/key-packages.md L335).
+  owning_obligation_ids:
+  - foundation/key-packages.md#failure-behavior@L335-L335/1
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_WELCOME_FAIL_01
+  nonvacuity_predicate: NV_P_KP_WELCOME_FAIL_01
+  nonvacuity_predicates:
+  - NV_P_KP_WELCOME_FAIL_01
+  witness_run: PropertyWitness_P_KP_WELCOME_FAIL_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - welcome_events
+    - welcome_outcomes
+    - init_key_presence
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-WELCOME-FAIL-01
+  expected_falsification: A failed Welcome rotates the KeyPackage or deletes its init_key.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-WELCOME-REPLACE-01
+  title: Successful Welcome processing publishes a replacement
+  kind: safety
+  statement_formal: After successful Welcome processing the client publishes a fresh replacement KeyPackage into the slot
+    (foundation/key-packages.md L301-L302).
+  owning_obligation_ids:
+  - foundation/key-packages.md#selection-and-lifecycle@L301-L302/13
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_WELCOME_REPLACE_01
+  nonvacuity_predicate: NV_P_KP_WELCOME_REPLACE_01
+  nonvacuity_predicates:
+  - NV_P_KP_WELCOME_REPLACE_01
+  witness_run: PropertyWitness_P_KP_WELCOME_REPLACE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - welcome_events
+    - welcome_outcomes
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-WELCOME-REPLACE-01
+  expected_falsification: A successful Welcome does not publish a replacement.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-MONITOR-01
+  title: Monitoring a foreign publication republishes later for the same suite
+  kind: safety
+  statement_formal: When a monitored slot serves a foreign current publication, the device publishes a new KeyPackage of the
+    slot's ciphersuite with publication time strictly later than every observed publication (foundation/key-packages.md L174-L177).
+  owning_obligation_ids:
+  - foundation/key-packages.md#a-publication-the-device-did-not-make@L174-L177/2
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_MONITOR_01
+  nonvacuity_predicate: NV_P_KP_MONITOR_01
+  nonvacuity_predicates:
+  - NV_P_KP_MONITOR_01
+  witness_run: PropertyWitness_P_KP_MONITOR_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - monitor_events
+    - slot_suites
+    - observed_publication_times
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-MONITOR-01
+  expected_falsification: A foreign publication triggers a republish with the same or earlier publication time.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-DELETE-AHEAD-01
+  title: Delete-ahead is own-slot only and followed by a later republish
+  kind: safety
+  statement_formal: Ahead-of-clock delete-ahead requests apply only to the device's own slot and the subsequent new KeyPackage
+    is published later than every other publication found there (foundation/key-packages.md L183-L186).
+  owning_obligation_ids:
+  - foundation/key-packages.md#a-publication-the-device-did-not-make@L183-L186/3
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_DELETE_AHEAD_01
+  nonvacuity_predicate: NV_P_KP_DELETE_AHEAD_01
+  nonvacuity_predicates:
+  - NV_P_KP_DELETE_AHEAD_01
+  witness_run: PropertyWitness_P_KP_DELETE_AHEAD_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - delete_ahead_events
+    - slot_ownership_flags
+    - observed_publication_times
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-DELETE-AHEAD-01
+  expected_falsification: Delete-ahead is requested for a foreign slot or the republish is not later than observed publications.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-EMPTY-SLOT-01
+  title: Emptied slot publishes a new KeyPackage instead of repeating the latest
+  kind: safety
+  statement_formal: An unbounded read of an emptied accepted slot publishes a new KeyPackage of the slot's suite and is never
+    marked as the latest publication again (foundation/key-packages.md L192-L195).
+  owning_obligation_ids:
+  - foundation/key-packages.md#a-publication-the-device-did-not-make@L192-L195/5
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_EMPTY_SLOT_01
+  nonvacuity_predicate: NV_P_KP_EMPTY_SLOT_01
+  nonvacuity_predicates:
+  - NV_P_KP_EMPTY_SLOT_01
+  witness_run: PropertyWitness_P_KP_EMPTY_SLOT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - empty_slot_events
+    - read_results
+    - slot_suites
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-EMPTY-SLOT-01
+  expected_falsification: An emptied slot republishes the latest KeyPackage again or fails to publish a new one.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-REPUBLISH-SECONDARY-01
+  title: Primary whole-slot deletion republishes secondary slots later than the deletion
+  kind: safety
+  statement_formal: When the primary is republished after a whole-slot deletion, every active secondary slot is republished
+    with a publication time later than that deletion (foundation/key-packages.md L195-L198).
+  owning_obligation_ids:
+  - foundation/key-packages.md#a-publication-the-device-did-not-make@L195-L198/6
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_REPUBLISH_SECONDARY_01
+  nonvacuity_predicate: NV_P_KP_REPUBLISH_SECONDARY_01
+  nonvacuity_predicates:
+  - NV_P_KP_REPUBLISH_SECONDARY_01
+  witness_run: PropertyWitness_P_KP_REPUBLISH_SECONDARY_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - primary_republish_events
+    - secondary_slot_maps
+    - deletion_times
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-REPUBLISH-SECONDARY-01
+  expected_falsification: Secondary slots keep publication times at or before the primary whole-slot deletion.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-SIGNOUT-SLOTS-01
+  title: Sign-out deletes all own active slots and no foreign slot
+  kind: safety
+  statement_formal: Sign-out deletes exactly the device's own active slots using the transport deletion mechanism and never
+    deletes foreign slots (foundation/key-packages.md L216-L217).
+  owning_obligation_ids:
+  - foundation/key-packages.md#stopping-publication@L216-L217/1
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_SIGNOUT_SLOTS_01
+  nonvacuity_predicate: NV_P_KP_SIGNOUT_SLOTS_01
+  nonvacuity_predicates:
+  - NV_P_KP_SIGNOUT_SLOTS_01
+  witness_run: PropertyWitness_P_KP_SIGNOUT_SLOTS_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - signout_slot_events
+    - own_foreign_slot_sets
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-SIGNOUT-SLOTS-01
+  expected_falsification: Sign-out deletes a foreign slot or fails to delete an own slot.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-STOP-SUITE-01
+  title: Stopping an additional ciphersuite deletes its slot and omits it from capabilities
+  kind: safety
+  statement_formal: Intentionally stopping a non-0x0001 suite while signed in deletes its derived secondary slot, omits the
+    suite from primary capabilities and updates the device-group leaf when in a device group (foundation/key-packages.md L218-L220).
+  owning_obligation_ids:
+  - foundation/key-packages.md#stopping-publication@L218-L220/2
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_STOP_SUITE_01
+  nonvacuity_predicate: NV_P_KP_STOP_SUITE_01
+  nonvacuity_predicates:
+  - NV_P_KP_STOP_SUITE_01
+  witness_run: PropertyWitness_P_KP_STOP_SUITE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - stop_suite_events
+    - signed_in_flags
+    - device_group_flags
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-STOP-SUITE-01
+  expected_falsification: Stopping a suite fails to delete its slot or omit it from primary capabilities.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-SELECT-DEVICE-01
+  title: At most one KeyPackage is selected per logical device
+  kind: safety
+  statement_formal: Selected KeyPackages in one Commit have pairwise distinct logical_device values even when multiple candidates
+    map to one logical device (foundation/key-packages.md L233-L235).
+  owning_obligation_ids:
+  - foundation/key-packages.md#selection-and-lifecycle@L233-L235/2
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_SELECT_DEVICE_01
+  nonvacuity_predicate: NV_P_KP_SELECT_DEVICE_01
+  nonvacuity_predicates:
+  - NV_P_KP_SELECT_DEVICE_01
+  witness_run: PropertyWitness_P_KP_SELECT_DEVICE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - selection_events
+    - candidate_device_maps
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-SELECT-DEVICE-01
+  expected_falsification: Two selected KeyPackages belong to the same logical device.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-SELECT-VALIDATE-01
+  title: Malformed and deletion-covered candidates are rejected before selection
+  kind: safety
+  statement_formal: Selection never contains a malformed candidate or a candidate covered by a transport deletion or primary-slot
+    deletion (foundation/key-packages.md L237-L239).
+  owning_obligation_ids:
+  - foundation/key-packages.md#selection-and-lifecycle@L237-L238/3
+  - foundation/key-packages.md#selection-and-lifecycle@L238-L239/4
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_SELECT_VALIDATE_01
+  nonvacuity_predicate: NV_P_KP_SELECT_VALIDATE_01
+  nonvacuity_predicates:
+  - NV_P_KP_SELECT_VALIDATE_01
+  witness_run: PropertyWitness_P_KP_SELECT_VALIDATE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - selection_events
+    - candidate_validation_flags
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-SELECT-VALIDATE-01
+  expected_falsification: A malformed, transport-deleted or primary-slot-deleted candidate is selected.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-ADD-RECEIVER-01
+  title: Authenticated Add applies receiver candidate checks even when not selected
+  kind: safety
+  statement_formal: An authenticated Add accepts a candidate exactly when it passes full candidate validation, compatibility
+    and deletion checks, regardless of would_exclude (foundation/key-packages.md L242-L243).
+  owning_obligation_ids:
+  - foundation/key-packages.md#selection-and-lifecycle@L242-L243/5
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_ADD_RECEIVER_01
+  nonvacuity_predicate: NV_P_KP_ADD_RECEIVER_01
+  nonvacuity_predicates:
+  - NV_P_KP_ADD_RECEIVER_01
+  witness_run: PropertyWitness_P_KP_ADD_RECEIVER_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - add_events
+    - candidate_validation_flags
+    - would_exclude_flags
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-ADD-RECEIVER-01
+  expected_falsification: An invalid candidate is accepted on Add when would_exclude is true.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-REQ-01
+  title: Group requirements come from the group or creator, not candidate availability
+  kind: safety
+  statement_formal: Founding selection uses the creator requirement set and non-founding selection uses the group requirement
+    set without weakening requirements to match candidates found (foundation/key-packages.md L247-L248, L249-L251).
+  owning_obligation_ids:
+  - foundation/key-packages.md#selection-and-lifecycle@L247-L248/19
+  - foundation/key-packages.md#selection-and-lifecycle@L249-L251/7
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_REQ_01
+  nonvacuity_predicate: NV_P_KP_REQ_01
+  nonvacuity_predicates:
+  - NV_P_KP_REQ_01
+  witness_run: PropertyWitness_P_KP_REQ_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - selection_events
+    - requirement_sets
+    - founding_flags
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-REQ-01
+  expected_falsification: Founding selection uses group_required instead of creator_required or omits a requirement.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-COMPAT-01
+  title: Incompatible candidates are never selected
+  kind: safety
+  statement_formal: A selected candidate matches the group ciphersuite and advertises every required capability; freshness
+    never overrides compatibility, even for a sole candidate (foundation/key-packages.md L248-L249).
+  owning_obligation_ids:
+  - foundation/key-packages.md#selection-and-lifecycle@L248-L249/6
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_COMPAT_01
+  nonvacuity_predicate: NV_P_KP_COMPAT_01
+  nonvacuity_predicates:
+  - NV_P_KP_COMPAT_01
+  witness_run: PropertyWitness_P_KP_COMPAT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - selection_events
+    - candidate_capability_sets
+    - group_requirements
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-COMPAT-01
+  expected_falsification: An incompatible candidate is selected despite freshness or being the only candidate.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-VALIDITY-01
+  title: Freshness creates no group state and never overrides validity
+  kind: safety
+  statement_formal: Selection creates no group state and every selected candidate satisfies decoded validity, credential and
+    proof validity, lifetime, transport author binding, encoding, ref-hint and compatibility checks (foundation/key-packages.md
+    L293-L294).
+  owning_obligation_ids:
+  - foundation/key-packages.md#selection-and-lifecycle@L293-L294/11
+  - foundation/key-packages.md#selection-and-lifecycle@L293-L294/11.2
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_VALIDITY_01
+  nonvacuity_predicate: NV_P_KP_VALIDITY_01
+  nonvacuity_predicates:
+  - NV_P_KP_VALIDITY_01
+  witness_run: PropertyWitness_P_KP_VALIDITY_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - selection_events
+    - candidate_validation_flags
+    - group_state_counts
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-VALIDITY-01
+  expected_falsification: A selected candidate has invalid credential or other core validity, or selection changes group state.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-SELECT-ALL-01
+  title: Every fresh per-device candidate is selected up to the limit
+  kind: safety
+  statement_formal: When fresh qualifying per-device candidates exist, selection contains every one of them if there are at
+    most 20, and a subset of them otherwise (foundation/key-packages.md L278-L279).
+  owning_obligation_ids:
+  - foundation/key-packages.md#selection-and-lifecycle@L278-L279/8
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_SELECT_ALL_01
+  nonvacuity_predicate: NV_P_KP_SELECT_ALL_01
+  nonvacuity_predicates:
+  - NV_P_KP_SELECT_ALL_01
+  witness_run: PropertyWitness_P_KP_SELECT_ALL_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - selection_events
+    - candidate_pools
+    - freshness_windows
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-SELECT-ALL-01
+  expected_falsification: A fresh per-device candidate is omitted from a selection with at most 20 fresh candidates.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-SELECT-LIMIT-01
+  title: At most 20 highest-ranked fresh logical devices are selected
+  kind: safety
+  statement_formal: Selection never exceeds 20 logical devices for one account, and with more than 20 fresh candidates selects
+    exactly the 20 highest-ranked (foundation/key-packages.md L279-L280).
+  owning_obligation_ids:
+  - foundation/key-packages.md#selection-and-lifecycle@L279-L280/9
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_SELECT_LIMIT_01
+  nonvacuity_predicate: NV_P_KP_SELECT_LIMIT_01
+  nonvacuity_predicates:
+  - NV_P_KP_SELECT_LIMIT_01
+  witness_run: PropertyWitness_P_KP_SELECT_LIMIT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - selection_events
+    - candidate_pools
+    - ranking_keys
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-SELECT-LIMIT-01
+  expected_falsification: More than 20 KeyPackages are selected or the top-20 ranking is not applied.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-SELECT-FALLBACK-01
+  title: Stale fallback selects at most the single highest-ranked valid candidate
+  kind: safety
+  statement_formal: With no fresh candidate, selection contains at most one candidate, namely the highest-ranked valid per-device
+    candidate, and is empty if none qualifies (foundation/key-packages.md L281-L282).
+  owning_obligation_ids:
+  - foundation/key-packages.md#selection-and-lifecycle@L281-L282/10
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_SELECT_FALLBACK_01
+  nonvacuity_predicate: NV_P_KP_SELECT_FALLBACK_01
+  nonvacuity_predicates:
+  - NV_P_KP_SELECT_FALLBACK_01
+  witness_run: PropertyWitness_P_KP_SELECT_FALLBACK_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - selection_events
+    - stale_candidate_pools
+    - ranking_keys
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-SELECT-FALLBACK-01
+  expected_falsification: Stale fallback selects multiple candidates instead of the single highest-ranked one.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-KP-REJECT-01
+  title: Invalid published KeyPackages are rejected
+  kind: safety
+  statement_formal: A published KeyPackage is accepted only when decoded content, Lifetime, credential identity, proofs, transport
+    author, encoding, required capabilities and optional ref hint all pass; each invalid case is rejected (foundation/key-packages.md
+    L338, L346).
+  owning_obligation_ids:
+  - foundation/key-packages.md#failure-behavior@L338-L338/2
+  - foundation/key-packages.md#failure-behavior@L346-L346/3
+  model: protocol/keypackages.qnt
+  property_module: properties/keypackages_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_KP_REJECT_01
+  nonvacuity_predicate: NV_P_KP_REJECT_01
+  nonvacuity_predicates:
+  - NV_P_KP_REJECT_01
+  witness_run: PropertyWitness_P_KP_REJECT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - publish_events
+    - publication_templates
+    - rejection_flags
+    - schedules
+    scope: witness
+  assumptions:
+  - A-KEYPACKAGES
+  negative_control: MUT-KP-REJECT-01
+  expected_falsification: A publication with an invalid field such as invalid transport encoding is accepted.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      classical: 1
+      pq: 32
+    soundness_note: Finite symbolic event and candidate-selection slice over two ciphersuites, six scenario templates and
+      template input lists; proofs, encodings and transport bindings are abstracted, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer

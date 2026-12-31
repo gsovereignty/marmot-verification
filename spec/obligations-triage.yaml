@@ -4718,7 +4718,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-MONITOR-01
   foundation/key-packages.md#a-publication-the-device-did-not-make@L183-L186/3:
     sentence_sha256: b9adee7b0790472a3457beb8108a1c831712e5a1ac8b77cc15488e387347d50a
     disposition: verified
@@ -4727,7 +4728,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-DELETE-AHEAD-01
   foundation/key-packages.md#a-publication-the-device-did-not-make@L191-L192/4:
     sentence_sha256: c900238ca7f6e67df7ee25eec906b89377dda015d68b27f6de307017e0df6e84
     disposition: out-of-scope
@@ -4745,7 +4747,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-EMPTY-SLOT-01
   foundation/key-packages.md#a-publication-the-device-did-not-make@L195-L198/6:
     sentence_sha256: 699ea6f4583ad6eed5177df75cb8fafe1a20d0e96e651eb7949a9a9127d68eef
     disposition: verified
@@ -4754,7 +4757,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-REPUBLISH-SECONDARY-01
   foundation/key-packages.md#a-publication-the-device-did-not-make@L199-L200/7:
     sentence_sha256: 169fe30827d3e039c1ba714f6044396183b8112b4268dc4dda6fd63223dcae00
     disposition: out-of-scope
@@ -4772,7 +4776,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-PROOF-01
   foundation/key-packages.md#capability-advertising@L58-L59/1:
     sentence_sha256: 647edc370e20888c782c20830a389c7ba0f952afd0dbff0455c55167594f91c4
     disposition: verified
@@ -4781,7 +4786,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-ADVERTISE-01
   foundation/key-packages.md#capability-advertising@L66-L67/2:
     sentence_sha256: 77f0097f810e0e93176e85ac8100af7a87f9d4fab0b7274d6c671f047842ad40
     disposition: verified
@@ -4790,7 +4796,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-CAPCHANGE-01
   foundation/key-packages.md#capability-advertising@L67-L69/4:
     sentence_sha256: 8efdaf8a1b8cb5d75e79dca03cd542cfdfc0b29fc144f2cb6edddda33ace2a44
     disposition: verified
@@ -4799,7 +4806,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-CAPRETAIN-01
   foundation/key-packages.md#capability-advertising@L74-L74/3:
     sentence_sha256: 0c9ea6e23cf6eec2cbab82f7560f03b942b0e32eb6da2b3abb9d6a290dbca5e1
     disposition: verified
@@ -4808,7 +4816,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-LASTRESORT-01
   foundation/key-packages.md#capability-advertising@L83-L85/5:
     sentence_sha256: c2c75a5e4fa8f5a674e8afc0a4867671128698ffcdc33781bfe3acddad2a357c
     disposition: out-of-scope
@@ -4836,7 +4845,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-SLOTS-01
   foundation/key-packages.md#devices-and-publication-slots@L129-L131/4.2:
     sentence_sha256: 5ed962ef911d5216ffd557919a69c49314788dbbaf4d939c64fd031e619afc7d
     disposition: verified
@@ -4845,7 +4855,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-SLOTS-01
   foundation/key-packages.md#devices-and-publication-slots@L129-L131/4.3:
     sentence_sha256: 5ed962ef911d5216ffd557919a69c49314788dbbaf4d939c64fd031e619afc7d
     disposition: verified
@@ -4854,7 +4865,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-SLOTS-01
   foundation/key-packages.md#devices-and-publication-slots@L132-L133/5:
     sentence_sha256: feae980dceeea1d8769891bede8b129d18259496d608554e6c72fca59c82d62b
     disposition: verified
@@ -4863,7 +4875,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-SLOT-OWNER-01
   foundation/key-packages.md#devices-and-publication-slots@L135-L137/6:
     sentence_sha256: cadc46dfc00a4dc69486e02f8ca8daa4e1c198bcb7f4ad3b3ca5b49f13a82420
     disposition: out-of-scope
@@ -4881,7 +4894,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-MULTIDEVICE-01
   foundation/key-packages.md#devices-and-publication-slots@L95-L96/2:
     sentence_sha256: f661e001049b864d3bf1a9ed48431e0c03d92f637f255db1c886bd68fb9dee0e
     disposition: tested
@@ -4900,7 +4914,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-WELCOME-FAIL-01
   foundation/key-packages.md#failure-behavior@L338-L338/2:
     sentence_sha256: bd764da38c0ae051c3dd858bf089f670622ea9db45c45bdd01d604b2c6138bab
     disposition: verified
@@ -4909,7 +4924,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-REJECT-01
   foundation/key-packages.md#failure-behavior@L346-L346/3:
     sentence_sha256: 50cd19bbb087515732660074877e7d2c9f126bb8669f1387d4f8af7cfdf95603
     disposition: verified
@@ -4918,7 +4934,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-REJECT-01
   foundation/key-packages.md#refreshing-a-slot@L144-L145/1:
     sentence_sha256: ee242210ebd367a63e19f972416d7610603bef93618051b12c2e1dddc8340874
     disposition: tested
@@ -4937,7 +4954,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-LIFETIME-01
   foundation/key-packages.md#refreshing-a-slot@L148-L150/3:
     sentence_sha256: 6893a16fc376367f39cc9b9e167475c2a616beeba85c69dbc184ca0ab4027777
     disposition: verified
@@ -4946,7 +4964,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-REFRESH-01
   foundation/key-packages.md#refreshing-a-slot@L160-L162/4:
     sentence_sha256: 67e289e47e27d8eb6eb4573c1a884b77f7e251b99e6f987d4cd60ff1ed861051
     disposition: verified
@@ -4955,7 +4974,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-SUPERSEDED-01
   foundation/key-packages.md#refreshing-a-slot@L163-L164/5:
     sentence_sha256: f029b9c2bbeb8664162685f9288d2defb8ca9ec212651074d74758b2d412d962
     disposition: verified
@@ -4964,7 +4984,9 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-INITKEY-NONLR-01
+      - P-KP-SIGNEDOUT-KEY-01
   foundation/key-packages.md#selection-and-lifecycle@L232-L233/1:
     sentence_sha256: c288c8359500ad2506d904729b3a0a69058c6248cfdbcf0bc80d15e2dff9962b
     disposition: out-of-scope
@@ -4982,7 +5004,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-SELECT-DEVICE-01
   foundation/key-packages.md#selection-and-lifecycle@L237-L238/3:
     sentence_sha256: e354be6b846304e2fe2eb9f53543c0d4e0e4991713faf72126db2d4ab4a5a28d
     disposition: verified
@@ -4991,7 +5014,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-SELECT-VALIDATE-01
   foundation/key-packages.md#selection-and-lifecycle@L238-L239/4:
     sentence_sha256: 4139baef6b04cdfe26064fc0d98adaeca51c4b8673cf5a6d0e694133f8463b56
     disposition: verified
@@ -5000,7 +5024,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-SELECT-VALIDATE-01
   foundation/key-packages.md#selection-and-lifecycle@L242-L243/5:
     sentence_sha256: 87e411dbb493e0478bed52542717061d589bad1798bf3b3514f262c44f55798e
     disposition: verified
@@ -5009,7 +5034,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-ADD-RECEIVER-01
   foundation/key-packages.md#selection-and-lifecycle@L247-L248/19:
     sentence_sha256: f63eee017881477ae815d4fdda49353888066090cf326bb077ce7a658ad2975a
     disposition: verified
@@ -5018,7 +5044,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-REQ-01
   foundation/key-packages.md#selection-and-lifecycle@L248-L249/6:
     sentence_sha256: c875482e1b6f484e5bed176493aaa6eaab1347e20a91072dbe4ea1b794b622cf
     disposition: verified
@@ -5027,7 +5054,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-COMPAT-01
   foundation/key-packages.md#selection-and-lifecycle@L249-L251/7:
     sentence_sha256: 336baade2f7672f92f93e3d0cde8fa2f05efa015e8d7099b1d0ca16e110bafa8
     disposition: verified
@@ -5036,7 +5064,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-REQ-01
   foundation/key-packages.md#selection-and-lifecycle@L278-L279/8:
     sentence_sha256: 28da947dc58e5a6ab5639f63e4893bf83403d5b9c2eb6c032d06ebfac71a6cd6
     disposition: verified
@@ -5045,7 +5074,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-SELECT-ALL-01
   foundation/key-packages.md#selection-and-lifecycle@L279-L280/9:
     sentence_sha256: c3e6027b920c55538347ccdfd7a87194812c3a53c7544831d418e5dbae9701aa
     disposition: verified
@@ -5054,7 +5084,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-SELECT-LIMIT-01
   foundation/key-packages.md#selection-and-lifecycle@L281-L282/10:
     sentence_sha256: 2b34aeb17b5bb29b67f53c4c8ff49efc252e536a1b536f92ec6a121fd5236506
     disposition: verified
@@ -5063,7 +5094,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-SELECT-FALLBACK-01
   foundation/key-packages.md#selection-and-lifecycle@L293-L294/11:
     sentence_sha256: 84faedcf53bcaa58f171ae7a3bdb91792ac15fbfdcb540cb1ebb8d4efbd8da48
     disposition: verified
@@ -5072,7 +5104,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-VALIDITY-01
   foundation/key-packages.md#selection-and-lifecycle@L293-L294/11.2:
     sentence_sha256: 84faedcf53bcaa58f171ae7a3bdb91792ac15fbfdcb540cb1ebb8d4efbd8da48
     disposition: verified
@@ -5081,7 +5114,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-VALIDITY-01
   foundation/key-packages.md#selection-and-lifecycle@L296-L298/12:
     sentence_sha256: 7785b2602d96962b017dde1e020c7e4d4d7ec9cd51d60551cde8c70577633c3f
     disposition: verified
@@ -5090,7 +5124,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-LIFETIME-01
   foundation/key-packages.md#selection-and-lifecycle@L296-L298/12.2:
     sentence_sha256: 7785b2602d96962b017dde1e020c7e4d4d7ec9cd51d60551cde8c70577633c3f
     disposition: verified
@@ -5099,7 +5134,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-LIFETIME-01
   foundation/key-packages.md#selection-and-lifecycle@L296-L298/12.3:
     sentence_sha256: 7785b2602d96962b017dde1e020c7e4d4d7ec9cd51d60551cde8c70577633c3f
     disposition: verified
@@ -5108,7 +5144,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-LIFETIME-01
   foundation/key-packages.md#selection-and-lifecycle@L301-L302/13:
     sentence_sha256: 85966a5f2148de7df1a4332511a4095a1d5990ca391188ed0bc7263f23abbf61
     disposition: verified
@@ -5117,7 +5154,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-WELCOME-REPLACE-01
   foundation/key-packages.md#selection-and-lifecycle@L304-L305/14:
     sentence_sha256: 56ad9508e6ab09c427577362dc490c3353f9275a1cd1f62166745872cc30f06c
     disposition: verified
@@ -5126,7 +5164,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-INITKEY-NONLR-01
   foundation/key-packages.md#selection-and-lifecycle@L305-L306/15:
     sentence_sha256: cc6860f410cadef6479c74c8af1f0b0ba00c4696c963b9e8c8269f4157a65463
     disposition: verified
@@ -5135,7 +5174,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-INITKEY-LR-01
   foundation/key-packages.md#selection-and-lifecycle@L305-L306/15.2:
     sentence_sha256: cc6860f410cadef6479c74c8af1f0b0ba00c4696c963b9e8c8269f4157a65463
     disposition: verified
@@ -5144,7 +5184,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-INITKEY-LR-01
   foundation/key-packages.md#selection-and-lifecycle@L318-L319/16:
     sentence_sha256: 208cc15e20fe00ec5da619cb94a776cfda9bbe1715827982c646bb4d86960061
     disposition: verified
@@ -5153,7 +5194,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-SUPERSEDED-01
   foundation/key-packages.md#selection-and-lifecycle@L323-L323/17:
     sentence_sha256: 91609e64415f21824b60646923f1ce94cf7c92df1bb411726ae834ad6f8f2919
     disposition: verified
@@ -5162,7 +5204,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-EARLY-DELETE-01
   foundation/key-packages.md#selection-and-lifecycle@L323-L324/18:
     sentence_sha256: 2771d7c13bb188ef440d6242191e9015ccc7914bbc55219e8850b73e2a62e365
     disposition: verified
@@ -5171,7 +5214,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-BOUNDS-01
   foundation/key-packages.md#stopping-publication@L216-L217/1:
     sentence_sha256: 33bc2989ddbee5d5cda045a60c31c5146896f57d34c1d60264b4bf5de1683643
     disposition: verified
@@ -5180,7 +5224,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-SIGNOUT-SLOTS-01
   foundation/key-packages.md#stopping-publication@L218-L220/2:
     sentence_sha256: ffe01d7d500c98f8d580d599cee5fb9680b9f4c2ee66fb9a0f0a2c73d81eaa8f
     disposition: verified
@@ -5189,7 +5234,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-STOP-SUITE-01
   foundation/key-packages.md#stopping-publication@L227-L228/3:
     sentence_sha256: 7a1ec4df76d44949e1adeba62f59532849f439a66bd7e09131e02ca97e137d81
     disposition: verified
@@ -5198,7 +5244,8 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    property_ids: []
+    property_ids:
+      - P-KP-SIGNEDOUT-KEY-01
   foundation/mls-protocol.md#app-components@L90-L91/1:
     sentence_sha256: fbccd8f8407504b537732f2784eb98235c4978252122147a4219e5d6de1c21fe
     disposition: out-of-scope

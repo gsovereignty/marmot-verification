@@ -521,3 +521,53 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
 
 - 554 `verified` normative obligations still have no owning property (area 2 continues with
   `foundation/key-packages.md`, then the remaining ordered areas).
+
+### Work item 3: key-packages
+
+**Changes**
+
+- Rewrote `protocol/keypackages.qnt` as an event-sourced finite model of
+  `foundation/key-packages.md`: proof/capability advertisement and rejection checks,
+  primary/secondary publication slots and ownership, capability-change replacement,
+  refresh triggers, superseded and consumed init_key retention, replacement/retention
+  bounds, early deletion and signed-out key handling, monitoring, delete-ahead,
+  emptied-slot republish, primary/secondary republish, sign-out slot deletion, stopping a
+  suite, authenticated Add receiver checks, and selection over candidate scenarios with
+  logical-device grouping, validation, compatibility, freshness, ranking, 20-device limit
+  and stale fallback.
+- Added `properties/keypackages_properties.qnt` with 34 properties (`P-KP-*`) covering all
+  46 verified `foundation/key-packages.md` obligations, independent expected-rule helpers
+  (proof/capability/lifetime/slot/ownership/selection ranking and filtering), non-vacuity
+  predicates and witness runs.
+- Added assumption `A-KEYPACKAGES` with upstream citations; updated the `keypackages`
+  bounds entry (constants `classical=1`, `pq=32`, all 34 property ids and abstraction
+  soundness note) and regenerated `tla/generated/keypackages.tla`.
+- Attached all 46 verified obligations of `foundation/key-packages.md` in
+  `spec/obligations-triage.yaml`; regenerated `spec/obligations.yaml`,
+  `spec/properties.yaml` ownership and `spec/claims.yaml`.
+- Added 34 mutants (`MUT-KP-*`) to `spec/mutant-targets.yaml`.
+
+**Validation state**
+
+- `quint typecheck` passed for the model and property module; all 34 witness runs pass.
+- `generate_spec_artifacts.py --check`: verified obligations 665, owned by property 157
+  (was 111; +46), normative uncovered 0.
+- `property_checks.py --json`: ok, 0 errors (114 properties, 110 active, 113 mutants,
+  35 negative controls). `validate_bounds.py --json`: ok, 16 models, 111 mapped
+  properties; keypackages constants `classical=1`, `pq=32` cross-checked.
+- `model_typecheck.py --json`: 29/29 modules passed. `generate_tla.py --write/--check`:
+  16/16 generated, no drift. `generate_scenarios.py --check` / `generate_regressions.py --check`:
+  no drift.
+- Bounded simulation (`quint run --max-samples 2000 --max-steps 20`, seeds 7, 11,
+  20261231) over all 34 new properties and their 34 non-vacuity predicates: 204
+  predicate/seed runs, 0 property violations, 0 unreached non-vacuity predicates.
+- `mutation_gate.py --json --jobs 8 --timeout 60`: 113/113 killed (111 property mutants +
+  2 model-repair controls), 0 survived, 0 invalid. Full `invariant_checks.py` is re-run at
+  the Phase 3 exit gate and as part of the final verify.
+
+**Not done in this work item**
+
+- 508 `verified` normative obligations still have no owning property (area 2 continues
+  with joining/welcome, publish/lifecycle/durability/messaging, inbound/errors,
+  member-departure and the remaining convergence/encoding/component/feature/transport
+  areas).

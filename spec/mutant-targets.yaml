@@ -713,3 +713,342 @@ mutants:
   patches:
   - search: "    val accepted = env.signer_pubkey_valid and\n      env.created_at >= 1 and env.created_at <= MaxSafeTimestamp and\n      env.signature_valid"
     replace: "    val accepted = env.signer_pubkey_valid and\n      env.created_at >= 1 and env.created_at <= MaxSafeTimestamp and\n      env.signature_valid and\n      (env.bounded_time_rule or env.local_clock - env.created_at <= 3600)"
+- mutant_id: MUT-KP-PROOF-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Drop v2 proof validity/binding and v3 proof requirements in proofRuleOk."
+  expected_violating_property: P-KP-PROOF-01
+  expected_counterexample_class: "Accepted publication with invalid or absent required proof"
+  must_be_killed: true
+  patches:
+  - search: "    v2p and v2v and v2b and (not(v3c) or (v3p and v3v and v3b))"
+    replace: "    v2p"
+
+- mutant_id: MUT-KP-ADVERTISE-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Skip required component advertisement checks in pubAdvertiseOk."
+  expected_violating_property: P-KP-ADVERTISE-01
+  expected_counterexample_class: "Accepted v3 publication that does not advertise 0x8009 or 0x8011"
+  must_be_killed: true
+  patches:
+  - search: "    p.advertised_components.contains(ProofV2) and\n    (not(p.v3_capable) or p.advertised_components.contains(ProofV3))"
+    replace: "    true"
+
+- mutant_id: MUT-KP-CAPCHANGE-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Never publish a replacement on supported component-set change."
+  expected_violating_property: P-KP-CAPCHANGE-01
+  expected_counterexample_class: "Supported set changed without replacement published"
+  must_be_killed: true
+  patches:
+  - search: "val replacementPublished = changed"
+    replace: "val replacementPublished = false"
+
+- mutant_id: MUT-KP-CAPRETAIN-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Drop still-supported component ids from the replacement advertisement."
+  expected_violating_property: P-KP-CAPRETAIN-01
+  expected_counterexample_class: "Replacement advertisement omits an id still supported before and after"
+  must_be_killed: true
+  patches:
+  - search: "val replacementAdvertised = after"
+    replace: "val replacementAdvertised = after.exclude(before)"
+
+- mutant_id: MUT-KP-LASTRESORT-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Allow the outer last-resort entry on non-last-resort KeyPackages."
+  expected_violating_property: P-KP-LASTRESORT-01
+  expected_counterexample_class: "Accepted non-last-resort publication carrying outer last-resort entry"
+  must_be_killed: true
+  patches:
+  - search: "not(p.outer_last_resort_entry) or p.last_resort"
+    replace: "true"
+
+- mutant_id: MUT-KP-MULTIDEVICE-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Reject sign-in of a second device for the same account."
+  expected_violating_property: P-KP-MULTIDEVICE-01
+  expected_counterexample_class: "Second device sign-in rejected although multiple devices are permitted"
+  must_be_killed: true
+  patches:
+  - search: "val accepted = true"
+    replace: "val accepted = prior.size() == 0"
+
+- mutant_id: MUT-KP-SLOTS-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Accept any secondary ciphersuite derivation in slotRulesOk."
+  expected_violating_property: P-KP-SLOTS-01
+  expected_counterexample_class: "Accepted secondary slot with wrong derived suite or classical suite"
+  must_be_killed: true
+  patches:
+  - search: "p.kp_suite != classical and p.slot_derived_for == p.kp_suite and p.slot_suite == p.kp_suite"
+    replace: "true"
+
+- mutant_id: MUT-KP-SLOT-OWNER-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Allow any device to publish or modify any slot."
+  expected_violating_property: P-KP-SLOT-OWNER-01
+  expected_counterexample_class: "Foreign slot operation or publication accepted without feature permission"
+  must_be_killed: true
+  patches:
+  - search: "slotOwner == device or featureAllows"
+    replace: "true"
+
+- mutant_id: MUT-KP-LIFETIME-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Enforce the 2,595,600 publishing target as the validity limit instead of 7,261,200."
+  expected_violating_property: P-KP-LIFETIME-01
+  expected_counterexample_class: "Longer range within validity limit rejected"
+  must_be_killed: true
+  patches:
+  - search: "pure val MaxLifetime = 7261200"
+    replace: "pure val MaxLifetime = 2595600"
+
+- mutant_id: MUT-KP-REFRESH-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Skip weekly refresh publication for active slots."
+  expected_violating_property: P-KP-REFRESH-01
+  expected_counterexample_class: "Active slot weekly trigger does not publish"
+  must_be_killed: true
+  patches:
+  - search: "val published = slotActive and RefreshTriggers.contains(trigger)"
+    replace: "val published = slotActive and RefreshTriggers.contains(trigger) and trigger != \"weekly\""
+
+- mutant_id: MUT-KP-SUPERSEDED-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Never retain superseded unconsumed KeyPackage init_key within the grace window."
+  expected_violating_property: P-KP-SUPERSEDED-01
+  expected_counterexample_class: "Unconsumed superseded KeyPackage not retained before grace/not_after"
+  must_be_killed: true
+  patches:
+  - search: "val retained = not(x.consumed) and x.now < keepWindow"
+    replace: "val retained = false"
+
+- mutant_id: MUT-KP-INITKEY-NONLR-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Keep init_key after successful consumption of a non-last-resort KeyPackage."
+  expected_violating_property: P-KP-INITKEY-NONLR-01
+  expected_counterexample_class: "Non-last-resort init_key retained after successful Welcome"
+  must_be_killed: true
+  patches:
+  - search: "      if (w.welcome_success) (if (w.last_resort) (w.init_key_before and keepLastResort) else false)"
+    replace: "      if (w.welcome_success) (if (w.last_resort) (w.init_key_before and keepLastResort) else w.init_key_before)"
+
+- mutant_id: MUT-KP-INITKEY-LR-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Ignore grace and not_after deadlines for last-resort init_key retention."
+  expected_violating_property: P-KP-INITKEY-LR-01
+  expected_counterexample_class: "Last-resort init_key retained at or after deadline"
+  must_be_killed: true
+  patches:
+  - search: "val keepLastResort = w.last_resort and w.now < minDeadline"
+    replace: "val keepLastResort = w.last_resort"
+
+- mutant_id: MUT-KP-BOUNDS-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Let local retention policy extend the effective deletion deadline."
+  expected_violating_property: P-KP-BOUNDS-01
+  expected_counterexample_class: "Effective deadline exceeds grace_end or not_after"
+  must_be_killed: true
+  patches:
+  - search: "val effectiveDeadline = bound"
+    replace: "val effectiveDeadline = if (x.policy_extends) bound + 3600 else bound"
+
+- mutant_id: MUT-KP-SIGNEDOUT-KEY-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Signed-out device continues accepting Welcomes."
+  expected_violating_property: P-KP-SIGNEDOUT-KEY-01
+  expected_counterexample_class: "Signed-out key event reports accepting Welcomes"
+  must_be_killed: true
+  patches:
+  - search: "val acceptsWelcomesAfter = false"
+    replace: "val acceptsWelcomesAfter = true"
+
+- mutant_id: MUT-KP-EARLY-DELETE-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Disallow early deletion even after the device stops accepting the KeyPackage."
+  expected_violating_property: P-KP-EARLY-DELETE-01
+  expected_counterexample_class: "Early deletion denied when still_accepting is false"
+  must_be_killed: true
+  patches:
+  - search: "val permitted = not(x.still_accepting)"
+    replace: "val permitted = false"
+
+- mutant_id: MUT-KP-WELCOME-FAIL-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Rotate the KeyPackage even when Welcome processing fails."
+  expected_violating_property: P-KP-WELCOME-FAIL-01
+  expected_counterexample_class: "Failed Welcome reports rotation"
+  must_be_killed: true
+  patches:
+  - search: "val rotated = w.welcome_success"
+    replace: "val rotated = true"
+
+- mutant_id: MUT-KP-WELCOME-REPLACE-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Do not publish a fresh replacement after a successful Welcome."
+  expected_violating_property: P-KP-WELCOME-REPLACE-01
+  expected_counterexample_class: "Successful Welcome does not publish replacement"
+  must_be_killed: true
+  patches:
+  - search: "val replacementPublished = w.welcome_success"
+    replace: "val replacementPublished = false"
+
+- mutant_id: MUT-KP-MONITOR-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Republish with the same publication time instead of later than observed publications."
+  expected_violating_property: P-KP-MONITOR-01
+  expected_counterexample_class: "Foreign publication not outranked by republish time"
+  must_be_killed: true
+  patches:
+  - search: "val newTime = if (x.serves_other) x.max_other_time + 1 else x.max_other_time"
+    replace: "val newTime = x.max_other_time"
+
+- mutant_id: MUT-KP-DELETE-AHEAD-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Publish a new KeyPackage without a later timestamp after delete-ahead."
+  expected_violating_property: P-KP-DELETE-AHEAD-01
+  expected_counterexample_class: "Delete-ahead republish not later than observed publications"
+  must_be_killed: true
+  patches:
+  - search: "val newTime = if (x.own_slot) x.max_other_time + 1 else 0"
+    replace: "val newTime = x.max_other_time"
+
+- mutant_id: MUT-KP-EMPTY-SLOT-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Republish the latest KeyPackage again after finding an emptied slot."
+  expected_violating_property: P-KP-EMPTY-SLOT-01
+  expected_counterexample_class: "Emptied slot republishes the latest KeyPackage instead of a new one"
+  must_be_killed: true
+  patches:
+  - search: "val isLatestAgain = false"
+    replace: "val isLatestAgain = true"
+
+- mutant_id: MUT-KP-REPUBLISH-SECONDARY-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Do not refresh secondary slot publication times after primary whole-slot deletion."
+  expected_violating_property: P-KP-REPUBLISH-SECONDARY-01
+  expected_counterexample_class: "Secondary slots keep times at or before the deletion"
+  must_be_killed: true
+  patches:
+  - search: "x.before.keys().fold(Map(), (acc, id) => acc.put(id, x.delete_time + 1))"
+    replace: "x.before"
+
+- mutant_id: MUT-KP-SIGNOUT-SLOTS-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Delete foreign slots as well as own slots on sign-out."
+  expected_violating_property: P-KP-SIGNOUT-SLOTS-01
+  expected_counterexample_class: "Foreign slot deleted during sign-out"
+  must_be_killed: true
+  patches:
+  - search: "val deletedSlots = x.own_slots"
+    replace: "val deletedSlots = x.own_slots.union(x.foreign_slots)"
+
+- mutant_id: MUT-KP-STOP-SUITE-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Omit deleting the secondary slot and primary capability on intentional suite stop."
+  expected_violating_property: P-KP-STOP-SUITE-01
+  expected_counterexample_class: "Intentional suite stop does not delete slot or omit capability"
+  must_be_killed: true
+  patches:
+  - search: "val omit = x.remaining_signed_in and x.stopped_suite != classical"
+    replace: "val omit = false"
+
+- mutant_id: MUT-KP-SELECT-DEVICE-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Skip per-logical-device grouping before selection."
+  expected_violating_property: P-KP-SELECT-DEVICE-01
+  expected_counterexample_class: "Two selected KeyPackages belong to the same logical device"
+  must_be_killed: true
+  patches:
+  - search: "val perDeviceIds = bestByDevice.keys().fold(Set(), (acc, d) => acc.union(Set(bestByDevice.get(d))))"
+    replace: "val perDeviceIds = selectableIds"
+
+- mutant_id: MUT-KP-SELECT-VALIDATE-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Drop transport-deletion and primary-slot-deletion checks before selection."
+  expected_violating_property: P-KP-SELECT-VALIDATE-01
+  expected_counterexample_class: "Deleted candidate selected"
+  must_be_killed: true
+  patches:
+  - search: "not(c.transport_deleted) and\n    not(c.slot_primary_deleted)"
+    replace: "true"
+
+- mutant_id: MUT-KP-ADD-RECEIVER-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Skip receiver candidate checks on Add when it would have been excluded from selection."
+  expected_violating_property: P-KP-ADD-RECEIVER-01
+  expected_counterexample_class: "Invalid candidate accepted on authenticated Add with would_exclude true"
+  must_be_killed: true
+  patches:
+  - search: "val accepted = candidateSelectable(candidate, required, suite, selectionTime)"
+    replace: "val accepted = if (wouldExclude) true else candidateSelectable(candidate, required, suite, selectionTime)"
+
+- mutant_id: MUT-KP-REQ-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Ignore creator_required during founding selection."
+  expected_violating_property: P-KP-REQ-01
+  expected_counterexample_class: "Founding selection uses group_required instead of creator_required"
+  must_be_killed: true
+  patches:
+  - search: "val reqBase = if (scenario.founding) scenario.creator_required else scenario.group_required"
+    replace: "val reqBase = scenario.group_required"
+
+- mutant_id: MUT-KP-COMPAT-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Drop candidate compatibility checks."
+  expected_violating_property: P-KP-COMPAT-01
+  expected_counterexample_class: "Incompatible candidate selected"
+  must_be_killed: true
+  patches:
+  - search: "c.suite == suite and req.subseteq(c.advertised_components)"
+    replace: "true"
+
+- mutant_id: MUT-KP-VALIDITY-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Drop credential identity validity check for selection candidates."
+  expected_violating_property: P-KP-VALIDITY-01
+  expected_counterexample_class: "Selected candidate with invalid credential"
+  must_be_killed: true
+  patches:
+  - search: "    c.credential_valid,"
+    replace: "    true,"
+
+- mutant_id: MUT-KP-SELECT-ALL-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Select only the highest-ranked fresh candidate instead of every fresh per-device candidate."
+  expected_violating_property: P-KP-SELECT-ALL-01
+  expected_counterexample_class: "Fresh per-device candidate set not fully selected"
+  must_be_killed: true
+  patches:
+  - search: "val freshSelection = topN(freshIds, candidates, MaxSelectedPerAccount)"
+    replace: "val freshSelection = topN(freshIds, candidates, 1)"
+
+- mutant_id: MUT-KP-SELECT-LIMIT-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Raise the per-account selection limit to 21."
+  expected_violating_property: P-KP-SELECT-LIMIT-01
+  expected_counterexample_class: "More than 20 fresh KeyPackages selected for one account"
+  must_be_killed: true
+  patches:
+  - search: "pure val MaxSelectedPerAccount = 20"
+    replace: "pure val MaxSelectedPerAccount = 21"
+
+- mutant_id: MUT-KP-SELECT-FALLBACK-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Select all stale per-device candidates instead of the single highest-ranked fallback."
+  expected_violating_property: P-KP-SELECT-FALLBACK-01
+  expected_counterexample_class: "Stale fallback selects more than one KeyPackage"
+  must_be_killed: true
+  patches:
+  - search: "else if (perDeviceIds.size() > 0) Set(staleBest)"
+    replace: "else if (perDeviceIds.size() > 0) perDeviceIds"
+
+- mutant_id: MUT-KP-REJECT-01
+  target_model: protocol/keypackages.qnt
+  mutation: "Drop the transport publication encoding validity check on published KeyPackages."
+  expected_violating_property: P-KP-REJECT-01
+  expected_counterexample_class: "Published KeyPackage with invalid encoding accepted"
+  must_be_killed: true
+  patches:
+  - search: "p.encoding_valid,"
+    replace: "true,"
