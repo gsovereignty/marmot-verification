@@ -380,3 +380,210 @@ mutants:
   patches:
   - search: "else if (a.score != b.score) a.score > b.score"
     replace: "else if (false) a.score > b.score"
+- mutant_id: MUT-GS-CANON-01
+  target_model: protocol/group_state.qnt
+  mutation: "Make the new canonical state visible alongside the previous visible state."
+  expected_violating_property: P-GS-CANON-01
+  expected_counterexample_class: "Visible canonical-state set has more than one member after a canonical update"
+  must_be_killed: true
+  patches:
+  - search: "      .with(\"visible\", Set(nid))"
+    replace: "      .with(\"visible\", st.visible.union(Set(nid)))"
+- mutant_id: MUT-GS-STABLE-01
+  target_model: protocol/group_state.qnt
+  mutation: "Classify normal Stable-at-Settled inbound as retained instead of applied."
+  expected_violating_property: P-GS-STABLE-01
+  expected_counterexample_class: "Stable at Settled inbound event outcome becomes retained"
+  must_be_killed: true
+  patches:
+  - search: "      if (s.lifecycle == Stable and s.convergence == Settled) \"applied\""
+    replace: "      if (s.lifecycle == Stable and s.convergence == Settled) \"retained\""
+- mutant_id: MUT-GS-COMMIT-01
+  target_model: protocol/group_state.qnt
+  mutation: "Accept local commit requests in PendingPublish, Merging, Recovering and Unrecoverable."
+  expected_violating_property: P-GS-COMMIT-01
+  expected_counterexample_class: "Non-Stable commit request outcome becomes prepared"
+  must_be_killed: true
+  patches:
+  - search: "      else if (s.lifecycle == Stable and s.convergence != Settled)\n        if (mode == \"queue\") \"queued\" else \"rejected\"\n      else \"rejected\""
+    replace: "      else if (s.lifecycle == Stable and s.convergence != Settled)\n        if (mode == \"queue\") \"queued\" else \"rejected\"\n      else \"prepared\""
+- mutant_id: MUT-GS-OUTBOUND-01
+  target_model: protocol/group_state.qnt
+  mutation: "Allow app payload preparation in Stable regardless of convergence status."
+  expected_violating_property: P-GS-OUTBOUND-01
+  expected_counterexample_class: "App intent prepared while convergence status is Syncing"
+  must_be_killed: true
+  patches:
+  - search: "  pure def appPreparable(st: GSState): bool =\n    (st.lifecycle == Stable and st.convergence == Settled) or"
+    replace: "  pure def appPreparable(st: GSState): bool =\n    (st.lifecycle == Stable) or"
+- mutant_id: MUT-GS-RETAIN-01
+  target_model: protocol/group_state.qnt
+  mutation: "Retain inbound in terminal Disbanded/Reinitialized instead of rejecting it."
+  expected_violating_property: P-GS-RETAIN-01
+  expected_counterexample_class: "Terminal inbound event outcome becomes retained"
+  must_be_killed: true
+  patches:
+  - search: "      else if (isTerminal(s.lifecycle)) \"rejected\""
+    replace: "      else if (isTerminal(s.lifecycle)) \"retained\""
+- mutant_id: MUT-GS-RECOVER-01
+  target_model: protocol/group_state.qnt
+  mutation: "Deliver app payloads while Recovering instead of holding them."
+  expected_violating_property: P-GS-RECOVER-01
+  expected_counterexample_class: "Delivery event in Recovering records delivered"
+  must_be_killed: true
+  patches:
+  - search: "      else if (s.lifecycle == Recovering) \"held\""
+    replace: "      else if (s.lifecycle == Recovering) \"delivered\""
+- mutant_id: MUT-GS-TERM-01
+  target_model: protocol/group_state.qnt
+  mutation: "Retain inbound traffic at Disbanded instead of rejecting it."
+  expected_violating_property: P-GS-TERM-01
+  expected_counterexample_class: "Disbanded inbound event outcome becomes retained"
+  must_be_killed: true
+  patches:
+  - search: "      else if (isTerminal(s.lifecycle)) \"rejected\""
+    replace: "      else if (isTerminal(s.lifecycle)) \"retained\""
+- mutant_id: MUT-GS-REINIT-01
+  target_model: protocol/group_state.qnt
+  mutation: "Keep resumption_psk_secret present after G_new is installed."
+  expected_violating_property: P-GS-REINIT-01
+  expected_counterexample_class: "Reinitialized group still has psk_present true after install"
+  must_be_killed: true
+  patches:
+  - search: "      s' = s.with(\"gnew_installed\", true).with(\"psk_present\", false)"
+    replace: "      s' = s.with(\"gnew_installed\", true).with(\"psk_present\", true)"
+- mutant_id: MUT-GS-UNREC-01
+  target_model: protocol/group_state.qnt
+  mutation: "Leave Unrecoverable by choosing the current local state without a verified repair path."
+  expected_violating_property: P-GS-UNREC-01
+  expected_counterexample_class: "Unrecoverable to Stable transition cause is local_current_state"
+  must_be_killed: true
+  patches:
+  - search: "      s' = setStatus(moved(s, Stable, \"repair\"), Settled)"
+    replace: "      s' = setStatus(moved(s, Stable, \"local_current_state\"), Settled)"
+- mutant_id: MUT-GS-ABANDON-01
+  target_model: protocol/group_state.qnt
+  mutation: "Abandon a frozen batch even without the all-input restart exception."
+  expected_violating_property: P-GS-ABANDON-01
+  expected_counterexample_class: "Abandon event records abandoned true while all_input is false"
+  must_be_killed: true
+  patches:
+  - search: "    val event = { batch: s.frozen_batch, all_input: s.all_input_restart, abandoned: s.all_input_restart }"
+    replace: "    val event = { batch: s.frozen_batch, all_input: s.all_input_restart, abandoned: true }"
+- mutant_id: MUT-GS-CONVSTATUS-01
+  target_model: protocol/group_state.qnt
+  mutation: "Infer transport synchronization when convergence reaches Settled."
+  expected_violating_property: P-GS-CONVSTATUS-01
+  expected_counterexample_class: "Status transition to Settled records sync_after true while sync_before false"
+  must_be_killed: true
+  patches:
+  - search: "        sync_before: st.transport_synced, sync_after: st.transport_synced"
+    replace: "        sync_before: st.transport_synced, sync_after: (ns == Settled or st.transport_synced)"
+- mutant_id: MUT-GS-STAGED-01
+  target_model: protocol/group_state.qnt
+  mutation: "Reuse a stale staged commit after the canonical epoch changed."
+  expected_violating_property: P-GS-STAGED-01
+  expected_counterexample_class: "Staged reuse event accepted while staged_epoch differs from canonical_epoch"
+  must_be_killed: true
+  patches:
+  - search: "    val outcome = if (s.staged_epoch == s.canonical_epoch) \"accepted\" else \"rejected\""
+    replace: "    val outcome = \"accepted\""
+- mutant_id: MUT-SETUP-FEATURES-01
+  target_model: protocol/group_setup.qnt
+  mutation: "Skip the initial-member feature compatibility check at creation."
+  expected_violating_property: P-SETUP-FEATURES-01
+  expected_counterexample_class: "Creation accepted with unsupported required feature"
+  must_be_killed: true
+  patches:
+  - search: "      else if (not(featuresOkRule(cfg, excluded))) \"feature_unsupported\""
+    replace: "      else if (false) \"feature_unsupported\""
+- mutant_id: MUT-SETUP-AUTHSTATE-01
+  target_model: protocol/group_setup.qnt
+  mutation: "Treat local UI preferences as authenticated group settings."
+  expected_violating_property: P-SETUP-AUTHSTATE-01
+  expected_counterexample_class: "local_ui_preference setting event accepted"
+  must_be_killed: true
+  patches:
+  - search: "    val accepted = source == \"authenticated_group_state\""
+    replace: "    val accepted = source != \"observed_delivery\""
+- mutant_id: MUT-SETUP-CONTEXT-01
+  target_model: protocol/group_setup.qnt
+  mutation: "Omit admin-policy from the creation GroupContext app_data_dictionary."
+  expected_violating_property: P-SETUP-CONTEXT-01
+  expected_counterexample_class: "Accepted creation dictionary lacks admin-policy"
+  must_be_killed: true
+  patches:
+  - search: "  pure def dictionaryRule(cfg: Creation): Set[str] =\n    Set(AdminPolicy, LifecycleComponent)"
+    replace: "  pure def dictionaryRule(cfg: Creation): Set[str] =\n    Set(LifecycleComponent)"
+- mutant_id: MUT-SETUP-PROOF-PREF-01
+  target_model: protocol/group_setup.qnt
+  mutation: "Always require v2 account proof instead of preferring v3."
+  expected_violating_property: P-SETUP-PROOF-PREF-01
+  expected_counterexample_class: "v3-capable creation requires v2 account proof"
+  must_be_killed: true
+  patches:
+  - search: "    if (v3PreferredRule(cfg, excluded)) Set(AccountProofV3) else Set(AccountProofV2)"
+    replace: "    Set(AccountProofV2)"
+- mutant_id: MUT-SETUP-LIFECYCLE-01
+  target_model: protocol/group_setup.qnt
+  mutation: "Record the lifecycle component flag false for new groups."
+  expected_violating_property: P-SETUP-LIFECYCLE-01
+  expected_counterexample_class: "Accepted creation lifecycle_component flag false"
+  must_be_killed: true
+  patches:
+  - search: "    val lcComp = true"
+    replace: "    val lcComp = false"
+- mutant_id: MUT-SETUP-DEVICES-01
+  target_model: protocol/group_setup.qnt
+  mutation: "Accept a confirmed device-link Welcome that omits the account-devices requirement."
+  expected_violating_property: P-SETUP-DEVICES-01
+  expected_counterexample_class: "Confirmed device-link omission Welcome outcome accepted"
+  must_be_killed: true
+  patches:
+  - search: "      if (confirmedLink and not(hasDevices)) \"rejected\""
+    replace: "      if (confirmedLink and not(hasDevices)) \"accepted\""
+- mutant_id: MUT-SETUP-LIFETIME-01
+  target_model: protocol/group_setup.qnt
+  mutation: "Accept an app_components change that drops required v3 account proof."
+  expected_violating_property: P-SETUP-LIFETIME-01
+  expected_counterexample_class: "Update dropping 0x8011 accepted and applied"
+  must_be_killed: true
+  patches:
+  - search: "      if (changeId == 1) \"rejected\""
+    replace: "      if (changeId == 1) \"accepted\""
+- mutant_id: MUT-SETUP-ADMIN-01
+  target_model: protocol/group_setup.qnt
+  mutation: "Allow a non-admin to commit a component settings update."
+  expected_violating_property: P-SETUP-ADMIN-01
+  expected_counterexample_class: "component_setting_update accepted with actor_is_admin false"
+  must_be_killed: true
+  patches:
+  - search: "      if (kind == \"component_setting_update\")\n        if (isAdmin) \"accepted\" else \"rejected\""
+    replace: "      if (kind == \"component_setting_update\")\n        \"accepted\""
+- mutant_id: MUT-SETUP-CIPHER-01
+  target_model: protocol/group_setup.qnt
+  mutation: "Choose the lowest-preference covering ciphersuite instead of the highest."
+  expected_violating_property: P-SETUP-CIPHER-01
+  expected_counterexample_class: "Founding creation selects 0x0001 despite higher-preference covering suite"
+  must_be_killed: true
+  patches:
+  - search: "      else covering.fold(Suite0001, (acc, su) => if (suiteRank(su) > suiteRank(acc)) su else acc)"
+    replace: "      else covering.fold(Suite0001, (acc, su) => if (suiteRank(su) < suiteRank(acc)) su else acc)"
+- mutant_id: MUT-SETUP-COMPONENTS-01
+  target_model: protocol/group_setup.qnt
+  mutation: "Omit avatar-url component when the group uses a plain URL avatar."
+  expected_violating_property: P-SETUP-COMPONENTS-01
+  expected_counterexample_class: "Accepted URL-avatar creation omits 0x8007"
+  must_be_killed: true
+  patches:
+  - search: "    else if (cfg.image_kind == \"url\") Set(AvatarUrl)"
+    replace: "    else if (cfg.image_kind == \"url\") Set()"
+- mutant_id: MUT-SETUP-REQCAP-01
+  target_model: protocol/group_setup.qnt
+  mutation: "Allow a non-admin to send a standalone required-capability proposal."
+  expected_violating_property: P-SETUP-REQCAP-01
+  expected_counterexample_class: "Proposal accepted with actor_is_admin false"
+  must_be_killed: true
+  patches:
+  - search: "      if (stage == \"proposal\") if (isAdmin) \"accepted\" else \"rejected\""
+    replace: "      if (stage == \"proposal\") \"accepted\""

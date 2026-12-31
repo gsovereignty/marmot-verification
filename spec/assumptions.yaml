@@ -65,3 +65,13 @@ assumptions:
     scope: "Hermetic verify mode and evidence bundles."
     justification: "Reproducibility acceptance requires rejecting dirty trees and altered inputs."
     owner: verification-maintainer
+  - assumption_id: A-GROUP-STATE
+    description: "Group lifecycle states, convergence status values, timing, delivery and adversarial candidate arrival are abstracted as a small finite event model; candidate and pending states are held separately from the single visible canonical state."
+    scope: "Group-state lifecycle, convergence-status gating, retained inbound, unrecoverable repair, frozen-batch and staged-commit properties; bounded simulation only."
+    justification: "The abstraction keeps every legal transition, prohibition and legal convergence-status combination of protocol-core/group-state.md L66-L235; it does not model byte encodings or transport timing."
+    owner: spec-model-author
+  - assumption_id: A-GROUP-SETUP
+    description: "Group creation is exercised over finite feature, invitee, ciphersuite and proof configurations; component sets, member leaves, admins and Welcome/update events are symbolic; byte formats are abstracted."
+    scope: "Group construction, ciphersuite/proof/component selection, admin policy, required-capability and device-link Welcome properties; bounded simulation only."
+    justification: "The finite configurations exercise each rule branch in protocol-core/group-setup.md L25-L155 without claiming exhaustive byte-level encoding conformance."
+    owner: spec-model-author

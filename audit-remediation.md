@@ -405,3 +405,63 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
   options table field) were not extracted as obligation records.
 - Java/Lean/Tamarin subprocesses still have only advisory proxy poisoning; OS-level
   network isolation is not implemented.
+
+## Phase 3 — complete the models (2026-12-31)
+
+### Work item 1: group-state and group-setup
+
+**Changes**
+
+- Added `protocol/group_state.qnt`, an event-level model of `protocol-core/group-state.md`
+  (lifecycle states, convergence status, canonical/candidate/pending state, staged commits,
+  retained inbound, delivery outcomes, recovery recovery paths, terminal Disbanded/
+  Reinitialized state, Unrecoverable repair paths, frozen-batch abandonment, branch selection,
+  local commit/app queuing, transport observation and ReInit install).
+- Added `properties/group_state_properties.qnt` with 12 properties
+  (`P-GS-CANON-01`, `P-GS-STABLE-01`, `P-GS-COMMIT-01`, `P-GS-OUTBOUND-01`, `P-GS-RETAIN-01`,
+  `P-GS-RECOVER-01`, `P-GS-TERM-01`, `P-GS-REINIT-01`, `P-GS-UNREC-01`, `P-GS-ABANDON-01`,
+  `P-GS-CONVSTATUS-01`, `P-GS-STAGED-01`) and matching non-vacuity predicates, witnesses,
+  mutants, assumptions and bounds entry.
+- Added `protocol/group_setup.qnt`, an I/O event model of `protocol-core/group-setup.md`
+  (creation configurations, component/feature gating, cipher-suite selection, admin policy,
+  account-identity proof preference, lifecycle/device components, creation-flow updates,
+  required-capability changes, Welcome processing and setting sources).
+- Added `properties/group_setup_properties.qnt` with 11 properties
+  (`P-SETUP-FEATURES-01`, `P-SETUP-AUTHSTATE-01`, `P-SETUP-CONTEXT-01`, `P-SETUP-PROOF-PREF-01`,
+  `P-SETUP-LIFECYCLE-01`, `P-SETUP-DEVICES-01`, `P-SETUP-LIFETIME-01`, `P-SETUP-ADMIN-01`,
+  `P-SETUP-CIPHER-01`, `P-SETUP-COMPONENTS-01`, `P-SETUP-REQCAP-01`) with independent
+  expected-selection helpers in the property module, non-vacuity predicates, witnesses, mutants,
+  assumptions and bounds entry.
+- Added assumptions `A-GROUP-STATE` and `A-GROUP-SETUP` with upstream citations in
+  `spec/assumptions.yaml`; added `group_state` and `group_setup` entries to
+  `tla/cfg/bounds.yaml` and regenerated `tla/generated/group_state.tla` and
+  `tla/generated/group_setup.tla`.
+- Attached all 59 `verified` obligations of `protocol-core/group-state.md` (21) and
+  `protocol-core/group-setup.md` (38) to the new properties in `spec/obligations-triage.yaml`;
+  regenerated `spec/obligations.yaml`, `spec/properties.yaml` ownership and `spec/claims.yaml`.
+- Added 23 mutants (`MUT-GS-*`, `MUT-SETUP-*`) to `spec/mutant-targets.yaml`.
+
+**Validation state**
+
+- `quint typecheck` passed for both new models and property modules; all 23 witness runs pass.
+- `generate_spec_artifacts.py --check`: ok; verified obligations 665, owned by property 97
+  (was 38; +59), normative uncovered 0.
+- `property_checks.py --json`: ok, 0 errors (66 properties, 62 active, 65 mutants,
+  35 negative controls). `validate_bounds.py --json`: ok, 16 models, 63 mapped properties,
+  constants cross-checked (`group_state`: 7/4/3, `group_setup`: 3/4).
+- `model_typecheck.py --json`: 29/29 modules passed. `generate_tla.py --write/--check`:
+  16/16 generated, no drift. `generate_scenarios.py --check` and
+  `generate_regressions.py --check`: no drift.
+- `mutation_gate.py --json --jobs 8 --timeout 60`: 65/65 killed (63 property mutants +
+  2 model-repair controls), 0 survived, 0 invalid.
+- `invariant_checks.py --json --jobs 8`: ok, 63 property results (61 passed, 2 expected
+  falsified: `P-CONV-DEPTH-01`, `P-CONV-PART-01`), 0 unexpected violations, 0 expected-outcome
+  mismatches. Every new non-vacuity predicate was additionally checked on seeds 7, 11 and
+  20261231 individually (246 predicate/seed runs, 0 unreached).
+
+**Not done in this work item**
+
+- 568 `verified` normative obligations still have no owning property (Phase 3 continues with
+  key-packages/identity/authorization-proofs, then the remaining ordered areas).
+- Phase 4 evidence classes, Phase 5 security claims, Phase 6 real-implementation conformance,
+  and Phase 9 human sign-off remain pending.

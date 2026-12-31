@@ -256,6 +256,61 @@ models:
     - P-AGENT-TAG-01
     abstraction_soundness_note: Agents-in-chats tag/key/settings transition abstraction over bounded accounts and
       chat settings.
+  group_state:
+    slice: M2
+    model: protocol/group_state.qnt
+    generated_tla: tla/generated/group_state.tla
+    checker: quint-bounded-simulation
+    constants:
+      lifecycle_states: 7
+      ConvergenceStatuses: 4
+      RepairPaths: 3
+    bounds:
+      max_samples: 2000
+      max_steps: 20
+    timeout_ms: 120000
+    property_ids:
+    - P-GS-ABANDON-01
+    - P-GS-CANON-01
+    - P-GS-COMMIT-01
+    - P-GS-CONVSTATUS-01
+    - P-GS-OUTBOUND-01
+    - P-GS-RECOVER-01
+    - P-GS-REINIT-01
+    - P-GS-RETAIN-01
+    - P-GS-STABLE-01
+    - P-GS-STAGED-01
+    - P-GS-TERM-01
+    - P-GS-UNREC-01
+    abstraction_soundness_note: Event-level abstraction of the seven lifecycle states, convergence status couplings,
+      canonical visibility, retained inbound, unrecoverable repair paths and staged-commit reuse; bounded simulation
+      only, no byte encoding or timing claim.
+  group_setup:
+    slice: M1
+    model: protocol/group_setup.qnt
+    generated_tla: tla/generated/group_setup.tla
+    checker: quint-bounded-simulation
+    constants:
+      CipherSuites: 3
+      SettingSources: 4
+    bounds:
+      max_samples: 2000
+      max_steps: 20
+    timeout_ms: 120000
+    property_ids:
+    - P-SETUP-ADMIN-01
+    - P-SETUP-AUTHSTATE-01
+    - P-SETUP-CIPHER-01
+    - P-SETUP-COMPONENTS-01
+    - P-SETUP-CONTEXT-01
+    - P-SETUP-DEVICES-01
+    - P-SETUP-FEATURES-01
+    - P-SETUP-LIFECYCLE-01
+    - P-SETUP-LIFETIME-01
+    - P-SETUP-PROOF-PREF-01
+    - P-SETUP-REQCAP-01
+    abstraction_soundness_note: Finite creation and update configuration abstraction over suites, invitee KP
+      suites, proof availability, feature sets, components and admin/config event logs; bounded simulation only.
 retired_legacy_modelchecking:
   status: retired-not-evidence
   evidence_claimed: false

@@ -1511,3 +1511,999 @@ properties:
   status: active
   owner: adapter-owner
   reviewer: independent-evaluator
+- property_id: P-GS-CANON-01
+  title: Only one canonical group state is visible; candidate and pending states stay hidden
+  kind: safety
+  statement_formal: At every reachable state the visible canonical-state set has exactly one member matching canonical_id;
+    held candidate states and a pending local commit are not visible as canonical state, and recorded canonical epoch history
+    never exceeds the current canonical epoch (group-state.md L5-L6).
+  owning_obligation_ids:
+  - protocol-core/group-state.md#group-state@L5-L6/1
+  model: protocol/group_state.qnt
+  property_module: properties/group_state_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_GS_CANON_01
+  nonvacuity_predicate: NV_P_GS_CANON_01
+  witness_run: PropertyWitness_P_GS_CANON_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - states
+    - canonical_state
+    - candidates
+    - pending_states
+    - schedules
+    scope: witness
+  assumptions:
+  - A-GROUP-STATE
+  negative_control: MUT-GS-CANON-01
+  expected_falsification: A pending or candidate state becomes visible alongside the canonical state.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      lifecycle_states: 7
+      ConvergenceStatuses: 4
+      RepairPaths: 3
+    soundness_note: Event-level abstraction over canonical visibility; byte encodings and storage are dropped, bounded simulation
+      only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-GS-STABLE-01
+  title: Stable at Settled permits normal inbound processing and outbound work
+  kind: safety
+  statement_formal: Inbound events recorded at Stable with convergence Settled classify as applied, commit/app intent events
+    recorded at Stable with Settled prepare, and emitted app payloads at that point are delivered (group-state.md L12).
+  owning_obligation_ids:
+  - protocol-core/group-state.md#lifecycle-states@L12-L12/1
+  model: protocol/group_state.qnt
+  property_module: properties/group_state_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_GS_STABLE_01
+  nonvacuity_predicate: NV_P_GS_STABLE_01
+  witness_run: PropertyWitness_P_GS_STABLE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - states
+    - inbound_events
+    - outbound_events
+    - delivery_events
+    - schedules
+    scope: witness
+  assumptions:
+  - A-GROUP-STATE
+  negative_control: MUT-GS-STABLE-01
+  expected_falsification: Stable at Settled does not process inbound or prepare normal outbound work.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      lifecycle_states: 7
+      ConvergenceStatuses: 4
+      RepairPaths: 3
+    soundness_note: Event-level abstraction over Stable normal traffic; encryption and MLS application are dropped, bounded
+      simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-GS-COMMIT-01
+  title: Local group-state commit is prepared only in Stable and rejected in the other lifecycle states
+  kind: safety
+  statement_formal: Every commit event with outcome prepared has state Stable and status Settled; events in PendingPublish,
+    Merging, Recovering, Unrecoverable, Disbanded or Reinitialized are rejected; queued commits happen only in Stable outside
+    Settled; and the local_commit_prepared transition is Stable -> PendingPublish (group-state.md L34, L120-L121).
+  owning_obligation_ids:
+  - protocol-core/group-state.md#legal-transitions@L120-L121/1
+  - protocol-core/group-state.md#lifecycle-states@L34-L34/3
+  model: protocol/group_state.qnt
+  property_module: properties/group_state_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_GS_COMMIT_01
+  nonvacuity_predicate: NV_P_GS_COMMIT_01
+  nonvacuity_predicates:
+  - NV_P_GS_COMMIT_01
+  - NV_P_GS_COMMIT_01_MERGING
+  - NV_P_GS_COMMIT_01_RECOVERING
+  - NV_P_GS_COMMIT_01_UNRECOVERABLE
+  witness_run: PropertyWitness_P_GS_COMMIT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - states
+    - local_intents
+    - commit_events
+    - transitions
+    - schedules
+    scope: witness
+  assumptions:
+  - A-GROUP-STATE
+  negative_control: MUT-GS-COMMIT-01
+  expected_falsification: A local commit is prepared while PendingPublish, Merging, Recovering or Unrecoverable.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      lifecycle_states: 7
+      ConvergenceStatuses: 4
+      RepairPaths: 3
+    soundness_note: Event-level commit intent abstraction; the publish lifecycle is represented by its states, bounded simulation
+      only.
+    nonvacuity_scope: Each listed non-vacuity predicate is reached under bounded simulation on every declared seed.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-GS-OUTBOUND-01
+  title: Unresolved convergence blocks group-state changes and app-payload encryption
+  kind: safety
+  statement_formal: No commit or app-payload intent with prepared outcome occurs while convergence status is Syncing, Resolving
+    or Blocked; events at those statuses are queued or rejected, and prepared intents appear only at Settled (group-state.md
+    L34-L35, L212-L214).
+  owning_obligation_ids:
+  - protocol-core/group-state.md#lifecycle-states@L34-L35/4
+  - protocol-core/group-state.md#local-actions-during-convergence@L212-L213/1
+  - protocol-core/group-state.md#local-actions-during-convergence@L213-L214/2
+  model: protocol/group_state.qnt
+  property_module: properties/group_state_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_GS_OUTBOUND_01
+  nonvacuity_predicate: NV_P_GS_OUTBOUND_01
+  witness_run: PropertyWitness_P_GS_OUTBOUND_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - states
+    - convergence_status
+    - local_intents
+    - outbound_events
+    - schedules
+    scope: witness
+  assumptions:
+  - A-GROUP-STATE
+  negative_control: MUT-GS-OUTBOUND-01
+  expected_falsification: An outbound app payload or commit is prepared during Syncing, Resolving or Blocked.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      lifecycle_states: 7
+      ConvergenceStatuses: 4
+      RepairPaths: 3
+    soundness_note: Convergence status and intent-outcome abstraction; encryption against canonical state is modeled as a
+      gating outcome, bounded simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-GS-RETAIN-01
+  title: Inbound retention by lifecycle state, non-application while pending or unrecoverable, and terminal rejection
+  kind: safety
+  statement_formal: Inbound messages are applied linearly or after repair only in Stable at Settled; in PendingPublish, Merging
+    and Unrecoverable they are only retained and never applied; in Disbanded and Reinitialized they are rejected and not retained
+    (group-state.md L128-L135, L121-L122).
+  owning_obligation_ids:
+  - protocol-core/group-state.md#legal-transitions@L128-L128/2
+  - protocol-core/group-state.md#legal-transitions@L131-L131/3
+  - protocol-core/group-state.md#legal-transitions@L134-L135/4
+  model: protocol/group_state.qnt
+  property_module: properties/group_state_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_GS_RETAIN_01
+  nonvacuity_predicate: NV_P_GS_RETAIN_01
+  nonvacuity_predicates:
+  - NV_P_GS_RETAIN_01
+  - NV_P_GS_RETAIN_01_MERGING
+  - NV_P_GS_RETAIN_01_UNRECOVERABLE
+  - NV_P_GS_RETAIN_01_APPLIED
+  - NV_P_GS_RETAIN_01_REJECTED
+  witness_run: PropertyWitness_P_GS_RETAIN_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - states
+    - inbound_messages
+    - retained_input
+    - inbound_events
+    - schedules
+    scope: witness
+  assumptions:
+  - A-GROUP-STATE
+  negative_control: MUT-GS-RETAIN-01
+  expected_falsification: Retained inbound is applied during PendingPublish, Merging or Unrecoverable, or a terminal state
+    retains inbound.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      lifecycle_states: 7
+      ConvergenceStatuses: 4
+      RepairPaths: 3
+    soundness_note: Message identity abstraction; message bytes and MLS processing are dropped while retention/application
+      classification is preserved, bounded simulation only.
+    nonvacuity_scope: Each listed non-vacuity predicate is reached under bounded simulation on every declared seed.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-GS-RECOVER-01
+  title: Recovering replays retained input as candidate material without releasing outbound or delivered payloads
+  kind: safety
+  statement_formal: Replay events occur only in Recovering and only as candidate material; Recovering transitions stay within
+    the legal recovery edges; canonical state changes only at branch application; no prepared outbound or delivered app payload
+    is emitted while Recovering, and delivery occurs only in Stable at Settled (group-state.md L140-L142).
+  owning_obligation_ids:
+  - protocol-core/group-state.md#legal-transitions@L140-L141/5
+  - protocol-core/group-state.md#legal-transitions@L141-L142/6
+  model: protocol/group_state.qnt
+  property_module: properties/group_state_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_GS_RECOVER_01
+  nonvacuity_predicate: NV_P_GS_RECOVER_01
+  nonvacuity_predicates:
+  - NV_P_GS_RECOVER_01
+  - NV_P_GS_RECOVER_01_HELD
+  - NV_P_GS_RECOVER_01_BRANCH
+  - NV_P_GS_RECOVER_01_DELIVERED
+  witness_run: PropertyWitness_P_GS_RECOVER_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - states
+    - candidate_branches
+    - retained_input
+    - delivery_events
+    - schedules
+    scope: witness
+  assumptions:
+  - A-GROUP-STATE
+  negative_control: MUT-GS-RECOVER-01
+  expected_falsification: Recovering releases outbound work or emits a delivered app payload before returning to Stable.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      lifecycle_states: 7
+      ConvergenceStatuses: 4
+      RepairPaths: 3
+    soundness_note: Branch-selection and delivery event abstraction; candidate scoring internals are collapsed to selection
+      events, bounded simulation only.
+    nonvacuity_scope: Each listed non-vacuity predicate is reached under bounded simulation on every declared seed.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-GS-TERM-01
+  title: Disbanded rejects all local and inbound traffic and terminal states have no outgoing transition
+  kind: safety
+  statement_formal: No recorded transition starts in Disbanded or Reinitialized; inbound, local commit, app payload and delivery
+    events recorded in Disbanded are rejected; a Disbanded group is Settled with no candidates (group-state.md L121-L122).
+  owning_obligation_ids:
+  - protocol-core/group-state.md#legal-transitions@L121-L122/7
+  model: protocol/group_state.qnt
+  property_module: properties/group_state_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_GS_TERM_01
+  nonvacuity_predicate: NV_P_GS_TERM_01
+  witness_run: PropertyWitness_P_GS_TERM_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - states
+    - terminal_traffic
+    - transitions
+    - schedules
+    scope: witness
+  assumptions:
+  - A-GROUP-STATE
+  negative_control: MUT-GS-TERM-01
+  expected_falsification: Disbanded accepts or retains traffic or has an outgoing transition.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      lifecycle_states: 7
+      ConvergenceStatuses: 4
+      RepairPaths: 3
+    soundness_note: Terminal state abstraction; the disband Commit bytes and presentation are dropped, bounded simulation
+      only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-GS-REINIT-01
+  title: Reinitialized predecessor rejects old-group traffic, preserves history and erases the resumption PSK on G_new install
+  kind: safety
+  statement_formal: In Reinitialized the group is Settled with canonical_epoch at terminal_epoch, retains ReInitInfo, keeps
+    history read-only, rejects inbound/commit/app/delivery traffic on G_old, has no outgoing transition, and has no resumption
+    PSK installed once G_new is installed while holding it before that point (group-state.md L122-L126).
+  owning_obligation_ids:
+  - protocol-core/group-state.md#legal-transitions@L122-L126/8
+  model: protocol/group_state.qnt
+  property_module: properties/group_state_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_GS_REINIT_01
+  nonvacuity_predicate: NV_P_GS_REINIT_01
+  witness_run: PropertyWitness_P_GS_REINIT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - states
+    - reinit_successor
+    - outbound_traffic
+    - install_events
+    - schedules
+    scope: witness
+  assumptions:
+  - A-GROUP-STATE
+  negative_control: MUT-GS-REINIT-01
+  expected_falsification: A Reinitialized predecessor accepts old-group traffic or fails to erase resumption_psk_secret when
+    G_new is installed.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      lifecycle_states: 7
+      ConvergenceStatuses: 4
+      RepairPaths: 3
+    soundness_note: Lifecycle and secret-presence abstraction; PSK bytes and ReInitInfo encoding are dropped, bounded simulation
+      only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-GS-UNREC-01
+  title: Unrecoverable stops applying changes and exits only through a verified repair path
+  kind: safety
+  statement_formal: An Unrecoverable group is Blocked; it has no epoch change, rejects commit/app/delivery intent, retains
+    inbound without applying it, records only allowed repair paths (restore, rejoin, future), and leaves Unrecoverable only
+    to Stable with cause repair (group-state.md L26-L28, L158-L159, L166-L167).
+  owning_obligation_ids:
+  - protocol-core/group-state.md#lifecycle-states@L26-L28/2
+  - protocol-core/group-state.md#unrecoverable-cases@L158-L158/1
+  - protocol-core/group-state.md#unrecoverable-cases@L158-L159/2
+  - protocol-core/group-state.md#unrecoverable-cases@L166-L167/4
+  model: protocol/group_state.qnt
+  property_module: properties/group_state_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_GS_UNREC_01
+  nonvacuity_predicate: NV_P_GS_UNREC_01
+  witness_run: PropertyWitness_P_GS_UNREC_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - states
+    - unrecoverable_material
+    - repair_paths
+    - inbound_messages
+    - schedules
+    scope: witness
+  assumptions:
+  - A-GROUP-STATE
+  negative_control: MUT-GS-UNREC-01
+  expected_falsification: Unrecoverable changes state, accepts outbound work or leaves without a verified repair path.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      lifecycle_states: 7
+      ConvergenceStatuses: 4
+      RepairPaths: 3
+    soundness_note: Repair-path event abstraction; the contents of retained material and corrupt storage are abstracted, bounded
+      simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-GS-ABANDON-01
+  title: A frozen batch is abandoned only under the all-input restart exception
+  kind: safety
+  statement_formal: Every abandon event is for a nonempty frozen batch; an abandoned event has the all-input restart exception
+    set, and without the exception the batch is not abandoned (group-state.md L162-L163).
+  owning_obligation_ids:
+  - protocol-core/group-state.md#unrecoverable-cases@L162-L163/3
+  model: protocol/group_state.qnt
+  property_module: properties/group_state_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_GS_ABANDON_01
+  nonvacuity_predicate: NV_P_GS_ABANDON_01
+  witness_run: PropertyWitness_P_GS_ABANDON_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - states
+    - frozen_batches
+    - restart_exceptions
+    - abandon_events
+    - schedules
+    scope: witness
+  assumptions:
+  - A-GROUP-STATE
+  negative_control: MUT-GS-ABANDON-01
+  expected_falsification: A frozen batch is abandoned without the all-input restart exception.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      lifecycle_states: 7
+      ConvergenceStatuses: 4
+      RepairPaths: 3
+    soundness_note: Frozen-batch abstraction over message-id sets; durable storage and collection are dropped, bounded simulation
+      only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-GS-CONVSTATUS-01
+  title: Convergence status stays within legal lifecycle combinations and Settled does not infer transport synchronization
+  kind: safety
+  statement_formal: Convergence status is one of Syncing, Resolving, Settled or Blocked and pairs legally with every lifecycle
+    state except PendingPublish/Merging where it is not meaningful; every recorded status transition preserves legal pairs;
+    Recovering never has Settled; and a transition to Settled never changes the transport_sync value (group-state.md L176-L199,
+    L183-L184).
+  owning_obligation_ids:
+  - protocol-core/group-state.md#convergence-status@L183-L184/1
+  model: protocol/group_state.qnt
+  property_module: properties/group_state_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_GS_CONVSTATUS_01
+  nonvacuity_predicate: NV_P_GS_CONVSTATUS_01
+  witness_run: PropertyWitness_P_GS_CONVSTATUS_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - states
+    - convergence_status
+    - transport_sync
+    - status_events
+    - schedules
+    scope: witness
+  assumptions:
+  - A-GROUP-STATE
+  negative_control: MUT-GS-CONVSTATUS-01
+  expected_falsification: A convergence status appears in an illegal lifecycle state or Settled flips transport synchronization.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      lifecycle_states: 7
+      ConvergenceStatuses: 4
+      RepairPaths: 3
+    soundness_note: Status/lifecycle pair abstraction; collection timers and transport availability are logical flags, bounded
+      simulation only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-GS-STAGED-01
+  title: A staged commit is never reused after convergence changes the canonical state
+  kind: safety
+  statement_formal: Every recorded staged-commit reuse decision accepts only when its staged epoch equals the current canonical
+    epoch and rejects when they differ; applied branch events advance the epoch by one (group-state.md L220-L221).
+  owning_obligation_ids:
+  - protocol-core/group-state.md#local-actions-during-convergence@L220-L221/3
+  model: protocol/group_state.qnt
+  property_module: properties/group_state_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_GS_STAGED_01
+  nonvacuity_predicate: NV_P_GS_STAGED_01
+  witness_run: PropertyWitness_P_GS_STAGED_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - states
+    - staged_commits
+    - branch_selections
+    - epochs
+    - schedules
+    scope: witness
+  assumptions:
+  - A-GROUP-STATE
+  negative_control: MUT-GS-STAGED-01
+  expected_falsification: A staged commit from before branch selection is accepted after the canonical epoch changed.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      lifecycle_states: 7
+      ConvergenceStatuses: 4
+      RepairPaths: 3
+    soundness_note: Staged-commit epoch-handle abstraction; commit bytes and proposal contents are dropped, bounded simulation
+      only.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-SETUP-FEATURES-01
+  title: A group is not created with features the initial members cannot process
+  kind: safety
+  statement_formal: Every accepted creation request has required_features supported by the creator and by every included initial
+    invitee (excluding invitees excluded for ciphersuite incompatibility); feature_unsupported rejections occur only when
+    some initial member lacks a required feature (group-setup.md L25).
+  owning_obligation_ids:
+  - protocol-core/group-setup.md#behavior@L25-L25/2
+  model: protocol/group_setup.qnt
+  property_module: properties/group_setup_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_SETUP_FEATURES_01
+  nonvacuity_predicate: NV_P_SETUP_FEATURES_01
+  nonvacuity_predicates:
+  - NV_P_SETUP_FEATURES_01
+  - NV_P_SETUP_FEATURES_01_REJECT
+  witness_run: PropertyWitness_P_SETUP_FEATURES_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - creation_configs
+    - initial_members
+    - feature_sets
+    - creation_events
+    - schedules
+    scope: witness
+  assumptions:
+  - A-GROUP-SETUP
+  negative_control: MUT-SETUP-FEATURES-01
+  expected_falsification: A group is accepted with a required feature unsupported by an initial member.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      CipherSuites: 3
+      SettingSources: 4
+    soundness_note: Feature-name set abstraction over finite creation configs; KeyPackage capability bytes are dropped, bounded
+      simulation only.
+    nonvacuity_scope: Each listed non-vacuity predicate is reached under bounded simulation on every declared seed.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-SETUP-AUTHSTATE-01
+  title: Local preferences, observed delivery data and cached transport data are not group settings
+  kind: safety
+  statement_formal: A setting event is accepted exactly when its source is authenticated_group_state; local UI preference,
+    observed delivery and cached transport sources are always rejected and never enter applied settings (group-setup.md L27-L28).
+  owning_obligation_ids:
+  - protocol-core/group-setup.md#behavior@L27-L28/3
+  model: protocol/group_setup.qnt
+  property_module: properties/group_setup_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_SETUP_AUTHSTATE_01
+  nonvacuity_predicate: NV_P_SETUP_AUTHSTATE_01
+  nonvacuity_predicates:
+  - NV_P_SETUP_AUTHSTATE_01
+  - NV_P_SETUP_AUTHSTATE_01_LOCAL
+  - NV_P_SETUP_AUTHSTATE_01_DELIVERY
+  - NV_P_SETUP_AUTHSTATE_01_CACHED
+  witness_run: PropertyWitness_P_SETUP_AUTHSTATE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - states
+    - setting_sources
+    - setting_events
+    - applied_settings
+    - schedules
+    scope: witness
+  assumptions:
+  - A-GROUP-SETUP
+  negative_control: MUT-SETUP-AUTHSTATE-01
+  expected_falsification: A local preference, observed delivery value or cached transport value is accepted as a group setting.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      CipherSuites: 3
+      SettingSources: 4
+    soundness_note: Setting-source event abstraction; component state bytes are dropped, bounded simulation only.
+    nonvacuity_scope: Each listed non-vacuity predicate is reached under bounded simulation on every declared seed.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-SETUP-CONTEXT-01
+  title: Creation includes required extensions, admin policy and selected required components including leaf-only account
+    proofs
+  kind: safety
+  statement_formal: Accepted creation has required_capabilities and app_data_dictionary extensions; the dictionary contains
+    admin-policy and every selected GroupContext data component; app_components requires admin-policy, lifecycle and at least
+    one account-proof component while account proofs stay out of the GroupContext dictionary; current-profile groups list
+    app_data_update (0x0008) and member KP/LeafNode capabilities advertise it (group-setup.md L30-L35, L64-L65).
+  owning_obligation_ids:
+  - protocol-core/group-setup.md#behavior@L30-L30/4
+  - protocol-core/group-setup.md#behavior@L30-L32/5
+  - protocol-core/group-setup.md#behavior@L32-L35/6
+  - protocol-core/group-setup.md#behavior@L64-L65/13
+  - protocol-core/group-setup.md#behavior@L64-L65/13.2
+  model: protocol/group_setup.qnt
+  property_module: properties/group_setup_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_SETUP_CONTEXT_01
+  nonvacuity_predicate: NV_P_SETUP_CONTEXT_01
+  nonvacuity_predicates:
+  - NV_P_SETUP_CONTEXT_01
+  - NV_P_SETUP_CONTEXT_01_V2_URL
+  - NV_P_SETUP_CONTEXT_01_EXT
+  witness_run: PropertyWitness_P_SETUP_CONTEXT_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - creation_configs
+    - group_context
+    - extensions
+    - components
+    - creation_events
+    - schedules
+    scope: witness
+  assumptions:
+  - A-GROUP-SETUP
+  negative_control: MUT-SETUP-CONTEXT-01
+  expected_falsification: A created GroupContext omits a required extension, dictionary entry, account-proof component or
+    0x0008 capability advertisement.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      CipherSuites: 3
+      SettingSources: 4
+    soundness_note: Component-id and dictionary-entry abstraction; exact bytes and MLS extensions draft encoding are dropped,
+      bounded simulation only.
+    nonvacuity_scope: Each listed non-vacuity predicate is reached under bounded simulation on every declared seed.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-SETUP-PROOF-PREF-01
+  title: Creator requires v3-only account proof when all support it and otherwise falls back to v2
+  kind: safety
+  statement_formal: Every accepted creation requires only account-identity-proof.v3 (0x8011) when the creator and every included
+    initial invitee advertise 0x8011 and carry valid v3 proofs; otherwise it requires only account-identity-proof.v2 (0x8009)
+    (group-setup.md L36-L38).
+  owning_obligation_ids:
+  - protocol-core/group-setup.md#behavior@L36-L38/7
+  model: protocol/group_setup.qnt
+  property_module: properties/group_setup_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_SETUP_PROOF_PREF_01
+  nonvacuity_predicate: NV_P_SETUP_PROOF_PREF_01
+  nonvacuity_predicates:
+  - NV_P_SETUP_PROOF_PREF_01
+  - NV_P_SETUP_PROOF_PREF_01_FALLBACK
+  witness_run: PropertyWitness_P_SETUP_PROOF_PREF_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - creation_configs
+    - proof_advertisements
+    - proof_validity
+    - creation_events
+    - schedules
+    scope: witness
+  assumptions:
+  - A-GROUP-SETUP
+  negative_control: MUT-SETUP-PROOF-PREF-01
+  expected_falsification: A v3-capable founding group requires v2, or a v2 fallback group requires v3.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      CipherSuites: 3
+      SettingSources: 4
+    soundness_note: Proof-presence and validity booleans abstract LeafNode proof bytes and cryptography, bounded simulation
+      only.
+    nonvacuity_scope: Each listed non-vacuity predicate is reached under bounded simulation on every declared seed.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-SETUP-LIFECYCLE-01
+  title: New groups require lifecycle component 0x800c and contain lifecycle state active
+  kind: safety
+  statement_formal: Every accepted creation records lifecycle_component true, lifecycle state active in the dictionary, and
+    includes lifecycle component 0x800c in app_components and the dictionary; every stored group keeps that state (group-setup.md
+    L40-L41).
+  owning_obligation_ids:
+  - protocol-core/group-setup.md#behavior@L40-L41/8
+  model: protocol/group_setup.qnt
+  property_module: properties/group_setup_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_SETUP_LIFECYCLE_01
+  nonvacuity_predicate: NV_P_SETUP_LIFECYCLE_01
+  nonvacuity_predicates:
+  - NV_P_SETUP_LIFECYCLE_01
+  - NV_P_SETUP_LIFECYCLE_01_GROUP
+  witness_run: PropertyWitness_P_SETUP_LIFECYCLE_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - creation_configs
+    - lifecycle_component
+    - group_states
+    - schedules
+    scope: witness
+  assumptions:
+  - A-GROUP-SETUP
+  negative_control: MUT-SETUP-LIFECYCLE-01
+  expected_falsification: A created group omits 0x800c or records a non-active lifecycle state.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      CipherSuites: 3
+      SettingSources: 4
+    soundness_note: Lifecycle state label abstraction; lifecycle byte encoding is dropped, bounded simulation only.
+    nonvacuity_scope: Each listed non-vacuity predicate is reached under bounded simulation on every declared seed.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-SETUP-DEVICES-01
+  title: Account-devices component is required when all founding members advertise it and device-link Welcome omissions are
+    refused
+  kind: safety
+  statement_formal: Accepted creation requires 0x800d when the creator supports it and its own leaf and all founding Add Commit
+    KeyPackages advertise it, and may omit it otherwise; a confirmed 0x0020 device-link joiner rejects a Welcome omitting
+    0x800d, while an unconfirmed joiner does not reject solely because it is omitted (group-setup.md L45-L51).
+  owning_obligation_ids:
+  - protocol-core/group-setup.md#behavior@L45-L46/9
+  - protocol-core/group-setup.md#behavior@L49-L50/10
+  - protocol-core/group-setup.md#behavior@L50-L51/11
+  model: protocol/group_setup.qnt
+  property_module: properties/group_setup_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_SETUP_DEVICES_01
+  nonvacuity_predicate: NV_P_SETUP_DEVICES_01
+  nonvacuity_predicates:
+  - NV_P_SETUP_DEVICES_01
+  - NV_P_SETUP_DEVICES_01_OMIT
+  - NV_P_SETUP_DEVICES_01_JOIN_REJECT
+  - NV_P_SETUP_DEVICES_01_JOIN_ALLOW
+  witness_run: PropertyWitness_P_SETUP_DEVICES_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - creation_configs
+    - device_advertisements
+    - welcome_events
+    - schedules
+    scope: witness
+  assumptions:
+  - A-GROUP-SETUP
+  negative_control: MUT-SETUP-DEVICES-01
+  expected_falsification: 0x800d is omitted despite universal founding support, or a confirmed device-link Welcome omission
+    is accepted or an unconfirmed omission rejected.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      CipherSuites: 3
+      SettingSources: 4
+    soundness_note: Advertisement and Welcome-case booleans abstract capability bytes and Welcome encryption, bounded simulation
+      only.
+    nonvacuity_scope: Each listed non-vacuity predicate is reached under bounded simulation on every declared seed.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-SETUP-LIFETIME-01
+  title: Account-proof, admin-policy and apply-update invariants hold in every resulting epoch
+  kind: safety
+  statement_formal: Every stored group epoch requires admin-policy 0x8003 in app_components and the dictionary, requires at
+    least one of 0x8009/0x8011, never drops 0x8011 once required, has every member leaf advertise and carry a valid proof
+    for each required account-proof component, and keeps a nonempty admin list; update attempts dropping v3, all account proofs,
+    admin policy or a member proof are rejected and a valid update is accepted (group-setup.md L54-L62).
+  owning_obligation_ids:
+  - protocol-core/group-setup.md#behavior@L54-L57/12
+  - protocol-core/group-setup.md#behavior@L54-L57/12.2
+  - protocol-core/group-setup.md#behavior@L54-L57/12.3
+  - protocol-core/group-setup.md#behavior@L58-L62/14
+  model: protocol/group_setup.qnt
+  property_module: properties/group_setup_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_SETUP_LIFETIME_01
+  nonvacuity_predicate: NV_P_SETUP_LIFETIME_01
+  nonvacuity_predicates:
+  - NV_P_SETUP_LIFETIME_01
+  - NV_P_SETUP_LIFETIME_01_DROP_V3
+  - NV_P_SETUP_LIFETIME_01_DROP_PROOF
+  - NV_P_SETUP_LIFETIME_01_DROP_ADMIN
+  - NV_P_SETUP_LIFETIME_01_BAD_MEMBER_PROOF
+  - NV_P_SETUP_LIFETIME_01_VALID
+  witness_run: PropertyWitness_P_SETUP_LIFETIME_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - groups
+    - epochs
+    - components
+    - member_leaves
+    - update_events
+    - schedules
+    scope: witness
+  assumptions:
+  - A-GROUP-SETUP
+  negative_control: MUT-SETUP-LIFETIME-01
+  expected_falsification: A resulting epoch drops a required account-proof or admin-policy invariant or accepts a violating
+    app_components change.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      CipherSuites: 3
+      SettingSources: 4
+    soundness_note: Epoch component and leaf-proof set abstraction; Commit bytes and MLS validation are dropped, bounded simulation
+      only.
+    nonvacuity_scope: Each listed non-vacuity predicate is reached under bounded simulation on every declared seed.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-SETUP-ADMIN-01
+  title: Initial and updated admin policy, admin-gated settings, SelfRemove step-down and device same-account exception
+  kind: safety
+  statement_formal: Accepted creation admins contain the creator identity and only initial members; every group has nonempty
+    admins drawn from members; component settings updates are admin-gated; self-update, SelfRemove-only and same-account device
+    commits do not change group settings and, for same-account in a group requiring 0x800d, need no admin authority; a SelfRemove-only
+    commit by a current admin is rejected; an admin-policy update leaving zero active admins is rejected (group-setup.md L75-L76,
+    L128-L130, L152-L155).
+  owning_obligation_ids:
+  - protocol-core/group-setup.md#admin-policy@L152-L153/2
+  - protocol-core/group-setup.md#admin-policy@L155-L155/1
+  - protocol-core/group-setup.md#creation-flow@L75-L76/1
+  - protocol-core/group-setup.md#creation-flow@L75-L76/1.2
+  - protocol-core/group-setup.md#updates@L128-L130/2
+  model: protocol/group_setup.qnt
+  property_module: properties/group_setup_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_SETUP_ADMIN_01
+  nonvacuity_predicate: NV_P_SETUP_ADMIN_01
+  nonvacuity_predicates:
+  - NV_P_SETUP_ADMIN_01
+  - NV_P_SETUP_ADMIN_01_CREATE
+  - NV_P_SETUP_ADMIN_01_GATED_REJECT
+  - NV_P_SETUP_ADMIN_01_STEPDOWN_ACCEPT
+  - NV_P_SETUP_ADMIN_01_NO_ADMIN_REJECT
+  - NV_P_SETUP_ADMIN_01_SELFREMOVE_ADMIN
+  - NV_P_SETUP_ADMIN_01_SELFREMOVE_MEMBER
+  - NV_P_SETUP_ADMIN_01_SAME_ACCOUNT
+  witness_run: PropertyWitness_P_SETUP_ADMIN_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - creation_configs
+    - admin_policy
+    - admin_events
+    - member_roles
+    - schedules
+    scope: witness
+  assumptions:
+  - A-GROUP-SETUP
+  negative_control: MUT-SETUP-ADMIN-01
+  expected_falsification: A non-admin changes group settings, an admin uses SelfRemove without leaving the admin list, or
+    an admin set becomes empty.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      CipherSuites: 3
+      SettingSources: 4
+    soundness_note: Account-role and admin-event abstraction; admin key bytes and MLS leaf identity proofs are dropped, bounded
+      simulation only.
+    nonvacuity_scope: Each listed non-vacuity predicate is reached under bounded simulation on every declared seed.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-SETUP-CIPHER-01
+  title: Ciphersuite selection follows pin, device-group, one-member and highest-preference covering rules without mixing
+  kind: safety
+  statement_formal: Every accepted creation selects the pinned suite when a required feature pins it, the link-profile confirmed
+    suite for device groups, 0x0001 for one-member groups with no pin, otherwise the highest-preference registered suite supported
+    by the creator and covering every intended initial invitee with compatible KeyPackages, falling back to 0x0001; founding
+    Add Commit KeyPackages use only the selected suite; invitees lacking a compatible KeyPackage are excluded or rejected
+    per invite policy (group-setup.md L84-L98).
+  owning_obligation_ids:
+  - protocol-core/group-setup.md#creation-flow@L84-L84/2
+  - protocol-core/group-setup.md#creation-flow@L84-L85/3
+  - protocol-core/group-setup.md#creation-flow@L87-L89/4
+  - protocol-core/group-setup.md#creation-flow@L90-L93/5
+  - protocol-core/group-setup.md#creation-flow@L93-L96/6
+  - protocol-core/group-setup.md#creation-flow@L98-L98/7
+  model: protocol/group_setup.qnt
+  property_module: properties/group_setup_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_SETUP_CIPHER_01
+  nonvacuity_predicate: NV_P_SETUP_CIPHER_01
+  nonvacuity_predicates:
+  - NV_P_SETUP_CIPHER_01
+  - NV_P_SETUP_CIPHER_01_PINNED
+  - NV_P_SETUP_CIPHER_01_DEVICE
+  - NV_P_SETUP_CIPHER_01_ONE
+  - NV_P_SETUP_CIPHER_01_EXCLUDED
+  - NV_P_SETUP_CIPHER_01_INCOMPAT_REJECT
+  witness_run: PropertyWitness_P_SETUP_CIPHER_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - creation_configs
+    - ciphersuites
+    - invitee_keypackages
+    - creation_events
+    - schedules
+    scope: witness
+  assumptions:
+  - A-GROUP-SETUP
+  negative_control: MUT-SETUP-CIPHER-01
+  expected_falsification: Creation selects a non-preferred, pinned-violating or mixed ciphersuite or includes an incompatible
+    invitee.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      CipherSuites: 3
+      SettingSources: 4
+    soundness_note: Finite ciphersuite-set abstraction; KeyPackage compatibility bytes and MLS encryption are dropped, bounded
+      simulation only.
+    nonvacuity_scope: Each listed non-vacuity predicate is reached under bounded simulation on every declared seed.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-SETUP-COMPONENTS-01
+  title: Feature-selected components are required at creation and the retired agent-text-stream component is excluded
+  kind: safety
+  statement_formal: Accepted creation includes lifecycle 0x800c and the routing, profile, blossom-image, avatar-url, message-retention
+    or encrypted-media.v2 components selected by the feature set and profile (encrypted-media.v2 required when the media profile
+    is supported and omittable by non-media groups); it never includes the retired agent-text-stream.quic component and attempts
+    to include it are rejected (group-setup.md L101-L114).
+  owning_obligation_ids:
+  - protocol-core/group-setup.md#creation-flow@L101-L101/8
+  - protocol-core/group-setup.md#creation-flow@L103-L103/9
+  - protocol-core/group-setup.md#creation-flow@L105-L106/10
+  - protocol-core/group-setup.md#creation-flow@L105-L106/10.2
+  - protocol-core/group-setup.md#creation-flow@L108-L108/11
+  - protocol-core/group-setup.md#creation-flow@L110-L110/12
+  - protocol-core/group-setup.md#creation-flow@L112-L112/13
+  - protocol-core/group-setup.md#creation-flow@L114-L114/14
+  model: protocol/group_setup.qnt
+  property_module: properties/group_setup_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_SETUP_COMPONENTS_01
+  nonvacuity_predicate: NV_P_SETUP_COMPONENTS_01
+  nonvacuity_predicates:
+  - NV_P_SETUP_COMPONENTS_01
+  - NV_P_SETUP_COMPONENTS_01_AVATAR
+  - NV_P_SETUP_COMPONENTS_01_OMIT_MEDIA
+  - NV_P_SETUP_COMPONENTS_01_RETIRED
+  witness_run: PropertyWitness_P_SETUP_COMPONENTS_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - creation_configs
+    - feature_profiles
+    - components
+    - creation_events
+    - schedules
+    scope: witness
+  assumptions:
+  - A-GROUP-SETUP
+  negative_control: MUT-SETUP-COMPONENTS-01
+  expected_falsification: A selected feature's required component is absent or the retired component is included in creation.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      CipherSuites: 3
+      SettingSources: 4
+    soundness_note: Feature-flag and component-id abstraction; component payload bytes are dropped, bounded simulation only.
+    nonvacuity_scope: Each listed non-vacuity predicate is reached under bounded simulation on every declared seed.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
+- property_id: P-SETUP-REQCAP-01
+  title: Required-capability proposals and commits are active-admin only and changed GroupContext applies only after publication
+    succeeds
+  kind: safety
+  statement_formal: A proven required-capability proposal or commit is accepted only when the actor is an active admin and
+    non-admin attempts are rejected; applying the changed GroupContext is accepted only after a pending change exists and
+    publication succeeded, and an unpublished apply is rejected without applying context (group-setup.md L135-L145).
+  owning_obligation_ids:
+  - protocol-core/group-setup.md#required-capability-changes@L135-L136/1
+  - protocol-core/group-setup.md#required-capability-changes@L135-L136/1.2
+  - protocol-core/group-setup.md#required-capability-changes@L144-L145/2
+  model: protocol/group_setup.qnt
+  property_module: properties/group_setup_properties.qnt
+  config: tla/cfg/bounds.yaml
+  formal_predicate: P_SETUP_REQCAP_01
+  nonvacuity_predicate: NV_P_SETUP_REQCAP_01
+  nonvacuity_predicates:
+  - NV_P_SETUP_REQCAP_01
+  - NV_P_SETUP_REQCAP_01_PROPOSAL_DENIED
+  - NV_P_SETUP_REQCAP_01_COMMIT_DENIED
+  - NV_P_SETUP_REQCAP_01_APPLY_UNPUBLISHED
+  - NV_P_SETUP_REQCAP_01_REQ_ADMIN_ACCEPT
+  witness_run: PropertyWitness_P_SETUP_REQCAP_01
+  expected_outcome: passed
+  quantifiers:
+    over:
+    - groups
+    - required_capabilities
+    - admin_actors
+    - reqcap_events
+    - schedules
+    scope: witness
+  assumptions:
+  - A-GROUP-SETUP
+  negative_control: MUT-SETUP-REQCAP-01
+  expected_falsification: A non-admin proposes or commits a required-capability change, or changed GroupContext applies before
+    publication succeeds.
+  checker: quint
+  bounds_and_abstraction:
+    constants:
+      CipherSuites: 3
+      SettingSources: 4
+    soundness_note: Authorization and publication-stage abstraction; MLS GroupContextExtensions bytes and transport publication
+      are dropped, bounded simulation only.
+    nonvacuity_scope: Each listed non-vacuity predicate is reached under bounded simulation on every declared seed.
+  status: active
+  owner: spec-model-author
+  reviewer: assurance-reviewer
