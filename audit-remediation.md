@@ -1528,3 +1528,50 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
 - Inductive invariants, unbounded Lean proofs, TLA liveness wrappers and the
   Phase 4 property evidence-class schema/report update remain for subsequent
   work items. Per-property reported class stays conservative until then.
+
+### Work item 20: Phase 4 unbounded Lean proofs
+
+**Changes**
+
+- Completed the unbounded Lean 4.33.1 proof development under `lean/` with
+  no Mathlib and no sorry/admit: `ConvergenceSafety.lean` (P-CONV-AGREE-01,
+  P-CONV-ORDER-01, P-CONV-FORK-01, P-CONV-PARENT-01, P-CONV-SOURCE-EPOCH-01),
+  `RetainedSafety.lean` (P-RET-ANCHOR-01, P-RET-APPWIN-01, P-RET-RECLASS-01),
+  `RetainedEvents.lean` (P-RET-STORE-01, P-RET-MATERIAL-01, P-RET-LATE-01,
+  P-RET-FUTURE-01, P-RET-PRUNE-01), `Authorization.lean` plus
+  `AuthorizationProofs.lean` (P-AUTHZ-AUTH-01, P-AUTHZ-COUPLE-01,
+  P-AUTHZ-DISP-01, P-AUTHZ-TERMINAL-01), `InboundOutcome.lean`
+  (P-INB-OUTCOME-01), `MemberDepartureRemoved.lean` (P-DEP-REMOVED-01),
+  `GroupStateReinit.lean` (P-GS-REINIT-01), `ReinitAtomic.lean`
+  (P-REINIT-ATOMIC-01).
+- Added `spec/lean-proofs.yaml` recording for 21 properties the Lean theorem,
+  module file, explicit assumptions, and pinned upstream citation line ranges.
+- Rewrote `scripts/run_lean_checks.py` as a deterministic proof-kernel
+  pipeline: it compiles the dependency closure in a private temporary
+  directory under `hermetic.subprocess_env()`, rejects compiler warnings and
+  code-level sorry/admit or custom axioms, checks every theorem with
+  `#print axioms` (only `propext`, `Classical.choice`, `Quot.sound` are
+  allowed), and emits deterministic JSON without timestamps or host paths.
+  It supports `--property <pid>` for per-property manifests.
+- Integrated `CHECK-LEAN-PROOFS` as an aggregate check in
+  `scripts/verify_all.py` and added a `lean-proof` property check for
+  properties whose checker is `lean`. Added strict validation of Lean
+  result coverage, metadata, theorem axioms, annotations and citations in
+  `scripts/validate_evidence.py`, report rendering in `scripts/report.py`,
+  and `lean/*.lean` hashing in `scripts/hermetic.py`.
+
+**Validation state**
+
+- All 12 Lean modules compile with return code 0 and empty stdout/stderr
+  under the hermetic Lean 4.33.1 toolchain.
+- `python3 scripts/run_lean_checks.py --json`: `ok: true`, outcome
+  `passed`, 21/21 theorems kernel-checked, no disallowed axioms; per-property
+  mode checked for P-CONV-AGREE-01.
+- `validate_evidence.py --self-test --json` and `property_checks.py --json`
+  remain passing; Python scripts compile.
+
+**Not done in this work item**
+
+- Property registry scope/checker updates, inductive invariant checks,
+  liveness wrappers and evidence-class cross-validation remain for subsequent
+  work items.
