@@ -297,8 +297,11 @@ def build_report(root: Path = ROOT, bundle: Path | None = None, baseline: dict |
                       if s["normative_total"] > 0 and s["dispositions"].get("verified", 0) == 0}
     zero_draft = {p: s["draft_total"] for p, s in sorted(doc_stats.items())
                   if s["draft_total"] > 0}
+    observation_properties = sorted(p["property_id"] for p in properties
+                                   if p.get("observation") is True)
     props_without_obligations = sorted(p["property_id"] for p in properties
-                                       if not (p.get("owning_obligation_ids") or []))
+                                       if not (p.get("owning_obligation_ids") or [])
+                                       and p.get("observation") is not True)
     bounds_doc = load_yaml(root / "tla" / "cfg" / "bounds.yaml") if (root / "tla" / "cfg" / "bounds.yaml").exists() else {}
     model_names = sorted((bounds_doc.get("models") or {}).keys())
     claimed_models = set()
@@ -325,6 +328,7 @@ def build_report(root: Path = ROOT, bundle: Path | None = None, baseline: dict |
         "zero_coverage_normative_documents": zero_normative,
         "zero_coverage_draft_documents": zero_draft,
         "properties_with_no_obligations": props_without_obligations,
+        "observation_properties": observation_properties,
         "unclaimed_models": unclaimed_models,
         "model_names": model_names,
     }
@@ -799,7 +803,9 @@ def render_markdown(report: dict, root_bundle_prefix: str = "") -> str:
     lines.append(f"- Triaged normative obligations: {cov.get('triaged_normative')}; untriaged: {cov.get('untriaged_normative')}")
     lines.append(f"- Verified obligations owned by a property: {cov.get('verified_owned_by_property')}; unowned: {cov.get('verified_unowned')}")
     pno = cov.get("properties_with_no_obligations") or []
-    lines.append(f"- Properties owning no obligations ({len(pno)}): " + (", ".join(pno) or "none"))
+    lines.append(f"- Properties owning no obligations and not labelled observation ({len(pno)}): " + (", ".join(pno) or "none"))
+    obs_props = cov.get("observation_properties") or []
+    lines.append(f"- Observation properties (no owning obligation) ({len(obs_props)}): " + (", ".join(obs_props) or "none"))
     unclaimed = cov.get("unclaimed_models") or []
     lines.append(f"- Models not bound to any property ({len(unclaimed)}): " + (", ".join(unclaimed) or "none"))
     lines.append("")
@@ -883,6 +889,7 @@ def render_assurance_case(report: dict) -> str:
     lines.append(f"- Uncovered draft obligations: {cov.get('uncovered_draft')}")
     lines.append(f"- Zero-coverage normative documents: {len(cov.get('zero_coverage_normative_documents') or {})}; "
                  f"properties with no obligations: {len(cov.get('properties_with_no_obligations') or [])}; "
+                 f"observation properties: {len(cov.get('observation_properties') or [])}; "
                  f"unclaimed models: {', '.join(cov.get('unclaimed_models') or []) or 'none'}")
     lines.append("")
     lines.append("Active claims passed: " + (", ".join(s.get("claims_passed") or []) or "none"))

@@ -110,7 +110,12 @@ This report is generated from the v3 registries (`spec/obligations.yaml`,
 
 ## Properties with no owning obligations
 
-Count: 19
+Count: 0
+
+
+## Observation properties (labelled observation; no owning obligation)
+
+Count: 15
 
 - P-AGENT-KEY-01
 - P-AGENT-SETTING-01
@@ -122,10 +127,6 @@ Count: 19
 - P-CONV-DEPTH-01
 - P-CONV-FORK-01
 - P-CONV-LIVE-01
-- P-INB-AUTH-01
-- P-LIFE-TERM-01
-- P-LIFE-TRANS-01
-- P-PAY-CANON-01
 - P-PAY-WITNESS-01
 - P-REINIT-ATOMIC-01
 - P-REINIT-DEADLINE-01

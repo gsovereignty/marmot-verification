@@ -38080,6 +38080,7 @@ obligations:
   reviewed_at: '2026-12-31'
   property_ids:
   - P-PAY-STRUCT-01
+  - P-PAY-CANON-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -47704,6 +47705,7 @@ obligations:
   reviewed_at: '2026-12-31'
   property_ids:
   - P-CONV-PARENT-01
+  - P-INB-AUTH-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -51857,6 +51859,7 @@ obligations:
   reviewed_at: '2026-12-31'
   property_ids:
   - P-GS-COMMIT-01
+  - P-LIFE-TRANS-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -51892,6 +51895,7 @@ obligations:
   reviewed_at: '2026-12-31'
   property_ids:
   - P-GS-TERM-01
+  - P-LIFE-TERM-01
   conformance_case_ids: []
   inherited_from: null
   reason: null
@@ -51929,6 +51933,7 @@ obligations:
   reviewed_at: '2026-12-31'
   property_ids:
   - P-GS-REINIT-01
+  - P-LIFE-TERM-01
   conformance_case_ids: []
   inherited_from: null
   reason: null

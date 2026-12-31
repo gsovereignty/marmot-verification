@@ -1384,3 +1384,41 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
 - The Phase 3 exit gate checks (full invariant sweep and `verify_all.py`) and
   the observation/ownership labelling of 19 properties without owning
   obligations remain.
+
+### Work item 18: Phase 3 exit-gate ownership and observation labelling
+
+**Changes**
+
+- Co-owned five properties with the exact normative obligations they verify,
+  preserving all existing owners:
+  `P-INB-AUTH-01` on
+  `protocol-core/convergence.md#candidate-branches@L209-L210/2`;
+  `P-LIFE-TERM-01` on
+  `protocol-core/group-state.md#legal-transitions@L121-L122/7` and
+  `/L122-L126/8`; `P-LIFE-TRANS-01` on
+  `protocol-core/group-state.md#legal-transitions@L120-L121/1`;
+  `P-PAY-CANON-01` on
+  `foundation/application-messages.md#encoding@L56-L56/1`.
+- Added `P-INB-AUTH-01` to `C-CONV-ORDERING` and `P-CONV-PARENT-01` to
+  `C-INBOUND-TERMINAL` so cross-owner obligations remain claim-supported.
+- Labelled the remaining 15 unowned properties with `observation: true` and an
+  `observation_note` citing the upstream definitional or declarative text
+  they observe (or, for the ambiguity probes, reference-oracle self-test and
+  draft ReInit model, the reason they are not active obligation evidence).
+- Extended `scripts/property_checks.py` to reject an unowned property that is
+  not labelled an observation (`UNOWNED_PROPERTY`), require an
+  `observation_note`, reject an observation that also owns obligations, and
+  added self-tests for these rules. `scripts/coverage_report.py` and
+  `scripts/report.py` now list observation properties separately from
+  unowned properties.
+
+**Validation state**
+
+- `generate_spec_artifacts.py`: verified obligations 665, owned by property
+  665, normatively uncovered 0, untriaged normative 0; `--check` ok.
+- `property_checks.py --json`: ok, 0 errors; `--self-test`: ok, all tests
+  pass. `validate_bounds.py --json`: ok, 30 models, 353 mapped properties.
+- `coverage_report.py --write-report`: properties with no owning obligations
+  0; 15 properties explicitly labelled observations.
+- Full `invariant_checks.py` and `verify_all.py` from the clean committed
+  tree are run next at the Phase 3 exit gate.

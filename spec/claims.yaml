@@ -16,6 +16,7 @@ claims:
   - P-CONV-AGREE-01
   - P-CONV-FORK-01
   - P-CONV-PARENT-01
+  - P-INB-AUTH-01
   - P-CONV-CLOCK-01
   - P-CONV-SOURCE-EPOCH-01
   - P-CONV-DISP-01
@@ -86,6 +87,7 @@ claims:
   statement: Inbound missing-parent deferral, post-authentication terminal failures and stale classification follow retained-anchor
     and candidate-parent semantics per message.
   obligation_ids:
+  - protocol-core/convergence.md#candidate-branches@L209-L210/2
   - protocol-core/inbound-processing.md#deferred-input@L82-L83/1
   - protocol-core/inbound-processing.md#deferred-input@L91-L92/2
   - protocol-core/inbound-processing.md#stale-input@L109-L109/2
@@ -94,6 +96,7 @@ claims:
   - P-INB-DEFER-01
   - P-INB-AUTH-01
   - P-INB-STALE-01
+  - P-CONV-PARENT-01
   relationship: all_hold
   assumptions:
   - A-INBOUND-AUTH

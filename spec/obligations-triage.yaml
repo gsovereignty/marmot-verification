@@ -3958,6 +3958,7 @@ decisions:
     reviewed_at: '2026-12-31'
     property_ids:
     - P-PAY-STRUCT-01
+    - P-PAY-CANON-01
   foundation/application-messages.md#encoding@L65-L66/2:
     sentence_sha256: 4d271433d83761eecf291d287512d6e8b439ebf0bb22c99401b5a8b5c728f010
     disposition: out-of-scope
@@ -6460,6 +6461,7 @@ decisions:
     reviewed_at: '2026-12-31'
     property_ids:
     - P-CONV-PARENT-01
+    - P-INB-AUTH-01
   protocol-core/convergence.md#candidate-branches@L226-L226/3:
     sentence_sha256: a45d2015a2c8ca99e9a0ac259b803d58ce353fd22f3b5893fba696623df40d14
     disposition: verified
@@ -7733,6 +7735,7 @@ decisions:
     reviewed_at: '2026-12-31'
     property_ids:
       - P-GS-COMMIT-01
+      - P-LIFE-TRANS-01
   protocol-core/group-state.md#legal-transitions@L121-L122/7:
     sentence_sha256: 3b86a06ffea4a966da3a5a71b03aaf2dd668a393c35d5809cec0ea4c90cbe58b
     disposition: verified
@@ -7743,6 +7746,7 @@ decisions:
     reviewed_at: '2026-12-31'
     property_ids:
       - P-GS-TERM-01
+      - P-LIFE-TERM-01
   protocol-core/group-state.md#legal-transitions@L122-L126/8:
     sentence_sha256: 1d6d7ed1cdbb2c54289dddcd44afd9b232e70b6373abbfd9ac5fee385b74f08d
     disposition: verified
@@ -7753,6 +7757,7 @@ decisions:
     reviewed_at: '2026-12-31'
     property_ids:
       - P-GS-REINIT-01
+      - P-LIFE-TERM-01
   protocol-core/group-state.md#legal-transitions@L128-L128/2:
     sentence_sha256: aee849477a2360d60707e0f7f2e04784b742e9bb0dde3de494798311f7c8970f
     disposition: verified

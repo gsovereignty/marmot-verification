@@ -75,7 +75,11 @@ def build_report(root: Path = ROOT, as_of: str | None = None):
                   if s["draft_total"] > 0}
     verified = [o for o in observations if o.get("disposition") == "verified"]
     owned_props = {pid for o in verified for pid in (o.get("property_ids") or [])}
-    props_without = sorted(p["property_id"] for p in properties if p["property_id"] not in owned_props)
+    observation_props = sorted(p["property_id"] for p in properties if p.get("observation") is True)
+    observation_set = set(observation_props)
+    props_without = sorted(p["property_id"] for p in properties
+                           if p["property_id"] not in owned_props
+                           and p["property_id"] not in observation_set)
     model_names = sorted((bounds.get("models") or {}).keys())
     claimed = set()
     for p in properties:
@@ -96,6 +100,7 @@ def build_report(root: Path = ROOT, as_of: str | None = None):
         "zero_coverage_normative": zero_normative,
         "zero_coverage_draft": zero_draft,
         "properties_with_no_obligations": props_without,
+        "observation_properties": observation_props,
         "unclaimed_models": unclaimed,
         "model_names": model_names,
         "spec_claims_total": len(claims),
@@ -170,6 +175,15 @@ def render(report: dict) -> str:
         "",
     ]
     for pid in report["properties_with_no_obligations"]:
+        lines.append(f"- {pid}")
+    lines += [
+        "",
+        "## Observation properties (labelled observation; no owning obligation)",
+        "",
+        f"Count: {len(report.get('observation_properties') or [])}",
+        "",
+    ]
+    for pid in report.get("observation_properties") or []:
         lines.append(f"- {pid}")
     lines += [
         "",

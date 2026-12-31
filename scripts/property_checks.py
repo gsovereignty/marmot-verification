@@ -221,6 +221,16 @@ def validate_bundle(root: Path, docs: dict, *, check_registry_drift: bool = True
             add("SCHEMA", f"property {pid} missing bounds constants or soundness_note", pid)
         if not isinstance(p.get("owning_obligation_ids"), list):
             add("SCHEMA", f"property {pid} owning_obligation_ids must be a list", pid)
+        obs_flag = p.get("observation", False)
+        if not isinstance(obs_flag, bool):
+            add("SCHEMA", f"property {pid} observation must be a boolean", pid)
+        if obs_flag:
+            if not isinstance(p.get("observation_note"), str) or not p.get("observation_note").strip():
+                add("SCHEMA", f"property {pid} labelled observation missing observation_note", pid)
+            if isinstance(p.get("owning_obligation_ids"), list) and p.get("owning_obligation_ids"):
+                add("SCHEMA", f"property {pid} is labelled observation but owns obligations", pid)
+        elif isinstance(p.get("owning_obligation_ids"), list) and not p.get("owning_obligation_ids"):
+            add("UNOWNED_PROPERTY", f"property {pid} has no owning obligation and is not labelled an observation", pid)
 
     ass_by_id = {}
     for a in assumptions:
@@ -676,6 +686,17 @@ def run_self_tests(root: Path, docs: dict):
         d["properties"]["properties"][0]["owning_obligation_ids"].append("bogus#section@L1-L1/1")
     expect_reject("dangling obligation in property", dangling_prop_ob, "DANGLING")
 
+    def unowned_property(d, tx):
+        p = next(x for x in d["properties"]["properties"]
+                 if x.get("observation") is not True and x.get("owning_obligation_ids"))
+        p["owning_obligation_ids"] = []
+    expect_reject("property with no obligation and no observation label", unowned_property, "UNOWNED_PROPERTY")
+
+    def observation_without_note(d, tx):
+        p = next(x for x in d["properties"]["properties"] if x.get("observation") is True)
+        p.pop("observation_note", None)
+    expect_reject("observation property missing note", observation_without_note, "SCHEMA")
+
     def dangling_claim_prop(d, tx):
         d["claims"]["claims"][0]["property_ids"].append("P-NON-EXISTENT-999")
     expect_reject("dangling property in claim", dangling_claim_prop, "DANGLING")
@@ -778,6 +799,8 @@ def run_self_tests(root: Path, docs: dict):
         p["fairness_premise"] = "weak fairness premise (self-test fixture)"
         p["liveness_observation"] = p.get("formal_predicate")
         p["owning_obligation_ids"] = []
+        p["observation"] = True
+        p["observation_note"] = "self-test liveness fixture"
         props.append(p)
         return p
 

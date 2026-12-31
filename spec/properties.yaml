@@ -37,6 +37,9 @@ properties:
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
+  observation: true
+  observation_note: 'Architectural observation, not an obligation owner: upstream states no MUST clause guaranteeing that
+    self-update elongation cannot reverse a privileged removal; recorded as a documented non-guarantee observation.'
 - property_id: P-CONV-AGREE-01
   title: Clients resolving the same frozen input and base select the same branch
   kind: relational
@@ -188,6 +191,9 @@ properties:
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
+  observation: true
+  observation_note: Derived model invariant for the convergence.md L234-238 definition of fork_epoch; the definitional bullet
+    list has no modal clause, so this property observes the fork-epoch semantics used by owned convergence properties.
 - property_id: P-CONV-PARENT-01
   title: A commit with an unavailable parent is deferred or expired, never rejected for the absent parent
   kind: safety
@@ -402,6 +408,10 @@ properties:
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
+  observation: true
+  observation_note: Derived model invariant for convergence.md L292-298 distinct-sender witness counting; the declarative
+    counting rule is not extracted as a modal obligation, so this property observes counting semantics used by owned witness
+    properties.
 - property_id: P-WIT-WINDOW-01
   title: Witnesses before fork or outside candidate-tip window do not count
   kind: safety
@@ -511,6 +521,9 @@ properties:
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
+  observation: true
+  observation_note: Bounded quiescence observation (convergence.md L54-55, L108-116) used as a safety surrogate; no temporal
+    liveness is checked and no standalone modal obligation is owned by this property.
 - property_id: P-INB-DEFER-01
   title: Missing or unauthenticated candidate parent defers without terminalization
   kind: safety
@@ -556,7 +569,8 @@ properties:
   kind: safety
   statement_formal: Signature and authorization failures are terminal pre-convergence rejections (invalid_signature, authorization_failed)
     with no convergence disposition, issued only after the candidate parent is authenticated; accepted input passed both checks.
-  owning_obligation_ids: []
+  owning_obligation_ids:
+  - protocol-core/convergence.md#candidate-branches@L209-L210/2
   model: protocol/inbound.qnt
   property_module: properties/inbound_properties.qnt
   config: tla/cfg/bounds.yaml
@@ -770,7 +784,9 @@ properties:
   kind: safety
   statement_formal: Disbanded and Reinitialized have no outgoing transition, the canonical epoch is frozen, a Disbanded group
     rejects all local and inbound traffic and a Reinitialized group rejects local commits.
-  owning_obligation_ids: []
+  owning_obligation_ids:
+  - protocol-core/group-state.md#legal-transitions@L121-L122/7
+  - protocol-core/group-state.md#legal-transitions@L122-L126/8
   model: protocol/lifecycle.qnt
   property_module: properties/lifecycle_properties.qnt
   config: tla/cfg/bounds.yaml
@@ -802,7 +818,8 @@ properties:
   statement_formal: Every recorded transition is one of the thirteen edges listed in group-state.md L68-92, the history is
     a connected path from Stable, local group-state commits are accepted only in Stable and inbound commits are applied only
     in Stable.
-  owning_obligation_ids: []
+  owning_obligation_ids:
+  - protocol-core/group-state.md#legal-transitions@L120-L121/1
   model: protocol/lifecycle.qnt
   property_module: properties/lifecycle_properties.qnt
   config: tla/cfg/bounds.yaml
@@ -893,6 +910,9 @@ properties:
   status: draft
   owner: spec-model-author
   reviewer: assurance-reviewer
+  observation: true
+  observation_note: Draft ReInit model observation (spec-source/protocol-core/reinit.md L233-265); upstream ReInit obligations
+    are draft and uncovered, so this draft property owns no active normative obligation.
 - property_id: P-REINIT-ATOMIC-01
   title: ReInit Welcome installation atomically erases PSK and offers
   kind: safety
@@ -926,6 +946,9 @@ properties:
   status: draft
   owner: spec-model-author
   reviewer: assurance-reviewer
+  observation: true
+  observation_note: Draft ReInit model observation (spec-source/protocol-core/reinit.md L105-130, L140-196, L262-265); upstream
+    ReInit obligations are draft and uncovered, so this draft property owns no active normative obligation.
 - property_id: P-REINIT-WELCOME-01
   title: Non-ReInit Welcome predecessor guards and ordinary join handling
   kind: safety
@@ -960,6 +983,9 @@ properties:
   status: draft
   owner: spec-model-author
   reviewer: assurance-reviewer
+  observation: true
+  observation_note: Draft ReInit model observation (spec-source/protocol-core/reinit.md L140-231); upstream ReInit obligations
+    are draft and uncovered, so this draft property owns no active normative obligation.
 - property_id: P-AUTHZ-AUTH-01
   title: Parent-relative authorization, source-epoch admin and SelfRemove checks
   kind: safety
@@ -1072,6 +1098,9 @@ properties:
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
+  observation: true
+  observation_note: Model-consistency observation over dispositions and applied effects; upstream disposition and application
+    clauses are owned by other convergence and inbound properties.
 - property_id: P-AUTHZ-TERMINAL-01
   title: Disband and ReInit terminalize only by selection; the Disbanding gate blocks local outbound work only
   kind: safety
@@ -1105,6 +1134,9 @@ properties:
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
+  observation: true
+  observation_note: Observation of the declarative group-lifecycle-v1.md L77-105 disband/ReInit terminalization and Disbanding-gate
+    rules; those sentences carry no extracted modal obligation.
 - property_id: P-COMP-ACT-01
   title: Component activation requires support from every non-blank leaf
   kind: safety
@@ -1223,7 +1255,8 @@ properties:
   statement_formal: A payload with exactly the members id, pubkey, created_at, kind, tags and content (each once) and a matching
     id is decoded whatever its member order, whitespace, escape or numeric spelling; two payloads that differ only in spelling
     receive the same verdict (application-messages.md L52-66; canonical JSON is deferred to future kinds).
-  owning_obligation_ids: []
+  owning_obligation_ids:
+  - foundation/application-messages.md#encoding@L56-L56/1
   model: protocol/payload_encoding.qnt
   property_module: properties/payload_properties.qnt
   config: tla/cfg/bounds.yaml
@@ -1313,6 +1346,9 @@ properties:
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
+  observation: true
+  observation_note: Derived observation linking application-messages.md L52-66 payload decoding to delivery and witness counting;
+    it observes that only decoded payloads are delivered or witness-counted.
 - property_id: P-AGENT-TAG-01
   title: Kind 9 commentary keys on a single phase tag; repeated turn or phase tags are ignored
   kind: safety
@@ -1376,6 +1412,9 @@ properties:
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
+  observation: true
+  observation_note: Definitional observation for agents-in-chats.md L90-93 account-key format; the declarative bullet is not
+    extracted as a modal obligation.
 - property_id: P-AGENT-SETTING-01
   title: Absent harness setting options remain absent
   kind: safety
@@ -1406,6 +1445,9 @@ properties:
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
+  observation: true
+  observation_note: Definitional observation for agents-in-chats.md L357-364 settings options-table semantics; the table row
+    is not extracted as a modal obligation.
 - property_id: P-AMB-PAYLOAD-01
   title: Canonical payload JSON byte-strict versus semantic-lax decoding
   kind: ambiguity
@@ -1441,6 +1483,8 @@ properties:
   status: active
   owner: oracle-author
   reviewer: independent-reviewer
+  observation: true
+  observation_note: Ambiguity finding probe (kind ambiguity) for AMB-PAYLOAD-01; not an obligation owner by design.
 - property_id: P-AMB-REINIT-01
   title: Draft ReInit staged-offer observability and commit validity
   kind: ambiguity
@@ -1477,6 +1521,8 @@ properties:
   status: draft
   owner: oracle-author
   reviewer: independent-reviewer
+  observation: true
+  observation_note: Draft ambiguity finding probe (kind ambiguity) for AMB-REINIT-01; not an obligation owner by design.
 - property_id: P-CONF-TRACE-01
   title: Reference oracle self-test traces classify matching, defect fixtures, gap, ambiguity and contract violations
   kind: reference-oracle-self-test
@@ -1517,6 +1563,9 @@ properties:
   status: active
   owner: adapter-owner
   reviewer: independent-evaluator
+  observation: true
+  observation_note: Reference-oracle self-test observation (kind reference-oracle-self-test); validates trace machinery only
+    and owns no upstream obligation.
 - property_id: P-GS-CANON-01
   title: Only one canonical group state is visible; candidate and pending states stay hidden
   kind: safety
