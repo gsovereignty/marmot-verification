@@ -2131,3 +2131,60 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
   has not asked for one. The adopted-v1 portion of
   `features/push-notifications.md` was not promoted by this recheck and
   remains recorded under the document's draft status.
+
+### Work item 30: Phase 9 maintenance — review packets, check wiring and status report
+
+**Changes**
+
+- Added `scripts/generate_review_packets.py`, which deterministically builds
+  one independent-review packet per upstream document from the pinned
+  registries: obligations with cited requirement sentences and line ranges,
+  dispositions, owning property ids and conformance case ids; owning
+  properties with formal statements side by side with the cited sentences,
+  evidence classes, bounds and models; claims and security claims; and a blank
+  sign-off block. Every packet is marked UNREVIEWED and the generator fails if
+  any obligation is marked `reviewed: true`.
+- Generated `reports/review-packets/`: 56 document packets plus
+  `INDEX.md` (57 files), packet-set digest
+  `f7f2890054177fe54c17bfb8c789c2cf7df3988de47811485c7a2dccf3b94edb`,
+  `reviewed_true: 0`.
+- Wired `CHECK-REVIEW-PACKETS` into `scripts/verify_all.py`, added the
+  check id to `AGGREGATE_CHECK_IDS` in `scripts/validate_evidence.py`, and
+  added `python3 scripts/generate_review_packets.py --check --json` to
+  `.github/workflows/formal-pr.yml`.
+- Added `reports/phase9-maintenance-review.md` recording the pin status,
+  the blocked Linux toolchain manifest, unsigned release status, review
+  packet inventory, obligations by disposition per upstream document,
+  properties by evidence class, mutants, security claims, findings and
+  ambiguities, skipped items and remaining limits.
+- No pin advance was attempted; no Linux manifest hashes were fabricated; no
+  mapping was marked `reviewed: true`; no network access was used; no
+  release bundle is committed.
+
+**Validation state**
+
+- `python3 scripts/generate_spec_artifacts.py --check`: `ok: true`; counts
+  normative 1081, verified 665, tested 151, uncovered 630 (all draft),
+  out-of-scope 265, total 1711.
+- `python3 scripts/generate_review_packets.py --check --json`: `ok: true`,
+  documents 56, packets 57, `reviewed_true: 0`, digest as above.
+- `python3 scripts/property_checks.py --json`: `ok: true`, no errors.
+- `python3 scripts/validate_evidence.py --self-test --json`: `ok: true`,
+  all tamper tests passed with 0 errors.
+- `python3 scripts/affected_claims.py --check --base HEAD --json`:
+  `ok: true`, no errors.
+- `python3 scripts/hermetic.py --json`: `ok: true`, toolchain digest
+  `20231e458e67aaf48b474fb73adc3e246af7e39f0d739fef0276b03bf649312a`.
+
+**Not done in this work item**
+
+- Pin advance not attempted (requires maintainer go-ahead).
+- Linux toolchain manifest and cross-platform evidence-digest comparison
+  blocked offline: no Linux binaries are available locally and network fetch
+  is prohibited.
+- Independent human review sign-off not performed; all mappings remain
+  `reviewed: false` and all packets UNREVIEWED.
+- Upstream answers to the two ambiguities are not available.
+- Release bundle signing remains undone (requires the maintainer's key).
+- The final clean-tree full gate and the release bundle build/check are
+  recorded in Work items 31 and 32.

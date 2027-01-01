@@ -68,6 +68,7 @@ jobs:
           python3 scripts/property_checks.py --json
           python3 scripts/validate_bounds.py --json
           python3 scripts/generate_sbom.py --check --json
+          python3 scripts/generate_review_packets.py --check --json
 
       - name: Model compilation check
         run: |

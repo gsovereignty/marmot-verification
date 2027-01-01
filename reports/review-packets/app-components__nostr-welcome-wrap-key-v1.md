@@ -1,0 +1,63 @@
+# Independent review packet — app-components/nostr-welcome-wrap-key-v1.md
+
+Pinned specification: `spec-source/` at `2f213a42850c67d60b731e7b6a6c2161bdc13956`.
+
+Document status: `draft`.
+Review status: **UNREVIEWED**. No mapping in this packet is marked
+`reviewed: true`; every entry records a human review decision that has
+not yet been made. This packet is generated from the registries and does
+not itself constitute sign-off.
+
+Obligation summary: total 26; uncovered: 26.
+
+## Obligations
+
+| Obligation id | Modality | Requirement (cited sentence) | Disposition | Property ids | Conformance cases |
+| --- | --- | --- | --- | --- | --- |
+| `app-components/nostr-welcome-wrap-key-v1.md#authorization-and-removal@L134-L134/1` | MUST NOT | Producers MUST NOT issue an `AppDataUpdate` for `0x8014`. (`app-components/nostr-welcome-wrap-key-v1.md` L134-L134) | uncovered |  |  |
+| `app-components/nostr-welcome-wrap-key-v1.md#component-data@L44-L44/1` | MUST | \| `0x647a` \| `MLKEM768-X25519` ([draft-ietf-hpke-pq](https://datatracker.ietf.org/doc/html/draft-ietf-hpke-pq)) \| `1,216` bytes \| `1,120` bytes \| `MUST` for `0x8014` clients \| (`app-components/nostr-welcome-wrap-key-v1.md` L44-L44) | uncovered |  |  |
+| `app-components/nostr-welcome-wrap-key-v1.md#component-data@L46-L51/2` | MUST | For `kem_id = 0x647a`, `public_key` MUST decode as exactly `1,216` raw bytes (`1,184`-byte `ML-KEM-768` encapsulation key followed by a `32`-byte `X25519` public key), every 12-bit coefficient of the `ML-KEM-768` component MUST satisfy the FIPS 203 §7.2 modulus check (`< 3329`), and the `32`-byte `X25519` component MUST NOT be a low-order Curve25519 point (including all-zero and `u = 1` — i.e., any input producing an all-zero X25519 shared secret under RFC 7748 §6.1 / RFC 9180 §7.1.1, verified before KeyPackage selection or `ReInit` Commit construction so an invalid `kind 463` offer never reaches Welcome delivery). (`app-components/nostr-welcome-wrap-key-v1.md` L46-L51) | uncovered |  |  |
+| `app-components/nostr-welcome-wrap-key-v1.md#component-data@L46-L51/2.2` | MUST | For `kem_id = 0x647a`, `public_key` MUST decode as exactly `1,216` raw bytes (`1,184`-byte `ML-KEM-768` encapsulation key followed by a `32`-byte `X25519` public key), every 12-bit coefficient of the `ML-KEM-768` component MUST satisfy the FIPS 203 §7.2 modulus check (`< 3329`), and the `32`-byte `X25519` component MUST NOT be a low-order Curve25519 point (including all-zero and `u = 1` — i.e., any input producing an all-zero X25519 shared secret under RFC 7748 §6.1 / RFC 9180 §7.1.1, verified before KeyPackage selection or `ReInit` Commit construction so an invalid `kind 463` offer never reaches Welcome delivery). (`app-components/nostr-welcome-wrap-key-v1.md` L46-L51) | uncovered |  |  |
+| `app-components/nostr-welcome-wrap-key-v1.md#component-data@L46-L51/2.3` | MUST NOT | For `kem_id = 0x647a`, `public_key` MUST decode as exactly `1,216` raw bytes (`1,184`-byte `ML-KEM-768` encapsulation key followed by a `32`-byte `X25519` public key), every 12-bit coefficient of the `ML-KEM-768` component MUST satisfy the FIPS 203 §7.2 modulus check (`< 3329`), and the `32`-byte `X25519` component MUST NOT be a low-order Curve25519 point (including all-zero and `u = 1` — i.e., any input producing an all-zero X25519 shared secret under RFC 7748 §6.1 / RFC 9180 §7.1.1, verified before KeyPackage selection or `ReInit` Commit construction so an invalid `kind 463` offer never reaches Welcome delivery). (`app-components/nostr-welcome-wrap-key-v1.md` L46-L51) | uncovered |  |  |
+| `app-components/nostr-welcome-wrap-key-v1.md#component-data@L53-L54/3` | MAY | Future registered HPKE post-quantum KEMs MAY be added to the table above by updating this document. (`app-components/nostr-welcome-wrap-key-v1.md` L53-L54) | uncovered |  |  |
+| `app-components/nostr-welcome-wrap-key-v1.md#key-generation-and-independence@L63-L64/1` | MUST | Every `KeyPackage` carrying `0x8014` MUST generate a fresh, cryptographically random HPKE keypair `(wrap_sk, wrap_pk)` scoped exclusively to that single `KeyPackage`: (`app-components/nostr-welcome-wrap-key-v1.md` L63-L64) | uncovered |  |  |
+| `app-components/nostr-welcome-wrap-key-v1.md#key-generation-and-independence@L66-L66/2` | MUST NOT | - `wrap_sk` MUST NOT be derived from the account's `secp256k1` private key (`nsec`); (`app-components/nostr-welcome-wrap-key-v1.md` L66-L66) | uncovered |  |  |
+| `app-components/nostr-welcome-wrap-key-v1.md#key-generation-and-independence@L67-L68/3` | MUST NOT | - `wrap_sk` MUST NOT equal or be derived from the `KeyPackage`'s `init_key`, `LeafNode.encryption_key`, or `LeafNode.signature_key`; (`app-components/nostr-welcome-wrap-key-v1.md` L67-L68) | uncovered |  |  |
+| `app-components/nostr-welcome-wrap-key-v1.md#key-generation-and-independence@L69-L69/4` | MUST NOT | - `wrap_sk` and `wrap_pk` MUST NOT be reused across distinct `KeyPackage`s or across devices. (`app-components/nostr-welcome-wrap-key-v1.md` L69-L69) | uncovered |  |  |
+| `app-components/nostr-welcome-wrap-key-v1.md#key-generation-and-independence@L71-L72/5` | MUST | `wrap_sk` stays strictly local to the creating device and MUST never be published or exported to another device. (`app-components/nostr-welcome-wrap-key-v1.md` L71-L72) | uncovered |  |  |
+| `app-components/nostr-welcome-wrap-key-v1.md#key-generation-and-independence@L76-L79/6` | MUST | **Uniform protection across `0x0001` and `0x0020` KeyPackages:** Classical ciphersuite `0x0001` (`DHKEMX25519`) is `MUST` for all Marmot clients ([../foundation/mls-protocol.md#ciphersuite-profile](../foundation/mls-protocol.md#ciphersuite-profile)) and pins every device's primary KeyPackage slot (`d_primary`), and `0x0001` groups may also adopt `0x8011` `account-identity-proof-v3`. (`app-components/nostr-welcome-wrap-key-v1.md` L76-L79) | uncovered |  |  |
+| `app-components/nostr-welcome-wrap-key-v1.md#lifecycle-replacement-and-deletion-bounds@L120-L121/1` | MUST | The private wrap key `wrap_sk` MUST follow the exact retention and deletion bounds defined for `KeyPackage.init_key` in [../foundation/key-packages.md#selection-and-lifecycle](../foundation/key-packages.md#selection-and-lifecycle): (`app-components/nostr-welcome-wrap-key-v1.md` L120-L121) | uncovered |  |  |
+| `app-components/nostr-welcome-wrap-key-v1.md#lifecycle-replacement-and-deletion-bounds@L123-L125/2` | MUST | - **Single-use non-last-resort KeyPackages (including `kind 463` `ReInit` offers):** The device MUST delete `wrap_sk` immediately upon successful Welcome processing (or, for `kind 463` `ReInit` offers, immediately upon `G_new` install, local removal from `G_old`, or abandonment). (`app-components/nostr-welcome-wrap-key-v1.md` L123-L125) | uncovered |  |  |
+| `app-components/nostr-welcome-wrap-key-v1.md#lifecycle-replacement-and-deletion-bounds@L125-L126/3` | MUST | If Welcome processing fails, the device MUST leave `wrap_sk` untouched alongside the KeyPackage so retries can still unwrap. (`app-components/nostr-welcome-wrap-key-v1.md` L125-L126) | uncovered |  |  |
+| `app-components/nostr-welcome-wrap-key-v1.md#lifecycle-replacement-and-deletion-bounds@L127-L130/4` | MAY | - **Last-resort KeyPackages (`0x0004`):** A device MAY retain `wrap_sk` while the last-resort KeyPackage remains usable, and MUST delete `wrap_sk` at the earlier of 24 hours (`86,400` seconds) after confirmed publication of a replacement in its slot or `Lifetime.not_after` (and MAY delete `wrap_sk` immediately on sign-out or when it stops accepting the KeyPackage). (`app-components/nostr-welcome-wrap-key-v1.md` L127-L130) | uncovered |  |  |
+| `app-components/nostr-welcome-wrap-key-v1.md#lifecycle-replacement-and-deletion-bounds@L127-L130/4.2` | MUST | - **Last-resort KeyPackages (`0x0004`):** A device MAY retain `wrap_sk` while the last-resort KeyPackage remains usable, and MUST delete `wrap_sk` at the earlier of 24 hours (`86,400` seconds) after confirmed publication of a replacement in its slot or `Lifetime.not_after` (and MAY delete `wrap_sk` immediately on sign-out or when it stops accepting the KeyPackage). (`app-components/nostr-welcome-wrap-key-v1.md` L127-L130) | uncovered |  |  |
+| `app-components/nostr-welcome-wrap-key-v1.md#lifecycle-replacement-and-deletion-bounds@L127-L130/4.3` | MAY | - **Last-resort KeyPackages (`0x0004`):** A device MAY retain `wrap_sk` while the last-resort KeyPackage remains usable, and MUST delete `wrap_sk` at the earlier of 24 hours (`86,400` seconds) after confirmed publication of a replacement in its slot or `Lifetime.not_after` (and MAY delete `wrap_sk` immediately on sign-out or when it stops accepting the KeyPackage). (`app-components/nostr-welcome-wrap-key-v1.md` L127-L130) | uncovered |  |  |
+| `app-components/nostr-welcome-wrap-key-v1.md#lifecycle-replacement-and-deletion-bounds@L130-L130/5` | MUST NOT | Local policy MUST NOT extend either bound. (`app-components/nostr-welcome-wrap-key-v1.md` L130-L130) | uncovered |  |  |
+| `app-components/nostr-welcome-wrap-key-v1.md#negotiation-and-presence@L111-L113/3` | MUST NOT | - *Private sibling KeyPackages (`kind 460`):* Producers MUST NOT place `0x8014` data in private sibling KeyPackages (`kind 460`), because sibling Welcomes (`kind 461`) travel inside the encrypted device group rather than over NIP-59 `kind 1059` gift wraps. (`app-components/nostr-welcome-wrap-key-v1.md` L111-L113) | uncovered |  |  |
+| `app-components/nostr-welcome-wrap-key-v1.md#negotiation-and-presence@L92-L96/1` | SHOULD | - **Advertising support:** Clients supporting `marmot.transport.nostr.welcome-wrap-key.v1` list `0x8014` in the `app_components` (`0x0001`) support list of every `LeafNode` inside their published `kind 30443` `KeyPackage`s (mirrored in the Nostr `app_components` tag as `"0x8014"`) and unpublished in-group `kind 463` `ReInit` offers, and SHOULD retain `0x8014` in the `app_components` support list of replacement active group leaves ([README.md](./README.md#advertising-support)). (`app-components/nostr-welcome-wrap-key-v1.md` L92-L96) | uncovered |  |  |
+| `app-components/nostr-welcome-wrap-key-v1.md#negotiation-and-presence@L97-L100/2` | MUST NOT | - **Required client preconditions before advertising `0x8014`:** A client MUST NOT advertise `0x8014` in a `KeyPackage` unless it implements `kind 442` (`MarmotPqWelcomeV1`, `0x647a`) in [../transports/nostr.md#post-quantum-welcome-outer-envelope](../transports/nostr.md#post-quantum-welcome-outer-envelope) AND reads canonical group relays from MLS-encrypted `GroupInfo` `0x8004` rather than requiring a rumor `relays` tag. (`app-components/nostr-welcome-wrap-key-v1.md` L97-L100) | uncovered |  |  |
+| `app-components/nostr-welcome-wrap-key-v1.md#registry@L19-L20/1` | MUST | A Commit, standalone proposal, or Welcome whose resulting `GroupContext` lists `0x8014` in `app_components` required capabilities MUST be rejected (`invalid_encoding`). (`app-components/nostr-welcome-wrap-key-v1.md` L19-L20) | uncovered |  |  |
+| `app-components/nostr-welcome-wrap-key-v1.md#registry@L22-L23/2` | MUST NOT | Producers MUST NOT place a `0x8014` entry in `GroupContext`, an embedded or active `LeafNode`'s `app_data_dictionary`, `GroupInfo`, an `AppEphemeral` proposal, or a `SafeAAD` item. (`app-components/nostr-welcome-wrap-key-v1.md` L22-L23) | uncovered |  |  |
+| `app-components/nostr-welcome-wrap-key-v1.md#validation@L143-L144/1` | MUST | Inviters MUST read and validate `0x8014` from the decoded, signature-verified `KeyPackage.extensions` `app_data_dictionary` — never from untrusted Nostr tags alone. (`app-components/nostr-welcome-wrap-key-v1.md` L143-L144) | uncovered |  |  |
+| `app-components/nostr-welcome-wrap-key-v1.md#validation@L146-L147/2` | MUST | For `kind 30443` KeyPackages and `kind 463` `ReInit` offers, a `0x8014`-capable inviter MUST fail closed (never silently downgrading to legacy classical `kind 444` Welcomes) and reject the candidate or offer when any of the following holds: (`app-components/nostr-welcome-wrap-key-v1.md` L146-L147) | uncovered |  |  |
+
+## Properties and cited sentences side by side
+
+No property owns an obligation in this document.
+
+## Models
+
+No model is bound to obligations in this document.
+
+## Claims and security claims
+
+No claim or security claim cites this document.
+
+## Review sign-off (to be completed by a reviewer other than the author)
+
+- Reviewer name: ____________________
+- Review date: ____________________
+- Decision: [ ] accept as documented  [ ] request revision  [ ] reject
+- Notes: 
+- `reviewed: true` must only be set after this sign-off is recorded in the
+  registries by the maintainer process; it is intentionally left false here.
