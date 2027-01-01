@@ -2223,3 +2223,72 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
 **Not done in this work item**
 
 - None.
+
+### Work item 32: Final Phase 9 clean-tree full verification gate
+
+**Changes**
+
+- No source changes. Recorded the clean-tree full verification run for
+  commit `09006d0`.
+
+**Validation state**
+
+- `python3 scripts/verify_all.py --mode verify --baseline HEAD --offline --json --keep-run-dir`
+  at commit `09006d0` (clean tree) exited 0 with `ok: true`,
+  `partial: false`, `scope: full`, 388 checks: 384 `passed`, 4 expected
+  `falsified` (`P-AMB-PAYLOAD-01`, `P-AMB-REINIT-01`,
+  `P-CONV-DEPTH-01`, `P-CONV-PART-01`), zero expected-outcome mismatches
+  and zero errors; `report_digest`
+  `26b69906a0a9fe128be886015192b1daaa7ba5b6541ffabbff4bc287b9fb4af7`,
+  `bundle_manifest_digest`
+  `9f7bb20c977498f267f1e6ce6c2d296f0d59d438d1906d30c58f72a8faddc280`,
+  `inputs_digest`
+  `8821643218762b62afc9ebc93841a2c88897995149e29beca1abdfe6fb759cb8`,
+  `toolchain_digest`
+  `20231e458e67aaf48b474fb73adc3e246af7e39f0d739fef0276b03bf649312a`.
+  Aggregate check `CHECK-REVIEW-PACKETS` was present and `passed`.
+
+**Not done in this work item**
+
+- None.
+
+### Work item 33: Release bundle build and authoritative re-execution check
+
+**Changes**
+
+- No source changes. Built the release bundle from the retained clean-tree
+  evidence bundle of commit `09006d0` into an external directory
+  (`/tmp/release-bundle-p9b`) with
+  `scripts/release_bundle.py --root . --evidence-bundle <retained> --out-dir /tmp/release-bundle-p9b --baseline HEAD --json`,
+  and checked it with the default re-execution:
+  `MARMOT_FORMAL_TOOLS=<local offline tools> python3 scripts/release_bundle.py --check --bundle /tmp/release-bundle-p9b --json`.
+  The release bundle is not committed to the repository.
+
+**Validation state**
+
+- Build: exit 0, `ok: true`, 3,113 files, `files_digest`
+  `55f2b9aa32f0cdf737d5e406200aa71df13e993706217f73324f46776b28c124`,
+  `report_digest`
+  `26b69906a0a9fe128be886015192b1daaa7ba5b6541ffabbff4bc287b9fb4af7`,
+  `inputs_digest`
+  `8821643218762b62afc9ebc93841a2c88897995149e29beca1abdfe6fb759cb8`,
+  `toolchain_digest`
+  `20231e458e67aaf48b474fb73adc3e246af7e39f0d739fef0276b03bf649312a`,
+  `signed: false`.
+- Check (default re-execution from the embedded clean source snapshot):
+  exit 0, `ok: true`, `reexecuted: true`, `signed: false`,
+  `file_count: 3113`, `report_digest`
+  `26b69906a0a9fe128be886015192b1daaa7ba5b6541ffabbff4bc287b9fb4af7`,
+  zero errors. The fresh re-execution reproduced the recorded normalized report
+  digest.
+
+**Not done in this work item**
+
+- The release bundle is unsigned (`integrity.signed: false`, scheme
+  `sha256-manifest` with a declared limitation); signing needs the
+  maintainer's key and remains theirs to do.
+- The Linux toolchain manifest and cross-platform evidence-digest comparison
+  remain blocked offline (no Linux binaries locally; network fetch
+  prohibited).
+- Independent human review sign-off remains undone: all packets are
+  UNREVIEWED and all mappings are `reviewed: false`.
