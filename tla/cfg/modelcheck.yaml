@@ -55,7 +55,7 @@ models:
     model: protocol/agents.qnt
     property_module: properties/agents_properties.qnt
     strategy: batch
-    max_steps: 2
+    max_steps: 6
     timeout_ms: 900000
     heap_mb: 4000
     constants: {}
@@ -79,7 +79,7 @@ models:
     model: protocol/app_witness.qnt
     property_module: properties/app_witness_properties.qnt
     strategy: batch
-    max_steps: 2
+    max_steps: 3
     timeout_ms: 900000
     heap_mb: 4000
     constants:
@@ -121,7 +121,7 @@ models:
     model: protocol/components.qnt
     property_module: properties/components_properties.qnt
     strategy: batch
-    max_steps: 2
+    max_steps: 3
     timeout_ms: 900000
     heap_mb: 4000
     constants:
@@ -215,7 +215,7 @@ models:
     model: protocol/group_setup.qnt
     property_module: properties/group_setup_properties.qnt
     strategy: batch
-    max_steps: 2
+    max_steps: 3
     timeout_ms: 900000
     heap_mb: 4000
     constants:
@@ -229,7 +229,7 @@ models:
     model: protocol/group_state.qnt
     property_module: properties/group_state_properties.qnt
     strategy: batch
-    max_steps: 2
+    max_steps: 4
     timeout_ms: 900000
     heap_mb: 4000
     constants:
@@ -306,7 +306,7 @@ models:
     model: protocol/lifecycle.qnt
     property_module: properties/lifecycle_properties.qnt
     strategy: batch
-    max_steps: 2
+    max_steps: 6
     timeout_ms: 900000
     heap_mb: 4000
     constants:
@@ -379,7 +379,7 @@ models:
     model: protocol/payload_encoding.qnt
     property_module: properties/payload_properties.qnt
     strategy: batch
-    max_steps: 2
+    max_steps: 6
     timeout_ms: 900000
     heap_mb: 4000
     constants: {}
@@ -391,7 +391,7 @@ models:
     model: protocol/publication.qnt
     property_module: properties/publication.qnt
     strategy: batch
-    max_steps: 2
+    max_steps: 3
     timeout_ms: 900000
     heap_mb: 4000
     constants: {}
@@ -403,7 +403,7 @@ models:
     model: protocol/reinit.qnt
     property_module: properties/reinit_properties.qnt
     strategy: batch
-    max_steps: 2
+    max_steps: 6
     timeout_ms: 900000
     heap_mb: 4000
     constants:
@@ -418,7 +418,7 @@ models:
     model: protocol/retained_history.qnt
     property_module: properties/retained_properties.qnt
     strategy: batch
-    max_steps: 2
+    max_steps: 5
     timeout_ms: 900000
     heap_mb: 4000
     constants:
