@@ -2187,4 +2187,39 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
 - Upstream answers to the two ambiguities are not available.
 - Release bundle signing remains undone (requires the maintainer's key).
 - The final clean-tree full gate and the release bundle build/check are
-  recorded in Work items 31 and 32.
+  recorded in Work items 32 and 33.
+
+### Work item 31: Release-bundle fresh re-execution timeout
+
+**Changes**
+
+- Raised the default fresh re-execution timeout in
+  `scripts/validate_evidence.py` (`validate_evidence_bundle`) from 2400 s
+  to 7200 s, and updated the forward reference in Work item 30 to Work items
+  32 and 33.
+
+**Validation state**
+
+- The release-bundle default check on commit `4ec1e1c` (built from the
+  final clean-tree evidence bundle) failed with
+  `embedded evidence re-execution: fresh re-execution timed out`: the full
+  gate re-execution took longer than the fixed 2400 s limit. The gate itself
+  passed (388 checks, 384 `passed`, 4 expected `falsified`, zero
+  mismatches/errors) and the bundle built cleanly (3,113 files,
+  `files_digest 75fa661bbb431e8c522acfd2af601ce7932745eb927eb7f7d34dc1ae81634b28`,
+  `report_digest d297c7eae0720c65d61f3b6f391a2967efb6cc688899af80c091604d1df299c6`,
+  unsigned).
+- The timeout is a liveness bound, not a verification gate; raising it changes
+  no gate, floor or bound of verified evidence.
+- `python3 scripts/validate_evidence.py --self-test --json`: `ok: true`,
+  no errors.
+- `python3 scripts/property_checks.py --json`: `ok: true`, no errors.
+- `python3 scripts/affected_claims.py --check --base HEAD --json`:
+  `ok: true`, no errors.
+- Because `scripts/validate_evidence.py` is a tracked input, the final
+  clean-tree gate and release-bundle check are rerun on the new commit and
+  recorded in Work items 32 and 33.
+
+**Not done in this work item**
+
+- None.

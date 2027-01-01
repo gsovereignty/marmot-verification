@@ -2303,7 +2303,7 @@ def validate_bundle_structure(root: Path, bundle: Path, *, verify_against_tree: 
     }
 
 
-def validate_evidence_bundle(root: Path, bundle: Path, *, reexecute: bool = True, timeout_s: int = 2400):
+def validate_evidence_bundle(root: Path, bundle: Path, *, reexecute: bool = True, timeout_s: int = 7200):
     root = Path(root)
     bundle = Path(bundle)
     res = validate_bundle_structure(root, bundle, verify_against_tree=True, require_expected_ids=True, replay=True)
