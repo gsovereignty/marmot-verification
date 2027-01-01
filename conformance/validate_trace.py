@@ -83,6 +83,7 @@ DOMAIN_ACTIONS = {
     "welcome": "welcome",
     "authz_commit": "authz_commit",
     "deferred_reclass": "deferred_reclass",
+    "obligation_case": "obligation_case",
 }
 CONV_ACTIONS = {"init", "add_branch", "add_message", "input_message", "deliver_message", "classify_message",
                 "resolve", "select_branch", "classify", "apply", "observe"}
@@ -93,6 +94,7 @@ FEATURE_FOR_ACTION = {
     "reinit_validate": "reinit", "reinit_offer": "reinit",
     "welcome_validate": "welcome", "welcome": "welcome",
     "authz_commit": "authz", "deferred_reclass": "deferred_reclass",
+    "obligation_case": "obligation_cases",
 }
 
 
@@ -368,6 +370,10 @@ def _build_domain_scenario(action, inputs):
         sc = dict(inputs)
         sc["domain"] = "deferred_reclass"
         return sc
+    if domain == "obligation_case":
+        return {"domain": "obligation_case", "rule": inputs.get("rule"),
+                "input": inputs.get("input", {}), "obligation_id": inputs.get("obligation_id"),
+                "family": inputs.get("family")}
     raise ValueError(domain)
 
 

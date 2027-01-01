@@ -23,11 +23,13 @@ adapters:
   - adapter_id: mdk
     repository: ../mdk
     implementation_commit: a6431708cad3
-    adapter_version: audit-a6431708
-    live_status: unsupported
-    live_unsupported_reason: Rust/OpenMLS build and runtime harness not executed by the offline verification entry point
+    adapter_version: 2.0.0
+    adapter_source: conformance/adapters/mdk-rust/src/main.rs
+    live_status: supported
+    limitation: standalone zero-dependency Rust adapter derived from ../mdk/formal/adapter/src/main.rs (MDK commit a6431708cad3), built offline with host rustc; it does not link MDK/OpenMLS crate internals, supports the obligation_case domain only and fails closed on other corpus domains
     fixture_status: none
-    supported_features: [convergence, lifecycle, reinit, authz, welcome, deferred_reclass]
+    supported_features: [obligation_cases]
+    unsupported_features: [convergence, lifecycle, reinit, authz, welcome, agents, deferred_reclass]
     defect_modes: []
   - adapter_id: whitenoise-android
     repository: ../whitenoise-android

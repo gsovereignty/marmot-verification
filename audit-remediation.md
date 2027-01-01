@@ -1930,3 +1930,109 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
 
 - None.
 
+### Work item 26: Phase 6 conformance for tested obligations, codec vectors, model replay and MDK adapter
+
+**Changes**
+
+- Added `conformance/generators/obligation_cases.py` with 409 cases
+  covering all 151 `tested` obligations across 16 families (agents,
+  application-messages, canonical, components, encoding-media, identity,
+  json, keypackages, mls, nostr-keypackage, nostr-tags, nostr-wire, policy,
+  proofs, registries, urls), each case citing its obligation id and stating
+  an expected outcome. Extended the reference oracle
+  (`oracle/spec-ref/reference.py`) with the `obligation_case` rule evaluator
+  and `OBLIGATION_RULE_CITATIONS`; extended
+  `conformance/generators/scenarios.py` to append obligation cases and
+  validate oracle outcomes against the expected outcomes; added
+  `obligation_case` domain handling to `conformance/validate_trace.py`.
+  Regenerated `conformance/corpus/generated/corpus.json` (589 cases:
+  180 base + 409 obligation; digest
+  `26ec1d8af138095e2639a9021237e1904f031f728ba06f82d638d9b26da09c41`).
+- Filled `conformance_case_ids` in `spec/obligations-triage.yaml` for all 151
+  tested obligations in place (preserving formatting) and regenerated
+  `spec/obligations.yaml`; updated `scripts/property_checks.py` to require
+  non-empty unique string lists for tested obligations' `conformance_case_ids`.
+- Added 16 `NC-OBL-<FAMILY>` family negative controls to
+  `conformance/negative_controls.yaml`; extended
+  `conformance/run_conformance_tests.py` to check obligation-case trace
+  outcomes, bidirectional obligation/corpus links, per-family coverage and
+  rejection of mutated traces for every family.
+- Rewrote `conformance/codec_vectors_test.py` using upstream-derived
+  vectors only (QUIC canonical encoding, media-type canonicalization, NIP-01
+  id/preimage, suite-slot derivation, MarmotPqWelcomeV1 fixed vector) with
+  mutated negative controls; 63 checks pass.
+- Added `scripts/conformance_model_replay.py` to export Quint ITF traces from
+  `protocol/convergence.qnt` (`quint run --out-itf`, seeds 7/11/20261231,
+  max_steps 30, max_samples 10), convert them via the mapping in
+  `conformance/scenario-ir-mapping.md` and replay them through
+  `validate_trace.py`; updated `conformance/scenario-ir-mapping.md` to
+  document schema-2.0 mappings. Result: 3 traces, 93 states, 8 selection and 8
+  disposition replays, 16 matched, 0 errors.
+- Added standalone MDK Rust schema-2.0 adapter under
+  `conformance/adapters/mdk-rust/` (`src/main.rs`, `src/json.rs`,
+  `src/rules.rs`, `README.md`) derived from
+  `../mdk/formal/adapter/src/main.rs` at MDK commit `a6431708cad3`
+  without linking MDK/OpenMLS crate internals, plus offline runner
+  `conformance/adapters/run_mdk_adapter.py` and recorded results
+  `conformance/adapters/mdk-adapter-results.json`. All 409 obligation cases
+  are `matched` with 0 divergences; 180 non-obligation corpus cases are
+  explicitly rejected by the adapter as unsupported.
+- Updated `conformance/adapters/adapters.yaml` mdk entry,
+  `conformance/adapter-contract.md` (v2), `conformance/README.md`,
+  `conformance/scenarios.json` (superseded note), `README.md`,
+  `scripts/verify_all.py` (new aggregate checks `CHECK-CODEC-VECTORS`,
+  `CHECK-CONFORMANCE-MODEL-REPLAY`, `CHECK-MDK-ADAPTER`),
+  `scripts/validate_evidence.py` (new check ids), `scripts/hermetic.py`
+  (adapter inputs), `scripts/affected_claims.py` (adapter coupling),
+  `scripts/report.py` (non-claims wording) and
+  `.github/workflows/formal-pr.yml` (new conformance steps). Added
+  `reports/phase6-conformance-report.md` recording results, oracle fixes,
+  legacy adapter checks and limitations.
+
+**Validation state**
+
+- `python3 scripts/generate_spec_artifacts.py --check`: exit 0, counts
+  unchanged (normative 1081, verified 665, tested 151, uncovered 630,
+  out-of-scope 265).
+- `python3 scripts/property_checks.py --json`: `ok: true`, 0 errors;
+  `--self-test --json`: `ok: true`, 45 tests passed.
+- `python3 scripts/generate_scenarios.py --check --json`: `ok: true`,
+  589 cases, digest as above.
+- `python3 scripts/generate_regressions.py --check --json`: `ok: true`,
+  21 regressions, 18 trace pairs, 35 negative controls.
+- `python3 conformance/run_conformance_tests.py --json`: `ok: true`, 0
+  errors; counts corpus 589, obligation_cases 409,
+  obligation_case_families 16, obligation_family_negative_controls 16,
+  negative_controls 35.
+- `python3 conformance/codec_vectors_test.py`: `ok: true`, 63 checks,
+  0 errors.
+- `python3 scripts/conformance_model_replay.py --json`: `ok: true`, 16
+  matched replays, 0 errors.
+- `python3 conformance/adapters/run_mdk_adapter.py --check --json`:
+  `ok: true`, 409/409 matched, 0 divergent, checked against committed
+  results; source digest
+  `65dee89949c67f3a37cb25093dfef0d368f1eb56e16852b714ec606f82b7213d`,
+  case-results digest
+  `e5feef3e60ba4bf954127f5cbb501631f02b42ceab4ac189b281b87ac9fb93aa`,
+  results digest
+  `f35252c49f5d887a783c56317a1c16e6befdbf0b4cd0429d27b88d1c77a23824`.
+- `python3 scripts/validate_evidence.py --self-test --json`: `ok: true`,
+  43 tests passed.
+- Legacy adapters rechecked offline: `../mdk/formal/adapter/src/main.rs`
+  builds with host rustc 1.100.1 and emits schema 1.0;
+  `../whitenoise-android/formal/adapter-ts/adapter.ts` runs under Node
+  v26.5.0 and emits schema 1.0.
+- Full clean-tree gate result recorded in Work item 27.
+
+**Not done in this work item**
+
+- The adapter is standalone and does not link MDK/OpenMLS crate internals or
+  execute MDK production engines; non-obligation base corpus cases remain on
+  the reference oracle and synthetic fixtures only. This limitation is
+  recorded in `conformance/adapters/mdk-adapter-results.json`,
+  `conformance/adapters/adapters.yaml` and
+  `reports/phase6-conformance-report.md`.
+- Upstream finding notes (Phase 7), draft obligations (Phase 8) and
+  pin/CI/release/review work (Phase 9) remain. No mapping is marked
+  `reviewed: true`.
+

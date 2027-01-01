@@ -32,6 +32,8 @@ import independent_checker as ind  # noqa: E402
 
 CORPUS_PATH = HERE / "corpus" / "generated" / "corpus.json"
 NEG_YAML = HERE / "corpus" / "negative_controls.yaml"
+TOP_NEG_YAML = HERE / "negative_controls.yaml"
+OBLIGATIONS_YAML = ROOT / "spec" / "obligations.yaml"
 REG_DIR = HERE / "corpus" / "regressions"
 ADAPTERS_YAML = HERE / "adapters" / "adapters.yaml"
 REQUIRED_CLASSES = {
@@ -63,7 +65,8 @@ def run(root: Path = ROOT):
     errors = []
     classifications = {}
     counts = {"corpus": 0, "cross_checked": 0, "negative_controls": 0, "regression_pairs": 0, "defect_modes": 0,
-              "variant_selection_controls": 0}
+              "variant_selection_controls": 0, "obligation_cases": 0, "obligation_case_families": 0,
+              "obligation_family_negative_controls": 0}
 
     def note_class(c):
         classifications[c] = classifications.get(c, 0) + 1
@@ -71,7 +74,8 @@ def run(root: Path = ROOT):
     # 1. Generator determinism and committed corpus
     corpus = load_json(CORPUS_PATH)
     # regenerate with committed parameters from the generator
-    gen = scenarios.build_corpus(seed=corpus.get("seed", 0), count=corpus.get("count", 100))
+    base_count = sum(1 for rec in corpus.get("cases", []) if not rec.get("obligation_ids"))
+    gen = scenarios.build_corpus(seed=corpus.get("seed", 0), count=base_count)
     if gen["corpus_digest"] != corpus.get("corpus_digest"):
         errors.append(f"corpus digest drift: generated {gen['corpus_digest']} != committed {corpus.get('corpus_digest')}")
     if gen["count"] != corpus.get("count"):
@@ -80,6 +84,10 @@ def run(root: Path = ROOT):
         errors.append("corpus generator version mismatch")
 
     # 2. Validate every conforming corpus trace
+    obligation_records = []
+    by_case_id = {rec["case_id"]: rec for rec in corpus.get("cases", [])}
+    ob_doc = yaml.safe_load(OBLIGATIONS_YAML.read_text(encoding="utf-8"))
+    ob_by_id = {o["obligation_id"]: o for o in ob_doc.get("obligations", [])}
     for rec in corpus.get("cases", []):
         sc = rec["scenario"]
         trace = scenarios.scenario_to_trace(sc, scenario_id=rec["case_id"], seed=rec.get("seed", 0))
@@ -98,6 +106,66 @@ def run(root: Path = ROOT):
             xerrs = ind.cross_check(sc, scenarios.REF.process(sc))
             if xerrs:
                 errors.append(f"corpus case {rec['case_id']} fails independent cross-check: {xerrs[:2]}")
+        if rec.get("obligation_ids"):
+            counts["obligation_cases"] += 1
+            obligation_records.append(rec)
+            if sc.get("domain") != "obligation_case" or sc.get("rule") != rec.get("rule"):
+                errors.append(f"obligation case {rec['case_id']} scenario/rule metadata mismatch")
+            outcome = scenarios.REF.obligation_case_result(rec["rule"], sc.get("input") or {})
+            if outcome != rec.get("expected_outcome"):
+                errors.append(f"obligation case {rec['case_id']} oracle outcome {outcome} != expected {rec.get('expected_outcome')}")
+            if (trace["final_state"].get("dispositions") or {}).get("case") != rec.get("expected_outcome"):
+                errors.append(f"obligation case {rec['case_id']} trace disposition != expected outcome")
+            for oid in rec["obligation_ids"]:
+                if rec["case_id"] not in (ob_by_id.get(oid, {}).get("conformance_case_ids") or []):
+                    errors.append(f"obligation case {rec['case_id']} not linked from {oid} conformance_case_ids")
+
+    # 2a. Bidirectional obligation <-> corpus coverage
+    tested_oids = [oid for oid, o in ob_by_id.items() if o.get("disposition") == "tested"]
+    for oid in tested_oids:
+        ids = ob_by_id[oid].get("conformance_case_ids")
+        if not isinstance(ids, list) or not ids:
+            errors.append(f"tested obligation {oid} has no conformance cases")
+            continue
+        for cid in ids:
+            rec = by_case_id.get(cid)
+            if rec is None:
+                errors.append(f"tested obligation {oid} references missing corpus case {cid}")
+            elif oid not in (rec.get("obligation_ids") or []):
+                errors.append(f"corpus case {cid} does not cite obligation {oid}")
+    for rec in obligation_records:
+        for oid in rec.get("obligation_ids") or []:
+            if oid not in ob_by_id:
+                errors.append(f"obligation case {rec['case_id']} cites unknown obligation {oid}")
+            elif ob_by_id[oid].get("disposition") != "tested":
+                errors.append(f"obligation case {rec['case_id']} cites non-tested obligation {oid}")
+    counts["obligation_case_families"] = len({r.get("family") for r in obligation_records})
+
+    # 2b. One negative control per obligation case family, exercised against the validator
+    top_neg = yaml.safe_load(TOP_NEG_YAML.read_text(encoding="utf-8"))
+    family_controls = {}
+    for nc in top_neg.get("negative_controls") or []:
+        if "obligation-cases" in (nc.get("applies_to") or []) and nc.get("family"):
+            family_controls[nc["family"]] = nc
+    families_with_cases = sorted({r.get("family") for r in obligation_records})
+    for fam in families_with_cases:
+        nc = family_controls.get(fam)
+        if nc is None:
+            errors.append(f"obligation family {fam} has no negative control in conformance/negative_controls.yaml")
+            continue
+        if nc.get("mutation") != "outcome_mismatch":
+            errors.append(f"obligation family {fam} negative control has unsupported mutation {nc.get('mutation')}")
+            continue
+        rep = next(r for r in obligation_records if r.get("family") == fam)
+        base_trace = scenarios.scenario_to_trace(rep["scenario"], scenario_id=rep["case_id"], seed=rep.get("seed", 0))
+        mutated = copy.deepcopy(base_trace)
+        mutated["final_state"]["state_digest"] = "0" * 64
+        mutated["final_state"]["dispositions"]["case"] = "__mutated_outcome__"
+        mres = vt.validate_trace(mutated, model_path="protocol/convergence.qnt", shrink=False)
+        counts["obligation_family_negative_controls"] += 1
+        note_class(mres["classification"])
+        if mres["classification"] == "matched" or mres.get("ok"):
+            errors.append(f"obligation negative control {nc.get('id')} accepted mutated trace as matched")
 
     # 3. Negative controls
     neg_doc = yaml.safe_load(NEG_YAML.read_text(encoding="utf-8"))

@@ -371,7 +371,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-app-components_README_md-component-ids-L70-L71_1-1
+  - obligation-app-components_README_md-component-ids-L70-L71_1-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -1643,7 +1645,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-app-components_README_md-common-rules-L249-L251_6-1
+  - obligation-app-components_README_md-common-rules-L249-L251_6-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -2173,7 +2177,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-app-components_README_md-which-rules-apply-L343-L343_3-1
+  - obligation-app-components_README_md-which-rules-apply-L343-L343_3-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -2207,7 +2213,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-app-components_README_md-which-rules-apply-L344-L344_4-1
+  - obligation-app-components_README_md-which-rules-apply-L344-L344_4-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -2243,7 +2251,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-app-components_README_md-which-rules-apply-L344-L346_5-1
+  - obligation-app-components_README_md-which-rules-apply-L344-L346_5-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -2278,7 +2288,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-app-components_README_md-which-rules-apply-L344-L346_5_2-1
+  - obligation-app-components_README_md-which-rules-apply-L344-L346_5_2-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -2770,7 +2782,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-app-components_README_md-conformance-cases-L396-L396_1-1
+  - obligation-app-components_README_md-conformance-cases-L396-L396_1-2
   inherited_from: null
   reason: Byte-level marker validation rule; conformance codec vectors.
   uncovered: null
@@ -2804,7 +2818,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-app-components_README_md-conformance-cases-L398-L398_2-1
+  - obligation-app-components_README_md-conformance-cases-L398-L398_2-2
   inherited_from: null
   reason: GroupContext value validation rule; conformance codec vectors.
   uncovered: null
@@ -2875,7 +2891,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-app-components_README_md-conformance-cases-L402-L402_4-1
+  - obligation-app-components_README_md-conformance-cases-L402-L402_4-2
   inherited_from: null
   reason: Device-group roster diff byte encoding rule; conformance codec vectors.
   uncovered: null
@@ -2909,7 +2927,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-app-components_README_md-conformance-cases-L403-L403_5-1
+  - obligation-app-components_README_md-conformance-cases-L403-L403_5-2
   inherited_from: null
   reason: Dictionary id/requirement encoding validation; conformance codec vectors.
   uncovered: null
@@ -2944,7 +2964,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-app-components_README_md-conformance-cases-L404-L405_6-1
+  - obligation-app-components_README_md-conformance-cases-L404-L405_6-2
+  - obligation-app-components_README_md-conformance-cases-L404-L405_6-3
   inherited_from: null
   reason: Malformed optional component payload rejection rule; conformance codec vectors.
   uncovered: null
@@ -4615,7 +4638,11 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-app-components_account-identity-proof-v2_md-signing-event-L62-L65_1-1
+  - obligation-app-components_account-identity-proof-v2_md-signing-event-L62-L65_1-2
+  - obligation-app-components_account-identity-proof-v2_md-signing-event-L62-L65_1-3
+  - obligation-app-components_account-identity-proof-v2_md-signing-event-L62-L65_1-4
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -4650,7 +4677,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-app-components_account-identity-proof-v2_md-signing-event-L68-L69_2-1
+  - obligation-app-components_account-identity-proof-v2_md-signing-event-L68-L69_2-2
+  - obligation-app-components_account-identity-proof-v2_md-signing-event-L68-L69_2-3
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -4684,7 +4714,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-app-components_account-identity-proof-v2_md-signing-event-L71-L71_3-1
+  - obligation-app-components_account-identity-proof-v2_md-signing-event-L71-L71_3-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -4718,7 +4750,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-app-components_account-identity-proof-v2_md-signing-event-L72-L73_4-1
+  - obligation-app-components_account-identity-proof-v2_md-signing-event-L72-L73_4-2
   inherited_from: null
   reason: Signing-template event must not be published to relays; conformance/network exposure check.
   uncovered: null
@@ -9267,7 +9301,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-app-components_agent-text-stream-quic-v1_md-what-clients-stop-doing-L25-L25_3-1
+  - obligation-app-components_agent-text-stream-quic-v1_md-what-clients-stop-doing-L25-L25_3-2
   inherited_from: null
   reason: Retired transport stream event types must not be sent; conformance/implementation check.
   uncovered: null
@@ -9301,7 +9337,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-app-components_agent-text-stream-quic-v1_md-what-clients-stop-doing-L25-L26_4-1
+  - obligation-app-components_agent-text-stream-quic-v1_md-what-clients-stop-doing-L25-L26_4-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -11722,7 +11760,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-app-components_group-avatar-url-v1_md-validation-L54-L54_1-1
+  - obligation-app-components_group-avatar-url-v1_md-validation-L54-L54_1-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -11792,7 +11832,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-app-components_group-avatar-url-v1_md-validation-L68-L68_7-1
+  - obligation-app-components_group-avatar-url-v1_md-validation-L68-L68_7-2
+  - obligation-app-components_group-avatar-url-v1_md-validation-L68-L68_7-3
   inherited_from: null
   reason: URL syntax rejection rule; conformance codec vectors.
   uncovered: null
@@ -11827,7 +11870,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-app-components_group-avatar-url-v1_md-validation-L71-L72_3-1
+  - obligation-app-components_group-avatar-url-v1_md-validation-L71-L72_3-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -12391,7 +12436,11 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-app-components_group-blossom-image-v1_md-validation-L116-L117_1-1
+  - obligation-app-components_group-blossom-image-v1_md-validation-L116-L117_1-2
+  - obligation-app-components_group-blossom-image-v1_md-validation-L116-L117_1-3
+  - obligation-app-components_group-blossom-image-v1_md-validation-L116-L117_1-4
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -12600,7 +12649,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-app-components_group-encrypted-media-v2_md-state-L37-L37_1-1
+  - obligation-app-components_group-encrypted-media-v2_md-state-L37-L37_1-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -12671,7 +12722,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-app-components_group-encrypted-media-v2_md-state-L47-L48_3-1
+  - obligation-app-components_group-encrypted-media-v2_md-state-L47-L48_3-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -12705,7 +12758,12 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-app-components_group-encrypted-media-v2_md-validation-L82-L82_3-1
+  - obligation-app-components_group-encrypted-media-v2_md-validation-L82-L82_3-2
+  - obligation-app-components_group-encrypted-media-v2_md-validation-L82-L82_3-3
+  - obligation-app-components_group-encrypted-media-v2_md-validation-L82-L82_3-4
+  - obligation-app-components_group-encrypted-media-v2_md-validation-L82-L82_3-5
   inherited_from: null
   reason: Endpoint URL syntax validation rule; conformance codec vectors.
   uncovered: null
@@ -12742,7 +12800,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-app-components_group-encrypted-media-v2_md-validation-L88-L90_1-1
+  - obligation-app-components_group-encrypted-media-v2_md-validation-L88-L90_1-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -12778,7 +12838,11 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-app-components_group-encrypted-media-v2_md-validation-L88-L90_1_2-1
+  - obligation-app-components_group-encrypted-media-v2_md-validation-L88-L90_1_2-2
+  - obligation-app-components_group-encrypted-media-v2_md-validation-L88-L90_1_2-3
+  - obligation-app-components_group-encrypted-media-v2_md-validation-L88-L90_1_2-4
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -12813,7 +12877,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-app-components_group-encrypted-media-v2_md-validation-L90-L92_4-1
+  - obligation-app-components_group-encrypted-media-v2_md-validation-L90-L92_4-2
+  - obligation-app-components_group-encrypted-media-v2_md-validation-L90-L92_4-3
   inherited_from: null
   reason: Decoder duplicate/non-normalized entry rejection rule; conformance codec vectors.
   uncovered: null
@@ -13060,7 +13127,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-app-components_group-encrypted-media-v2_md-migration-L118-L119_1-1
+  - obligation-app-components_group-encrypted-media-v2_md-migration-L118-L119_1-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -13164,7 +13233,11 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-app-components_group-lifecycle-v1_md-state-L22-L23_1-1
+  - obligation-app-components_group-lifecycle-v1_md-state-L22-L23_1-2
+  - obligation-app-components_group-lifecycle-v1_md-state-L22-L23_1-3
+  - obligation-app-components_group-lifecycle-v1_md-state-L22-L23_1-4
   inherited_from: null
   reason: Lifecycle value and trailing-bytes encoding rule; conformance codec vectors.
   uncovered: null
@@ -13444,7 +13517,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-app-components_group-profile-v1_md-state-L23-L24_1-1
+  - obligation-app-components_group-profile-v1_md-state-L23-L24_1-2
+  - obligation-app-components_group-profile-v1_md-state-L23-L24_1-3
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -14898,7 +14974,11 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-app-components_message-retention-v1_md-state-L43-L44_1-1
+  - obligation-app-components_message-retention-v1_md-state-L43-L44_1-2
+  - obligation-app-components_message-retention-v1_md-state-L43-L44_1-3
+  - obligation-app-components_message-retention-v1_md-state-L43-L44_1-4
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -18849,7 +18929,12 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-features_agents-in-chats_md-common-rules-L95-L95_5-1
+  - obligation-features_agents-in-chats_md-common-rules-L95-L95_5-2
+  - obligation-features_agents-in-chats_md-common-rules-L95-L95_5-3
+  - obligation-features_agents-in-chats_md-common-rules-L95-L95_5-4
+  - obligation-features_agents-in-chats_md-common-rules-L95-L95_5-5
   inherited_from: null
   reason: Number spelling encoding rule; conformance codec vectors.
   uncovered: null
@@ -18884,7 +18969,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-features_agents-in-chats_md-common-rules-L96-L97_1-1
+  - obligation-features_agents-in-chats_md-common-rules-L96-L97_1-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -18917,7 +19004,8 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-features_agents-in-chats_md-common-rules-L96-L97_1_2-1
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -18952,7 +19040,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-features_agents-in-chats_md-tags-L132-L133_1-1
+  - obligation-features_agents-in-chats_md-tags-L132-L133_1-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -19164,7 +19254,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-features_agents-in-chats_md-item-types-and-their-fields-L182-L182_1-1
+  - obligation-features_agents-in-chats_md-item-types-and-their-fields-L182-L182_1-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -19199,7 +19291,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-features_agents-in-chats_md-item-types-and-their-fields-L182-L184_2-1
+  - obligation-features_agents-in-chats_md-item-types-and-their-fields-L182-L184_2-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -19579,7 +19673,11 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-features_agents-in-chats_md-the-session-item-L383-L384_3-1
+  - obligation-features_agents-in-chats_md-the-session-item-L383-L384_3-2
+  - obligation-features_agents-in-chats_md-the-session-item-L383-L384_3-3
+  - obligation-features_agents-in-chats_md-the-session-item-L383-L384_3-4
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -20496,7 +20594,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-features_agents-in-chats_md-the-size-limit-L628-L628_1-1
+  - obligation-features_agents-in-chats_md-the-size-limit-L628-L628_1-2
+  - obligation-features_agents-in-chats_md-the-size-limit-L628-L628_1-3
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -30022,7 +30123,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-features_encrypted-media_md-current-version-L25-L25_1-1
+  - obligation-features_encrypted-media_md-current-version-L25-L25_1-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -30058,7 +30161,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-features_encrypted-media_md-current-version-L25-L27_2-1
+  - obligation-features_encrypted-media_md-current-version-L25-L27_2-2
+  - obligation-features_encrypted-media_md-current-version-L25-L27_2-3
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -30127,7 +30233,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-features_encrypted-media_md-message-shape-L50-L50_2-1
+  - obligation-features_encrypted-media_md-message-shape-L50-L50_2-2
   inherited_from: null
   reason: Field allowed-in-version rule; conformance codec vectors.
   uncovered: null
@@ -30266,7 +30374,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-features_encrypted-media_md-media-type-canonicalization-L82-L83_1-1
+  - obligation-features_encrypted-media_md-media-type-canonicalization-L82-L83_1-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -30301,7 +30411,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-features_encrypted-media_md-media-type-canonicalization-L84-L85_3-1
+  - obligation-features_encrypted-media_md-media-type-canonicalization-L84-L85_3-2
   inherited_from: null
   reason: Hash equality verification rule; conformance/crypto vector.
   uncovered: null
@@ -30336,7 +30448,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-features_encrypted-media_md-media-type-canonicalization-L85-L87_2-1
+  - obligation-features_encrypted-media_md-media-type-canonicalization-L85-L87_2-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -30370,7 +30484,12 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-features_encrypted-media_md-filename-profile-L91-L91_1-1
+  - obligation-features_encrypted-media_md-filename-profile-L91-L91_1-2
+  - obligation-features_encrypted-media_md-filename-profile-L91-L91_1-3
+  - obligation-features_encrypted-media_md-filename-profile-L91-L91_1-4
+  - obligation-features_encrypted-media_md-filename-profile-L91-L91_1-5
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -30404,7 +30523,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-features_encrypted-media_md-filename-profile-L92-L92_2-1
+  - obligation-features_encrypted-media_md-filename-profile-L92-L92_2-2
+  - obligation-features_encrypted-media_md-filename-profile-L92-L92_2-3
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -30977,7 +31099,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-features_encrypted-media_md-migration-L193-L194_1-1
+  - obligation-features_encrypted-media_md-migration-L193-L194_1-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -37977,7 +38101,8 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_application-messages_md-shape-L37-L39_1-1
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -38011,7 +38136,8 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_application-messages_md-shape-L37-L39_1_2-1
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -38045,7 +38171,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_application-messages_md-shape-L45-L46_2-1
+  - obligation-foundation_application-messages_md-shape-L45-L46_2-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -38153,7 +38281,11 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_application-messages_md-receiver-authentication-L70-L72_1-1
+  - obligation-foundation_application-messages_md-receiver-authentication-L70-L72_1-2
+  - obligation-foundation_application-messages_md-receiver-authentication-L70-L72_1-3
+  - obligation-foundation_application-messages_md-receiver-authentication-L70-L72_1-4
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -38922,7 +39054,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_application-messages_md-group-system-events-kind-1210-L212-L212_6-1
+  - obligation-foundation_application-messages_md-group-system-events-kind-1210-L212-L212_6-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -38991,7 +39125,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_authorization-proofs_md-authorization-proofs-L8-L8_1-1
+  - obligation-foundation_authorization-proofs_md-authorization-proofs-L8-L8_1-2
   inherited_from: null
   reason: Proof signing template event must not be published; conformance/network exposure check.
   uncovered: null
@@ -39026,7 +39162,11 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_authorization-proofs_md-common-proof-envelope-L34-L35_1-1
+  - obligation-foundation_authorization-proofs_md-common-proof-envelope-L34-L35_1-2
+  - obligation-foundation_authorization-proofs_md-common-proof-envelope-L34-L35_1-3
+  - obligation-foundation_authorization-proofs_md-common-proof-envelope-L34-L35_1-4
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -39094,7 +39234,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_authorization-proofs_md-proof-class-event-L49-L49_2-1
+  - obligation-foundation_authorization-proofs_md-proof-class-event-L49-L49_2-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -39129,7 +39271,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_authorization-proofs_md-proof-class-event-L49-L50_3-1
+  - obligation-foundation_authorization-proofs_md-proof-class-event-L49-L50_3-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -39164,7 +39308,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_authorization-proofs_md-proof-class-event-L53-L54_4-1
+  - obligation-foundation_authorization-proofs_md-proof-class-event-L53-L54_4-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -39481,7 +39627,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_authorization-proofs_md-versioning-L115-L115_2-1
+  - obligation-foundation_authorization-proofs_md-versioning-L115-L115_2-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -39515,7 +39663,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_canonical-encoding_md-canonical-encoding-L5-L5_1-1
+  - obligation-foundation_canonical-encoding_md-canonical-encoding-L5-L5_1-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -39584,7 +39734,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_canonical-encoding_md-marmot-binary-profile-L36-L36_2-1
+  - obligation-foundation_canonical-encoding_md-marmot-binary-profile-L36-L36_2-2
+  - obligation-foundation_canonical-encoding_md-marmot-binary-profile-L36-L36_2-3
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -39618,7 +39771,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_canonical-encoding_md-marmot-binary-profile-L37-L37_3-1
+  - obligation-foundation_canonical-encoding_md-marmot-binary-profile-L37-L37_3-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -39653,7 +39808,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_canonical-encoding_md-marmot-binary-profile-L40-L41_4-1
+  - obligation-foundation_canonical-encoding_md-marmot-binary-profile-L40-L41_4-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -39723,7 +39880,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_canonical-encoding_md-tuple-and-preimage-boundaries-L46-L47_1-1
+  - obligation-foundation_canonical-encoding_md-tuple-and-preimage-boundaries-L46-L47_1-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -39759,7 +39918,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_canonical-encoding_md-tuple-and-preimage-boundaries-L47-L49_2-1
+  - obligation-foundation_canonical-encoding_md-tuple-and-preimage-boundaries-L47-L49_2-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -39793,7 +39954,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_canonical-encoding_md-tuple-and-preimage-boundaries-L51-L51_3-1
+  - obligation-foundation_canonical-encoding_md-tuple-and-preimage-boundaries-L51-L51_3-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -39827,7 +39990,14 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_canonical-encoding_md-quic-length-prefixes-L69-L69_1-1
+  - obligation-foundation_canonical-encoding_md-quic-length-prefixes-L69-L69_1-2
+  - obligation-foundation_canonical-encoding_md-quic-length-prefixes-L69-L69_1-3
+  - obligation-foundation_canonical-encoding_md-quic-length-prefixes-L69-L69_1-4
+  - obligation-foundation_canonical-encoding_md-quic-length-prefixes-L69-L69_1-5
+  - obligation-foundation_canonical-encoding_md-quic-length-prefixes-L69-L69_1-6
+  - obligation-foundation_canonical-encoding_md-quic-length-prefixes-L69-L69_1-7
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -39861,7 +40031,11 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_canonical-encoding_md-quic-length-prefixes-L69-L70_2-1
+  - obligation-foundation_canonical-encoding_md-quic-length-prefixes-L69-L70_2-2
+  - obligation-foundation_canonical-encoding_md-quic-length-prefixes-L69-L70_2-3
+  - obligation-foundation_canonical-encoding_md-quic-length-prefixes-L69-L70_2-4
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -39896,7 +40070,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_canonical-encoding_md-canonical-decoding-L84-L85_1-1
+  - obligation-foundation_canonical-encoding_md-canonical-decoding-L84-L85_1-2
   inherited_from: null
   reason: Canonical byte re-encoding/rejection rule for decoders; exercised by conformance codec vectors, not a state-model
     property (the payload spelling property P-PAY-CANON-01 asserts the opposite for unsigned JSON payloads).
@@ -39932,7 +40108,12 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_canonical-encoding_md-canonical-decoding-L85-L86_2-1
+  - obligation-foundation_canonical-encoding_md-canonical-decoding-L85-L86_2-2
+  - obligation-foundation_canonical-encoding_md-canonical-decoding-L85-L86_2-3
+  - obligation-foundation_canonical-encoding_md-canonical-decoding-L85-L86_2-4
+  - obligation-foundation_canonical-encoding_md-canonical-decoding-L85-L86_2-5
   inherited_from: null
   reason: Canonical byte re-encoding/rejection rule for decoders; exercised by conformance codec vectors, not a state-model
     property (the payload spelling property P-PAY-CANON-01 asserts the opposite for unsigned JSON payloads).
@@ -39968,7 +40149,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_canonical-encoding_md-canonical-decoding-L88-L89_3-1
+  - obligation-foundation_canonical-encoding_md-canonical-decoding-L88-L89_3-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -40001,7 +40184,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_canonical-encoding_md-canonical-decoding-L88-L89_3_2-1
+  - obligation-foundation_canonical-encoding_md-canonical-decoding-L88-L89_3_2-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -40108,7 +40293,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_canonical-encoding_md-text-L110-L111_1-1
+  - obligation-foundation_canonical-encoding_md-text-L110-L111_1-2
+  - obligation-foundation_canonical-encoding_md-text-L110-L111_1-3
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -40143,7 +40331,13 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_canonical-encoding_md-media-type-canonicalization-L126-L127_1-1
+  - obligation-foundation_canonical-encoding_md-media-type-canonicalization-L126-L127_1-2
+  - obligation-foundation_canonical-encoding_md-media-type-canonicalization-L126-L127_1-3
+  - obligation-foundation_canonical-encoding_md-media-type-canonicalization-L126-L127_1-4
+  - obligation-foundation_canonical-encoding_md-media-type-canonicalization-L126-L127_1-5
+  - obligation-foundation_canonical-encoding_md-media-type-canonicalization-L126-L127_1-6
   inherited_from: null
   reason: Canonical encoding grammar/validation rule; conformance codec vectors.
   uncovered: null
@@ -40177,7 +40371,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_canonical-encoding_md-media-type-canonicalization-L128-L129_2-1
+  - obligation-foundation_canonical-encoding_md-media-type-canonicalization-L128-L129_2-2
+  - obligation-foundation_canonical-encoding_md-media-type-canonicalization-L128-L129_2-3
   inherited_from: null
   reason: Canonical encoding grammar/validation rule; conformance codec vectors.
   uncovered: null
@@ -40211,7 +40408,12 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_canonical-encoding_md-media-type-canonicalization-L130-L130_3-1
+  - obligation-foundation_canonical-encoding_md-media-type-canonicalization-L130-L130_3-2
+  - obligation-foundation_canonical-encoding_md-media-type-canonicalization-L130-L130_3-3
+  - obligation-foundation_canonical-encoding_md-media-type-canonicalization-L130-L130_3-4
+  - obligation-foundation_canonical-encoding_md-media-type-canonicalization-L130-L130_3-5
   inherited_from: null
   reason: Canonical encoding grammar/validation rule; conformance codec vectors.
   uncovered: null
@@ -40279,7 +40481,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_canonical-encoding_md-unknown-bytes-L150-L150_1-1
+  - obligation-foundation_canonical-encoding_md-unknown-bytes-L150-L150_1-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -40313,7 +40517,11 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_canonical-encoding_md-unknown-bytes-L152-L152_2-1
+  - obligation-foundation_canonical-encoding_md-unknown-bytes-L152-L152_2-2
+  - obligation-foundation_canonical-encoding_md-unknown-bytes-L152-L152_2-3
+  - obligation-foundation_canonical-encoding_md-unknown-bytes-L152-L152_2-4
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -40486,7 +40694,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_canonical-encoding_md-cryptographic-derivations-L168-L170_4-1
+  - obligation-foundation_canonical-encoding_md-cryptographic-derivations-L168-L170_4-2
+  - obligation-foundation_canonical-encoding_md-cryptographic-derivations-L168-L170_4-3
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -41577,7 +41788,11 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_identity_md-delivery-addressing-is-separate-L97-L98_1-1
+  - obligation-foundation_identity_md-delivery-addressing-is-separate-L97-L98_1-2
+  - obligation-foundation_identity_md-delivery-addressing-is-separate-L97-L98_1-3
+  - obligation-foundation_identity_md-delivery-addressing-is-separate-L97-L98_1-4
   inherited_from: null
   reason: Interoperability/profile rule; checked against a conformance implementation/vector.
   uncovered: null
@@ -41897,7 +42112,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_key-packages_md-devices-and-publication-slots-L95-L96_2-1
+  - obligation-foundation_key-packages_md-devices-and-publication-slots-L95-L96_2-2
+  - obligation-foundation_key-packages_md-devices-and-publication-slots-L95-L96_2-3
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -41933,7 +42151,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_key-packages_md-devices-and-publication-slots-L126-L128_3-1
+  - obligation-foundation_key-packages_md-devices-and-publication-slots-L126-L128_3-2
+  - obligation-foundation_key-packages_md-devices-and-publication-slots-L126-L128_3-3
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -42152,7 +42373,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_key-packages_md-refreshing-a-slot-L144-L145_1-1
+  - obligation-foundation_key-packages_md-refreshing-a-slot-L144-L145_1-2
+  - obligation-foundation_key-packages_md-refreshing-a-slot-L144-L145_1-3
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -43669,7 +43893,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_mls-protocol_md-ciphersuite-profile-L17-L19_1-1
+  - obligation-foundation_mls-protocol_md-ciphersuite-profile-L17-L19_1-2
   inherited_from: null
   reason: Interoperability/profile rule; checked against a conformance implementation/vector.
   uncovered: null
@@ -43705,7 +43931,8 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_mls-protocol_md-ciphersuite-profile-L20-L22_2-1
   inherited_from: null
   reason: Interoperability/profile rule; checked against a conformance implementation/vector.
   uncovered: null
@@ -43740,7 +43967,11 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_mls-protocol_md-ciphersuite-profile-L40-L41_3-1
+  - obligation-foundation_mls-protocol_md-ciphersuite-profile-L40-L41_3-2
+  - obligation-foundation_mls-protocol_md-ciphersuite-profile-L40-L41_3-3
+  - obligation-foundation_mls-protocol_md-ciphersuite-profile-L40-L41_3-4
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -43777,7 +44008,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_mls-protocol_md-capability-advertisement-L45-L48_1-1
+  - obligation-foundation_mls-protocol_md-capability-advertisement-L45-L48_1-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -43813,7 +44046,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_mls-protocol_md-capability-advertisement-L51-L54_2-1
+  - obligation-foundation_mls-protocol_md-capability-advertisement-L51-L54_2-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -43849,7 +44084,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_mls-protocol_md-handshake-wire-format-L76-L77_1-1
+  - obligation-foundation_mls-protocol_md-handshake-wire-format-L76-L77_1-2
   inherited_from: null
   reason: Transport binding must keep MLS handshake bytes confidential from delivery infrastructure; conformance/security
     check on transport binding.
@@ -43884,7 +44121,8 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_mls-protocol_md-handshake-wire-format-L76-L77_1_2-1
   inherited_from: null
   reason: Transport binding must keep MLS handshake bytes confidential from delivery infrastructure; conformance/security
     check on transport binding.
@@ -44371,7 +44609,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_mls-protocol_md-commit-attached-data-authenticated-data-and-exporters-1
+  - obligation-foundation_mls-protocol_md-commit-attached-data-authenticated-data-and-exporters-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -44545,7 +44785,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_registries_md-upstream-mls-extension-draft-ids-L78-L79_1-1
+  - obligation-foundation_registries_md-upstream-mls-extension-draft-ids-L78-L79_1-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -44581,7 +44823,8 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_registries_md-ciphersuites-L87-L87_1-1
   inherited_from: null
   reason: Interoperability/profile rule; checked against a conformance implementation/vector.
   uncovered: null
@@ -44617,7 +44860,8 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_registries_md-ciphersuites-L88-L88_2-1
   inherited_from: null
   reason: Interoperability/profile rule; checked against a conformance implementation/vector.
   uncovered: null
@@ -44756,7 +45000,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_registries_md-nostr-event-kinds-used-by-marmot-L204-L205_1-1
+  - obligation-foundation_registries_md-nostr-event-kinds-used-by-marmot-L204-L205_1-2
+  - obligation-foundation_registries_md-nostr-event-kinds-used-by-marmot-L204-L205_1-3
   inherited_from: null
   reason: Interoperability/profile rule; checked against a conformance implementation/vector.
   uncovered: null
@@ -44825,7 +45072,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_registries_md-nostr-event-kinds-used-by-marmot-L220-L220_3-1
+  - obligation-foundation_registries_md-nostr-event-kinds-used-by-marmot-L220-L220_3-2
   inherited_from: null
   reason: Interoperability/profile rule; checked against a conformance implementation/vector.
   uncovered: null
@@ -44860,7 +45109,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_registries_md-nostr-event-kinds-used-by-marmot-L221-L222_4-1
+  - obligation-foundation_registries_md-nostr-event-kinds-used-by-marmot-L221-L222_4-2
   inherited_from: null
   reason: Interoperability/profile rule; checked against a conformance implementation/vector.
   uncovered: null
@@ -44896,7 +45147,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_registries_md-nostr-event-kinds-used-by-marmot-L226-L227_5-1
+  - obligation-foundation_registries_md-nostr-event-kinds-used-by-marmot-L226-L227_5-2
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -44930,7 +45183,8 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-foundation_registries_md-nostr-event-kinds-used-by-marmot-L226-L227_5_2-1
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -47562,7 +47816,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-protocol-core_convergence_md-convergence-policy-L160-L160_23-1
+  - obligation-protocol-core_convergence_md-convergence-policy-L160-L160_23-2
   inherited_from: null
   reason: Interoperability/profile rule; checked against a conformance implementation/vector.
   uncovered: null
@@ -50138,7 +50394,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-protocol-core_group-setup_md-behavior-L21-L22_1-1
+  - obligation-protocol-core_group-setup_md-behavior-L21-L22_1-2
   inherited_from: null
   reason: Private group id must not be exposed through transport envelopes; conformance envelope exposure check.
   uncovered: null
@@ -58777,7 +59035,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-transport-byte-encoding-L41-L42_1-1
+  - obligation-transports_nostr_md-transport-byte-encoding-L41-L42_1-2
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -58812,7 +59072,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-transport-byte-encoding-L42-L43_2-1
+  - obligation-transports_nostr_md-transport-byte-encoding-L42-L43_2-2
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -58846,7 +59108,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-relay-url-profile-L49-L49_1-1
+  - obligation-transports_nostr_md-relay-url-profile-L49-L49_1-2
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -58880,7 +59144,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-relay-url-profile-L50-L50_2-1
+  - obligation-transports_nostr_md-relay-url-profile-L50-L50_2-2
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -58914,7 +59180,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-relay-url-profile-L51-L51_3-1
+  - obligation-transports_nostr_md-relay-url-profile-L51-L51_3-2
+  - obligation-transports_nostr_md-relay-url-profile-L51-L51_3-3
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -58948,7 +59217,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-relay-url-profile-L52-L52_4-1
+  - obligation-transports_nostr_md-relay-url-profile-L52-L52_4-2
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -58982,7 +59253,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-relay-url-profile-L53-L53_5-1
+  - obligation-transports_nostr_md-relay-url-profile-L53-L53_5-2
+  - obligation-transports_nostr_md-relay-url-profile-L53-L53_5-3
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -59016,7 +59290,12 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-relay-url-profile-L55-L55_6-1
+  - obligation-transports_nostr_md-relay-url-profile-L55-L55_6-2
+  - obligation-transports_nostr_md-relay-url-profile-L55-L55_6-3
+  - obligation-transports_nostr_md-relay-url-profile-L55-L55_6-4
+  - obligation-transports_nostr_md-relay-url-profile-L55-L55_6-5
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -59193,7 +59472,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-event-identity-and-tag-cardinality-L67-L68_3-1
+  - obligation-transports_nostr_md-event-identity-and-tag-cardinality-L67-L68_3-2
+  - obligation-transports_nostr_md-event-identity-and-tag-cardinality-L67-L68_3-3
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -59229,7 +59511,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-event-identity-and-tag-cardinality-L74-L74_4-1
+  - obligation-transports_nostr_md-event-identity-and-tag-cardinality-L74-L74_4-2
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -59264,7 +59548,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-event-identity-and-tag-cardinality-L86-L86_8-1
+  - obligation-transports_nostr_md-event-identity-and-tag-cardinality-L86-L86_8-2
+  - obligation-transports_nostr_md-event-identity-and-tag-cardinality-L86-L86_8-3
   inherited_from: null
   reason: Transport event tag/encoding table rule; conformance codec vectors.
   uncovered: null
@@ -59298,7 +59585,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-event-identity-and-tag-cardinality-L90-L90_5-1
+  - obligation-transports_nostr_md-event-identity-and-tag-cardinality-L90-L90_5-2
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -59333,7 +59622,11 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-event-identity-and-tag-cardinality-L90-L91_6-1
+  - obligation-transports_nostr_md-event-identity-and-tag-cardinality-L90-L91_6-2
+  - obligation-transports_nostr_md-event-identity-and-tag-cardinality-L90-L91_6-3
+  - obligation-transports_nostr_md-event-identity-and-tag-cardinality-L90-L91_6-4
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -59404,7 +59697,12 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-group-message-delivery-L104-L105_1-1
+  - obligation-transports_nostr_md-group-message-delivery-L104-L105_1-2
+  - obligation-transports_nostr_md-group-message-delivery-L104-L105_1-3
+  - obligation-transports_nostr_md-group-message-delivery-L104-L105_1-4
+  - obligation-transports_nostr_md-group-message-delivery-L104-L105_1-5
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -59440,7 +59738,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-group-message-delivery-L105-L106_2-1
+  - obligation-transports_nostr_md-group-message-delivery-L105-L106_2-2
+  - obligation-transports_nostr_md-group-message-delivery-L105-L106_2-3
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -59720,7 +60021,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-group-message-delivery-L142-L142_9-1
+  - obligation-transports_nostr_md-group-message-delivery-L142-L142_9-2
+  - obligation-transports_nostr_md-group-message-delivery-L142-L142_9-3
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -60294,7 +60598,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-message-expiration-L195-L198_1-1
+  - obligation-transports_nostr_md-message-expiration-L195-L198_1-2
+  - obligation-transports_nostr_md-message-expiration-L195-L198_1-3
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -60329,7 +60636,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-message-expiration-L199-L200_2-1
+  - obligation-transports_nostr_md-message-expiration-L199-L200_2-2
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -60580,7 +60889,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L281-L281_1-1
+  - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L281-L281_1-2
+  - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L281-L281_1-3
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -60618,7 +60930,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L287-L289_2-1
+  - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L287-L289_2-2
+  - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L287-L289_2-3
   inherited_from: null
   reason: Byte-level encoding/validation rule; checked by conformance vectors.
   uncovered: null
@@ -60690,7 +61005,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L291-L292_3-1
+  - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L291-L292_3-2
+  - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L291-L292_3-3
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -60726,7 +61044,11 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L324-L327_4-1
+  - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L324-L327_4-2
+  - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L324-L327_4-3
+  - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L324-L327_4-4
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -60760,7 +61082,11 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L329-L329_5-1
+  - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L329-L329_5-2
+  - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L329-L329_5-3
+  - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L329-L329_5-4
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -60945,7 +61271,11 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L348-L351_10-1
+  - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L348-L351_10-2
+  - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L348-L351_10-3
+  - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L348-L351_10-4
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -60982,7 +61312,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L348-L351_10_2-1
+  - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L348-L351_10_2-2
+  - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L348-L351_10_2-3
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -61055,7 +61388,11 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L388-L389_1-1
+  - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L388-L389_1-2
+  - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L388-L389_1-3
+  - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L388-L389_1-4
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -61089,7 +61426,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L388-L389_1_2-1
+  - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L388-L389_1_2-2
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -61123,7 +61462,11 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L390-L390_2-1
+  - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L390-L390_2-2
+  - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L390-L390_2-3
+  - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L390-L390_2-4
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -61159,7 +61502,11 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L401-L404_3-1
+  - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L401-L404_3-2
+  - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L401-L404_3-3
+  - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L401-L404_3-4
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -61195,7 +61542,13 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L419-L425_4-1
+  - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L419-L425_4-2
+  - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L419-L425_4-3
+  - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L419-L425_4-4
+  - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L419-L425_4-5
+  - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L419-L425_4-6
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -61231,7 +61584,12 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L427-L434_5-1
+  - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L427-L434_5-2
+  - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L427-L434_5-3
+  - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L427-L434_5-4
+  - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L427-L434_5-5
   inherited_from: null
   reason: TLV field value validity rule; conformance codec vectors.
   uncovered: null
@@ -61269,7 +61627,11 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L502-L506_6-1
+  - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L502-L506_6-2
+  - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L502-L506_6-3
+  - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L502-L506_6-4
   inherited_from: null
   reason: Welcome payload decoding/validation step; conformance codec vectors.
   uncovered: null
@@ -61894,7 +62256,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-pairing-delivery-L634-L634_1-1
+  - obligation-transports_nostr_md-pairing-delivery-L634-L634_1-2
+  - obligation-transports_nostr_md-pairing-delivery-L634-L634_1-3
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -61966,7 +62331,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-nip-44-and-event-size-L647-L650_1-1
+  - obligation-transports_nostr_md-nip-44-and-event-size-L647-L650_1-2
+  - obligation-transports_nostr_md-nip-44-and-event-size-L647-L650_1-3
   inherited_from: null
   reason: Interoperability/profile rule; checked against a conformance implementation/vector.
   uncovered: null
@@ -62140,7 +62508,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-keypackage-publication-L688-L688_2-1
+  - obligation-transports_nostr_md-keypackage-publication-L688-L688_2-2
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -62175,7 +62545,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-keypackage-publication-L693-L693_3-1
+  - obligation-transports_nostr_md-keypackage-publication-L693-L693_3-2
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -62208,7 +62580,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-keypackage-publication-L693-L693_3_2-1
+  - obligation-transports_nostr_md-keypackage-publication-L693-L693_3_2-2
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -62245,7 +62619,8 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-keypackage-publication-L695-L697_4-1
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -62281,7 +62656,8 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-keypackage-publication-L695-L697_4_2-1
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -62316,7 +62692,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-keypackage-publication-L699-L700_5-1
+  - obligation-transports_nostr_md-keypackage-publication-L699-L700_5-2
+  - obligation-transports_nostr_md-keypackage-publication-L699-L700_5-3
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -62386,7 +62765,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-keypackage-publication-L709-L710_7-1
+  - obligation-transports_nostr_md-keypackage-publication-L709-L710_7-2
+  - obligation-transports_nostr_md-keypackage-publication-L709-L710_7-3
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -62422,7 +62804,11 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-keypackage-publication-L715-L716_8-1
+  - obligation-transports_nostr_md-keypackage-publication-L715-L716_8-2
+  - obligation-transports_nostr_md-keypackage-publication-L715-L716_8-3
+  - obligation-transports_nostr_md-keypackage-publication-L715-L716_8-4
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -62457,7 +62843,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-keypackage-publication-L715-L716_8_2-1
+  - obligation-transports_nostr_md-keypackage-publication-L715-L716_8_2-2
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -62492,7 +62880,11 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-keypackage-publication-L718-L719_9-1
+  - obligation-transports_nostr_md-keypackage-publication-L718-L719_9-2
+  - obligation-transports_nostr_md-keypackage-publication-L718-L719_9-3
+  - obligation-transports_nostr_md-keypackage-publication-L718-L719_9-4
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -62597,7 +62989,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-keypackage-publication-L730-L731_11-1
+  - obligation-transports_nostr_md-keypackage-publication-L730-L731_11-2
+  - obligation-transports_nostr_md-keypackage-publication-L730-L731_11-3
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -62703,7 +63098,11 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-keypackage-publication-L748-L750_14-1
+  - obligation-transports_nostr_md-keypackage-publication-L748-L750_14-2
+  - obligation-transports_nostr_md-keypackage-publication-L748-L750_14-3
+  - obligation-transports_nostr_md-keypackage-publication-L748-L750_14-4
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -63381,7 +63780,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-validation-before-peeling-L981-L981_6-1
+  - obligation-transports_nostr_md-validation-before-peeling-L981-L981_6-2
+  - obligation-transports_nostr_md-validation-before-peeling-L981-L981_6-3
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -63415,7 +63817,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-validation-before-peeling-L982-L982_8-1
+  - obligation-transports_nostr_md-validation-before-peeling-L982-L982_8-2
   inherited_from: null
   reason: Unsupported kind handling rule; conformance codec vectors.
   uncovered: null
@@ -63627,7 +64031,10 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-metadata-exposed-to-the-transport-L1042-L1043_2-1
+  - obligation-transports_nostr_md-metadata-exposed-to-the-transport-L1042-L1043_2-2
+  - obligation-transports_nostr_md-metadata-exposed-to-the-transport-L1042-L1043_2-3
   inherited_from: null
   reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
   uncovered: null
@@ -63662,7 +64069,9 @@ obligations:
   reviewer: agent-triage
   reviewed_at: '2026-12-31'
   property_ids: []
-  conformance_case_ids: []
+  conformance_case_ids:
+  - obligation-transports_nostr_md-metadata-exposed-to-the-transport-L1045-L1046_3-1
+  - obligation-transports_nostr_md-metadata-exposed-to-the-transport-L1045-L1046_3-2
   inherited_from: null
   reason: Wire metadata exposure profile; conformance check on emitted events.
   uncovered: null

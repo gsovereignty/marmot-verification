@@ -26,7 +26,7 @@ NON_CLAIMS = [
     "Per-property Quint trace-witness manifests execute one hand-written trace witness and evaluate the predicate at that trace's final state; a passing witness is trace-witness evidence, not model checking and not assurance by itself. Bounded, proof and liveness evidence is supplied by CHECK-BOUNDED-MODELCHECK, CHECK-LEAN-PROOFS and CHECK-LIVENESS and cross-validated against each property's claimed evidence class; missing or mismatched tool evidence downgrades the effective class to unverified.",
     "CHECK-INVARIANTS runs quotient 'quint run --invariant' bounded random simulation over each model's step relation (finite sample/step budget, deterministic seed). No violation found is bounded-simulation-invariant evidence, not an exhaustive or universal proof, and it does not count as assurance.",
     "TLA+ under tla/generated is compile-checked for drift against protocol/*.qnt (CHECK-TLA-DRIFT). Legacy hand-written M1-M4 TLC/Apalache configurations under tla/cfg/M* are retired and are not evidence. CHECK-BOUNDED-MODELCHECK runs bounded Apalache on Quint and TLC focused finding wrappers declared in tla/cfg/modelcheck.yaml; bounded results carry no universal claim and are not unbounded proofs. CHECK-LIVENESS runs paired fair/unfair TLC liveness on compiled TLA+ declared in tla/cfg/liveness.yaml over finite declared slices; the properties are conditional on explicit fairness premises, the unfair controls must produce temporal counterexamples, and these finite-slice observations are not unbounded liveness proofs and do not count as assurance.",
-    "The reference-oracle self-test validates the repository's reference oracle and adapter classification contracts against generated traces; no live MDK/Android/iOS/TypeScript implementation is exercised, so this is not implementation conformance evidence.",
+    "The reference-oracle self-test validates the repository's reference oracle and adapter classification contracts against generated traces and is not implementation conformance evidence. The Phase 6 standalone MDK Rust adapter is built offline from repository sources derived from the MDK adapter lineage, replays the tested-obligation corpus and is checked against the oracle; it does not link MDK/OpenMLS crate internals or exercise the MDK production engines, and no Android/iOS/TypeScript implementation is exercised.",
     "Evidence bundles use self-consistent SHA-256 hashes only; they are not digitally signed. Re-execution (verify-all/verify-evidence and release-bundle --check default) is the integrity defence against a fully consistent rewrite.",
     "Lean results carry explicit assumptions and are checked in the active CHECK-LEAN-PROOFS pipeline. Tamarin results are checked by the active CHECK-TAMARIN and CHECK-TAMARIN-MUTANTS pipeline under explicit symbolic Dolev-Yao idealizations (ideal signatures, hashing, encryption and DH); they establish symbolic properties only, every property lemma requires verified paired exists-trace executability, and computational, post-quantum and metadata-privacy security remain outside scope unless separately specified and proved.",
     "Draft features remain labeled draft; their tests and models are not counted as active normative assurance.",
@@ -1677,8 +1677,10 @@ def render_assurance_case(report: dict) -> str:
                          f"{a.get('fixture_status')} | {a.get('live_unsupported_reason') or '-'} |")
         lines.append("")
     lines.append("Fixture defect-mode regressions and trace validation exercise adapter behavior and "
-                 "classification contracts only. Live implementation adapters marked unsupported are "
-                 "explicitly excluded from assurance; no live implementation pass is claimed.")
+                 "classification contracts only. The standalone MDK Rust adapter is checked against the "
+                 "tested-obligation corpus and recorded in conformance/adapters/mdk-adapter-results.json; "
+                 "it does not link MDK/OpenMLS crate internals. Live implementation adapters marked "
+                 "unsupported are explicitly excluded from assurance; no live implementation pass is claimed.")
     lines.append("")
     lines.append("## Non-claims and maintenance")
     lines.append("")

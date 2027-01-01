@@ -444,8 +444,11 @@ def validate_bundle(root: Path, docs: dict, *, check_registry_drift: bool = True
                 add("SCHEMA", f"tested obligation {oid} must not have property_ids", oid)
             if ob.get("uncovered") is not None:
                 add("SCHEMA", f"tested obligation {oid} has uncovered block", oid)
-            if not isinstance(ob.get("conformance_case_ids"), list):
-                add("SCHEMA", f"tested obligation {oid} missing conformance_case_ids list", oid)
+            cids = ob.get("conformance_case_ids")
+            if not isinstance(cids, list) or not cids:
+                add("SCHEMA", f"tested obligation {oid} missing non-empty conformance_case_ids list", oid)
+            elif not all(isinstance(x, str) and x for x in cids) or len(set(cids)) != len(cids):
+                add("SCHEMA", f"tested obligation {oid} has invalid or duplicate conformance_case_ids", oid)
         elif disp == "inherited":
             if pids:
                 add("SCHEMA", f"inherited obligation {oid} must not have property_ids", oid)

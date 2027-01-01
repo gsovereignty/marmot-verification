@@ -1,30 +1,84 @@
-# Neutral adapter contract v1
+# Neutral adapter contract v2
 
 ## Interface
 
-An adapter is an executable with no MDK or Quint Connect dependency and this command-line interface:
+An active adapter is an executable with no MDK or Quint Connect dependency. The
+schema-2.0 contract uses:
 
 ```sh
-<adapter> --scenario <neutral-scenario-id> --seed <uint64> [--defect <negative-control-id>]
+<adapter> --scenario-file <scenario.json> --scenario-id <neutral-scenario-id> --seed <uint64>
 ```
 
-It writes exactly one JSON document conforming to `trace.schema.json` to stdout and exits 0 for a completed run. A deliberate negative control may either exit non-zero or emit a defective trace; the neutral contract suite must reject it. Diagnostics go to stderr.
+The scenario file is the neutral scenario object from the generated corpus
+(`scenario` in `conformance/corpus/generated/corpus.json`), including its
+`domain` and domain-specific inputs. It writes exactly one JSON document
+conforming to `trace.schema.json` (schema 2.0) to stdout and exits 0 for a
+completed run. Diagnostics go to stderr. An unsupported scenario domain or
+feature MUST be rejected fail-closed with a non-zero exit and an explicit
+diagnostic; silent omission is a contract violation.
+
+The legacy v1 interface (`<adapter> --scenario <id> --seed <uint64>
+[--defect <id>]`, schema 1.0, five synthetic scenarios) is retired and kept
+only in historical records (`reports/MDK-adapter-report.md`,
+`reports/second-adapter-report.md`) and the legacy scenario list in
+`scenarios.json`. It is not used by the active corpus, validator or gate.
 
 ## Required semantics
 
-1. **Header completeness.** Every trace includes schema version, run id, adapter id/version, implementation commit, model/spec revision, config/bounds, seed, sequence/clock basis, redaction flags, the supported subset, and explicit unsupported observations.
-2. **Events.** Events are ordered by action index and logical step clock. Each event names the model action, reports parameters, reports specification-variable updates (not full values by default), and declares any nondeterministic choice and its domain. Refusals use a refusal category.
-3. **Subset reporting.** An adapter may support a subset of model actions/scenarios, but it MUST list that subset and MUST list every unsupported/unobserved observation in `header.unsupported_observations` and `final_state.unobserved`. Silent omission is a contract violation.
-4. **Final state.** The final state reports abstract specification variables, observed facts, unobserved facts, and a SHA-256 digest of the synthetic state representation.
-5. **Privacy.** Synthetic model-generated inputs only; payload plaintext, keys, signatures and real identities are never present; identities use per-run pseudonyms; live ingestion is false. A trace containing a forbidden marker or extra field fails the contract suite.
-6. **Negative controls.** A separate defect mode exists for each covered behaviour so the suite can confirm the adapter's traces fail closed. Defect modes are test-only and never enabled in production or shared corpora.
+1. **Header completeness.** Every trace includes `schema_version: "2.0"` and a
+   header with `run_id`, `adapter_id`, `adapter_version`,
+   `implementation_commit`, `implementation_tree_digest`, `spec_commit`,
+   `model_revision`, `toolchain_digest`, `scenario_id`, `scenario_seed`,
+   `redaction_flags`, `supported_features` and `unsupported_observations`.
+   `run_id` is derived deterministically from the canonical header identity
+   payload. Unknown header fields are rejected.
+2. **Events.** Events are ordered by `step_index`. Each event reports
+   `action_name`, `semantic_inputs`, deterministic `nondeterminism_choices`,
+   `observation_status`, `refusal_category`, `pre_state_digest`,
+   `post_state_digest` and the redacted `observations` projection; unknown
+   event or observation fields are rejected.
+3. **Subset reporting.** An adapter may support a subset of scenario domains
+   and features, but it MUST list its supported features in
+   `header.supported_features`, declare unsupported observations explicitly,
+   and fail closed on requests outside its subset. The adapter registry
+   (`conformance/adapters/adapters.yaml`) records the supported features and
+   any limitation. Silent omission is a contract violation.
+4. **Final state.** The final state reports the canonical semantic projection,
+   dispositions, delivered/deferred/invalidated/stale sets, unobserved facts
+   and a SHA-256 digest of the canonical projection.
+5. **Privacy.** Synthetic model-generated inputs only; payload plaintext, keys,
+   signatures and real identities are never present; identities use per-run
+   pseudonyms; live ingestion is false. A trace containing a forbidden marker
+   or extra field fails the contract suite.
+6. **Negative controls.** `conformance/negative_controls.yaml` carries
+   negative controls for the covered case families, and the conformance suite
+   verifies that a mutated trace is rejected instead of matching. Defect
+   modes are test-only and never enabled in production or shared corpora.
+7. **Determinism.** Re-running an adapter over the same scenario and seed
+   produces the same semantic trace projection and digest, so the committed
+   results can be checked by re-execution.
 
-## Covered v1 scenarios
+## Covered scenario domains
 
-- `publication_ack_apply` — prepare, attempt, confirmed acknowledgement, canonical apply, observer effect emitted once.
-- `publication_restart` — uncertain publication survives restart with stable identity.
-- `lifecycle_confirm_apply` — publication confirmation and local canonical advance under gates.
-- `convergence_select` — deterministic tie-broken branch selection from admitted evidence.
-- `retained_prune` — retained anchor pruning within the rollback horizon.
+The generated corpus contains the obligation-case domain plus the base
+protocol domains. The adapter registry records which adapter supports which
+subset:
 
-Unsupported in v1 adapters: Welcome delivery/retry, full inbound classification matrix, identity/KeyPackage crypto operations, ReInit, MLS/OpenMLS internals, storage/FFI/crash interleavings and Rust refinement. These are reported explicitly, not silently omitted.
+- `obligation_case` — tested-obligation rule cases (151 tested obligations,
+  409 cases across 16 families); supported by the standalone MDK adapter
+  (`conformance/adapters/mdk-rust/`, runner
+  `conformance/adapters/run_mdk_adapter.py`).
+- Base protocol domains — convergence, lifecycle, reinit, authz, welcome,
+  agents and deferred_reclass scenarios (124 base cases in the current
+  corpus) exercised by the reference-conforming adapter and synthetic defect
+  fixtures. The standalone MDK adapter explicitly rejects these domains.
+
+## MDK standalone adapter results
+
+`conformance/adapters/mdk-adapter-results.json` records the last checked
+search/build/run of the standalone Rust adapter derived from
+`../mdk/formal/adapter/src/main.rs` at commit `a6431708cad3` using the host
+`rustc` offline. The adapter does not link MDK or OpenMLS crate internals;
+it is a standalone Rust implementation of the contracted rule surface. Every
+divergence from the oracle (if any) is recorded in the `divergences` list and
+fails the check; none is suppressed.

@@ -275,7 +275,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-app-components_README_md-common-rules-L249-L251_6-1
+      - obligation-app-components_README_md-common-rules-L249-L251_6-2
   app-components/README.md#component-ids@L70-L71/1:
     sentence_sha256: af7cc8de6315b1ba6fcf638dd197e0885877485b0000c43c8072bc825faeaf20
     disposition: tested
@@ -285,7 +287,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-app-components_README_md-component-ids-L70-L71_1-1
+      - obligation-app-components_README_md-component-ids-L70-L71_1-2
   app-components/README.md#conformance-cases@L396-L396/1:
     sentence_sha256: 9d4d0e8ae739b1eb3b3d198c7d05ae094ba36dacfb47e23cb12567396d10f600
     disposition: tested
@@ -295,7 +299,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level marker validation rule; conformance codec vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-app-components_README_md-conformance-cases-L396-L396_1-1
+      - obligation-app-components_README_md-conformance-cases-L396-L396_1-2
   app-components/README.md#conformance-cases@L398-L398/2:
     sentence_sha256: 4f46378fdb6f335082e07e63fee46f7d32bc8308fbf6ff5468bf99ddcf450a7d
     disposition: tested
@@ -305,7 +311,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: GroupContext value validation rule; conformance codec vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-app-components_README_md-conformance-cases-L398-L398_2-1
+      - obligation-app-components_README_md-conformance-cases-L398-L398_2-2
   app-components/README.md#conformance-cases@L399-L401/3:
     sentence_sha256: c8b09f1b4a83882c75739e7848eba675e3520148fd900dadc06badbc3969f200
     disposition: verified
@@ -325,7 +333,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Device-group roster diff byte encoding rule; conformance codec vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-app-components_README_md-conformance-cases-L402-L402_4-1
+      - obligation-app-components_README_md-conformance-cases-L402-L402_4-2
   app-components/README.md#conformance-cases@L403-L403/5:
     sentence_sha256: 49695685b79dfd03c9dc24320b51c4df6b250421fb2ed2fcb749d9880b3814b9
     disposition: tested
@@ -335,7 +345,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Dictionary id/requirement encoding validation; conformance codec vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-app-components_README_md-conformance-cases-L403-L403_5-1
+      - obligation-app-components_README_md-conformance-cases-L403-L403_5-2
   app-components/README.md#conformance-cases@L404-L405/6:
     sentence_sha256: 3ed0d56120d22e7477dc21e3584d90588889558a89c67ca2d6b1d2e6219e4082
     disposition: tested
@@ -345,7 +357,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Malformed optional component payload rejection rule; conformance codec vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-app-components_README_md-conformance-cases-L404-L405_6-1
+      - obligation-app-components_README_md-conformance-cases-L404-L405_6-2
+      - obligation-app-components_README_md-conformance-cases-L404-L405_6-3
   app-components/README.md#conformance-cases@L405-L405/7:
     sentence_sha256: 1d8a63c92a9eaf5dc1f7332321078d1d90736f588ec00ea3721d73ccf1320918
     disposition: verified
@@ -865,7 +880,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-app-components_README_md-which-rules-apply-L343-L343_3-1
+      - obligation-app-components_README_md-which-rules-apply-L343-L343_3-2
   app-components/README.md#which-rules-apply@L344-L344/4:
     sentence_sha256: d8ddcc7310dd7ff23d59458e4c86f946acdd467305ca82c011279b87d6d135cd
     disposition: tested
@@ -875,7 +892,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-app-components_README_md-which-rules-apply-L344-L344_4-1
+      - obligation-app-components_README_md-which-rules-apply-L344-L344_4-2
   app-components/README.md#which-rules-apply@L344-L346/5:
     sentence_sha256: e65004b4728bf50a9e2857b1c13f6652d1e242dd7ca54cfe2de23cbe57284949
     disposition: tested
@@ -885,7 +904,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-app-components_README_md-which-rules-apply-L344-L346_5-1
+      - obligation-app-components_README_md-which-rules-apply-L344-L346_5-2
   app-components/README.md#which-rules-apply@L344-L346/5.2:
     sentence_sha256: e65004b4728bf50a9e2857b1c13f6652d1e242dd7ca54cfe2de23cbe57284949
     disposition: tested
@@ -895,7 +916,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-app-components_README_md-which-rules-apply-L344-L346_5_2-1
+      - obligation-app-components_README_md-which-rules-apply-L344-L346_5_2-2
   app-components/README.md#which-rules-apply@L346-L346/16:
     sentence_sha256: 6dfc35dce83a8620548c407ada556b4d0904995675674a4b22638a54104fe5c8
     disposition: verified
@@ -1521,7 +1544,11 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-app-components_account-identity-proof-v2_md-signing-event-L62-L65_1-1
+      - obligation-app-components_account-identity-proof-v2_md-signing-event-L62-L65_1-2
+      - obligation-app-components_account-identity-proof-v2_md-signing-event-L62-L65_1-3
+      - obligation-app-components_account-identity-proof-v2_md-signing-event-L62-L65_1-4
   app-components/account-identity-proof-v2.md#signing-event@L68-L69/2:
     sentence_sha256: ff7698726826bf749c05cf4295d0cb4014cac85e85a652d442ead382e88c473d
     disposition: tested
@@ -1531,7 +1558,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-app-components_account-identity-proof-v2_md-signing-event-L68-L69_2-1
+      - obligation-app-components_account-identity-proof-v2_md-signing-event-L68-L69_2-2
+      - obligation-app-components_account-identity-proof-v2_md-signing-event-L68-L69_2-3
   app-components/account-identity-proof-v2.md#signing-event@L71-L71/3:
     sentence_sha256: 859019b874530f4b76964a8c331ea74949b427ae0142f50bbb7839cdf1543574
     disposition: tested
@@ -1541,7 +1571,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-app-components_account-identity-proof-v2_md-signing-event-L71-L71_3-1
+      - obligation-app-components_account-identity-proof-v2_md-signing-event-L71-L71_3-2
   app-components/account-identity-proof-v2.md#signing-event@L72-L73/4:
     sentence_sha256: 7f25f978f8d2506e1c8b15e1565ed419dfff9c08651d57ca68312c7b41e40604
     disposition: tested
@@ -1551,7 +1583,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Signing-template event must not be published to relays; conformance/network exposure check.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-app-components_account-identity-proof-v2_md-signing-event-L72-L73_4-1
+      - obligation-app-components_account-identity-proof-v2_md-signing-event-L72-L73_4-2
   app-components/account-identity-proof-v2.md#validation@L129-L130/3:
     sentence_sha256: 4b372652c61be4514a311623262f3f013deac43d7b01e23419cad3bafe0940c6
     disposition: verified
@@ -2082,7 +2116,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Retired transport stream event types must not be sent; conformance/implementation check.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-app-components_agent-text-stream-quic-v1_md-what-clients-stop-doing-L25-L25_3-1
+      - obligation-app-components_agent-text-stream-quic-v1_md-what-clients-stop-doing-L25-L25_3-2
   app-components/agent-text-stream-quic-v1.md#what-clients-stop-doing@L25-L26/4:
     sentence_sha256: 9aeb05137b6e4af98022c6048cdc09088e5875acd021dcddb91b426885fcc59d
     disposition: tested
@@ -2092,7 +2128,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-app-components_agent-text-stream-quic-v1_md-what-clients-stop-doing-L25-L26_4-1
+      - obligation-app-components_agent-text-stream-quic-v1_md-what-clients-stop-doing-L25-L26_4-2
   app-components/agent-text-stream-quic-v1.md#what-clients-stop-doing@L27-L27/5:
     sentence_sha256: d9dabc8ce6400ad7f759d6d7c87231f9f01161b74c34902bf4759aeb08b529fa
     disposition: out-of-scope
@@ -2170,7 +2208,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-app-components_group-avatar-url-v1_md-validation-L54-L54_1-1
+      - obligation-app-components_group-avatar-url-v1_md-validation-L54-L54_1-2
   app-components/group-avatar-url-v1.md#validation@L57-L58/2:
     sentence_sha256: 8caed523cb1d674dec88704c9cbded8dc99feba3b6f7ec165a8fa045e2066743
     disposition: verified
@@ -2190,7 +2230,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: URL syntax rejection rule; conformance codec vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-app-components_group-avatar-url-v1_md-validation-L68-L68_7-1
+      - obligation-app-components_group-avatar-url-v1_md-validation-L68-L68_7-2
+      - obligation-app-components_group-avatar-url-v1_md-validation-L68-L68_7-3
   app-components/group-avatar-url-v1.md#validation@L71-L72/3:
     sentence_sha256: a0d19b6588b863d391531c24949954f6996d0c96287f89522c2e1133cc6d5cb1
     disposition: tested
@@ -2200,7 +2243,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-app-components_group-avatar-url-v1_md-validation-L71-L72_3-1
+      - obligation-app-components_group-avatar-url-v1_md-validation-L71-L72_3-2
   app-components/group-avatar-url-v1.md#validation@L77-L78/4:
     sentence_sha256: d7e546660e997f0e029930820dcf16f1a9d3f1e950157dbdfc6fa002222eb81b
     disposition: verified
@@ -2337,7 +2382,11 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-app-components_group-blossom-image-v1_md-validation-L116-L117_1-1
+      - obligation-app-components_group-blossom-image-v1_md-validation-L116-L117_1-2
+      - obligation-app-components_group-blossom-image-v1_md-validation-L116-L117_1-3
+      - obligation-app-components_group-blossom-image-v1_md-validation-L116-L117_1-4
   app-components/group-blossom-image-v1.md#validation@L119-L119/2:
     sentence_sha256: b0f8de480bd3b85b1112efa164346923373704a498ab887f0be8ca2e6056a2d4
     disposition: verified
@@ -2387,7 +2436,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-app-components_group-encrypted-media-v2_md-migration-L118-L119_1-1
+      - obligation-app-components_group-encrypted-media-v2_md-migration-L118-L119_1-2
   app-components/group-encrypted-media-v2.md#migration@L121-L122/2:
     sentence_sha256: 6bd4a019f5205c00bb046e1517257fc1f95694bd2a6da1aea912d256e48ccf19
     disposition: verified
@@ -2446,7 +2497,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-app-components_group-encrypted-media-v2_md-state-L37-L37_1-1
+      - obligation-app-components_group-encrypted-media-v2_md-state-L37-L37_1-2
   app-components/group-encrypted-media-v2.md#state@L41-L41/2:
     sentence_sha256: b25de6e9ff0fdae2cf8302cda1d30768eb001b1d972effac238b3e6c9595588a
     disposition: verified
@@ -2466,7 +2519,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-app-components_group-encrypted-media-v2_md-state-L47-L48_3-1
+      - obligation-app-components_group-encrypted-media-v2_md-state-L47-L48_3-2
   app-components/group-encrypted-media-v2.md#validation@L82-L82/3:
     sentence_sha256: be45461c290c0beed626f1268ed3dffb225bd47c911752aa9452b513de135434
     disposition: tested
@@ -2476,7 +2531,12 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Endpoint URL syntax validation rule; conformance codec vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-app-components_group-encrypted-media-v2_md-validation-L82-L82_3-1
+      - obligation-app-components_group-encrypted-media-v2_md-validation-L82-L82_3-2
+      - obligation-app-components_group-encrypted-media-v2_md-validation-L82-L82_3-3
+      - obligation-app-components_group-encrypted-media-v2_md-validation-L82-L82_3-4
+      - obligation-app-components_group-encrypted-media-v2_md-validation-L82-L82_3-5
   app-components/group-encrypted-media-v2.md#validation@L88-L90/1:
     sentence_sha256: a5a97f54dc16ddbe884ca13eb00ad44390b793cb7076f02259ab01915c7e8539
     disposition: tested
@@ -2486,7 +2546,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-app-components_group-encrypted-media-v2_md-validation-L88-L90_1-1
+      - obligation-app-components_group-encrypted-media-v2_md-validation-L88-L90_1-2
   app-components/group-encrypted-media-v2.md#validation@L88-L90/1.2:
     sentence_sha256: a5a97f54dc16ddbe884ca13eb00ad44390b793cb7076f02259ab01915c7e8539
     disposition: tested
@@ -2496,7 +2558,11 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-app-components_group-encrypted-media-v2_md-validation-L88-L90_1_2-1
+      - obligation-app-components_group-encrypted-media-v2_md-validation-L88-L90_1_2-2
+      - obligation-app-components_group-encrypted-media-v2_md-validation-L88-L90_1_2-3
+      - obligation-app-components_group-encrypted-media-v2_md-validation-L88-L90_1_2-4
   app-components/group-encrypted-media-v2.md#validation@L90-L92/4:
     sentence_sha256: 3678c92e9bda45b6fa5b9613175b24011a99158b1aa5bf6fdd1bd8ef3afce510
     disposition: tested
@@ -2506,7 +2572,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Decoder duplicate/non-normalized entry rejection rule; conformance codec vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-app-components_group-encrypted-media-v2_md-validation-L90-L92_4-1
+      - obligation-app-components_group-encrypted-media-v2_md-validation-L90-L92_4-2
+      - obligation-app-components_group-encrypted-media-v2_md-validation-L90-L92_4-3
   app-components/group-encrypted-media-v2.md#validation@L94-L96/2:
     sentence_sha256: cfc6c2233a5b7d76a924b3b359bcf206af11251eb5c0dac379797ba1b599e0b1
     disposition: verified
@@ -2596,7 +2665,11 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Lifecycle value and trailing-bytes encoding rule; conformance codec vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-app-components_group-lifecycle-v1_md-state-L22-L23_1-1
+      - obligation-app-components_group-lifecycle-v1_md-state-L22-L23_1-2
+      - obligation-app-components_group-lifecycle-v1_md-state-L22-L23_1-3
+      - obligation-app-components_group-lifecycle-v1_md-state-L22-L23_1-4
   app-components/group-profile-v1.md#authorization@L47-L47/1:
     sentence_sha256: 590bb02719e6f6039fc0aa5698c7f16eb4e369b74186c282ca3fc09bc902e8c0
     disposition: verified
@@ -2645,7 +2718,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-app-components_group-profile-v1_md-state-L23-L24_1-1
+      - obligation-app-components_group-profile-v1_md-state-L23-L24_1-2
+      - obligation-app-components_group-profile-v1_md-state-L23-L24_1-3
   app-components/group-profile-v1.md#validation@L42-L43/1:
     sentence_sha256: 411b6f9a14af1bf2fe691234ca871e0d884aace1736eb03e89e1244d96a44adb
     disposition: out-of-scope
@@ -2694,7 +2770,11 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-app-components_message-retention-v1_md-state-L43-L44_1-1
+      - obligation-app-components_message-retention-v1_md-state-L43-L44_1-2
+      - obligation-app-components_message-retention-v1_md-state-L43-L44_1-3
+      - obligation-app-components_message-retention-v1_md-state-L43-L44_1-4
   app-components/message-retention-v1.md#validation@L59-L60/1:
     sentence_sha256: f4c27efc341e3f8b5a3477d0ad49b2419ed4f57f9d3658a93a9dc63726157de5
     disposition: out-of-scope
@@ -3128,7 +3208,12 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Number spelling encoding rule; conformance codec vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-features_agents-in-chats_md-common-rules-L95-L95_5-1
+      - obligation-features_agents-in-chats_md-common-rules-L95-L95_5-2
+      - obligation-features_agents-in-chats_md-common-rules-L95-L95_5-3
+      - obligation-features_agents-in-chats_md-common-rules-L95-L95_5-4
+      - obligation-features_agents-in-chats_md-common-rules-L95-L95_5-5
   features/agents-in-chats.md#common-rules@L96-L97/1:
     sentence_sha256: ea9254692a95e3e3261a7964ffbbfdd5ccfdb4623d59501ff73c42f63bb11fe5
     disposition: tested
@@ -3138,7 +3223,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-features_agents-in-chats_md-common-rules-L96-L97_1-1
+      - obligation-features_agents-in-chats_md-common-rules-L96-L97_1-2
   features/agents-in-chats.md#common-rules@L96-L97/1.2:
     sentence_sha256: ea9254692a95e3e3261a7964ffbbfdd5ccfdb4623d59501ff73c42f63bb11fe5
     disposition: tested
@@ -3148,7 +3235,8 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-features_agents-in-chats_md-common-rules-L96-L97_1_2-1
   features/agents-in-chats.md#identity-and-ordering-numbers@L165-L168/1:
     sentence_sha256: fe695ee316ec37ebc668f906e72c8eb6d17ba7ee5119c4eb527d2fe3f2349606
     disposition: verified
@@ -3178,7 +3266,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-features_agents-in-chats_md-item-types-and-their-fields-L182-L182_1-1
+      - obligation-features_agents-in-chats_md-item-types-and-their-fields-L182-L182_1-2
   features/agents-in-chats.md#item-types-and-their-fields@L182-L184/2:
     sentence_sha256: d5f4cc1e602b23a46a1853ace82dcdab0524875fc0ce2bcf80baec9d73d692a4
     disposition: tested
@@ -3188,7 +3278,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-features_agents-in-chats_md-item-types-and-their-fields-L182-L184_2-1
+      - obligation-features_agents-in-chats_md-item-types-and-their-fields-L182-L184_2-2
   features/agents-in-chats.md#item-types-and-their-fields@L205-L205/3:
     sentence_sha256: ea2beb74c06c1f64df1b16865a64c6bb2ed99b85fe0425eea55ca81069246d31
     disposition: verified
@@ -3369,7 +3461,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-features_agents-in-chats_md-tags-L132-L133_1-1
+      - obligation-features_agents-in-chats_md-tags-L132-L133_1-2
   features/agents-in-chats.md#tags@L133-L134/2:
     sentence_sha256: 066f84558f1aa8607e96b67c72a3889d9563885954eccd54fc31c3e61f4a1a29
     disposition: verified
@@ -3530,7 +3624,11 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-features_agents-in-chats_md-the-session-item-L383-L384_3-1
+      - obligation-features_agents-in-chats_md-the-session-item-L383-L384_3-2
+      - obligation-features_agents-in-chats_md-the-session-item-L383-L384_3-3
+      - obligation-features_agents-in-chats_md-the-session-item-L383-L384_3-4
   features/agents-in-chats.md#the-session-item@L385-L386/4:
     sentence_sha256: 519a13c17fd367ebb7642caf1f45ee9ccfebc2d7137868fd9adb44762bc4b840
     disposition: verified
@@ -3550,7 +3648,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-features_agents-in-chats_md-the-size-limit-L628-L628_1-1
+      - obligation-features_agents-in-chats_md-the-size-limit-L628-L628_1-2
+      - obligation-features_agents-in-chats_md-the-size-limit-L628-L628_1-3
   features/agents-in-chats.md#the-size-limit@L630-L631/2:
     sentence_sha256: 8cadf7e32a406120c4415c203174e8bed8fb8dd069e331a89011034ff2412c58
     disposition: out-of-scope
@@ -3654,7 +3755,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-features_encrypted-media_md-current-version-L25-L25_1-1
+      - obligation-features_encrypted-media_md-current-version-L25-L25_1-2
   features/encrypted-media.md#current-version@L25-L27/2:
     sentence_sha256: 100ed53b7de2d2ae3247793fb64a50a8ad65aa4f1d445d841f8603c957b6bdba
     disposition: tested
@@ -3664,7 +3767,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-features_encrypted-media_md-current-version-L25-L27_2-1
+      - obligation-features_encrypted-media_md-current-version-L25-L27_2-2
+      - obligation-features_encrypted-media_md-current-version-L25-L27_2-3
   features/encrypted-media.md#encryption@L134-L135/1:
     sentence_sha256: 9b10dbdc3bf8b522f5126ac3d0e661e322b314079183e4a55f55e2cbc0e8ab25
     disposition: verified
@@ -3694,7 +3800,12 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-features_encrypted-media_md-filename-profile-L91-L91_1-1
+      - obligation-features_encrypted-media_md-filename-profile-L91-L91_1-2
+      - obligation-features_encrypted-media_md-filename-profile-L91-L91_1-3
+      - obligation-features_encrypted-media_md-filename-profile-L91-L91_1-4
+      - obligation-features_encrypted-media_md-filename-profile-L91-L91_1-5
   features/encrypted-media.md#filename-profile@L92-L92/2:
     sentence_sha256: 12a23b8b17e768e6d36c0c5f65219c059ba616d1960022bf1b97970daac6318a
     disposition: tested
@@ -3704,7 +3815,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-features_encrypted-media_md-filename-profile-L92-L92_2-1
+      - obligation-features_encrypted-media_md-filename-profile-L92-L92_2-2
+      - obligation-features_encrypted-media_md-filename-profile-L92-L92_2-3
   features/encrypted-media.md#key-derivation@L114-L114/1:
     sentence_sha256: f325863baa99afb974b4d1593b6d6817bd99cd024b4a044d66519c30a4bccc43
     disposition: verified
@@ -3800,7 +3914,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-features_encrypted-media_md-media-type-canonicalization-L82-L83_1-1
+      - obligation-features_encrypted-media_md-media-type-canonicalization-L82-L83_1-2
   features/encrypted-media.md#media-type-canonicalization@L84-L85/3:
     sentence_sha256: a8804b38dde054da0624541ee0d3384ce3278b48d0535e43073ad932d09b73a8
     disposition: tested
@@ -3810,7 +3926,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Hash equality verification rule; conformance/crypto vector.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-features_encrypted-media_md-media-type-canonicalization-L84-L85_3-1
+      - obligation-features_encrypted-media_md-media-type-canonicalization-L84-L85_3-2
   features/encrypted-media.md#media-type-canonicalization@L85-L87/2:
     sentence_sha256: 740d7b540cacb91104bc8a3955fcb7156d4526356929c037ab337c7e6295087e
     disposition: tested
@@ -3820,7 +3938,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-features_encrypted-media_md-media-type-canonicalization-L85-L87_2-1
+      - obligation-features_encrypted-media_md-media-type-canonicalization-L85-L87_2-2
   features/encrypted-media.md#message-shape@L35-L35/1:
     sentence_sha256: cbde4456ee4cd06fcc88c2020281ab494103f1fd7db269587370713ea14334d3
     disposition: verified
@@ -3840,7 +3960,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Field allowed-in-version rule; conformance codec vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-features_encrypted-media_md-message-shape-L50-L50_2-1
+      - obligation-features_encrypted-media_md-message-shape-L50-L50_2-2
   features/encrypted-media.md#migration@L193-L194/1:
     sentence_sha256: 5fec0586a995a08d9e02d7820e0436c4fd8c2fc3a2b84fcdea19e85f47cb148b
     disposition: tested
@@ -3850,7 +3972,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-features_encrypted-media_md-migration-L193-L194_1-1
+      - obligation-features_encrypted-media_md-migration-L193-L194_1-2
   features/encrypted-media.md#migration@L197-L198/2:
     sentence_sha256: 5dab94b426c0146c84cfd044b1d51c5b662bc536447831bc840939f3bc67705d
     disposition: out-of-scope
@@ -4032,7 +4156,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_application-messages_md-group-system-events-kind-1210-L212-L212_6-1
+      - obligation-foundation_application-messages_md-group-system-events-kind-1210-L212-L212_6-2
   foundation/application-messages.md#message-edits-kind-1009@L105-L106/1:
     sentence_sha256: 1e3da40cce19747bfc342875c748a8eaf103aad76c63ad8ae63b005de28329bc
     disposition: out-of-scope
@@ -4161,7 +4287,11 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_application-messages_md-receiver-authentication-L70-L72_1-1
+      - obligation-foundation_application-messages_md-receiver-authentication-L70-L72_1-2
+      - obligation-foundation_application-messages_md-receiver-authentication-L70-L72_1-3
+      - obligation-foundation_application-messages_md-receiver-authentication-L70-L72_1-4
   foundation/application-messages.md#receiver-authentication@L72-L73/2:
     sentence_sha256: d27b65eba09e58048e7897628a62c37de404f2f42f8c283652c250f78d4ca425
     disposition: verified
@@ -4200,7 +4330,8 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_application-messages_md-shape-L37-L39_1-1
   foundation/application-messages.md#shape@L37-L39/1.2:
     sentence_sha256: 2a4b83e77c5f9bf511f66af18d99522ccef197a66549062a5698b5dcf24cab89
     disposition: tested
@@ -4210,7 +4341,8 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_application-messages_md-shape-L37-L39_1_2-1
   foundation/application-messages.md#shape@L45-L46/2:
     sentence_sha256: f61c7a3ed1ce34c87ddc2a0754b67505a31b1f608cc4e0f9ba9910da5974b6a1
     disposition: tested
@@ -4220,7 +4352,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_application-messages_md-shape-L45-L46_2-1
+      - obligation-foundation_application-messages_md-shape-L45-L46_2-2
   foundation/authorization-proofs.md#authorization-proofs@L8-L8/1:
     sentence_sha256: 1cac3f84414f47427f1c641e24217d963aedd5760352713ba8fa852cb1a76e62
     disposition: tested
@@ -4230,7 +4364,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Proof signing template event must not be published; conformance/network exposure check.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_authorization-proofs_md-authorization-proofs-L8-L8_1-1
+      - obligation-foundation_authorization-proofs_md-authorization-proofs-L8-L8_1-2
   foundation/authorization-proofs.md#common-proof-envelope@L34-L35/1:
     sentence_sha256: f2859d6a99081fc5e146cda4d29ecce4f04c4ae1f9f1878c468bf21d6b0cecfc
     disposition: tested
@@ -4240,7 +4376,11 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_authorization-proofs_md-common-proof-envelope-L34-L35_1-1
+      - obligation-foundation_authorization-proofs_md-common-proof-envelope-L34-L35_1-2
+      - obligation-foundation_authorization-proofs_md-common-proof-envelope-L34-L35_1-3
+      - obligation-foundation_authorization-proofs_md-common-proof-envelope-L34-L35_1-4
   foundation/authorization-proofs.md#producing-a-proof@L80-L80/1:
     sentence_sha256: d08c0655e52d4300e4b6ded3df8c1e4f499dbb3832b869d29a8b68982fa99d59
     disposition: out-of-scope
@@ -4297,7 +4437,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_authorization-proofs_md-proof-class-event-L49-L49_2-1
+      - obligation-foundation_authorization-proofs_md-proof-class-event-L49-L49_2-2
   foundation/authorization-proofs.md#proof-class-event@L49-L50/3:
     sentence_sha256: c5af22f3e4f074a3604f22251e317553b8760778a22c63c5de88d53309ea3d31
     disposition: tested
@@ -4307,7 +4449,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_authorization-proofs_md-proof-class-event-L49-L50_3-1
+      - obligation-foundation_authorization-proofs_md-proof-class-event-L49-L50_3-2
   foundation/authorization-proofs.md#proof-class-event@L53-L54/4:
     sentence_sha256: 280f269c5ea15262c36d81cdb270e4f9469ef0c5503c9811bd92bd249b972043
     disposition: tested
@@ -4317,7 +4461,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_authorization-proofs_md-proof-class-event-L53-L54_4-1
+      - obligation-foundation_authorization-proofs_md-proof-class-event-L53-L54_4-2
   foundation/authorization-proofs.md#validating-a-proof@L104-L105/1:
     sentence_sha256: 4da1bf1e5d1199c5d3ca6d050d11a91944912cf9f300e8187d96815222bcf098
     disposition: verified
@@ -4366,7 +4512,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_authorization-proofs_md-versioning-L115-L115_2-1
+      - obligation-foundation_authorization-proofs_md-versioning-L115-L115_2-2
   foundation/canonical-encoding.md#canonical-decoding@L84-L85/1:
     sentence_sha256: 502ddda8b0bd9398de9595c4a1dffbc22b3c513b5b1edb9e02c8e1c80abe1509
     disposition: tested
@@ -4375,7 +4523,9 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_canonical-encoding_md-canonical-decoding-L84-L85_1-1
+      - obligation-foundation_canonical-encoding_md-canonical-decoding-L84-L85_1-2
     reason: Canonical byte re-encoding/rejection rule for decoders; exercised by conformance codec vectors, not a state-model property (the payload
       spelling property P-PAY-CANON-01 asserts the opposite for unsigned JSON payloads).
   foundation/canonical-encoding.md#canonical-decoding@L85-L86/2:
@@ -4386,7 +4536,12 @@ decisions:
     agent_checked: true
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_canonical-encoding_md-canonical-decoding-L85-L86_2-1
+      - obligation-foundation_canonical-encoding_md-canonical-decoding-L85-L86_2-2
+      - obligation-foundation_canonical-encoding_md-canonical-decoding-L85-L86_2-3
+      - obligation-foundation_canonical-encoding_md-canonical-decoding-L85-L86_2-4
+      - obligation-foundation_canonical-encoding_md-canonical-decoding-L85-L86_2-5
     reason: Canonical byte re-encoding/rejection rule for decoders; exercised by conformance codec vectors, not a state-model property (the payload
       spelling property P-PAY-CANON-01 asserts the opposite for unsigned JSON payloads).
   foundation/canonical-encoding.md#canonical-decoding@L88-L89/3:
@@ -4398,7 +4553,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_canonical-encoding_md-canonical-decoding-L88-L89_3-1
+      - obligation-foundation_canonical-encoding_md-canonical-decoding-L88-L89_3-2
   foundation/canonical-encoding.md#canonical-decoding@L88-L89/3.2:
     sentence_sha256: 2cc713ed9e1a432a4da5ea0e28c2ce51887737d809ec9812c317cfa87f11b00d
     disposition: tested
@@ -4408,7 +4565,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_canonical-encoding_md-canonical-decoding-L88-L89_3_2-1
+      - obligation-foundation_canonical-encoding_md-canonical-decoding-L88-L89_3_2-2
   foundation/canonical-encoding.md#canonical-decoding@L93-L94/4:
     sentence_sha256: 213a04ecf92e0df1a056d7aac6976f290c5fbc79ca839a8e1e442ef51dc0fe65
     disposition: verified
@@ -4428,7 +4587,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_canonical-encoding_md-canonical-encoding-L5-L5_1-1
+      - obligation-foundation_canonical-encoding_md-canonical-encoding-L5-L5_1-2
   foundation/canonical-encoding.md#cryptographic-derivations@L156-L156/1:
     sentence_sha256: a9eed6ff9ce9726cfd4b09c48b0394436108b0f5d3c286ac350b16d5071c9075
     disposition: out-of-scope
@@ -4474,7 +4635,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_canonical-encoding_md-cryptographic-derivations-L168-L170_4-1
+      - obligation-foundation_canonical-encoding_md-cryptographic-derivations-L168-L170_4-2
+      - obligation-foundation_canonical-encoding_md-cryptographic-derivations-L168-L170_4-3
   foundation/canonical-encoding.md#cryptographic-derivations@L172-L173/5:
     sentence_sha256: 28cf544dd5dc378575447617f25b72c2c5b4efa9c5d63cd4e541182e2b98ebf3
     disposition: out-of-scope
@@ -4502,7 +4666,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_canonical-encoding_md-marmot-binary-profile-L36-L36_2-1
+      - obligation-foundation_canonical-encoding_md-marmot-binary-profile-L36-L36_2-2
+      - obligation-foundation_canonical-encoding_md-marmot-binary-profile-L36-L36_2-3
   foundation/canonical-encoding.md#marmot-binary-profile@L37-L37/3:
     sentence_sha256: 27b7f721d2d2fba09ce3a4246afae8812239d38e95f64988fa0449b4a8f20d72
     disposition: tested
@@ -4512,7 +4679,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_canonical-encoding_md-marmot-binary-profile-L37-L37_3-1
+      - obligation-foundation_canonical-encoding_md-marmot-binary-profile-L37-L37_3-2
   foundation/canonical-encoding.md#marmot-binary-profile@L40-L41/4:
     sentence_sha256: 6bdffb21394eba9180453db4056caaaa2d7d79a4dc3d10e822ff646a301fbc1a
     disposition: tested
@@ -4522,7 +4691,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_canonical-encoding_md-marmot-binary-profile-L40-L41_4-1
+      - obligation-foundation_canonical-encoding_md-marmot-binary-profile-L40-L41_4-2
   foundation/canonical-encoding.md#marmot-binary-profile@L41-L42/5:
     sentence_sha256: b310000ad51b2de56ee01b2368c6c2bfcd77f12b8c5270a89c6a76efffa140b6
     disposition: out-of-scope
@@ -4541,7 +4712,13 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Canonical encoding grammar/validation rule; conformance codec vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_canonical-encoding_md-media-type-canonicalization-L126-L127_1-1
+      - obligation-foundation_canonical-encoding_md-media-type-canonicalization-L126-L127_1-2
+      - obligation-foundation_canonical-encoding_md-media-type-canonicalization-L126-L127_1-3
+      - obligation-foundation_canonical-encoding_md-media-type-canonicalization-L126-L127_1-4
+      - obligation-foundation_canonical-encoding_md-media-type-canonicalization-L126-L127_1-5
+      - obligation-foundation_canonical-encoding_md-media-type-canonicalization-L126-L127_1-6
   foundation/canonical-encoding.md#media-type-canonicalization@L128-L129/2:
     sentence_sha256: 5e98e8b1650955b421d37433e8df4d69ec4cd5049f64d8bd03f26ab75c22ef26
     disposition: tested
@@ -4551,7 +4728,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Canonical encoding grammar/validation rule; conformance codec vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_canonical-encoding_md-media-type-canonicalization-L128-L129_2-1
+      - obligation-foundation_canonical-encoding_md-media-type-canonicalization-L128-L129_2-2
+      - obligation-foundation_canonical-encoding_md-media-type-canonicalization-L128-L129_2-3
   foundation/canonical-encoding.md#media-type-canonicalization@L130-L130/3:
     sentence_sha256: d76de26763951181d10719ae74bb941ab33b6dee1d4332fb172634ff88298143
     disposition: tested
@@ -4561,7 +4741,12 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Canonical encoding grammar/validation rule; conformance codec vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_canonical-encoding_md-media-type-canonicalization-L130-L130_3-1
+      - obligation-foundation_canonical-encoding_md-media-type-canonicalization-L130-L130_3-2
+      - obligation-foundation_canonical-encoding_md-media-type-canonicalization-L130-L130_3-3
+      - obligation-foundation_canonical-encoding_md-media-type-canonicalization-L130-L130_3-4
+      - obligation-foundation_canonical-encoding_md-media-type-canonicalization-L130-L130_3-5
   foundation/canonical-encoding.md#quic-length-prefixes@L69-L69/1:
     sentence_sha256: 175fbe75787ee956cfd066766ed1a4b1c71258a9d241b32ff486fe6bc619e4a5
     disposition: tested
@@ -4571,7 +4756,14 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_canonical-encoding_md-quic-length-prefixes-L69-L69_1-1
+      - obligation-foundation_canonical-encoding_md-quic-length-prefixes-L69-L69_1-2
+      - obligation-foundation_canonical-encoding_md-quic-length-prefixes-L69-L69_1-3
+      - obligation-foundation_canonical-encoding_md-quic-length-prefixes-L69-L69_1-4
+      - obligation-foundation_canonical-encoding_md-quic-length-prefixes-L69-L69_1-5
+      - obligation-foundation_canonical-encoding_md-quic-length-prefixes-L69-L69_1-6
+      - obligation-foundation_canonical-encoding_md-quic-length-prefixes-L69-L69_1-7
   foundation/canonical-encoding.md#quic-length-prefixes@L69-L70/2:
     sentence_sha256: 0a63432b9b1d875fce527222021cb3150bfe6af33af10aeaa7bc1732b9325d9e
     disposition: tested
@@ -4581,7 +4773,11 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_canonical-encoding_md-quic-length-prefixes-L69-L70_2-1
+      - obligation-foundation_canonical-encoding_md-quic-length-prefixes-L69-L70_2-2
+      - obligation-foundation_canonical-encoding_md-quic-length-prefixes-L69-L70_2-3
+      - obligation-foundation_canonical-encoding_md-quic-length-prefixes-L69-L70_2-4
   foundation/canonical-encoding.md#sorting-and-duplicates@L142-L143/1:
     sentence_sha256: c7d7643824392ceba20c2cd5b92597f771dd2cabf1b59c2ccb1aab68ec1b4ccc
     disposition: out-of-scope
@@ -4600,7 +4796,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_canonical-encoding_md-text-L110-L111_1-1
+      - obligation-foundation_canonical-encoding_md-text-L110-L111_1-2
+      - obligation-foundation_canonical-encoding_md-text-L110-L111_1-3
   foundation/canonical-encoding.md#tuple-and-preimage-boundaries@L46-L47/1:
     sentence_sha256: 4be6e0a7c24d03d629bf9d0678194078d09dc51c308b384a2c3b72e7539da423
     disposition: tested
@@ -4610,7 +4809,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_canonical-encoding_md-tuple-and-preimage-boundaries-L46-L47_1-1
+      - obligation-foundation_canonical-encoding_md-tuple-and-preimage-boundaries-L46-L47_1-2
   foundation/canonical-encoding.md#tuple-and-preimage-boundaries@L47-L49/2:
     sentence_sha256: 5f7b167eaa89325dc45c04cc86cdc00d18d13b7d569e24cee7c7da8841b230a9
     disposition: tested
@@ -4620,7 +4821,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_canonical-encoding_md-tuple-and-preimage-boundaries-L47-L49_2-1
+      - obligation-foundation_canonical-encoding_md-tuple-and-preimage-boundaries-L47-L49_2-2
   foundation/canonical-encoding.md#tuple-and-preimage-boundaries@L51-L51/3:
     sentence_sha256: 3a5ba8a9a9621f75ca68dfdceff761f41d50e0f2478f9415fdc2d8a1823f3023
     disposition: tested
@@ -4630,7 +4833,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_canonical-encoding_md-tuple-and-preimage-boundaries-L51-L51_3-1
+      - obligation-foundation_canonical-encoding_md-tuple-and-preimage-boundaries-L51-L51_3-2
   foundation/canonical-encoding.md#unknown-bytes@L150-L150/1:
     sentence_sha256: 87e81b5e825c4c7239df009ef87b98773ebacf0b44a3222de301e752afd99c09
     disposition: tested
@@ -4640,7 +4845,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_canonical-encoding_md-unknown-bytes-L150-L150_1-1
+      - obligation-foundation_canonical-encoding_md-unknown-bytes-L150-L150_1-2
   foundation/canonical-encoding.md#unknown-bytes@L152-L152/2:
     sentence_sha256: a5a16663820e7b6324cd7630453e1a3d38d0b95e8ff81c25ed050d96ddce0236
     disposition: tested
@@ -4650,7 +4857,11 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_canonical-encoding_md-unknown-bytes-L152-L152_2-1
+      - obligation-foundation_canonical-encoding_md-unknown-bytes-L152-L152_2-2
+      - obligation-foundation_canonical-encoding_md-unknown-bytes-L152-L152_2-3
+      - obligation-foundation_canonical-encoding_md-unknown-bytes-L152-L152_2-4
   foundation/canonical-encoding.md#upstream-tls-and-mls-bytes@L101-L102/1:
     sentence_sha256: af44384de2925490189056f6974fa6b22d8377c957de75e4d241edaac27b31ec
     disposition: out-of-scope
@@ -4936,7 +5147,11 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Interoperability/profile rule; checked against a conformance implementation/vector.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_identity_md-delivery-addressing-is-separate-L97-L98_1-1
+      - obligation-foundation_identity_md-delivery-addressing-is-separate-L97-L98_1-2
+      - obligation-foundation_identity_md-delivery-addressing-is-separate-L97-L98_1-3
+      - obligation-foundation_identity_md-delivery-addressing-is-separate-L97-L98_1-4
   foundation/identity.md#devices@L28-L29/1:
     sentence_sha256: 2d12fc86d20a79cdb07f65cf5e6c99cc8dbd746b9527d0d43a9fdf2cb2789b77
     disposition: out-of-scope
@@ -5091,7 +5306,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_key-packages_md-devices-and-publication-slots-L126-L128_3-1
+      - obligation-foundation_key-packages_md-devices-and-publication-slots-L126-L128_3-2
+      - obligation-foundation_key-packages_md-devices-and-publication-slots-L126-L128_3-3
   foundation/key-packages.md#devices-and-publication-slots@L129-L131/4:
     sentence_sha256: 5ed962ef911d5216ffd557919a69c49314788dbbaf4d939c64fd031e619afc7d
     disposition: verified
@@ -5160,7 +5378,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_key-packages_md-devices-and-publication-slots-L95-L96_2-1
+      - obligation-foundation_key-packages_md-devices-and-publication-slots-L95-L96_2-2
+      - obligation-foundation_key-packages_md-devices-and-publication-slots-L95-L96_2-3
   foundation/key-packages.md#failure-behavior@L335-L335/1:
     sentence_sha256: eb1dcf371d7839e1e8b3acdd6b08e53f3a1e0073f3a08c26b787aea7094aedce
     disposition: verified
@@ -5200,7 +5421,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_key-packages_md-refreshing-a-slot-L144-L145_1-1
+      - obligation-foundation_key-packages_md-refreshing-a-slot-L144-L145_1-2
+      - obligation-foundation_key-packages_md-refreshing-a-slot-L144-L145_1-3
   foundation/key-packages.md#refreshing-a-slot@L145-L146/2:
     sentence_sha256: 9b086e7fc5c1598dddae1dc229438a17bcf76fe26894fed3b02cfa68ba6c16fb
     disposition: verified
@@ -5519,7 +5743,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_mls-protocol_md-capability-advertisement-L45-L48_1-1
+      - obligation-foundation_mls-protocol_md-capability-advertisement-L45-L48_1-2
   foundation/mls-protocol.md#capability-advertisement@L51-L54/2:
     sentence_sha256: ddf7bbfa95cc8917efed3bc13e12f39fc07a04b91e0c0b3df648b3456a93c5b6
     disposition: tested
@@ -5529,7 +5755,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_mls-protocol_md-capability-advertisement-L51-L54_2-1
+      - obligation-foundation_mls-protocol_md-capability-advertisement-L51-L54_2-2
   foundation/mls-protocol.md#ciphersuite-profile@L17-L19/1:
     sentence_sha256: 2167367dfd53a05ec5844119f53825534e46dd88254c94a5358fa62ecfe90050
     disposition: tested
@@ -5539,7 +5767,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Interoperability/profile rule; checked against a conformance implementation/vector.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_mls-protocol_md-ciphersuite-profile-L17-L19_1-1
+      - obligation-foundation_mls-protocol_md-ciphersuite-profile-L17-L19_1-2
   foundation/mls-protocol.md#ciphersuite-profile@L20-L22/2:
     sentence_sha256: 649052ba170f3816bdbd502f84f05d67270f86aedb366ad8e07df2744263e1c6
     disposition: tested
@@ -5549,7 +5779,8 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Interoperability/profile rule; checked against a conformance implementation/vector.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_mls-protocol_md-ciphersuite-profile-L20-L22_2-1
   foundation/mls-protocol.md#ciphersuite-profile@L40-L41/3:
     sentence_sha256: 3cf129c4d4a0e125baac880929560f607cd691df82eb1aa5ebe52e3e39e3173f
     disposition: tested
@@ -5559,7 +5790,11 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_mls-protocol_md-ciphersuite-profile-L40-L41_3-1
+      - obligation-foundation_mls-protocol_md-ciphersuite-profile-L40-L41_3-2
+      - obligation-foundation_mls-protocol_md-ciphersuite-profile-L40-L41_3-3
+      - obligation-foundation_mls-protocol_md-ciphersuite-profile-L40-L41_3-4
   foundation/mls-protocol.md#commit-attached-data-authenticated-data-and-exporters@L111-L112/12:
     sentence_sha256: 51549680b810e4dbc2b5829f33819785a129beca74415d25cb3fa1a7ec1efe3c
     disposition: verified
@@ -5660,7 +5895,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_mls-protocol_md-commit-attached-data-authenticated-data-and-exporters-1
+      - obligation-foundation_mls-protocol_md-commit-attached-data-authenticated-data-and-exporters-2
   foundation/mls-protocol.md#commit-attached-data-authenticated-data-and-exporters@L139-L141/11:
     sentence_sha256: d25a351ce9cd0ec1c6985cfb38b83ad3f2d0480ccd7c47f3609bf2940ff0c8ca
     disposition: out-of-scope
@@ -5707,7 +5944,9 @@ decisions:
     reviewed_at: '2026-12-31'
     reason: Transport binding must keep MLS handshake bytes confidential from delivery infrastructure; conformance/security check on transport
       binding.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_mls-protocol_md-handshake-wire-format-L76-L77_1-1
+      - obligation-foundation_mls-protocol_md-handshake-wire-format-L76-L77_1-2
   foundation/mls-protocol.md#handshake-wire-format@L76-L77/1.2:
     sentence_sha256: b8eafcc25421d85c2b4d344fdb74ffb62c5b936b5794f07c7c17498b0037f451
     disposition: tested
@@ -5718,7 +5957,8 @@ decisions:
     reviewed_at: '2026-12-31'
     reason: Transport binding must keep MLS handshake bytes confidential from delivery infrastructure; conformance/security check on transport
       binding.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_mls-protocol_md-handshake-wire-format-L76-L77_1_2-1
   foundation/mls-protocol.md#mls-protocol@L9-L9/1:
     sentence_sha256: 62f73d3d58df0005a8b4bea75c6a6fd2a440fe22e88ec226b302d0a15bc29288
     disposition: out-of-scope
@@ -5755,7 +5995,8 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Interoperability/profile rule; checked against a conformance implementation/vector.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_registries_md-ciphersuites-L87-L87_1-1
   foundation/registries.md#ciphersuites@L88-L88/2:
     sentence_sha256: bfa95297f74b0c9c5af4f9effa04bd5479c40d098a757951940f5122dbd80357
     disposition: tested
@@ -5765,7 +6006,8 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Interoperability/profile rule; checked against a conformance implementation/vector.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_registries_md-ciphersuites-L88-L88_2-1
   foundation/registries.md#ciphersuites@L96-L99/3:
     sentence_sha256: d82304332137830347563c5ed7e418aeec6a923927c07759d67f652774d073f9
     disposition: out-of-scope
@@ -5811,7 +6053,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Interoperability/profile rule; checked against a conformance implementation/vector.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_registries_md-nostr-event-kinds-used-by-marmot-L204-L205_1-1
+      - obligation-foundation_registries_md-nostr-event-kinds-used-by-marmot-L204-L205_1-2
+      - obligation-foundation_registries_md-nostr-event-kinds-used-by-marmot-L204-L205_1-3
   foundation/registries.md#nostr-event-kinds-used-by-marmot@L208-L209/2:
     sentence_sha256: 116e15945c3c5e55b6947cf71fba7801d0a569ceda10db6998e802ac1271283e
     disposition: out-of-scope
@@ -5830,7 +6075,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Interoperability/profile rule; checked against a conformance implementation/vector.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_registries_md-nostr-event-kinds-used-by-marmot-L220-L220_3-1
+      - obligation-foundation_registries_md-nostr-event-kinds-used-by-marmot-L220-L220_3-2
   foundation/registries.md#nostr-event-kinds-used-by-marmot@L221-L222/4:
     sentence_sha256: b08626d17d5b4d5840a76275fc8dd59fb6e247c78b555d5bb4b9e0e40844a504
     disposition: tested
@@ -5840,7 +6087,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Interoperability/profile rule; checked against a conformance implementation/vector.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_registries_md-nostr-event-kinds-used-by-marmot-L221-L222_4-1
+      - obligation-foundation_registries_md-nostr-event-kinds-used-by-marmot-L221-L222_4-2
   foundation/registries.md#nostr-event-kinds-used-by-marmot@L226-L227/5:
     sentence_sha256: 3d12b7e4a80597d790c4a13d5b977eb511b110d7eb0feaa7b318fdbb69c2e6b8
     disposition: tested
@@ -5850,7 +6099,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_registries_md-nostr-event-kinds-used-by-marmot-L226-L227_5-1
+      - obligation-foundation_registries_md-nostr-event-kinds-used-by-marmot-L226-L227_5-2
   foundation/registries.md#nostr-event-kinds-used-by-marmot@L226-L227/5.2:
     sentence_sha256: 3d12b7e4a80597d790c4a13d5b977eb511b110d7eb0feaa7b318fdbb69c2e6b8
     disposition: tested
@@ -5860,7 +6111,8 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_registries_md-nostr-event-kinds-used-by-marmot-L226-L227_5_2-1
   foundation/registries.md#upstream-mls-extension-draft-ids@L78-L79/1:
     sentence_sha256: 93eada62d116cca2f4e866a052cced2b6734703e36e478862b27fa5240b24080
     disposition: tested
@@ -5870,7 +6122,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-foundation_registries_md-upstream-mls-extension-draft-ids-L78-L79_1-1
+      - obligation-foundation_registries_md-upstream-mls-extension-draft-ids-L78-L79_1-2
   foundation/wire-envelopes.md#message-ids@L55-L55/1:
     sentence_sha256: a22d6c3ea5e1be4850bc6f0d0e130c847847ca76ae314e115d33fb67cbbeb6fd
     disposition: verified
@@ -6621,7 +6875,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Interoperability/profile rule; checked against a conformance implementation/vector.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-protocol-core_convergence_md-convergence-policy-L160-L160_23-1
+      - obligation-protocol-core_convergence_md-convergence-policy-L160-L160_23-2
   protocol-core/convergence.md#convergence-policy@L45-L46/1:
     sentence_sha256: baceffd9638c97e7487351ff34584bde19d5609055e22389b855eb29606a24cc
     disposition: verified
@@ -7299,7 +7555,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Private group id must not be exposed through transport envelopes; conformance envelope exposure check.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-protocol-core_group-setup_md-behavior-L21-L22_1-1
+      - obligation-protocol-core_group-setup_md-behavior-L21-L22_1-2
   protocol-core/group-setup.md#behavior@L25-L25/2:
     sentence_sha256: 3e672c144f2620f1f454edf55b26ac24f2284b66f6d3a26955501752f5a5189b
     disposition: verified
@@ -9264,7 +9522,11 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L388-L389_1-1
+      - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L388-L389_1-2
+      - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L388-L389_1-3
+      - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L388-L389_1-4
   transports/nostr.md#envelope-format-kind-442-and-marmotpqwelcomev1@L388-L389/1.2:
     sentence_sha256: 58f1c53ba7c0887aa735fc157811654bdf8737240f4d0cf8294674a94f5c0672
     disposition: tested
@@ -9274,7 +9536,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L388-L389_1_2-1
+      - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L388-L389_1_2-2
   transports/nostr.md#envelope-format-kind-442-and-marmotpqwelcomev1@L390-L390/2:
     sentence_sha256: a38696cf4edd9084bea5ef7e9f2a3681e7b6fde4e6c37455b6c6713a3ad0c3f0
     disposition: tested
@@ -9284,7 +9548,11 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L390-L390_2-1
+      - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L390-L390_2-2
+      - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L390-L390_2-3
+      - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L390-L390_2-4
   transports/nostr.md#envelope-format-kind-442-and-marmotpqwelcomev1@L401-L404/3:
     sentence_sha256: d6b4cae7b697d23a82c9a46b93d5a931e2f7909d6683792f196dbfc1286619e2
     disposition: tested
@@ -9294,7 +9562,11 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L401-L404_3-1
+      - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L401-L404_3-2
+      - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L401-L404_3-3
+      - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L401-L404_3-4
   transports/nostr.md#envelope-format-kind-442-and-marmotpqwelcomev1@L419-L425/4:
     sentence_sha256: 3c69d7b8d77812332ac195e204f91705e2d16485c41738d6f2fa9561100be54b
     disposition: tested
@@ -9304,7 +9576,13 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L419-L425_4-1
+      - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L419-L425_4-2
+      - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L419-L425_4-3
+      - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L419-L425_4-4
+      - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L419-L425_4-5
+      - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L419-L425_4-6
   transports/nostr.md#envelope-format-kind-442-and-marmotpqwelcomev1@L427-L434/5:
     sentence_sha256: 31157136eadbae1cf886c29d5227e1b5384ee68ab80c92c7a1d6ce2ef9da14be
     disposition: tested
@@ -9314,7 +9592,12 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: TLV field value validity rule; conformance codec vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L427-L434_5-1
+      - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L427-L434_5-2
+      - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L427-L434_5-3
+      - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L427-L434_5-4
+      - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L427-L434_5-5
   transports/nostr.md#envelope-format-kind-442-and-marmotpqwelcomev1@L502-L506/6:
     sentence_sha256: 19333148d16b1917606e791ef05926d20ab3c366d479362ab85894bce9b245d3
     disposition: tested
@@ -9324,7 +9607,11 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Welcome payload decoding/validation step; conformance codec vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L502-L506_6-1
+      - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L502-L506_6-2
+      - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L502-L506_6-3
+      - obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L502-L506_6-4
   transports/nostr.md#envelope-format-kind-442-and-marmotpqwelcomev1@L510-L511/7:
     sentence_sha256: b9cdddf9d882849af677fd4247543e6fbe33ab286993e0bb831cb94e575a6b56
     disposition: verified
@@ -9364,7 +9651,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-event-identity-and-tag-cardinality-L67-L68_3-1
+      - obligation-transports_nostr_md-event-identity-and-tag-cardinality-L67-L68_3-2
+      - obligation-transports_nostr_md-event-identity-and-tag-cardinality-L67-L68_3-3
   transports/nostr.md#event-identity-and-tag-cardinality@L74-L74/4:
     sentence_sha256: 4ba8cf061863040aeddd453705dc62aa2291f73d7da90f8a06c4bfa285a6be27
     disposition: tested
@@ -9374,7 +9664,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-event-identity-and-tag-cardinality-L74-L74_4-1
+      - obligation-transports_nostr_md-event-identity-and-tag-cardinality-L74-L74_4-2
   transports/nostr.md#event-identity-and-tag-cardinality@L86-L86/8:
     sentence_sha256: 22379d48ccd0c002f4c27ba319a312b174a5571948eababf0b35d5c24a6b4e40
     disposition: tested
@@ -9384,7 +9676,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport event tag/encoding table rule; conformance codec vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-event-identity-and-tag-cardinality-L86-L86_8-1
+      - obligation-transports_nostr_md-event-identity-and-tag-cardinality-L86-L86_8-2
+      - obligation-transports_nostr_md-event-identity-and-tag-cardinality-L86-L86_8-3
   transports/nostr.md#event-identity-and-tag-cardinality@L90-L90/5:
     sentence_sha256: 80ea3fb3620abc656f4cf43ae65d7c08f68066baee9286d1a49f62bdc66007a9
     disposition: tested
@@ -9394,7 +9689,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-event-identity-and-tag-cardinality-L90-L90_5-1
+      - obligation-transports_nostr_md-event-identity-and-tag-cardinality-L90-L90_5-2
   transports/nostr.md#event-identity-and-tag-cardinality@L90-L91/6:
     sentence_sha256: f13dd2472423426e173a64a7284323fb0a44f81d40dd538e2ff057083a574a2c
     disposition: tested
@@ -9404,7 +9701,11 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-event-identity-and-tag-cardinality-L90-L91_6-1
+      - obligation-transports_nostr_md-event-identity-and-tag-cardinality-L90-L91_6-2
+      - obligation-transports_nostr_md-event-identity-and-tag-cardinality-L90-L91_6-3
+      - obligation-transports_nostr_md-event-identity-and-tag-cardinality-L90-L91_6-4
   transports/nostr.md#event-identity-and-tag-cardinality@L95-L97/7:
     sentence_sha256: ce9ff48782e7b6dfe79fd9182cbcf8bc56f0636e4181ec87b2e4b4667749bef0
     disposition: verified
@@ -9424,7 +9725,12 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-group-message-delivery-L104-L105_1-1
+      - obligation-transports_nostr_md-group-message-delivery-L104-L105_1-2
+      - obligation-transports_nostr_md-group-message-delivery-L104-L105_1-3
+      - obligation-transports_nostr_md-group-message-delivery-L104-L105_1-4
+      - obligation-transports_nostr_md-group-message-delivery-L104-L105_1-5
   transports/nostr.md#group-message-delivery@L105-L106/2:
     sentence_sha256: f9b6a2112f8d851e2df3e6480c792eb15b56a6d35701f5b35538ce67659de83d
     disposition: tested
@@ -9434,7 +9740,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-group-message-delivery-L105-L106_2-1
+      - obligation-transports_nostr_md-group-message-delivery-L105-L106_2-2
+      - obligation-transports_nostr_md-group-message-delivery-L105-L106_2-3
   transports/nostr.md#group-message-delivery@L108-L108/3:
     sentence_sha256: e1bbfea04d6784e7b7ec1f9ddfb939a008efc63c206de70c9e3c0998608b2218
     disposition: verified
@@ -9514,7 +9823,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-group-message-delivery-L142-L142_9-1
+      - obligation-transports_nostr_md-group-message-delivery-L142-L142_9-2
+      - obligation-transports_nostr_md-group-message-delivery-L142-L142_9-3
   transports/nostr.md#group-message-delivery@L145-L147/10:
     sentence_sha256: d4d06a13fb3b5b82ade7b93f7a796dabc725ed7df14d286f4a017b673d309a27
     disposition: out-of-scope
@@ -9571,7 +9883,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-keypackage-publication-L688-L688_2-1
+      - obligation-transports_nostr_md-keypackage-publication-L688-L688_2-2
   transports/nostr.md#keypackage-publication@L693-L693/3:
     sentence_sha256: 3d63a7ec9f724045d152d1c95be6a7a740d30dfbf9ae3fd88f95c8ad662fe8fb
     disposition: tested
@@ -9581,7 +9895,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-keypackage-publication-L693-L693_3-1
+      - obligation-transports_nostr_md-keypackage-publication-L693-L693_3-2
   transports/nostr.md#keypackage-publication@L693-L693/3.2:
     sentence_sha256: 3d63a7ec9f724045d152d1c95be6a7a740d30dfbf9ae3fd88f95c8ad662fe8fb
     disposition: tested
@@ -9591,7 +9907,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-keypackage-publication-L693-L693_3_2-1
+      - obligation-transports_nostr_md-keypackage-publication-L693-L693_3_2-2
   transports/nostr.md#keypackage-publication@L695-L697/4:
     sentence_sha256: 257d447c0c10df954d0b53ba264a3426a66828ee143fc6501c619a73e91fbd39
     disposition: tested
@@ -9601,7 +9919,8 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-keypackage-publication-L695-L697_4-1
   transports/nostr.md#keypackage-publication@L695-L697/4.2:
     sentence_sha256: 257d447c0c10df954d0b53ba264a3426a66828ee143fc6501c619a73e91fbd39
     disposition: tested
@@ -9611,7 +9930,8 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-keypackage-publication-L695-L697_4_2-1
   transports/nostr.md#keypackage-publication@L699-L700/5:
     sentence_sha256: b7d32a2ce400cf886fe9826e40cfe65b49a24dfdb99d5b0a4503584a8dd9085e
     disposition: tested
@@ -9621,7 +9941,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-keypackage-publication-L699-L700_5-1
+      - obligation-transports_nostr_md-keypackage-publication-L699-L700_5-2
+      - obligation-transports_nostr_md-keypackage-publication-L699-L700_5-3
   transports/nostr.md#keypackage-publication@L702-L703/6:
     sentence_sha256: acd4530b25334e2853f0c2c5d380e0a568cf02007d7c798ca05e1a1811652ec4
     disposition: verified
@@ -9641,7 +9964,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-keypackage-publication-L709-L710_7-1
+      - obligation-transports_nostr_md-keypackage-publication-L709-L710_7-2
+      - obligation-transports_nostr_md-keypackage-publication-L709-L710_7-3
   transports/nostr.md#keypackage-publication@L715-L716/8:
     sentence_sha256: a5d8ba81a6cbd9b2821e43e1ac1e6638c21c16286bf40e309888c5dc32ef7d86
     disposition: tested
@@ -9651,7 +9977,11 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-keypackage-publication-L715-L716_8-1
+      - obligation-transports_nostr_md-keypackage-publication-L715-L716_8-2
+      - obligation-transports_nostr_md-keypackage-publication-L715-L716_8-3
+      - obligation-transports_nostr_md-keypackage-publication-L715-L716_8-4
   transports/nostr.md#keypackage-publication@L715-L716/8.2:
     sentence_sha256: a5d8ba81a6cbd9b2821e43e1ac1e6638c21c16286bf40e309888c5dc32ef7d86
     disposition: tested
@@ -9661,7 +9991,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-keypackage-publication-L715-L716_8_2-1
+      - obligation-transports_nostr_md-keypackage-publication-L715-L716_8_2-2
   transports/nostr.md#keypackage-publication@L718-L719/9:
     sentence_sha256: 756f0f8dcc2778456d508fe89c533f05237963f3654a2655b855f99ca58d63ac
     disposition: tested
@@ -9671,7 +10003,11 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-keypackage-publication-L718-L719_9-1
+      - obligation-transports_nostr_md-keypackage-publication-L718-L719_9-2
+      - obligation-transports_nostr_md-keypackage-publication-L718-L719_9-3
+      - obligation-transports_nostr_md-keypackage-publication-L718-L719_9-4
   transports/nostr.md#keypackage-publication@L719-L720/10:
     sentence_sha256: 8311c2c3b85a71445ccbf8ed58e87ced5bd0ca286a31e9461c58a655d98438d2
     disposition: verified
@@ -9700,7 +10036,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-keypackage-publication-L730-L731_11-1
+      - obligation-transports_nostr_md-keypackage-publication-L730-L731_11-2
+      - obligation-transports_nostr_md-keypackage-publication-L730-L731_11-3
   transports/nostr.md#keypackage-publication@L734-L735/12:
     sentence_sha256: a85a6a1c1d3684eb0a62608bd71a1b2eaa183b7c26f75560efe6613dd4fa5e3b
     disposition: verified
@@ -9730,7 +10069,11 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-keypackage-publication-L748-L750_14-1
+      - obligation-transports_nostr_md-keypackage-publication-L748-L750_14-2
+      - obligation-transports_nostr_md-keypackage-publication-L748-L750_14-3
+      - obligation-transports_nostr_md-keypackage-publication-L748-L750_14-4
   transports/nostr.md#keypackage-publication@L754-L758/15:
     sentence_sha256: 44a4b56a546dd41e6514ca4d714301523392b30908fc0d0dbd37806e86b628c8
     disposition: verified
@@ -9770,7 +10113,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L281-L281_1-1
+      - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L281-L281_1-2
+      - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L281-L281_1-3
   transports/nostr.md#kind-444-legacy-classical-welcome-rumor@L287-L289/2:
     sentence_sha256: 3a4c48e39e2f8e6d7da2c61936d18b99b5fd906b548e7cde6387296ea6c2b224
     disposition: tested
@@ -9780,7 +10126,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Byte-level encoding/validation rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L287-L289_2-1
+      - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L287-L289_2-2
+      - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L287-L289_2-3
   transports/nostr.md#kind-444-legacy-classical-welcome-rumor@L287-L289/2.2:
     sentence_sha256: 3a4c48e39e2f8e6d7da2c61936d18b99b5fd906b548e7cde6387296ea6c2b224
     disposition: verified
@@ -9800,7 +10149,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L291-L292_3-1
+      - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L291-L292_3-2
+      - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L291-L292_3-3
   transports/nostr.md#kind-444-legacy-classical-welcome-rumor@L324-L327/4:
     sentence_sha256: e57fa4ae108cc6ef569b6743cada61eded6c488867cf2455e5cb271ea195a465
     disposition: tested
@@ -9810,7 +10162,11 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L324-L327_4-1
+      - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L324-L327_4-2
+      - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L324-L327_4-3
+      - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L324-L327_4-4
   transports/nostr.md#kind-444-legacy-classical-welcome-rumor@L329-L329/5:
     sentence_sha256: bb910e73fca126db91a87cc2afc1934c5d0724973f50843a63b58cc44b37d50f
     disposition: tested
@@ -9820,7 +10176,11 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L329-L329_5-1
+      - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L329-L329_5-2
+      - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L329-L329_5-3
+      - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L329-L329_5-4
   transports/nostr.md#kind-444-legacy-classical-welcome-rumor@L330-L333/6:
     sentence_sha256: 5db68bed56bc95815e698a2eeb26aac1c8f0d00de0156de11456b01b19d88ae0
     disposition: verified
@@ -9870,7 +10230,11 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L348-L351_10-1
+      - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L348-L351_10-2
+      - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L348-L351_10-3
+      - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L348-L351_10-4
   transports/nostr.md#kind-444-legacy-classical-welcome-rumor@L348-L351/10.2:
     sentence_sha256: 0bcfb8c3e7a358467d4ddd50412ed084b6d87f9c8190e53478f343b82c7ff091
     disposition: tested
@@ -9880,7 +10244,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L348-L351_10_2-1
+      - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L348-L351_10_2-2
+      - obligation-transports_nostr_md-kind-444-legacy-classical-welcome-rumor-L348-L351_10_2-3
   transports/nostr.md#message-expiration@L195-L198/1:
     sentence_sha256: 30b10000eccb54a5d289a4c48b0b28459e52394adf29db62500a95160ce6473f
     disposition: tested
@@ -9890,7 +10257,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-message-expiration-L195-L198_1-1
+      - obligation-transports_nostr_md-message-expiration-L195-L198_1-2
+      - obligation-transports_nostr_md-message-expiration-L195-L198_1-3
   transports/nostr.md#message-expiration@L199-L200/2:
     sentence_sha256: 3862804871d6ae4a58c6763a12b373b76633c71013f09ea4323c9454ecbb68e0
     disposition: tested
@@ -9900,7 +10270,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-message-expiration-L199-L200_2-1
+      - obligation-transports_nostr_md-message-expiration-L199-L200_2-2
   transports/nostr.md#message-expiration@L204-L205/3:
     sentence_sha256: e8cc4d418865126fb5d8c32df2e63f3b6c11cbd778f61741221e1d8400c2d55e
     disposition: verified
@@ -9929,7 +10301,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-metadata-exposed-to-the-transport-L1042-L1043_2-1
+      - obligation-transports_nostr_md-metadata-exposed-to-the-transport-L1042-L1043_2-2
+      - obligation-transports_nostr_md-metadata-exposed-to-the-transport-L1042-L1043_2-3
   transports/nostr.md#metadata-exposed-to-the-transport@L1045-L1046/3:
     sentence_sha256: 05a83329e231bea492e9f9b0f495f27863847950f0c74acf9da7b2a68f07f8b8
     disposition: tested
@@ -9939,7 +10314,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Wire metadata exposure profile; conformance check on emitted events.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-metadata-exposed-to-the-transport-L1045-L1046_3-1
+      - obligation-transports_nostr_md-metadata-exposed-to-the-transport-L1045-L1046_3-2
   transports/nostr.md#migration-from-kind-10051@L859-L860/1:
     sentence_sha256: 636c3be597e08d6865caab43577b09dc18567bd1e12cc46ceb876fdaff9bee77
     disposition: out-of-scope
@@ -9958,7 +10335,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Interoperability/profile rule; checked against a conformance implementation/vector.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-nip-44-and-event-size-L647-L650_1-1
+      - obligation-transports_nostr_md-nip-44-and-event-size-L647-L650_1-2
+      - obligation-transports_nostr_md-nip-44-and-event-size-L647-L650_1-3
   transports/nostr.md#nip-44-and-event-size@L650-L650/2:
     sentence_sha256: 147d8fe5e7821855021fe522e13921784d5a59309702cc5e3f6eb1ec2dc0257c
     disposition: out-of-scope
@@ -10105,7 +10485,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-pairing-delivery-L634-L634_1-1
+      - obligation-transports_nostr_md-pairing-delivery-L634-L634_1-2
+      - obligation-transports_nostr_md-pairing-delivery-L634-L634_1-3
   transports/nostr.md#pairing-delivery@L636-L637/2:
     sentence_sha256: 65621225ad805fc37f1042897a56248b9c61f2f4ae61af4723d5b9396a4738b5
     disposition: verified
@@ -10172,7 +10555,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-relay-url-profile-L49-L49_1-1
+      - obligation-transports_nostr_md-relay-url-profile-L49-L49_1-2
   transports/nostr.md#relay-url-profile@L50-L50/2:
     sentence_sha256: 679d3059b2e39364cab06d45b28c3b1ff96a4b5551feb91f5ea8596c443ab07d
     disposition: tested
@@ -10182,7 +10567,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-relay-url-profile-L50-L50_2-1
+      - obligation-transports_nostr_md-relay-url-profile-L50-L50_2-2
   transports/nostr.md#relay-url-profile@L51-L51/3:
     sentence_sha256: 1d8a59dcec97a9e673732da5a602bc618811f1237bc709a39bde8d68c9bd157c
     disposition: tested
@@ -10192,7 +10579,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-relay-url-profile-L51-L51_3-1
+      - obligation-transports_nostr_md-relay-url-profile-L51-L51_3-2
+      - obligation-transports_nostr_md-relay-url-profile-L51-L51_3-3
   transports/nostr.md#relay-url-profile@L52-L52/4:
     sentence_sha256: 1e569f84c00e2523779f7c8636d15ad67b30fce79f5171e1e20404c1f40e2418
     disposition: tested
@@ -10202,7 +10592,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-relay-url-profile-L52-L52_4-1
+      - obligation-transports_nostr_md-relay-url-profile-L52-L52_4-2
   transports/nostr.md#relay-url-profile@L53-L53/5:
     sentence_sha256: 066c5f153bb81b77067e25c37361f3bf7de27befbca0b74464ecc085b20383f0
     disposition: tested
@@ -10212,7 +10604,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-relay-url-profile-L53-L53_5-1
+      - obligation-transports_nostr_md-relay-url-profile-L53-L53_5-2
+      - obligation-transports_nostr_md-relay-url-profile-L53-L53_5-3
   transports/nostr.md#relay-url-profile@L55-L55/6:
     sentence_sha256: 3aff9284f70e56e7a526065a4bf28f08f37f2918a40469ecc4fc3ccbb2ef9cca
     disposition: tested
@@ -10222,7 +10617,12 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-relay-url-profile-L55-L55_6-1
+      - obligation-transports_nostr_md-relay-url-profile-L55-L55_6-2
+      - obligation-transports_nostr_md-relay-url-profile-L55-L55_6-3
+      - obligation-transports_nostr_md-relay-url-profile-L55-L55_6-4
+      - obligation-transports_nostr_md-relay-url-profile-L55-L55_6-5
   transports/nostr.md#relay-url-profile@L56-L57/7:
     sentence_sha256: 097f097ccfdf179d0464df909f2639040f2a374930f7913f51a3a4c29c504fc1
     disposition: out-of-scope
@@ -10428,7 +10828,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-transport-byte-encoding-L41-L42_1-1
+      - obligation-transports_nostr_md-transport-byte-encoding-L41-L42_1-2
   transports/nostr.md#transport-byte-encoding@L42-L43/2:
     sentence_sha256: e45727b850f109910e2d45d2f386afaf8d35ead6657c6cf0a28129afb91cc05d
     disposition: tested
@@ -10438,7 +10840,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-transport-byte-encoding-L42-L43_2-1
+      - obligation-transports_nostr_md-transport-byte-encoding-L42-L43_2-2
   transports/nostr.md#validation-before-peeling@L963-L963/1:
     sentence_sha256: f0e20fe8cf847904db51a3608aad1576ceec6e2ea9ae9f4cc739ad2ef998fc88
     disposition: verified
@@ -10498,7 +10902,10 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Transport wire/envelope field encoding or profile rule; checked by conformance vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-validation-before-peeling-L981-L981_6-1
+      - obligation-transports_nostr_md-validation-before-peeling-L981-L981_6-2
+      - obligation-transports_nostr_md-validation-before-peeling-L981-L981_6-3
   transports/nostr.md#validation-before-peeling@L982-L982/8:
     sentence_sha256: a2127e6dadfff41ecb32ec702943fd8b65dfff88852a02197539e95f96aad467
     disposition: tested
@@ -10508,7 +10915,9 @@ decisions:
     reviewer: agent-triage
     reviewed_at: '2026-12-31'
     reason: Unsupported kind handling rule; conformance codec vectors.
-    conformance_case_ids: []
+    conformance_case_ids:
+      - obligation-transports_nostr_md-validation-before-peeling-L982-L982_8-1
+      - obligation-transports_nostr_md-validation-before-peeling-L982-L982_8-2
   transports/nostr.md#validation-before-peeling@L987-L988/7:
     sentence_sha256: 7539c56a43a68aa8f31ede9d11f0586ca97afc6704774a8702fb0da5c6b35dc8
     disposition: verified

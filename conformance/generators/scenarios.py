@@ -18,7 +18,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 ORACLE_DIR = ROOT / "oracle" / "spec-ref"
-GENERATOR_VERSION = "scenarios-v3.0"
+GENERATOR_VERSION = "scenarios-v3.1"
 
 
 def _load_reference():
@@ -30,6 +30,17 @@ def _load_reference():
 
 
 REF = _load_reference()
+
+
+def _load_obligation_cases():
+    path = HERE / "obligation_cases.py"
+    spec = importlib.util.spec_from_file_location("marmot_gen_obligation_cases", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+OBLIGATION_CASES_MOD = _load_obligation_cases()
 
 REDACTION_FLAGS = {
     "synthetic_only": True,
@@ -45,6 +56,7 @@ FEATURE_FOR_DOMAIN = {
     "lifecycle_proposal": "lifecycle", "lifecycle_transition": "lifecycle",
     "reinit_offer": "reinit", "welcome": "welcome",
     "authz_commit": "authz", "deferred_reclass": "deferred_reclass",
+    "obligation_case": "obligation_cases",
 }
 
 
@@ -180,6 +192,7 @@ def scenario_to_trace(scenario, scenario_id=None, seed=0, adapter_id="reference-
             "lifecycle_proposal": "lifecycle_proposal", "lifecycle_transition": "lifecycle_transition",
             "deferred_reclass": "deferred_reclass", "reinit_offer": "reinit_validate",
             "welcome": "welcome_validate", "authz_commit": "authz_commit",
+            "obligation_case": "obligation_case",
         }[domain]
         if domain == "agents_tag":
             inputs = {"tags": inputs.get("tags", [])}
@@ -196,6 +209,9 @@ def scenario_to_trace(scenario, scenario_id=None, seed=0, adapter_id="reference-
             inputs = {"state": inputs.get("state", {}), "welcome": inputs.get("welcome", {})}
         elif domain == "authz_commit":
             inputs = {"commit": inputs.get("commit", {})}
+        elif domain == "obligation_case":
+            inputs = {"rule": inputs.get("rule"), "input": inputs.get("input", {}),
+                      "obligation_id": inputs.get("obligation_id"), "family": inputs.get("family")}
         feature = FEATURE_FOR_DOMAIN.get(domain, domain)
         header = _base_header(sid, seed, adapter_id, adapter_version, implementation_commit, spec_commit,
                               [feature], vsel, implementation_tree_digest, toolchain_digest)
@@ -690,22 +706,48 @@ def fuzz_cases(seed=0, count=50):
     return out
 
 
+def obligation_cases():
+    out = []
+    for oc in OBLIGATION_CASES_MOD.build_obligation_cases():
+        out.append({
+            "case_id": oc["case_id"],
+            "scenario": oc["scenario"],
+            "obligation_ids": list(oc["obligation_ids"]),
+            "family": oc["family"],
+            "rule": oc["rule"],
+            "expected_outcome": oc["expected_outcome"],
+        })
+    return out
+
+
 def build_corpus(seed=0, count=100):
-    cases = boundary_cases()
+    base = boundary_cases()
+    cases = list(base)
     if len(cases) < count:
         cases += fuzz_cases(seed=seed, count=count - len(cases))
-    cases = cases[:max(count, len(boundary_cases()))]
+    cases = cases[:max(count, len(base))]
+    cases += obligation_cases()
     records = []
     for c in cases:
         sc = pseudonymize_scenario(c["scenario"])
         res = REF.process(sc)
-        records.append({
+        rec = {
             "case_id": c["case_id"],
             "seed": seed,
             "scenario": sc,
             "expected_projection_digest": res["projection_digest"],
             "classification_hint": "convergence" if not sc.get("domain") else sc.get("domain"),
-        })
+        }
+        if c.get("obligation_ids"):
+            outcome = (res.get("dispositions") or {}).get("case")
+            if outcome != c.get("expected_outcome"):
+                raise ValueError(
+                    f"obligation case {c['case_id']}: oracle outcome {outcome!r} != expected {c.get('expected_outcome')!r}")
+            rec["obligation_ids"] = list(c["obligation_ids"])
+            rec["family"] = c["family"]
+            rec["rule"] = c["rule"]
+            rec["expected_outcome"] = c["expected_outcome"]
+        records.append(rec)
     corpus_digest = digest(records)
     return {
         "schema_version": 2,

@@ -1,0 +1,108 @@
+{
+  "adapter_id": "mdk",
+  "adapter_source_digest": "65dee89949c67f3a37cb25093dfef0d368f1eb56e16852b714ec606f82b7213d",
+  "adapter_source_dir": "conformance/adapters/mdk-rust/src",
+  "adapter_version": "2.0.0",
+  "case_results_digest": "e5feef3e60ba4bf954127f5cbb501631f02b42ceab4ac189b281b87ac9fb93aa",
+  "corpus_count": 589,
+  "corpus_digest": "26ec1d8af138095e2639a9021237e1904f031f728ba06f82d638d9b26da09c41",
+  "divergences": [],
+  "errors": [],
+  "families": {
+    "agents": {
+      "divergent": 0,
+      "matched": 13,
+      "total": 13
+    },
+    "application-messages": {
+      "divergent": 0,
+      "matched": 10,
+      "total": 10
+    },
+    "canonical": {
+      "divergent": 0,
+      "matched": 63,
+      "total": 63
+    },
+    "components": {
+      "divergent": 0,
+      "matched": 27,
+      "total": 27
+    },
+    "encoding-media": {
+      "divergent": 0,
+      "matched": 45,
+      "total": 45
+    },
+    "identity": {
+      "divergent": 0,
+      "matched": 17,
+      "total": 17
+    },
+    "json": {
+      "divergent": 0,
+      "matched": 16,
+      "total": 16
+    },
+    "keypackages": {
+      "divergent": 0,
+      "matched": 13,
+      "total": 13
+    },
+    "mls": {
+      "divergent": 0,
+      "matched": 18,
+      "total": 18
+    },
+    "nostr-keypackage": {
+      "divergent": 0,
+      "matched": 15,
+      "total": 15
+    },
+    "nostr-tags": {
+      "divergent": 0,
+      "matched": 53,
+      "total": 53
+    },
+    "nostr-wire": {
+      "divergent": 0,
+      "matched": 62,
+      "total": 62
+    },
+    "policy": {
+      "divergent": 0,
+      "matched": 2,
+      "total": 2
+    },
+    "proofs": {
+      "divergent": 0,
+      "matched": 14,
+      "total": 14
+    },
+    "registries": {
+      "divergent": 0,
+      "matched": 12,
+      "total": 12
+    },
+    "urls": {
+      "divergent": 0,
+      "matched": 29,
+      "total": 29
+    }
+  },
+  "generated_by": "conformance/adapters/run_mdk_adapter.py",
+  "implementation_commit": "a6431708cad3",
+  "implementation_repository": "../mdk",
+  "limitation": "Standalone zero-dependency Rust adapter derived from ../mdk/formal/adapter/src/main.rs at a6431708cad3; it does not link MDK/OpenMLS libraries and implements the obligation_case rule domain only. Non-obligation corpus domains are explicitly unsupported by this adapter.",
+  "non_obligation_cases_unsupported": 180,
+  "obligation_cases_divergent": 0,
+  "obligation_cases_matched": 409,
+  "obligation_cases_total": 409,
+  "ok": true,
+  "schema_version": "2.0",
+  "spec_commit_pin": "2f213a42850c67d60b730e7b6a6c2161bdc13956",
+  "unsupported_domain_rejected": true,
+  "validation_classifications": {
+    "matched": 409
+  }
+}

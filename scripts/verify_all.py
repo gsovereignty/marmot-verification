@@ -274,6 +274,9 @@ def build_aggregate_specs(root: Path):
         ("CHECK-ORACLE-MODEL-DIFFERENTIAL", "json-ok", ["python3", "scripts/oracle_model_differential.py", "--json"], 300000),
         ("CHECK-AMBIGUITY", "ambiguity-all", ["python3", "scripts/ambiguity_check.py", "--all", "--offline", "--json"], 180000),
         ("CHECK-CONFORMANCE-CORPUS", "conformance-corpus", ["python3", "scripts/generate_scenarios.py", "--check", "--json"], 60000),
+        ("CHECK-CODEC-VECTORS", "json-ok", ["python3", "conformance/codec_vectors_test.py"], 60000),
+        ("CHECK-CONFORMANCE-MODEL-REPLAY", "json-ok", ["python3", "scripts/conformance_model_replay.py", "--json"], 300000),
+        ("CHECK-MDK-ADAPTER", "mdk-adapter", ["python3", "conformance/adapters/run_mdk_adapter.py", "--check", "--json"], 180000),
         ("CHECK-REGRESSION-LEDGER", "regression-ledger", ["python3", "scripts/generate_regressions.py", "--check", "--json"], 120000),
         ("CHECK-MUTATION-GATE", "mutation-gate", ["python3", "scripts/mutation_gate.py", "--json", "--jobs", "8", "--timeout", "60"], 1800000),
         ("CHECK-INVARIANTS", "invariant-checks", ["python3", "scripts/invariant_checks.py", "--json", "--jobs", "8"], 2400000),
@@ -677,6 +680,39 @@ def execute_check(root: Path, spec: dict, baseline: dict, inputs: dict, inputs_d
             if isinstance(db.get("max_depth"), int):
                 bounds["max_depth"] = db["max_depth"]
             bounds["explored_states"] = es if isinstance(es, dict) else {}
+    elif kind == "mdk-adapter":
+        obj, perr = _parse_json_output(r)
+        if r.get("timed_out"):
+            outcome = "inconclusive"
+            failure_reason = "timeout"
+        elif not r.get("ran"):
+            outcome = "unsupported"
+            failure_reason = r.get("error") or "tool not run"
+        elif perr or obj is None:
+            outcome = "failed"
+            failure_reason = perr or "invalid_output"
+            truncated = perr == "truncated_output"
+        else:
+            parsed = obj
+            details = obj
+            counts = obj.get("counts") if isinstance(obj.get("counts"), dict) else {}
+            ok = (obj.get("ok") is True and r.get("exit_code") == 0
+                  and obj.get("checked_against_committed") is True
+                  and isinstance(obj.get("results_digest"), str)
+                  and obj.get("results_digest") == obj.get("expected_results_digest")
+                  and (counts.get("obligation_cases") or 0) > 0
+                  and counts.get("matched") == counts.get("obligation_cases")
+                  and counts.get("divergent") == 0
+                  and not obj.get("errors"))
+            outcome = "passed" if ok else "failed"
+            if not ok:
+                errs = obj.get("errors") or []
+                failure_reason = errs[0] if errs else "mdk_adapter_check_failed"
+            bounds["explored_states"] = {
+                "obligation_cases": counts.get("obligation_cases") or 0,
+                "matched": counts.get("matched") or 0,
+                "families": counts.get("families") or 0,
+            }
     elif kind == "toolchain":
         obj, perr = _parse_json_output(r)
         if r.get("timed_out"):

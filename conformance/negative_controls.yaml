@@ -14,3 +14,83 @@ negative_controls:
     claim_id: C-ENC-01
     description: A mutated preimage/vector must not match the published SHA-256 output.
     applies_to: [conformance/codec_vectors_test.py]
+  - id: NC-OBL-AGENTS
+    family: agents
+    description: Mutating the outcome/expected value of an obligation case in the agents family must be rejected on replay instead of matching.
+    applies_to: [obligation-cases]
+    mutation: outcome_mismatch
+  - id: NC-OBL-APPLICATION_MESSAGES
+    family: application-messages
+    description: Mutating the outcome/expected value of an obligation case in the application-messages family must be rejected on replay instead of matching.
+    applies_to: [obligation-cases]
+    mutation: outcome_mismatch
+  - id: NC-OBL-CANONICAL
+    family: canonical
+    description: Mutating the outcome/expected value of an obligation case in the canonical family must be rejected on replay instead of matching.
+    applies_to: [obligation-cases]
+    mutation: outcome_mismatch
+  - id: NC-OBL-COMPONENTS
+    family: components
+    description: Mutating the outcome/expected value of an obligation case in the components family must be rejected on replay instead of matching.
+    applies_to: [obligation-cases]
+    mutation: outcome_mismatch
+  - id: NC-OBL-ENCODING_MEDIA
+    family: encoding-media
+    description: Mutating the outcome/expected value of an obligation case in the encoding-media family must be rejected on replay instead of matching.
+    applies_to: [obligation-cases]
+    mutation: outcome_mismatch
+  - id: NC-OBL-IDENTITY
+    family: identity
+    description: Mutating the outcome/expected value of an obligation case in the identity family must be rejected on replay instead of matching.
+    applies_to: [obligation-cases]
+    mutation: outcome_mismatch
+  - id: NC-OBL-JSON
+    family: json
+    description: Mutating the outcome/expected value of an obligation case in the json family must be rejected on replay instead of matching.
+    applies_to: [obligation-cases]
+    mutation: outcome_mismatch
+  - id: NC-OBL-KEYPACKAGES
+    family: keypackages
+    description: Mutating the outcome/expected value of an obligation case in the keypackages family must be rejected on replay instead of matching.
+    applies_to: [obligation-cases]
+    mutation: outcome_mismatch
+  - id: NC-OBL-MLS
+    family: mls
+    description: Mutating the outcome/expected value of an obligation case in the mls family must be rejected on replay instead of matching.
+    applies_to: [obligation-cases]
+    mutation: outcome_mismatch
+  - id: NC-OBL-NOSTR_KEYPACKAGE
+    family: nostr-keypackage
+    description: Mutating the outcome/expected value of an obligation case in the nostr-keypackage family must be rejected on replay instead of matching.
+    applies_to: [obligation-cases]
+    mutation: outcome_mismatch
+  - id: NC-OBL-NOSTR_TAGS
+    family: nostr-tags
+    description: Mutating the outcome/expected value of an obligation case in the nostr-tags family must be rejected on replay instead of matching.
+    applies_to: [obligation-cases]
+    mutation: outcome_mismatch
+  - id: NC-OBL-NOSTR_WIRE
+    family: nostr-wire
+    description: Mutating the outcome/expected value of an obligation case in the nostr-wire family must be rejected on replay instead of matching.
+    applies_to: [obligation-cases]
+    mutation: outcome_mismatch
+  - id: NC-OBL-POLICY
+    family: policy
+    description: Mutating the outcome/expected value of an obligation case in the policy family must be rejected on replay instead of matching.
+    applies_to: [obligation-cases]
+    mutation: outcome_mismatch
+  - id: NC-OBL-PROOFS
+    family: proofs
+    description: Mutating the outcome/expected value of an obligation case in the proofs family must be rejected on replay instead of matching.
+    applies_to: [obligation-cases]
+    mutation: outcome_mismatch
+  - id: NC-OBL-REGISTRIES
+    family: registries
+    description: Mutating the outcome/expected value of an obligation case in the registries family must be rejected on replay instead of matching.
+    applies_to: [obligation-cases]
+    mutation: outcome_mismatch
+  - id: NC-OBL-URLS
+    family: urls
+    description: Mutating the outcome/expected value of an obligation case in the urls family must be rejected on replay instead of matching.
+    applies_to: [obligation-cases]
+    mutation: outcome_mismatch
