@@ -46,6 +46,35 @@ def load_invariant_defaults(root: Path):
     }
 
 
+def load_model_sim_bounds(root: Path) -> dict:
+    """Per-model simulation budgets, keyed by the model path.
+
+    A model may declare a budget above invariant_defaults when random sampling
+    needs more traces to reach its non-vacuity predicates; it may never declare
+    one below, which validate_bounds.py enforces. The defaults stay the floor.
+    """
+    bounds_path = root / "tla" / "cfg" / "bounds.yaml"
+    doc = yaml.safe_load(bounds_path.read_text(encoding="utf-8")) if bounds_path.is_file() else {}
+    out = {}
+    for entry in ((doc or {}).get("models") or {}).values():
+        model = entry.get("model")
+        bounds = entry.get("bounds") or {}
+        if model and bounds:
+            out[str(model)] = bounds
+    return out
+
+
+def effective_bounds(defaults: dict, model: str | None, model_bounds: dict) -> dict:
+    """Defaults raised, never lowered, by the model's own declared budget."""
+    declared = model_bounds.get(str(model or "")) or {}
+    eff = dict(defaults)
+    for key in ("max_samples", "max_steps"):
+        value = declared.get(key)
+        if isinstance(value, int) and value > eff[key]:
+            eff[key] = value
+    return eff
+
+
 def nonvacuity_predicates(prop: dict) -> list:
     """Predicates naming the 'interesting' states of a property. Each must be
     reached by the bounded simulation, otherwise a 'no violation' result says
@@ -194,11 +223,13 @@ def run_one(root: Path, prop: dict, defaults: dict, quint_hint: str | None):
 def run(root: Path, jobs: int = 8):
     props = load_properties(root)
     defaults = load_invariant_defaults(root)
+    model_bounds = load_model_sim_bounds(root)
     quint_props = [p for p in props if ec.is_quint_backed_property(p)]
     results = {}
     errors = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as ex:
-        futs = {ex.submit(run_one, root, p, defaults, None): p["property_id"] for p in quint_props}
+        futs = {ex.submit(run_one, root, p, effective_bounds(defaults, p.get("model"), model_bounds), None):
+                p["property_id"] for p in quint_props}
         for fut in concurrent.futures.as_completed(futs):
             pid = futs[fut]
             try:

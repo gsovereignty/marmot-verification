@@ -146,10 +146,12 @@ def validate(root: Path = ROOT):
             for key in ("max_samples", "max_steps"):
                 if not isinstance(bounds.get(key), int) or bounds.get(key) <= 0:
                     errors.append(f"model {name} bounds.{key} must be a positive integer")
-                elif isinstance(inv.get(key), int) and bounds[key] != inv[key]:
-                    # invariant_checks.py runs every model at invariant_defaults; a
-                    # different per-model figure would misreport what was executed.
-                    errors.append(f"model {name} bounds.{key} must equal invariant_defaults.{key}")
+                elif isinstance(inv.get(key), int) and bounds[key] < inv[key]:
+                    # invariant_checks.py runs each model at its own declared budget,
+                    # floored at invariant_defaults. A model may raise the budget when
+                    # random sampling needs more traces to reach its non-vacuity
+                    # predicates; a figure below the default would be a silent downgrade.
+                    errors.append(f"model {name} bounds.{key} must be at least invariant_defaults.{key}")
         if not isinstance(m.get("timeout_ms"), int) or m.get("timeout_ms") <= 0:
             errors.append(f"model {name} timeout_ms must be positive integer")
         if not isinstance(m.get("property_ids"), list):

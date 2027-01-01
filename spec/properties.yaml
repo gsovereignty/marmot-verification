@@ -346,6 +346,7 @@ properties:
   negative_control: MUT-CONV-WITNESS-01
   expected_falsification: Selection ignores the witness score or applies the criteria in a different order.
   checker: apalache
+  evidence_qualifier: antecedent-unreached
   bounds_and_abstraction:
     constants:
       WitnessQuorumSendersPerEpoch: 2
@@ -388,6 +389,7 @@ properties:
   negative_control: MUT-WIT-QUORUM-01
   expected_falsification: Quorum, score or effective depth differs from the declared policy.
   checker: apalache
+  evidence_qualifier: antecedent-unreached
   bounds_and_abstraction:
     constants:
       WitnessQuorumSendersPerEpoch: 2
@@ -421,6 +423,7 @@ properties:
   negative_control: MUT-WIT-DISTINCT-01
   expected_falsification: Two leaves of one account satisfy the two-sender quorum.
   checker: apalache
+  evidence_qualifier: antecedent-unreached
   bounds_and_abstraction:
     constants:
       WitnessQuorumSendersPerEpoch: 2
@@ -457,6 +460,7 @@ properties:
   negative_control: MUT-WIT-WINDOW-01
   expected_falsification: A witness at fork_epoch, after the tip or outside the window is counted.
   checker: apalache
+  evidence_qualifier: antecedent-unreached
   bounds_and_abstraction:
     constants:
       AppPayloadPastEpochLimit: 5
@@ -1768,6 +1772,7 @@ properties:
   negative_control: MUT-GS-OUTBOUND-01
   expected_falsification: An outbound app payload or commit is prepared during Syncing, Resolving or Blocked.
   checker: apalache
+  evidence_qualifier: antecedent-unreached
   bounds_and_abstraction:
     constants:
       lifecycle_states: 7
@@ -1947,10 +1952,10 @@ properties:
       generator_list_cap: 3
     soundness_note: Inductive invariant IND_P_GS_REINIT_01 of protocol/group_state.qnt (P_GS_REINIT_01, a type invariant and
       the lemma that G_new is installed only on a Reinitialized predecessor) checked by Apalache from every generated state,
-      unbounded in trace length and in every integer field (epochs, ids, counters). Pre-state lists (event logs and the
-      candidate list) are generated with at most 3 entries; every log is append-only and read by no update, selectBranch
-      reads candidates only through "some entry has this branch kind", and the log conjuncts are per entry, so the check
-      covers logs of any length by that argument, which is not machine-checked. PSK bytes and ReInitInfo encoding are dropped.
+      unbounded in trace length and in every integer field (epochs, ids, counters). Pre-state lists (event logs and the candidate
+      list) are generated with at most 3 entries; every log is append-only and read by no update, selectBranch reads candidates
+      only through "some entry has this branch kind", and the log conjuncts are per entry, so the check covers logs of any
+      length by that argument, which is not machine-checked. PSK bytes and ReInitInfo encoding are dropped.
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
@@ -2022,6 +2027,7 @@ properties:
   negative_control: MUT-GS-ABANDON-01
   expected_falsification: A frozen batch is abandoned without the all-input restart exception.
   checker: apalache
+  evidence_qualifier: antecedent-unreached
   bounds_and_abstraction:
     constants:
       lifecycle_states: 7
@@ -2102,6 +2108,7 @@ properties:
   negative_control: MUT-GS-STAGED-01
   expected_falsification: A staged commit from before branch selection is accepted after the canonical epoch changed.
   checker: apalache
+  evidence_qualifier: antecedent-unreached
   bounds_and_abstraction:
     constants:
       lifecycle_states: 7
@@ -3078,6 +3085,7 @@ properties:
   negative_control: MUT-AUTHZ-PROOF-KEY-01
   expected_falsification: A proof envelope with an invalid x-only secp256k1 signer public key is accepted.
   checker: apalache
+  evidence_qualifier: antecedent-unreached
   bounds_and_abstraction:
     constants:
       Accounts: 4
@@ -3113,6 +3121,7 @@ properties:
   negative_control: MUT-AUTHZ-PROOF-TIME-01
   expected_falsification: A proof envelope with created_at equal to zero or greater than 2^53 - 1 is accepted.
   checker: apalache
+  evidence_qualifier: antecedent-unreached
   bounds_and_abstraction:
     constants:
       Accounts: 4
@@ -5999,13 +6008,13 @@ properties:
       anchor: 3
       tip_epoch: 6
       MaxId: 3
-    soundness_note: Inductive invariant IND_P_INB_OUTCOME_01 of protocol/inbound.qnt checked by Apalache from every
-      type-correct state, unbounded in trace length and in every integer (tip, anchor, fork epoch, message epochs); fixed at
-      message ids 1..3, max_rewind_commits 5, app_payload_past_epoch_limit 5 and lost epochs {4, 5, 6} (anchor 3 and tip 6
-      are only the initial values). State machine for one receiving client with nondeterministic delivery order, redelivery
-      through two transport sources, withheld objects, parent arrival, tip advances elsewhere, retained-state loss and at most
-      one branch selection, one retained undecryptable object. Cryptography is abstracted to per-message facts and branch
-      scoring is left to protocol/convergence.qnt.
+    soundness_note: Inductive invariant IND_P_INB_OUTCOME_01 of protocol/inbound.qnt checked by Apalache from every type-correct
+      state, unbounded in trace length and in every integer (tip, anchor, fork epoch, message epochs); fixed at message ids
+      1..3, max_rewind_commits 5, app_payload_past_epoch_limit 5 and lost epochs {4, 5, 6} (anchor 3 and tip 6 are only the
+      initial values). State machine for one receiving client with nondeterministic delivery order, redelivery through two
+      transport sources, withheld objects, parent arrival, tip advances elsewhere, retained-state loss and at most one branch
+      selection, one retained undecryptable object. Cryptography is abstracted to per-message facts and branch scoring is
+      left to protocol/convergence.qnt.
   status: active
   owner: spec-model-author
   reviewer: assurance-reviewer
