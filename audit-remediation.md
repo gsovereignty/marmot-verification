@@ -2065,3 +2065,39 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
 **Not done in this work item**
 
 - None.
+
+### Work item 28: Phase 7 findings and upstream question notes
+
+**Changes**
+
+- Added self-contained notes under `reports/` for every registered falsified
+  result and ambiguity entry at the pin:
+  `reports/finding-P-CONV-PART-01.md`,
+  `reports/finding-P-CONV-DEPTH-01.md`,
+  `reports/finding-AMB-PAYLOAD-01.md` and
+  `reports/finding-AMB-REINIT-01.md`. Each cites the upstream clauses with
+  line ranges, gives the minimal scenario, the reproducible trace and witness
+  digests, states when the issue does and does not occur, and suggests a
+  clarification.
+- No upstream issue or pull request was opened and no note was sent upstream.
+  No selected reading was encoded; both ambiguities remain `unresolved` and
+  both reading probes remain as regressions. No mapping is marked
+  `reviewed: true`.
+
+**Validation state**
+
+- Witness traces reproduce offline: the `Finding_P_CONV_PART_01` run in
+  `properties/convergence_properties.qnt` yields a 15-state ITF trace ending
+  with c1 canonical 100 (tip 7), c2 canonical 101 (tip 8), both knowing
+  `{1,100,101}`; the `Finding_P_CONV_DEPTH_01` run yields an 8-state trace
+  ending with canonical 100, tip 8 and members `{a0,a1,a2}`.
+- `python3 scripts/ambiguity_check.py --only AMB-PAYLOAD-01 --offline --json`:
+  exit 0, `ok: true`, 200 cases checked, 87 differing, witness case index 1.
+- `python3 scripts/ambiguity_check.py --only AMB-REINIT-01 --offline --json`:
+  exit 0, `ok: true`, 200 cases checked, 124 differing, witness case index 1.
+
+**Not done in this work item**
+
+- Upstream has not answered; per instructions the notes are handed to the
+  maintainer, who decides what is raised. Encoding a selected reading and
+  updating the ambiguity entries is blocked on that answer.
