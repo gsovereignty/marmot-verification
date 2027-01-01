@@ -2114,7 +2114,7 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
 
 **Validation state**
 
-- At the pin `2f213a42850c67d60b730e7b6a6c2161bdc13956`, all 14 draft
+- At the pin `2f213a42850c67d60b731e7b6a6c2161bdc13956`, all 14 draft
   documents are still `Status: draft`; `features/push-notifications.md`
   carries the mixed status `adopted (marmot-push-v1); draft
   (marmot-push-v2)`. The registry records 630 draft obligations (all

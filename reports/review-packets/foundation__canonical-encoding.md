@@ -49,7 +49,7 @@ Obligation summary: total 30; out-of-scope: 9, tested: 20, verified: 1.
 
 ### P-FND-CANON-INTERP-01 — Application interpretation failures do not invalidate otherwise-valid state
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/foundation_rules.qnt`; property module: `properties/foundation_rules_properties.qnt`; predicate: `P_FND_CANON_INTERP_01`.
 - Formal statement: Interpreting component bytes as UTF-8 text, a width-by-height pair, or another application value is an application concern; an interpretation failure does not invalidate otherwise-valid state and does not alter the state bytes (foundation/canonical-encoding.md L93-94).
@@ -60,7 +60,7 @@ Obligation summary: total 30; out-of-scope: 9, tested: 20, verified: 1.
 
 ## Models
 
-- `protocol/foundation_rules.qnt` — properties: P-FND-CANON-INTERP-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/foundation_rules.qnt` — properties: P-FND-CANON-INTERP-01; evidence classes: decision-table-check; model review: UNREVIEWED
 
 ## Claims and security claims
 

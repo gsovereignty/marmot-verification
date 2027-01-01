@@ -1,10 +1,21 @@
-# Phase 6 conformance report — tested obligations, codec vectors, model replay and MDK adapter
+# Phase 6 conformance report — tested obligations, codec vectors, model replay and Rust rule port
 
 Date: 2026-12-31 (UTC). Normative pin: `spec-source/` at
-`2f213a42850c67d60b730e7b6a6c2161bdc13956`.
-Target implementation: local MDK Rust checkout `../mdk` at commit
-`a6431708cad39ba098db32811d8bea8b8b235eeb`, using the existing
-zero-dependency Rust adapter lineage, offline. No network fetch was used.
+`2f213a42850c67d60b731e7b6a6c2161bdc13956`.
+> **Correction (2027-01-01, third audit finding C6).** No Marmot implementation
+> was exercised in Phase 6. The Rust program described below is a second
+> hand-written port of this repository's own obligation-case rules. It links
+> no MDK or OpenMLS code, and its agreement with the reference oracle is
+> port-to-port agreement. It was previously registered as adapter `mdk` with
+> `live_status: supported`; it is now registered as `rule-port-rust`,
+> `live_status: unsupported`, and the check is `CHECK-RULE-PORT-ADAPTER`.
+> Wherever this report says "implementation run" or "adapter results", read
+> "rule-port run". Definition-of-done item 5 (tested obligations run against a
+> real implementation) is not met.
+
+Target implementation: none. The local MDK checkout `../mdk` at commit
+`a6431708cad39ba098db32811d8bea8b8b235eeb` was the source of the adapter
+scaffold only. No network fetch was used.
 
 ## What was delivered
 
@@ -45,16 +56,16 @@ zero-dependency Rust adapter lineage, offline. No network fetch was used.
    and replays them through `conformance/validate_trace.py`. Result: 3 traces,
    93 states, 8 selection replays, 8 disposition replays, 16 matched replays,
    3 non-quiescent disposition skips, 0 errors.
-5. **Standalone MDK adapter over the obligation corpus.**
-   `conformance/adapters/mdk-rust/` contains a zero-dependency Rust adapter
+5. **Standalone Rust rule port over the obligation corpus.**
+   `conformance/adapters/rule-port-rust/` contains a zero-dependency Rust adapter
    derived from `../mdk/formal/adapter/src/main.rs` and extended to the
    schema-2.0 contract and the `obligation_case` domain.
-   `conformance/adapters/run_mdk_adapter.py` builds it offline with host
+   `conformance/adapters/run_rule_port_adapter.py` builds it offline with host
    `rustc -O --edition=2021` into a temporary directory, runs all 409
    obligation cases, validates every trace through `validate_trace.py`,
    compares the outcome and canonical projection digest with the corpus
    expectation, confirms an unsupported domain is rejected fail-closed, and
-   checks/records `conformance/adapters/mdk-adapter-results.json`.
+   checks/records `conformance/adapters/rule-port-adapter-results.json`.
 
 ## Adapter results against the oracle
 
@@ -101,7 +112,7 @@ lowercase-normalized hostname; and one generated case had a mistyped
 `0x0020` input. After fixes, every generated case's oracle outcome equals its
 independently stated expected outcome, and the standalone adapter agrees on
 all 409 cases. Any future divergence would appear in
-`mdk-adapter-results.json`'s `divergences` list and fail the gate.
+`rule-port-adapter-results.json`'s `divergences` list and fail the gate.
 
 ## Legacy adapter check
 
@@ -119,7 +130,7 @@ all 409 cases. Any future divergence would appear in
 ## Honest limitations
 
 - The recorded implementation run is the standalone Rust adapter under
-  `conformance/adapters/mdk-rust/`, derived from the MDK repository adapter
+  `conformance/adapters/rule-port-rust/`, derived from the MDK repository adapter
   lineage but **not linked to MDK/OpenMLS crate internals** and not executing
   MDK's production protocol engines. It is a real executable built from
   pinned sources implementing the contracted rule surface for the 409

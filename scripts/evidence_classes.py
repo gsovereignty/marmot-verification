@@ -14,6 +14,8 @@ ALL_CLAIMED_EVIDENCE_CLASSES = [
     "proved-under-assumptions",
     "model-checked-bounded",
     "model-checked-liveness",
+    "decision-table-check",
+    "proved-over-unlinked-model",
     "trace-witness",
     "bounded-simulation-invariant",
     "reference-oracle-self-test",
@@ -43,7 +45,33 @@ def is_quint_backed_property(p: dict) -> bool:
     )
 
 
+# Qualifiers that demote a tool result to a non-assurance class.
+#   decision-table: the model's step only applies a pure decision function to
+#     an enumerated input row and logs it, so a bounded check explores a lookup
+#     table and not protocol behaviour over time.
+#   unlinked-redefinition: the theorem is about definitions written by hand in
+#     the proof assistant with no mechanical link to the checked Quint model.
+EVIDENCE_QUALIFIERS = {
+    "decision-table": ("model-checked-bounded", "decision-table-check"),
+    "unlinked-redefinition": ("proved-under-assumptions", "proved-over-unlinked-model"),
+}
+
+
+def base_evidence_class(p: dict) -> str:
+    """Class implied by checker/scope alone, before any demoting qualifier."""
+    q = dict(p)
+    q.pop("evidence_qualifier", None)
+    return claimed_evidence_class(q)
+
+
 def claimed_evidence_class(p: dict) -> str:
+    qual = p.get("evidence_qualifier")
+    if qual is not None:
+        base = base_evidence_class(p)
+        want = EVIDENCE_QUALIFIERS.get(qual)
+        if want is None or want[0] != base:
+            return "unclassified"
+        return want[1]
     checker = p.get("checker")
     scope = (p.get("quantifiers") or {}).get("scope")
     if checker == "ambiguity-check":
@@ -67,6 +95,14 @@ def evidence_class_shape_errors(p: dict) -> list[str]:
     """Reject claims that do not name the class actually achieved by the
     declared checker/scope/kind/expected outcome combination."""
     errs: list[str] = []
+    qual = p.get("evidence_qualifier")
+    if qual is not None:
+        want = EVIDENCE_QUALIFIERS.get(qual)
+        if want is None:
+            errs.append(f"unknown evidence_qualifier {qual!r}")
+        elif base_evidence_class(p) != want[0]:
+            errs.append(f"evidence_qualifier {qual!r} requires base class {want[0]!r}, "
+                        f"got {base_evidence_class(p)!r}")
     checker = p.get("checker")
     q = p.get("quantifiers") or {}
     scope = q.get("scope")
@@ -227,9 +263,9 @@ def effective_evidence_class(p: dict, *, outcome, expected,
         return (claimed, []) if not errs else ("unverified", errs)
     if is_quint_backed_property(p):
         errs.extend(bmc_row_errors(pid, p, bmc_row, aggregate_outcome=bmc_outcome))
-    if claimed == "model-checked-bounded":
+    if claimed in ("model-checked-bounded", "decision-table-check"):
         pass
-    elif claimed == "proved-under-assumptions":
+    elif claimed in ("proved-under-assumptions", "proved-over-unlinked-model"):
         errs.extend(lean_row_errors(pid, p, lean_row, aggregate_outcome=lean_outcome, meta=lean_meta))
     elif claimed == "model-checked-liveness":
         errs.extend(liveness_row_errors(pid, p, live_row, aggregate_outcome=live_outcome))

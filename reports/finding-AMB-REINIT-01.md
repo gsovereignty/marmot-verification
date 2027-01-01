@@ -1,7 +1,7 @@
 # Finding AMB-REINIT-01 — Draft ReInit commit validity depends on creator-private staged offers
 
 Date: 2026-12-31 (UTC). Normative pin: `spec-source/` at
-`2f213a42850c67d60b730e7b6a6c2161bdc13956`.
+`2f213a42850c67d60b731e7b6a6c2161bdc13956`.
 Ambiguity: `AMB-REINIT-01`, property `P-AMB-REINIT-01`, source finding
 `P-06`, regression `REG-P-06`. Resolution status: unresolved;
 `protocol-core/reinit.md` is Status: draft.

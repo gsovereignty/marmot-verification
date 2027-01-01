@@ -54,7 +54,7 @@ Obligation summary: total 35; out-of-scope: 1, tested: 4, verified: 30.
 
 ### P-AIP-BINDING-01 — Account identity proof signer binding, signed-input reuse and concurrent multi-ciphersuite proofs
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/account_identity_proof.qnt`; property module: `properties/account_identity_proof_properties.qnt`; predicate: `P_AIP_BINDING_01`.
 - Formal statement: proof.signer_pubkey equals the LeafNode BasicCredential.identity account key; the same proof MAY be reused only while all signed inputs (account, ciphersuite, signature scheme, MLS signature key) remain byte-for-byte identical; a multi-ciphersuite client MAY retain and reuse independent proofs concurrently across different (account, ciphersuite, mls_signature_key) bindings (account-identity-proof-v2.md L77-L78/1, L84/3, L85-L87/4).
@@ -67,7 +67,7 @@ Obligation summary: total 35; out-of-scope: 1, tested: 4, verified: 30.
 
 ### P-AIP-CREATOR-LEAF-01 — Creator initial leaf with v3 proof and no v2 data accepted at join/reopen/ReInit and invalid-v2 rejection
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/account_identity_proof.qnt`; property module: `properties/account_identity_proof_properties.qnt`; predicate: `P_AIP_CREATOR_LEAF_01`.
 - Formal statement: In a v3-only group a creator's initial leaf with source key_package, a valid v3 proof and no v2 data is accepted at join and on reopen, including after ReInit; repeating with an invalid v2 proof on that leaf rejects the tree both times (account-identity-proof-v2.md L159-L160/5).
@@ -78,7 +78,7 @@ Obligation summary: total 35; out-of-scope: 1, tested: 4, verified: 30.
 
 ### P-AIP-GROUPCONTEXT-01 — GroupContext v2/v3 required-component rule and v3 replacement advertisement exception
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/account_identity_proof.qnt`; property module: `properties/account_identity_proof_properties.qnt`; predicate: `P_AIP_GROUPCONTEXT_01`.
 - Formal statement: Every Marmot GroupContext MUST require 0x8009 unless it instead requires 0x8011 without 0x8009, and a support list entry does not substitute for the required data entry; in a group requiring 0x8011 without 0x8009 replacement member leaves MAY advertise 0x8009 while omitting the 0x8009 data entry (account-identity-proof-v2.md L100-L102/4, L103-L104/5).
@@ -90,7 +90,7 @@ Obligation summary: total 35; out-of-scope: 1, tested: 4, verified: 30.
 
 ### P-AIP-KEYPACKAGE-01 — KeyPackage v2 presence and no inference from leaf_node_source alone
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/account_identity_proof.qnt`; property module: `properties/account_identity_proof_properties.qnt`; predicate: `P_AIP_KEYPACKAGE_01`.
 - Formal statement: Every Marmot KeyPackage advertises 0x8009 in its embedded LeafNode support list and carries exactly one valid 0x8009 proof, enforced on public, private and ReInit KeyPackages and every Add even when the target group requires only v3; a client MUST NOT infer a KeyPackage from leaf_node_source = key_package alone (account-identity-proof-v2.md L92-L93/1, L97-L98/3).
@@ -102,7 +102,7 @@ Obligation summary: total 35; out-of-scope: 1, tested: 4, verified: 30.
 
 ### P-AIP-LEAFCHECK-01 — Checked-leaf validation fields and enclosing-object rejection
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/account_identity_proof.qnt`; property module: `properties/account_identity_proof_properties.qnt`; predicate: `P_AIP_LEAFCHECK_01`.
 - Formal statement: A client rejects the enclosing object if any checked leaf fails the checks: advertises 0x8009 and contains exactly one 0x8009 dictionary entry, the entry contains exactly one valid MarmotAuthorizationProof, signer_pubkey equals the 32-byte BasicCredential.identity and valid x-only secp256k1 key, the event uses the validated ciphersuite, signature scheme and exact MLS signature key, and the event id and BIP-340 signature verify under signer_pubkey (account-identity-proof-v2.md L140/2).
@@ -113,7 +113,7 @@ Obligation summary: total 35; out-of-scope: 1, tested: 4, verified: 30.
 
 ### P-AIP-ORIGIN-01 — Account identity proof origin, placement rejection, AppDataUpdate prohibition and Welcome GroupInfo rejection
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/account_identity_proof.qnt`; property module: `properties/account_identity_proof_properties.qnt`; predicate: `P_AIP_ORIGIN_01`.
 - Formal statement: Producers originate proof data only in the LeafNode; the component is not GroupContext state and MUST NOT be created, replaced or removed with AppDataUpdate; receivers reject 0x8009 data in the GroupContext dictionary, GroupInfo, AppEphemeral or SafeAAD and any AppDataUpdate targeting 0x8009, even in a v3-only group; a Welcome with 0x8009 data in GroupInfo is rejected even when every leaf has a valid proof (account-identity-proof-v2.md L20/1, L108-L109/1, L129-L130/3, L161/6).
@@ -127,7 +127,7 @@ Obligation summary: total 35; out-of-scope: 1, tested: 4, verified: 30.
 
 ### P-AIP-OUTER-01 — Outer KeyPackage dictionary exclusion, v2/v3 opacity/rejection, outer Add placement and moved-proof rejection
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/account_identity_proof.qnt`; property module: `properties/account_identity_proof_properties.qnt`; predicate: `P_AIP_OUTER_01`.
 - Formal statement: Selecting a KeyPackage excludes candidates with 0x8009 in the outer KeyPackage dictionary; when v3 is required that entry is rejected as invalid_encoding while when only v2 is required it is treated as opaque; an Add with outer 0x8009 data and valid leaf proofs is excluded from selection and accepted only as a standalone Add in a v2-only group or a Commit referencing it that keeps v2-only, rejecting it in a Commit activating v3 or a group already requiring v3; moving the v2 proof to the outer dictionary rejects the Add even in a v2-only group (account-identity-proof-v2.md L132/1, L135/4, L135-L136/5, L153-L154/1, L155/2).
@@ -142,7 +142,7 @@ Obligation summary: total 35; out-of-scope: 1, tested: 4, verified: 30.
 
 ### P-AIP-PLACEMENT-V3-01 — V3-only omission placement cases for Add, Update/UpdatePath and invalid-v2 replacement
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/account_identity_proof.qnt`; property module: `properties/account_identity_proof_properties.qnt`; predicate: `P_AIP_PLACEMENT_V3_01`.
 - Formal statement: In a v3-only group omitting both the v2 advertisement and proof from a KeyPackage with valid v3 proof is rejected as an Add but accepted on an Update or UpdatePath; a replacement with an invalid v2 proof is rejected (account-identity-proof-v2.md L156-L157/3, L157/4).
@@ -154,7 +154,7 @@ Obligation summary: total 35; out-of-scope: 1, tested: 4, verified: 30.
 
 ### P-AIP-REPLACEMENT-01 — Replacement identity and proof validity, member-leaf data non-removal and GroupContext v3-drop exception
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/account_identity_proof.qnt`; property module: `properties/account_identity_proof_properties.qnt`; predicate: `P_AIP_REPLACEMENT_01`.
 - Formal statement: A replacement leaf's BasicCredential.identity MUST equal the member's prior account identity and it MUST contain a valid proof for the replacement signature key and other signed inputs whenever 0x8009 is carried or required; while the group requires 0x8009 its component id and data MUST NOT be removed from a non-blank member leaf (disappearing only when the leaf is removed); dropping 0x8009 from the GroupContext once 0x8011 is required in the resulting epoch is the explicit exception (account-identity-proof-v2.md L116/2, L116-L117/3, L121-L122/4, L122-L125/5).
@@ -168,7 +168,7 @@ Obligation summary: total 35; out-of-scope: 1, tested: 4, verified: 30.
 
 ### P-AIP-TREE-01 — Tree validation of required and v2-carrying member leaves
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/account_identity_proof.qnt`; property module: `properties/account_identity_proof_properties.qnt`; predicate: `P_AIP_TREE_01`.
 - Formal statement: When validating the tree every non-blank member leaf MUST meet the v2 requirements if the group requires 0x8009; otherwise v2 is checked only on leaves carrying v2 data; the enclosing object is rejected if any checked leaf fails (account-identity-proof-v2.md L96-L97/2).
@@ -179,7 +179,7 @@ Obligation summary: total 35; out-of-scope: 1, tested: 4, verified: 30.
 
 ### P-AIP-V1-MIGRATION-01 — v1 extension rejection, v2 group 0xf2f1 prohibition, legacy group classification and future migration constraints
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/account_identity_proof.qnt`; property module: `properties/account_identity_proof_properties.qnt`; predicate: `P_AIP_V1_MIGRATION_01`.
 - Formal statement: The v1 extension type 0xf2f1 is not accepted as a substitute for 0x8009; a v2 client rejects a v1-only KeyPackage or LeafNode, does not require or emit 0xf2f1 for a v2 group, treats a group requiring only 0xf2f1 without 0x8009 as a legacy group outside this profile; no future migration weakens the v2 proof or creates a state where some current member leaves use only v1 (account-identity-proof-v2.md L196-L197/1, L201/3, L203/4, L204/5, L206-L207/2).
@@ -194,7 +194,7 @@ Obligation summary: total 35; out-of-scope: 1, tested: 4, verified: 30.
 
 ## Models
 
-- `protocol/account_identity_proof.qnt` — properties: P-AIP-BINDING-01, P-AIP-CREATOR-LEAF-01, P-AIP-GROUPCONTEXT-01, P-AIP-KEYPACKAGE-01, P-AIP-LEAFCHECK-01, P-AIP-ORIGIN-01, P-AIP-OUTER-01, P-AIP-PLACEMENT-V3-01, P-AIP-REPLACEMENT-01, P-AIP-TREE-01, P-AIP-V1-MIGRATION-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/account_identity_proof.qnt` — properties: P-AIP-BINDING-01, P-AIP-CREATOR-LEAF-01, P-AIP-GROUPCONTEXT-01, P-AIP-KEYPACKAGE-01, P-AIP-LEAFCHECK-01, P-AIP-ORIGIN-01, P-AIP-OUTER-01, P-AIP-PLACEMENT-V3-01, P-AIP-REPLACEMENT-01, P-AIP-TREE-01, P-AIP-V1-MIGRATION-01; evidence classes: decision-table-check; model review: UNREVIEWED
 
 ## Claims and security claims
 

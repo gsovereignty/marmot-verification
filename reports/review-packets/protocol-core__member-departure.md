@@ -76,7 +76,7 @@ Obligation summary: total 57; out-of-scope: 9, verified: 48.
 
 ### P-AUTHZ-AUTH-01 — Parent-relative authorization, source-epoch admin and SelfRemove checks
 
-- Status: `active`; claimed evidence class: `proved-under-assumptions`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `proved-over-unlinked-model`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/authz.qnt`; property module: `properties/authz_properties.qnt`; predicate: `P_AUTHZ_AUTH_01`.
 - Formal statement: Every validated commit (accepted, retained candidate or losing candidate) satisfied, against its recorded candidate parent: committer leaf ownership; admin gating of privileged kinds and of admin-policy updates; the SelfRemove shape; the 0x800d requirement and leaf ownership for same-account removal; the 0x800c requirement, inline shape and sole-admin result for disband; and at most one commit is applied per source epoch.
@@ -93,7 +93,7 @@ Obligation summary: total 57; out-of-scope: 9, verified: 48.
 
 ### P-DEP-ACCOUNT-01 — Account removal includes every current leaf in one Commit; receivers never reject partial account removal
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/member_departure.qnt`; property module: `properties/member_departure_properties.qnt`; predicate: `P_DEP_ACCOUNT_01`.
 - Formal statement: A client removing an account from a group includes a Remove for every current leaf with that account identity in one Commit (and removes the accounts admins entry in the same Commit when the account is an active admin), so the account is never left partly removed; a receiver cannot know the committers intent and MUST NOT reject a Commit for removing only some of an accounts leaves, treating it as a device removal (protocol-core/member-departure.md L25-L46).
@@ -105,7 +105,7 @@ Obligation summary: total 57; out-of-scope: 9, verified: 48.
 
 ### P-DEP-ADMIN-01 — Step-down removes only the departing account from admin list; last-admin leave blocked; other-epoch transport retries continue
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/member_departure.qnt`; property module: `properties/member_departure_properties.qnt`; predicate: `P_DEP_ADMIN_01`.
 - Formal statement: While Leaving with another active admin remaining, the step-down sends an admin-policy update that removes the departing account from that states admin list and leaves every other entry as that state has it; while the account is the last active admin the leave is blocked, no admin-policy update can remove it and its SelfRemove would be invalid, no new message is generated, and transport retries of a SelfRemove already generated for another source epoch MAY continue (protocol-core/member-departure.md L100-L116).
@@ -118,7 +118,7 @@ Obligation summary: total 57; out-of-scope: 9, verified: 48.
 
 ### P-DEP-AUTH-COMMIT-01 — Remaining authorized member may commit retained SelfRemove if invariants hold; no deterministic committer; leaving member not committer
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/member_departure.qnt`; property module: `properties/member_departure_properties.qnt`; predicate: `P_DEP_AUTH_COMMIT_01`.
 - Formal statement: Any remaining member whose authenticated account is authorized in the candidate-parent state MAY commit the retained SelfRemove proposals provided the complete resulting state satisfies every Marmot invariant; Marmot does not elect a single deterministic SelfRemove committer, and a leaving member does not commit its own SelfRemove proposal (protocol-core/member-departure.md L69, L142-L144).
@@ -129,7 +129,7 @@ Obligation summary: total 57; out-of-scope: 9, verified: 48.
 
 ### P-DEP-CANCEL-01 — Cancel allowed only for a blocked leave after Stable/Settled/last-admin checks; clears only own leave intent
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/member_departure.qnt`; property module: `properties/member_departure_properties.qnt`; predicate: `P_DEP_CANCEL_01`.
 - Formal statement: While the leave is blocked the user MAY cancel; before cancelling the client MUST verify lifecycle Stable, convergence Settled, and that the settled canonical state still makes the account the last active admin, otherwise it MUST refuse and the leave continues; cancel is limited to a blocked leave and clears only the clients durable leave request and ends Leaving without withdrawing published proposals/Commits or reversing an invitation decision (protocol-core/member-departure.md L123-L134).
@@ -143,7 +143,7 @@ Obligation summary: total 57; out-of-scope: 9, verified: 48.
 
 ### P-DEP-COMMIT-SCHED-01 — Valid peer SelfRemove schedules SelfRemove-only Commit after jitter, waits for lifecycle, re-checks consumed before preparing
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/member_departure.qnt`; property module: `properties/member_departure_properties.qnt`; predicate: `P_DEP_COMMIT_SCHED_01`.
 - Formal statement: A client observing a valid peer SelfRemove proposal SHOULD schedule a SelfRemove-only Commit after a short randomized jitter while the group lifecycle permits local group-state commits, waits when the lifecycle or convergence status forbids them and re-checks the retained SelfRemove before preparing the commit, and does not prepare a SelfRemove already consumed by an accepted commit (protocol-core/member-departure.md L146-L150).
@@ -155,7 +155,7 @@ Obligation summary: total 57; out-of-scope: 9, verified: 48.
 
 ### P-DEP-CREATE-01 — SelfRemove creation: current member only, invalid for active admin source epoch, departing admin off admin list first
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/member_departure.qnt`; property module: `properties/member_departure_properties.qnt`; predicate: `P_DEP_CREATE_01`.
 - Formal statement: A current member MAY create a SelfRemove proposal for itself; a SelfRemove proposal whose sender is an active admin in its authenticated source-epoch state is invalid; a departing admins account MUST be off the admin list in canonical state before the client creates a SelfRemove proposal (protocol-core/member-departure.md L48-L57).
@@ -168,7 +168,7 @@ Obligation summary: total 57; out-of-scope: 9, verified: 48.
 
 ### P-DEP-DEVICE-01 — Account-devices group lets any current leaf remove another own-account leaf regardless of admin, keeping admin entry; SelfRemove alternative allowed where rules allow
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/member_departure.qnt`; property module: `properties/member_departure_properties.qnt`; predicate: `P_DEP_DEVICE_01`.
 - Formal statement: In a group whose candidate parent state requires marmot.group.account-devices.v1, any current leaf MAY commit a Remove of another current leaf of its own account whether or not the account is an active admin, keeping the accounts admins entry and not triggering admin coupling; the departing device MAY instead use SelfRemove where the rules allow it, and both paths end in the same removed condition (protocol-core/member-departure.md L178-L199).
@@ -180,7 +180,7 @@ Obligation summary: total 57; out-of-scope: 9, verified: 48.
 
 ### P-DEP-JITTER-01 — Commit scheduling jitter is local only and does not affect scoring, ordering, identity, duplicate handling, or validation
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/member_departure.qnt`; property module: `properties/member_departure_properties.qnt`; predicate: `P_DEP_JITTER_01`.
 - Formal statement: The SelfRemove commit scheduling jitter is local scheduling only and MUST NOT enter branch scoring, same-epoch commit ordering, message identity, duplicate handling, or validation (protocol-core/member-departure.md L152-L154).
@@ -191,7 +191,7 @@ Obligation summary: total 57; out-of-scope: 9, verified: 48.
 
 ### P-DEP-LEAVE-START-01 — Admin-policy removal valid only with another admin; last admin designates before leaving; last-admin leave never accepted
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/member_departure.qnt`; property module: `properties/member_departure_properties.qnt`; predicate: `P_DEP_LEAVE_START_01`.
 - Formal statement: An admin-policy update removing a departing account is valid only while at least one other active admin remains, the last active admin MUST designate another admin before leaving, and the client MUST NOT accept a leave for an account that canonical state makes the last active admin (protocol-core/member-departure.md L58-L63).
@@ -203,7 +203,7 @@ Obligation summary: total 57; out-of-scope: 9, verified: 48.
 
 ### P-DEP-LEAVING-01 — Leaving sends only the allowed step-down/SelfRemove, never other messages, and never regenerates or reuses a wrong source epoch
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/member_departure.qnt`; property module: `properties/member_departure_properties.qnt`; predicate: `P_DEP_LEAVING_01`.
 - Formal statement: While Leaving, the client sends the step-down when it is an active admin and another active admin remains, is blocked when it is the last active admin, and sends no admin-policy update when not an active admin, retrying a SelfRemove already generated for the current source epoch or publishing a fresh SelfRemove once local group-state commits are allowed; it MUST NOT send MLS application messages, group-state commits other than the step-down, or non-SelfRemove proposals, MUST NOT generate fresh SelfRemove bytes for a source epoch it already generated one for, and MUST NOT count a SelfRemove generated for another source epoch as the current one (protocol-core/member-departure.md L71-L121).
@@ -222,7 +222,7 @@ Obligation summary: total 57; out-of-scope: 9, verified: 48.
 
 ### P-DEP-PUBLISH-FAIL-01 — Publish failure discards pending state and keeps SelfRemove only if still valid and unconsumed
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/member_departure.qnt`; property module: `properties/member_departure_properties.qnt`; predicate: `P_DEP_PUBLISH_FAIL_01`.
 - Formal statement: A client whose own SelfRemove-only Commit publish fails discards the pending state under the normal publish-before-apply failure rule and keeps the SelfRemove available if it is still valid and unconsumed (protocol-core/member-departure.md L156-L157).
@@ -233,7 +233,7 @@ Obligation summary: total 57; out-of-scope: 9, verified: 48.
 
 ### P-DEP-REALIZE-01 — Leaf-scoped removal realization on apply/restore/load/process, disband notification/outcome/evidence precedence and same-account-leaf presentation
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/member_departure.qnt`; property module: `properties/member_departure_properties.qnt`; predicate: `P_DEP_REALIZE_01`.
 - Formal statement: When the client applies an accepted removing Commit it emits a self-removed state notification and marks the local group copy removed; whenever retained canonical state records the local members removal and the copy is not yet marked removed the client MUST perform that realization (including when it applies or restores canonical state and whenever it loads or processes the retained copy, even if the application never observed the notification); when a selected disband Commit removes the local leaf the leaf-scoped realization still records the membership outcome, retains authenticated evidence and emits the self-removed notification with the single group_disbanded row and no member-removal row, and suppressing that duplicate row does not discard the membership outcome or its evidence; when another same-account leaf remains the group is presented as no longer active on this device with no member-removal row for the local member (protocol-core/member-departure.md L201-L217, L236-L251).
@@ -249,7 +249,7 @@ Obligation summary: total 57; out-of-scope: 9, verified: 48.
 
 ### P-DEP-RELEASE-01 — Alternatives released only on allowed grounds; retained non-selected alternatives are not stale
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/member_departure.qnt`; property module: `properties/member_departure_properties.qnt`; predicate: `P_DEP_RELEASE_01`.
 - Formal statement: The client MAY release retained SelfRemove alternatives only after one SelfRemove for that leaf is accepted on the selected branch, after the source epoch is outside the rollback horizon and no staged or retained Commit can still reference them, or when another ordinary MLS proposal-release rule applies; a retained non-selected alternative is not stale merely because a different Commit would be prepared (protocol-core/member-departure.md L169-L176).
@@ -260,7 +260,7 @@ Obligation summary: total 57; out-of-scope: 9, verified: 48.
 
 ### P-DEP-REMOVED-01 — Removed copy inactive/terminal: undecryptable input is repair not removal without evidence, no prepare/publish/convergence/old secrets, later traffic unknown_group
 
-- Status: `active`; claimed evidence class: `proved-under-assumptions`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `proved-over-unlinked-model`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/member_departure.qnt`; property module: `properties/member_departure_properties.qnt`; predicate: `P_DEP_REMOVED_01`.
 - Formal statement: Later undecryptable input does not keep an already-removed group active and does not itself receive a removal outcome; without authenticated evidence that the local leaf was removed, undecryptable input is a missing-history or repair condition and the group MUST NOT be presented as removed; a removed group copy MUST NOT prepare or publish commits, proposals or MLS application messages, MUST NOT retain old epoch secrets or run convergence to resurrect it, later traffic to the removed copy receives unknown_group as a pre-convergence category rather than a convergence disposition, and rejoining requires discarding the old active cryptographic state and processing a fresh valid Welcome (protocol-core/member-departure.md L219-L234, L253-L260).
@@ -273,7 +273,7 @@ Obligation summary: total 57; out-of-scope: 9, verified: 48.
 
 ### P-DEP-RETAIN-01 — All distinct valid same-leaf same-epoch SelfRemove alternatives retained before consumption; byte-identical duplicates deduplicated
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/member_departure.qnt`; property module: `properties/member_departure_properties.qnt`; predicate: `P_DEP_RETAIN_01`.
 - Formal statement: A client receiving multiple distinct valid SelfRemove proposals from the same leaving leaf for the same source epoch before one is consumed retains all of them for MLS proposal-reference resolution, while byte-identical repeats are duplicates (protocol-core/member-departure.md L159-L171).
@@ -284,7 +284,7 @@ Obligation summary: total 57; out-of-scope: 9, verified: 48.
 
 ### P-DEP-SELECT-01 — Local Commit preparation selects lowest SelfRemove digest regardless of arrival order; non-selected alternatives remain processable
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/member_departure.qnt`; property module: `properties/member_departure_properties.qnt`; predicate: `P_DEP_SELECT_01`.
 - Formal statement: For local Commit preparation, the client selects the retained eligible SelfRemove proposal with the lexicographically lowest self_remove_proposal_digest; local arrival order MUST NOT choose the proposal, and non-selected retained alternatives remain processable (protocol-core/member-departure.md L159-L176).
@@ -295,7 +295,7 @@ Obligation summary: total 57; out-of-scope: 9, verified: 48.
 
 ### P-DEP-VALIDATE-01 — SelfRemove-only Commit validation rejects every listed invalidity and whole Commit fails if any referenced proposal is invalid
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/member_departure.qnt`; property module: `properties/member_departure_properties.qnt`; predicate: `P_DEP_VALIDATE_01`.
 - Formal statement: A SelfRemove-only Commit is invalid if it references no SelfRemove proposal or includes a proposal of another type, if a referenced proposal does not target its authenticated sender, if a referenced proposals sender is an active admin in its authenticated source-epoch state, if the committer leaf is the sender and target of a referenced SelfRemove proposal, if the committer is not a current member, if it fails normal MLS and Marmot convergence checks, or if any individually validated referenced proposal is invalid (protocol-core/member-departure.md L138-L140, L159-L171, L262-L272).
@@ -317,9 +317,9 @@ Obligation summary: total 57; out-of-scope: 9, verified: 48.
 
 ## Models
 
-- `protocol/authz.qnt` — properties: P-AUTHZ-AUTH-01; evidence classes: proved-under-assumptions; model review: UNREVIEWED
+- `protocol/authz.qnt` — properties: P-AUTHZ-AUTH-01; evidence classes: proved-over-unlinked-model; model review: UNREVIEWED
 - `protocol/lifecycle.qnt` — properties: P-LIFE-SUPPRESS-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
-- `protocol/member_departure.qnt` — properties: P-DEP-ACCOUNT-01, P-DEP-ADMIN-01, P-DEP-AUTH-COMMIT-01, P-DEP-CANCEL-01, P-DEP-COMMIT-SCHED-01, P-DEP-CREATE-01, P-DEP-DEVICE-01, P-DEP-JITTER-01, P-DEP-LEAVE-START-01, P-DEP-LEAVING-01, P-DEP-PUBLISH-FAIL-01, P-DEP-REALIZE-01, P-DEP-RELEASE-01, P-DEP-REMOVED-01, P-DEP-RETAIN-01, P-DEP-SELECT-01, P-DEP-VALIDATE-01; evidence classes: model-checked-bounded, proved-under-assumptions; model review: UNREVIEWED
+- `protocol/member_departure.qnt` — properties: P-DEP-ACCOUNT-01, P-DEP-ADMIN-01, P-DEP-AUTH-COMMIT-01, P-DEP-CANCEL-01, P-DEP-COMMIT-SCHED-01, P-DEP-CREATE-01, P-DEP-DEVICE-01, P-DEP-JITTER-01, P-DEP-LEAVE-START-01, P-DEP-LEAVING-01, P-DEP-PUBLISH-FAIL-01, P-DEP-REALIZE-01, P-DEP-RELEASE-01, P-DEP-REMOVED-01, P-DEP-RETAIN-01, P-DEP-SELECT-01, P-DEP-VALIDATE-01; evidence classes: decision-table-check, proved-over-unlinked-model; model review: UNREVIEWED
 
 ## Claims and security claims
 

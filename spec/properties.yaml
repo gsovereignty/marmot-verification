@@ -67,6 +67,7 @@ properties:
   negative_control: MUT-CONV-AGREE-01
   expected_falsification: Two clients with equal frozen batches and bases select different chains.
   checker: lean
+  evidence_qualifier: unlinked-redefinition
   bounds_and_abstraction:
     constants:
       MaxRewind: 5
@@ -148,6 +149,7 @@ properties:
   negative_control: MUT-CONV-ORDER-01
   expected_falsification: The selected chain is ineligible or is outranked by another eligible candidate.
   checker: lean
+  evidence_qualifier: unlinked-redefinition
   bounds_and_abstraction:
     constants:
       MaxRewind: 5
@@ -181,6 +183,7 @@ properties:
   negative_control: MUT-CONV-FORK-01
   expected_falsification: A recorded fork epoch differs from the length of the shared commit path.
   checker: lean
+  evidence_qualifier: unlinked-redefinition
   bounds_and_abstraction:
     constants:
       MaxRewind: 5
@@ -221,6 +224,7 @@ properties:
   negative_control: MUT-CONV-PARENT-01
   expected_falsification: A missing-parent commit is rejected, accepted or invalidated.
   checker: lean
+  evidence_qualifier: unlinked-redefinition
   bounds_and_abstraction:
     constants:
       MaxRewind: 5
@@ -291,6 +295,7 @@ properties:
   negative_control: MUT-CONV-SOURCE-EPOCH-01
   expected_falsification: Deferred expiry verdict differs from canonical_tip_epoch - source_epoch > max_rewind_commits.
   checker: lean
+  evidence_qualifier: unlinked-redefinition
   bounds_and_abstraction:
     constants:
       MaxRewind: 5
@@ -664,6 +669,7 @@ properties:
   expected_falsification: The canonical tip advances after Unrecoverable, or lost state outside the rollback horizon is reported
     as MissingRetainedAnchor.
   checker: lean
+  evidence_qualifier: unlinked-redefinition
   bounds_and_abstraction:
     constants:
       MaxRewind: 5
@@ -702,6 +708,7 @@ properties:
   negative_control: MUT-RET-APPWIN-01
   expected_falsification: A message outside the retained app-payload window is delivered or counted as a witness.
   checker: lean
+  evidence_qualifier: unlinked-redefinition
   bounds_and_abstraction:
     constants:
       AppPayloadPastEpochLimit: 5
@@ -736,6 +743,7 @@ properties:
   expected_falsification: A deferred commit or a losing candidate stays live after the canonical tip moved it outside the
     rollback horizon.
   checker: lean
+  evidence_qualifier: unlinked-redefinition
   bounds_and_abstraction:
     constants:
       MaxRewind: 5
@@ -939,6 +947,7 @@ properties:
   negative_control: MUT-REINIT-ATOMIC-01
   expected_falsification: G_new is installed with the PSK still present, or a duplicate or rejected Welcome mutates state.
   checker: lean
+  evidence_qualifier: unlinked-redefinition
   bounds_and_abstraction:
     constants:
       MaxOfferLifetime: 7261200
@@ -1022,6 +1031,7 @@ properties:
   expected_falsification: A commit is validated without leaf ownership, admin authority, the required component, or with a
     stale source epoch.
   checker: lean
+  evidence_qualifier: unlinked-redefinition
   bounds_and_abstraction:
     constants:
       accounts: 4
@@ -1059,6 +1069,7 @@ properties:
   expected_falsification: An admin account loses its last leaf without a policy update and the commit is accepted, silently
     stripping the admin.
   checker: lean
+  evidence_qualifier: unlinked-redefinition
   bounds_and_abstraction:
     constants:
       accounts: 4
@@ -1091,6 +1102,7 @@ properties:
   expected_falsification: A rejected, blocked or losing commit is recorded as accepted or mutates state, or an accepted one
     is not applied.
   checker: lean
+  evidence_qualifier: unlinked-redefinition
   bounds_and_abstraction:
     constants:
       accounts: 4
@@ -1127,6 +1139,7 @@ properties:
   expected_falsification: An inbound commit is blocked by the local Disbanding gate, a terminal candidate is applied before
     selection, or a commit is validated after terminalization.
   checker: lean
+  evidence_qualifier: unlinked-redefinition
   bounds_and_abstraction:
     constants:
       accounts: 4
@@ -1884,6 +1897,7 @@ properties:
   expected_falsification: A Reinitialized predecessor accepts old-group traffic or fails to erase resumption_psk_secret when
     G_new is installed.
   checker: lean
+  evidence_qualifier: unlinked-redefinition
   bounds_and_abstraction:
     constants:
       lifecycle_states: 7
@@ -2591,6 +2605,7 @@ properties:
   expected_falsification: A valid leaf for an account that already has a member leaf on another device is rejected, or an
     accepted joining leaf is not retained.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       ProofComponents: 2
@@ -2627,6 +2642,7 @@ properties:
   negative_control: MUT-IDENTITY-CRED-01
   expected_falsification: A leaf with an invalid credential identity is accepted into the group or into a creation event.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       ProofComponents: 2
@@ -2663,6 +2679,7 @@ properties:
   negative_control: MUT-IDENTITY-PROOF-01
   expected_falsification: An accepted leaf omits a required account-identity proof component.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       ProofComponents: 2
@@ -2701,6 +2718,7 @@ properties:
   expected_falsification: A required proof that is malformed, mismatched or non-verifying is accepted or retained on a member
     leaf.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       ProofComponents: 2
@@ -2739,6 +2757,7 @@ properties:
   expected_falsification: A group creation requires a feature that an intended initial member does not advertise or process,
     or rejects supported valid initial members.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       ProofComponents: 2
@@ -2776,6 +2795,7 @@ properties:
   expected_falsification: A candidate that does not advertise the group's required feature set is accepted, or a supporting
     valid candidate is rejected.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       ProofComponents: 2
@@ -2812,6 +2832,7 @@ properties:
   expected_falsification: A valid leaf is rejected solely because its advertised feature set differs from another client's
     set.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       ProofComponents: 2
@@ -2849,6 +2870,7 @@ properties:
   expected_falsification: Group state does not record an accepted required-feature change or records a set a current member
     does not advertise.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       ProofComponents: 2
@@ -2888,6 +2910,7 @@ properties:
   expected_falsification: An upgrade is accepted although a current member does not support the requested set, or a supported
     superset upgrade is rejected.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       ProofComponents: 2
@@ -3113,6 +3136,7 @@ properties:
   negative_control: MUT-KP-PROOF-01
   expected_falsification: A publication missing a required proof or carrying an invalid or non-binding v2/v3 proof is accepted.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3150,6 +3174,7 @@ properties:
   negative_control: MUT-KP-ADVERTISE-01
   expected_falsification: A v3 publication omitting 0x8009 or 0x8011 advertisement is accepted.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3187,6 +3212,7 @@ properties:
   expected_falsification: A supported-set change leaves replacement_published false or fails to advertise a new supported
     id.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3223,6 +3249,7 @@ properties:
   negative_control: MUT-KP-CAPRETAIN-01
   expected_falsification: Replacement advertisement omits an id the client still supports.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3260,6 +3287,7 @@ properties:
   negative_control: MUT-KP-LASTRESORT-01
   expected_falsification: A non-last-resort publication with an outer last-resort entry is accepted.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3296,6 +3324,7 @@ properties:
   negative_control: MUT-KP-MULTIDEVICE-01
   expected_falsification: A second device sign-in for the same account is rejected.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3335,6 +3364,7 @@ properties:
   expected_falsification: A publication violates primary, secondary derivation, classical-secondary or no-extra-slot slot
     rules.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3372,6 +3402,7 @@ properties:
   negative_control: MUT-KP-SLOT-OWNER-01
   expected_falsification: A foreign slot operation or publication is accepted without feature permission.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3415,6 +3446,7 @@ properties:
   expected_falsification: A missing or out-of-window Lifetime is accepted, or a range within 7,261,200 longer than 2,595,600
     is rejected.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3452,6 +3484,7 @@ properties:
   negative_control: MUT-KP-REFRESH-01
   expected_falsification: An active slot fails to publish for a listed trigger such as the weekly refresh.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3490,6 +3523,7 @@ properties:
   expected_falsification: An unconsumed superseded KeyPackage is not retained within the grace window before min(confirmed+86400,
     not_after).
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3528,6 +3562,7 @@ properties:
   negative_control: MUT-KP-INITKEY-NONLR-01
   expected_falsification: A non-last-resort consumed KeyPackage retains init_key after successful Welcome processing.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3566,6 +3601,7 @@ properties:
   negative_control: MUT-KP-INITKEY-LR-01
   expected_falsification: A last-resort init_key is retained at or after the earlier grace or Lifetime.not_after bound.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3603,6 +3639,7 @@ properties:
   negative_control: MUT-KP-BOUNDS-01
   expected_falsification: A local retention policy extends the effective deadline beyond grace_end or not_after.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3640,6 +3677,7 @@ properties:
   negative_control: MUT-KP-SIGNEDOUT-KEY-01
   expected_falsification: A signed-out device is recorded as still accepting Welcomes or early deletion is disallowed.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3677,6 +3715,7 @@ properties:
   negative_control: MUT-KP-EARLY-DELETE-01
   expected_falsification: Early deletion is permitted while still accepting or denied after acceptance stops.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3714,6 +3753,7 @@ properties:
   negative_control: MUT-KP-WELCOME-FAIL-01
   expected_falsification: A failed Welcome rotates the KeyPackage or deletes its init_key.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3750,6 +3790,7 @@ properties:
   negative_control: MUT-KP-WELCOME-REPLACE-01
   expected_falsification: A successful Welcome does not publish a replacement.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3787,6 +3828,7 @@ properties:
   negative_control: MUT-KP-MONITOR-01
   expected_falsification: A foreign publication triggers a republish with the same or earlier publication time.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3824,6 +3866,7 @@ properties:
   negative_control: MUT-KP-DELETE-AHEAD-01
   expected_falsification: Delete-ahead is requested for a foreign slot or the republish is not later than observed publications.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3861,6 +3904,7 @@ properties:
   negative_control: MUT-KP-EMPTY-SLOT-01
   expected_falsification: An emptied slot republishes the latest KeyPackage again or fails to publish a new one.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3898,6 +3942,7 @@ properties:
   negative_control: MUT-KP-REPUBLISH-SECONDARY-01
   expected_falsification: Secondary slots keep publication times at or before the primary whole-slot deletion.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3934,6 +3979,7 @@ properties:
   negative_control: MUT-KP-SIGNOUT-SLOTS-01
   expected_falsification: Sign-out deletes a foreign slot or fails to delete an own slot.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -3971,6 +4017,7 @@ properties:
   negative_control: MUT-KP-STOP-SUITE-01
   expected_falsification: Stopping a suite fails to delete its slot or omit it from primary capabilities.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -4007,6 +4054,7 @@ properties:
   negative_control: MUT-KP-SELECT-DEVICE-01
   expected_falsification: Two selected KeyPackages belong to the same logical device.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -4044,6 +4092,7 @@ properties:
   negative_control: MUT-KP-SELECT-VALIDATE-01
   expected_falsification: A malformed, transport-deleted or primary-slot-deleted candidate is selected.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -4081,6 +4130,7 @@ properties:
   negative_control: MUT-KP-ADD-RECEIVER-01
   expected_falsification: An invalid candidate is accepted on Add when would_exclude is true.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -4119,6 +4169,7 @@ properties:
   negative_control: MUT-KP-REQ-01
   expected_falsification: Founding selection uses group_required instead of creator_required or omits a requirement.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -4156,6 +4207,7 @@ properties:
   negative_control: MUT-KP-COMPAT-01
   expected_falsification: An incompatible candidate is selected despite freshness or being the only candidate.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -4195,6 +4247,7 @@ properties:
   negative_control: MUT-KP-VALIDITY-01
   expected_falsification: A selected candidate has invalid credential or other core validity, or selection changes group state.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -4232,6 +4285,7 @@ properties:
   negative_control: MUT-KP-SELECT-ALL-01
   expected_falsification: A fresh per-device candidate is omitted from a selection with at most 20 fresh candidates.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -4269,6 +4323,7 @@ properties:
   negative_control: MUT-KP-SELECT-LIMIT-01
   expected_falsification: More than 20 KeyPackages are selected or the top-20 ranking is not applied.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -4306,6 +4361,7 @@ properties:
   negative_control: MUT-KP-SELECT-FALLBACK-01
   expected_falsification: Stale fallback selects multiple candidates instead of the single highest-ranked one.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -4345,6 +4401,7 @@ properties:
   negative_control: MUT-KP-REJECT-01
   expected_falsification: A publication with an invalid field such as invalid transport encoding is accepted.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       classical: 1
@@ -4382,6 +4439,7 @@ properties:
   negative_control: MUT-JOIN-PUBLISH-01
   expected_falsification: A non-founding Welcome send succeeds before the Commit publication obligation is met.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4420,6 +4478,7 @@ properties:
   expected_falsification: Inviter chooses the by-reference ratchet tree source when an added KeyPackage does not advertise
     ratchet_tree_reference.v1.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4460,6 +4519,7 @@ properties:
   expected_falsification: A delivery with both or neither ratchet tree source is accepted, or an inline multi-entry Welcome
     is rejected.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4497,6 +4557,7 @@ properties:
   negative_control: MUT-JOIN-DELIVERIES-01
   expected_falsification: A delivery plan missing a delivery for one added KeyPackage is accepted.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4536,6 +4597,7 @@ properties:
   negative_control: MUT-JOIN-CONTENT-01
   expected_falsification: A Welcome with multiple entries or an entry for another KeyPackage is accepted.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4575,6 +4637,7 @@ properties:
   expected_falsification: A wrong-device delivery reports a failed invite, changes KeyPackage state, or blocks processing
     of the device's own delivery.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4611,6 +4674,7 @@ properties:
   negative_control: MUT-JOIN-ENVELOPE-01
   expected_falsification: Envelope metadata, such as a group hint, changes group state by itself.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4649,6 +4713,7 @@ properties:
   negative_control: MUT-JOIN-AUTHOR-01
   expected_falsification: A Welcome from an unauthorized author is accepted or recorded as authorized.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4689,6 +4754,7 @@ properties:
   negative_control: MUT-JOIN-RETAINEDID-01
   expected_falsification: A Welcome with a retained group id joins, rotates/deletes KeyPackage material or changes group state.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4729,6 +4795,7 @@ properties:
   negative_control: MUT-JOIN-ATOMIC-01
   expected_falsification: A failed or pin-held Welcome changes group state or rotates/deletes KeyPackage or init_key material.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4767,6 +4834,7 @@ properties:
   negative_control: MUT-JOIN-ROLLBACK-01
   expected_falsification: Rejection after early KeyPackage consumption leaves consumed KeyPackage or init_key material missing.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4805,6 +4873,7 @@ properties:
   negative_control: MUT-JOIN-REFFAIL-01
   expected_falsification: A reference fetch or bytes failure rejects the Welcome or blocks processing of another delivery.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4843,6 +4912,7 @@ properties:
   expected_falsification: A join proceeds without authenticating the Welcome author account identity or without presenting
     it.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4882,6 +4952,7 @@ properties:
   expected_falsification: An unverified group clears on a Welcome-author or unauthenticated message, or fails to clear on
     an authenticating other-account message.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4920,6 +4991,7 @@ properties:
   expected_falsification: Retry is permitted without a previous failure, or an alternative KeyPackage choice is not permitted
     after failure.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4960,6 +5032,7 @@ properties:
   expected_falsification: A delivery-specific refusal prevents processing another delivery or a Welcome-only refusal is treated
     as delivery-specific.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -4998,6 +5071,7 @@ properties:
   negative_control: MUT-JOIN-REJECT-01
   expected_falsification: A Welcome failing one of the listed receiving-flow conditions is accepted.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants:
       MaxEntries: 2
@@ -5422,6 +5496,7 @@ properties:
   expected_falsification: A needed fact is released or continuation proceeds without the required retained/reconstructible
     fact.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -5461,6 +5536,7 @@ properties:
   negative_control: MUT-DUR-PREPUBLISH-01
   expected_falsification: A publish attempt is permitted while the obligation, prior state, or pending state is unrecoverable.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -5498,6 +5574,7 @@ properties:
   negative_control: MUT-DUR-RESTART-01
   expected_falsification: Restart changes canonical projection, disposition, gate, outbound resolution, or effect presence.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -5545,6 +5622,7 @@ properties:
   expected_falsification: Restart with the same retained inputs and closed input reaches a different canonical projection
     or disposition, or accepts that mismatch as converged.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -5583,6 +5661,7 @@ properties:
   negative_control: MUT-DUR-BLOCK-01
   expected_falsification: An unreconstructible required fact leaves the transition applied or outbound work unblocked.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -5626,6 +5705,7 @@ properties:
   expected_falsification: The prepared partition exposes pending canonical state, permits a new commit, or disallows exact
     retry/abandon.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -5675,6 +5755,7 @@ properties:
   expected_falsification: Uncertain external acceptance assumes success/failure, replaces the obligation with new Commit bytes,
     or leaves PendingPublish.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -5719,6 +5800,7 @@ properties:
   expected_falsification: Confirmed incomplete apply generates replacement bytes, exposes partial state, or fails to resume/replay
     exactly once.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -5763,6 +5845,7 @@ properties:
   expected_falsification: Complete apply with incomplete derived work reapplies the Commit, reopens PendingPublish, or does
     not reconstruct only.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -5808,6 +5891,7 @@ properties:
   expected_falsification: The condition requiring Unrecoverable instead discards uncertainty, prepares a new change, or selects
     the local branch.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -5856,6 +5940,7 @@ properties:
   expected_falsification: Same-pass resume proceeds without reconstructible boundaries, or admitted input is omitted because
     volatile membership/time was lost.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -5901,6 +5986,7 @@ properties:
   expected_falsification: Frozen batch resolution or application proceeds on a subset, abandons applied work, or omits still-eligible
     inputs.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -5945,6 +6031,7 @@ properties:
   expected_falsification: Recovery exposes canonical state from one side with dispositions, gates, or effects from the other
     side.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -5986,6 +6073,7 @@ properties:
   negative_control: MUT-DUR-SELECTLOSS-01
   expected_falsification: Selection-affecting missing material is hidden by resolving the locally remaining branch.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -6030,6 +6118,7 @@ properties:
   negative_control: MUT-DUR-ATOMIC-01
   expected_falsification: A multi-part transition exposes a partial or inconsistent projection to the observer.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -6067,6 +6156,7 @@ properties:
   negative_control: MUT-DUR-LIFECYCLE-01
   expected_falsification: A transitional PendingPublish/Merging/Recovering lifecycle is exposed at a complete boundary.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -6105,6 +6195,7 @@ properties:
   expected_falsification: A reproduced authenticated fact does not permit continuation or an unreproduced fact is forced to
     continue.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -6153,6 +6244,7 @@ properties:
   expected_falsification: Permanent missing material with no verified repair selects the local branch, shortens the horizon,
     discards uncertainty, or terminalizes input.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -6192,6 +6284,7 @@ properties:
   negative_control: MUT-DUR-REPAIR-01
   expected_falsification: Repair is permitted without a verified repair path.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -6242,6 +6335,7 @@ properties:
   expected_falsification: Derived-only loss with exact reconstruction requires Unrecoverable, or incomplete reconstruction
     claims Settled or exposes a guessed projection.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -6287,6 +6381,7 @@ properties:
   negative_control: MUT-DUR-EFFECT-01
   expected_falsification: Duplicate replay creates a second effective output or a ReInit notification duplicates on restart.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -6329,6 +6424,7 @@ properties:
   expected_falsification: Effect identity uses local receipt/scheduling/storage identity or a ReInit notification is not keyed
     by commit_digest.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -6373,6 +6469,7 @@ properties:
   expected_falsification: A client relying on the recovered projection suppresses re-emission after restart without re-exposing
     the projection.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -6417,6 +6514,7 @@ properties:
   expected_falsification: After restart with no established observation boundary, an effect is suppressed instead of re-emitted
     with the same identity or re-exposed.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart equivalence/convergence and
@@ -6467,6 +6565,7 @@ properties:
   expected_falsification: An input yields both a rejection category and convergence disposition or neither, emits application
     output while rejected or non-accepted, or uses a category outside the pinned vocabulary.
   checker: lean
+  evidence_qualifier: unlinked-redefinition
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for inbound outcome/category classification, message identity and
@@ -6830,6 +6929,7 @@ properties:
   expected_falsification: An account removal Commit omits a current leaf or splits leaves across Commits, omits the admin
     entry, or a receiver rejects a Commit only for removing some of an accounts leaves.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -6874,6 +6974,7 @@ properties:
   expected_falsification: A SelfRemove proposal is created by a non-member, while the account is on the admin list, or with
     a sender that is an active admin in its authenticated source-epoch state.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -6917,6 +7018,7 @@ properties:
   expected_falsification: An admin-policy removal is valid without another active admin, the last active admin leaves without
     designating another admin, or a leave request for a last active admin is accepted.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -6971,6 +7073,7 @@ properties:
   expected_falsification: A Leaving member sends an application message, non-step-down Commit, or non-SelfRemove proposal;
     publishes fresh SelfRemove bytes for an epoch already generated; or counts another epochs SelfRemove as current.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -7017,6 +7120,7 @@ properties:
   expected_falsification: A step-down removes another admin or adds an entry, a blocked last-admin leave sends a new message,
     or an already-generated other-epoch SelfRemove transport retry is refused.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -7063,6 +7167,7 @@ properties:
   expected_falsification: Cancel is permitted when the leave is not blocked or any check fails, or cancel withdraws published
     proposals/Commits or changes an invitation decision.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -7106,6 +7211,7 @@ properties:
   expected_falsification: A valid peer SelfRemove is not scheduled while lifecycle permits, prepares despite consumed proposal,
     or prepares when lifecycle forbids local commits.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -7147,6 +7253,7 @@ properties:
   expected_falsification: Changing the scheduling jitter changes branch scoring, same-epoch ordering, message identity, duplicate
     handling, or validation.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -7187,6 +7294,7 @@ properties:
   expected_falsification: A failed publish applies pending state, retains the pending state, drops a valid unconsumed SelfRemove,
     or keeps an invalid/consumed SelfRemove.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -7230,6 +7338,7 @@ properties:
   expected_falsification: A commit is permitted for an unauthorized or non-remaining member, without invariants satisfied,
     for a leaving members own proposal, or a single deterministic committer is elected.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -7272,6 +7381,7 @@ properties:
   expected_falsification: Only some distinct valid SelfRemove proposals from the same leaf and epoch are retained before one
     is consumed, or byte-identical repeats are retained as separate alternatives.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -7314,6 +7424,7 @@ properties:
   expected_falsification: Alternatives are released without one of the allowed grounds, or a retained non-selected alternative
     is treated as stale.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -7353,6 +7464,7 @@ properties:
   expected_falsification: Local arrival order chooses the proposal, the selected digest is not the lowest eligible digest,
     or non-selected alternatives are marked stale.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -7402,6 +7514,7 @@ properties:
   expected_falsification: A SelfRemove-only Commit is accepted despite one of the listed invalidating conditions or despite
     one invalid referenced proposal.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -7448,6 +7561,7 @@ properties:
   expected_falsification: Device removal is denied for an active admin or allowed without the account-devices component or
     another own-account leaf, triggers admin coupling, or an active admin is permitted to SelfRemove instead.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -7503,6 +7617,7 @@ properties:
     notification or mark the copy removed, loses the membership outcome or evidence when the duplicate row is suppressed,
     or presents the group as removed from the account while another same-account leaf remains.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -7553,6 +7668,7 @@ properties:
     group as removed, the removed copy prepares/publishes/retains old secrets/runs convergence, or later traffic gets a convergence
     disposition instead of unknown_group.
   checker: lean
+  evidence_qualifier: unlinked-redefinition
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice covering member-departure rules over 17 recorded event branches and
@@ -7600,6 +7716,7 @@ properties:
   expected_falsification: A client accepts a wrong v1 policy constant or a future policy component whose max_witness_override_depth
     exceeds max_rewind_commits.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite policy-configuration event templates over pinned constants and a bounded future-policy probe; bounded
@@ -7641,6 +7758,7 @@ properties:
   expected_falsification: A branch outside the rollback horizon or requiring retained state older than the retained anchor
     is selected.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic eligibility templates over small epoch values; bounded simulation only, no unbounded branch
@@ -7685,6 +7803,7 @@ properties:
   expected_falsification: A pass settles before the quiescence interval, the absolute deadline is restarted or extended by
     later input, pass_base_epoch is resnapshotted, or the formerly linear edge is applied early.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic timer and lifecycle-change templates; bounded simulation only, local monotonic clock abstracted
@@ -7729,6 +7848,7 @@ properties:
   expected_falsification: Input is admitted during PendingPublish or Merging, a linear Commit advances canonical state before
     cutoff, or a divergent edge does not move Stable to Recovering.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic admission and lifecycle templates; bounded simulation only, concrete queue and message
@@ -7775,6 +7895,7 @@ properties:
   expected_falsification: Resolving waits for a fetch, admits new input, restarts a timer, or a new pass starts before the
     immutable batch resolution completes.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic resolution-phase templates; bounded simulation only, local yielding and device scheduling
@@ -7821,6 +7942,7 @@ properties:
   expected_falsification: A batch is abandoned without interruption or while partly applied, input is discarded, a subset
     is resolved, or a result is applied from the abandoned batch.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic interruption and abandonment templates; bounded simulation only, physical crash timing
@@ -7860,6 +7982,7 @@ properties:
   expected_falsification: Timer tuning or pass partitioning changes the selected result while a deterministic difference is
     open.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic tuning-attempt templates; bounded simulation only, scheduler timing and pass partitioning
@@ -7906,6 +8029,7 @@ properties:
   expected_falsification: A queued eligible intent is skipped before a queued-input pass, self-update or Leave receives an
     attempt, inbound input is not retained, a blocked attempt waits, or a prepared Commit bypasses normal rules.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic scheduling-order templates; bounded simulation only, preparation attempt internals and
@@ -7954,6 +8078,7 @@ properties:
   expected_falsification: An MLS authentication mismatch is treated as authorization failure or rejects the Commit, an invariant-failing
     candidate edge is created, or transport parent metadata is trusted.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic candidate-branch checks; bounded simulation only, MLS authentication and component-invariant
@@ -7997,6 +8122,7 @@ properties:
   expected_falsification: A comparison value comes from an unallowed source or the same-epoch ordering key uses transport
     source, relay metadata, or an unauthenticated sender claim.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic provenance templates over allowed and disallowed sources; bounded simulation only, actual
@@ -8042,6 +8168,7 @@ properties:
   expected_falsification: A result is exposed before all projection fields are computed, or an interrupted partially applied
     branch is exposed.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic projection/interruption templates; bounded simulation only, observer-atomic storage mechanics
@@ -8089,6 +8216,7 @@ properties:
   expected_falsification: A spurious or malformed notification is emitted, or a superseded applied Commit does not emit an
     invalidation naming it or fails to withdraw attributed notifications.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic notification and supersession templates; bounded simulation only, exact notification object
@@ -8130,6 +8258,7 @@ properties:
   expected_falsification: At settlement a notification not derivable from selected accepted Commits remains visible, or a
     losing branch change remains visible as completed.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic settled-view templates; bounded simulation only, notification presentation shape abstracted.
@@ -8173,6 +8302,7 @@ properties:
   expected_falsification: Under closed input, same policy, retained state, revisited deferred work, sufficient resources and
     fair execution, clients fail to reach equivalent canonical state.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Bounded finite-step fairness model only; does not establish unbounded liveness, which remains outside
@@ -8212,6 +8342,7 @@ properties:
   negative_control: MUT-RET-STORE-01
   expected_falsification: A branch inside the rollback horizon that needs replay is not retained enough to replay.
   checker: lean
+  evidence_qualifier: unlinked-redefinition
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic retention templates over small epoch values; bounded simulation only, storage format abstracted.
@@ -8256,6 +8387,7 @@ properties:
   expected_falsification: Material with no remaining function remains available to protocol processing, or an exporter value
     remains available without in-window use or valid on-demand derivation.
   checker: lean
+  evidence_qualifier: unlinked-redefinition
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic material-availability templates; bounded simulation only, physical overwrite, backups
@@ -8294,6 +8426,7 @@ properties:
   expected_falsification: A Commit older than the retained anchor is permitted to replay, or an at-or-after-anchor Commit
     cannot be replayed.
   checker: lean
+  evidence_qualifier: unlinked-redefinition
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic late-replay templates; bounded simulation only, transport timing abstracted.
@@ -8334,6 +8467,7 @@ properties:
   expected_falsification: A future-epoch application message is delivered without a selected branch decrypting it or while
     expired.
   checker: lean
+  evidence_qualifier: unlinked-redefinition
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic future-epoch delivery templates; bounded simulation only, actual MLS decryption abstracted.
@@ -8380,6 +8514,7 @@ properties:
   expected_falsification: State is pruned before a settled selected branch or while inside the horizon or needed for an active
     lifecycle, or pruning fails to release material whose release condition is reached.
   checker: lean
+  evidence_qualifier: unlinked-redefinition
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic pruning templates; bounded simulation only, storage erasure and background pruning schedule
@@ -8419,6 +8554,7 @@ properties:
   expected_falsification: A payload with failed inner pubkey decoding or unequal bytes is delivered or rendered instead of
     dropped.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic app-auth event templates; hex decoding and MLS leaf key bytes are abstract integer values.
@@ -8459,6 +8595,7 @@ properties:
   expected_falsification: A structurally valid payload with an unknown event kind or ignored poll semantics is rejected as
     protocol state.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic app-kind event templates; event kind and poll semantics are abstract boolean/int labels.
@@ -8494,6 +8631,7 @@ properties:
   expected_falsification: Group state change knowledge or the derived notification row requires a kind 1210 wire message instead
     of the authoritative state notification.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event templates over wire receipt and state notification presence; event encoding and
@@ -8532,6 +8670,7 @@ properties:
   expected_falsification: A failed UTF-8 or width-by-height interpretation invalidates otherwise-valid state or changes its
     bytes.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic interpretation templates; byte content and UTF-8/width-height decoding are abstracted.
@@ -8565,6 +8704,7 @@ properties:
   negative_control: MUT-FND-MLS-PROFILE-01
   expected_falsification: AppEphemeral proposals or GroupContext safe_aad are accepted by the current component profile.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic feature-kind templates; MLS proposal wire encoding and SafeAAD structure are abstracted.
@@ -8608,6 +8748,7 @@ properties:
   expected_falsification: A transport-evidence preference selects a canonical branch that differs from the policy-selected
     canonical branch.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic branch-preference templates; real transport envelopes and timing are abstracted into integer
@@ -8654,6 +8795,7 @@ properties:
   expected_falsification: A required group-delivery binding lacks redundant publication or a successful target cancels required
     additional first-attempt fanout.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic binding and fanout templates; network target authentication and retirement are abstracted.
@@ -8690,6 +8832,7 @@ properties:
   expected_falsification: A message id depends on transport envelope, outer event, transport source or inner payload id rather
     than the MLS security bytes.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic message-id templates with an abstract deterministic hash over MLS bytes; SHA-256 itself
@@ -8729,6 +8872,7 @@ properties:
   negative_control: MUT-FND-RESTART-EQUIV-01
   expected_falsification: After required work completes, the restarted client snapshot differs from the reference snapshot.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic restart templates; actual crash timing, storage and scheduling are abstracted.
@@ -8769,6 +8913,7 @@ properties:
   expected_falsification: Recovery loses the outbound gate, mints a second divergent G_new, drops rejected KeyPackage/resumption
     secret state, or fails to reconstruct the required effect without duplication.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic recovery templates; keys, secrets, storage and actual Welcome/validation machinery are
@@ -8804,6 +8949,7 @@ properties:
   expected_falsification: An AppDataUpdate targeting LeafNode, KeyPackage or GroupInfo is accepted or reinterpreted as an
     update for that component.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -8846,6 +8992,7 @@ properties:
   expected_falsification: An implementation advertises app_data_dictionary without app_components/safe_aad, a current-profile
     KeyPackage omits the app_data_update proposal, or a new group omits 0x800c active state.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -8889,6 +9036,7 @@ properties:
   expected_falsification: A client advertises an unsupported id, fails to advertise supported/required ids on replacement,
     keeps advertising a dropped id where unrequired, drops a required id while a member, or leaves a stale own leaf unreplaced.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -8931,6 +9079,7 @@ properties:
   expected_falsification: Activation leaves a pre-existing opaque entry, activates without user/document request, or a validation-affecting
     required component does not forbid removal and declare its deciding state.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -8971,6 +9120,7 @@ properties:
   expected_falsification: An inline admin-gated update lacks an active-admin sender, required state is removed while the component
     remains required, or an opaque update lacks an active-admin sender or committer.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9010,6 +9160,7 @@ properties:
   expected_falsification: A component uses a diff-style rule that is undocumented, does not apply to the candidate parent
     state, or yields order-dependent results.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9048,6 +9199,7 @@ properties:
   expected_falsification: An update rule reads local wall-clock time, transport state, random numbers, local UI state or local
     storage order.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9085,6 +9237,7 @@ properties:
   expected_falsification: A valid inline update or a valid standalone update referenced by the Commit is rejected, or an unreferenced/invalid
     update is accepted.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9125,6 +9278,7 @@ properties:
   expected_falsification: Required state is removed while its component remains required, atomic unrequire/remove is allowed
     despite frozen sequencing, or removal of 0x0001 is not rejected.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9165,6 +9319,7 @@ properties:
   expected_falsification: Component checks produce different outcomes for the same authenticated state across receipt, replay
     or reopen, or depend on locally installed features, trust decisions or producing client.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9210,6 +9365,7 @@ properties:
   expected_falsification: A malformed ComponentsList, 0x0001 removal, GroupContext safe_aad entry, nonempty KeyPackage 0x0004
     entry or requirement for a forbidden/never-required id is accepted.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9255,6 +9411,7 @@ properties:
   expected_falsification: A new optional component does not preserve the opaque rule, opaque placement/contents mismatch alone
     invalidates an object, bytes are not preserved exactly during rewrite, or local refusal vetoes an otherwise valid transition.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9293,6 +9450,7 @@ properties:
   expected_falsification: Optional data is used without owning-rule validation or invalid data supplies a verified value or
     is permitted for use.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9344,6 +9502,7 @@ properties:
     changes the dictionary, an AppEphemeral proposal is sent or accepted, or a listed non-admin/duplicate/absent/dictionary
     conformance case is accepted.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9385,6 +9544,7 @@ properties:
   expected_falsification: Activation with stray entry left in GroupContext or on an unchanged leaf is accepted, removal-in-either-order
     is rejected, or a subsequent update under the id is accepted.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9426,6 +9586,7 @@ properties:
   expected_falsification: A supporting inviter accepts the malformed candidate, a receiver rejects the otherwise valid Add
     or stray-GroupInfo Welcome, or the stray bytes are used as a key.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9468,6 +9629,7 @@ properties:
   expected_falsification: A Marmot group omits admin-policy or both account identity proof components, a Nostr-routed group
     omits nostr routing, or a new group includes retired agent-text-stream.quic.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9511,6 +9673,7 @@ properties:
   expected_falsification: An admin-policy state or Commit lists an admin key with no member leaf, or a Commit omits 0x8003,
     removes its dictionary entry or removes a listed account's last leaf without updating the component.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9549,6 +9712,7 @@ properties:
   expected_falsification: SelfRemove triggers the coupling rule, a SelfRemove proposal from a source-epoch active admin is
     accepted, or an earlier admin-policy update fails to remove the account from admins before SelfRemove.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9599,6 +9763,7 @@ properties:
     an active admin, a same-account exception applies without the required parent component, a SelfRemove proposal from an
     active admin source is accepted, or the leaving member commits its own SelfRemove.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9641,6 +9806,7 @@ properties:
     admin nor the receiver's own account under account-devices, or the inviter is the receiver's own account without requiring
     account-devices.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9691,6 +9857,7 @@ properties:
     a group-state commit, terminal disband is valid without exactly the committer as resulting admin, or an elevation inside
     a frozen group is permitted.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9739,6 +9906,7 @@ properties:
     active admin, added active/required state or all leaves advertising 0x800c, or a remove targeting the lifecycle component
     is valid.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 23 recorded event branches; MLS byte encodings, cryptography,
@@ -9796,6 +9964,7 @@ properties:
   expected_falsification: A producer is treated as compliant after writing 0x800d data at a forbidden location, or a Commit/Welcome/AppDataUpdate
     that must be rejected by the component data rules is accepted.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 7 recorded event branches; MLS encodings, cryptography, transports,
@@ -9847,6 +10016,7 @@ properties:
     the component authorizes a same-account operation when the candidate parent does not require it, or an active admin is
     denied combination with another authorized operation.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 7 recorded event branches; MLS encodings, cryptography, transports,
@@ -9892,6 +10062,7 @@ properties:
   expected_falsification: A same-account Commit containing AppDataUpdate or another forbidden proposal/reference is treated
     as having the same-account Commit shape and is not classified authorization_failed.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 7 recorded event branches; MLS encodings, cryptography, transports,
@@ -9931,6 +10102,7 @@ properties:
   expected_falsification: A Commit whose resulting state requires 0x800d but has a leaf that does not advertise it is accepted
     and creates a candidate edge.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 7 recorded event branches; MLS encodings, cryptography, transports,
@@ -9971,6 +10143,7 @@ properties:
   expected_falsification: A resulting state leaving an account with more than 20 leaves in a group requiring 0x800d is accepted
     and creates a candidate edge.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 7 recorded event branches; MLS encodings, cryptography, transports,
@@ -10021,6 +10194,7 @@ properties:
   expected_falsification: A same-account Add Commit is permitted without authenticated user-approved device authentication
     outside the founding exemption.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 7 recorded event branches; MLS encodings, cryptography, transports,
@@ -10061,6 +10235,7 @@ properties:
   negative_control: MUT-AD-ACTIVATION-01
   expected_falsification: A non-admin activation Commit is authorized.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 7 recorded event branches; MLS encodings, cryptography, transports,
@@ -10103,6 +10278,7 @@ properties:
   expected_falsification: An active admin is authorized to commit a requirement drop or a state dropping a previously required
     0x800d.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 7 recorded event branches; MLS encodings, cryptography, transports,
@@ -10143,6 +10319,7 @@ properties:
   expected_falsification: A non-admin same-account operation is authorized in a group that does not require 0x800d instead
     of following ordinary admin rules.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 7 recorded event branches; MLS encodings, cryptography, transports,
@@ -10188,6 +10365,7 @@ properties:
   expected_falsification: A producer originates proof data outside the LeafNode, or receiver placement rejection fails for
     a forbidden location or Welcome GroupInfo case.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 11 recorded event branches; BIP-340/NIP-01 cryptography, canonical
@@ -10235,6 +10413,7 @@ properties:
   expected_falsification: Proof reuse is permitted although a signed input differs (ciphersuite), or signer binding / concurrent
     multi-binding permission is miscomputed.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 11 recorded event branches; BIP-340/NIP-01 cryptography, canonical
@@ -10280,6 +10459,7 @@ properties:
   expected_falsification: An Add to a v3-only group is treated as compliant without the required 0x8009 advertisement, or
     a creator initial leaf with source key_package and no explicit origin is inferred as a KeyPackage.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 11 recorded event branches; BIP-340/NIP-01 cryptography, canonical
@@ -10325,6 +10505,7 @@ properties:
   expected_falsification: A v2-carrying leaf in a non-requiring group is not checked and a failing checked leaf does not reject
     the enclosing object.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 11 recorded event branches; BIP-340/NIP-01 cryptography, canonical
@@ -10371,6 +10552,7 @@ properties:
   negative_control: MUT-AIP-LEAFCHECK-01
   expected_falsification: A checked leaf with signer_pubkey different from BasicCredential.identity passes leaf validation.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 11 recorded event branches; BIP-340/NIP-01 cryptography, canonical
@@ -10412,6 +10594,7 @@ properties:
   expected_falsification: A group requiring neither 0x8009 nor 0x8011 is treated as compliant because a 0x8009 support list
     entry is present.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 11 recorded event branches; BIP-340/NIP-01 cryptography, canonical
@@ -10461,6 +10644,7 @@ properties:
   expected_falsification: Removing 0x8009 component data from a non-blank member leaf while the leaf remains in the tree is
     permitted.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 11 recorded event branches; BIP-340/NIP-01 cryptography, canonical
@@ -10511,6 +10695,7 @@ properties:
   negative_control: MUT-AIP-OUTER-01
   expected_falsification: A candidate with 0x8009 in the outer KeyPackage dictionary is not excluded from selection.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 11 recorded event branches; BIP-340/NIP-01 cryptography, canonical
@@ -10552,6 +10737,7 @@ properties:
   negative_control: MUT-AIP-PLACEMENT-V3-01
   expected_falsification: An Add omitting both the v2 advertisement and proof in a v3-only group is accepted.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 11 recorded event branches; BIP-340/NIP-01 cryptography, canonical
@@ -10593,6 +10779,7 @@ properties:
   negative_control: MUT-AIP-CREATOR-LEAF-01
   expected_falsification: A valid creator initial leaf with v3 proof and no v2 data is rejected after ReInit.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 11 recorded event branches; BIP-340/NIP-01 cryptography, canonical
@@ -10640,6 +10827,7 @@ properties:
   negative_control: MUT-AIP-V1-MIGRATION-01
   expected_falsification: A v1-only object carrying only the 0xf2f1 extension is accepted as a v2 proof substitute.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 11 recorded event branches; BIP-340/NIP-01 cryptography, canonical
@@ -10685,6 +10873,7 @@ properties:
   expected_falsification: A mixed partial avatar state is accepted as valid or a local render/contact policy or uninterpretable
     hint invalidates otherwise-valid group state.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
@@ -10722,6 +10911,7 @@ properties:
   negative_control: MUT-AVATAR-AUTH-01
   expected_falsification: A non-admin proposal, update commit or removal commit for the avatar component is authorized.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
@@ -10771,6 +10961,7 @@ properties:
   expected_falsification: A producer reuses key material or decrypts before hash verification, or an application-level media
     fetch failure invalidates component or commit state.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
@@ -10812,6 +11003,7 @@ properties:
   expected_falsification: A mixed partial Blossom image state, including image_hash present with image_key empty, is accepted
     as valid.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
@@ -10849,6 +11041,7 @@ properties:
   negative_control: MUT-BLOSSOM-AUTH-01
   expected_falsification: A non-admin proposal, update commit or removal commit for the Blossom image component is authorized.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
@@ -10891,6 +11084,7 @@ properties:
   expected_falsification: A media message uses a locator kind absent from allowed_locator_kinds or local endpoint contact
     policy invalidates otherwise-valid component bytes or Commit.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
@@ -10930,6 +11124,7 @@ properties:
   expected_falsification: A non-admin proposal, update commit or removal commit for the encrypted-media policy component is
     authorized.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
@@ -10970,6 +11165,7 @@ properties:
   expected_falsification: Removal is invalid after the resulting state stops requiring the component, or app-profile policy
     invalidates otherwise-valid removal.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
@@ -11008,6 +11204,7 @@ properties:
   expected_falsification: An authorized atomic v1-to-v2 migration Commit is rejected or an incomplete/unauthorized migration
     is permitted.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
@@ -11045,6 +11242,7 @@ properties:
   negative_control: MUT-PROFILE-AUTH-01
   expected_falsification: A non-admin proposal, update commit or removal commit for the group profile component is authorized.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
@@ -11086,6 +11284,7 @@ properties:
   expected_falsification: A local UI duration cap invalidates received retention state or the component forces deletion before
     protocol retention rules allow it.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
@@ -11124,6 +11323,7 @@ properties:
   negative_control: MUT-RETENTION-AUTH-01
   expected_falsification: A non-admin proposal, update commit or removal commit for the message-retention component is authorized.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice over 12 recorded event branches; MLS encodings, cryptography, transports,
@@ -11166,6 +11366,7 @@ properties:
   expected_falsification: A client includes the retired component in a new group, adds it to an existing required list, or
     proposes or commits a replacement update.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
@@ -11215,6 +11416,7 @@ properties:
   expected_falsification: A requiring-group member drops support, a supporting client skips commit or member-role validation,
     or a new artifact advertises the retired send/fanout roles.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
@@ -11256,6 +11458,7 @@ properties:
   expected_falsification: A client commits component removal without its user requesting it, or the permitted after-removal
     support changes are rejected.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
@@ -11300,6 +11503,7 @@ properties:
   expected_falsification: Inviting a member or joining a group missing a required role capability succeeds, or advertising
     an additional role grants permission or makes it required.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
@@ -11339,6 +11543,7 @@ properties:
   expected_falsification: A non-admin proposal, update commit or removal commit for the retired agent text stream component
     is authorized.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
@@ -11375,6 +11580,7 @@ properties:
   expected_falsification: Component removal is accepted while the resulting state still lists the component as required, or
     permitted same-Commit removal is rejected.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
@@ -11419,6 +11625,7 @@ properties:
   expected_falsification: A nostr_group_id is not generated from secure randomness or is derived from a forbidden account,
     member, key, MLS id, KeyPackage id, message id or relay URL input.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
@@ -11453,6 +11660,7 @@ properties:
   negative_control: MUT-ROUTE-UPDATE-01
   expected_falsification: A valid routing update changing only nostr_group_id, only relays, or both is rejected.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
@@ -11489,6 +11697,7 @@ properties:
   expected_falsification: A routing-rotation commit is published only to the new address instead of the prior epoch delivery
     address.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
@@ -11528,6 +11737,7 @@ properties:
   expected_falsification: A prior routing address is dropped from acceptance/fetching or multi-id mapping while an epoch using
     it remains in the commit or app-payload retained window.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
@@ -11566,6 +11776,7 @@ properties:
   expected_falsification: v1 routing state is accepted with a number of current nostr_group_id values other than one, or future
     multi-id support is forbidden.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
@@ -11604,6 +11815,7 @@ properties:
   expected_falsification: A client rewrites relay URL bytes while applying signed group state, or a proposing producer does
     not normalize.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
@@ -11642,6 +11854,7 @@ properties:
   negative_control: MUT-ROUTE-AUTH-01
   expected_falsification: A non-admin routing proposal, update commit or removal commit is authorized.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
@@ -11679,6 +11892,7 @@ properties:
   negative_control: MUT-ROUTE-REMOVAL-01
   expected_falsification: The routing component is removed from a group that still routes over Nostr.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
@@ -11728,6 +11942,7 @@ properties:
   expected_falsification: ReInit omits 0x8004 or reuses G_old's nostr_group_id, relays are dropped without admin update, or
     traffic continues on G_old after Reinitialized.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; MLS encodings, cryptography, transports, storage and UI presentation
@@ -11763,6 +11978,7 @@ properties:
   expected_falsification: A kind-9 media message with multiple imeta tags is rejected or a non-kind-9 message is treated as
     a media message.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; AEAD, key derivation, hash computations, Blossom transport, MLS
@@ -11798,6 +12014,7 @@ properties:
   negative_control: MUT-EM-LOCATOR-HASH-01
   expected_falsification: An encoded locator URL content hash that does not match ciphertext_sha256 is not detected as a mismatch.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; AEAD, key derivation, hash computations, Blossom transport, MLS
@@ -11837,6 +12054,7 @@ properties:
   expected_falsification: media_secret is transmitted or exposed, a file_key is logged, exposed or sent outside own-account
     history bundles, or media_secret is exported.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; AEAD, key derivation, hash computations, Blossom transport, MLS
@@ -11875,6 +12093,7 @@ properties:
   expected_falsification: An encryption operation uses a non-fresh, non-uniform, wrong-length or reused nonce and is judged
     compliant.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; AEAD, key derivation, hash computations, Blossom transport, MLS
@@ -11917,6 +12136,7 @@ properties:
   expected_falsification: A malformed, locator-failing, missing-field or duplicate-field reference is accepted, or rejection
     drops the carrying payload, caption or other attachment.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; AEAD, key derivation, hash computations, Blossom transport, MLS
@@ -11956,6 +12176,7 @@ properties:
   expected_falsification: An availability failure or out-of-policy or unsupported locator invalidates the reference or drops
     the carrying payload or containing message, or a usable attachment is marked unavailable.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; AEAD, key derivation, hash computations, Blossom transport, MLS
@@ -11994,6 +12215,7 @@ properties:
   expected_falsification: A repeated readability-deciding single tag is accepted as readable, a repeated optional tag is not
     ignored, or a repeated kind-9 turn or phase makes the message unreadable.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12031,6 +12253,7 @@ properties:
   expected_falsification: A disallowed e-tag is sent, or a receiver reads such an e as a thread parent, reply or edit target
     instead of reading the item as usual.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12073,6 +12296,7 @@ properties:
   expected_falsification: A closed item cannot reopen, an expired-item resend is not treated as a new item, or items are merged
     by item_id.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12110,6 +12334,7 @@ properties:
   negative_control: MUT-AGENTS-ITEM-SHAPE-01
   expected_falsification: A missing required field is accepted or duplicate question ids within one item are accepted.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12146,6 +12371,7 @@ properties:
   expected_falsification: A client depends on provisional cut markers, drops or hides an item because of them, or reports
     shortening without the marker.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12191,6 +12417,7 @@ properties:
   expected_falsification: A client grants or denies on the strength of rights or a session item, or does not permit marking
     a session-item sender as an agent.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12233,6 +12460,7 @@ properties:
   expected_falsification: A failing kind 1009 is accepted or changes the item, or an unreadable first event is counted as
     a nonzero version.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12270,6 +12498,7 @@ properties:
   expected_falsification: The current version is not the highest accepted v or an unreadable first event is treated as having
     a nonzero version.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12309,6 +12538,7 @@ properties:
   expected_falsification: An otherwise readable edit is dropped because its target is missing or is not applied when the target
     arrives within retention.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12345,6 +12575,7 @@ properties:
   negative_control: MUT-AGENTS-VERSION-AUTHOR-01
   expected_falsification: A version from a different author changes or replaces a row built from another author's versions.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12381,6 +12612,7 @@ properties:
   expected_falsification: An unknown action is refused as invalid or treated as unreadable, a known action with invalid fields
     is accepted, or an unreadable request is not settled.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12421,6 +12653,7 @@ properties:
   expected_falsification: A non-agent or non-naming event settles a request, or a multi-settles event fails to settle the
     requests it names.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12461,6 +12694,7 @@ properties:
   expected_falsification: An unknown reason is rejected or its content hidden, an unknown body member breaks the item, or
     an app payload is rejected for an unknown, unreadable or retired shape.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12499,6 +12733,7 @@ properties:
   expected_falsification: A still-waiting approval changes subject, choice ids or effects and continues as the same approval,
     or a different action is not a new approval item.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12534,6 +12769,7 @@ properties:
   expected_falsification: A request from an unlisted agent is not refused as not_allowed, or a listed agent or human request
     is refused.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12573,6 +12809,7 @@ properties:
   expected_falsification: A stand-in is sent without the warning too_large shape or kept fields, or a receiver rejects an
     otherwise valid event for its size.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice; JSON parsing, byte encodings, MLS authentication, clocks, hash-based
@@ -12610,6 +12847,7 @@ properties:
   expected_falsification: An unverified event's fields are treated as authenticated metadata or used as trusted routing, replay,
     telemetry or KeyPackage evidence.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -12649,6 +12887,7 @@ properties:
   expected_falsification: The e tag is treated as proof or KeyPackage evidence is trusted without fetching and verifying the
     referenced kind 30443 event.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -12686,6 +12925,7 @@ properties:
   negative_control: MUT-NOSTR-RELAY-URL-01
   expected_falsification: A local policy decision rewrites or does not preserve signed group state, or a refusal is not honored.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -12729,6 +12969,7 @@ properties:
   expected_falsification: An ephemeral key that is reused, equal to the sender account identity, not fresh or not signed by
     its matching key is judged compliant.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -12766,6 +13007,7 @@ properties:
   expected_falsification: A label/context pair is permitted for another usage or marked reused outside the kind 445 outer
     layer.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -12803,6 +13045,7 @@ properties:
   negative_control: MUT-NOSTR-GROUP-MSG-NONCE-01
   expected_falsification: A non-12-byte, non-independent or non-CSPRNG-uniform nonce is judged compliant.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -12843,6 +13086,7 @@ properties:
   expected_falsification: Decryption is permitted without id/signature verification, or account identity is inferred from
     the signature instead of the MLS message.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -12879,6 +13123,7 @@ properties:
   negative_control: MUT-NOSTR-GROUP-MSG-EVIDENCE-01
   expected_falsification: Transport evidence or transport-only metadata chooses group state.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -12924,6 +13169,7 @@ properties:
   expected_falsification: The candidate set is widened by transport evidence, trial decryption chooses the branch, or a staged
     trial applies inbound while pending.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -12967,6 +13213,7 @@ properties:
   expected_falsification: A resource-refused event is recorded as terminally seen or removed from later eligibility, or a
     deferred event fails to require retry after a candidate change.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13019,6 +13266,7 @@ properties:
   expected_falsification: A resource-refused range is marked synchronized, recovery does not refetch after capacity, refused
     events block valid input or choose state, or a budget decision makes input valid or changes candidates.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13058,6 +13306,7 @@ properties:
   negative_control: MUT-NOSTR-EXPIRATION-01
   expected_falsification: The expiration tag invalidates a message or is used for validity, ordering or branch selection.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13099,6 +13348,7 @@ properties:
   expected_falsification: A recipient's inbox set is ignored, a hint is treated as authenticated metadata or invalidates an
     event, or the hint changes the publication target rules.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13136,6 +13386,7 @@ properties:
   expected_falsification: Inline delivery covering other members is prohibited, or a non-single KeyPackage pointer is accepted
     as valid.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13177,6 +13428,7 @@ properties:
   expected_falsification: A kind 461 sibling Welcome is used for an Epoch-1 ReInit offer or an Epoch-1 ReInit Welcome travels
     on an invalid route.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13214,6 +13466,7 @@ properties:
   negative_control: MUT-NOSTR-WELCOME-REINIT-CONSUME-01
   expected_falsification: An Epoch-1 ReInit Welcome consumes a private kind 460 sibling or published kind 30443 KeyPackage.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13253,6 +13506,7 @@ properties:
   expected_falsification: A malformed relays tag is accepted, the tag is treated as authoritative, or it is not superseded
     by MLS GroupInfo.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13292,6 +13546,7 @@ properties:
   negative_control: MUT-NOSTR-KIND444-SEAL-01
   expected_falsification: A Welcome is processed despite a rumor sig, unverified seal, non-empty seal tags or pubkey mismatch.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13328,6 +13583,7 @@ properties:
   expected_falsification: A Welcome not addressed to the receiver's own account identity is accepted, or an addressed Welcome
     is rejected.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13369,6 +13625,7 @@ properties:
   expected_falsification: A non-target delivery is joined through, a non-addressed device leaves KeyPackages touched or treats
     it as a failed join, or it blocks own delivery.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13407,6 +13664,7 @@ properties:
   expected_falsification: A guard-violating Welcome is accepted, or a refused Welcome does not leave the offer and private
     keys intact.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13446,6 +13704,7 @@ properties:
   expected_falsification: A pairing rumor with a foreign signer or pubkey is not dropped, a non-pairing rumor is treated as
     pairing, or pairing rumors are not accepted when both match own account.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13485,6 +13744,7 @@ properties:
   expected_falsification: Peeling is permitted before complete event shape validation, or a checklist requires an inner decoded
     field before the parser recovers it.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13530,6 +13790,7 @@ properties:
   expected_falsification: A shape violating its owning rules is peeled, or a pairing wrap is dropped as unsupported or not
     kept.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13570,6 +13831,7 @@ properties:
   expected_falsification: The Nostr event id is used as the dedup id, dedup is not over the recovered MLS message id, or dedup
     happens after applying state.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13606,6 +13868,7 @@ properties:
   negative_control: MUT-NOSTR-ORDER-EVIDENCE-01
   expected_falsification: A relay timestamp, arrival order or subscription order chooses group state.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr transport envelope authentication/tag trust/relay URL,
@@ -13646,6 +13909,7 @@ properties:
   expected_falsification: A KeyPackage event is accepted without the required content framing, owner authorship or Nostr signature,
     or private init_key is published.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -13685,6 +13949,7 @@ properties:
   expected_falsification: The client tag affects KeyPackage validity, selection or group state, or invalid/multiple tags are
     treated as present.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -13726,6 +13991,7 @@ properties:
   expected_falsification: A tag missing a required component id is accepted, or the transport tag replaces decoded LeafNode
     support/proof validation.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -13766,6 +14032,7 @@ properties:
   expected_falsification: An older, invalid, different-slot or higher-tie-break-id event replaces the kept newest valid slot
     event.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -13809,6 +14076,7 @@ properties:
   expected_falsification: An unrelated second random d is generated, d_primary is derived from identity material, or canonical/derived
     slot usage is missing.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -13848,6 +14116,7 @@ properties:
   expected_falsification: Unrelated slots are not cleaned up, canonical publishing is abandoned, unrelated slots are deduplicated
     instead of treated separately, or a device joins through more than one Welcome.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -13890,6 +14159,7 @@ properties:
   expected_falsification: Candidates are ordered without hex-decoding the i tag, when not equivalent or not cutting, or a
     fresh candidate is removed.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -13933,6 +14203,7 @@ properties:
     policy, a kind 442 delivery omits the target wrap key/ref, a legacy delivery omits relays, or a sibling 0x8014 delivery
     is downgraded.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -13971,6 +14242,7 @@ properties:
   expected_falsification: A decoding/padding/payload failure is not rejected, mutates candidate K, or an unmatched trial decapsulation
     is not silently ignored as non-target.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -14016,6 +14288,7 @@ properties:
     restart, completion is misjudged, a routing rotation rewrites the obligation, or later fanout alters publish lifecycle/apply
     state.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -14056,6 +14329,7 @@ properties:
   expected_falsification: A non-accepting response acknowledges publication, an exact valid returned event is not acknowledged,
     or REQ-without-event is treated as evidence publication failed.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -14099,6 +14373,7 @@ properties:
   expected_falsification: A valid 0x8014 KeyPackage is not delivered as kind 442 with wrap_pk/key_package_ref and no relays,
     or is downgraded to kind 444.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -14141,6 +14416,7 @@ properties:
   expected_falsification: An invalid 0x8014 shape silently falls back to kind 444, a kind 30443 candidate or kind 463 offer
     is accepted, or primary_creator omits the leaf or mixes Remove.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -14181,6 +14457,7 @@ properties:
   expected_falsification: An older pre-0x8014 candidate is selected when a newer valid 0x8014 candidate was observed in the
     same slot, or multiple-relay queries are prohibited.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -14226,6 +14503,7 @@ properties:
   expected_falsification: Legacy kind 444 is used outside default transitional policy or for non-omitting/target-broader delivery,
     a sibling 0x8014 delivery is downgraded, or strict policy fails to exclude/hold.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -14268,6 +14546,7 @@ properties:
   expected_falsification: A default 0x8014-capable receiver rejects kind 442 or legacy kind 444, strict refusal is not confined
     to the legacy delivery leaving KeyPackages untouched, or pairing gift wraps are rejected.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -14307,6 +14586,7 @@ properties:
   expected_falsification: A candidate covered by a held valid kind 5 deletion request is selected, or kind 5 requests are
     not fetched with KeyPackages.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -14349,6 +14629,7 @@ properties:
   expected_falsification: 'A kind 445 subscription uses an unmatched #h filter, fetches from no routing-state relay, requires
     every relay, or lets the filter replace signature/tag validation.'
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit
@@ -14392,6 +14673,7 @@ properties:
   expected_falsification: Above the threshold any KeyPackage lacking 0xf2e1 does not stay inline, or every KeyPackage advertising
     0xf2e1 does not use the external ratchet tree.
   checker: apalache
+  evidence_qualifier: decision-table
   bounds_and_abstraction:
     constants: {}
     soundness_note: Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit

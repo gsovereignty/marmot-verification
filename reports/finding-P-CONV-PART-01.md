@@ -1,7 +1,7 @@
 # Finding P-CONV-PART-01 — pass partitioning changes the quiescent canonical branch
 
 Date: 2026-12-31 (UTC). Normative pin: `spec-source/` at
-`2f213a42850c67d60b730e7b6a6c2161bdc13956`.
+`2f213a42850c67d60b731e7b6a6c2161bdc13956`.
 Property: `P-CONV-PART-01` (falsified model result; tension for upstream review,
 not a confirmed upstream defect). Model: `protocol/convergence.qnt`, property
 module `properties/convergence_properties.qnt`.

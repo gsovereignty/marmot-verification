@@ -39,7 +39,7 @@ Obligation summary: total 20; verified: 20.
 
 ### P-ADMIN-GATE-01 — Admin gating for standalone proposals, non-component operations, same-account exceptions and SelfRemove
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/component_rules.qnt`; property module: `properties/component_rules_properties.qnt`; predicate: `P_ADMIN_GATE_01`.
 - Formal statement: Only an active admin MAY send a standalone admin policy update proposal; non-component invite, remove-other, required-component, required-capability and reinit operations require an active admin to commit; when the candidate parent requires account-devices a member MAY commit an Add of its own account and a Remove of another current leaf of its own account; a non-admin member MAY self-remove; a SelfRemove proposal from a source-epoch active admin is invalid; any remaining authorized member MAY commit a SelfRemove proposal, but not the leaving member (admin-policy-v1.md L84/1, L100/5, L110-L113/1, L129/2, L130/8, L133/3).
@@ -55,7 +55,7 @@ Obligation summary: total 20; verified: 20.
 
 ### P-ADMIN-REMOVE-01 — Admin-policy permanence, removal invalidity, local deletion, terminal disband and frozen-group elevation
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/component_rules.qnt`; property module: `properties/component_rules_properties.qnt`; predicate: `P_ADMIN_REMOVE_01`.
 - Formal statement: The admin-policy component remains present and required for the lifetime of a Marmot group; an AppDataUpdate remove targeting it is invalid; deleting or abandoning a local group is not a component removal and does not require a group-state commit; a terminal disband Commit's resulting admin list contains exactly the authenticated committer's account so the mechanical state still satisfies the nonempty-admin and admin/leaf invariants; local or out-of-band policy MUST NOT elevate another account inside a frozen group (admin-policy-v1.md L147-L148/1, L148-L149/4, L149-L150/5, L154-L157/2, L161-L163/3).
@@ -70,7 +70,7 @@ Obligation summary: total 20; verified: 20.
 
 ### P-ADMIN-SELFREMOVE-01 — SelfRemove never triggers coupling and an active-admin sender makes the proposal invalid
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/component_rules.qnt`; property module: `properties/component_rules_properties.qnt`; predicate: `P_ADMIN_SELFREMOVE_01`.
 - Formal statement: SelfRemove never triggers the coupling rule: a SelfRemove proposal whose sender is still an active admin is invalid at the sender check, the admin-policy update removing a departing admin lands in an earlier commit, and the account is no longer listed in admins by the time its SelfRemove commits (admin-policy-v1.md L43-L46/3).
@@ -81,7 +81,7 @@ Obligation summary: total 20; verified: 20.
 
 ### P-ADMIN-STATE-01 — Admin-policy state and commit validity across component membership, dictionary and member leaf coupling
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/component_rules.qnt`; property module: `properties/component_rules_properties.qnt`; predicate: `P_ADMIN_STATE_01`.
 - Formal statement: An admin-policy state listing an account with no member leaf is invalid in the resulting epoch; a commit whose resulting epoch lists an admin key with no member leaf is invalid; a Commit omitting 0x8003 from resulting app_components, removing the dictionary entry, or removing a listed account's last member leaf without updating this component is invalid whether or not it re-serializes this component's bytes (admin-policy-v1.md L38-L39/2, L72-L73/1, L78-L80/2).
@@ -94,7 +94,7 @@ Obligation summary: total 20; verified: 20.
 
 ### P-ADMIN-WELCOME-01 — Welcome inviter authorization by active admin or own-account exception and admin-policy presence
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/component_rules.qnt`; property module: `properties/component_rules_properties.qnt`; predicate: `P_ADMIN_WELCOME_01`.
 - Formal statement: The receiver identifies the inviter from the GroupInfo signer leaf and rejects the Welcome unless that leaf's account identity is an active admin in the joined group state, or is the receiver's own account identity in a joined state that requires marmot.group.account-devices.v1; if the admin-policy component is absent no member is authorized to add, so the receiver rejects the Welcome (admin-policy-v1.md L119-L122/6, L122-L123/7).
@@ -106,7 +106,7 @@ Obligation summary: total 20; verified: 20.
 
 ### P-AUTHZ-AUTH-01 — Parent-relative authorization, source-epoch admin and SelfRemove checks
 
-- Status: `active`; claimed evidence class: `proved-under-assumptions`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `proved-over-unlinked-model`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/authz.qnt`; property module: `properties/authz_properties.qnt`; predicate: `P_AUTHZ_AUTH_01`.
 - Formal statement: Every validated commit (accepted, retained candidate or losing candidate) satisfied, against its recorded candidate parent: committer leaf ownership; admin gating of privileged kinds and of admin-policy updates; the SelfRemove shape; the 0x800d requirement and leaf ownership for same-account removal; the 0x800c requirement, inline shape and sole-admin result for disband; and at most one commit is applied per source epoch.
@@ -123,7 +123,7 @@ Obligation summary: total 20; verified: 20.
 
 ### P-AUTHZ-COUPLE-01 — Admin set stays coupled to member leaves; removing an admin account needs a policy update
 
-- Status: `active`; claimed evidence class: `proved-under-assumptions`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `proved-over-unlinked-model`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/authz.qnt`; property module: `properties/authz_properties.qnt`; predicate: `P_AUTHZ_COUPLE_01`.
 - Formal statement: The admin list is never empty and every admin has a member leaf; a commit without an admin-policy update carries the parent admin set forward unchanged; a Remove of a listed admin account without an admin-policy update is rejected (admin-policy-v1.md L65-66, L79-83).
@@ -135,8 +135,8 @@ Obligation summary: total 20; verified: 20.
 
 ## Models
 
-- `protocol/authz.qnt` — properties: P-AUTHZ-AUTH-01, P-AUTHZ-COUPLE-01; evidence classes: proved-under-assumptions; model review: UNREVIEWED
-- `protocol/component_rules.qnt` — properties: P-ADMIN-GATE-01, P-ADMIN-REMOVE-01, P-ADMIN-SELFREMOVE-01, P-ADMIN-STATE-01, P-ADMIN-WELCOME-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/authz.qnt` — properties: P-AUTHZ-AUTH-01, P-AUTHZ-COUPLE-01; evidence classes: proved-over-unlinked-model; model review: UNREVIEWED
+- `protocol/component_rules.qnt` — properties: P-ADMIN-GATE-01, P-ADMIN-REMOVE-01, P-ADMIN-SELFREMOVE-01, P-ADMIN-STATE-01, P-ADMIN-WELCOME-01; evidence classes: decision-table-check; model review: UNREVIEWED
 
 ## Claims and security claims
 

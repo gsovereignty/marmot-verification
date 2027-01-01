@@ -45,7 +45,7 @@ AGGREGATE_CHECK_IDS = [
     "CHECK-CODEC-VECTORS",
     "CHECK-CONFORMANCE-MODEL-REPLAY",
     "CHECK-INVARIANTS",
-    "CHECK-MDK-ADAPTER",
+    "CHECK-RULE-PORT-ADAPTER",
     "CHECK-MODEL-TYPECHECK",
     "CHECK-MUTATION-GATE",
     "CHECK-ORACLE-KAT",
@@ -1696,8 +1696,8 @@ def _validate_evidence_class_claims(bundle: Path, manifests: dict, errors: list,
             errors.append(f"CHECK-BOUNDED-MODELCHECK: result row {pid} is not a simulation-backed property")
     for pid in lean_rows:
         p = props.get(pid)
-        if p is None or ec.claimed_evidence_class(p) != "proved-under-assumptions":
-            errors.append(f"CHECK-LEAN-PROOFS: result row {pid} is not a proved-under-assumptions property")
+        if p is None or ec.base_evidence_class(p) != "proved-under-assumptions":
+            errors.append(f"CHECK-LEAN-PROOFS: result row {pid} is not a Lean proof property")
     for pid in live_rows:
         p = props.get(pid)
         if p is None or ec.claimed_evidence_class(p) != "model-checked-liveness":
@@ -1765,32 +1765,46 @@ def _validate_report_evidence_claims(rep: dict, info: dict, errors: list):
     else:
         bullets = cs.get("bullets") or []
         seen_cs = set()
+        computed_sat, computed_unsat = [], []
         for b in bullets:
             if not isinstance(b, dict):
                 errors.append("report core_safety bullet invalid")
                 continue
             b_id = b.get("id")
             seen_cs.add(b_id)
-            if b.get("status") != "satisfied":
-                errors.append(f"report core safety bullet {b_id}: status {b.get('status')} != satisfied")
+            # The recorded status must be the truth: satisfied exactly when every
+            # bound property is active, passed and effectively proved, and every
+            # supporting theorem is proved. An unsatisfied bullet is reported, not
+            # hidden; it is an open core-safety obligation, not a validation error.
+            computed_ok = bool(b.get("properties"))
             for pr in b.get("properties") or []:
                 pid = pr.get("property_id")
                 row = info.get(pid)
                 if (row is None or row["effective"] != "proved-under-assumptions"
                         or row["status"] != "active" or row["outcome"] != "passed"):
-                    errors.append(f"report core safety bullet {b_id}: property {pid} is not active/passed/proved-under-assumptions")
+                    computed_ok = False
+                if row is not None and pr.get("effective_evidence_class") not in (None, row["effective"]):
+                    errors.append(f"report core safety bullet {b_id}: property {pid} effective class "
+                                  f"{pr.get('effective_evidence_class')!r} != computed {row['effective']!r}")
             for st in b.get("supporting_theorems") or []:
                 if (not st.get("proved") or st.get("outcome") != "passed"
                         or st.get("kernel_check") != "passed"):
-                    errors.append(f"report core safety bullet {b_id}: supporting theorem {st.get('theorem')} not proved")
+                    computed_ok = False
+            want = "satisfied" if computed_ok else "not_satisfied"
+            if b.get("status") != want:
+                errors.append(f"report core safety bullet {b_id}: status {b.get('status')} != computed {want}")
+            if computed_ok:
+                computed_sat.append(b_id)
+            else:
+                computed_unsat.append(b_id)
         expected_ids = set(core_safety.REQUIRED_CORE_IDS)
         if seen_cs != expected_ids:
             errors.append(f"report core safety bullet ids mismatch: missing={sorted(expected_ids - seen_cs)} extra={sorted(seen_cs - expected_ids)}")
         summ = cs.get("summary") or {}
         if (summ.get("total") != len(expected_ids)
-                or summ.get("satisfied") != len(expected_ids)
-                or summ.get("unsatisfied_ids")):
-            errors.append("report core safety summary does not record all required bullets satisfied")
+                or summ.get("satisfied") != len(computed_sat)
+                or sorted(summ.get("unsatisfied_ids") or []) != sorted(x for x in computed_unsat if x is not None)):
+            errors.append("report core safety summary does not match the computed bullet statuses")
 
 
 def _validate_report_security_claims(root: Path, bundle: Path, rep: dict, manifests: dict, errors: list):
@@ -3113,7 +3127,7 @@ def run_tamper_tests(root: Path = ROOT):
                             "formal_predicate": p.get("formal_predicate"), "bound": {},
                             "wall_time": "elapsed: 0.1s",
                         }
-                        if ec.claimed_evidence_class(p) == "proved-under-assumptions":
+                        if ec.base_evidence_class(p) == "proved-under-assumptions":
                             meta = lean_meta[pid]
                             lean_rows[pid] = {
                                 "property_id": pid, "theorem": meta.get("theorem"),
@@ -3282,8 +3296,12 @@ def run_tamper_tests(root: Path = ROOT):
             cs_doc = core_safety.load_doc(root)
             cs_bullets = []
             for rec in cs_doc.get("core_safety") or []:
+                _cs_ok = bool(rec.get("property_ids")) and all(
+                    clean_info[pid]["effective"] == "proved-under-assumptions"
+                    and clean_info[pid]["status"] == "active" and clean_info[pid]["outcome"] == "passed"
+                    for pid in rec.get("property_ids") or [])
                 cs_bullets.append({
-                    "id": rec.get("id"), "status": "satisfied",
+                    "id": rec.get("id"), "status": "satisfied" if _cs_ok else "not_satisfied",
                     "properties": [{"property_id": pid,
                                     "effective_evidence_class": clean_info[pid]["effective"],
                                     "outcome": clean_info[pid]["outcome"]}
@@ -3307,8 +3325,10 @@ def run_tamper_tests(root: Path = ROOT):
                 "summary": {"counted_assurance_claims": ["C-SELFTEST"]},
                 "core_safety": {
                     "bullets": cs_bullets,
-                    "summary": {"total": len(cs_bullets), "satisfied": len(cs_bullets),
-                                "unsatisfied_ids": []},
+                    "summary": {"total": len(cs_bullets),
+                                "satisfied": sum(1 for x in cs_bullets if x["status"] == "satisfied"),
+                                "unsatisfied_ids": sorted(x["id"] for x in cs_bullets
+                                                          if x["status"] != "satisfied")},
                 },
             }
             rep_ok = []
@@ -3323,7 +3343,8 @@ def run_tamper_tests(root: Path = ROOT):
             e_claim = []
             _validate_report_evidence_claims(bad_claim, clean_info, e_claim)
             bad_cs = _copy.deepcopy(rep)
-            bad_cs["core_safety"]["bullets"][0]["status"] = "not_satisfied"
+            bad_cs["core_safety"]["bullets"][0]["status"] = (
+                "satisfied" if bad_cs["core_safety"]["bullets"][0]["status"] != "satisfied" else "not_satisfied")
             e_cs = []
             _validate_report_evidence_claims(bad_cs, clean_info, e_cs)
             record("report assurance/core-safety overclaim rejected",

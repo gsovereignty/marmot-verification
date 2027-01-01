@@ -26,7 +26,7 @@ Obligation summary: total 7; out-of-scope: 1, tested: 1, verified: 5.
 
 ### P-RETENTION-AUTH-01 — Message-retention update proposal, commit and removal authorization
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/group_component_policies.qnt`; property module: `properties/group_component_policies_properties.qnt`; predicate: `P_RETENTION_AUTH_01`.
 - Formal statement: Only an active admin MAY send a standalone message-retention update proposal; only an active admin MAY commit a message-retention update; only an active admin MAY commit removal of this component (message-retention-v1.md L68/1, L70/2, L77/1).
@@ -39,7 +39,7 @@ Obligation summary: total 7; out-of-scope: 1, tested: 1, verified: 5.
 
 ### P-RETENTION-VALIDATION-01 — Message-retention local-cap independence and no premature protocol-data deletion
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/group_component_policies.qnt`; property module: `properties/group_component_policies_properties.qnt`; predicate: `P_RETENTION_VALIDATION_01`.
 - Formal statement: A local application duration cap is not signed group state and MUST NOT invalidate otherwise-valid retention state received from the group; the component governs application plaintext retention and MUST NOT force deletion of MLS state, retained anchors, pending message records, publish obligations or other protocol data before protocol retention rules allow it (message-retention-v1.md L59-L60/1.2, L62-L64/2).
@@ -51,7 +51,7 @@ Obligation summary: total 7; out-of-scope: 1, tested: 1, verified: 5.
 
 ## Models
 
-- `protocol/group_component_policies.qnt` — properties: P-RETENTION-AUTH-01, P-RETENTION-VALIDATION-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/group_component_policies.qnt` — properties: P-RETENTION-AUTH-01, P-RETENTION-VALIDATION-01; evidence classes: decision-table-check; model review: UNREVIEWED
 
 ## Claims and security claims
 

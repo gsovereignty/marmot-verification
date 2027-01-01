@@ -27,7 +27,7 @@ Obligation summary: total 8; out-of-scope: 1, tested: 1, verified: 6.
 
 ### P-AUTHZ-AUTH-01 — Parent-relative authorization, source-epoch admin and SelfRemove checks
 
-- Status: `active`; claimed evidence class: `proved-under-assumptions`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `proved-over-unlinked-model`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/authz.qnt`; property module: `properties/authz_properties.qnt`; predicate: `P_AUTHZ_AUTH_01`.
 - Formal statement: Every validated commit (accepted, retained candidate or losing candidate) satisfied, against its recorded candidate parent: committer leaf ownership; admin gating of privileged kinds and of admin-policy updates; the SelfRemove shape; the 0x800d requirement and leaf ownership for same-account removal; the 0x800c requirement, inline shape and sole-admin result for disband; and at most one commit is applied per source epoch.
@@ -44,7 +44,7 @@ Obligation summary: total 8; out-of-scope: 1, tested: 1, verified: 6.
 
 ### P-AUTHZ-COUPLE-01 — Admin set stays coupled to member leaves; removing an admin account needs a policy update
 
-- Status: `active`; claimed evidence class: `proved-under-assumptions`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `proved-over-unlinked-model`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/authz.qnt`; property module: `properties/authz_properties.qnt`; predicate: `P_AUTHZ_COUPLE_01`.
 - Formal statement: The admin list is never empty and every admin has a member leaf; a commit without an admin-policy update carries the parent admin set forward unchanged; a Remove of a listed admin account without an admin-policy update is rejected (admin-policy-v1.md L65-66, L79-83).
@@ -69,7 +69,7 @@ Obligation summary: total 8; out-of-scope: 1, tested: 1, verified: 6.
 
 ### P-LIFE-COMPONENT-01 — Lifecycle component predating omission, enablement commit validity and removal invalidity
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/component_rules.qnt`; property module: `properties/component_rules_properties.qnt`; predicate: `P_LIFE_COMPONENT_01`.
 - Formal statement: A group predating the lifecycle component MAY omit it and MAY omit 0x800c from its required app_components list and remains valid; an active admin MAY enable disbanding in one Commit that adds active state if absent and adds 0x800c to the required list, valid only when every resulting member leaf advertises 0x800c; an AppDataUpdate remove targeting it is invalid (group-lifecycle-v1.md L39-L40/1,/1.2, L43/2, L119-L120/1).
@@ -83,8 +83,8 @@ Obligation summary: total 8; out-of-scope: 1, tested: 1, verified: 6.
 
 ## Models
 
-- `protocol/authz.qnt` — properties: P-AUTHZ-AUTH-01, P-AUTHZ-COUPLE-01; evidence classes: proved-under-assumptions; model review: UNREVIEWED
-- `protocol/component_rules.qnt` — properties: P-LIFE-COMPONENT-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/authz.qnt` — properties: P-AUTHZ-AUTH-01, P-AUTHZ-COUPLE-01; evidence classes: proved-over-unlinked-model; model review: UNREVIEWED
+- `protocol/component_rules.qnt` — properties: P-LIFE-COMPONENT-01; evidence classes: decision-table-check; model review: UNREVIEWED
 - `protocol/components.qnt` — properties: P-COMP-DET-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
 
 ## Claims and security claims

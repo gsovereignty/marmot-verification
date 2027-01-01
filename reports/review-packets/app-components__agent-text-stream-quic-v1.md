@@ -50,7 +50,7 @@ Obligation summary: total 31; out-of-scope: 10, tested: 2, verified: 19.
 
 ### P-ATS-AUTH-01 — Retired agent text stream proposal, commit and removal authorization
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/agent_text_stream.qnt`; property module: `properties/agent_text_stream_properties.qnt`; predicate: `P_ATS_AUTH_01`.
 - Formal statement: Only an active admin MAY send a standalone agent text stream QUIC update proposal; only an active admin MAY commit an update; only an active admin MAY commit removal of this component (agent-text-stream-quic-v1.md L179/1, L181/2, L188/1).
@@ -63,7 +63,7 @@ Obligation summary: total 31; out-of-scope: 10, tested: 2, verified: 19.
 
 ### P-ATS-REMOVAL-01 — Retired agent text stream user-requested single-Commit removal and post-removal support
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/agent_text_stream.qnt`; property module: `properties/agent_text_stream_properties.qnt`; predicate: `P_ATS_REMOVAL_01`.
 - Formal statement: An active admin MAY stop requiring the component and remove its state in one Commit; a client MUST NOT commit this removal unless its user asks it to; after removal members MAY stop advertising support and the group can add members that do not support it (agent-text-stream-quic-v1.md L66-L67/1, L67/2, L69-L71/3).
@@ -76,7 +76,7 @@ Obligation summary: total 31; out-of-scope: 10, tested: 2, verified: 19.
 
 ### P-ATS-REMOVAL-COMMIT-01 — Retired agent text stream same-Commit removal validity
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/agent_text_stream.qnt`; property module: `properties/agent_text_stream_properties.qnt`; predicate: `P_ATS_REMOVAL_COMMIT_01`.
 - Formal statement: This component MAY be removed in the same authorized Commit that removes it from resulting GroupContext app_components; it is invalid if the resulting state still lists it as required (agent-text-stream-quic-v1.md L190-L191/2).
@@ -87,7 +87,7 @@ Obligation summary: total 31; out-of-scope: 10, tested: 2, verified: 19.
 
 ### P-ATS-RETIREMENT-01 — Retired agent text stream component send prohibitions
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/agent_text_stream.qnt`; property module: `properties/agent_text_stream_properties.qnt`; predicate: `P_ATS_RETIREMENT_01`.
 - Formal statement: New groups MUST NOT include the retired 0x8006 component; a client MUST NOT include it in a new group; it MUST NOT add it to an existing group's required app_components; and it MUST NOT propose or commit an update that replaces this component's state (agent-text-stream-quic-v1.md L10/1, L23/1, L23-L24/2, L23-L24/2.2).
@@ -101,7 +101,7 @@ Obligation summary: total 31; out-of-scope: 10, tested: 2, verified: 19.
 
 ### P-ATS-ROLES-01 — Retired agent text stream required, invite and join role capabilities
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/agent_text_stream.qnt`; property module: `properties/agent_text_stream_properties.qnt`; predicate: `P_ATS_ROLES_01`.
 - Formal statement: required_member_roles is the set of role capabilities every current member MUST advertise; a client MUST NOT invite a member whose KeyPackage does not advertise every required role; a joiner not supporting every required role MUST NOT join; a member MAY advertise additional role capabilities not in allowed_member_roles without granting permission to exercise them or making them required (agent-text-stream-quic-v1.md L124/1, L127-L128/2, L129/3, L132-L134/4).
@@ -115,7 +115,7 @@ Obligation summary: total 31; out-of-scope: 10, tested: 2, verified: 19.
 
 ### P-ATS-SUPPORT-01 — Retired agent text stream continued support, validation and role retirement
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/agent_text_stream.qnt`; property module: `properties/agent_text_stream_properties.qnt`; predicate: `P_ATS_SUPPORT_01`.
 - Formal statement: A client SHOULD keep advertising support for the component and receive role in its KeyPackages and leaves; a client advertising support MUST validate its state on every Commit including the member role check; a client MUST keep supporting the component while a member of a requiring group; and a client SHOULD stop advertising the retired send and fanout roles in new KeyPackages and its next replacement LeafNode (agent-text-stream-quic-v1.md L49-L50/1, L51-L52/2, L55-L56/3, L58-L59/4).
@@ -129,7 +129,7 @@ Obligation summary: total 31; out-of-scope: 10, tested: 2, verified: 19.
 
 ## Models
 
-- `protocol/agent_text_stream.qnt` — properties: P-ATS-AUTH-01, P-ATS-REMOVAL-01, P-ATS-REMOVAL-COMMIT-01, P-ATS-RETIREMENT-01, P-ATS-ROLES-01, P-ATS-SUPPORT-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/agent_text_stream.qnt` — properties: P-ATS-AUTH-01, P-ATS-REMOVAL-01, P-ATS-REMOVAL-COMMIT-01, P-ATS-RETIREMENT-01, P-ATS-ROLES-01, P-ATS-SUPPORT-01; evidence classes: decision-table-check; model review: UNREVIEWED
 
 ## Claims and security claims
 

@@ -148,8 +148,34 @@ def validate_bundle(root: Path, docs: dict, *, check_registry_drift: bool = True
     errors: list[dict] = []
     warnings: list[dict] = []
 
+    model_shapes = {}
+    _shape_text = _read_text(root, "spec/model-shapes.yaml", file_texts)
+    if _shape_text is None:
+        errors_pre_shape = True
+    else:
+        errors_pre_shape = False
+        model_shapes = (yaml.safe_load(_shape_text) or {}).get("models") or {}
+
     def add(code, msg, ref=None):
         errors.append({"code": code, "message": msg, "ref": ref})
+
+    if errors_pre_shape:
+        add("MODEL_SHAPE", "spec/model-shapes.yaml missing")
+    for _model, _shape in sorted(model_shapes.items()):
+        if _shape not in ("decision-table", "state-machine"):
+            add("MODEL_SHAPE", f"model {_model}: invalid shape {_shape!r}", _model)
+            continue
+        _mt = _read_text(root, _model, file_texts)
+        if _mt is None:
+            add("MODEL_SHAPE", f"model {_model}: file missing", _model)
+            continue
+        _sm = re.search(r"action step\s*=(.*)", _mt, re.S)
+        if _sm:
+            _actions = set(re.findall(r"\baction\s+([A-Za-z_][A-Za-z_0-9]*)", _mt)) - {"step", "init"}
+            _alts = [x for x in re.findall(r"[A-Za-z_][A-Za-z_0-9]*", _sm.group(1)) if x in _actions]
+            if _shape == "state-machine" and _alts and all(x.startswith("random") for x in _alts):
+                add("MODEL_SHAPE", f"model {_model}: declared state-machine but every step alternative "
+                    "is a random* table pick", _model)
 
     ob_doc = docs.get("obligations") or {}
     prop_doc = docs.get("properties") or {}
@@ -221,6 +247,26 @@ def validate_bundle(root: Path, docs: dict, *, check_registry_drift: bool = True
             add("SCHEMA", f"property {pid} invalid status {p.get('status')}", pid)
         if p.get("checker") not in ALLOWED_CHECKERS:
             add("SCHEMA", f"property {pid} unsupported checker {p.get('checker')}", pid)
+        # Evidence qualifier must agree with the declared model shape, and Lean
+        # proofs stay qualified until a mechanical model link is registered.
+        qual = p.get("evidence_qualifier")
+        if qual is not None and qual not in ("decision-table", "unlinked-redefinition"):
+            add("SCHEMA", f"property {pid} invalid evidence_qualifier {qual!r}", pid)
+        shape = model_shapes.get(p.get("model"))
+        is_qnt_model = isinstance(p.get("model"), str) and p.get("model").startswith("protocol/")
+        if is_qnt_model and shape is None:
+            add("MODEL_SHAPE", f"property {pid}: model {p.get('model')} missing from spec/model-shapes.yaml", pid)
+        if p.get("checker") == "apalache":
+            if shape == "decision-table" and qual != "decision-table":
+                add("MODEL_SHAPE", f"property {pid}: model {p.get('model')} is a decision table; "
+                    "property must carry evidence_qualifier: decision-table", pid)
+            if shape == "state-machine" and qual is not None:
+                add("MODEL_SHAPE", f"property {pid}: evidence_qualifier {qual!r} on a state-machine model", pid)
+        if p.get("checker") == "lean":
+            linked = isinstance(p.get("model_link"), str) and p.get("model_link").strip()
+            if not linked and qual != "unlinked-redefinition":
+                add("MODEL_SHAPE", f"property {pid}: Lean proof without model_link must carry "
+                    "evidence_qualifier: unlinked-redefinition", pid)
         # A registered expectation of failed/unsupported/skipped would let a
         # check that never ran be reported as matching its expectation.
         if p.get("expected_outcome") not in ("passed", "falsified"):

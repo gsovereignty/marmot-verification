@@ -1,0 +1,40 @@
+schema_version: 1
+# Shape of each Quint model, as judged by reading its step relation.
+#   decision-table: every step applies a pure decision function to an enumerated
+#     input row and appends the result to a log; no action reads earlier protocol
+#     state. Bounded checks of such a model explore a lookup table. Properties on
+#     it carry evidence_qualifier: decision-table and never count as assurance.
+#   state-machine: actions read and update protocol state across steps.
+# scripts/property_checks.py enforces that property qualifiers agree with this file
+# and that a model declared state-machine has a step that is not only random* picks.
+models:
+  protocol/account_devices.qnt: decision-table
+  protocol/account_identity_proof.qnt: decision-table
+  protocol/agent_text_stream.qnt: decision-table
+  protocol/agents.qnt: state-machine
+  protocol/agents_in_chats.qnt: decision-table
+  protocol/app_witness.qnt: state-machine
+  protocol/authz.qnt: state-machine
+  protocol/component_rules.qnt: decision-table
+  protocol/components.qnt: state-machine
+  protocol/convergence.qnt: state-machine
+  protocol/convergence_policy.qnt: decision-table
+  protocol/durability.qnt: decision-table
+  protocol/encrypted_media.qnt: decision-table
+  protocol/foundation_rules.qnt: decision-table
+  protocol/group_component_policies.qnt: decision-table
+  protocol/group_setup.qnt: state-machine
+  protocol/group_state.qnt: state-machine
+  protocol/identity.qnt: decision-table
+  protocol/inbound.qnt: state-machine
+  protocol/keypackages.qnt: decision-table
+  protocol/lifecycle.qnt: state-machine
+  protocol/member_departure.qnt: decision-table
+  protocol/nostr_routing.qnt: decision-table
+  protocol/nostr_transport_delivery.qnt: decision-table
+  protocol/nostr_transport_envelope.qnt: decision-table
+  protocol/payload_encoding.qnt: state-machine
+  protocol/publication.qnt: state-machine
+  protocol/reinit.qnt: state-machine
+  protocol/retained_history.qnt: state-machine
+  protocol/welcome.qnt: decision-table

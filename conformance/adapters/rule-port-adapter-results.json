@@ -1,7 +1,7 @@
 {
-  "adapter_id": "mdk",
-  "adapter_source_digest": "65dee89949c67f3a37cb25093dfef0d368f1eb56e16852b714ec606f82b7213d",
-  "adapter_source_dir": "conformance/adapters/mdk-rust/src",
+  "adapter_id": "rule-port-rust",
+  "adapter_source_digest": "5a8e5adef807c476e2a5da6129218f0ad35e579b2d7f51cec6064c12f58c0c71",
+  "adapter_source_dir": "conformance/adapters/rule-port-rust/src",
   "adapter_version": "2.0.0",
   "case_results_digest": "e5feef3e60ba4bf954127f5cbb501631f02b42ceab4ac189b281b87ac9fb93aa",
   "corpus_count": 589,
@@ -90,9 +90,9 @@
       "total": 29
     }
   },
-  "generated_by": "conformance/adapters/run_mdk_adapter.py",
-  "implementation_commit": "a6431708cad3",
-  "implementation_repository": "../mdk",
+  "generated_by": "conformance/adapters/run_rule_port_adapter.py",
+  "implementation_commit": "no-implementation",
+  "implementation_repository": "none",
   "limitation": "Standalone zero-dependency Rust adapter derived from ../mdk/formal/adapter/src/main.rs at a6431708cad3; it does not link MDK/OpenMLS libraries and implements the obligation_case rule domain only. Non-obligation corpus domains are explicitly unsupported by this adapter.",
   "non_obligation_cases_unsupported": 180,
   "obligation_cases_divergent": 0,
@@ -100,7 +100,7 @@
   "obligation_cases_total": 409,
   "ok": true,
   "schema_version": "2.0",
-  "spec_commit_pin": "2f213a42850c67d60b730e7b6a6c2161bdc13956",
+  "spec_commit_pin": "2f213a42850c67d60b731e7b6a6c2161bdc13956",
   "unsupported_domain_rejected": true,
   "validation_classifications": {
     "matched": 409

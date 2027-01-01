@@ -276,7 +276,7 @@ def build_aggregate_specs(root: Path):
         ("CHECK-CONFORMANCE-CORPUS", "conformance-corpus", ["python3", "scripts/generate_scenarios.py", "--check", "--json"], 60000),
         ("CHECK-CODEC-VECTORS", "json-ok", ["python3", "conformance/codec_vectors_test.py"], 60000),
         ("CHECK-CONFORMANCE-MODEL-REPLAY", "json-ok", ["python3", "scripts/conformance_model_replay.py", "--json"], 300000),
-        ("CHECK-MDK-ADAPTER", "mdk-adapter", ["python3", "conformance/adapters/run_mdk_adapter.py", "--check", "--json"], 180000),
+        ("CHECK-RULE-PORT-ADAPTER", "rule-port-adapter", ["python3", "conformance/adapters/run_rule_port_adapter.py", "--check", "--json"], 180000),
         ("CHECK-REVIEW-PACKETS", "json-ok", ["python3", "scripts/generate_review_packets.py", "--check", "--json"], 120000),
         ("CHECK-REGRESSION-LEDGER", "regression-ledger", ["python3", "scripts/generate_regressions.py", "--check", "--json"], 120000),
         ("CHECK-MUTATION-GATE", "mutation-gate", ["python3", "scripts/mutation_gate.py", "--json", "--jobs", "8", "--timeout", "60"], 1800000),
@@ -681,7 +681,7 @@ def execute_check(root: Path, spec: dict, baseline: dict, inputs: dict, inputs_d
             if isinstance(db.get("max_depth"), int):
                 bounds["max_depth"] = db["max_depth"]
             bounds["explored_states"] = es if isinstance(es, dict) else {}
-    elif kind == "mdk-adapter":
+    elif kind == "rule-port-adapter":
         obj, perr = _parse_json_output(r)
         if r.get("timed_out"):
             outcome = "inconclusive"
@@ -708,7 +708,7 @@ def execute_check(root: Path, spec: dict, baseline: dict, inputs: dict, inputs_d
             outcome = "passed" if ok else "failed"
             if not ok:
                 errs = obj.get("errors") or []
-                failure_reason = errs[0] if errs else "mdk_adapter_check_failed"
+                failure_reason = errs[0] if errs else "rule_port_adapter_check_failed"
             bounds["explored_states"] = {
                 "obligation_cases": counts.get("obligation_cases") or 0,
                 "matched": counts.get("matched") or 0,

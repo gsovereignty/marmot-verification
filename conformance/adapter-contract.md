@@ -65,17 +65,17 @@ protocol domains. The adapter registry records which adapter supports which
 subset:
 
 - `obligation_case` — tested-obligation rule cases (151 tested obligations,
-  409 cases across 16 families); supported by the standalone MDK adapter
-  (`conformance/adapters/mdk-rust/`, runner
-  `conformance/adapters/run_mdk_adapter.py`).
+  409 cases across 16 families); supported by the standalone Rust rule port
+  (`conformance/adapters/rule-port-rust/`, runner
+  `conformance/adapters/run_rule_port_adapter.py`).
 - Base protocol domains — convergence, lifecycle, reinit, authz, welcome,
   agents and deferred_reclass scenarios (124 base cases in the current
   corpus) exercised by the reference-conforming adapter and synthetic defect
-  fixtures. The standalone MDK adapter explicitly rejects these domains.
+  fixtures. The standalone Rust rule port explicitly rejects these domains.
 
-## MDK standalone adapter results
+## Standalone Rust rule port results
 
-`conformance/adapters/mdk-adapter-results.json` records the last checked
+`conformance/adapters/rule-port-adapter-results.json` records the last checked
 search/build/run of the standalone Rust adapter derived from
 `../mdk/formal/adapter/src/main.rs` at commit `a6431708cad3` using the host
 `rustc` offline. The adapter does not link MDK or OpenMLS crate internals;

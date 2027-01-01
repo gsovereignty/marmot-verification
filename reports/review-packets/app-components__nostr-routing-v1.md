@@ -41,7 +41,7 @@ Obligation summary: total 22; out-of-scope: 4, verified: 18.
 
 ### P-ROUTE-ADDRESS-MODEL-01 — Nostr routing multi-address lifetime and v1/future current-id shape
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_routing.qnt`; property module: `properties/nostr_routing_properties.qnt`; predicate: `P_ROUTE_ADDRESS_MODEL_01`.
 - Formal statement: A group MAY be reachable at more than one Nostr routing address over its lifetime; v1 state carries exactly one current nostr_group_id, and a future component version MAY carry multiple concurrent routing ids (nostr-routing-v1.md L66/4, L66-L67/5).
@@ -53,7 +53,7 @@ Obligation summary: total 22; out-of-scope: 4, verified: 18.
 
 ### P-ROUTE-AUTH-01 — Nostr routing update proposal, commit and removal authorization
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_routing.qnt`; property module: `properties/nostr_routing_properties.qnt`; predicate: `P_ROUTE_AUTH_01`.
 - Formal statement: Only an active admin MAY send a standalone routing update proposal; only an active admin MAY commit a routing update, including rotations; only an active admin MAY commit removal of this component (nostr-routing-v1.md L105/1, L107/2, L115/1).
@@ -66,7 +66,7 @@ Obligation summary: total 22; out-of-scope: 4, verified: 18.
 
 ### P-ROUTE-NORMALIZATION-01 — Nostr routing producer normalization and client relay-byte preservation
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_routing.qnt`; property module: `properties/nostr_routing_properties.qnt`; predicate: `P_ROUTE_NORMALIZATION_01`.
 - Formal statement: Producers SHOULD normalize before proposing a group-state update, but a client MUST NOT rewrite relay URL bytes while applying signed group state (nostr-routing-v1.md L100-L101/2.2).
@@ -77,7 +77,7 @@ Obligation summary: total 22; out-of-scope: 4, verified: 18.
 
 ### P-ROUTE-RANDOM-01 — Nostr routing group id randomness and derivation prohibition
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_routing.qnt`; property module: `properties/nostr_routing_properties.qnt`; predicate: `P_ROUTE_RANDOM_01`.
 - Formal statement: Every nostr_group_id value at group creation and in any routing rotation replacement MUST be generated from cryptographically secure randomness, and MUST NOT be derived from any account id, member id, public key, MLS group id, KeyPackage id, message id or relay URL (nostr-routing-v1.md L27-L28/1, L28-L29/2).
@@ -89,7 +89,7 @@ Obligation summary: total 22; out-of-scope: 4, verified: 18.
 
 ### P-ROUTE-REINIT-01 — Nostr routing ReInit fresh id, relays and post-ReInit traffic
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_routing.qnt`; property module: `properties/nostr_routing_properties.qnt`; predicate: `P_ROUTE_REINIT_01`.
 - Formal statement: ReInit.extensions MUST retain 0x8004 with a freshly generated random 32-byte nostr_group_id; a ReInit MUST NOT reuse G_old's nostr_group_id; ReInit.extensions SHOULD carry forward relays from G_old unless an active admin updates them; once G_old transitions to Reinitialized clients MUST stop publishing ordinary traffic to G_old's nostr_group_id and route successor commits and messages using G_new's nostr_group_id (nostr-routing-v1.md L126/1, L126-L127/2, L128-L129/3, L130-L131/4).
@@ -103,7 +103,7 @@ Obligation summary: total 22; out-of-scope: 4, verified: 18.
 
 ### P-ROUTE-REMOVAL-01 — Nostr routing component removal only from non-Nostr-routed group
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_routing.qnt`; property module: `properties/nostr_routing_properties.qnt`; predicate: `P_ROUTE_REMOVAL_01`.
 - Formal statement: This component MUST NOT be removed while the group is Nostr-routed and lists it as required in GroupContext app_components; it MAY be removed only from a group that no longer routes over Nostr (nostr-routing-v1.md L117-L118/2, L118/3).
@@ -115,7 +115,7 @@ Obligation summary: total 22; out-of-scope: 4, verified: 18.
 
 ### P-ROUTE-RETAINED-ADDRESS-01 — Nostr routing prior-address acceptance and multi-id mapping across retained windows
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_routing.qnt`; property module: `properties/nostr_routing_properties.qnt`; predicate: `P_ROUTE_RETAINED_ADDRESS_01`.
 - Formal statement: Members MUST continue to accept and fetch traffic at a prior routing address while any epoch that used it remains inside either retained-history window (commit/proposal retained anchor or application-message app-payload window); members MUST be able to map more than one routing id to the same group until no epoch using the prior address remains in either window (nostr-routing-v1.md L56-L59/2, L59-L60/3).
@@ -127,7 +127,7 @@ Obligation summary: total 22; out-of-scope: 4, verified: 18.
 
 ### P-ROUTE-ROTATION-PUBLISH-01 — Nostr routing rotation published to prior epoch address
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_routing.qnt`; property module: `properties/nostr_routing_properties.qnt`; predicate: `P_ROUTE_ROTATION_PUBLISH_01`.
 - Formal statement: The commit carrying a routing change MUST be published to the delivery address of the prior epoch's routing state (nostr-routing-v1.md L50-L51/1).
@@ -138,7 +138,7 @@ Obligation summary: total 22; out-of-scope: 4, verified: 18.
 
 ### P-ROUTE-UPDATE-01 — Nostr routing update change shapes
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_routing.qnt`; property module: `properties/nostr_routing_properties.qnt`; predicate: `P_ROUTE_UPDATE_01`.
 - Formal statement: A routing update MAY change the relay list, nostr_group_id, or both (nostr-routing-v1.md L45/1).
@@ -149,7 +149,7 @@ Obligation summary: total 22; out-of-scope: 4, verified: 18.
 
 ## Models
 
-- `protocol/nostr_routing.qnt` — properties: P-ROUTE-ADDRESS-MODEL-01, P-ROUTE-AUTH-01, P-ROUTE-NORMALIZATION-01, P-ROUTE-RANDOM-01, P-ROUTE-REINIT-01, P-ROUTE-REMOVAL-01, P-ROUTE-RETAINED-ADDRESS-01, P-ROUTE-ROTATION-PUBLISH-01, P-ROUTE-UPDATE-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/nostr_routing.qnt` — properties: P-ROUTE-ADDRESS-MODEL-01, P-ROUTE-AUTH-01, P-ROUTE-NORMALIZATION-01, P-ROUTE-RANDOM-01, P-ROUTE-REINIT-01, P-ROUTE-REMOVAL-01, P-ROUTE-RETAINED-ADDRESS-01, P-ROUTE-ROTATION-PUBLISH-01, P-ROUTE-UPDATE-01; evidence classes: decision-table-check; model review: UNREVIEWED
 
 ## Claims and security claims
 

@@ -89,7 +89,7 @@ jobs:
           python3 conformance/run_conformance_tests.py --json
           python3 conformance/codec_vectors_test.py
           python3 scripts/conformance_model_replay.py --json
-          python3 conformance/adapters/run_mdk_adapter.py --check --json
+          python3 conformance/adapters/run_rule_port_adapter.py --check --json
 
       - name: Bounded invariant simulation over model step relations
         run: |

@@ -91,7 +91,7 @@ python3 scripts/generate_regressions.py --check --json
 python3 conformance/run_conformance_tests.py --json
 python3 conformance/codec_vectors_test.py
 python3 scripts/conformance_model_replay.py --json
-python3 conformance/adapters/run_mdk_adapter.py --check --json
+python3 conformance/adapters/run_rule_port_adapter.py --check --json
 python3 oracle/spec-ref/test_known_answers.py
 python3 scripts/affected_claims.py --check --base <base-ref> --json
 python3 scripts/validate_claims.py

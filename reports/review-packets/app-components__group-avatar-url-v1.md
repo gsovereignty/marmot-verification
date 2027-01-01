@@ -31,7 +31,7 @@ Obligation summary: total 12; out-of-scope: 2, tested: 3, verified: 7.
 
 ### P-AVATAR-AUTH-01 — Avatar update proposal, commit and removal authorization
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/group_component_policies.qnt`; property module: `properties/group_component_policies_properties.qnt`; predicate: `P_AVATAR_AUTH_01`.
 - Formal statement: Only an active admin MAY send a standalone avatar update proposal; only an active admin MAY commit an avatar update; only an active admin MAY commit removal of this component (group-avatar-url-v1.md L88/1, L90/2, L97/1).
@@ -44,7 +44,7 @@ Obligation summary: total 12; out-of-scope: 2, tested: 3, verified: 7.
 
 ### P-AVATAR-VALIDATION-01 — Avatar validation, hint tolerance, local-policy independence and coexistence
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/group_component_policies.qnt`; property module: `properties/group_component_policies_properties.qnt`; predicate: `P_AVATAR_VALIDATION_01`.
 - Formal statement: Mixed partial avatar states (empty url with non-empty dim or thumbhash) are invalid; contact/render authorization is local application policy and MUST NOT affect component or commit validity; an uninterpretable dim or thumbhash hint is treated as absent and MUST NOT invalidate otherwise-valid group state; a group MAY carry both avatar-url and blossom-image components at the same time (group-avatar-url-v1.md L49/6, L57-L58/2, L77-L78/4, L82/1).
@@ -58,7 +58,7 @@ Obligation summary: total 12; out-of-scope: 2, tested: 3, verified: 7.
 
 ## Models
 
-- `protocol/group_component_policies.qnt` — properties: P-AVATAR-AUTH-01, P-AVATAR-VALIDATION-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/group_component_policies.qnt` — properties: P-AVATAR-AUTH-01, P-AVATAR-VALIDATION-01; evidence classes: decision-table-check; model review: UNREVIEWED
 
 ## Claims and security claims
 

@@ -48,7 +48,7 @@ Obligation summary: total 29; out-of-scope: 6, verified: 23.
 
 ### P-JOIN-ATOMIC-01 — Tentative Welcome validation is atomic and preserves material on failure or pin hold
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/welcome.qnt`; property module: `properties/welcome_properties.qnt`; predicate: `P_JOIN_ATOMIC_01`.
 - Formal statement: Tentative validation accepts only when every check succeeds; on rejection or pin hold it does not durably change group state, rotate or delete KeyPackage/init_key material or erase the resumption PSK, restoring exact pre-processing state (protocol-core/joining.md L123-L125, L183-L185).
@@ -60,7 +60,7 @@ Obligation summary: total 29; out-of-scope: 6, verified: 23.
 
 ### P-JOIN-AUTHENTICATE-01 — Joiner authenticates and presents the Welcome author identity
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/welcome.qnt`; property module: `properties/welcome_properties.qnt`; predicate: `P_JOIN_AUTHENTICATE_01`.
 - Formal statement: Joining requires authenticating the Welcome author's account identity and presenting that identity to the joining user before or at join (protocol-core/joining.md L164-L166).
@@ -71,7 +71,7 @@ Obligation summary: total 29; out-of-scope: 6, verified: 23.
 
 ### P-JOIN-AUTHOR-01 — Welcome author is authorized as admin or own-account in account-devices state
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/welcome.qnt`; property module: `properties/welcome_properties.qnt`; predicate: `P_JOIN_AUTHOR_01`.
 - Formal statement: A Welcome is accepted only when its author is an active admin in the resulting group state, or the author's account identity equals the receiver's own account identity and the resulting state requires marmot.group.account-devices.v1 (protocol-core/joining.md L104-L108).
@@ -82,7 +82,7 @@ Obligation summary: total 29; out-of-scope: 6, verified: 23.
 
 ### P-JOIN-CONTENT-01 — Welcome content contains only the entry for the named KeyPackage
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/welcome.qnt`; property module: `properties/welcome_properties.qnt`; predicate: `P_JOIN_CONTENT_01`.
 - Formal statement: The Welcome in a delivery is accepted only when its EncryptedGroupSecrets entry list contains exactly the entry for the KeyPackage the delivery names, required when the delivery carries a ratchet tree reference (protocol-core/joining.md L68-L69); receiver acceptance of multi-entry inline Welcomes is covered separately by P-JOIN-SOURCE-REJECT-01.
@@ -94,7 +94,7 @@ Obligation summary: total 29; out-of-scope: 6, verified: 23.
 
 ### P-JOIN-DELIVERIES-01 — Inviter creates one Welcome delivery naming each added KeyPackage
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/welcome.qnt`; property module: `properties/welcome_properties.qnt`; predicate: `P_JOIN_DELIVERIES_01`.
 - Formal statement: When a Commit adds several KeyPackages, including several of one account's devices, the delivery plan is accepted only when every added KeyPackage has a delivery naming that KeyPackage (protocol-core/joining.md L63-L66).
@@ -105,7 +105,7 @@ Obligation summary: total 29; out-of-scope: 6, verified: 23.
 
 ### P-JOIN-ENVELOPE-01 — Welcome delivery envelope does not choose group state
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/welcome.qnt`; property module: `properties/welcome_properties.qnt`; predicate: `P_JOIN_ENVELOPE_01`.
 - Formal statement: The Welcome delivery envelope supplies bytes and delivery evidence only; every envelope event leaves group state equal before and after, including when the envelope group hint is used (protocol-core/joining.md L79).
@@ -116,7 +116,7 @@ Obligation summary: total 29; out-of-scope: 6, verified: 23.
 
 ### P-JOIN-PUBLISH-01 — Welcome is sent only after the Commit publish obligation succeeds
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/welcome.qnt`; property module: `properties/welcome_properties.qnt`; predicate: `P_JOIN_PUBLISH_01`.
 - Formal statement: For Add commits after initial group creation, a Welcome send event is accepted only when the inviter was past the Commit publish obligation or the group was founded; founding creation is exempt (protocol-core/joining.md L19-L20).
@@ -127,7 +127,7 @@ Obligation summary: total 29; out-of-scope: 6, verified: 23.
 
 ### P-JOIN-REFFAIL-01 — Ratchet tree reference failure rejects only its delivery
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/welcome.qnt`; property module: `properties/welcome_properties.qnt`; predicate: `P_JOIN_REFFAIL_01`.
 - Formal statement: A ratchet tree reference fetch or bytes failure is recorded as a reference failure that rejects only that delivery, never the Welcome, leaves group state untouched and does not stop processing another available delivery (protocol-core/joining.md L134-L136).
@@ -138,7 +138,7 @@ Obligation summary: total 29; out-of-scope: 6, verified: 23.
 
 ### P-JOIN-REFUSAL-01 — Refusal of one delivery does not stop processing another delivery
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/welcome.qnt`; property module: `properties/welcome_properties.qnt`; predicate: `P_JOIN_REFUSAL_01`.
 - Formal statement: Refusal of one delivery does not stop processing another delivery of the same Welcome unless the refusal follows from the Welcome message alone; a refusal depending on sender, timestamps, reference or changing local state rejects only that delivery and must process other deliveries (protocol-core/joining.md L188-L189, L190-L191).
@@ -150,7 +150,7 @@ Obligation summary: total 29; out-of-scope: 6, verified: 23.
 
 ### P-JOIN-REJECT-01 — Receiver rejects Welcome on every listed failure condition
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/welcome.qnt`; property module: `properties/welcome_properties.qnt`; predicate: `P_JOIN_REJECT_01`.
 - Formal statement: A receiver rejects the Welcome when transport unwrapping, local-account addressing, MLS Welcome format, local KeyPackage, ratchet tree source/entries/reference checks, member proof checks, author identity/membership, group state, author authorization, retained group id, required capabilities, pin hold or any feature-required check fails (protocol-core/joining.md L196).
@@ -161,7 +161,7 @@ Obligation summary: total 29; out-of-scope: 6, verified: 23.
 
 ### P-JOIN-RETAINEDID-01 — Retained MLS group id rejects Welcome without modifying group or KeyPackage state
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/welcome.qnt`; property module: `properties/welcome_properties.qnt`; predicate: `P_JOIN_RETAINEDID_01`.
 - Formal statement: When the resulting MLS group id matches retained active cryptographic state, the Welcome is rejected without modifying existing group state, rotating or deleting the referenced KeyPackage, deleting init_key material or erasing the resumption PSK (protocol-core/joining.md L109-L110, L144-L146, L146-L147).
@@ -174,7 +174,7 @@ Obligation summary: total 29; out-of-scope: 6, verified: 23.
 
 ### P-JOIN-RETRY-01 — Inviter may retry or choose another KeyPackage after failure
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/welcome.qnt`; property module: `properties/welcome_properties.qnt`; predicate: `P_JOIN_RETRY_01`.
 - Formal statement: After a failed or held join the inviter may retry the same KeyPackage or choose another KeyPackage; retry permission is not available before a failure and requires either same or alternative choice (protocol-core/joining.md L185-L186).
@@ -185,7 +185,7 @@ Obligation summary: total 29; out-of-scope: 6, verified: 23.
 
 ### P-JOIN-ROLLBACK-01 — Rejection after early KeyPackage consumption rolls back pre-processing material
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/welcome.qnt`; property module: `properties/welcome_properties.qnt`; predicate: `P_JOIN_ROLLBACK_01`.
 - Formal statement: If MLS Welcome processing consumes KeyPackage material before exposing the resulting group id and state, rejection restores the exact pre-processing KeyPackage state, init_key presence and retained resumption PSK and leaves group state unchanged (protocol-core/joining.md L125-L127).
@@ -196,7 +196,7 @@ Obligation summary: total 29; out-of-scope: 6, verified: 23.
 
 ### P-JOIN-SOURCE-CHOICE-01 — Inviter uses inline ratchet tree unless all added KeyPackages advertise references
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/welcome.qnt`; property module: `properties/welcome_properties.qnt`; predicate: `P_JOIN_SOURCE_CHOICE_01`.
 - Formal statement: The inviter accepts choosing the by-reference ratchet tree source only when every KeyPackage the Commit adds advertises marmot.feature.ratchet_tree_reference.v1; otherwise the inline source is used, and each delivery carries exactly one source (protocol-core/joining.md L44-L45).
@@ -207,7 +207,7 @@ Obligation summary: total 29; out-of-scope: 6, verified: 23.
 
 ### P-JOIN-SOURCE-REJECT-01 — Joiner enforces one ratchet tree source and accepts multi-entry inline Welcomes
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/welcome.qnt`; property module: `properties/welcome_properties.qnt`; predicate: `P_JOIN_SOURCE_REJECT_01`.
 - Formal statement: A delivery offering both ratchet tree sources or neither is rejected, a receiver accepts an inline Welcome with one or several entries, and a by-reference delivery carries exactly one entry (protocol-core/joining.md L45-L46, L72).
@@ -219,7 +219,7 @@ Obligation summary: total 29; out-of-scope: 6, verified: 23.
 
 ### P-JOIN-UNVERIFIED-01 — Joined group stays unverified until another account authenticates on the branch
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/welcome.qnt`; property module: `properties/welcome_properties.qnt`; predicate: `P_JOIN_UNVERIFIED_01`.
 - Formal statement: A newly joined group may be treated as unverified until an MLS application message from an account other than the Welcome author authenticates on the group's branch; messages from the Welcome author or unauthenticated messages do not clear it (protocol-core/joining.md L175-L176).
@@ -230,7 +230,7 @@ Obligation summary: total 29; out-of-scope: 6, verified: 23.
 
 ### P-JOIN-WRONGDEVICE-01 — Wrong-device delivery does not fail the join or block own delivery
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/welcome.qnt`; property module: `properties/welcome_properties.qnt`; predicate: `P_JOIN_WRONGDEVICE_01`.
 - Formal statement: A delivery naming another device of the receiver's account is identified as a wrong-device delivery, does not report a failed invite or change KeyPackage state, and does not prevent processing an available delivery naming the device's own KeyPackage (protocol-core/joining.md L76-L77).
@@ -241,7 +241,7 @@ Obligation summary: total 29; out-of-scope: 6, verified: 23.
 
 ## Models
 
-- `protocol/welcome.qnt` — properties: P-JOIN-ATOMIC-01, P-JOIN-AUTHENTICATE-01, P-JOIN-AUTHOR-01, P-JOIN-CONTENT-01, P-JOIN-DELIVERIES-01, P-JOIN-ENVELOPE-01, P-JOIN-PUBLISH-01, P-JOIN-REFFAIL-01, P-JOIN-REFUSAL-01, P-JOIN-REJECT-01, P-JOIN-RETAINEDID-01, P-JOIN-RETRY-01, P-JOIN-ROLLBACK-01, P-JOIN-SOURCE-CHOICE-01, P-JOIN-SOURCE-REJECT-01, P-JOIN-UNVERIFIED-01, P-JOIN-WRONGDEVICE-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/welcome.qnt` — properties: P-JOIN-ATOMIC-01, P-JOIN-AUTHENTICATE-01, P-JOIN-AUTHOR-01, P-JOIN-CONTENT-01, P-JOIN-DELIVERIES-01, P-JOIN-ENVELOPE-01, P-JOIN-PUBLISH-01, P-JOIN-REFFAIL-01, P-JOIN-REFUSAL-01, P-JOIN-REJECT-01, P-JOIN-RETAINEDID-01, P-JOIN-RETRY-01, P-JOIN-ROLLBACK-01, P-JOIN-SOURCE-CHOICE-01, P-JOIN-SOURCE-REJECT-01, P-JOIN-UNVERIFIED-01, P-JOIN-WRONGDEVICE-01; evidence classes: decision-table-check; model review: UNREVIEWED
 
 ## Claims and security claims
 

@@ -1,7 +1,7 @@
 # Finding P-CONV-DEPTH-01 — self-update elongation can reverse a privileged removal
 
 Date: 2026-12-31 (UTC). Normative pin: `spec-source/` at
-`2f213a42850c67d60b730e7b6a6c2161bdc13956`.
+`2f213a42850c67d60b731e7b6a6c2161bdc13956`.
 Property: `P-CONV-DEPTH-01` (falsified observation property; documented
 upstream non-guarantee, not a defect). Model: `protocol/convergence.qnt`,
 property module `properties/convergence_properties.qnt`.

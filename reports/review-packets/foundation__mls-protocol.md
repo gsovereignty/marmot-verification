@@ -43,7 +43,7 @@ Obligation summary: total 24; out-of-scope: 15, tested: 8, verified: 1.
 
 ### P-FND-MLS-PROFILE-01 — Current MLS component profile rejects AppEphemeral proposals and GroupContext safe_aad
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/foundation_rules.qnt`; property module: `properties/foundation_rules_properties.qnt`; predicate: `P_FND_MLS_PROFILE_01`.
 - Formal statement: The current component profile rejects AppEphemeral proposals and GroupContext safe_aad (foundation/mls-protocol.md L111-112).
@@ -54,7 +54,7 @@ Obligation summary: total 24; out-of-scope: 15, tested: 8, verified: 1.
 
 ## Models
 
-- `protocol/foundation_rules.qnt` — properties: P-FND-MLS-PROFILE-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/foundation_rules.qnt` — properties: P-FND-MLS-PROFILE-01; evidence classes: decision-table-check; model review: UNREVIEWED
 
 ## Claims and security claims
 

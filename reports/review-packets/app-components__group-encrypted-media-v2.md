@@ -35,7 +35,7 @@ Obligation summary: total 16; out-of-scope: 1, tested: 7, verified: 8.
 
 ### P-MEDIA-AUTH-01 — Encrypted-media policy update proposal, commit and removal authorization
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/group_component_policies.qnt`; property module: `properties/group_component_policies_properties.qnt`; predicate: `P_MEDIA_AUTH_01`.
 - Formal statement: Only an active admin MAY send a standalone encrypted-media policy update proposal; only an active admin MAY commit an encrypted-media policy update; only an active admin MAY commit removal of this component (group-encrypted-media-v2.md L101/1, L103/2, L110/1).
@@ -48,7 +48,7 @@ Obligation summary: total 16; out-of-scope: 1, tested: 7, verified: 8.
 
 ### P-MEDIA-MIGRATION-01 — Encrypted-media v1-to-v2 atomic migration commit
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/group_component_policies.qnt`; property module: `properties/group_component_policies_properties.qnt`; predicate: `P_MEDIA_MIGRATION_01`.
 - Formal statement: An authorized Commit MAY atomically add marmot.group.encrypted-media.v2, replace 0x8008 with 0x800b in resulting app_components, and remove the v1 component (group-encrypted-media-v2.md L121-L122/2).
@@ -59,7 +59,7 @@ Obligation summary: total 16; out-of-scope: 1, tested: 7, verified: 8.
 
 ### P-MEDIA-REMOVAL-01 — Encrypted-media same-Commit removal and application-profile policy independence
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/group_component_policies.qnt`; property module: `properties/group_component_policies_properties.qnt`; predicate: `P_MEDIA_REMOVAL_01`.
 - Formal statement: The component MAY be removed in the same authorized Commit that removes it from resulting GroupContext app_components; it is invalid if the resulting state still lists it as required; application-profile policy is not authenticated group state and MUST NOT independently make otherwise-valid component removal invalid (group-encrypted-media-v2.md L112-L113/2, L113-L114/3).
@@ -71,7 +71,7 @@ Obligation summary: total 16; out-of-scope: 1, tested: 7, verified: 8.
 
 ### P-MEDIA-VALIDATION-01 — Encrypted-media locator-kind policy and local-policy independence
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/group_component_policies.qnt`; property module: `properties/group_component_policies_properties.qnt`; predicate: `P_MEDIA_VALIDATION_01`.
 - Formal statement: allowed_locator_kinds is the list of locator kinds that media messages MAY use; destination reachability, trust and permission to contact an endpoint are local application policy and MUST NOT affect whether component bytes or their carrying Commit are valid (group-encrypted-media-v2.md L41/2, L94-L96/2).
@@ -83,7 +83,7 @@ Obligation summary: total 16; out-of-scope: 1, tested: 7, verified: 8.
 
 ## Models
 
-- `protocol/group_component_policies.qnt` — properties: P-MEDIA-AUTH-01, P-MEDIA-MIGRATION-01, P-MEDIA-REMOVAL-01, P-MEDIA-VALIDATION-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/group_component_policies.qnt` — properties: P-MEDIA-AUTH-01, P-MEDIA-MIGRATION-01, P-MEDIA-REMOVAL-01, P-MEDIA-VALIDATION-01; evidence classes: decision-table-check; model review: UNREVIEWED
 
 ## Claims and security claims
 

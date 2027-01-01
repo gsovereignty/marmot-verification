@@ -33,7 +33,7 @@ Obligation summary: total 14; out-of-scope: 2, tested: 1, verified: 11.
 
 ### P-BLOSSOM-AUTH-01 — Blossom image update proposal, commit and removal authorization
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/group_component_policies.qnt`; property module: `properties/group_component_policies_properties.qnt`; predicate: `P_BLOSSOM_AUTH_01`.
 - Formal statement: Only an active admin MAY send a standalone image update proposal; only an active admin MAY commit an image update; only an active admin MAY commit removal of this component (group-blossom-image-v1.md L123/1, L125/2, L132/1).
@@ -46,7 +46,7 @@ Obligation summary: total 14; out-of-scope: 2, tested: 1, verified: 11.
 
 ### P-BLOSSOM-MATERIAL-01 — Blossom image key material, fetch verification and application-level failure isolation
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/group_component_policies.qnt`; property module: `properties/group_component_policies_properties.qnt`; predicate: `P_BLOSSOM_MATERIAL_01`.
 - Formal statement: A producer MUST generate a fresh random image_key and image_nonce for every new image and MUST NOT reuse a key-nonce pair; a fetching client MUST verify fetched bytes hash to image_hash before decrypting; a producer MUST generate a fresh keypair for every new image and MUST NOT use an account identity key; fetch, hash-mismatch or decryption failure is an application-level fetch failure that MUST NOT invalidate component state or the carrying Commit (group-blossom-image-v1.md L73-L74/1,/1.2, L77-L78/2, L86-L87/3,/3.2, L97-L99/4).
@@ -62,7 +62,7 @@ Obligation summary: total 14; out-of-scope: 2, tested: 1, verified: 11.
 
 ### P-BLOSSOM-VALIDATION-01 — Blossom image mixed partial state invalidity
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/group_component_policies.qnt`; property module: `properties/group_component_policies_properties.qnt`; predicate: `P_BLOSSOM_VALIDATION_01`.
 - Formal statement: Mixed partial Blossom image states are invalid; a state with image_hash set and image_key empty is invalid (group-blossom-image-v1.md L119/2,/3).
@@ -74,7 +74,7 @@ Obligation summary: total 14; out-of-scope: 2, tested: 1, verified: 11.
 
 ## Models
 
-- `protocol/group_component_policies.qnt` — properties: P-BLOSSOM-AUTH-01, P-BLOSSOM-MATERIAL-01, P-BLOSSOM-VALIDATION-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/group_component_policies.qnt` — properties: P-BLOSSOM-AUTH-01, P-BLOSSOM-MATERIAL-01, P-BLOSSOM-VALIDATION-01; evidence classes: decision-table-check; model review: UNREVIEWED
 
 ## Claims and security claims
 

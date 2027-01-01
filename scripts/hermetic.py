@@ -567,7 +567,7 @@ def input_files(root: Path = ROOT):
         "conformance/generators/*.py",
         "conformance/adapters/*.py", "conformance/adapters/*.yaml",
         "conformance/adapters/*.json",
-        "conformance/adapters/mdk-rust/src/*.rs", "conformance/adapters/mdk-rust/README.md",
+        "conformance/adapters/rule-port-rust/src/*.rs", "conformance/adapters/rule-port-rust/README.md",
         "conformance/corpus/**/*.json", "conformance/corpus/**/*.yaml",
         "tla/cfg/**/*.yaml", "tla/cfg/**/*.json", "tla/cfg/**/*.cfg",
         "tla/generated/*.tla",

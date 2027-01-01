@@ -38,7 +38,7 @@ Obligation summary: total 8; out-of-scope: 3, verified: 5.
 
 ### P-INB-OUTCOME-01 — Every inbound input yields one rejection category or convergence disposition and visible output only on state change
 
-- Status: `active`; claimed evidence class: `proved-under-assumptions`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `proved-over-unlinked-model`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/inbound.qnt`; property module: `properties/inbound_properties.qnt`; predicate: `P_INB_OUTCOME_01`.
 - Formal statement: Each recovered inbound input produces exactly one protocol outcome: a pre-convergence rejection category with no convergence disposition for malformed, unknown-group, duplicate, own-echo, wrong-recipient, unsupported-required-feature, or branch-independent signature failures, or one of accepted/deferred/stale/invalidated; state notifications and delivered payload outputs are emitted only for accepted input whose canonical state or delivered payload changed, stale/deferred outcomes carry a category from the pinned vocabulary, and no input that fails closed produces application content (protocol-core/inbound-processing.md L13-L21; foundation/errors.md L11, L46-L50, L85-L86).
@@ -65,7 +65,7 @@ Obligation summary: total 8; out-of-scope: 3, verified: 5.
 
 ## Models
 
-- `protocol/inbound.qnt` — properties: P-INB-LIVE-01, P-INB-OUTCOME-01, P-INB-TRANSPORT-01; evidence classes: model-checked-bounded, proved-under-assumptions; model review: UNREVIEWED
+- `protocol/inbound.qnt` — properties: P-INB-LIVE-01, P-INB-OUTCOME-01, P-INB-TRANSPORT-01; evidence classes: model-checked-bounded, proved-over-unlinked-model; model review: UNREVIEWED
 
 ## Claims and security claims
 

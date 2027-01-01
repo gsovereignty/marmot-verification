@@ -126,7 +126,7 @@ Obligation summary: total 93; out-of-scope: 28, tested: 11, verified: 54.
 
 ### P-COMP-ACTIVATION-01 — Activation cleanup, user or document request, and policy compliance fields
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/component_rules.qnt`; property module: `properties/component_rules_properties.qnt`; predicate: `P_COMP_ACTIVATION_01`.
 - Formal statement: A Commit activating a component with no GroupContext data MUST remove any pre-existing opaque entry in the same Commit; a client MUST NOT activate a component unless its user or the component's own document asks it to; a component whose required status changes validation or state selection MUST forbid removing it and MUST say which state's GroupContext decides its effect (app-components/README.md L173-L174/2, L178-L179/3, L197-L199/6,/6.2).
@@ -140,7 +140,7 @@ Obligation summary: total 93; out-of-scope: 28, tested: 11, verified: 54.
 
 ### P-COMP-COMMON-AUTH-01 — Common component authorization and required-state removal rules
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/component_rules.qnt`; property module: `properties/component_rules_properties.qnt`; predicate: `P_COMP_COMMON_AUTH_01`.
 - Formal statement: For admin-gated components an inline AppDataUpdate sender MUST be an active admin; required GroupContext state MUST NOT be removed while its component remains required; for opaque GroupContext updates the proposal sender and committer MUST each be an active admin (app-components/README.md L245-L246/4, L247/5, L374/1).
@@ -153,7 +153,7 @@ Obligation summary: total 93; out-of-scope: 28, tested: 11, verified: 54.
 
 ### P-COMP-CONF-ACTIVATION-01 — 0x800d activation stray-entry handling and subsequent-update rejection conformance
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/component_rules.qnt`; property module: `properties/component_rules_properties.qnt`; predicate: `P_COMP_CONF_ACTIVATION_01`.
 - Formal statement: For 0x800d activation with every leaf advertising support, a stray entry left in GroupContext or on one unchanged leaf is rejected; with clean leaves and the stray GroupContext entry present, activation with its removal is accepted in either proposal order; a subsequent update under that id is rejected (app-components/README.md L407/8, L408/9).
@@ -165,7 +165,7 @@ Obligation summary: total 93; out-of-scope: 28, tested: 11, verified: 54.
 
 ### P-COMP-CONF-WRAPKEY-01 — 0x8014 stray wrap-key conformance: supporting inviter rejects candidate, receivers accept Add and Welcome, bytes never used as key
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/component_rules.qnt`; property module: `properties/component_rules_properties.qnt`; predicate: `P_COMP_CONF_WRAPKEY_01`.
 - Formal statement: A KeyPackage advertising 0x8014 but carrying one byte 00 as its wrap key is rejected as a candidate by a supporting inviter; both receivers accept an otherwise valid Add of that package and an otherwise valid Welcome with the same stray entry in GroupInfo; neither may use those bytes as a key (app-components/README.md L409-L410/10).
@@ -189,7 +189,7 @@ Obligation summary: total 93; out-of-scope: 28, tested: 11, verified: 54.
 
 ### P-COMP-DETERM-01 — Component checks agree across receipt, replay and reopening and depend only on authenticated state
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/component_rules.qnt`; property module: `properties/component_rules_properties.qnt`; predicate: `P_COMP_DETERM_01`.
 - Formal statement: For a given authenticated state, component checks MUST agree on receipt, replay and reopening stored state, and the rule choice MUST NOT depend on locally installed features, trust decisions or which client produced the bytes (app-components/README.md L319/1, L325-L326/2).
@@ -201,7 +201,7 @@ Obligation summary: total 93; out-of-scope: 28, tested: 11, verified: 54.
 
 ### P-COMP-DIFF-01 — Diff-style update rules are explicit, parent-defined and order-independent
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/component_rules.qnt`; property module: `properties/component_rules_properties.qnt`; predicate: `P_COMP_DIFF_01`.
 - Formal statement: A component MAY define a diff-style update rule only if it says so explicitly in its own document, defines how the update applies to the candidate parent's state, and makes the result independent of the order of its operations (app-components/README.md L274-L275/2.2).
@@ -212,7 +212,7 @@ Obligation summary: total 93; out-of-scope: 28, tested: 11, verified: 54.
 
 ### P-COMP-INDEP-01 — Update rules do not read wall clock, transport, randomness, local UI or storage order
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/component_rules.qnt`; property module: `properties/component_rules_properties.qnt`; predicate: `P_COMP_INDEP_01`.
 - Formal statement: Update rules MUST be deterministic and MUST NOT read local wall-clock time, transport state, random numbers, local UI state, or local storage order (app-components/README.md L278-L279/4).
@@ -223,7 +223,7 @@ Obligation summary: total 93; out-of-scope: 28, tested: 11, verified: 54.
 
 ### P-COMP-NEGOTIATION-01 — Negotiation requires app_components, safe_aad, app_data_update proposal and lifecycle 0x800c
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/component_rules.qnt`; property module: `properties/component_rules_properties.qnt`; predicate: `P_COMP_NEGOTIATION_01`.
 - Formal statement: Implementations advertising app_data_dictionary MUST understand and advertise app_components and understand safe_aad; every current-profile KeyPackage MUST advertise the app_data_update proposal (0x0008); every new group MUST require app_data_update and marmot.group.lifecycle.v1 (0x800c) with active state (app-components/README.md L113-L114/1,/1.2, L123-L124/4,/4.2, L128-L129/5).
@@ -238,7 +238,7 @@ Obligation summary: total 93; out-of-scope: 28, tested: 11, verified: 54.
 
 ### P-COMP-OPAQUE-01 — Opaque entry preservation, mismatch tolerance and local refusal non-veto
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/component_rules.qnt`; property module: `properties/component_rules_properties.qnt`; predicate: `P_COMP_OPAQUE_01`.
 - Formal statement: New optional components MUST preserve the opaque rule until negotiated; an opaque entry's presence, absence, placement, contents or advertisement mismatch MUST NOT by itself invalidate a KeyPackage in Add, LeafNode, proposal, Commit or Welcome and authenticated bytes are preserved exactly; rewriting MUST NOT parse, normalize, sort inside, partially copy or re-encode opaque data; a local refusal to use it MUST NOT veto an otherwise valid shared transition (app-components/README.md L353-L354/7, L356-L357/8, L358-L359/9, L364/11).
@@ -252,7 +252,7 @@ Obligation summary: total 93; out-of-scope: 28, tested: 11, verified: 54.
 
 ### P-COMP-OPAQUE-UPDATE-01 — Opaque update/remove semantics, GroupContextExtensions dictionary prohibition, AppEphemeral rejection and conformance rejections
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/component_rules.qnt`; property module: `properties/component_rules_properties.qnt`; predicate: `P_COMP_OPAQUE_UPDATE_01`.
 - Formal statement: An update sets the entire entry to exactly the supplied bytes including empty values, a remove deletes an existing entry and MUST fail if absent, and untargeted entries stay unchanged; a GroupContextExtensions proposal MUST NOT add, remove or change the dictionary if current or proposed GroupContext requires app_data_update; clients MUST NOT send and MUST reject all AppEphemeral proposals; for 0x800f and 0x8013 a non-admin proposal even when referenced by an admin, a non-admin Commit, two operations on the same id, removal of an absent entry and a dictionary change via GroupContextExtensions while AppDataUpdate is required are rejected (app-components/README.md L376-L377/2, L378-L379/3, L382/4,/4.2, L399-L401/3).
@@ -267,7 +267,7 @@ Obligation summary: total 93; out-of-scope: 28, tested: 11, verified: 54.
 
 ### P-COMP-OPAQUE-USE-01 — Optional data validated under owning rules before use and invalid data supplies no verified value
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/component_rules.qnt`; property module: `properties/component_rules_properties.qnt`; predicate: `P_COMP_OPAQUE_USE_01`.
 - Formal statement: A client MUST validate optional data under its owning rules before using it, including for invitation selection, pinning or key transfer; invalid data supplies no verified value (app-components/README.md L362-L363/10).
@@ -278,7 +278,7 @@ Obligation summary: total 93; out-of-scope: 28, tested: 11, verified: 54.
 
 ### P-COMP-PLACEMENT-01 — AppDataUpdate targets only the GroupContext dictionary
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/component_rules.qnt`; property module: `properties/component_rules_properties.qnt`; predicate: `P_COMP_PLACEMENT_01`.
 - Formal statement: An AppDataUpdate targets only the GroupContext dictionary and MUST NOT be used or reinterpreted as an update mechanism for a LeafNode, KeyPackage, or GroupInfo component (app-components/README.md L104-L105/4).
@@ -289,7 +289,7 @@ Obligation summary: total 93; out-of-scope: 28, tested: 11, verified: 54.
 
 ### P-COMP-REMOVE-01 — Required-state removal list clearing, atomic unrequire/remove and 0x0001 removal rejection
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/component_rules.qnt`; property module: `properties/component_rules_properties.qnt`; predicate: `P_COMP_REMOVE_01`.
 - Formal statement: Removal of required GroupContext state MUST leave its component out of the resulting required list; one authorized Commit MAY atomically update app_components to stop requiring a component and remove it unless the owning component freezes stricter sequencing; removal of 0x0001 is rejected (app-components/README.md L309/1, L310-L312/2, L330/13).
@@ -302,7 +302,7 @@ Obligation summary: total 93; out-of-scope: 28, tested: 11, verified: 54.
 
 ### P-COMP-REQUIRED-SET-01 — Required component set for Marmot groups, Nostr-routed groups and new groups
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/component_rules.qnt`; property module: `properties/component_rules_properties.qnt`; predicate: `P_COMP_REQUIRED_SET_01`.
 - Formal statement: marmot.group.admin-policy.v1 and at least one account identity proof component (0x8009 or 0x8011) are required for every Marmot group; marmot.transport.nostr.routing.v1 is required for Nostr-routed groups; the retired agent-text-stream.quic component must not be included in new groups (app-components/README.md L496-L498/4, L501/5, L503/2).
@@ -315,7 +315,7 @@ Obligation summary: total 93; out-of-scope: 28, tested: 11, verified: 54.
 
 ### P-COMP-SPECIAL-ID-01 — Special component-id acceptance rules for 0x0001, 0x0002, 0x0004, forbidden requirements and 0x8013/0x8014
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/component_rules.qnt`; property module: `properties/component_rules_properties.qnt`; predicate: `P_COMP_SPECIAL_ID_01`.
 - Formal statement: 0x0001 requires a valid draft-10 ComponentsList and rejects removal; 0x0002 rejects GroupContext safe_aad including an empty list; 0x0004 accepts an empty KeyPackage entry as last-resort marker and rejects a nonempty one while other locations stay opaque; requirements for 0x0000, 0x0003, 0x0005, 0x800a, 0x0004, 0x8013 and 0x8014 are rejected (app-components/README.md L330/12, L331/14, L332/15, L346/16, L405/7).
@@ -330,7 +330,7 @@ Obligation summary: total 93; out-of-scope: 28, tested: 11, verified: 54.
 
 ### P-COMP-SUPPORT-01 — Component support advertising, dropping, required retention and stale-leaf replacement
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/component_rules.qnt`; property module: `properties/component_rules_properties.qnt`; predicate: `P_COMP_SUPPORT_01`.
 - Formal statement: Replacement LeafNodes SHOULD advertise every supported component id and MUST advertise every required id; clients MUST NOT advertise unsupported ids; a client dropping support stops advertising it in new KeyPackages and SHOULD stop advertising it in the next replacement LeafNode where not required; a client MUST NOT drop a component required by a group it belongs to; a client with a stale own leaf SHOULD replace it (app-components/README.md L146-L147/1, L149/3, L149-L151/4, L151-L153/5, L156-L157/6).
@@ -356,7 +356,7 @@ Obligation summary: total 93; out-of-scope: 28, tested: 11, verified: 54.
 
 ### P-COMP-UPDATE-FORM-01 — AppDataUpdate proposals may be inline or standalone referenced by a Commit
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/component_rules.qnt`; property module: `properties/component_rules_properties.qnt`; predicate: `P_COMP_UPDATE_FORM_01`.
 - Formal statement: AppDataUpdate proposals MAY appear inline in a Commit or as standalone MLS proposals later referenced by a Commit (app-components/README.md L281/5, L505/3).
@@ -368,7 +368,7 @@ Obligation summary: total 93; out-of-scope: 28, tested: 11, verified: 54.
 
 ## Models
 
-- `protocol/component_rules.qnt` — properties: P-COMP-ACTIVATION-01, P-COMP-COMMON-AUTH-01, P-COMP-CONF-ACTIVATION-01, P-COMP-CONF-WRAPKEY-01, P-COMP-DETERM-01, P-COMP-DIFF-01, P-COMP-INDEP-01, P-COMP-NEGOTIATION-01, P-COMP-OPAQUE-01, P-COMP-OPAQUE-UPDATE-01, P-COMP-OPAQUE-USE-01, P-COMP-PLACEMENT-01, P-COMP-REMOVE-01, P-COMP-REQUIRED-SET-01, P-COMP-SPECIAL-ID-01, P-COMP-SUPPORT-01, P-COMP-UPDATE-FORM-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/component_rules.qnt` — properties: P-COMP-ACTIVATION-01, P-COMP-COMMON-AUTH-01, P-COMP-CONF-ACTIVATION-01, P-COMP-CONF-WRAPKEY-01, P-COMP-DETERM-01, P-COMP-DIFF-01, P-COMP-INDEP-01, P-COMP-NEGOTIATION-01, P-COMP-OPAQUE-01, P-COMP-OPAQUE-UPDATE-01, P-COMP-OPAQUE-USE-01, P-COMP-PLACEMENT-01, P-COMP-REMOVE-01, P-COMP-REQUIRED-SET-01, P-COMP-SPECIAL-ID-01, P-COMP-SUPPORT-01, P-COMP-UPDATE-FORM-01; evidence classes: decision-table-check; model review: UNREVIEWED
 - `protocol/components.qnt` — properties: P-COMP-ACT-01, P-COMP-DET-01, P-COMP-UNKNOWN-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
 
 ## Claims and security claims

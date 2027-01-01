@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
-"""Build and run the standalone MDK conformance adapter against the obligation corpus.
+"""Build and run the standalone Rust rule port against the obligation corpus.
 
-The adapter sources under conformance/adapters/mdk-rust/src are a standalone
+This is NOT an implementation adapter. It is a second, hand-written port of the
+repository's own obligation-case rules. Agreement with the reference oracle
+shows the two ports agree; it is not evidence about MDK or any Marmot
+implementation.
+
+The adapter sources under conformance/adapters/rule-port-rust/src are a standalone
 zero-dependency Rust port derived from ../mdk/formal/adapter/src/main.rs at
 MDK commit a6431708cad3. They do not import MDK crate internals. The adapter
 supports the obligation_case scenario domain only; all other corpus scenario
@@ -32,12 +37,12 @@ sys.path.insert(0, str(ROOT / "conformance"))
 import validate_trace as vt  # noqa: E402
 
 RESULT_SCHEMA = "2.0"
-ADAPTER_ID = "mdk"
+ADAPTER_ID = "rule-port-rust"
 ADAPTER_VERSION = "2.0.0"
-IMPLEMENTATION_COMMIT = "a6431708cad3"
-RESULTS_PATH = ROOT / "conformance" / "adapters" / "mdk-adapter-results.json"
+IMPLEMENTATION_COMMIT = "no-implementation"
+RESULTS_PATH = ROOT / "conformance" / "adapters" / "rule-port-adapter-results.json"
 CORPUS_PATH = ROOT / "conformance" / "corpus" / "generated" / "corpus.json"
-SOURCE_DIR = HERE / "mdk-rust" / "src"
+SOURCE_DIR = HERE / "rule-port-rust" / "src"
 
 
 def canon(obj) -> str:
@@ -53,7 +58,7 @@ def source_digest() -> str:
     for p in sorted(SOURCE_DIR.glob("*.rs")):
         files[p.name] = hashlib.sha256(p.read_bytes()).hexdigest()
     if not files:
-        raise SystemExit("mdk adapter source files missing")
+        raise SystemExit("rule port source files missing")
     return sha256_text(canon(files))
 
 
@@ -72,7 +77,7 @@ def find_rustc() -> str:
 
 def build_adapter(build_dir: Path) -> Path:
     rustc = find_rustc()
-    out = build_dir / "mdk-adapter"
+    out = build_dir / "rule-port-adapter"
     main_rs = SOURCE_DIR / "main.rs"
     cmd = [rustc, "-O", "--edition=2021", str(main_rs), "-o", str(out)]
     proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True, timeout=300)
@@ -140,7 +145,7 @@ def run_suite() -> dict:
     errors = []
     results = []
     classifications = defaultdict(int)
-    with tempfile.TemporaryDirectory(prefix="mdk-adapter-") as td:
+    with tempfile.TemporaryDirectory(prefix="rule-port-adapter-") as td:
         work = Path(td)
         binary = build_adapter(work)
         # Fail-closed check: non-obligation domains must be explicitly rejected.
@@ -178,14 +183,14 @@ def run_suite() -> dict:
     ]))
     summary = {
         "schema_version": RESULT_SCHEMA,
-        "generated_by": "conformance/adapters/run_mdk_adapter.py",
+        "generated_by": "conformance/adapters/run_rule_port_adapter.py",
         "adapter_id": ADAPTER_ID,
         "adapter_version": ADAPTER_VERSION,
-        "implementation_repository": "../mdk",
+        "implementation_repository": "none",
         "implementation_commit": IMPLEMENTATION_COMMIT,
-        "adapter_source_dir": "conformance/adapters/mdk-rust/src",
+        "adapter_source_dir": "conformance/adapters/rule-port-rust/src",
         "adapter_source_digest": sd,
-        "spec_commit_pin": "2f213a42850c67d60b730e7b6a6c2161bdc13956",
+        "spec_commit_pin": "2f213a42850c67d60b731e7b6a6c2161bdc13956",
         "limitation": ("Standalone zero-dependency Rust adapter derived from "
                        "../mdk/formal/adapter/src/main.rs at a6431708cad3; it does not link "
                        "MDK/OpenMLS libraries and implements the obligation_case rule domain only. "
@@ -248,7 +253,7 @@ def main(argv=None):
             errors.append("refusing to record results with errors")
     elif args.check or results_path.is_file():
         if not results_path.is_file():
-            errors.append("committed adapter results missing: conformance/adapters/mdk-adapter-results.json")
+            errors.append("committed adapter results missing: conformance/adapters/rule-port-adapter-results.json")
         else:
             committed = json.loads(results_path.read_text(encoding="utf-8"))
             expected_digest = sha256_text(canon(comparable(committed)))

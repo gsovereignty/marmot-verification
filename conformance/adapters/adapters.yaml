@@ -20,16 +20,25 @@ adapters:
     live_unsupported_reason: synthetic fixture traces are produced by the reference oracle plus a defect mutator; they are not produced by a pinned implementation
     supported_features: [convergence, lifecycle, reinit, authz, welcome, agents, deferred_reclass]
     defect_modes: [M-01, M-02, M-03, M-04, M-05, M-06, M-07, M-08, M-09, M-10, M-11, M-12, M-13, M-14, C-01, C-01-extra, C-02, C-03]
+  - adapter_id: rule-port-rust
+    repository: conformance/adapters/rule-port-rust
+    implementation_commit: no-implementation
+    adapter_version: 2.0.0
+    adapter_source: conformance/adapters/rule-port-rust/src/main.rs
+    live_status: unsupported
+    live_unsupported_reason: second hand-written port (Rust) of this repository's own obligation-case rules; links no MDK, OpenMLS or other Marmot implementation code, so agreement with the reference oracle is port-to-port agreement, not implementation conformance
+    fixture_status: none
+    supported_features: []
+    rule_port_domains: [obligation_cases]
+    defect_modes: []
   - adapter_id: mdk
     repository: ../mdk
     implementation_commit: a6431708cad3
-    adapter_version: 2.0.0
-    adapter_source: conformance/adapters/mdk-rust/src/main.rs
-    live_status: supported
-    limitation: standalone zero-dependency Rust adapter derived from ../mdk/formal/adapter/src/main.rs (MDK commit a6431708cad3), built offline with host rustc; it does not link MDK/OpenMLS crate internals, supports the obligation_case domain only and fails closed on other corpus domains
+    adapter_version: none
+    live_status: unsupported
+    live_unsupported_reason: no adapter drives the MDK protocol engine; the corpus has not been run against MDK
     fixture_status: none
-    supported_features: [obligation_cases]
-    unsupported_features: [convergence, lifecycle, reinit, authz, welcome, agents, deferred_reclass]
+    supported_features: []
     defect_modes: []
   - adapter_id: whitenoise-android
     repository: ../whitenoise-android

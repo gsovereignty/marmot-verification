@@ -27,7 +27,7 @@ Obligation summary: total 8; out-of-scope: 3, verified: 5.
 
 ### P-FND-MESSAGE-ID-01 — Message id is defined over MLS security bytes and identical across transport copies
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/foundation_rules.qnt`; property module: `properties/foundation_rules_properties.qnt`; predicate: `P_FND_MESSAGE_ID_01`.
 - Formal statement: A Marmot message id is defined over the recovered MLS security bytes, never over transport evidence, so two transport copies of the same MLS message yield the same id (foundation/wire-envelopes.md L54-55).
@@ -38,7 +38,7 @@ Obligation summary: total 8; out-of-scope: 3, verified: 5.
 
 ### P-FND-REDUNDANT-DELIVERY-01 — Required group delivery binds redundant publication and one-target success never cancels required first-attempt fanout
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/foundation_rules.qnt`; property module: `properties/foundation_rules_properties.qnt`; predicate: `P_FND_REDUNDANT_DELIVERY_01`.
 - Formal statement: A transport binding used for required Marmot group delivery supports redundant publication over independently selectable targets, except an optional acceleration transport that does not carry required MLS group delivery may state the exemption; one successful target may satisfy publish-before-apply when the binding says so, but that success must not silently cancel any additional first-attempt fanout the binding requires (README.md L24-25; principles.md L18; foundation/wire-envelopes.md L43-48).
@@ -53,7 +53,7 @@ Obligation summary: total 8; out-of-scope: 3, verified: 5.
 
 ### P-FND-TRANSPORT-BRANCH-01 — Transport arrival, timestamps, outer ids, fetch/subscription and local receive order never choose the canonical branch
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/foundation_rules.qnt`; property module: `properties/foundation_rules_properties.qnt`; predicate: `P_FND_TRANSPORT_BRANCH_01`.
 - Formal statement: Transport arrival order, transport timestamps, outer transport ids, fetch order, subscription order, local receive order, and which transport source delivered first must not choose the canonical branch (foundation/wire-envelopes.md L27-28; principles.md L129-130; protocol-core/README.md L82-83).
@@ -66,7 +66,7 @@ Obligation summary: total 8; out-of-scope: 3, verified: 5.
 
 ## Models
 
-- `protocol/foundation_rules.qnt` — properties: P-FND-MESSAGE-ID-01, P-FND-REDUNDANT-DELIVERY-01, P-FND-TRANSPORT-BRANCH-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/foundation_rules.qnt` — properties: P-FND-MESSAGE-ID-01, P-FND-REDUNDANT-DELIVERY-01, P-FND-TRANSPORT-BRANCH-01; evidence classes: decision-table-check; model review: UNREVIEWED
 
 ## Claims and security claims
 

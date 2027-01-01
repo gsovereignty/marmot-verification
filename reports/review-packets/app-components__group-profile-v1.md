@@ -25,7 +25,7 @@ Obligation summary: total 6; out-of-scope: 2, tested: 1, verified: 3.
 
 ### P-PROFILE-AUTH-01 — Group profile update proposal, commit and removal authorization
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/group_component_policies.qnt`; property module: `properties/group_component_policies_properties.qnt`; predicate: `P_PROFILE_AUTH_01`.
 - Formal statement: Only an active admin MAY send a standalone profile update proposal; only an active admin MAY commit a profile update; only an active admin MAY commit removal of this component (group-profile-v1.md L47/1, L49/2, L56/1).
@@ -38,7 +38,7 @@ Obligation summary: total 6; out-of-scope: 2, tested: 1, verified: 3.
 
 ## Models
 
-- `protocol/group_component_policies.qnt` — properties: P-PROFILE-AUTH-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/group_component_policies.qnt` — properties: P-PROFILE-AUTH-01; evidence classes: decision-table-check; model review: UNREVIEWED
 
 ## Claims and security claims
 

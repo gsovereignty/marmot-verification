@@ -50,7 +50,7 @@ Obligation summary: total 31; out-of-scope: 29, verified: 2.
 
 ### P-FND-REDUNDANT-DELIVERY-01 — Required group delivery binds redundant publication and one-target success never cancels required first-attempt fanout
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/foundation_rules.qnt`; property module: `properties/foundation_rules_properties.qnt`; predicate: `P_FND_REDUNDANT_DELIVERY_01`.
 - Formal statement: A transport binding used for required Marmot group delivery supports redundant publication over independently selectable targets, except an optional acceleration transport that does not carry required MLS group delivery may state the exemption; one successful target may satisfy publish-before-apply when the binding says so, but that success must not silently cancel any additional first-attempt fanout the binding requires (README.md L24-25; principles.md L18; foundation/wire-envelopes.md L43-48).
@@ -65,7 +65,7 @@ Obligation summary: total 31; out-of-scope: 29, verified: 2.
 
 ### P-FND-TRANSPORT-BRANCH-01 — Transport arrival, timestamps, outer ids, fetch/subscription and local receive order never choose the canonical branch
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/foundation_rules.qnt`; property module: `properties/foundation_rules_properties.qnt`; predicate: `P_FND_TRANSPORT_BRANCH_01`.
 - Formal statement: Transport arrival order, transport timestamps, outer transport ids, fetch order, subscription order, local receive order, and which transport source delivered first must not choose the canonical branch (foundation/wire-envelopes.md L27-28; principles.md L129-130; protocol-core/README.md L82-83).
@@ -78,7 +78,7 @@ Obligation summary: total 31; out-of-scope: 29, verified: 2.
 
 ## Models
 
-- `protocol/foundation_rules.qnt` — properties: P-FND-REDUNDANT-DELIVERY-01, P-FND-TRANSPORT-BRANCH-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/foundation_rules.qnt` — properties: P-FND-REDUNDANT-DELIVERY-01, P-FND-TRANSPORT-BRANCH-01; evidence classes: decision-table-check; model review: UNREVIEWED
 
 ## Claims and security claims
 

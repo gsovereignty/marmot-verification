@@ -1,13 +1,13 @@
 # Phase 9 maintenance review
 
 Date: 2026-12-31 (UTC). Normative pin: `spec-source/` at
-`2f213a42850c67d60b730e7b6a6c2161bdc13956`.
+`2f213a42850c67d60b731e7b6a6c2161bdc13956`.
 
 ## 1. Pin advance — not performed
 
 No go-ahead from the maintainer was given to advance the `spec-source/` pin,
 and none was attempted. The submodule gitlink, `spec/obligations.yaml` and
-`README.md` continue to name `2f213a42850c67d60b730e7b6a6c2161bdc13956`; no
+`README.md` continue to name `2f213a42850c67d60b731e7b6a6c2161bdc13956`; no
 upstream diff was reviewed, no new gitlink was staged, and
 `scripts/affected_claims.py --check` against a new pin was not run because
 there is no new pin.

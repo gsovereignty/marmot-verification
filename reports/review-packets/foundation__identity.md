@@ -34,7 +34,7 @@ Obligation summary: total 15; out-of-scope: 5, tested: 1, verified: 9.
 
 ### P-IDENTITY-CREATE-CAPS-01 — A group cannot require a feature an intended initial member cannot process
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/identity.qnt`; property module: `properties/identity_properties.qnt`; predicate: `P_IDENTITY_CREATE_CAPS_01`.
 - Formal statement: A creation event is accepted only when every intended initial member advertises every required feature, and when both intended members are valid and support the requested set the creation is accepted (foundation/identity.md L73-L75 first clause).
@@ -45,7 +45,7 @@ Obligation summary: total 15; out-of-scope: 5, tested: 1, verified: 9.
 
 ### P-IDENTITY-CRED-01 — Credentials whose identity is not a valid x-only secp256k1 public key are rejected
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/identity.qnt`; property module: `properties/identity_properties.qnt`; predicate: `P_IDENTITY_CRED_01`.
 - Formal statement: Every accepted member leaf and every accepted creation leaf has a valid credential identity, and any leaf with an invalid credential identity is rejected (foundation/identity.md L46).
@@ -56,7 +56,7 @@ Obligation summary: total 15; out-of-scope: 5, tested: 1, verified: 9.
 
 ### P-IDENTITY-JOIN-CAPS-01 — A later member must support the group required feature set before joining
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/identity.qnt`; property module: `properties/identity_properties.qnt`; predicate: `P_IDENTITY_JOIN_CAPS_01`.
 - Formal statement: A join attempt is accepted only when the candidate advertises every group-required feature, and a valid candidate whose advertised set covers the requirements is accepted (foundation/identity.md L73-L75 second clause).
@@ -67,7 +67,7 @@ Obligation summary: total 15; out-of-scope: 5, tested: 1, verified: 9.
 
 ### P-IDENTITY-MULTILEAF-01 — Multiple MLS leaves for one account with distinct devices are permitted
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/identity.qnt`; property module: `properties/identity_properties.qnt`; predicate: `P_IDENTITY_MULTILEAF_01`.
 - Formal statement: A valid leaf whose account already has a leaf in the group with a different device is accepted and retained among group members; accepted joining leaves remain in the member set (foundation/identity.md L16-L17).
@@ -78,7 +78,7 @@ Obligation summary: total 15; out-of-scope: 5, tested: 1, verified: 9.
 
 ### P-IDENTITY-PROOF-01 — Every accepted leaf carries each required account-identity proof component
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/identity.qnt`; property module: `properties/identity_properties.qnt`; predicate: `P_IDENTITY_PROOF_01`.
 - Formal statement: Every accepted member leaf, accepted creation leaf and current member carries each required v2 or v3 account-identity proof component in its dictionary (foundation/identity.md L53-L55).
@@ -89,7 +89,7 @@ Obligation summary: total 15; out-of-scope: 5, tested: 1, verified: 9.
 
 ### P-IDENTITY-PROOF-REJECT-01 — Missing, malformed, mismatched or non-verifying required proofs are rejected
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/identity.qnt`; property module: `properties/identity_properties.qnt`; predicate: `P_IDENTITY_PROOF_REJECT_01`.
 - Formal statement: Every accepted and current member leaf carries each required proof component with a valid, matching and verifying proof; a required proof that is malformed, does not match the credential identity or MLS leaf signature key, or does not verify is rejected (foundation/identity.md L57-L58).
@@ -100,7 +100,7 @@ Obligation summary: total 15; out-of-scope: 5, tested: 1, verified: 9.
 
 ### P-IDENTITY-RECORD-01 — Group state records the required feature set every current and future member must support
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/identity.qnt`; property module: `properties/identity_properties.qnt`; predicate: `P_IDENTITY_RECORD_01`.
 - Formal statement: Accepted creation and upgrade events write the group's required feature set; every current member advertises the recorded set and the recorded set equals the latest accepted change (foundation/identity.md L80).
@@ -111,7 +111,7 @@ Obligation summary: total 15; out-of-scope: 5, tested: 1, verified: 9.
 
 ### P-IDENTITY-UPGRADE-01 — Required feature sets upgrade only when every current member supports the new set
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/identity.qnt`; property module: `properties/identity_properties.qnt`; predicate: `P_IDENTITY_UPGRADE_01`.
 - Formal statement: A required-feature upgrade is accepted exactly when the requested set is a superset of the current set and every current member leaf advertises and validates the requested features (foundation/identity.md L89-L91).
@@ -122,7 +122,7 @@ Obligation summary: total 15; out-of-scope: 5, tested: 1, verified: 9.
 
 ### P-IDENTITY-VARIED-CAPS-01 — Clients may advertise different feature sets without being rejected for the difference
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/identity.qnt`; property module: `properties/identity_properties.qnt`; predicate: `P_IDENTITY_VARIED_CAPS_01`.
 - Formal statement: Creation and joining accept otherwise valid leaves regardless of differing advertised capability sets; at least one accepted member pair advertises different sets (foundation/identity.md L72).
@@ -133,7 +133,7 @@ Obligation summary: total 15; out-of-scope: 5, tested: 1, verified: 9.
 
 ## Models
 
-- `protocol/identity.qnt` — properties: P-IDENTITY-CREATE-CAPS-01, P-IDENTITY-CRED-01, P-IDENTITY-JOIN-CAPS-01, P-IDENTITY-MULTILEAF-01, P-IDENTITY-PROOF-01, P-IDENTITY-PROOF-REJECT-01, P-IDENTITY-RECORD-01, P-IDENTITY-UPGRADE-01, P-IDENTITY-VARIED-CAPS-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/identity.qnt` — properties: P-IDENTITY-CREATE-CAPS-01, P-IDENTITY-CRED-01, P-IDENTITY-JOIN-CAPS-01, P-IDENTITY-MULTILEAF-01, P-IDENTITY-PROOF-01, P-IDENTITY-PROOF-REJECT-01, P-IDENTITY-RECORD-01, P-IDENTITY-UPGRADE-01, P-IDENTITY-VARIED-CAPS-01; evidence classes: decision-table-check; model review: UNREVIEWED
 
 ## Claims and security claims
 

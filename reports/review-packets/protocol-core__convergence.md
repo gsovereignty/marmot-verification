@@ -66,7 +66,7 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 
 ### P-CONV-ABANDON-01 — Only a wholly unapplied frozen batch may be abandoned after interruption; every input is re-admitted and no subset or result is applied
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/convergence_policy.qnt`; property module: `properties/convergence_policy_properties.qnt`; predicate: `P_CONV_ABANDON_01`.
 - Formal statement: The only exception to completing resolution is process interruption: a wholly unapplied frozen batch may be abandoned, after which every still-eligible input and authenticated dependency from that batch is admitted to a later pass; the exception must not discard an input, resolve an accidental subset, or apply any result from the abandoned batch (protocol-core/convergence.md L121-L125).
@@ -78,7 +78,7 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 
 ### P-CONV-ADMIT-01 — PendingPublish/Merging block pass admission; linear Commits apply only after cutoff and divergent edges force Recovering
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/convergence_policy.qnt`; property module: `properties/convergence_policy_properties.qnt`; predicate: `P_CONV_ADMIT_01`.
 - Formal statement: While the lifecycle is PendingPublish or Merging inbound input is retained but the scheduler does not admit it into a new pass; a linear Commit is applied only after cutoff and resolution, never while Syncing; an eligible divergent edge admitted before cutoff changes Stable to Recovering (protocol-core/convergence.md L92-L93, L100-L101).
@@ -90,7 +90,7 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 
 ### P-CONV-AGREE-01 — Clients resolving the same frozen input and base select the same branch
 
-- Status: `active`; claimed evidence class: `proved-under-assumptions`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `proved-over-unlinked-model`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/convergence.qnt`; property module: `properties/convergence_properties.qnt`; predicate: `P_CONV_AGREE_01`.
 - Formal statement: Any two clients that resolved the same frozen batch (same candidate snapshot, canonical chain, pass base and retained anchor) recorded the same selected chain.
@@ -102,7 +102,7 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 
 ### P-CONV-APPLY-01 — Selected-branch replay exposes only fully computed complete projections and never a partially applied interrupted branch
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/convergence_policy.qnt`; property module: `properties/convergence_policy_properties.qnt`; predicate: `P_CONV_APPLY_01`.
 - Formal statement: Before exposing any result of selected-branch replay the client must compute the resulting canonical state, dispositions, protocol gates or terminal conditions, and application effects as one complete observer projection; interrupted application follows observer-atomic transitions and must not expose a partially applied branch (protocol-core/convergence.md L384-L387).
@@ -114,7 +114,7 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 
 ### P-CONV-CANDIDATE-01 — Auth mismatch is not authorization failure; invariant-failing edges are not created; transport parent metadata is not trusted
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/convergence_policy.qnt`; property module: `properties/convergence_policy_properties.qnt`; predicate: `P_CONV_CANDIDATE_01`.
 - Formal statement: Failure against a retained state whose MLS authentication does not match is not an authorization failure and cannot reject the Commit; a candidate edge whose resulting state fails Marmot component invariants must not be created; a client must not trust transport-provided parent metadata when building a branch (protocol-core/convergence.md L196-L199, L231).
@@ -127,7 +127,7 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 
 ### P-CONV-COMPARE-01 — Branch comparison uses only MLS-valid bytes, retained state, decrypted payloads, or pinned policy; same-epoch key excludes transport/unauthenticated data
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/convergence_policy.qnt`; property module: `properties/convergence_policy_properties.qnt`; predicate: `P_CONV_COMPARE_01`.
 - Formal statement: Every value in branch comparison comes from MLS-valid bytes, retained state, decrypted app payloads, or the pinned convergence policy; the same-epoch ordering key never uses transport source, relay metadata, or an unauthenticated sender claim (protocol-core/convergence.md L348-L349, L378-L379).
@@ -139,7 +139,7 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 
 ### P-CONV-ELIGIBLE-01 — Only branches inside the rollback horizon and requiring retained state at or after the anchor are selected
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/convergence_policy.qnt`; property module: `properties/convergence_policy_properties.qnt`; predicate: `P_CONV_ELIGIBLE_01`.
 - Formal statement: Relative to the fixed pass_base_epoch, a branch is eligible only when pass_base_epoch - fork_epoch <= max_rewind_commits and the retained state it requires is at or after the retained anchor; branches outside that horizon or requiring state older than the retained anchor are not selected (protocol-core/convergence.md L51, L271, L273).
@@ -152,7 +152,7 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 
 ### P-CONV-LIVENESS-01 — Bounded fair-progress model: closed input, same policy, retained state, revisited deferred work and sufficient resources reach equivalent canonical state
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/convergence_policy.qnt`; property module: `properties/convergence_policy_properties.qnt`; predicate: `P_CONV_LIVENESS_01`.
 - Formal statement: Given closed relevant input (finite valid selection-relevant input and authenticated dependencies), clients using the same convergence policy that continue executing, retain the required state, revisit deferred work, and have sufficient local resources must eventually reach equivalent canonical protocol state (protocol-core/convergence.md L24-L27).
@@ -163,7 +163,7 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 
 ### P-CONV-NO-TUNING-01 — Timer tuning and pass partitioning cannot resolve a difference the deterministic selection rules leave open
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/convergence_policy.qnt`; property module: `properties/convergence_policy_properties.qnt`; predicate: `P_CONV_NO_TUNING_01`.
 - Formal statement: Implementations must not use timer tuning or pass partitioning to resolve a difference that the deterministic selection rules leave open (protocol-core/convergence.md L141-L142).
@@ -174,7 +174,7 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 
 ### P-CONV-NOTIFY-01 — Selected-branch notifications are well-formed and superseding an applied Commit emits invalidation naming it and withdraws attributed notifications
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/convergence_policy.qnt`; property module: `properties/convergence_policy_properties.qnt`; predicate: `P_CONV_NOTIFY_01`.
 - Formal statement: Applying a selected branch produces well-formed application-visible state notifications for allowed changes derived from selected accepted Commits; when branch selection supersedes a previously applied Commit, including the client's own published and confirmed Commit, the client emits a group-state-change invalidation naming the superseded Commit and withdraws every state notification attributed to that Commit (protocol-core/convergence.md L405-L406, L429-L432).
@@ -186,7 +186,7 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 
 ### P-CONV-ORDER-01 — Selection order is depth, quorum, witness score, priority, committer, digest
 
-- Status: `active`; claimed evidence class: `proved-under-assumptions`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `proved-over-unlinked-model`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/convergence.qnt`; property module: `properties/convergence_properties.qnt`; predicate: `P_CONV_ORDER_01`.
 - Formal statement: Every resolved pass selected an eligible candidate, the current canonical suffix included, that no other eligible candidate outranks under the six upstream criteria (effective depth, quorum, witness score, priority, committer, digest). The ranking is re-expressed in the property module as one integer key over shared commit paths; it does not call the model's comparator.
@@ -198,7 +198,7 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 
 ### P-CONV-PARENT-01 — A commit with an unavailable parent is deferred or expired, never rejected for the absent parent
 
-- Status: `active`; claimed evidence class: `proved-under-assumptions`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `proved-over-unlinked-model`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/convergence.qnt`; property module: `properties/convergence_properties.qnt`; predicate: `P_CONV_PARENT_01`.
 - Formal statement: A commit whose candidate parent is unavailable is deferred, or stale once its source epoch leaves the rollback horizon, and is never given a rejection category merely for the absent parent.
@@ -220,7 +220,7 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 
 ### P-CONV-POLICY-01 — Convergence policy v1 uses exact constants and max_witness_override_depth never exceeds max_rewind_commits
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/convergence_policy.qnt`; property module: `properties/convergence_policy_properties.qnt`; predicate: `P_CONV_POLICY_01`.
 - Formal statement: Every client uses exactly the pinned v1 convergence-policy constants (max_rewind_commits 5, app_payload_past_epoch_limit 5, settlement_quiescence_ms 1000, max_convergence_pass_ms 5000, witness_quorum_senders_per_epoch 2, witness_quorum_epochs 1, max_witness_override_depth 1), max_witness_override_depth never exceeds max_rewind_commits, and any future policy component satisfies that bound (protocol-core/convergence.md L45-L46, L77, L79-L80).
@@ -233,7 +233,7 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 
 ### P-CONV-PREPARE-01 — Queued admin-authorized or same-account intent gets one preparation attempt before a queued-input pass; self-update/Leave do not
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/convergence_policy.qnt`; property module: `properties/convergence_policy_properties.qnt`; predicate: `P_CONV_PREPARE_01`.
 - Formal statement: After a bounded pass settles in Stable the client gives one already-queued admin-authorized or same-account local group-state intent one preparation attempt against the selected canonical state before beginning another pass solely because more inbound input is queued; self-update and Leave receive no such attempt; inbound input remains durably retained; a blocked attempt proceeds rather than waiting; a prepared Commit still follows normal publication and convergence rules (protocol-core/convergence.md L144-L146).
@@ -244,7 +244,7 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 
 ### P-CONV-RESOLVE-01 — Resolving does not wait, admit input, or restart timers; local yield is allowed and later passes require completed immutable resolution
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/convergence_policy.qnt`; property module: `properties/convergence_policy_properties.qnt`; predicate: `P_CONV_RESOLVE_01`.
 - Formal statement: The Resolving phase does not wait for a fetch, admit newly retained input, or restart either collection timer; an implementation may yield and resume locally but must complete deterministic resolution of the immutable frozen batch before starting another pass (protocol-core/convergence.md L115-L116, L120-L121).
@@ -257,7 +257,7 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 
 ### P-CONV-SETTLE-01 — Quiescence and absolute pass deadline never restart or extend, and linear/divergent/disband changes do not resnapshot or apply early
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/convergence_policy.qnt`; property module: `properties/convergence_policy_properties.qnt`; predicate: `P_CONV_SETTLE_01`.
 - Formal statement: A pass settles only after settlement_quiescence_ms without selection-relevant input; the absolute pass deadline starts at pass start, is never extended by later input, and admitting a linear, divergent or disband edge does not restart either timer, resnapshot pass_base_epoch, or apply the formerly linear edge as canonical state before cutoff (protocol-core/convergence.md L54-L57, L100-L101, L108).
@@ -270,7 +270,7 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 
 ### P-CONV-SETTLED-VIEW-01 — Once settled, visible notifications derive exactly from accepted Commits on the selected branch and losing changes are not visible
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/convergence_policy.qnt`; property module: `properties/convergence_policy_properties.qnt`; predicate: `P_CONV_SETTLED_VIEW_01`.
 - Formal statement: Once convergence is settled, the state notifications still in effect are exactly those derivable from the accepted commits on the selected branch, and a group-state change that lost branch selection must not remain visible to the application as a completed change (protocol-core/convergence.md L437-L439).
@@ -281,7 +281,7 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 
 ### P-CONV-SOURCE-EPOCH-01 — Deferred commit expiry uses authenticated source_epoch
 
-- Status: `active`; claimed evidence class: `proved-under-assumptions`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `proved-over-unlinked-model`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/convergence.qnt`; property module: `properties/convergence_properties.qnt`; predicate: `P_CONV_SOURCE_EPOCH_01`.
 - Formal statement: A missing-parent commit inside the retained anchor is stale exactly when canonical_tip_epoch - source_epoch > max_rewind_commits.
@@ -326,7 +326,7 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 
 ### P-RET-ANCHOR-01 — Retained anchor and rollback horizon map late commits to stale or deferred
 
-- Status: `active`; claimed evidence class: `proved-under-assumptions`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `proved-over-unlinked-model`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/retained_history.qnt`; property module: `properties/retained_properties.qnt`; predicate: `P_RET_ANCHOR_01`.
 - Formal statement: A commit whose source epoch is older than the retained anchor is stale (BeyondAnchor). MissingRetainedAnchor is reported exactly when required retained state is lost and the source epoch is inside the rollback horizon of the pass base; it moves the group to Unrecoverable, after which the canonical tip never changes. A missing parent alone is deferred, not Unrecoverable.
@@ -340,7 +340,7 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 
 ### P-RET-APPWIN-01 — Delivery uses selected canonical tip and witness counting uses candidate tip
 
-- Status: `active`; claimed evidence class: `proved-under-assumptions`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `proved-over-unlinked-model`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/retained_history.qnt`; property module: `properties/retained_properties.qnt`; predicate: `P_RET_APPWIN_01`.
 - Formal statement: A delivered message is not from a future epoch and lies within app_payload_past_epoch_limit of the canonical tip used for the decision; a message outside the window expires; a witness counts exactly at branch epochs within the limit of the candidate branch tip.
@@ -352,7 +352,7 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 
 ### P-RET-RECLASS-01 — Deferred commits and retained losing candidates age out on the live canonical tip
 
-- Status: `active`; claimed evidence class: `proved-under-assumptions`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `proved-over-unlinked-model`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/retained_history.qnt`; property module: `properties/retained_properties.qnt`; predicate: `P_RET_RECLASS_01`.
 - Formal statement: No deferred commit (other than MissingRetainedAnchor) has canonical_tip - source_epoch > max_rewind_commits and no retained candidate has canonical_tip - fork_epoch > max_rewind_commits; both become stale when the live tip moves (convergence.md L212-226, L275-279).
@@ -387,11 +387,11 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 ## Models
 
 - `protocol/app_witness.qnt` — properties: P-CONV-WITNESS-01, P-WIT-QUORUM-01, P-WIT-WINDOW-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
-- `protocol/convergence.qnt` — properties: P-CONV-AGREE-01, P-CONV-ORDER-01, P-CONV-PARENT-01, P-CONV-PART-01, P-CONV-SOURCE-EPOCH-01; evidence classes: model-checked-bounded, proved-under-assumptions; model review: UNREVIEWED
-- `protocol/convergence_policy.qnt` — properties: P-CONV-ABANDON-01, P-CONV-ADMIT-01, P-CONV-APPLY-01, P-CONV-CANDIDATE-01, P-CONV-COMPARE-01, P-CONV-ELIGIBLE-01, P-CONV-LIVENESS-01, P-CONV-NO-TUNING-01, P-CONV-NOTIFY-01, P-CONV-POLICY-01, P-CONV-PREPARE-01, P-CONV-RESOLVE-01, P-CONV-SETTLE-01, P-CONV-SETTLED-VIEW-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/convergence.qnt` — properties: P-CONV-AGREE-01, P-CONV-ORDER-01, P-CONV-PARENT-01, P-CONV-PART-01, P-CONV-SOURCE-EPOCH-01; evidence classes: model-checked-bounded, proved-over-unlinked-model; model review: UNREVIEWED
+- `protocol/convergence_policy.qnt` — properties: P-CONV-ABANDON-01, P-CONV-ADMIT-01, P-CONV-APPLY-01, P-CONV-CANDIDATE-01, P-CONV-COMPARE-01, P-CONV-ELIGIBLE-01, P-CONV-LIVENESS-01, P-CONV-NO-TUNING-01, P-CONV-NOTIFY-01, P-CONV-POLICY-01, P-CONV-PREPARE-01, P-CONV-RESOLVE-01, P-CONV-SETTLE-01, P-CONV-SETTLED-VIEW-01; evidence classes: decision-table-check; model review: UNREVIEWED
 - `protocol/inbound.qnt` — properties: P-INB-AUTH-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
 - `protocol/lifecycle.qnt` — properties: P-LIFE-RECOVER-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
-- `protocol/retained_history.qnt` — properties: P-RET-ANCHOR-01, P-RET-APPWIN-01, P-RET-RECLASS-01; evidence classes: proved-under-assumptions; model review: UNREVIEWED
+- `protocol/retained_history.qnt` — properties: P-RET-ANCHOR-01, P-RET-APPWIN-01, P-RET-RECLASS-01; evidence classes: proved-over-unlinked-model; model review: UNREVIEWED
 
 ## Claims and security claims
 

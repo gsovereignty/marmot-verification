@@ -110,7 +110,7 @@ Obligation summary: total 21; verified: 21.
 
 ### P-GS-REINIT-01 — Reinitialized predecessor rejects old-group traffic, preserves history and erases the resumption PSK on G_new install
 
-- Status: `active`; claimed evidence class: `proved-under-assumptions`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `proved-over-unlinked-model`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/group_state.qnt`; property module: `properties/group_state_properties.qnt`; predicate: `P_GS_REINIT_01`.
 - Formal statement: In Reinitialized the group is Settled with canonical_epoch at terminal_epoch, retains ReInitInfo, keeps history read-only, rejects inbound/commit/app/delivery traffic on G_old, has no outgoing transition, and has no resumption PSK installed once G_new is installed while holding it before that point (group-state.md L122-L126).
@@ -204,7 +204,7 @@ Obligation summary: total 21; verified: 21.
 
 ## Models
 
-- `protocol/group_state.qnt` — properties: P-GS-ABANDON-01, P-GS-CANON-01, P-GS-COMMIT-01, P-GS-CONVSTATUS-01, P-GS-OUTBOUND-01, P-GS-RECOVER-01, P-GS-REINIT-01, P-GS-RETAIN-01, P-GS-STABLE-01, P-GS-STAGED-01, P-GS-TERM-01, P-GS-UNREC-01; evidence classes: model-checked-bounded, proved-under-assumptions; model review: UNREVIEWED
+- `protocol/group_state.qnt` — properties: P-GS-ABANDON-01, P-GS-CANON-01, P-GS-COMMIT-01, P-GS-CONVSTATUS-01, P-GS-OUTBOUND-01, P-GS-RECOVER-01, P-GS-REINIT-01, P-GS-RETAIN-01, P-GS-STABLE-01, P-GS-STAGED-01, P-GS-TERM-01, P-GS-UNREC-01; evidence classes: model-checked-bounded, proved-over-unlinked-model; model review: UNREVIEWED
 - `protocol/lifecycle.qnt` — properties: P-LIFE-TERM-01, P-LIFE-TRANS-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
 
 ## Claims and security claims

@@ -158,7 +158,7 @@ def packet_for_doc(doc, obligations, props_by_id, all_props, claims, sec_claims,
 
 
 def build_packets(root: Path = ROOT):
-    pin = "2f213a42850c67d60b730e7b6a6c2161bdc13956"
+    pin = "2f213a42850c67d60b731e7b6a6c2161bdc13956"
     try:
         import subprocess
         cp = subprocess.run(["git", "ls-tree", "HEAD", "spec-source"], cwd=str(root),

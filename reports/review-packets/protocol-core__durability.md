@@ -60,7 +60,7 @@ Obligation summary: total 41; out-of-scope: 2, verified: 39.
 
 ### P-DUR-ATOMIC-01 — Multi-part transitions expose only complete self-consistent projections
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/durability.qnt`; property module: `properties/durability_properties.qnt`; predicate: `P_DUR_ATOMIC_01`.
 - Formal statement: Preparing a Commit, selected-branch application, local-leaf removal, disbanding, reinitialization, constructing G_new, and installing G_new are observer-atomic: applied parts are zero or complete with a self-consistent projection, and no partially applied transition is exposed.
@@ -72,7 +72,7 @@ Obligation summary: total 41; out-of-scope: 2, verified: 39.
 
 ### P-DUR-BATCH-01 — Frozen-batch restart resumes the exact full batch or abandons wholly unapplied passes
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/durability.qnt`; property module: `properties/durability_properties.qnt`; predicate: `P_DUR_BATCH_01`.
 - Formal statement: The client may resume deterministic resolution of the exact frozen batch in full, or abandon the wholly unapplied pass admitting all still-eligible inputs and dependencies to a later pass; it must not resolve or apply an accidental subset, and later-retained input stays outside the batch unless a new pass starts.
@@ -84,7 +84,7 @@ Obligation summary: total 41; out-of-scope: 2, verified: 39.
 
 ### P-DUR-BLOCK-01 — Unreconstructible required facts keep transitions unapplied and outbound blocked
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/durability.qnt`; property module: `properties/durability_properties.qnt`; predicate: `P_DUR_BLOCK_01`.
 - Formal statement: If the client cannot yet reconstruct a required fact, the affected transition stays unapplied and outbound work remains blocked, with convergence work temporarily Blocked and publish work left in its current lifecycle state.
@@ -95,7 +95,7 @@ Obligation summary: total 41; out-of-scope: 2, verified: 39.
 
 ### P-DUR-BRANCH-01 — Selected-branch recovery never mixes canonical state with the other side's components
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/durability.qnt`; property module: `properties/durability_properties.qnt`; predicate: `P_DUR_BRANCH_01`.
 - Formal statement: Selected-branch application recovers either the complete observer projection from before application or the complete projection after it and finishes or replays deterministic work from that boundary; it must not expose canonical state from one side with dispositions, gates, or effects from the other.
@@ -107,7 +107,7 @@ Obligation summary: total 41; out-of-scope: 2, verified: 39.
 
 ### P-DUR-COLLECTION-01 — Collection restart resumes reconstructible windows or starts new passes and never omits admitted input
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/durability.qnt`; property module: `properties/durability_properties.qnt`; predicate: `P_DUR_COLLECTION_01`.
 - Formal statement: A crash during convergence does not invalidate admitted input; the client may resume the same collection window only when its boundaries are reconstructible, may start a new bounded pass over still-eligible retained input, and may restart local collection timers, but must not omit an admitted input because volatile membership or elapsed time was lost.
@@ -120,7 +120,7 @@ Obligation summary: total 41; out-of-scope: 2, verified: 39.
 
 ### P-DUR-CONFIRMED-01 — Confirmed publication resumes Merging or deterministically replays exactly once
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/durability.qnt`; property module: `properties/durability_properties.qnt`; predicate: `P_DUR_CONFIRMED_01`.
 - Formal statement: When publication is confirmed and canonical apply is incomplete, the client resumes Merging and applies the exact confirmed transition once or deterministically replays from the prior state; it must not generate replacement Commit bytes or expose a partially advanced canonical state.
@@ -131,7 +131,7 @@ Obligation summary: total 41; out-of-scope: 2, verified: 39.
 
 ### P-DUR-CONVERGENCE-01 — Restart convergence is invariant to timers, pass partitioning, ordering, and device speed
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/durability.qnt`; property module: `properties/durability_properties.qnt`; predicate: `P_DUR_CONVERGENCE_01`.
 - Formal statement: Given the same retained authenticated inputs and dependencies, a restarted client continuing execution reaches the same canonical projection and dispositions as uninterrupted execution; timer, pass-partition, work-order, or device-speed differences may delay or change intermediate passes but not the eventual closed-input result.
@@ -144,7 +144,7 @@ Obligation summary: total 41; out-of-scope: 2, verified: 39.
 
 ### P-DUR-DERIVED-01 — Complete apply with incomplete derived work reconstructs only
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/durability.qnt`; property module: `properties/durability_properties.qnt`; predicate: `P_DUR_DERIVED_01`.
 - Formal statement: When canonical apply is complete and derived work remains incomplete, the client keeps the applied canonical state and reconstructs derived dispositions, gates, notifications, deliveries, withdrawals, and invalidations; it must not reapply the Commit or reopen PendingPublish merely to finish derived work.
@@ -155,7 +155,7 @@ Obligation summary: total 41; out-of-scope: 2, verified: 39.
 
 ### P-DUR-DERIVED-RECOVERY-01 — Derived-only loss is recovered without Unrecoverable and waits for exact reconstruction
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/durability.qnt`; property module: `properties/durability_properties.qnt`; predicate: `P_DUR_DERIVED_RECOVERY_01`.
 - Formal statement: Loss of only derived disposition or application-effect records does not require Unrecoverable when the client can reconstruct them exactly from intact canonical state and admitted inputs; until reconstruction completes, the client must not claim Settled or expose a guessed projection.
@@ -167,7 +167,7 @@ Obligation summary: total 41; out-of-scope: 2, verified: 39.
 
 ### P-DUR-EFFECT-01 — Duplicate replay creates no second effective output and ReInit notification does not duplicate
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/durability.qnt`; property module: `properties/durability_properties.qnt`; predicate: `P_DUR_EFFECT_01`.
 - Formal statement: An accepted MLS application message has one effective delivered payload keyed by stable protocol message identity, duplicate replay creates no second effective delivery or state change, and a ReInit commit-attributed state notification remains one effective effect keyed by commit_digest without duplicating on restart.
@@ -179,7 +179,7 @@ Obligation summary: total 41; out-of-scope: 2, verified: 39.
 
 ### P-DUR-EFFECT-IDENTITY-01 — Effect identity is deterministic from protocol inputs and never local ordering or storage
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/durability.qnt`; property module: `properties/durability_properties.qnt`; predicate: `P_DUR_EFFECT_IDENTITY_01`.
 - Formal statement: Each effect has a stable identity derived from accepted protocol inputs and selected state; it must not use local receipt order, scheduling order, or a local storage identifier, and ReInit state notifications are keyed by commit_digest.
@@ -191,7 +191,7 @@ Obligation summary: total 41; out-of-scope: 2, verified: 39.
 
 ### P-DUR-FACTS-01 — Needed protocol facts are retained or reconstructed and unneeded facts may be released
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/durability.qnt`; property module: `properties/durability_properties.qnt`; predicate: `P_DUR_FACTS_01`.
 - Formal statement: For every retained group, facts still needed to continue the protocol are retained or reconstructible without changing the result; a fact is released only when not needed by the current or future protocol decision, and restart does not shorten retention conditions.
@@ -203,7 +203,7 @@ Obligation summary: total 41; out-of-scope: 2, verified: 39.
 
 ### P-DUR-LIFECYCLE-01 — Transitional lifecycles are exposed only while work is incomplete
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/durability.qnt`; property module: `properties/durability_properties.qnt`; predicate: `P_DUR_LIFECYCLE_01`.
 - Formal statement: The lifecycle may expose PendingPublish, Merging, or Recovering while work is incomplete; at a complete boundary those transitional lifecycles must not be exposed, and the last complete canonical projection remains authoritative.
@@ -214,7 +214,7 @@ Obligation summary: total 41; out-of-scope: 2, verified: 39.
 
 ### P-DUR-MISSING-01 — Permanent missing material with no verified repair enters Unrecoverable
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/durability.qnt`; property module: `properties/durability_properties.qnt`; predicate: `P_DUR_MISSING_01`.
 - Formal statement: If canonical state, a possibly published transition, or selection-relevant material inside the rollback horizon is permanently missing or corrupt with no verified repair path, the group enters Unrecoverable and must not select the only locally available branch, shorten the rollback horizon, discard an uncertain published branch, or terminalize affected input merely to resume operation.
@@ -225,7 +225,7 @@ Obligation summary: total 41; out-of-scope: 2, verified: 39.
 
 ### P-DUR-OBSERVE-01 — Projection-reliant clients re-expose the recovered projection before suppressing re-emission
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/durability.qnt`; property module: `properties/durability_properties.qnt`; predicate: `P_DUR_OBSERVE_01`.
 - Formal statement: A client that relies on a recoverable selected-branch projection to reconstruct effective outputs must re-expose the recovered projection after restart before suppressing re-emission; merely invoking a callback or recording the effect does not establish observation.
@@ -236,7 +236,7 @@ Obligation summary: total 41; out-of-scope: 2, verified: 39.
 
 ### P-DUR-PREPARED-01 — Prepared-without-external-publish may abandon or retry exact and never exposes pending state
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/durability.qnt`; property module: `properties/durability_properties.qnt`; predicate: `P_DUR_PREPARED_01`.
 - Formal statement: In the prepared boundary with no possible external publish, canonical state remains the prior state; the client may abandon and return to Stable or retry the exact obligation, and must not expose pending state as canonical or prepare a new commit.
@@ -248,7 +248,7 @@ Obligation summary: total 41; out-of-scope: 2, verified: 39.
 
 ### P-DUR-PREPUBLISH-01 — Publishing requires recoverable obligation, prior state, and pending state
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/durability.qnt`; property module: `properties/durability_properties.qnt`; predicate: `P_DUR_PREPUBLISH_01`.
 - Formal statement: Before any publish attempt can make bytes externally observable, the exact obligation plus the prior and pending states needed by uncertain-acceptance and confirmed-apply recovery are all recoverable.
@@ -259,7 +259,7 @@ Obligation summary: total 41; out-of-scope: 2, verified: 39.
 
 ### P-DUR-REEMIT-01 — Unobserved effects are re-emitted with the same identity or re-exposed after restart
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/durability.qnt`; property module: `properties/durability_properties.qnt`; predicate: `P_DUR_REEMIT_01`.
 - Formal statement: After restart a client must re-emit an effect whose observation boundary was not established, using the same stable effect identity so repeated delivery can be deduplicated, or re-expose the equivalent reconstructible current projection; suppression is forbidden.
@@ -270,7 +270,7 @@ Obligation summary: total 41; out-of-scope: 2, verified: 39.
 
 ### P-DUR-REPAIR-01 — Repair is permitted only on a verified repair path
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/durability.qnt`; property module: `properties/durability_properties.qnt`; predicate: `P_DUR_REPAIR_01`.
 - Formal statement: A verified repair is permitted only when a verified repair path exists; unverified repair, local branch selection, horizon shortening, or input termination cannot substitute for it.
@@ -281,7 +281,7 @@ Obligation summary: total 41; out-of-scope: 2, verified: 39.
 
 ### P-DUR-REPRODUCE-01 — Reproduced authenticated facts permit continuing from the reproduced fact
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/durability.qnt`; property module: `properties/durability_properties.qnt`; predicate: `P_DUR_REPRODUCE_01`.
 - Formal statement: If authenticated retained inputs and dependencies reproduce a required fact, processing may continue from the reproduced fact; producing an unreproduced fact does not justify forcing continuation.
@@ -292,7 +292,7 @@ Obligation summary: total 41; out-of-scope: 2, verified: 39.
 
 ### P-DUR-RESTART-01 — Restart preserves the canonical projection, disposition, gates, outbound work, and effects
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/durability.qnt`; property module: `properties/durability_properties.qnt`; predicate: `P_DUR_RESTART_01`.
 - Formal statement: A restart by itself does not change the canonical protocol-state projection, change an input disposition, clear a local protocol gate, make unresolved outbound work successful, or make an application effect disappear.
@@ -303,7 +303,7 @@ Obligation summary: total 41; out-of-scope: 2, verified: 39.
 
 ### P-DUR-SELECTLOSS-01 — Selection-affecting missing material is handled as missing, not hidden locally
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/durability.qnt`; property module: `properties/durability_properties.qnt`; predicate: `P_DUR_SELECTLOSS_01`.
 - Formal statement: Loss or corruption of an admitted input, candidate-parent state, or dependency that could change selection is handled under missing/corrupt material rules and must not be hidden by resolving the locally remaining branch.
@@ -314,7 +314,7 @@ Obligation summary: total 41; out-of-scope: 2, verified: 39.
 
 ### P-DUR-UNCERTAIN-01 — Uncertain external acceptance stays PendingPublish and may only republish identical bytes
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/durability.qnt`; property module: `properties/durability_properties.qnt`; predicate: `P_DUR_UNCERTAIN_01`.
 - Formal statement: When external acceptance is possible and acknowledgement is unavailable, the obligation remains PendingPublish unresolved; the client may stay pending or republish byte-identical bytes, must not assume success or failure, and must not replace the uncertain obligation with newly generated Commit bytes.
@@ -328,7 +328,7 @@ Obligation summary: total 41; out-of-scope: 2, verified: 39.
 
 ### P-DUR-UNRECOVERABLE-01 — Permanent unresolved external acceptance enters Unrecoverable without discarding uncertainty
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/durability.qnt`; property module: `properties/durability_properties.qnt`; predicate: `P_DUR_UNRECOVERABLE_01`.
 - Formal statement: If possible external acceptance cannot be excluded, the obligation or state needed to resolve it is permanently missing or corrupt, and no verified repair path is available, the client enters Unrecoverable and must not discard the uncertainty, prepare another group-state change, or select the only locally complete branch.
@@ -339,7 +339,7 @@ Obligation summary: total 41; out-of-scope: 2, verified: 39.
 
 ## Models
 
-- `protocol/durability.qnt` — properties: P-DUR-ATOMIC-01, P-DUR-BATCH-01, P-DUR-BLOCK-01, P-DUR-BRANCH-01, P-DUR-COLLECTION-01, P-DUR-CONFIRMED-01, P-DUR-CONVERGENCE-01, P-DUR-DERIVED-01, P-DUR-DERIVED-RECOVERY-01, P-DUR-EFFECT-01, P-DUR-EFFECT-IDENTITY-01, P-DUR-FACTS-01, P-DUR-LIFECYCLE-01, P-DUR-MISSING-01, P-DUR-OBSERVE-01, P-DUR-PREPARED-01, P-DUR-PREPUBLISH-01, P-DUR-REEMIT-01, P-DUR-REPAIR-01, P-DUR-REPRODUCE-01, P-DUR-RESTART-01, P-DUR-SELECTLOSS-01, P-DUR-UNCERTAIN-01, P-DUR-UNRECOVERABLE-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/durability.qnt` — properties: P-DUR-ATOMIC-01, P-DUR-BATCH-01, P-DUR-BLOCK-01, P-DUR-BRANCH-01, P-DUR-COLLECTION-01, P-DUR-CONFIRMED-01, P-DUR-CONVERGENCE-01, P-DUR-DERIVED-01, P-DUR-DERIVED-RECOVERY-01, P-DUR-EFFECT-01, P-DUR-EFFECT-IDENTITY-01, P-DUR-FACTS-01, P-DUR-LIFECYCLE-01, P-DUR-MISSING-01, P-DUR-OBSERVE-01, P-DUR-PREPARED-01, P-DUR-PREPUBLISH-01, P-DUR-REEMIT-01, P-DUR-REPAIR-01, P-DUR-REPRODUCE-01, P-DUR-RESTART-01, P-DUR-SELECTLOSS-01, P-DUR-UNCERTAIN-01, P-DUR-UNRECOVERABLE-01; evidence classes: decision-table-check; model review: UNREVIEWED
 
 ## Claims and security claims
 

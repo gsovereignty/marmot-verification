@@ -157,7 +157,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-DECRYPT-CANDIDATES-01 — Outer-decryption candidate set and epoch-selection boundaries
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_envelope.qnt`; property module: `properties/nostr_transport_envelope_properties.qnt`; predicate: `P_NOSTR_DECRYPT_CANDIDATES_01`.
 - Formal statement: The candidate set is the current canonical epoch, any retained epoch inside the rollback horizon and any staged-but-unmerged local commit; a receiver MUST NOT widen it using transport evidence, trial decryption MUST NOT by itself choose the canonical branch, trying the staged commit key is candidate construction not application, and inbound is not applied during PendingPublish or Merging (transports/nostr.md L163-L165/1, L163-L165/1.2, L167-L170/2).
@@ -170,7 +170,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-DECRYPT-FAILURE-01 — Undecryptable and resource-refused event handling
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_envelope.qnt`; property module: `properties/nostr_transport_envelope_properties.qnt`; predicate: `P_NOSTR_DECRYPT_FAILURE_01`.
 - Formal statement: An undecryptable event is transport_deferred and the client MUST retry after a canonical epoch, retained-candidate, staged-state or verified repair change; a resource-refused event MUST NOT be recorded as terminally seen or permanently unreadable and remains eligible later (transports/nostr.md L173-L175/3, L173-L175/3.2, L178-L179/4).
@@ -183,7 +183,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-DECRYPT-REFUSED-01 — Resource-refused ranges, recovery overlap and budget decisions
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_envelope.qnt`; property module: `properties/nostr_transport_envelope_properties.qnt`; predicate: `P_NOSTR_DECRYPT_REFUSED_01`.
 - Formal statement: A range containing a resource-refused event is not synchronized merely because EOSE was reported or the cursor advanced, and after capacity returns the client MUST refetch an overlapping range; deferred or refused events MUST NOT block unrelated valid input or choose canonical group state, and a budget decision MAY drop or defer input but MUST NOT make it valid, choose a canonical branch or change the bounded candidate key set (transports/nostr.md L182-L184/5, L184-L185/6, L184-L185/6.2, L189-L191/7, L189-L191/7.2).
@@ -198,7 +198,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-DEDUP-01 — Deduplication identity is recovered MLS message id before apply
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_envelope.qnt`; property module: `properties/nostr_transport_envelope_properties.qnt`; predicate: `P_NOSTR_DEDUP_01`.
 - Formal statement: The Nostr event id is transport evidence and MUST NOT be used as the Marmot deduplication id; the id for dedup and replay is defined over the recovered MLS message bytes; a client peels the envelope, recovers the MLS message and deduplicates on that stable id before applying state so relay redelivery and cross-relay duplication collapse to a single duplicate outcome (transports/nostr.md L993-L996/2).
@@ -209,7 +209,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-EVENT-AUTH-01 — Nostr event NIP-01 verification before metadata trust
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_envelope.qnt`; property module: `properties/nostr_transport_envelope_properties.qnt`; predicate: `P_NOSTR_EVENT_AUTH_01`.
 - Formal statement: A receiver MUST verify a signed event's NIP-01 id and signature before treating its id, pubkey, created_at, kind, tags or content as authenticated metadata; before verification those fields are untrusted bytes and MUST NOT be used as trusted routing, replay, telemetry or KeyPackage evidence (transports/nostr.md L61-L62/1, L62-L63/2).
@@ -221,7 +221,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-EXPIRATION-01 — Expiration tag is not used for validity, ordering or branch selection
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_envelope.qnt`; property module: `properties/nostr_transport_envelope_properties.qnt`; predicate: `P_NOSTR_EXPIRATION_01`.
 - Formal statement: Receivers MUST NOT use the expiration tag for message validity, ordering or branch selection; a missing or mismatched tag does not invalidate a message (transports/nostr.md L204-L205/3).
@@ -232,7 +232,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-GROUP-MSG-DECRYPT-01 — Kind 445 id/signature verification before decryption
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_envelope.qnt`; property module: `properties/nostr_transport_envelope_properties.qnt`; predicate: `P_NOSTR_GROUP_MSG_DECRYPT_01`.
 - Formal statement: Receivers MUST verify the kind 445 event id and Nostr signature before attempting to decrypt its content; the signature proves only integrity of the ephemeral transport envelope and Marmot sender identity still comes from the MLS message after decryption (transports/nostr.md L138/8).
@@ -243,7 +243,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-GROUP-MSG-EVIDENCE-01 — Kind 445 transport evidence never chooses group state
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_envelope.qnt`; property module: `properties/nostr_transport_envelope_properties.qnt`; predicate: `P_NOSTR_GROUP_MSG_EVIDENCE_01`.
 - Formal statement: Kind 445 Nostr event ids, relay timestamps, relay arrival order and subscription order are transport evidence and MUST NOT choose group state (transports/nostr.md L152-L153/12).
@@ -254,7 +254,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-GROUP-MSG-KDF-01 — Kind 445 exporter label/context pair is single-use
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_envelope.qnt`; property module: `properties/nostr_transport_envelope_properties.qnt`; predicate: `P_NOSTR_GROUP_MSG_KDF_01`.
 - Formal statement: The exporter label/context pair is registered for the Nostr kind 445 outer encryption layer only and MUST NOT be reused for app payloads, media, stream records or other feature keys (transports/nostr.md L127-L128/6).
@@ -265,7 +265,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-GROUP-MSG-KEY-01 — Kind 445 ephemeral key freshness, signature, non-identity and non-reuse
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_envelope.qnt`; property module: `properties/nostr_transport_envelope_properties.qnt`; predicate: `P_NOSTR_GROUP_MSG_KEY_01`.
 - Formal statement: The kind 445 event pubkey MUST be a fresh ephemeral Nostr public key generated for that event, signed by the matching ephemeral key, not the sender's Marmot account identity, and not reused across events (transports/nostr.md L108/3, L108-L109/4, L109-L110/5, L109-L110/5.2).
@@ -279,7 +279,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-GROUP-MSG-NONCE-01 — Kind 445 nonce independent uniform CSPRNG sampling
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_envelope.qnt`; property module: `properties/nostr_transport_envelope_properties.qnt`; predicate: `P_NOSTR_GROUP_MSG_NONCE_01`.
 - Formal statement: Each random(12) nonce MUST be sampled independently and uniformly with a cryptographically secure random generator (transports/nostr.md L131/7).
@@ -290,7 +290,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-INBOX-RELAY-01 — Kind 10050 inbox relay targeting and contextual hints
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_envelope.qnt`; property module: `properties/nostr_transport_envelope_properties.qnt`; predicate: `P_NOSTR_INBOX_RELAY_01`.
 - Formal statement: Gift-wrapped events addressed to an account, including kind 442 and kind 444 welcome rumors, are published to the recipient's kind 10050 inbox relay set; a sender MAY also publish to a contextual relay hint, which is local advisory information and not authenticated recipient metadata and does not change event validity; with no hint it publishes to the kind 10050 list alone (transports/nostr.md L223-L224/1).
@@ -301,7 +301,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-KIND444-RELAYS-01 — Kind 444 relays tag shape and non-authoritative hint status
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_envelope.qnt`; property module: `properties/nostr_transport_envelope_properties.qnt`; predicate: `P_NOSTR_KIND444_RELAYS_01`.
 - Formal statement: A kind 444 relays tag is exactly one tag listing one or more unique relay URLs using the relay URL profile; every receiver MUST treat it as a non-authoritative hint superseded by MLS-encrypted GroupInfo 0x8004 (transports/nostr.md L287-L289/2.2).
@@ -312,7 +312,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-KIND444-SEAL-01 — Kind 444 Welcome rumor sealing and verification checks
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_envelope.qnt`; property module: `properties/nostr_transport_envelope_properties.qnt`; predicate: `P_NOSTR_KIND444_SEAL_01`.
 - Formal statement: An inner Welcome rumor MUST NOT have a sig field; receivers MUST verify the kind 13 seal's NIP-01 id and sig, verify kind 13 with empty tags, verify the unwrapped rumor carries no sig, and verify rumor.pubkey == kind 13.pubkey before processing the Welcome (transports/nostr.md L330-L333/6).
@@ -323,7 +323,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-KP-APP-COMPONENTS-01 — KeyPackage app_components advertisement and decoded LeafNode validation
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_delivery.qnt`; property module: `properties/nostr_transport_delivery_properties.qnt`; predicate: `P_NOSTR_KP_APP_COMPONENTS_01`.
 - Formal statement: The app_components tag MUST include 0x8009 and v3-capable clients also include 0x8011; receivers MUST still validate the decoded KeyPackage LeafNode's support list and proof data, and the transport tag is only an advertisement and fetch filter (transports/nostr.md L719-L720/10).
@@ -334,7 +334,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-KP-CLIENT-TAG-01 — NIP-89 client tag is self-reported display metadata only
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_delivery.qnt`; property module: `properties/nostr_transport_delivery_properties.qnt`; predicate: `P_NOSTR_KP_CLIENT_TAG_01`.
 - Formal statement: A kind 30443 event MAY carry one NIP-89 client tag whose sender value is valid UTF-8 of 1 to 64 bytes and no optional handler or relay hint; it is self-reported display metadata and MUST NOT affect KeyPackage validity, candidate selection or group state; a receiver reading multiple client tags or an out-of-bounds/missing first value treats the event as having no client tag (transports/nostr.md L702-L703/6).
@@ -345,7 +345,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-KP-PUBLICATION-01 — Kind 30443 KeyPackage content, authorship, signature and private key secrecy
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_delivery.qnt`; property module: `properties/nostr_transport_delivery_properties.qnt`; predicate: `P_NOSTR_KP_PUBLICATION_01`.
 - Formal statement: A kind 30443 KeyPackage event content is serialized MLSMessage(mls_key_package) bytes base64-encoded and wraps only the public KeyPackage; private init_key material is never published; the event is authored by the account identity that owns the KeyPackage and MUST be signed as a normal Nostr event (transports/nostr.md L674/1).
@@ -356,7 +356,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-KP-SLOT-DEDUP-01 — Unrelated slot cleanup and separate logical device treatment
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_delivery.qnt`; property module: `properties/nostr_transport_delivery_properties.qnt`; predicate: `P_NOSTR_KP_SLOT_DEDUP_01`.
 - Formal statement: Extra unrelated slots are covered by slot cleanup: a client still publishing into unrelated slots keeps publishing into its canonical slots and SHOULD delete the others; until it does an inviter treats each unrelated slot as a separate logical device, and a device can join through only one Welcome (transports/nostr.md L754-L758/15).
@@ -367,7 +367,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-KP-SLOT-ID-01 — Canonical primary and derived secondary KeyPackage slot ids
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_delivery.qnt`; property module: `properties/nostr_transport_delivery_properties.qnt`; predicate: `P_NOSTR_KP_SLOT_ID_01`.
 - Formal statement: A device creates d_primary once from 32 random bytes, retains it locally and publishes 0x0001 KeyPackages there; for any other ciphersuite it derives d_secondary = derive_suite_slot(d_primary, cs) and reuses it for replacements; it MUST NOT generate an unrelated second random d and d_primary MUST NOT be derived from identity material (transports/nostr.md L747-L748/13).
@@ -378,7 +378,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-KP-SLOT-NEWEST-01 — Per-slot newest valid KeyPackage with lower-id tie-breaker
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_delivery.qnt`; property module: `properties/nostr_transport_delivery_properties.qnt`; predicate: `P_NOSTR_KP_SLOT_NEWEST_01`.
 - Formal statement: Two kind 30443 events occupy the same slot when author, kind and d tag bytes are equal; for one (author, kind, d) slot clients SHOULD keep the newest valid event by created_at, with lower event id as deterministic tie-breaker when timestamps are equal (transports/nostr.md L734-L735/12).
@@ -389,7 +389,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-KP-SLOT-ORDER-01 — Equivalent-candidate ordering by decoded lower KeyPackageRef i tag
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_delivery.qnt`; property module: `properties/nostr_transport_delivery_properties.qnt`; predicate: `P_NOSTR_KP_SLOT_ORDER_01`.
 - Formal statement: When candidates from different (author, kind, d) slots are otherwise equivalent after foundation ranking, clients SHOULD order them by the lexicographically lower decoded KeyPackageRef from the i tag (hex-decoded before comparison); this order applies only when selection must leave some out and never removes a fresh candidate selection would add (transports/nostr.md L760-L761/16).
@@ -400,7 +400,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-ORDER-EVIDENCE-01 — Relay timestamps, arrival and subscription order are fetch hints only
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_envelope.qnt`; property module: `properties/nostr_transport_envelope_properties.qnt`; predicate: `P_NOSTR_ORDER_EVIDENCE_01`.
 - Formal statement: Relay created_at timestamps, relay arrival order and subscription order are fetch hints only and MUST NOT choose group state (transports/nostr.md L998-L999/3).
@@ -411,7 +411,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-PAIRING-01 — Pairing rumor drop and own-account signer/pubkey requirement
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_envelope.qnt`; property module: `properties/nostr_transport_envelope_properties.qnt`; predicate: `P_NOSTR_PAIRING_01`.
 - Formal statement: A receiver MUST drop a pairing rumor unless the seal's signer and the rumor's pubkey are both its own account identity; it ignores a pairing rumor's tags; a gift wrap carrying any other rumor kind is not a pairing message (transports/nostr.md L636-L637/2).
@@ -422,7 +422,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-PEEL-SHAPES-01 — Per-shape rule enforcement and pairing wrap retention
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_envelope.qnt`; property module: `properties/nostr_transport_envelope_properties.qnt`; predicate: `P_NOSTR_PEEL_SHAPES_01`.
 - Formal statement: Kind 445 group messages MUST satisfy every envelope, tag, content and signature rule before outer decryption; kind 1059 Welcomes and their inner kind 442 or 444 rumors MUST satisfy every rule as each layer is unwrapped; kind 30443 KeyPackages MUST satisfy every outer envelope, tag, content-encoding and signature rule; kind 1059 gift wraps whose rumors have kinds 452 to 456 MUST satisfy every pairing rule, carry no MLS bytes, and are not dropped as an unsupported kind by a client that links devices (transports/nostr.md L967-L968/2, L969-L972/3, L973-L974/4, L975/5).
@@ -436,7 +436,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-PEEL-VALIDATION-01 — Complete event shape validation before MLS peeling
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_envelope.qnt`; property module: `properties/nostr_transport_envelope_properties.qnt`; predicate: `P_NOSTR_PEEL_VALIDATION_01`.
 - Formal statement: A client MUST validate the complete event shape before passing recovered MLS bytes to the MLS peeler; a transport checklist MUST NOT require a decoded inner field before the owning MLS parser has recovered it (transports/nostr.md L963/1, L987-L988/7).
@@ -448,7 +448,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-PUBLISH-FANOUT-01 — Snapshot publish fanout, restart persistence and lifecycle isolation
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_delivery.qnt`; property module: `properties/nostr_transport_delivery_properties.qnt`; predicate: `P_NOSTR_PUBLISH_FANOUT_01`.
 - Formal statement: The sender MUST attempt publication of the same signed event to every snapshotted relay local policy permits; a first accepted acknowledgement can satisfy the publish lifecycle but does not permit skipping other permitted targets; each target remains outstanding across restart until at least one attempt or recorded local policy prohibition; the obligation ends when every target is complete or the transport object reaches authenticated expiration; later fanout does not keep or return the group to PendingPublish, undo canonical apply or re-stage the Commit, and a later routing rotation does not rewrite the fanout obligation (transports/nostr.md L927/1).
@@ -459,7 +459,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-RELAY-URL-01 — Local relay safety policy may refuse but not rewrite signed state
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_envelope.qnt`; property module: `properties/nostr_transport_envelope_properties.qnt`; predicate: `P_NOSTR_RELAY_URL_01`.
 - Formal statement: Local safety policy MAY refuse to connect or publish to a valid relay URL, but it MUST NOT rewrite signed group state (transports/nostr.md L56-L57/7.2).
@@ -470,7 +470,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-REQ-ACK-01 — Publish acknowledgement forms and REQ-without-event non-evidence
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_delivery.qnt`; property module: `properties/nostr_transport_delivery_properties.qnt`; predicate: `P_NOSTR_REQ_ACK_01`.
 - Formal statement: A publish is acknowledged by a NIP-01 OK accepting the event or by the relay returning that exact event with valid id and signature in answer to a REQ including an existing subscription; anything else is not an acknowledgement; a REQ that does not return the event shows nothing about whether the relay stored or forwarded it earlier and a client MUST NOT treat it as evidence that publication failed (transports/nostr.md L952-L953/2).
@@ -481,7 +481,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-SELECT-0X8014-01 — Valid 0x8014 entry forces kind 442 delivery and forbids downgrade
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_delivery.qnt`; property module: `properties/nostr_transport_delivery_properties.qnt`; predicate: `P_NOSTR_SELECT_0X8014_01`.
 - Formal statement: When a valid 0x8014 entry is present in KeyPackage.extensions, the inviter MUST deliver the Welcome as kind 442 (MarmotPqWelcomeV1) under that KeyPackage's 0x8014 wrap_pk and key_package_ref inside standard NIP-59 kind 1059 + ephemeral kind 13 omitting relays, and MUST NOT downgrade that delivery to legacy classical kind 444 (transports/nostr.md L535-L536/1, L537/2).
@@ -493,7 +493,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-SELECT-FAILCLOSED-01 — Malformed/missing 0x8014 fails closed with no silent downgrade
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_delivery.qnt`; property module: `properties/nostr_transport_delivery_properties.qnt`; predicate: `P_NOSTR_SELECT_FAILCLOSED_01`.
 - Formal statement: A malformed or unsupported 0x8014 entry, or app_components listing 0x8014 without a 0x8014 extension entry, fails closed with NO silent downgrade to legacy kind 444; a kind 30443 candidate is rejected during validation; an invalid kind 463 ReInit offer is rejected, primary_creator MUST NOT omit the surviving leaf and MUST hold or abort Phase-1 ReInit until a valid offer exists (transports/nostr.md L539/3, L540-L541/10, L542-L547/4, /4.2).
@@ -507,7 +507,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-SELECT-NEWER-0X8014-01 — Older pre-0x8014 candidate forbidden when newer 0x8014 observed
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_delivery.qnt`; property module: `properties/nostr_transport_delivery_properties.qnt`; predicate: `P_NOSTR_SELECT_NEWER_0X8014_01`.
 - Formal statement: An inviter MUST NOT select an older pre-0x8014 candidate in slot (author, kind 30443, d) when it has observed a newer valid 0x8014-bearing candidate in that slot, and MAY query multiple write-capable relays from the account's kind 10002 list to reduce single-relay withholding risk (transports/nostr.md L549-L552/5, /5.2).
@@ -519,7 +519,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-SELECT-RECEIVER-POLICY-01 — Receiver transitional acceptance and opt-in strict PQ-Welcome-only policy
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_delivery.qnt`; property module: `properties/nostr_transport_delivery_properties.qnt`; predicate: `P_NOSTR_SELECT_RECEIVER_POLICY_01`.
 - Formal statement: By default a 0x8014-capable receiver MUST accept both kind 442 and legacy classical kind 444 Welcome rumors; clients MAY offer an opt-in strict PQ-Welcome-only receiver policy that rejects legacy kind 444 deliveries; any such refusal applies solely to that delivery leaving KeyPackages untouched, and kinds 452..456 device-pairing gift wraps are never rejected (transports/nostr.md L565-L566/8, L566-L570/9).
@@ -531,7 +531,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-SELECT-TRANSITIONAL-01 — Default transitional and strict PQ-Welcome policy selection
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_delivery.qnt`; property module: `properties/nostr_transport_delivery_properties.qnt`; predicate: `P_NOSTR_SELECT_TRANSITIONAL_01`.
 - Formal statement: If the selected valid KeyPackage genuinely omits 0x8014, default transitional policy MAY deliver legacy kind 444 (including relays) for that non-0x8014 KeyPackage only and never downgrade sibling 0x8014 deliveries of the same Commit; strict PQ-Welcome-required policy MUST exclude non-0x8014 kind 30443 KeyPackages before committing and MUST hold or abort Phase-1 ReInit for a non-0x8014 kind 463 offer (transports/nostr.md L553-L555/6, L555-L558/7, /7.2).
@@ -544,7 +544,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-SLOT-DELETION-01 — Fetch kind 5 deletion requests and never select a covered candidate
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_delivery.qnt`; property module: `properties/nostr_transport_delivery_properties.qnt`; predicate: `P_NOSTR_SLOT_DELETION_01`.
 - Formal statement: An inviter SHOULD fetch the account's kind 5 deletion requests for kind 30443 together with its KeyPackages, and MUST NOT select a candidate covered by a deletion request it holds (transports/nostr.md L790-L791/1.2).
@@ -555,7 +555,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-SUBSCRIPTION-01 — Kind 445 group-message subscription filter and receiver-validation independence
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_delivery.qnt`; property module: `properties/nostr_transport_delivery_properties.qnt`; predicate: `P_NOSTR_SUBSCRIPTION_01`.
 - Formal statement: A client subscribes to group messages (kind 445) with a #h filter equal to the current nostr_group_id or each prior routing id rotation still requires, fetched from one or more relays in the routing state associated with that id; fetching from every relay is not an interop requirement, and the filter does not replace receiver validation of the signed event and exact h tag (transports/nostr.md L897-L901/3).
@@ -566,7 +566,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-TAG-TRUST-01 — Kind 444 e-tag claim is not KeyPackage proof
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_envelope.qnt`; property module: `properties/nostr_transport_envelope_properties.qnt`; predicate: `P_NOSTR_TAG_TRUST_01`.
 - Formal statement: The kind 444 e tag is a claim and not proof that the referenced KeyPackage event exists, was authored by the invitee or carried the decoded KeyPackage; a client that needs those facts MUST fetch and verify the referenced kind 30443 event and verify the decoded KeyPackageRef (transports/nostr.md L95-L97/7).
@@ -577,7 +577,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-WELCOME-ADDRESSED-01 — Welcome addressed to own account identity
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_envelope.qnt`; property module: `properties/nostr_transport_envelope_properties.qnt`; predicate: `P_NOSTR_WELCOME_ADDRESSED_01`.
 - Formal statement: A receiver MUST reject a Welcome that is not addressed to its own account identity (transports/nostr.md L335/7).
@@ -588,7 +588,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-WELCOME-DECODE-FAILURE-01 — Kind 442 decoding, padding or payload failure rejects and leaves K untouched
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_delivery.qnt`; property module: `properties/nostr_transport_delivery_properties.qnt`; predicate: `P_NOSTR_WELCOME_DECODE_FAILURE_01`.
 - Formal statement: On any decoding, padding or payload-validation failure in step 4 or step 6, reject the delivery and leave candidate KeyPackage K untouched; an unmatched trial decapsulation in step 5 is silently ignored as a non-target delivery (transports/nostr.md L510-L511/7).
@@ -599,7 +599,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-WELCOME-INLINE-01 — Inline Welcome membership coverage and single KeyPackage pointer
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_envelope.qnt`; property module: `properties/nostr_transport_envelope_properties.qnt`; predicate: `P_NOSTR_WELCOME_INLINE_01`.
 - Formal statement: A delivery's serialized MLSMessage(mls_welcome) MAY cover other new members for inline Welcomes, and its KeyPackage pointer still names one KeyPackage (transports/nostr.md L266-L269/1).
@@ -610,7 +610,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-WELCOME-MIXED-COMMIT-01 — One Add Commit may mix kind 442 and legacy kind 444 deliveries
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_delivery.qnt`; property module: `properties/nostr_transport_delivery_properties.qnt`; predicate: `P_NOSTR_WELCOME_MIXED_COMMIT_01`.
 - Formal statement: Unlike 0xf2e1 ratchet_tree_reference, one Add Commit MAY mix kind 442 (0x8014) and legacy kind 444 (non-0x8014) deliveries under the default transitional policy because Welcome envelopes are per-delivery rather than Commit-wide (transports/nostr.md L369-L371/1).
@@ -621,7 +621,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-WELCOME-NONTARGET-01 — Non-target Welcome handling leaves KeyPackages untouched
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_envelope.qnt`; property module: `properties/nostr_transport_envelope_properties.qnt`; predicate: `P_NOSTR_WELCOME_NONTARGET_01`.
 - Formal statement: A kind 442 delivery no locally retained 0x8014 wrap_sk can open, or a kind 444 rumor whose e or i does not match this device, is not addressed to this device; the device does not join through it, leaves its KeyPackages untouched, does not treat it as a failed join, and MUST NOT let it prevent processing a delivery targeting one of its own KeyPackages (transports/nostr.md L340-L343/8).
@@ -632,7 +632,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-WELCOME-REINIT-CONSUME-01 — Epoch-1 ReInit Welcome consumption guard
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_envelope.qnt`; property module: `properties/nostr_transport_envelope_properties.qnt`; predicate: `P_NOSTR_WELCOME_REINIT_CONSUME_01`.
 - Formal statement: An Epoch-1 ReInit Nostr Welcome MUST NOT consume a private kind 460 sibling KeyPackage or a published kind 30443 KeyPackage (transports/nostr.md L276-L277/3).
@@ -643,7 +643,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-WELCOME-REINIT-GUARD-01 — ReInit-only consumption guard for local kind 463 offers
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_envelope.qnt`; property module: `properties/nostr_transport_envelope_properties.qnt`; predicate: `P_NOSTR_WELCOME_REINIT_GUARD_01`.
 - Formal statement: An Epoch-1 ReInit Welcome whose KeyPackageRef matches a local kind 463 offer MUST satisfy the ReInit-only consumption guard, or else be rejected leaving the offer and its private keys intact (transports/nostr.md L343-L346/9).
@@ -654,7 +654,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-WELCOME-REINIT-ROUTE-01 — Epoch-1 ReInit Welcome Nostr routing and kind 461 prohibition
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_envelope.qnt`; property module: `properties/nostr_transport_envelope_properties.qnt`; predicate: `P_NOSTR_WELCOME_REINIT_ROUTE_01`.
 - Formal statement: Epoch-1 ReInit Welcomes for kind 463 offers always travel over Nostr (kind 442 delivery_kind 2 when the offer carries 0x8014, otherwise i-tagged kind 444) and MUST NOT travel as kind 461 sibling Welcomes (transports/nostr.md L273-L276/2).
@@ -665,7 +665,7 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ### P-NOSTR-WIRE-SIZE-TREE-SOURCE-01 — Inline 64 KiB threshold and 0xf2e1 external ratchet-tree source choice
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/nostr_transport_delivery.qnt`; property module: `properties/nostr_transport_delivery_properties.qnt`; predicate: `P_NOSTR_WIRE_SIZE_TREE_SOURCE_01`.
 - Formal statement: Above the inline 64 KiB threshold, an inviter SHOULD use 0xf2e1 external ratchet-tree delivery when every added KeyPackage advertises 0xf2e1, and MUST stay inline when any added KeyPackage lacks 0xf2e1 (transports/nostr.md L583-L585/1, /1.2).
@@ -677,8 +677,8 @@ Obligation summary: total 138; out-of-scope: 18, tested: 50, verified: 70.
 
 ## Models
 
-- `protocol/nostr_transport_delivery.qnt` — properties: P-NOSTR-KP-APP-COMPONENTS-01, P-NOSTR-KP-CLIENT-TAG-01, P-NOSTR-KP-PUBLICATION-01, P-NOSTR-KP-SLOT-DEDUP-01, P-NOSTR-KP-SLOT-ID-01, P-NOSTR-KP-SLOT-NEWEST-01, P-NOSTR-KP-SLOT-ORDER-01, P-NOSTR-PUBLISH-FANOUT-01, P-NOSTR-REQ-ACK-01, P-NOSTR-SELECT-0X8014-01, P-NOSTR-SELECT-FAILCLOSED-01, P-NOSTR-SELECT-NEWER-0X8014-01, P-NOSTR-SELECT-RECEIVER-POLICY-01, P-NOSTR-SELECT-TRANSITIONAL-01, P-NOSTR-SLOT-DELETION-01, P-NOSTR-SUBSCRIPTION-01, P-NOSTR-WELCOME-DECODE-FAILURE-01, P-NOSTR-WELCOME-MIXED-COMMIT-01, P-NOSTR-WIRE-SIZE-TREE-SOURCE-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
-- `protocol/nostr_transport_envelope.qnt` — properties: P-NOSTR-DECRYPT-CANDIDATES-01, P-NOSTR-DECRYPT-FAILURE-01, P-NOSTR-DECRYPT-REFUSED-01, P-NOSTR-DEDUP-01, P-NOSTR-EVENT-AUTH-01, P-NOSTR-EXPIRATION-01, P-NOSTR-GROUP-MSG-DECRYPT-01, P-NOSTR-GROUP-MSG-EVIDENCE-01, P-NOSTR-GROUP-MSG-KDF-01, P-NOSTR-GROUP-MSG-KEY-01, P-NOSTR-GROUP-MSG-NONCE-01, P-NOSTR-INBOX-RELAY-01, P-NOSTR-KIND444-RELAYS-01, P-NOSTR-KIND444-SEAL-01, P-NOSTR-ORDER-EVIDENCE-01, P-NOSTR-PAIRING-01, P-NOSTR-PEEL-SHAPES-01, P-NOSTR-PEEL-VALIDATION-01, P-NOSTR-RELAY-URL-01, P-NOSTR-TAG-TRUST-01, P-NOSTR-WELCOME-ADDRESSED-01, P-NOSTR-WELCOME-INLINE-01, P-NOSTR-WELCOME-NONTARGET-01, P-NOSTR-WELCOME-REINIT-CONSUME-01, P-NOSTR-WELCOME-REINIT-GUARD-01, P-NOSTR-WELCOME-REINIT-ROUTE-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/nostr_transport_delivery.qnt` — properties: P-NOSTR-KP-APP-COMPONENTS-01, P-NOSTR-KP-CLIENT-TAG-01, P-NOSTR-KP-PUBLICATION-01, P-NOSTR-KP-SLOT-DEDUP-01, P-NOSTR-KP-SLOT-ID-01, P-NOSTR-KP-SLOT-NEWEST-01, P-NOSTR-KP-SLOT-ORDER-01, P-NOSTR-PUBLISH-FANOUT-01, P-NOSTR-REQ-ACK-01, P-NOSTR-SELECT-0X8014-01, P-NOSTR-SELECT-FAILCLOSED-01, P-NOSTR-SELECT-NEWER-0X8014-01, P-NOSTR-SELECT-RECEIVER-POLICY-01, P-NOSTR-SELECT-TRANSITIONAL-01, P-NOSTR-SLOT-DELETION-01, P-NOSTR-SUBSCRIPTION-01, P-NOSTR-WELCOME-DECODE-FAILURE-01, P-NOSTR-WELCOME-MIXED-COMMIT-01, P-NOSTR-WIRE-SIZE-TREE-SOURCE-01; evidence classes: decision-table-check; model review: UNREVIEWED
+- `protocol/nostr_transport_envelope.qnt` — properties: P-NOSTR-DECRYPT-CANDIDATES-01, P-NOSTR-DECRYPT-FAILURE-01, P-NOSTR-DECRYPT-REFUSED-01, P-NOSTR-DEDUP-01, P-NOSTR-EVENT-AUTH-01, P-NOSTR-EXPIRATION-01, P-NOSTR-GROUP-MSG-DECRYPT-01, P-NOSTR-GROUP-MSG-EVIDENCE-01, P-NOSTR-GROUP-MSG-KDF-01, P-NOSTR-GROUP-MSG-KEY-01, P-NOSTR-GROUP-MSG-NONCE-01, P-NOSTR-INBOX-RELAY-01, P-NOSTR-KIND444-RELAYS-01, P-NOSTR-KIND444-SEAL-01, P-NOSTR-ORDER-EVIDENCE-01, P-NOSTR-PAIRING-01, P-NOSTR-PEEL-SHAPES-01, P-NOSTR-PEEL-VALIDATION-01, P-NOSTR-RELAY-URL-01, P-NOSTR-TAG-TRUST-01, P-NOSTR-WELCOME-ADDRESSED-01, P-NOSTR-WELCOME-INLINE-01, P-NOSTR-WELCOME-NONTARGET-01, P-NOSTR-WELCOME-REINIT-CONSUME-01, P-NOSTR-WELCOME-REINIT-GUARD-01, P-NOSTR-WELCOME-REINIT-ROUTE-01; evidence classes: decision-table-check; model review: UNREVIEWED
 
 ## Claims and security claims
 

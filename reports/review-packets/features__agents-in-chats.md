@@ -101,7 +101,7 @@ Obligation summary: total 70; out-of-scope: 31, tested: 8, verified: 31.
 
 ### P-AGENTS-APPROVAL-STABILITY-01 — Waiting approval keeps subject, choice ids and effects
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/agents_in_chats.qnt`; property module: `properties/agents_in_chats_properties.qnt`; predicate: `P_AGENTS_APPROVAL_STABILITY_01`.
 - Formal statement: A later version of a still-waiting approval MUST keep its subject and its choices' ids and effects; a different action is a new approval item (agents-in-chats.md L584-L585/1).
@@ -112,7 +112,7 @@ Obligation summary: total 70; out-of-scope: 31, tested: 8, verified: 31.
 
 ### P-AGENTS-CURRENT-VERSION-01 — Current item version is highest accepted v with unreadable first event at zero
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/agents_in_chats.qnt`; property module: `properties/agents_in_chats_properties.qnt`; predicate: `P_AGENTS_CURRENT_VERSION_01`.
 - Formal statement: The current version of an item is its accepted version with the highest v; the first event is a version at v 0 when it is unreadable (agents-in-chats.md L413-L414/3).
@@ -123,7 +123,7 @@ Obligation summary: total 70; out-of-scope: 31, tested: 8, verified: 31.
 
 ### P-AGENTS-E-TAG-01 — Kind 1201 e-tag prohibition and receiver handling
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/agents_in_chats.qnt`; property module: `properties/agents_in_chats_properties.qnt`; predicate: `P_AGENTS_E_TAG_01`.
 - Formal statement: A kind 1201 event MUST NOT carry an e tag except as the NIP-22 parent beside an E tag and a sender MUST NOT send such an event; a receiver MUST NOT read such an e as a thread parent, a reply or an edit target and reads the item as usual (agents-in-chats.md L133-L134/2, L134-L135/3).
@@ -135,7 +135,7 @@ Obligation summary: total 70; out-of-scope: 31, tested: 8, verified: 31.
 
 ### P-AGENTS-ITEM-IDENTITY-01 — Agent item identity, reopen states and item_id non-merging
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/agents_in_chats.qnt`; property module: `properties/agents_in_chats_properties.qnt`; predicate: `P_AGENTS_ITEM_IDENTITY_01`.
 - Formal statement: A closed item MAY reopen by a later version; item_id is the harness id and not identity, duplicate item_ids are permitted and an expired first event resends as a new kind 1201 with rising version; a client MUST NOT merge items by item_id (agents-in-chats.md L158-L159/1, L165-L168/1, L168-L168/2).
@@ -148,7 +148,7 @@ Obligation summary: total 70; out-of-scope: 31, tested: 8, verified: 31.
 
 ### P-AGENTS-ITEM-SHAPE-01 — Required item fields and distinct question ids
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/agents_in_chats.qnt`; property module: `properties/agents_in_chats_properties.qnt`; predicate: `P_AGENTS_ITEM_SHAPE_01`.
 - Formal statement: Fields marked required in the item-type tables are required and question ids within one item MUST differ (agents-in-chats.md L205-L205/3, L274-L274/1).
@@ -160,7 +160,7 @@ Obligation summary: total 70; out-of-scope: 31, tested: 8, verified: 31.
 
 ### P-AGENTS-ORPHAN-VERSION-01 — Orphan item versions are kept and applied when their target arrives
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/agents_in_chats.qnt`; property module: `properties/agents_in_chats_properties.qnt`; predicate: `P_AGENTS_ORPHAN_VERSION_01`.
 - Formal statement: A kind 1009 whose tags without its single e tag read as a readable item is a version of an agent item; a client MUST keep it when the target is missing, apply it when the target arrives within retention, and MUST NOT drop it merely because the target is missing (agents-in-chats.md L433-L435/1, L435-L435/2).
@@ -172,7 +172,7 @@ Obligation summary: total 70; out-of-scope: 31, tested: 8, verified: 31.
 
 ### P-AGENTS-OTHER-AGENT-01 — Requests from another agent are refused unless the owner listed it
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/agents_in_chats.qnt`; property module: `properties/agents_in_chats_properties.qnt`; predicate: `P_AGENTS_OTHER_AGENT_01`.
 - Formal statement: A request from another agent (a member that has sent a session item) is refused as not_allowed unless the owner listed that agent (agents-in-chats.md L594-L595/2).
@@ -183,7 +183,7 @@ Obligation summary: total 70; out-of-scope: 31, tested: 8, verified: 31.
 
 ### P-AGENTS-REQUEST-ACTION-01 — Request readability and refusal reasons for unknown actions and invalid fields
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/agents_in_chats.qnt`; property module: `properties/agents_in_chats_properties.qnt`; predicate: `P_AGENTS_REQUEST_ACTION_01`.
 - Formal statement: An unknown request action is readable and refused as not_supported; a known action with missing or mistyped fields is refused as invalid; an unreadable request for the agent is still settled (agents-in-chats.md L512-L514/1).
@@ -194,7 +194,7 @@ Obligation summary: total 70; out-of-scope: 31, tested: 8, verified: 31.
 
 ### P-AGENTS-SESSION-RIGHTS-01 — Session item rights and agent mark are display-only
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/agents_in_chats.qnt`; property module: `properties/agents_in_chats_properties.qnt`; predicate: `P_AGENTS_SESSION_RIGHTS_01`.
 - Formal statement: Session rights are display-only and a client MUST NOT grant or deny anything on the strength of rights or a session item; a member that sent a session item MAY be marked as an agent and offered commands; a client SHOULD show an item's author (agents-in-chats.md L371-L372/1, L385-L386/4, L747-L747/1, L755-L756/2.3).
@@ -208,7 +208,7 @@ Obligation summary: total 70; out-of-scope: 31, tested: 8, verified: 31.
 
 ### P-AGENTS-SETTLE-01 — Request settlement only by the target agent's accepted settles event
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/agents_in_chats.qnt`; property module: `properties/agents_in_chats_properties.qnt`; predicate: `P_AGENTS_SETTLE_01`.
 - Formal statement: A request is settled by the first accepted event naming it in settles from the agent the request was for, MUST NOT be treated as settled by anything else, and one event MAY settle several requests (agents-in-chats.md L553-L553/1, L553-L553/2).
@@ -220,7 +220,7 @@ Obligation summary: total 70; out-of-scope: 31, tested: 8, verified: 31.
 
 ### P-AGENTS-SHORTENING-01 — Provisional shortening markers are advisory only
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/agents_in_chats.qnt`; property module: `properties/agents_in_chats_properties.qnt`; predicate: `P_AGENTS_SHORTENING_01`.
 - Formal statement: A client MAY report that an item was shortened and MUST NOT depend on provisional left_out or cut markers (agents-in-chats.md L338-L338/2.2).
@@ -231,7 +231,7 @@ Obligation summary: total 70; out-of-scope: 31, tested: 8, verified: 31.
 
 ### P-AGENTS-SIZE-01 — Agent stand-in notice for oversized items and receiver size tolerance
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/agents_in_chats.qnt`; property module: `properties/agents_in_chats_properties.qnt`; predicate: `P_AGENTS_SIZE_01`.
 - Formal statement: When uncuttable content exceeds the size limit, a sender MAY send a stand-in notice of kind warning with reason too_large keeping the item's ids, state, version, target and settles; a receiver does not reject an otherwise valid event for its size (agents-in-chats.md L631-L633/3, L635-L635/5).
@@ -243,7 +243,7 @@ Obligation summary: total 70; out-of-scope: 31, tested: 8, verified: 31.
 
 ### P-AGENTS-TAG-CARDINALITY-01 — Agent tag cardinality and repeated-tag readability
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/agents_in_chats.qnt`; property module: `properties/agents_in_chats_properties.qnt`; predicate: `P_AGENTS_TAG_CARDINALITY_01`.
 - Formal statement: A repeated single tag that decides readability makes kind 1201, 1202 and 1009 events unreadable; repeated optional tags (native, left_out, subagent) are ignored, both copies; on kind 9 a repeated turn or phase is ignored and the message remains an ordinary chat message (agents-in-chats.md L86-L88/3).
@@ -254,7 +254,7 @@ Obligation summary: total 70; out-of-scope: 31, tested: 8, verified: 31.
 
 ### P-AGENTS-TOLERANT-READING-01 — Unknown reasons, body members and shapes are accepted without payload rejection
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/agents_in_chats.qnt`; property module: `properties/agents_in_chats_properties.qnt`; predicate: `P_AGENTS_TOLERANT_READING_01`.
 - Formal statement: A reader MUST accept an unknown refused reason and show the notice's content, ignores unknown body members, and MUST NOT reject an app payload for any unknown, unreadable or retired shape (agents-in-chats.md L572-L572/3, L648-L648/4, L655-L656/2).
@@ -267,7 +267,7 @@ Obligation summary: total 70; out-of-scope: 31, tested: 8, verified: 31.
 
 ### P-AGENTS-VERSION-ACCEPT-01 — Kind 1009 item version acceptance and no-op on failure
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/agents_in_chats.qnt`; property module: `properties/agents_in_chats_properties.qnt`; predicate: `P_AGENTS_VERSION_ACCEPT_01`.
 - Formal statement: A kind 1009 version is accepted when its single e tag names the first event, tags read as a readable item, the author matches, v is greater than the target's v (counted as 0 when unreadable), and the author has not deleted it; a failing kind 1009 MUST NOT change the item (agents-in-chats.md L405-L405/2, L408-L408/1).
@@ -279,7 +279,7 @@ Obligation summary: total 70; out-of-scope: 31, tested: 8, verified: 31.
 
 ### P-AGENTS-VERSION-AUTHOR-01 — Versions from one author only affect that author's item row
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/agents_in_chats.qnt`; property module: `properties/agents_in_chats_properties.qnt`; predicate: `P_AGENTS_VERSION_AUTHOR_01`.
 - Formal statement: A client MUST NOT let one author's versions change or replace another's; a row is built from one author's versions alone (agents-in-chats.md L446-L447/2).
@@ -291,7 +291,7 @@ Obligation summary: total 70; out-of-scope: 31, tested: 8, verified: 31.
 ## Models
 
 - `protocol/agents.qnt` — properties: P-AGENT-TAG-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
-- `protocol/agents_in_chats.qnt` — properties: P-AGENTS-APPROVAL-STABILITY-01, P-AGENTS-CURRENT-VERSION-01, P-AGENTS-E-TAG-01, P-AGENTS-ITEM-IDENTITY-01, P-AGENTS-ITEM-SHAPE-01, P-AGENTS-ORPHAN-VERSION-01, P-AGENTS-OTHER-AGENT-01, P-AGENTS-REQUEST-ACTION-01, P-AGENTS-SESSION-RIGHTS-01, P-AGENTS-SETTLE-01, P-AGENTS-SHORTENING-01, P-AGENTS-SIZE-01, P-AGENTS-TAG-CARDINALITY-01, P-AGENTS-TOLERANT-READING-01, P-AGENTS-VERSION-ACCEPT-01, P-AGENTS-VERSION-AUTHOR-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/agents_in_chats.qnt` — properties: P-AGENTS-APPROVAL-STABILITY-01, P-AGENTS-CURRENT-VERSION-01, P-AGENTS-E-TAG-01, P-AGENTS-ITEM-IDENTITY-01, P-AGENTS-ITEM-SHAPE-01, P-AGENTS-ORPHAN-VERSION-01, P-AGENTS-OTHER-AGENT-01, P-AGENTS-REQUEST-ACTION-01, P-AGENTS-SESSION-RIGHTS-01, P-AGENTS-SETTLE-01, P-AGENTS-SHORTENING-01, P-AGENTS-SIZE-01, P-AGENTS-TAG-CARDINALITY-01, P-AGENTS-TOLERANT-READING-01, P-AGENTS-VERSION-ACCEPT-01, P-AGENTS-VERSION-AUTHOR-01; evidence classes: decision-table-check; model review: UNREVIEWED
 
 ## Claims and security claims
 

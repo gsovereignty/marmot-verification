@@ -47,7 +47,7 @@ Obligation summary: total 28; out-of-scope: 2, verified: 26.
 
 ### P-AD-ACTIVATION-01 — Account-devices activation authorization and readiness recommendation
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/account_devices.qnt`; property module: `properties/account_devices_properties.qnt`; predicate: `P_AD_ACTIVATION_01`.
 - Formal statement: Only an active admin MAY commit the activation because it changes the required-component list; an active admin client SHOULD commit the activation once every leaf in the current canonical state advertises 0x800d, no leaf carries a 0x800d entry and no account has more than max_leaves_per_account leaves (account-devices-v1.md L186-L187/1, L193-L196/2).
@@ -59,7 +59,7 @@ Obligation summary: total 28; out-of-scope: 2, verified: 26.
 
 ### P-AD-DATA-01 — Account-devices data creation prohibition, receiver location checks and Commit/Welcome/AppDataUpdate validation
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/account_devices.qnt`; property module: `properties/account_devices_properties.qnt`; predicate: `P_AD_DATA_01`.
 - Formal statement: Clients MUST NOT create 0x800d app_data_dictionary entries at GroupContext, LeafNode, KeyPackage or GroupInfo locations or AppEphemeral/SafeAAD bytes; receivers check every location only in groups that require 0x800d; a Commit whose resulting state requires 0x800d is invalid if its GroupContext, any member LeafNode or an added KeyPackage-level dictionary carries 0x800d; a joiner rejects a Welcome whose GroupInfo carries 0x800d for a requiring resulting state; a Commit whose candidate parent requires 0x800d is invalid if it contains an AppDataUpdate targeting 0x800d (account-devices-v1.md L31-L32/1,/1.2, L35/2, L38-L39/3, L42-L44/4, L46-L47/5).
@@ -75,7 +75,7 @@ Obligation summary: total 28; out-of-scope: 2, verified: 26.
 
 ### P-AD-LEAF-LIMIT-01 — Account-devices leaf limit of 20 invalidates commits and creates no candidate edge
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/account_devices.qnt`; property module: `properties/account_devices_properties.qnt`; predicate: `P_AD_LEAF_LIMIT_01`.
 - Formal statement: While the resulting state requires 0x800d no account may have more than max_leaves_per_account (20) current leaves; a Commit whose resulting state breaks this limit, including activation and active-admin Commits, is invalid and creates no candidate edge (account-devices-v1.md L125-L127/1).
@@ -86,7 +86,7 @@ Obligation summary: total 28; out-of-scope: 2, verified: 26.
 
 ### P-AD-MIGRATION-01 — Non-requiring groups remain valid and follow ordinary admin rules
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/account_devices.qnt`; property module: `properties/account_devices_properties.qnt`; predicate: `P_AD_MIGRATION_01`.
 - Formal statement: Groups that do not require 0x800d remain valid, and in them adding or removing a leaf of one's own account follows the ordinary admin rules (account-devices-v1.md L235-L236/1).
@@ -97,7 +97,7 @@ Obligation summary: total 28; out-of-scope: 2, verified: 26.
 
 ### P-AD-REMOVAL-01 — Account-devices requirement non-removal lifetime and invalid AppDataUpdate target
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/account_devices.qnt`; property module: `properties/account_devices_properties.qnt`; predicate: `P_AD_REMOVAL_01`.
 - Formal statement: Once a group requires 0x800d it MUST keep requiring it for the rest of its lifetime; a Commit whose candidate parent requires it and whose resulting state does not is invalid and no member including an active admin is authorized to commit one; such a group has no dictionary entry and an AppDataUpdate remove targeting 0x800d is invalid (account-devices-v1.md L208/1, L208-L209/2, L210-L211/3).
@@ -110,7 +110,7 @@ Obligation summary: total 28; out-of-scope: 2, verified: 26.
 
 ### P-AD-SAMEACCOUNT-AUTH-01 — Same-account Add capability advertising, member authorization, admin combination and candidate-parent gating
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/account_devices.qnt`; property module: `properties/account_devices_properties.qnt`; predicate: `P_AD_SAMEACCOUNT_AUTH_01`.
 - Formal statement: A same-account Add KeyPackage advertises every primitive, app component and role capability the Commit resulting state requires; when the candidate parent state requires 0x800d any current member, admin or not, may commit same-account Adds/Removes; an active admin may combine them with any other operation it is authorized to commit; when the candidate parent does not require 0x800d the component authorizes nothing, even in the Commit that activates it (account-devices-v1.md L63-L65/1, L75-L76/1, L87-L88/3, L93-L94/4).
@@ -124,7 +124,7 @@ Obligation summary: total 28; out-of-scope: 2, verified: 26.
 
 ### P-AD-SAMEACCOUNT-SHAPE-01 — Same-account Commit shape prohibition and non-admin authorization_failed classification
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/account_devices.qnt`; property module: `properties/account_devices_properties.qnt`; predicate: `P_AD_SAMEACCOUNT_SHAPE_01`.
 - Formal statement: A same-account Commit contains at least one same-account Add or Remove and MUST NOT contain AppDataUpdate, GroupContextExtensions, Update, SelfRemove or any other proposal, and MUST NOT reference any proposal by ProposalRef; a non-admin Commit containing a same-account operation without the same-account Commit shape is authorization_failed (account-devices-v1.md L81-L82/2,/2.2).
@@ -136,7 +136,7 @@ Obligation summary: total 28; out-of-scope: 2, verified: 26.
 
 ### P-AD-SENDER-RULES-01 — Account-devices sender-side rules and prohibition on receiver rejection
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/account_devices.qnt`; property module: `properties/account_devices_properties.qnt`; predicate: `P_AD_SENDER_RULES_01`.
 - Formal statement: Receivers MUST NOT reject a Commit or Welcome for breaking sender rules; a client MUST NOT commit a same-account Add without authenticating the KeyPackage as a user-approved device of its account, except in the founding Add Commit; a committer MUST NOT drop or omit a group requirement so a device qualifies; a founding creator MAY add its own account KeyPackages under ordinary selection rules; a same-account Remove is committed only for the user decision, device request or slot-gone cleanup (account-devices-v1.md L155-L156/1, L159-L160/2, L164-L165/3, L166-L168/4, L171-L175/5).
@@ -151,7 +151,7 @@ Obligation summary: total 28; out-of-scope: 2, verified: 26.
 
 ### P-AD-SUPPORT-INVARIANT-01 — Account-devices support invariant invalidates commits and creates no candidate edge
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/account_devices.qnt`; property module: `properties/account_devices_properties.qnt`; predicate: `P_AD_SUPPORT_INVARIANT_01`.
 - Formal statement: While the resulting state requires 0x800d, every current leaf advertises 0x800d; a Commit whose resulting state breaks this invariant is invalid and creates no candidate edge (account-devices-v1.md L112-L113/2).
@@ -176,7 +176,7 @@ Obligation summary: total 28; out-of-scope: 2, verified: 26.
 
 ## Models
 
-- `protocol/account_devices.qnt` — properties: P-AD-ACTIVATION-01, P-AD-DATA-01, P-AD-LEAF-LIMIT-01, P-AD-MIGRATION-01, P-AD-REMOVAL-01, P-AD-SAMEACCOUNT-AUTH-01, P-AD-SAMEACCOUNT-SHAPE-01, P-AD-SENDER-RULES-01, P-AD-SUPPORT-INVARIANT-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/account_devices.qnt` — properties: P-AD-ACTIVATION-01, P-AD-DATA-01, P-AD-LEAF-LIMIT-01, P-AD-MIGRATION-01, P-AD-REMOVAL-01, P-AD-SAMEACCOUNT-AUTH-01, P-AD-SAMEACCOUNT-SHAPE-01, P-AD-SENDER-RULES-01, P-AD-SUPPORT-INVARIANT-01; evidence classes: decision-table-check; model review: UNREVIEWED
 - `protocol/components.qnt` — properties: P-COMP-ACT-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
 
 ## Claims and security claims

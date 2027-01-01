@@ -68,7 +68,7 @@ Obligation summary: total 13; out-of-scope: 2, verified: 11.
 
 ### P-RET-ANCHOR-01 — Retained anchor and rollback horizon map late commits to stale or deferred
 
-- Status: `active`; claimed evidence class: `proved-under-assumptions`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `proved-over-unlinked-model`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/retained_history.qnt`; property module: `properties/retained_properties.qnt`; predicate: `P_RET_ANCHOR_01`.
 - Formal statement: A commit whose source epoch is older than the retained anchor is stale (BeyondAnchor). MissingRetainedAnchor is reported exactly when required retained state is lost and the source epoch is inside the rollback horizon of the pass base; it moves the group to Unrecoverable, after which the canonical tip never changes. A missing parent alone is deferred, not Unrecoverable.
@@ -82,7 +82,7 @@ Obligation summary: total 13; out-of-scope: 2, verified: 11.
 
 ### P-RET-APPWIN-01 — Delivery uses selected canonical tip and witness counting uses candidate tip
 
-- Status: `active`; claimed evidence class: `proved-under-assumptions`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `proved-over-unlinked-model`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/retained_history.qnt`; property module: `properties/retained_properties.qnt`; predicate: `P_RET_APPWIN_01`.
 - Formal statement: A delivered message is not from a future epoch and lies within app_payload_past_epoch_limit of the canonical tip used for the decision; a message outside the window expires; a witness counts exactly at branch epochs within the limit of the candidate branch tip.
@@ -94,7 +94,7 @@ Obligation summary: total 13; out-of-scope: 2, verified: 11.
 
 ### P-RET-FUTURE-01 — A future-epoch application message may remain deferred until a decrypting branch is selected or until expiry, never delivered early
 
-- Status: `active`; claimed evidence class: `proved-under-assumptions`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `proved-over-unlinked-model`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/retained_history.qnt`; property module: `properties/retained_properties.qnt`; predicate: `P_RET_FUTURE_01`.
 - Formal statement: An MLS application message for a future candidate epoch may remain deferred until convergence selects a branch that can decrypt its Marmot app payload or until the message expires, and is not delivered before then (protocol-core/retained-history.md L81-L82).
@@ -105,7 +105,7 @@ Obligation summary: total 13; out-of-scope: 2, verified: 11.
 
 ### P-RET-LATE-01 — A late Commit at or after the retained anchor may be replayed during convergence; earlier Commits are not replayed
 
-- Status: `active`; claimed evidence class: `proved-under-assumptions`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `proved-over-unlinked-model`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/retained_history.qnt`; property module: `properties/retained_properties.qnt`; predicate: `P_RET_LATE_01`.
 - Formal statement: If a late Commit's source epoch is at or after the retained anchor it may be replayed during convergence; if older than the retained anchor it must receive a stale disposition reported as BeyondAnchor and is not replayed (protocol-core/retained-history.md L52).
@@ -116,7 +116,7 @@ Obligation summary: total 13; out-of-scope: 2, verified: 11.
 
 ### P-RET-MATERIAL-01 — Retained cryptographic material is available only for its listed function; exporter values need in-window use or on-demand derivation; no-function material is released
 
-- Status: `active`; claimed evidence class: `proved-under-assumptions`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `proved-over-unlinked-model`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/retained_history.qnt`; property module: `properties/retained_properties.qnt`; predicate: `P_RET_MATERIAL_01`.
 - Formal statement: Retained cryptographic material remains available only for its table function; transport/feature exporter values remain only while the owning use is in-window or are derived on demand from retained MLS state when needed; cryptographic material with no remaining function must not remain available to protocol processing merely because a whole-state snapshot stores it (protocol-core/retained-history.md L37, L43-L44).
@@ -128,7 +128,7 @@ Obligation summary: total 13; out-of-scope: 2, verified: 11.
 
 ### P-RET-PRUNE-01 — Pruning may remove only horizon-old state after a settled selected branch, never state needed by active lifecycles, and releases reached-condition material
 
-- Status: `active`; claimed evidence class: `proved-under-assumptions`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `proved-over-unlinked-model`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/retained_history.qnt`; property module: `properties/retained_properties.qnt`; predicate: `P_RET_PRUNE_01`.
 - Formal statement: After convergence reaches a settled selected branch a client may prune retained states older than the rollback horizon; pruning must not remove retained state still needed to resolve an active PendingPublish, Merging, Recovering, or Unrecoverable state; when a retained state or app-payload epoch whose release condition has been reached is pruned, the client must also release the corresponding cryptographic material (protocol-core/retained-history.md L91-L92, L94-L95, L97-L98).
@@ -141,7 +141,7 @@ Obligation summary: total 13; out-of-scope: 2, verified: 11.
 
 ### P-RET-STORE-01 — Clients retain enough state to replay candidate branches inside the rollback horizon
 
-- Status: `active`; claimed evidence class: `proved-under-assumptions`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `proved-over-unlinked-model`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/retained_history.qnt`; property module: `properties/retained_properties.qnt`; predicate: `P_RET_STORE_01`.
 - Formal statement: A client must retain enough state to replay candidate branches inside the group's rollback horizon, including current tip, epochs inside max_rewind_commits, staged local Commits, and candidate parents for deferred input (protocol-core/retained-history.md L14).
@@ -154,7 +154,7 @@ Obligation summary: total 13; out-of-scope: 2, verified: 11.
 
 - `protocol/convergence.qnt` — properties: P-CONV-CLOCK-01, P-CONV-DISP-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
 - `protocol/inbound.qnt` — properties: P-INB-STALE-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
-- `protocol/retained_history.qnt` — properties: P-RET-ANCHOR-01, P-RET-APPWIN-01, P-RET-FUTURE-01, P-RET-LATE-01, P-RET-MATERIAL-01, P-RET-PRUNE-01, P-RET-STORE-01; evidence classes: proved-under-assumptions; model review: UNREVIEWED
+- `protocol/retained_history.qnt` — properties: P-RET-ANCHOR-01, P-RET-APPWIN-01, P-RET-FUTURE-01, P-RET-LATE-01, P-RET-MATERIAL-01, P-RET-PRUNE-01, P-RET-STORE-01; evidence classes: proved-over-unlinked-model; model review: UNREVIEWED
 
 ## Claims and security claims
 

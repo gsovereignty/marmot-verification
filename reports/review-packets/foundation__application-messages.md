@@ -48,7 +48,7 @@ Obligation summary: total 29; out-of-scope: 18, tested: 5, verified: 6.
 
 ### P-FND-APP-AUTH-01 — Receiver app payload authentication drops mismatched or undecodable inner pubkeys
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/foundation_rules.qnt`; property module: `properties/foundation_rules_properties.qnt`; predicate: `P_FND_APP_AUTH_01`.
 - Formal statement: After structural decoding, the inner app event pubkey must decode from exactly 64 lowercase hex characters and its decoded bytes must equal the MLS-authenticated sender key for that leaf; if decoding fails or the bytes differ, the receiver drops the payload and does not render or deliver it (foundation/application-messages.md L70-73).
@@ -60,7 +60,7 @@ Obligation summary: total 29; out-of-scope: 18, tested: 5, verified: 6.
 
 ### P-FND-APP-KIND-01 — Unknown app kinds and unsupported or invalid poll semantics do not reject otherwise-valid payloads or MLS state
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/foundation_rules.qnt`; property module: `properties/foundation_rules_properties.qnt`; predicate: `P_FND_APP_KIND_01`.
 - Formal statement: Protocol processing does not reject an otherwise-valid app payload merely because its event kind is unknown, and implementations that support a bounded subset of NIP-88 ignore unsupported or invalid poll semantics without rejecting otherwise-valid MLS state (foundation/application-messages.md L83, L98-99).
@@ -72,7 +72,7 @@ Obligation summary: total 29; out-of-scope: 18, tested: 5, verified: 6.
 
 ### P-FND-KIND-1210-01 — Kind 1210 wire messages are not required for authoritative group state notifications
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/foundation_rules.qnt`; property module: `properties/foundation_rules_properties.qnt`; predicate: `P_FND_KIND_1210_01`.
 - Formal statement: A client does not depend on receiving a kind 1210 message over the wire to know that group state changed; the state notification is authoritative and any derived notification row follows it (foundation/application-messages.md L163-164).
@@ -105,7 +105,7 @@ Obligation summary: total 29; out-of-scope: 18, tested: 5, verified: 6.
 
 ## Models
 
-- `protocol/foundation_rules.qnt` — properties: P-FND-APP-AUTH-01, P-FND-APP-KIND-01, P-FND-KIND-1210-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/foundation_rules.qnt` — properties: P-FND-APP-AUTH-01, P-FND-APP-KIND-01, P-FND-KIND-1210-01; evidence classes: decision-table-check; model review: UNREVIEWED
 - `protocol/payload_encoding.qnt` — properties: P-PAY-CANON-01, P-PAY-STRUCT-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
 
 ## Claims and security claims

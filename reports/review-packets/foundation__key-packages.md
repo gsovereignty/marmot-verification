@@ -74,7 +74,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-ADD-RECEIVER-01 — Authenticated Add applies receiver candidate checks even when not selected
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_ADD_RECEIVER_01`.
 - Formal statement: An authenticated Add accepts a candidate exactly when it passes full candidate validation, compatibility and deletion checks, regardless of would_exclude (foundation/key-packages.md L242-L243).
@@ -85,7 +85,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-ADVERTISE-01 — KeyPackages advertise required proof component ids
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_ADVERTISE_01`.
 - Formal statement: An accepted KeyPackage advertises 0x8009 in its embedded LeafNode app_components support list, and a v3-capable KeyPackage also advertises 0x8011 (foundation/key-packages.md L58-L59).
@@ -96,7 +96,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-BOUNDS-01 — Local retention policy does not extend deletion bounds
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_BOUNDS_01`.
 - Formal statement: The retention effective deadline equals min(grace_end, not_after) and never exceeds either grace_end or not_after even when policy_extends is requested (foundation/key-packages.md L323-L324).
@@ -107,7 +107,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-CAPCHANGE-01 — Supported component change replaces the KeyPackage advertisement
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_CAPCHANGE_01`.
 - Formal statement: When the supported component-id set changes, a replacement KeyPackage is published in the slot and advertises the new supported set (foundation/key-packages.md L66-L67).
@@ -118,7 +118,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-CAPRETAIN-01 — Replacement advertisement keeps every still-supported component id
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_CAPRETAIN_01`.
 - Formal statement: A published replacement advertisement contains every component id supported both before and after the change (foundation/key-packages.md L67-L69).
@@ -129,7 +129,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-COMPAT-01 — Incompatible candidates are never selected
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_COMPAT_01`.
 - Formal statement: A selected candidate matches the group ciphersuite and advertises every required capability; freshness never overrides compatibility, even for a sole candidate (foundation/key-packages.md L248-L249).
@@ -140,7 +140,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-DELETE-AHEAD-01 — Delete-ahead is own-slot only and followed by a later republish
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_DELETE_AHEAD_01`.
 - Formal statement: Ahead-of-clock delete-ahead requests apply only to the device's own slot and the subsequent new KeyPackage is published later than every other publication found there (foundation/key-packages.md L183-L186).
@@ -151,7 +151,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-EARLY-DELETE-01 — Earlier deletion is permitted only after KeyPackage acceptance stops
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_EARLY_DELETE_01`.
 - Formal statement: Early deletion is permitted exactly when the client no longer accepts the KeyPackage; deletion occurs only when permitted and requested (foundation/key-packages.md L323).
@@ -162,7 +162,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-EMPTY-SLOT-01 — Emptied slot publishes a new KeyPackage instead of repeating the latest
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_EMPTY_SLOT_01`.
 - Formal statement: An unbounded read of an emptied accepted slot publishes a new KeyPackage of the slot's suite and is never marked as the latest publication again (foundation/key-packages.md L192-L195).
@@ -173,7 +173,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-INITKEY-LR-01 — Last-resort init_key retention ends at the earlier bound
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_INITKEY_LR_01`.
 - Formal statement: For a successful last-resort Welcome, init_key is kept only before min(replacement_confirmed_at+86400, not_after) and is deleted at or after that time (foundation/key-packages.md L305-L306).
@@ -185,7 +185,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-INITKEY-NONLR-01 — Consumed non-last-resort KeyPackage init_key is deleted after Welcome
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_INITKEY_NONLR_01`.
 - Formal statement: After successful Welcome processing consuming a non-last-resort KeyPackage its init_key is deleted (foundation/key-packages.md L163-L164, L304-L305).
@@ -197,7 +197,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-LASTRESORT-01 — Non-last-resort KeyPackages omit the last-resort entry
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_LASTRESORT_01`.
 - Formal statement: An accepted KeyPackage that is not last-resort does not contain the outer last_resort_key_package app_data_dictionary entry; last-resort KeyPackages may contain it (foundation/key-packages.md L72-L74).
@@ -208,7 +208,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-LIFETIME-01 — KeyPackage Lifetime presence, currency and validity range
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_LIFETIME_01`.
 - Formal statement: An accepted KeyPackage or selected candidate has a present Lifetime, validation time within not_before..not_after, and total range at most 7,261,200 seconds; a range longer than the 2,595,600 publishing target within that limit is accepted (foundation/key-packages.md L145-L146, L296-L298).
@@ -222,7 +222,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-MONITOR-01 — Monitoring a foreign publication republishes later for the same suite
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_MONITOR_01`.
 - Formal statement: When a monitored slot serves a foreign current publication, the device publishes a new KeyPackage of the slot's ciphersuite with publication time strictly later than every observed publication (foundation/key-packages.md L174-L177).
@@ -233,7 +233,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-MULTIDEVICE-01 — Accounts support multiple signed-in devices
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_MULTIDEVICE_01`.
 - Formal statement: Accepted device sign-ins keep prior devices mapped to the account and make the new device visible, permitting several devices per account (foundation/key-packages.md L89).
@@ -244,7 +244,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-PROOF-01 — KeyPackages carry required valid account-identity proofs
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_PROOF_01`.
 - Formal statement: An accepted KeyPackage carries a valid account-identity-proof.v2 (0x8009) in its embedded LeafNode app_data_dictionary, and a v3-capable KeyPackage also carries a valid account-identity-proof.v3 (0x8011) (foundation/key-packages.md L34-L38).
@@ -255,7 +255,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-REFRESH-01 — Active publication slots refresh on each lifecycle trigger
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_REFRESH_01`.
 - Formal statement: For every active slot, each refresh trigger (welcome consumed, capability change, weekly, before not_after) publishes a new KeyPackage of that slot's ciphersuite; inactive slots do not publish (foundation/key-packages.md L148-L150).
@@ -266,7 +266,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-REJECT-01 — Invalid published KeyPackages are rejected
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_REJECT_01`.
 - Formal statement: A published KeyPackage is accepted only when decoded content, Lifetime, credential identity, proofs, transport author, encoding, required capabilities and optional ref hint all pass; each invalid case is rejected (foundation/key-packages.md L338, L346).
@@ -278,7 +278,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-REPUBLISH-SECONDARY-01 — Primary whole-slot deletion republishes secondary slots later than the deletion
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_REPUBLISH_SECONDARY_01`.
 - Formal statement: When the primary is republished after a whole-slot deletion, every active secondary slot is republished with a publication time later than that deletion (foundation/key-packages.md L195-L198).
@@ -289,7 +289,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-REQ-01 — Group requirements come from the group or creator, not candidate availability
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_REQ_01`.
 - Formal statement: Founding selection uses the creator requirement set and non-founding selection uses the group requirement set without weakening requirements to match candidates found (foundation/key-packages.md L247-L248, L249-L251).
@@ -301,7 +301,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-SELECT-ALL-01 — Every fresh per-device candidate is selected up to the limit
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_SELECT_ALL_01`.
 - Formal statement: When fresh qualifying per-device candidates exist, selection contains every one of them if there are at most 20, and a subset of them otherwise (foundation/key-packages.md L278-L279).
@@ -312,7 +312,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-SELECT-DEVICE-01 — At most one KeyPackage is selected per logical device
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_SELECT_DEVICE_01`.
 - Formal statement: Selected KeyPackages in one Commit have pairwise distinct logical_device values even when multiple candidates map to one logical device (foundation/key-packages.md L233-L235).
@@ -323,7 +323,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-SELECT-FALLBACK-01 — Stale fallback selects at most the single highest-ranked valid candidate
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_SELECT_FALLBACK_01`.
 - Formal statement: With no fresh candidate, selection contains at most one candidate, namely the highest-ranked valid per-device candidate, and is empty if none qualifies (foundation/key-packages.md L281-L282).
@@ -334,7 +334,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-SELECT-LIMIT-01 — At most 20 highest-ranked fresh logical devices are selected
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_SELECT_LIMIT_01`.
 - Formal statement: Selection never exceeds 20 logical devices for one account, and with more than 20 fresh candidates selects exactly the 20 highest-ranked (foundation/key-packages.md L279-L280).
@@ -345,7 +345,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-SELECT-VALIDATE-01 — Malformed and deletion-covered candidates are rejected before selection
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_SELECT_VALIDATE_01`.
 - Formal statement: Selection never contains a malformed candidate or a candidate covered by a transport deletion or primary-slot deletion (foundation/key-packages.md L237-L239).
@@ -357,7 +357,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-SIGNEDOUT-KEY-01 — Signed-out devices stop accepting Welcomes and may delete key material
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_SIGNEDOUT_KEY_01`.
 - Formal statement: A signed-out key event records that Welcomes are no longer accepted, early deletion is allowed, and chosen deletion removes the key at once (foundation/key-packages.md L163-L164, L227-L228).
@@ -369,7 +369,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-SIGNOUT-SLOTS-01 — Sign-out deletes all own active slots and no foreign slot
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_SIGNOUT_SLOTS_01`.
 - Formal statement: Sign-out deletes exactly the device's own active slots using the transport deletion mechanism and never deletes foreign slots (foundation/key-packages.md L216-L217).
@@ -380,7 +380,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-SLOT-OWNER-01 — Devices only modify slots they created unless a feature allows it
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_SLOT_OWNER_01`.
 - Formal statement: Accepted publish, replace, delete and slot operations affect only the device's own slot unless feature_allows_foreign is true (foundation/key-packages.md L132-L133).
@@ -391,7 +391,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-SLOTS-01 — KeyPackages use canonical primary and derived secondary suite slots
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_SLOTS_01`.
 - Formal statement: An accepted publication uses 0x0001 in the primary slot, a non-0x0001 suite only in a secondary slot derived for that same suite, never 0x0001 in a secondary slot and never an extra random slot (foundation/key-packages.md L129-L131).
@@ -404,7 +404,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-STOP-SUITE-01 — Stopping an additional ciphersuite deletes its slot and omits it from capabilities
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_STOP_SUITE_01`.
 - Formal statement: Intentionally stopping a non-0x0001 suite while signed in deletes its derived secondary slot, omits the suite from primary capabilities and updates the device-group leaf when in a device group (foundation/key-packages.md L218-L220).
@@ -415,7 +415,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-SUPERSEDED-01 — Superseded unconsumed KeyPackages retain init_key until the grace bound
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_SUPERSEDED_01`.
 - Formal statement: An unconsumed superseded KeyPackage retains init_key only while now is before min(confirmed_at+86400, not_after), matching the replacement grace period or earlier not_after (foundation/key-packages.md L160-L162, L318-L319).
@@ -427,7 +427,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-VALIDITY-01 — Freshness creates no group state and never overrides validity
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_VALIDITY_01`.
 - Formal statement: Selection creates no group state and every selected candidate satisfies decoded validity, credential and proof validity, lifetime, transport author binding, encoding, ref-hint and compatibility checks (foundation/key-packages.md L293-L294).
@@ -439,7 +439,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-WELCOME-FAIL-01 — Failed Welcome processing preserves the consumed KeyPackage
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_WELCOME_FAIL_01`.
 - Formal statement: When Welcome processing fails, the KeyPackage init_key is unchanged, it is not rotated and no replacement is published (foundation/key-packages.md L335).
@@ -450,7 +450,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ### P-KP-WELCOME-REPLACE-01 — Successful Welcome processing publishes a replacement
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/keypackages.qnt`; property module: `properties/keypackages_properties.qnt`; predicate: `P_KP_WELCOME_REPLACE_01`.
 - Formal statement: After successful Welcome processing the client publishes a fresh replacement KeyPackage into the slot (foundation/key-packages.md L301-L302).
@@ -461,7 +461,7 @@ Obligation summary: total 55; out-of-scope: 6, tested: 3, verified: 46.
 
 ## Models
 
-- `protocol/keypackages.qnt` — properties: P-KP-ADD-RECEIVER-01, P-KP-ADVERTISE-01, P-KP-BOUNDS-01, P-KP-CAPCHANGE-01, P-KP-CAPRETAIN-01, P-KP-COMPAT-01, P-KP-DELETE-AHEAD-01, P-KP-EARLY-DELETE-01, P-KP-EMPTY-SLOT-01, P-KP-INITKEY-LR-01, P-KP-INITKEY-NONLR-01, P-KP-LASTRESORT-01, P-KP-LIFETIME-01, P-KP-MONITOR-01, P-KP-MULTIDEVICE-01, P-KP-PROOF-01, P-KP-REFRESH-01, P-KP-REJECT-01, P-KP-REPUBLISH-SECONDARY-01, P-KP-REQ-01, P-KP-SELECT-ALL-01, P-KP-SELECT-DEVICE-01, P-KP-SELECT-FALLBACK-01, P-KP-SELECT-LIMIT-01, P-KP-SELECT-VALIDATE-01, P-KP-SIGNEDOUT-KEY-01, P-KP-SIGNOUT-SLOTS-01, P-KP-SLOT-OWNER-01, P-KP-SLOTS-01, P-KP-STOP-SUITE-01, P-KP-SUPERSEDED-01, P-KP-VALIDITY-01, P-KP-WELCOME-FAIL-01, P-KP-WELCOME-REPLACE-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/keypackages.qnt` — properties: P-KP-ADD-RECEIVER-01, P-KP-ADVERTISE-01, P-KP-BOUNDS-01, P-KP-CAPCHANGE-01, P-KP-CAPRETAIN-01, P-KP-COMPAT-01, P-KP-DELETE-AHEAD-01, P-KP-EARLY-DELETE-01, P-KP-EMPTY-SLOT-01, P-KP-INITKEY-LR-01, P-KP-INITKEY-NONLR-01, P-KP-LASTRESORT-01, P-KP-LIFETIME-01, P-KP-MONITOR-01, P-KP-MULTIDEVICE-01, P-KP-PROOF-01, P-KP-REFRESH-01, P-KP-REJECT-01, P-KP-REPUBLISH-SECONDARY-01, P-KP-REQ-01, P-KP-SELECT-ALL-01, P-KP-SELECT-DEVICE-01, P-KP-SELECT-FALLBACK-01, P-KP-SELECT-LIMIT-01, P-KP-SELECT-VALIDATE-01, P-KP-SIGNEDOUT-KEY-01, P-KP-SIGNOUT-SLOTS-01, P-KP-SLOT-OWNER-01, P-KP-SLOTS-01, P-KP-STOP-SUITE-01, P-KP-SUPERSEDED-01, P-KP-VALIDITY-01, P-KP-WELCOME-FAIL-01, P-KP-WELCOME-REPLACE-01; evidence classes: decision-table-check; model review: UNREVIEWED
 
 ## Claims and security claims
 

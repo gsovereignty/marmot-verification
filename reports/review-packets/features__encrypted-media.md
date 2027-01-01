@@ -48,7 +48,7 @@ Obligation summary: total 29; out-of-scope: 5, tested: 9, verified: 15.
 
 ### P-EM-FETCH-AVAILABILITY-01 — Encrypted media fetch availability does not invalidate valid references
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/encrypted_media.qnt`; property module: `properties/encrypted_media_properties.qnt`; predicate: `P_EM_FETCH_AVAILABILITY_01`.
 - Formal statement: Fetch, ciphertext-hash, decryption, plaintext-hash or application-policy failures make the attachment unavailable without retroactively invalidating the reference or carrying payload; an out-of-policy or unsupported locator MUST NOT invalidate the reference or drop the containing message (encrypted-media.md L169-L171/5, L181-L182/6, L181-L182/6.2).
@@ -61,7 +61,7 @@ Obligation summary: total 29; out-of-scope: 5, tested: 9, verified: 15.
 
 ### P-EM-LOCATOR-HASH-01 — Blossom locator URL content hash verification
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/encrypted_media.qnt`; property module: `properties/encrypted_media_properties.qnt`; predicate: `P_EM_LOCATOR_HASH_01`.
 - Formal statement: Clients SHOULD verify that any content hash encoded in a blossom-v1 locator URL matches ciphertext_sha256 (encrypted-media.md L59-L60/1).
@@ -72,7 +72,7 @@ Obligation summary: total 29; out-of-scope: 5, tested: 9, verified: 15.
 
 ### P-EM-MULTI-ATTACHMENT-01 — Encrypted media messages may carry multiple imeta attachments
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/encrypted_media.qnt`; property module: `properties/encrypted_media_properties.qnt`; predicate: `P_EM_MULTI_ATTACHMENT_01`.
 - Formal statement: Media messages are regular kind-9 chat app events; each attachment is one ordered imeta tag; a message MAY contain multiple imeta tags (encrypted-media.md L31, L34, L35).
@@ -83,7 +83,7 @@ Obligation summary: total 29; out-of-scope: 5, tested: 9, verified: 15.
 
 ### P-EM-NONCE-01 — Encrypted media fresh 12-byte nonce generation without reuse
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/encrypted_media.qnt`; property module: `properties/encrypted_media_properties.qnt`; predicate: `P_EM_NONCE_01`.
 - Formal statement: For every encryption operation the producer MUST sample a fresh, independent, uniformly random 12-byte nonce with a CSPRNG and MUST NOT knowingly reuse a nonce with the same file_key (encrypted-media.md L134-L135/1, L134-L135/1.2).
@@ -95,7 +95,7 @@ Obligation summary: total 29; out-of-scope: 5, tested: 9, verified: 15.
 
 ### P-EM-SECRET-HANDLING-01 — Encrypted media key-material secrecy and own-history export
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/encrypted_media.qnt`; property module: `properties/encrypted_media_properties.qnt`; predicate: `P_EM_SECRET_HANDLING_01`.
 - Formal statement: media_secret MUST NOT be published, transmitted, logged or exposed in diagnostics; file_key MUST NOT be logged or exposed; a client MAY send file_key, never media_secret, only to its own account's devices in a history bundle and nowhere else (encrypted-media.md L114/1, L114-L115/2, L115-L117/3, L115-L117/3.2).
@@ -109,7 +109,7 @@ Obligation summary: total 29; out-of-scope: 5, tested: 9, verified: 15.
 
 ### P-EM-VALIDATION-01 — Encrypted media reference validation and attachment-local rejection
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/encrypted_media.qnt`; property module: `properties/encrypted_media_properties.qnt`; predicate: `P_EM_VALIDATION_01`.
 - Formal statement: A receiver MUST reject an encrypted media reference when authenticated fields are malformed or it fails a reference-level locator rule, MUST reject a duplicate single-occurrence field, and rejection MUST NOT invalidate or drop the carrying payload, its caption or other valid attachments (encrypted-media.md L146-L147/1, L147-L147/2, L159-L161/3, L166-L167/4).
@@ -123,7 +123,7 @@ Obligation summary: total 29; out-of-scope: 5, tested: 9, verified: 15.
 
 ## Models
 
-- `protocol/encrypted_media.qnt` — properties: P-EM-FETCH-AVAILABILITY-01, P-EM-LOCATOR-HASH-01, P-EM-MULTI-ATTACHMENT-01, P-EM-NONCE-01, P-EM-SECRET-HANDLING-01, P-EM-VALIDATION-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/encrypted_media.qnt` — properties: P-EM-FETCH-AVAILABILITY-01, P-EM-LOCATOR-HASH-01, P-EM-MULTI-ATTACHMENT-01, P-EM-NONCE-01, P-EM-SECRET-HANDLING-01, P-EM-VALIDATION-01; evidence classes: decision-table-check; model review: UNREVIEWED
 
 ## Claims and security claims
 

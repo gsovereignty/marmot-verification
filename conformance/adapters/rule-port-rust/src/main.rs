@@ -1,4 +1,5 @@
-//! Standalone MDK-repository Rust conformance adapter (schema 2.0).
+//! Standalone Rust port of the repository's obligation-case rules (schema 2.0).
+//! NOT an implementation adapter: it exercises no Marmot implementation.
 //!
 //! Derived from the zero-dependency adapter at mdk/formal/adapter/src/main.rs
 //! (local MDK commit a6431708cad3) and extended to the neutral trace contract
@@ -13,9 +14,9 @@ use std::env;
 use std::fs;
 use std::process;
 
-const ADAPTER_ID: &str = "mdk";
+const ADAPTER_ID: &str = "rule-port-rust";
 const ADAPTER_VERSION: &str = "2.0.0";
-const IMPLEMENTATION_COMMIT: &str = "a6431708cad3";
+const IMPLEMENTATION_COMMIT: &str = "no-implementation";
 const SPEC_COMMIT: &str = "2f213a42850c";
 const MODEL_REVISION: &str = "formal-verification-spec-v2";
 

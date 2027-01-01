@@ -27,7 +27,7 @@ Obligation summary: total 8; out-of-scope: 6, verified: 2.
 
 ### P-FND-RESTART-EQUIV-01 — Restarted client may expose a longer transitional interval but converges to the reference snapshot after required work
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/foundation_rules.qnt`; property module: `properties/foundation_rules_properties.qnt`; predicate: `P_FND_RESTART_EQUIV_01`.
 - Formal statement: A restarted client may expose a longer PendingPublish, Merging, Recovering, or Blocked interval, but after required work completes its canonical snapshot must equal the uninterrupted reference snapshot (foundation/conformance.md L48-50).
@@ -38,7 +38,7 @@ Obligation summary: total 8; out-of-scope: 6, verified: 2.
 
 ### P-FND-RESTART-PRESERVE-01 — Recovery preserves outbound gate, single G_new, rejected KeyPackage and resumption secret and reconstructs effects without duplication
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `decision-table-check`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/foundation_rules.qnt`; property module: `properties/foundation_rules_properties.qnt`; predicate: `P_FND_RESTART_PRESERVE_01`.
 - Formal statement: Recovery preserves the outbound gate, never mints a second divergent G_new, preserves rejected KeyPackage and resumption_psk_secret state across restarts, and reconstructs the required effective notification or tombstone without a duplicate effect (foundation/conformance.md L85-87).
@@ -49,7 +49,7 @@ Obligation summary: total 8; out-of-scope: 6, verified: 2.
 
 ## Models
 
-- `protocol/foundation_rules.qnt` — properties: P-FND-RESTART-EQUIV-01, P-FND-RESTART-PRESERVE-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/foundation_rules.qnt` — properties: P-FND-RESTART-EQUIV-01, P-FND-RESTART-PRESERVE-01; evidence classes: decision-table-check; model review: UNREVIEWED
 
 ## Claims and security claims
 
