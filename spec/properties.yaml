@@ -266,6 +266,7 @@ properties:
   negative_control: MUT-CONV-CLOCK-01
   expected_falsification: A delivered payload lies outside the canonical-tip window or decrypts only off the canonical path.
   checker: apalache
+  evidence_qualifier: antecedent-unreached
   bounds_and_abstraction:
     constants:
       MaxRewind: 5
@@ -502,6 +503,7 @@ properties:
   expected_falsification: A losing-chain payload is not invalidated, a losing-chain commit is accepted, or a rejection category
     is stored as a disposition.
   checker: apalache
+  evidence_qualifier: antecedent-unreached
   bounds_and_abstraction:
     constants:
       MaxRewind: 5
@@ -536,6 +538,7 @@ properties:
   negative_control: MUT-CONV-LIVE-01
   expected_falsification: A quiescent client retains an eligible candidate that outranks its canonical chain.
   checker: apalache
+  evidence_qualifier: antecedent-unreached
   bounds_and_abstraction:
     constants:
       MaxRewind: 5
