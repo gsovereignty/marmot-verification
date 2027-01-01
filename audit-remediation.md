@@ -1900,3 +1900,33 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
 - Conformance against a real implementation (Phase 6), upstream finding notes
   (Phase 7), draft obligations (Phase 8) and pin/CI/release/review work
   (Phase 9) remain. No mapping is marked `reviewed: true`.
+
+### Work item 25: Phase 5 final full verification gate
+
+**Changes**
+
+- No source changes. Recorded the clean-tree full verification run for
+  commit `8646880`.
+
+**Validation state**
+
+- `python3 scripts/verify_all.py --mode verify --baseline HEAD --offline --json`
+  at commit `8646880` (clean tree) exited 0 with `ok: true`,
+  `partial: false`, `scope: full`, 384 checks: 380 `passed`, 4 expected
+  `falsified` (`P-AMB-PAYLOAD-01`, `P-AMB-REINIT-01`,
+  `P-CONV-DEPTH-01`, `P-CONV-PART-01`), zero expected-outcome mismatches
+  and zero errors; `report_digest`
+  `7deefeb9952035a8e1b133fe28ce455b633bd076639857f543897a7d543fc438`,
+  `bundle_manifest_digest`
+  `16ed6fd4c891f0ddf0d88e9ec82c49ed2c5ca287eb79904551aa8463c7deeeab`,
+  `inputs_digest`
+  `7ccb73834172782a67888a0aa5c3ce28e4c6bd69582f679473e5198a1bbc58ce`,
+  `toolchain_digest`
+  `20231e458e67aaf48b474fb73adc3e246af7e39f0d739fef0276b03bf649312a`.
+  Aggregate checks included `CHECK-TAMARIN` and
+  `CHECK-TAMARIN-MUTANTS`, both `passed`.
+
+**Not done in this work item**
+
+- None.
+
