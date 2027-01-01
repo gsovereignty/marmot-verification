@@ -2036,3 +2036,32 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
   pin/CI/release/review work (Phase 9) remain. No mapping is marked
   `reviewed: true`.
 
+
+### Work item 27: Phase 6 final full verification gate
+
+**Changes**
+
+- No source changes. Recorded the clean-tree full verification run for
+  commit `2888185`.
+
+**Validation state**
+
+- `python3 scripts/verify_all.py --mode verify --baseline HEAD --offline --json`
+  at commit `2888185` (clean tree) exited 0 with `ok: true`,
+  `partial: false`, `scope: full`, 387 checks: 383 `passed`, 4 expected
+  `falsified` (`P-AMB-PAYLOAD-01`, `P-AMB-REINIT-01`,
+  `P-CONV-DEPTH-01`, `P-CONV-PART-01`), zero expected-outcome mismatches
+  and zero errors; `report_digest`
+  `94c1f3414685d883caaafcaa24cc3c17d83559c538e258cf43e2dd2b97055081`,
+  `bundle_manifest_digest`
+  `4136077f7d5ae318cfc61608242957923a77cd61e237ff55cb6bc46a81dbcfa5`,
+  `inputs_digest`
+  `47fdd8b85528f4a9560d9f015d6fb564630c93a5c2957dd39990daa55413a8f5`,
+  `toolchain_digest`
+  `20231e458e67aaf48b474fb73adc3e246af7e39f0d739fef0276b03bf649312a`.
+  Aggregate checks included `CHECK-CODEC-VECTORS`,
+  `CHECK-CONFORMANCE-MODEL-REPLAY` and `CHECK-MDK-ADAPTER`, all `passed`.
+
+**Not done in this work item**
+
+- None.
