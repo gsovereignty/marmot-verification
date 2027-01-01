@@ -2101,3 +2101,33 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
 - Upstream has not answered; per instructions the notes are handed to the
   maintainer, who decides what is raised. Encoding a selected reading and
   updating the ambiguity entries is blocked on that answer.
+
+### Work item 29: Phase 8 draft-document recheck at the pin
+
+**Changes**
+
+- Added `reports/phase8-draft-recheck.md` recording the status of every
+  document under `spec-source/` (excluding `spec-source/ideas/`) that
+  contributes draft obligations, with counts from `spec/obligations.yaml`.
+- No obligation was reclassified, no draft model or property was added, and
+  no mapping is marked `reviewed: true`.
+
+**Validation state**
+
+- At the pin `2f213a42850c67d60b730e7b6a6c2161bdc13956`, all 14 draft
+  documents are still `Status: draft`; `features/push-notifications.md`
+  carries the mixed status `adopted (marmot-push-v1); draft
+  (marmot-push-v2)`. The registry records 630 draft obligations (all
+  `uncovered`, not counted in assurance) across those documents; the
+  instructions' starting-state table records 524, which reflects the earlier
+  extraction snapshot and does not change the recheck result.
+- The four properties with `status: draft` remain draft:
+  `P-REINIT-DEADLINE-01`, `P-REINIT-ATOMIC-01`, `P-REINIT-WELCOME-01`
+  and `P-AMB-REINIT-01`.
+
+**Not done in this work item**
+
+- Per instructions, no draft-document model was added because the maintainer
+  has not asked for one. The adopted-v1 portion of
+  `features/push-notifications.md` was not promoted by this recheck and
+  remains recorded under the document's draft status.
