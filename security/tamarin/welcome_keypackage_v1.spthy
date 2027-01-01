@@ -1,0 +1,127 @@
+/*
+  Marmot Welcome and KeyPackage security model v1.
+
+  Dolev-Yao symbolic model of:
+  - account/device KeyPackage publication, signature verification by an
+    inviter, and single-use consumption by the target device;
+  - Welcome creation encrypted to the target KeyPackage init key and signed
+    by the inviter's leaf key over the group/device/slot/confirmation context;
+  - Welcome acceptance only by the intended device consuming its KeyPackage.
+
+  Lemmas prove KeyPackage authenticity and non-reuse, Welcome binding to the
+  intended joiner and inviter, and Welcome join-secret confidentiality against
+  a network attacker. Ideal signatures, public-key encryption and hashing are
+  assumed; computational/quantum guarantees are out of scope.
+*/
+theory marmot_welcome_keypackage_v1
+begin
+
+builtins: signing, hashing, asymmetric-encryption
+
+restriction Equality:
+  "All x y #i. Eq(x,y) @i ==> x = y"
+
+restriction Inequality:
+  "All x y #i. Neq(x,y) @i ==> not (x = y)"
+
+rule RegisterDeviceBob:
+  [ Fr(~ltkB) ]
+  --[ DeviceRegistered('bob', 'dev1') ]->
+  [ !DeviceKey('bob', 'dev1', pk(~ltkB)),
+    !DeviceLtk('bob', 'dev1', ~ltkB),
+    Out(<'device', 'bob', 'dev1', pk(~ltkB)>) ]
+
+rule RegisterInviterAlice:
+  [ Fr(~ltkA) ]
+  --[ InviterRegistered('alice') ]->
+  [ !InviterKey('alice', pk(~ltkA)),
+    !InviterLtk('alice', ~ltkA),
+    Out(<'inviter', 'alice', pk(~ltkA)>) ]
+
+rule PublishKeyPackage:
+  [ !DeviceLtk('bob', 'dev1', ltk),
+    Fr(~kp_init),
+    Fr(~slot) ]
+  --[ KPPublished('bob', 'dev1', ~slot, pk(~kp_init), pk(ltk)) ]->
+  [ !KPPub('bob', 'dev1', ~slot, pk(~kp_init), pk(ltk)),
+    KPOnce('bob', 'dev1', ~slot, ~kp_init),
+    Out(<'kp', 'bob', 'dev1', ~slot, pk(~kp_init), pk(ltk),
+         sign(<'kp', 'bob', 'dev1', ~slot, pk(~kp_init)>, ltk)>) ]
+
+rule InviterAcceptKeyPackage:
+  [ !DeviceKey(account, device, leaf_pk),
+    In(<'kp', account, device, slot, kp_pub, leaf_pk, sig>) ]
+  --[ Eq(verify(sig, <'kp', account, device, slot, kp_pub>, leaf_pk), true),
+      KPAccepted(account, device, slot, kp_pub, leaf_pk) ]->
+  [ ]
+
+rule SendWelcome:
+  let ctag = h(<'confirm', ~joiner_secret, ~gid, slot, 'bob', 'dev1'>)
+      payload = <'welcome', ~gid, 'bob', 'dev1', slot, kp_pub, ctag>
+  in
+  [ !InviterLtk('alice', ltkA),
+    !KPPub('bob', 'dev1', slot, kp_pub, leaf_pk),
+    Fr(~gid),
+    Fr(~joiner_secret) ]
+  --[ WelcomeSent('alice', 'bob', 'dev1', slot, ~gid, kp_pub, ~joiner_secret, ctag) ]->
+  [ Out(aenc(~joiner_secret, kp_pub)),
+    Out(<'welcome', ~gid, 'bob', 'dev1', slot, kp_pub, ctag, sign(payload, ltkA)>) ]
+
+rule AcceptWelcome:
+  let expected_ctag = h(<'confirm', joiner_secret, gid, slot, 'bob', 'dev1'>)
+      payload = <'welcome', gid, 'bob', 'dev1', slot, kp_pub, ctag>
+  in
+  [ KPOnce('bob', 'dev1', slot, kp_init),
+    !InviterKey('alice', pk_ltkA),
+    In(aenc(joiner_secret, pk(kp_init))),
+    In(<'welcome', gid, 'bob', 'dev1', slot, kp_pub, ctag, sig>) ]
+  --[ Eq(kp_pub, pk(kp_init)),
+      Eq(ctag, expected_ctag),
+      Eq(verify(sig, payload, pk_ltkA), true),
+      WelcomeAccepted('bob', 'dev1', slot, gid, kp_pub, joiner_secret) ]->
+  [ !Joined('bob', 'dev1', slot, gid) ]
+
+lemma keypackage_authenticity:
+  "All account device slot kp_pub leaf_pk #i.
+     KPAccepted(account, device, slot, kp_pub, leaf_pk) @i ==>
+       (Ex #j. KPPublished(account, device, slot, kp_pub, leaf_pk) @j & j < i)"
+
+lemma welcome_binds_intended_joiner_and_inviter:
+  "All slot gid kp_pub secret #i.
+     WelcomeAccepted('bob', 'dev1', slot, gid, kp_pub, secret) @i ==>
+       (Ex inviter ctag #j.
+          WelcomeSent(inviter, 'bob', 'dev1', slot, gid, kp_pub, secret, ctag) @j & j < i)"
+
+lemma welcome_confidentiality:
+  "All inviter account device slot gid kp_pub secret ctag #i.
+     WelcomeSent(inviter, account, device, slot, gid, kp_pub, secret, ctag) @i ==>
+       not (Ex #j. K(secret) @j)"
+
+lemma keypackage_non_reuse:
+  "All slot1 slot2 gid1 gid2 kp_pub secret1 secret2 #i #j.
+     WelcomeAccepted('bob', 'dev1', slot1, gid1, kp_pub, secret1) @i
+     & WelcomeAccepted('bob', 'dev1', slot2, gid2, kp_pub, secret2) @j ==>
+       #i = #j"
+
+lemma keypackage_accept_executable:
+  exists-trace
+  "Ex account device slot kp_pub leaf_pk #i #j.
+     KPPublished(account, device, slot, kp_pub, leaf_pk) @i
+     & KPAccepted(account, device, slot, kp_pub, leaf_pk) @j
+     & i < j"
+
+lemma welcome_accept_executable:
+  exists-trace
+  "Ex slot gid kp_pub secret ctag #i #j.
+     WelcomeSent('alice', 'bob', 'dev1', slot, gid, kp_pub, secret, ctag) @i
+     & WelcomeAccepted('bob', 'dev1', slot, gid, kp_pub, secret) @j
+     & i < j"
+
+lemma welcome_accept_after_publish_executable:
+  exists-trace
+  "Ex slot gid kp_pub secret leaf_pk #i #j.
+     KPPublished('bob', 'dev1', slot, kp_pub, leaf_pk) @i
+     & WelcomeAccepted('bob', 'dev1', slot, gid, kp_pub, secret) @j
+     & i < j"
+
+end

@@ -30,6 +30,8 @@ sys.path.insert(0, str(HERE))
 import hermetic  # noqa: E402
 import evidence_classes as ec  # noqa: E402
 import core_safety  # noqa: E402
+import security_claims  # noqa: E402
+import tamarin_registry  # noqa: E402
 
 SCHEMA_VERSION = 2
 BUNDLE_KIND = "marmot-formal-evaluation-evidence"
@@ -47,6 +49,8 @@ AGGREGATE_CHECK_IDS = [
     "CHECK-ORACLE-MODEL-DIFFERENTIAL",
     "CHECK-REGISTRY",
     "CHECK-REGRESSION-LEDGER",
+    "CHECK-TAMARIN",
+    "CHECK-TAMARIN-MUTANTS",
     "CHECK-TLA-DRIFT",
     "CHECK-TOOLCHAIN",
     "CHECK-VALIDATOR",
@@ -440,6 +444,236 @@ def _validate_lean_proofs_result(details: dict, m: dict, errors: list, root: Pat
             errors.append(f"manifest {cid}: core-safety: {e}")
 
 
+def _tamarin_registry_for_validation(root: Path, errors: list):
+    try:
+        reg, rerr = tamarin_registry.load_registry(root)
+    except Exception as exc:
+        errors.append(f"tamarin registry load failed: {type(exc).__name__}")
+        return None, []
+    if rerr:
+        errors.extend(f"tamarin registry: {msg}" for msg in rerr)
+        return None, rerr
+    return reg, []
+
+
+def _validate_tamarin_tool(details: dict, errors: list):
+    tool = details.get("tool")
+    if not isinstance(tool, dict):
+        errors.append("manifest CHECK-TAMARIN: tool versions missing")
+        return
+    for name in ("tamarin", "maude"):
+        if not isinstance(tool.get(name), str) or not tool.get(name).strip():
+            errors.append(f"manifest CHECK-TAMARIN: tool version {name} missing")
+
+
+def _validate_tamarin_result(details: dict, m: dict, errors: list, root: Path):
+    cid = "CHECK-TAMARIN"
+    if not isinstance(details, dict):
+        errors.append(f"manifest {cid}: tamarin details missing")
+        return
+    if details.get("schema_version") != 1:
+        errors.append(f"manifest {cid}: tamarin schema_version invalid")
+    if details.get("checker") != "tamarin-symbolic-proofs":
+        errors.append(f"manifest {cid}: tamarin checker invalid")
+    if details.get("ok") is not True or details.get("outcome") != "passed":
+        errors.append(f"manifest {cid}: tamarin details not passing")
+    if details.get("available") is not True:
+        errors.append(f"manifest {cid}: tamarin must be available")
+    if details.get("symbolic_model") is not True:
+        errors.append(f"manifest {cid}: tamarin must declare symbolic_model=true")
+    for flag in ("computational_security", "post_quantum_security", "metadata_privacy"):
+        if details.get(flag) is not False:
+            errors.append(f"manifest {cid}: tamarin must not claim {flag}")
+    if details.get("truncated") is not False:
+        errors.append(f"manifest {cid}: tamarin truncated flag invalid")
+    if details.get("errors"):
+        errors.append(f"manifest {cid}: tamarin errors recorded")
+    _validate_tamarin_tool(details, errors)
+    reg, _ = _tamarin_registry_for_validation(root, errors)
+    if reg is None:
+        return
+    theories = reg["theories"]
+    exp_lemmas = {}
+    exp_exec_total = 0
+    for t in theories:
+        exp_exec_total += len(t["witness_lemmas"])
+        for pl in t["property_lemmas"]:
+            exp_lemmas[pl["lemma_id"]] = (t, pl)
+    if details.get("theory_count") != len(theories):
+        errors.append(f"manifest {cid}: theory_count {details.get('theory_count')} != {len(theories)}")
+    if details.get("executability_count") != exp_exec_total:
+        errors.append(f"manifest {cid}: executability_count {details.get('executability_count')} != {exp_exec_total}")
+    results = details.get("results")
+    if not isinstance(results, dict) or not results:
+        errors.append(f"manifest {cid}: tamarin results missing/empty")
+        return
+    if set(results.keys()) != set(exp_lemmas.keys()):
+        errors.append(f"manifest {cid}: tamarin lemma coverage mismatch: "
+                      f"missing={sorted(set(exp_lemmas) - set(results))[:5]} extra={sorted(set(results) - set(exp_lemmas))[:5]}")
+    if details.get("proof_count") != len(results):
+        errors.append(f"manifest {cid}: proof_count mismatch")
+    for lid, rec in results.items():
+        if not isinstance(rec, dict):
+            errors.append(f"manifest {cid}: tamarin result {lid} not an object")
+            continue
+        if lid not in exp_lemmas:
+            errors.append(f"manifest {cid}: tamarin result {lid} not registered")
+            continue
+        theory, pl = exp_lemmas[lid]
+        if rec.get("lemma_id") != lid:
+            errors.append(f"manifest {cid}: result {lid} lemma_id mismatch")
+        if rec.get("theory") != theory["path"]:
+            errors.append(f"manifest {cid}: result {lid} theory {rec.get('theory')!r} != {theory['path']!r}")
+        if rec.get("lemma") != pl["lemma"]:
+            errors.append(f"manifest {cid}: result {lid} lemma name mismatch")
+        if rec.get("kind") != "all-traces":
+            errors.append(f"manifest {cid}: result {lid} kind must be all-traces")
+        if rec.get("outcome") != "verified":
+            errors.append(f"manifest {cid}: result {lid} outcome {rec.get('outcome')!r} != verified")
+        if rec.get("executability_ok") is not True:
+            errors.append(f"manifest {cid}: result {lid} executability_ok is not true")
+        if rec.get("mutant") != pl["mutant"]:
+            errors.append(f"manifest {cid}: result {lid} mutant path mismatch")
+        if rec.get("mutant_options") != pl["mutant_options"]:
+            errors.append(f"manifest {cid}: result {lid} mutant_options mismatch")
+        if rec.get("claim_ids") != pl["claim_ids"]:
+            errors.append(f"manifest {cid}: result {lid} claim_ids mismatch with registry")
+        ex_rows = rec.get("executability")
+        if not isinstance(ex_rows, list) or not ex_rows:
+            errors.append(f"manifest {cid}: result {lid} executability rows missing")
+        else:
+            seen_ex = []
+            for er in ex_rows:
+                if not isinstance(er, dict):
+                    errors.append(f"manifest {cid}: result {lid} executability row invalid")
+                    continue
+                seen_ex.append(er.get("lemma"))
+                if er.get("kind") != "exists-trace":
+                    errors.append(f"manifest {cid}: result {lid} executability {er.get('lemma')} kind invalid")
+                if er.get("outcome") != "verified":
+                    errors.append(f"manifest {cid}: result {lid} executability {er.get('lemma')} not verified")
+            if sorted(seen_ex) != sorted(pl["executability"]):
+                errors.append(f"manifest {cid}: result {lid} executability set mismatch")
+    # per-theory rows must match registry options and all-verified summaries
+    trows = details.get("theories")
+    if not isinstance(trows, list) or len(trows) != len(theories):
+        errors.append(f"manifest {cid}: theory summary rows missing or wrong length")
+    else:
+        by_id = {r.get("theory_id"): r for r in trows if isinstance(r, dict)}
+        for t in theories:
+            tid = t["theory_id"]
+            r = by_id.get(tid)
+            if not isinstance(r, dict):
+                errors.append(f"manifest {cid}: theory row {tid} missing")
+                continue
+            if r.get("path") != t["path"]:
+                errors.append(f"manifest {cid}: theory row {tid} path mismatch")
+            if r.get("property_options") != t["property_options"]:
+                errors.append(f"manifest {cid}: theory row {tid} property_options mismatch")
+            if r.get("executability_options") != t["executability_options"]:
+                errors.append(f"manifest {cid}: theory row {tid} executability_options mismatch")
+            if r.get("executability_option_note") != t.get("executability_option_note"):
+                errors.append(f"manifest {cid}: theory row {tid} executability_option_note mismatch")
+            if r.get("ok") is not True:
+                errors.append(f"manifest {cid}: theory row {tid} ok is not true")
+            pp = r.get("property_proof") or {}
+            if pp.get("ok") is not True:
+                errors.append(f"manifest {cid}: theory row {tid} property_proof not ok")
+            exp_names = {pl["lemma"] for pl in t["property_lemmas"]}
+            lemmas = pp.get("lemmas") if isinstance(pp.get("lemmas"), dict) else {}
+            if set(lemmas.keys()) != exp_names:
+                errors.append(f"manifest {cid}: theory row {tid} property lemma set mismatch")
+            for name, row in lemmas.items():
+                if not isinstance(row, dict) or row.get("kind") != "all-traces" or row.get("outcome") != "verified":
+                    errors.append(f"manifest {cid}: theory row {tid} property lemma {name} not verified all-traces")
+            ep = r.get("executability_proof") or {}
+            if ep.get("ok") is not True:
+                errors.append(f"manifest {cid}: theory row {tid} executability_proof not ok")
+            elemmas = ep.get("lemmas") if isinstance(ep.get("lemmas"), dict) else {}
+            if set(elemmas.keys()) != set(t["witness_lemmas"]):
+                errors.append(f"manifest {cid}: theory row {tid} witness lemma set mismatch")
+            for name, row in elemmas.items():
+                if not isinstance(row, dict) or row.get("kind") != "exists-trace" or row.get("outcome") != "verified":
+                    errors.append(f"manifest {cid}: theory row {tid} witness {name} not verified exists-trace")
+    # security claims and registry must stay mutually consistent with the registry file
+    try:
+        claims_doc = yaml.safe_load((root / "spec" / "claims.yaml").read_text(encoding="utf-8")) or {}
+        props_doc = yaml.safe_load((root / "spec" / "properties.yaml").read_text(encoding="utf-8")) or {}
+        tam_doc = yaml.safe_load((root / "spec" / "tamarin.yaml").read_text(encoding="utf-8")) or {}
+    except Exception as exc:
+        errors.append(f"manifest {cid}: security claim registry read failed: {type(exc).__name__}")
+    else:
+        for e in security_claims.validate_security_claims(
+                root, claims_doc, tam_doc, props_doc.get("properties") or []):
+            errors.append(f"manifest {cid}: security claims: {e.get('code')} {e.get('message')}")
+
+
+def _validate_tamarin_mutants_result(details: dict, m: dict, errors: list, root: Path):
+    cid = "CHECK-TAMARIN-MUTANTS"
+    if not isinstance(details, dict):
+        errors.append(f"manifest {cid}: tamarin mutant details missing")
+        return
+    if details.get("schema_version") != 1:
+        errors.append(f"manifest {cid}: tamarin mutant schema_version invalid")
+    if details.get("checker") != "tamarin-mutation-controls":
+        errors.append(f"manifest {cid}: tamarin mutant checker invalid")
+    if details.get("ok") is not True or details.get("outcome") != "passed":
+        errors.append(f"manifest {cid}: tamarin mutant details not passing")
+    if details.get("available") is not True:
+        errors.append(f"manifest {cid}: tamarin mutant availability invalid")
+    if details.get("truncated") is not False:
+        errors.append(f"manifest {cid}: tamarin mutant truncated flag invalid")
+    if details.get("errors"):
+        errors.append(f"manifest {cid}: tamarin mutant errors recorded")
+    tool = details.get("tool")
+    if not isinstance(tool, dict) or not tool.get("tamarin") or not tool.get("maude"):
+        errors.append(f"manifest {cid}: tamarin mutant tool versions missing")
+    reg, _ = _tamarin_registry_for_validation(root, errors)
+    if reg is None:
+        return
+    exp = {}
+    for t in reg["theories"]:
+        for pl in t["property_lemmas"]:
+            exp[pl["lemma_id"]] = (t, pl)
+    rows = details.get("mutants")
+    if not isinstance(rows, dict) or not rows:
+        errors.append(f"manifest {cid}: tamarin mutant rows missing/empty")
+        return
+    if set(rows.keys()) != set(exp.keys()):
+        errors.append(f"manifest {cid}: tamarin mutant coverage mismatch: "
+                      f"missing={sorted(set(exp) - set(rows))[:5]} extra={sorted(set(rows) - set(exp))[:5]}")
+    if details.get("total") != len(rows) or details.get("total") != len(exp):
+        errors.append(f"manifest {cid}: tamarin mutant total mismatch")
+    if details.get("killed") != len(exp):
+        errors.append(f"manifest {cid}: tamarin killed count {details.get('killed')} != {len(exp)}")
+    if details.get("survived") or details.get("inconclusive"):
+        errors.append(f"manifest {cid}: tamarin survivors/inconclusive non-empty")
+    for lid, rec in rows.items():
+        if not isinstance(rec, dict):
+            errors.append(f"manifest {cid}: mutant row {lid} invalid")
+            continue
+        if lid not in exp:
+            errors.append(f"manifest {cid}: mutant row {lid} not registered")
+            continue
+        theory, pl = exp[lid]
+        if rec.get("lemma_id") != lid:
+            errors.append(f"manifest {cid}: mutant row {lid} lemma_id mismatch")
+        if rec.get("theory") != theory["path"]:
+            errors.append(f"manifest {cid}: mutant row {lid} theory mismatch")
+        if rec.get("mutant") != pl["mutant"]:
+            errors.append(f"manifest {cid}: mutant row {lid} mutant path mismatch")
+        if rec.get("lemma") != pl["lemma"]:
+            errors.append(f"manifest {cid}: mutant row {lid} lemma name mismatch")
+        if rec.get("options") != pl["mutant_options"]:
+            errors.append(f"manifest {cid}: mutant row {lid} options mismatch")
+        if rec.get("outcome") != "falsified":
+            errors.append(f"manifest {cid}: mutant row {lid} outcome {rec.get('outcome')!r} != falsified")
+        if rec.get("killed") is not True:
+            errors.append(f"manifest {cid}: mutant row {lid} not killed")
+        if rec.get("reasons"):
+            errors.append(f"manifest {cid}: mutant row {lid} has failure reasons")
+
+
 SUPPORTING_RESULT_KEYS = {"theorem", "file", "core_safety_id", "outcome", "kernel_check", "axioms"}
 
 
@@ -587,6 +821,10 @@ def _validate_result_artifact(bundle: Path, m: dict, cid: str, errors: list, roo
             _validate_bounded_modelcheck_result(details, m, errors, root or ROOT)
         elif cid == "CHECK-LEAN-PROOFS":
             _validate_lean_proofs_result(details, m, errors, root or ROOT)
+        elif cid == "CHECK-TAMARIN":
+            _validate_tamarin_result(details, m, errors, root or ROOT)
+        elif cid == "CHECK-TAMARIN-MUTANTS":
+            _validate_tamarin_mutants_result(details, m, errors, root or ROOT)
         elif cid == "CHECK-LIVENESS":
             _validate_liveness_result(details, m, errors, root or ROOT)
         elif cid in MODELCHECK_IDS:
@@ -1551,6 +1789,204 @@ def _validate_report_evidence_claims(rep: dict, info: dict, errors: list):
             errors.append("report core safety summary does not record all required bullets satisfied")
 
 
+def _validate_report_security_claims(root: Path, bundle: Path, rep: dict, manifests: dict, errors: list):
+    try:
+        claims_doc = yaml.safe_load((root / "spec" / "claims.yaml").read_text(encoding="utf-8")) or {}
+        props_doc = yaml.safe_load((root / "spec" / "properties.yaml").read_text(encoding="utf-8")) or {}
+        tam_doc = yaml.safe_load((root / "spec" / "tamarin.yaml").read_text(encoding="utf-8")) or {}
+    except Exception as exc:
+        errors.append(f"report security claims: registry read failed: {type(exc).__name__}")
+        return
+    sec_list = claims_doc.get("security_claims") or []
+    rep_sec = rep.get("security_claims")
+    if not sec_list and not rep_sec:
+        return
+    props = props_doc.get("properties") or []
+    for e in security_claims.validate_security_claims(root, claims_doc, tam_doc, props):
+        errors.append(f"report security claims static: {e.get('code')} {e.get('message')}")
+    tam_m = manifests.get("CHECK-TAMARIN")
+    mut_m = manifests.get("CHECK-TAMARIN-MUTANTS")
+    tam_details = _manifest_result_details(bundle, tam_m) if tam_m else None
+    mut_details = _manifest_result_details(bundle, mut_m) if mut_m else None
+    tam_outcome = (tam_m.get("result") or {}).get("outcome") if isinstance(tam_m, dict) else None
+    mut_outcome = (mut_m.get("result") or {}).get("outcome") if isinstance(mut_m, dict) else None
+    if not isinstance(tam_details, dict):
+        errors.append("report security claims: CHECK-TAMARIN result details missing")
+    if not isinstance(mut_details, dict):
+        errors.append("report security claims: CHECK-TAMARIN-MUTANTS result details missing")
+    actual_tam = (tam_details or {}).get("results") if isinstance(tam_details, dict) else None
+    actual_mut = (mut_details or {}).get("mutants") if isinstance(mut_details, dict) else None
+    if not isinstance(actual_tam, dict):
+        actual_tam = {}
+    if not isinstance(actual_mut, dict):
+        actual_mut = {}
+    rep_tam = rep.get("tamarin") or {}
+    rep_mut = rep.get("tamarin_mutants") or {}
+    if not isinstance(rep_tam, dict) or not isinstance(rep_mut, dict):
+        errors.append("report tamarin/tamarin_mutants sections missing or invalid")
+        return
+    if rep_tam.get("outcome") != tam_outcome:
+        errors.append(f"report tamarin outcome {rep_tam.get('outcome')!r} != manifest {tam_outcome!r}")
+    if rep_mut.get("outcome") != mut_outcome:
+        errors.append(f"report tamarin_mutants outcome {rep_mut.get('outcome')!r} != manifest {mut_outcome!r}")
+    rep_tam_rows = rep_tam.get("results") if isinstance(rep_tam.get("results"), dict) else {}
+    if set(rep_tam_rows) != set(actual_tam):
+        errors.append("report tamarin results set does not match CHECK-TAMARIN result")
+    for lid, ar in actual_tam.items():
+        rr = rep_tam_rows.get(lid)
+        if not isinstance(rr, dict) or not isinstance(ar, dict):
+            errors.append(f"report tamarin row {lid} invalid/missing")
+            continue
+        if rr.get("outcome") != ar.get("outcome"):
+            errors.append(f"report tamarin row {lid} outcome mismatch")
+        if rr.get("executability_ok") != ar.get("executability_ok"):
+            errors.append(f"report tamarin row {lid} executability_ok mismatch")
+        if rr.get("mutant") != ar.get("mutant"):
+            errors.append(f"report tamarin row {lid} mutant mismatch")
+        if rr.get("theory") != ar.get("theory") or rr.get("lemma") != ar.get("lemma"):
+            errors.append(f"report tamarin row {lid} theory/lemma mismatch")
+    rep_mut_rows = rep_mut.get("mutants") if isinstance(rep_mut.get("mutants"), dict) else {}
+    if set(rep_mut_rows) != set(actual_mut):
+        errors.append("report tamarin_mutants rows set does not match CHECK-TAMARIN-MUTANTS result")
+    for lid, ar in actual_mut.items():
+        rr = rep_mut_rows.get(lid)
+        if not isinstance(rr, dict) or not isinstance(ar, dict):
+            errors.append(f"report tamarin mutant row {lid} invalid/missing")
+            continue
+        if rr.get("outcome") != ar.get("outcome") or rr.get("killed") != ar.get("killed"):
+            errors.append(f"report tamarin mutant row {lid} outcome/killed mismatch")
+    if rep_mut.get("total") != (mut_details or {}).get("total") or rep_mut.get("killed") != (mut_details or {}).get("killed"):
+        errors.append("report tamarin mutant totals mismatch manifest")
+    rep_props = rep.get("properties") if isinstance(rep.get("properties"), dict) else {}
+
+    def prop_ev(pid):
+        rp = rep_props.get(pid)
+        if not isinstance(rp, dict):
+            return {"found": False, "outcome_matched": False, "outcome": None}
+        return {"found": True, "outcome_matched": rp.get("outcome") == rp.get("expected_outcome"),
+                "outcome": rp.get("outcome")}
+
+    def tam_ev(lid):
+        r = actual_tam.get(lid)
+        mr = actual_mut.get(lid)
+        proof_ok = bool(isinstance(r, dict) and r.get("outcome") == "verified"
+                        and r.get("executability_ok") is True)
+        killed = bool(isinstance(mr, dict) and mr.get("killed") is True)
+        return {"found": isinstance(r, dict), "proof_ok": proof_ok, "mutant_killed": killed,
+                "outcome": (r or {}).get("outcome"), "executability_ok": (r or {}).get("executability_ok"),
+                "ok": bool(proof_ok and killed)}
+
+    if not isinstance(rep_sec, dict):
+        errors.append("report security_claims section missing")
+        return
+    expected_ids = set()
+    disp_counts = {}
+    status_counts = {}
+    not_ok = []
+    for sc in sec_list:
+        if not isinstance(sc, dict) or not sc.get("claim_id"):
+            continue
+        cid = sc["claim_id"]
+        expected_ids.add(cid)
+        disp = sc.get("disposition")
+        status = sc.get("status")
+        if disp:
+            disp_counts[disp] = disp_counts.get(disp, 0) + 1
+        if status:
+            status_counts[status] = status_counts.get(status, 0) + 1
+        support = list(sc.get("supporting_property_ids") or [])
+        support_ok = all(prop_ev(pid).get("outcome_matched") for pid in support)
+        if disp == "tamarin":
+            tids = list(sc.get("tamarin_lemma_ids") or [])
+            ev = [tam_ev(tid) for tid in tids]
+            exp_ok = bool(tam_outcome == "passed" and mut_outcome == "passed"
+                          and ev and all(x["ok"] for x in ev) and support_ok)
+        elif disp == "inherit-mls":
+            evd = ((sc.get("inherit_mls") or {}).get("mls_use_evidence") or {})
+            pids = list(evd.get("property_ids") or [])
+            tids = list(evd.get("tamarin_lemma_ids") or [])
+            prop_ok = bool(pids) and all(prop_ev(pid).get("outcome_matched") for pid in pids)
+            tev = [tam_ev(tid) for tid in tids]
+            tam_ok = (all(x["ok"] for x in tev)
+                      and (not tev or (tam_outcome == "passed" and mut_outcome == "passed")))
+            exp_ok = bool(prop_ok and tam_ok and support_ok)
+        elif disp == "out-of-scope":
+            reason = sc.get("reason")
+            exp_ok = bool(isinstance(reason, str) and reason.strip() and support_ok)
+        else:
+            exp_ok = False
+        entry = rep_sec.get(cid)
+        if not isinstance(entry, dict):
+            errors.append(f"report security claim {cid} missing")
+            continue
+        if entry.get("status") != status:
+            errors.append(f"report security claim {cid} status mismatch")
+        if entry.get("disposition") != disp:
+            errors.append(f"report security claim {cid} disposition mismatch")
+        if entry.get("citation") != sc.get("citation"):
+            errors.append(f"report security claim {cid} citation mismatch")
+        if sorted(entry.get("supporting_property_ids") or []) != sorted(support):
+            errors.append(f"report security claim {cid} supporting_property_ids mismatch")
+        if bool(entry.get("evidence_ok")) != exp_ok:
+            errors.append(f"report security claim {cid} evidence_ok {entry.get('evidence_ok')} != computed {exp_ok}")
+        reasons = entry.get("evidence_reasons") or []
+        if not exp_ok and not reasons:
+            errors.append(f"report security claim {cid} evidence_ok false without reasons")
+        if exp_ok and reasons:
+            errors.append(f"report security claim {cid} evidence_ok true with reasons")
+        if disp == "tamarin":
+            tids = list(sc.get("tamarin_lemma_ids") or [])
+            tmap = {x.get("lemma_id"): x for x in (entry.get("tamarin_evidence") or []) if isinstance(x, dict)}
+            if sorted(tmap) != sorted(tids):
+                errors.append(f"report security claim {cid} tamarin_evidence lemma set mismatch")
+            else:
+                for tid in tids:
+                    actual = tam_ev(tid)
+                    row = tmap[tid]
+                    if (bool(row.get("proof_ok")) != actual["proof_ok"]
+                            or bool(row.get("mutant_killed")) != actual["mutant_killed"]
+                            or bool(row.get("ok")) != actual["ok"]
+                            or row.get("outcome") != actual["outcome"]):
+                        errors.append(f"report security claim {cid} tamarin evidence {tid} mismatch")
+        if disp == "inherit-mls":
+            evd = ((sc.get("inherit_mls") or {}).get("mls_use_evidence") or {})
+            pids = list(evd.get("property_ids") or [])
+            pev = {x.get("property_id"): x for x in (entry.get("mls_use_property_evidence") or []) if isinstance(x, dict)}
+            if sorted(pev) != sorted(pids):
+                errors.append(f"report security claim {cid} mls_use_property_evidence set mismatch")
+            else:
+                for pid in pids:
+                    if bool(pev[pid].get("outcome_matched")) != prop_ev(pid)["outcome_matched"]:
+                        errors.append(f"report security claim {cid} mls property evidence {pid} mismatch")
+            tids = list(evd.get("tamarin_lemma_ids") or [])
+            tev = {x.get("lemma_id"): x for x in (entry.get("mls_use_tamarin_evidence") or []) if isinstance(x, dict)}
+            if sorted(tev) != sorted(tids):
+                errors.append(f"report security claim {cid} mls_use_tamarin_evidence set mismatch")
+        if not exp_ok:
+            not_ok.append(cid)
+    if set(rep_sec.keys()) != expected_ids:
+        errors.append(f"report security_claims set mismatch: missing={sorted(expected_ids - set(rep_sec))[:5]} "
+                      f"extra={sorted(set(rep_sec) - expected_ids)[:5]}")
+    rep_sum = (rep.get("summary") or {}).get("security_claims") or {}
+    if not isinstance(rep_sum, dict):
+        errors.append("report summary.security_claims missing")
+        return
+    def _chk(key, val):
+        if rep_sum.get(key) != val:
+            errors.append(f"report summary.security_claims.{key} {rep_sum.get(key)!r} != {val!r}")
+    _chk("total", len(expected_ids))
+    _chk("dispositions", dict(sorted(disp_counts.items())))
+    _chk("statuses", dict(sorted(status_counts.items())))
+    _chk("evidence_ok", len(expected_ids) - len(not_ok))
+    _chk("evidence_not_ok", sorted(not_ok))
+    _chk("tamarin_check_outcome", tam_outcome)
+    _chk("tamarin_mutants_check_outcome", mut_outcome)
+    _chk("tamarin_lemma_count", len(actual_tam))
+    _chk("tamarin_theory_count", (tam_details or {}).get("theory_count"))
+    _chk("tamarin_mutation_total", (mut_details or {}).get("total"))
+    _chk("tamarin_mutation_killed", (mut_details or {}).get("killed"))
+
+
 def validate_bundle_structure(root: Path, bundle: Path, *, verify_against_tree: bool = False,
                               require_expected_ids: bool = False, replay: bool = True):
     root = Path(root)
@@ -1791,6 +2227,9 @@ def validate_bundle_structure(root: Path, bundle: Path, *, verify_against_tree: 
                     errors.append(f"checks with outcome != expected_outcome: {mismatched[:5]}")
                 if evidence_info is not None:
                     _validate_report_evidence_claims(rep, evidence_info, errors)
+                if ("CHECK-TAMARIN" in manifests or "CHECK-TAMARIN-MUTANTS" in manifests
+                        or rep.get("security_claims")):
+                    _validate_report_security_claims(root, bundle, rep, manifests, errors)
     # bundle run_id recompute
     if isinstance(rep_meta, dict) and rep_meta.get("normalized_report_digest"):
         try:
@@ -2888,6 +3327,207 @@ def run_tamper_tests(root: Path = ROOT):
                    f"clean={rep_ok[:2]} prop={e_prop[:2]} claim={e_claim[:2]} cs={e_cs[:2]}")
         except Exception as exc:
             record("evidence-class cross-validation test", False, f"{type(exc).__name__}: {exc}")
+
+        # 27. Tamarin symbolic proof / killing-mutant / security-claim evidence
+        # validator acceptance and tamper rejection
+        try:
+            import copy as _copy
+            import tempfile as _tempfile
+            reg, rerrs = tamarin_registry.load_registry(root)
+            if reg is None:
+                raise RuntimeError(f"tamarin registry invalid: {rerrs[:2]}")
+            tam_details = {
+                "schema_version": 1, "checker": "tamarin-symbolic-proofs",
+                "ok": True, "outcome": "passed", "available": True,
+                "symbolic_model": True, "computational_security": False,
+                "post_quantum_security": False, "metadata_privacy": False,
+                "tool": {"tamarin": "1.12.0", "maude": "3.5.1"},
+                "theory_count": len(reg["theories"]), "proof_count": 0,
+                "executability_count": 0, "results": {}, "theories": [],
+                "errors": [], "truncated": False,
+            }
+            mut_rows = {}
+            mut_total = 0
+            for t in reg["theories"]:
+                prop_rows = {}
+                for pl in t["property_lemmas"]:
+                    lid = pl["lemma_id"]
+                    tam_details["results"][lid] = {
+                        "lemma_id": lid, "theory": t["path"], "lemma": pl["lemma"],
+                        "kind": "all-traces", "outcome": "verified",
+                        "executability": [{"lemma": en, "kind": "exists-trace", "outcome": "verified"}
+                                          for en in pl["executability"]],
+                        "executability_ok": True, "mutant": pl["mutant"],
+                        "mutant_options": pl["mutant_options"], "description": pl["description"],
+                        "claim_ids": pl["claim_ids"],
+                    }
+                    prop_rows[pl["lemma"]] = {"kind": "all-traces", "outcome": "verified"}
+                    mut_rows[lid] = {
+                        "lemma_id": lid, "theory": t["path"], "mutant": pl["mutant"],
+                        "lemma": pl["lemma"], "options": pl["mutant_options"],
+                        "outcome": "falsified", "killed": True, "reasons": [],
+                    }
+                    mut_total += 1
+                tam_details["theories"].append({
+                    "theory_id": t["theory_id"], "path": t["path"],
+                    "property_options": t["property_options"],
+                    "executability_options": t["executability_options"],
+                    "executability_option_note": t.get("executability_option_note"),
+                    "property_proof": {"lemmas": prop_rows, "ok": True},
+                    "executability_proof": {
+                        "lemmas": {en: {"kind": "exists-trace", "outcome": "verified"}
+                                   for en in t["witness_lemmas"]}, "ok": True},
+                    "ok": True,
+                })
+                tam_details["executability_count"] += len(t["witness_lemmas"])
+            tam_details["proof_count"] = len(tam_details["results"])
+            mut_details = {
+                "schema_version": 1, "checker": "tamarin-mutation-controls",
+                "ok": True, "outcome": "passed", "available": True,
+                "tool": {"tamarin": "1.12.0", "maude": "3.5.1"},
+                "total": mut_total, "killed": mut_total, "survived": [],
+                "inconclusive": [], "mutants": mut_rows, "errors": [], "truncated": False,
+            }
+            ok_errs = []
+            _validate_tamarin_result(tam_details, {}, ok_errs, root)
+            _validate_tamarin_mutants_result(mut_details, {}, ok_errs, root)
+            bad = []
+            lid0 = next(iter(tam_details["results"]))
+            neg = []
+            b1 = _copy.deepcopy(tam_details)
+            b1["results"][lid0]["executability_ok"] = False
+            _validate_tamarin_result(b1, {}, neg, root)
+            b2 = _copy.deepcopy(tam_details)
+            b2["theories"][0]["property_options"] = ["--bound=5"]
+            _validate_tamarin_result(b2, {}, neg, root)
+            b3 = _copy.deepcopy(tam_details)
+            b3["proof_count"] = 0
+            _validate_tamarin_result(b3, {}, neg, root)
+            b4 = _copy.deepcopy(tam_details)
+            b4["tool"] = {}
+            _validate_tamarin_result(b4, {}, neg, root)
+            m1 = _copy.deepcopy(mut_details)
+            m1["mutants"][lid0]["killed"] = False
+            m1["killed"] = mut_total - 1
+            _validate_tamarin_mutants_result(m1, {}, neg, root)
+            m2 = _copy.deepcopy(mut_details)
+            m2["mutants"].pop(lid0)
+            m2["total"] = mut_total - 1
+            _validate_tamarin_mutants_result(m2, {}, neg, root)
+            m3 = _copy.deepcopy(mut_details)
+            m3["survived"] = [lid0]
+            _validate_tamarin_mutants_result(m3, {}, neg, root)
+            record("tamarin proof/mutant details tamper rejected",
+                   not ok_errs and len(neg) >= 6,
+                   f"clean={ok_errs[:2]} bad={len(neg)}")
+            # Report security-claim evidence consistency (clean vs overclaim)
+            claims_doc = yaml.safe_load((root / "spec" / "claims.yaml").read_text(encoding="utf-8")) or {}
+            props_doc = yaml.safe_load((root / "spec" / "properties.yaml").read_text(encoding="utf-8")) or {}
+            all_props = props_doc.get("properties") or []
+            prop_outcomes = {}
+            for p in all_props:
+                exp = p.get("expected_outcome") or "passed"
+                prop_outcomes[p["property_id"]] = {
+                    "status": p.get("status"), "outcome": exp,
+                    "expected_outcome": exp, "evidence_class": "synthetic",
+                }
+            sec_list = claims_doc.get("security_claims") or []
+            rep_sec = {}
+            disp_counts = {}
+            status_counts = {}
+            for sc in sec_list:
+                cid = sc["claim_id"]
+                d = sc.get("disposition")
+                st = sc.get("status")
+                disp_counts[d] = disp_counts.get(d, 0) + 1
+                status_counts[st] = status_counts.get(st, 0) + 1
+                entry = {
+                    "status": st, "disposition": d, "citation": sc.get("citation"),
+                    "supporting_property_ids": list(sc.get("supporting_property_ids") or []),
+                    "evidence_ok": True, "evidence_reasons": [],
+                }
+                if d == "tamarin":
+                    tids = list(sc.get("tamarin_lemma_ids") or [])
+                    entry["tamarin_lemma_ids"] = tids
+                    entry["tamarin_evidence"] = [
+                        {"lemma_id": tid, "outcome": "verified", "executability_ok": True,
+                         "proof_ok": True, "mutant_killed": True, "ok": True} for tid in tids]
+                elif d == "inherit-mls":
+                    evd = ((sc.get("inherit_mls") or {}).get("mls_use_evidence") or {})
+                    pids = list(evd.get("property_ids") or [])
+                    tids = list(evd.get("tamarin_lemma_ids") or [])
+                    entry["inherit_mls"] = sc.get("inherit_mls")
+                    entry["mls_use_property_evidence"] = [
+                        {"property_id": pid, "outcome_matched": True} for pid in pids]
+                    entry["mls_use_tamarin_evidence"] = [
+                        {"lemma_id": tid, "outcome": "verified", "executability_ok": True,
+                         "proof_ok": True, "mutant_killed": True, "ok": True} for tid in tids]
+                elif d == "out-of-scope":
+                    entry["reason"] = sc.get("reason")
+                rep_sec[cid] = entry
+            rep = {
+                "properties": prop_outcomes,
+                "security_claims": rep_sec,
+                "tamarin": {
+                    "outcome": "passed",
+                    "results": {lid: {"outcome": r["outcome"], "executability_ok": r["executability_ok"],
+                                      "mutant": r["mutant"], "theory": r["theory"], "lemma": r["lemma"]}
+                                for lid, r in tam_details["results"].items()},
+                },
+                "tamarin_mutants": {
+                    "outcome": "passed", "total": mut_total, "killed": mut_total,
+                    "mutants": {lid: {"outcome": r["outcome"], "killed": r["killed"]}
+                                for lid, r in mut_rows.items()},
+                },
+                "summary": {"security_claims": {
+                    "total": len(rep_sec),
+                    "dispositions": dict(sorted(disp_counts.items())),
+                    "statuses": dict(sorted(status_counts.items())),
+                    "evidence_ok": len(rep_sec), "evidence_not_ok": [],
+                    "tamarin_check_outcome": "passed",
+                    "tamarin_mutants_check_outcome": "passed",
+                    "tamarin_lemma_count": len(tam_details["results"]),
+                    "tamarin_theory_count": len(reg["theories"]),
+                    "tamarin_mutation_total": mut_total,
+                    "tamarin_mutation_killed": mut_total,
+                }},
+            }
+            with _tempfile.TemporaryDirectory() as td:
+                td = Path(td)
+                (td / "artifacts").mkdir(parents=True, exist_ok=True)
+                dump_json(td / "artifacts" / "tam.json", {"details": tam_details})
+                dump_json(td / "artifacts" / "mut.json", {"details": mut_details})
+                manifests = {
+                    "CHECK-TAMARIN": {"result": {"outcome": "passed", "expected_outcome": "passed"},
+                                       "artifacts": {"result": {"path": "artifacts/tam.json"}}},
+                    "CHECK-TAMARIN-MUTANTS": {"result": {"outcome": "passed", "expected_outcome": "passed"},
+                                               "artifacts": {"result": {"path": "artifacts/mut.json"}}},
+                }
+                clean_rep_errs = []
+                _validate_report_security_claims(root, td, rep, manifests, clean_rep_errs)
+                overclaim = _copy.deepcopy(rep)
+                cid0 = next(iter(overclaim["security_claims"]))
+                overclaim["security_claims"][cid0]["evidence_ok"] = False
+                e1 = []
+                _validate_report_security_claims(root, td, overclaim, manifests, e1)
+                overclaim2 = _copy.deepcopy(rep)
+                overclaim2["summary"]["security_claims"]["evidence_ok"] = 0
+                e2 = []
+                _validate_report_security_claims(root, td, overclaim2, manifests, e2)
+                bad_tam_rep = _copy.deepcopy(rep)
+                bad_tam_rep["tamarin"]["outcome"] = "failed"
+                e3 = []
+                _validate_report_security_claims(root, td, bad_tam_rep, manifests, e3)
+                bad_row = _copy.deepcopy(rep)
+                bad_row["tamarin"]["results"][lid0]["outcome"] = "falsified"
+                e4 = []
+                _validate_report_security_claims(root, td, bad_row, manifests, e4)
+            record("report security-claim evidence overclaim/tamper rejected",
+                   not clean_rep_errs and e1 and e2 and e3 and e4,
+                   f"clean={clean_rep_errs[:2]} overclaim={len(e1)} summary={len(e2)} "
+                   f"tamarin={len(e3)} row={len(e4)}")
+        except Exception as exc:
+            record("tamarin proof/mutant/details test", False, f"{type(exc).__name__}: {exc}")
 
     return {"schema_version": 2, "ok": not errors, "errors": errors, "tests": tests, "test_count": len(tests)}
 

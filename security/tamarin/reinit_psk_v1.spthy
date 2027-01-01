@@ -1,0 +1,109 @@
+/*
+  Marmot ReInit PSK security model v1.
+
+  Symbolic model of the draft ReInit resumption path:
+  - an old group with a creator leaf key and shared old group state;
+  - the creator commits a signed ReInit binding (old_group_id, new_group_id,
+    reinit id) and derives resumption_psk_secret from the old group state;
+  - surviving members verify the creator commit and derive the same PSK;
+  - the creator builds the new epoch-1 group with a fresh new group key
+    derived from the PSK and sends the Welcome encrypted under the PSK;
+  - members accept the new group only by decrypting that Welcome with their
+    derived PSK.
+
+  Lemmas cover PSK secrecy, new group key secrecy, and binding of the accepted
+  new group to the creator's ReInit commit on the exact predecessor/new pair.
+  Ideal signatures/hashing/symmetric encryption are assumed; draft semantics
+  and no computational/erasure claim are inherited from the specification.
+*/
+theory marmot_reinit_psk_v1
+begin
+
+builtins: signing, hashing, symmetric-encryption
+
+restriction Equality:
+  "All x y #i. Eq(x,y) @i ==> x = y"
+
+restriction Inequality:
+  "All x y #i. Neq(x,y) @i ==> not (x = y)"
+
+rule SetupOldGroup:
+  [ Fr(~gid_old), Fr(~old_state), Fr(~ltkA) ]
+  --[ OldGroupCreated('alice', ~gid_old) ]->
+  [ Out(<'old_group', ~gid_old, 'alice', pk(~ltkA)>),
+    !OldCreatorState('alice', ~gid_old, ~ltkA, ~old_state),
+    !Survivor('bob', ~gid_old, ~old_state, pk(~ltkA)) ]
+
+rule CreateReInitCommit:
+  let psk = h(<'reinit-psk', gid_old, ~gid_new, ~rid, old_state>)
+      commit = sign(<'reinit-commit', gid_old, ~gid_new, ~rid>, ltkA)
+  in
+  [ !OldCreatorState('alice', gid_old, ltkA, old_state),
+    Fr(~gid_new),
+    Fr(~rid) ]
+  --[ ReInitCreated('alice', gid_old, ~gid_new, ~rid, psk),
+      PskDerived('creator', gid_old, ~gid_new, ~rid, psk) ]->
+  [ !ReInitInfo(gid_old, ~gid_new, ~rid, psk),
+    Out(<'reinit-commit', gid_old, ~gid_new, ~rid, commit>) ]
+
+rule SurvivorAcceptReInitCommit:
+  let psk = h(<'reinit-psk', gid_old, gid_new, rid, old_state>)
+  in
+  [ !Survivor('bob', gid_old, old_state, pkA),
+    In(<'reinit-commit', gid_old, gid_new, rid, sig>) ]
+  --[ Eq(verify(sig, <'reinit-commit', gid_old, gid_new, rid>, pkA), true),
+      PendingReInit('bob', gid_old, gid_new, rid, psk),
+      PskDerived('receiver', gid_old, gid_new, rid, psk) ]->
+  [ !MemberPending('bob', gid_old, gid_new, rid, psk) ]
+
+rule CreateNewGroupWelcome:
+  let new_key = h(<'reinit-group-key', ~fresh_group_key, psk>)
+      welcome = senc(<'new-group', gid_old, gid_new, rid, new_key>, psk)
+  in
+  [ !ReInitInfo(gid_old, gid_new, rid, psk),
+    Fr(~fresh_group_key) ]
+  --[ NewGroupCreated('alice', gid_old, gid_new, rid, new_key),
+      NewGroupKey(gid_old, gid_new, new_key) ]->
+  [ Out(welcome) ]
+
+rule SurvivorAcceptWelcome:
+  [ !MemberPending('bob', gid_old, gid_new, rid, psk),
+    In(senc(<'new-group', gid_old, gid_new, rid, new_key>, psk)) ]
+  --[ NewGroupAccepted('bob', gid_old, gid_new, rid, new_key) ]->
+  [ !JoinedNewGroup('bob', gid_old, gid_new, rid, new_key) ]
+
+lemma reinit_psk_secrecy:
+  "All role gid_old gid_new rid psk #i.
+     PskDerived(role, gid_old, gid_new, rid, psk) @i ==>
+       not (Ex #j. K(psk) @j)"
+
+lemma reinit_new_group_key_secrecy:
+  "All gid_old gid_new rid key #i.
+     NewGroupCreated('alice', gid_old, gid_new, rid, key) @i ==>
+       not (Ex #j. K(key) @j)"
+
+lemma reinit_binds_new_group_to_predecessor:
+  "All gid_old gid_new rid key #i.
+     NewGroupAccepted('bob', gid_old, gid_new, rid, key) @i ==>
+       (Ex psk #j #k.
+          ReInitCreated('alice', gid_old, gid_new, rid, psk) @j
+          & NewGroupCreated('alice', gid_old, gid_new, rid, key) @k
+          & j < k & k < i)"
+
+lemma reinit_psk_executable:
+  exists-trace
+  "Ex gid_old gid_new rid psk key #i #j #k #l.
+     ReInitCreated('alice', gid_old, gid_new, rid, psk) @i
+     & PskDerived('receiver', gid_old, gid_new, rid, psk) @j
+     & NewGroupCreated('alice', gid_old, gid_new, rid, key) @k
+     & NewGroupAccepted('bob', gid_old, gid_new, rid, key) @l
+     & i < k & k < l"
+
+lemma reinit_new_group_key_executable:
+  exists-trace
+  "Ex gid_old gid_new rid key #i #j.
+     NewGroupKey(gid_old, gid_new, key) @i
+     & NewGroupAccepted('bob', gid_old, gid_new, rid, key) @j
+     & i < j"
+
+end

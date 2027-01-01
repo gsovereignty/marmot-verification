@@ -1784,3 +1784,119 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
 **Not done in this work item**
 
 - None.
+
+### Work item 24: Phase 5 security properties in Tamarin
+
+**Changes**
+
+- Added `spec/tamarin.yaml` (schema version 1) registering seven active
+  theories under `security/tamarin/`: `group_messages_v1`,
+  `epoch_secrecy_v1`, `welcome_keypackage_v1`, `reinit_psk_v1`,
+  `authorization_proof_v1`, `agent_delegation_v1` and
+  `pairing_security_v1`. Each of the 21 property lemmas (`all-traces`,
+  unbounded, no theory options) is bound to a paired `exists-trace`
+  executability lemma and one mutant under `security/tamarin/mutants/`
+  (21 mutants). Pairing executability lemmas declare
+  `executability_options: ["--bound=20"]` with an explicit note that the
+  bound applies only to the two existence witnesses (minimal handshake
+  witness 17 steps); all property lemmas run with empty options.
+- Added the seven theories and 21 mutants:
+  - `group_messages_v1.spthy`: `T-GM-AUTH` (app-message authentication to a
+    current member), `T-GM-CONF` (confidentiality against non-members),
+    `T-GM-REMOVED` (removed member cannot authenticate);
+  - `epoch_secrecy_v1.spthy`: `T-EPOCH-FS` (forward secrecy after advance),
+    `T-EPOCH-PCS` (post-compromise epoch secrecy);
+  - `welcome_keypackage_v1.spthy`: `T-WELCOME-KP-AUTH`, `T-WELCOME-BIND`,
+    `T-WELCOME-CONF`, `T-WELCOME-NONREUSE`;
+  - `reinit_psk_v1.spthy`: `T-REINIT-PSK`, `T-REINIT-NEWKEY`,
+    `T-REINIT-BIND`;
+  - `authorization_proof_v1.spthy`: `T-AUTHZ-UNFORG`, `T-AUTHZ-ENABLED`;
+  - `agent_delegation_v1.spthy`: `T-AGENT-ACTS`, `T-AGENT-LISTED`,
+    `T-AGENT-DELEG`;
+  - `pairing_security_v1.spthy`: `T-PAIR-NEW-AUTH`,
+    `T-PAIR-EXISTING-AUTH`, `T-PAIR-SECRECY`, `T-PAIR-NEUTRAL`.
+- Added `spec/claims.yaml` top-level `security_claims` with 108 claims
+  extracted from the 11 Phase 5 upstream documents
+  (`security-considerations.md`, `foundation/mls-protocol.md`,
+  `foundation/key-packages.md`, `foundation/identity.md`,
+  `foundation/authorization-proofs.md`, `protocol-core/joining.md`,
+  `protocol-core/reinit.md`, `features/device-pairing.md`,
+  `features/encrypted-media.md`, `features/agents-in-chats.md`,
+  `transports/nostr.md`), each carrying `statement`, `citation` with file
+  and line range, `status` derived from upstream document status mapping,
+  and one disposition: 27 `tamarin` (linked to the 21 `T-*` lemmas), 13
+  `inherit-mls` (RFC 9420 / MLS result plus `mls_use_evidence` property ids
+  and optionally Tamarin lemmas), and 68 `out-of-scope` (per-claim reason).
+  Claim statuses: 57 `active`, 18 `draft`, 33 `proposed`; every active
+  claim's supporting properties are active. Canonical output regenerated
+  with `scripts/generate_spec_artifacts.py`; security claims were not
+  hand-edited after generation.
+- Added `scripts/tamarin_registry.py` (strict registry loader and file/binding
+  validation), `scripts/tamarin_runner.py` (hermetic Tamarin/Maude
+  resolution, invocation, wellformedness/outcome parsing) and
+  `scripts/security_claims.py` (citation path/line validation, upstream doc
+  status mapping, disposition-specific evidence checks, bidirectional
+  lemma/claim links, supporting-property existence and active-state checks).
+- Rewrote `scripts/run_tamarin_checks.py` and
+  `scripts/run_tamarin_mutation_controls.py` to use the registry and hermetic
+  runner; updated `scripts/hermetic.py` input hashing to include
+  `security/**/*.spthy` and `security/**/*.md`; updated
+  `scripts/property_checks.py` to load/validate `spec/tamarin.yaml` and
+  security claims (registry validation, security claim schema, citation,
+  disposition evidence, dangling/mixed-evidence/unsupported checks and 10
+  negative self-tests); updated `scripts/report.py` with Tamarin proof and
+  mutant sections, per-security-claim `evidence_ok` and summary counts,
+  report markdown/assurance sections; updated `scripts/validate_evidence.py`
+  to validate Tamarin proof/mutant result details against the registry and
+  report security claims (and added tamper self-tests); registered
+  `CHECK-TAMARIN` (`tamarin-proofs`, timeout 2400000 ms) and
+  `CHECK-TAMARIN-MUTANTS` (`tamarin-mutants`, timeout 1800000 ms) in
+  `scripts/verify_all.py` with fail-closed outcome checks and deterministic
+  bounds/state validation.
+- Rewrote the top of `security/attacker-and-idealizations.md` as the active
+  Phase 5 attacker/idealization record covering the upstream actor/trust
+  boundary table, assumptions A1–A8, the global symbolic boundary, the seven
+  active theories and per-theory attacker/idealization notes, the 21-lemma
+  table, disposition categories, entry points and honest gaps; retained the
+  old record under an explicit historical/deprecated banner. Updated
+  `security/security-report.md` and `README.md` to describe active Tamarin
+  checks and non-claims; legacy `distributed_convergence_v0.spthy`,
+  `reinit_keypackage_auth_v1.spthy`, `security/pairing/device_pairing_v1.spthy`
+  and old `MUT-TAMARIN-*` mutants remain historical and are not run by the
+  active checks.
+
+**Validation state**
+
+- `python3 scripts/generate_spec_artifacts.py --check`: exit 0.
+- `python3 scripts/property_checks.py --json`: `ok: true`, 0 errors;
+  summary `security_claims: 108`, dispositions `{tamarin: 27,
+  inherit-mls: 13, out-of-scope: 68}`, statuses `{active: 57, draft: 18,
+  proposed: 33}`, `tamarin_lemmas: 21`. `--self-test --json`: `ok: true`,
+  45 tests passed (including 10 new Tamarin/security-claim negative tests).
+- `python3 scripts/run_tamarin_checks.py --json --jobs 2`: `ok: true`,
+  outcome `passed`, 7 theories, 21 property lemmas verified unbounded
+  (`all-traces`), 17 executability lemmas verified (`exists-trace`, pairing
+  witness bounded `--bound=20` as documented), errors `[]`.
+- `python3 scripts/run_tamarin_mutation_controls.py --json --jobs 4`:
+  `ok: true`, outcome `passed`, total 21, killed 21, survived `[]`,
+  inconclusive `[]`, errors `[]`.
+- `python3 scripts/validate_evidence.py --self-test --json`: `ok: true`,
+  43 tests passed (including Tamarin proof/mutant detail tamper and report
+  security-claim overclaim/tamper tests).
+- Targeted partial replays and the full gate on the committed tree are
+  recorded in Work item 25.
+
+**Not done in this work item**
+
+- Computational security, post-quantum security and metadata privacy remain
+  out of scope per claim; the Tamarin proofs are symbolic Dolev-Yao results
+  under the recorded idealizations and assumptions A1–A8.
+- Inherited MLS claims cite RFC 9420 and add Marmot use properties/Tamarin
+  lemmas but do not re-prove MLS; no OpenMLS/wire-level refinement is
+  claimed.
+- Pairing executability witnesses are bounded at depth 20 (only existence
+  witnesses; property lemmas unbounded); endpoint compromise, storage
+  erasure, timers, rate limits and 2^42 guessing are excluded as recorded.
+- Conformance against a real implementation (Phase 6), upstream finding notes
+  (Phase 7), draft obligations (Phase 8) and pin/CI/release/review work
+  (Phase 9) remain. No mapping is marked `reviewed: true`.

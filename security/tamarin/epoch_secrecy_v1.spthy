@@ -1,0 +1,86 @@
+/*
+  Marmot epoch secrecy model v1.
+
+  Dolev-Yao symbolic key-evolution model capturing the extent to which
+  Marmot's MLS use preserves forward secrecy and post-compromise security:
+  - an epoch advance after a member/epoch state exposure derives a fresh
+    epoch key that is not computable from the exposed old key;
+  - after a member-state compromise at an epoch, an honest update with fresh
+    randomness derives a new epoch key unknown to the attacker who learned the
+    prior key and leaf signing key.
+
+  The model abstracts MLS TreeKEM update paths and idealizes KDF/hash/encryption.
+  Exposed old material is given to the attacker explicitly via Out.
+*/
+theory marmot_epoch_secrecy_v1
+begin
+
+builtins: hashing, signing
+
+restriction Equality:
+  "All x y #i. Eq(x,y) @i ==> x = y"
+
+rule SetupEpoch:
+  [ Fr(~gid), Fr(~ek0), Fr(~leaf_ltk) ]
+  --[ InitialEpoch(~gid, ~ek0) ]->
+  [ Out(<'group', ~gid>),
+    !Group(~gid),
+    !LeafKey(~gid, ~leaf_ltk),
+    EpochState(~gid, 'e0', ~ek0),
+    KeyRecord(~gid, 'e0', ~ek0) ]
+
+rule ExposeOldEpochAndAdvance:
+  [ EpochState(gid, 'e0', ek0),
+    Fr(~fresh_next) ]
+  --[ OldEpochExposed(gid, ek0),
+      NewEpochKey(gid, h(<'advance', ek0, ~fresh_next>)) ]->
+  [ Out(ek0),
+    EpochState(gid, 'e1', h(<'advance', ek0, ~fresh_next>)),
+    KeyRecord(gid, 'e1', h(<'advance', ek0, ~fresh_next>)) ]
+
+rule CompromiseEpochState:
+  [ EpochState(gid, 'e0', ek0),
+    !LeafKey(gid, ltk) ]
+  --[ CompromisedAtEpoch(gid, ek0, ltk) ]->
+  [ Out(ek0),
+    Out(ltk),
+    CompromisedEpoch(gid, ek0, ltk) ]
+
+rule HonestUpdateAfterCompromise:
+  [ CompromisedEpoch(gid, ek0, ltk),
+    Fr(~fresh_update),
+    Fr(~new_leaf_key) ]
+  --[ HonestUpdate(gid, ek0, h(<'pcs-update', ~fresh_update>)),
+      NewLeafKey(gid, pk(~new_leaf_key)) ]->
+  [ Out(pk(~new_leaf_key)),
+    KeyRecord(gid, 'e1', h(<'pcs-update', ~fresh_update>)) ]
+
+lemma forward_secrecy_after_advance:
+  "All gid old_key new_key #i.
+     OldEpochExposed(gid, old_key) @i
+     & NewEpochKey(gid, new_key) @i ==>
+       not (Ex #j. K(new_key) @j)"
+
+lemma post_compromise_epoch_secrecy:
+  "All gid old_key ltk new_key #i #j.
+     CompromisedAtEpoch(gid, old_key, ltk) @i
+     & HonestUpdate(gid, old_key, new_key) @j
+     & i < j ==>
+       not (Ex #k. K(new_key) @k)"
+
+lemma forward_secrecy_executable:
+  exists-trace
+  "Ex gid old_key new_key #i #j.
+     OldEpochExposed(gid, old_key) @i
+     & NewEpochKey(gid, new_key) @i
+     & K(old_key) @j"
+
+lemma pcs_executable:
+  exists-trace
+  "Ex gid old_key ltk new_key #i #j #k.
+     CompromisedAtEpoch(gid, old_key, ltk) @i
+     & HonestUpdate(gid, old_key, new_key) @j
+     & K(old_key) @k
+     & i < j"
+
+end

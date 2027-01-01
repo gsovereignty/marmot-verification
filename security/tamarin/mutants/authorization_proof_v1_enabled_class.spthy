@@ -1,0 +1,122 @@
+/*
+  Marmot authorization-proof security model v1.
+
+  Dolev-Yao symbolic model of the common 104-byte MarmotAuthorizationProof
+  envelope and verifier rules from foundation/authorization-proofs.md
+  (status adopted): exact signed NIP-01 event reconstruction, signature
+  verification under signer_pubkey, exact norminated proof-class kind and
+  context binding, and class activation checked by the verifier.
+
+  Model decisions / idealizations:
+  - The two adopted positive proof carriers are modelled explicitly:
+    account-identity-proof-v2 kind 450 (component 0x8009) and the classical
+    proof of account-identity-proof-v3 kind 490 (component 0x8011).
+  - BIP-340/Schnorr and SHA-256 are idealised by the signing builtin; NIP-01
+    canonical JSON encoding and uint64/timestamp range checks are byte-level
+    conformance obligations, not symbolic terms.
+  - Account private-key custody is assumed (A2); a compromised account key can
+    sign matching requests and is the residual risk recorded by SC-066.
+  - No receiver wall-clock expiry is modelled: the published binding is
+    long-lived and depends on the exact signed context (for example
+    (account, ciphersuite, signature_scheme, mls_signature_key)).
+*/
+theory marmot_authorization_proof_v1_mutant_enabled
+begin
+
+builtins: signing
+
+restriction Equality:
+  "All x y #i. Eq(x,y) @i ==> x = y"
+
+rule RegisterAccount:
+  let signer_pk = pk(~ak)
+  in
+  [ Fr(~ak) ]
+  --[ AccountRegistered($A, signer_pk) ]->
+  [ !AccountKey($A, ~ak), !AccountPk($A, signer_pk), Out(<'account', $A, signer_pk>) ]
+
+rule EnableIdentityV2:
+  [ !AccountPk(account, signer_pk) ]
+  --[ ClassEnabled('identity-v2', '450', account, signer_pk) ]->
+  [ !Authorized('identity-v2', '450', account, signer_pk) ]
+
+rule EnableIdentityV3Classical:
+  [ !AccountPk(account, signer_pk) ]
+  --[ ClassEnabled('identity-v3-classical', '490', account, signer_pk) ]->
+  [ !Authorized('identity-v3-classical', '490', account, signer_pk) ]
+
+rule ProduceIdentityV2:
+  let event = <'event', signer_pk, created_at, '450', 'identity-v2', context>
+      sig = sign(event, ak)
+  in
+  [ !AccountKey(account, ak),
+    !AccountPk(account, signer_pk),
+    In(<'sign-request', 'identity-v2', '450', context, created_at>) ]
+  --[ SignedProof(account, signer_pk, 'identity-v2', '450', context, created_at) ]->
+  [ Out(<'proof', 'identity-v2', '450', context, created_at, signer_pk, sig>) ]
+
+rule ProduceIdentityV3Classical:
+  let event = <'event', signer_pk, created_at, '490', 'identity-v3-classical', context>
+      sig = sign(event, ak)
+  in
+  [ !AccountKey(account, ak),
+    !AccountPk(account, signer_pk),
+    In(<'sign-request', 'identity-v3-classical', '490', context, created_at>) ]
+  --[ SignedProof(account, signer_pk, 'identity-v3-classical', '490', context, created_at) ]->
+  [ Out(<'proof', 'identity-v3-classical', '490', context, created_at, signer_pk, sig>) ]
+
+rule AcceptIdentityV2:
+  let event = <'event', signer_pk, created_at, '450', 'identity-v2', context>
+  in
+  [ In(<'proof', 'identity-v2', '450', context, created_at, signer_pk, sig>),
+    In(<'verify', 'identity-v2', '450', context, account>),
+    !AccountPk(account, signer_pk) ]
+  --[ Eq(verify(sig, event, signer_pk), true),
+      ProofAccepted('identity-v2', '450', context, account, signer_pk, created_at) ]->
+  [ !AcceptedProof('identity-v2', '450', context, account, signer_pk, created_at) ]
+
+rule AcceptIdentityV3Classical:
+  let event = <'event', signer_pk, created_at, '490', 'identity-v3-classical', context>
+  in
+  [ In(<'proof', 'identity-v3-classical', '490', context, created_at, signer_pk, sig>),
+    In(<'verify', 'identity-v3-classical', '490', context, account>),
+    !AccountPk(account, signer_pk),
+    !Authorized('identity-v3-classical', '490', account, signer_pk) ]
+  --[ Eq(verify(sig, event, signer_pk), true),
+      ProofAccepted('identity-v3-classical', '490', context, account, signer_pk, created_at) ]->
+  [ !AcceptedProof('identity-v3-classical', '490', context, account, signer_pk, created_at) ]
+
+/* Accepted proof bytes were produced by the matching account key for the
+   exact proof class, component and signed context.  A proof from one class or
+   context cannot stand in for another, and an unsigned proof cannot pass. */
+lemma authorization_proof_unforgeable:
+  "All component kind context account signer_pk created_at #i.
+     ProofAccepted(component, kind, context, account, signer_pk, created_at) @i ==>
+       (Ex #j.
+          SignedProof(account, signer_pk, component, kind, context, created_at) @j
+          & #j < #i)"
+
+/* The verifier only accepts a proof class it has enabled for that account and
+   key; class activation is not borrowed from valid signature bytes alone. */
+lemma authorization_proof_requires_enabled_class:
+  "All component kind context account signer_pk created_at #i.
+     ProofAccepted(component, kind, context, account, signer_pk, created_at) @i ==>
+       (Ex #j.
+          ClassEnabled(component, kind, account, signer_pk) @j
+          & #j < #i)"
+
+lemma authorization_proof_accept_executable:
+  exists-trace
+  "Ex component kind context account signer_pk created_at #i #j.
+     SignedProof(account, signer_pk, component, kind, context, created_at) @i
+     & ProofAccepted(component, kind, context, account, signer_pk, created_at) @j
+     & #i < #j"
+
+lemma authorization_proof_enabled_class_executable:
+  exists-trace
+  "Ex component kind context account signer_pk created_at #i #j.
+     ClassEnabled(component, kind, account, signer_pk) @i
+     & ProofAccepted(component, kind, context, account, signer_pk, created_at) @j
+     & #i < #j"
+
+end

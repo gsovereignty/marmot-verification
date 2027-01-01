@@ -280,6 +280,8 @@ def build_aggregate_specs(root: Path):
         ("CHECK-BOUNDED-MODELCHECK", "bounded-modelcheck", ["python3", "scripts/bounded_modelcheck.py", "--json", "--jobs", "4"], 1800000),
         ("CHECK-LIVENESS", "liveness-checks", ["python3", "scripts/liveness_checks.py", "--json"], 1800000),
         ("CHECK-LEAN-PROOFS", "lean-proofs", ["python3", "scripts/run_lean_checks.py", "--json"], 600000),
+        ("CHECK-TAMARIN", "tamarin-proofs", ["python3", "scripts/run_tamarin_checks.py", "--json", "--jobs", "2"], 2400000),
+        ("CHECK-TAMARIN-MUTANTS", "tamarin-mutants", ["python3", "scripts/run_tamarin_mutation_controls.py", "--json", "--jobs", "4"], 1800000),
         ("CHECK-TLA-DRIFT", "tla-drift", ["python3", "scripts/generate_tla.py", "--check", "--json"], 300000),
     ]
     specs = []
@@ -602,6 +604,52 @@ def execute_check(root: Path, spec: dict, baseline: dict, inputs: dict, inputs_d
             bounds["constants"] = {"checker": obj.get("checker")}
             bounds["max_depth"] = 0
             bounds["explored_states"] = {"proofs_checked": obj.get("proof_count") or 0}
+    elif kind in ("tamarin-proofs", "tamarin-mutants"):
+        obj, perr = _parse_json_output(r)
+        if r.get("timed_out"):
+            outcome = "inconclusive"
+            failure_reason = "timeout"
+        elif not r.get("ran"):
+            outcome = "unsupported"
+            failure_reason = r.get("error") or "tool not run"
+        elif perr or obj is None:
+            outcome = "failed"
+            failure_reason = perr or "invalid_output"
+            truncated = perr == "truncated_output"
+        else:
+            parsed = obj
+            details = obj
+            cand = obj.get("outcome")
+            outcome = cand if cand in ("passed", "failed", "inconclusive", "unsupported") else "failed"
+            if outcome == "passed" and (r.get("exit_code") != 0 or obj.get("ok") is not True):
+                outcome = "failed"
+            if outcome == "passed" and kind == "tamarin-proofs":
+                resmap = obj.get("results") if isinstance(obj.get("results"), dict) else {}
+                if (not resmap or obj.get("proof_count") != len(resmap)
+                        or any(not isinstance(v, dict) or v.get("outcome") != "verified"
+                               or v.get("executability_ok") is not True for v in resmap.values())):
+                    outcome = "failed"
+                trows = obj.get("theories") if isinstance(obj.get("theories"), list) else []
+                if not trows or any(not isinstance(t, dict) or t.get("ok") is not True for t in trows):
+                    outcome = "failed"
+            if outcome == "passed" and kind == "tamarin-mutants":
+                mrows = obj.get("mutants") if isinstance(obj.get("mutants"), dict) else {}
+                if (not mrows or obj.get("total") != len(mrows) or obj.get("killed") != len(mrows)
+                        or obj.get("survived") or obj.get("inconclusive")
+                        or any(not isinstance(v, dict) or v.get("killed") is not True
+                               or v.get("outcome") != "falsified" for v in mrows.values())):
+                    outcome = "failed"
+            if outcome != "passed":
+                errs = obj.get("errors") or []
+                failure_reason = errs[0] if errs else (kind.replace("-", "_") + "_" + outcome)
+            bounds["constants"] = {"checker": obj.get("checker")}
+            bounds["max_depth"] = 0
+            if kind == "tamarin-proofs":
+                bounds["explored_states"] = {"proofs_checked": obj.get("proof_count") or 0,
+                                             "executability_checks": obj.get("executability_count") or 0}
+            else:
+                bounds["explored_states"] = {"mutants_checked": obj.get("total") or 0,
+                                             "killed": obj.get("killed") or 0}
     elif kind == "modelcheck":
         obj, perr = _parse_json_output(r)
         if r.get("timed_out"):

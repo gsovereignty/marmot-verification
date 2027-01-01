@@ -28,7 +28,7 @@ NON_CLAIMS = [
     "TLA+ under tla/generated is compile-checked for drift against protocol/*.qnt (CHECK-TLA-DRIFT). Legacy hand-written M1-M4 TLC/Apalache configurations under tla/cfg/M* are retired and are not evidence. CHECK-BOUNDED-MODELCHECK runs bounded Apalache on Quint and TLC focused finding wrappers declared in tla/cfg/modelcheck.yaml; bounded results carry no universal claim and are not unbounded proofs. CHECK-LIVENESS runs paired fair/unfair TLC liveness on compiled TLA+ declared in tla/cfg/liveness.yaml over finite declared slices; the properties are conditional on explicit fairness premises, the unfair controls must produce temporal counterexamples, and these finite-slice observations are not unbounded liveness proofs and do not count as assurance.",
     "The reference-oracle self-test validates the repository's reference oracle and adapter classification contracts against generated traces; no live MDK/Android/iOS/TypeScript implementation is exercised, so this is not implementation conformance evidence.",
     "Evidence bundles use self-consistent SHA-256 hashes only; they are not digitally signed. Re-execution (verify-all/verify-evidence and release-bundle --check default) is the integrity defence against a fully consistent rewrite.",
-    "Lean results carry explicit assumptions and are checked in the active CHECK-LEAN-PROOFS pipeline; Tamarin results are not yet in the active verify_all pipeline. Computational/post-quantum security and metadata privacy remain outside scope unless separately specified and proved.",
+    "Lean results carry explicit assumptions and are checked in the active CHECK-LEAN-PROOFS pipeline. Tamarin results are checked by the active CHECK-TAMARIN and CHECK-TAMARIN-MUTANTS pipeline under explicit symbolic Dolev-Yao idealizations (ideal signatures, hashing, encryption and DH); they establish symbolic properties only, every property lemma requires verified paired exists-trace executability, and computational, post-quantum and metadata-privacy security remain outside scope unless separately specified and proved.",
     "Draft features remain labeled draft; their tests and models are not counted as active normative assurance.",
     "Obligations dispositioned uncovered or out-of-scope are not counted as assurance; agent triage records are unreviewed by a human maintainer and are reported separately.",
     "Falsified properties are architectural/implementation findings reported as defects, not hidden assurance.",
@@ -237,6 +237,86 @@ def _lean_proofs_section(bundle: Path, manifests: dict):
     }
 
 
+def _tamarin_section(bundle: Path, manifests: dict):
+    m = manifests.get("CHECK-TAMARIN")
+    if not m:
+        return None
+    res = _read_result(bundle, m) or {}
+    details = res.get("details") if isinstance(res.get("details"), dict) else {}
+    results = details.get("results") if isinstance(details.get("results"), dict) else {}
+    rows = {}
+    for lid, rec in sorted(results.items()):
+        if not isinstance(rec, dict):
+            continue
+        rows[lid] = {
+            "lemma_id": rec.get("lemma_id"),
+            "theory": rec.get("theory"),
+            "lemma": rec.get("lemma"),
+            "kind": rec.get("kind"),
+            "outcome": rec.get("outcome"),
+            "executability": rec.get("executability") or [],
+            "executability_ok": rec.get("executability_ok"),
+            "mutant": rec.get("mutant"),
+            "mutant_options": rec.get("mutant_options") or [],
+            "description": rec.get("description"),
+            "claim_ids": rec.get("claim_ids") or [],
+        }
+    return {
+        "check_id": "CHECK-TAMARIN",
+        "outcome": (m.get("result") or {}).get("outcome"),
+        "expected_outcome": (m.get("result") or {}).get("expected_outcome"),
+        "checker": details.get("checker"),
+        "available": details.get("available"),
+        "symbolic_model": details.get("symbolic_model"),
+        "computational_security": details.get("computational_security"),
+        "post_quantum_security": details.get("post_quantum_security"),
+        "metadata_privacy": details.get("metadata_privacy"),
+        "tool": details.get("tool") or {},
+        "theory_count": details.get("theory_count"),
+        "proof_count": details.get("proof_count"),
+        "executability_count": details.get("executability_count"),
+        "errors": details.get("errors") or [],
+        "theories": details.get("theories") or [],
+        "results": rows,
+    }
+
+
+def _tamarin_mutants_section(bundle: Path, manifests: dict):
+    m = manifests.get("CHECK-TAMARIN-MUTANTS")
+    if not m:
+        return None
+    res = _read_result(bundle, m) or {}
+    details = res.get("details") if isinstance(res.get("details"), dict) else {}
+    rows = {}
+    for lid, rec in sorted((details.get("mutants") or {}).items()):
+        if not isinstance(rec, dict):
+            continue
+        rows[lid] = {
+            "lemma_id": rec.get("lemma_id"),
+            "theory": rec.get("theory"),
+            "mutant": rec.get("mutant"),
+            "lemma": rec.get("lemma"),
+            "options": rec.get("options") or [],
+            "outcome": rec.get("outcome"),
+            "killed": rec.get("killed"),
+            "reasons": rec.get("reasons") or [],
+        }
+    return {
+        "check_id": "CHECK-TAMARIN-MUTANTS",
+        "outcome": (m.get("result") or {}).get("outcome"),
+        "expected_outcome": (m.get("result") or {}).get("expected_outcome"),
+        "checker": details.get("checker"),
+        "available": details.get("available"),
+        "tool": details.get("tool") or {},
+        "total": details.get("total"),
+        "killed": details.get("killed"),
+        "survived": details.get("survived") or [],
+        "inconclusive": details.get("inconclusive") or [],
+        "errors": details.get("errors") or [],
+        "mutants": rows,
+    }
+
+
 def _tla_generation_section(bundle: Path, manifests: dict):
     m = manifests.get("CHECK-TLA-DRIFT")
     if not m:
@@ -366,6 +446,8 @@ def build_report(root: Path = ROOT, bundle: Path | None = None, baseline: dict |
     bounded_modelcheck = _bounded_modelcheck_section(bundle, manifests)
     liveness = _liveness_section(bundle, manifests)
     lean_proofs = _lean_proofs_section(bundle, manifests)
+    tamarin = _tamarin_section(bundle, manifests)
+    tamarin_mutants = _tamarin_mutants_section(bundle, manifests)
     tla_generation = _tla_generation_section(bundle, manifests)
     bmc_rows = ((bounded_modelcheck or {}).get("results") or {})
     bmc_outcome = (bounded_modelcheck or {}).get("outcome")
@@ -747,6 +829,128 @@ def build_report(root: Path = ROOT, bundle: Path | None = None, baseline: dict |
     neg_doc = load_yaml(root / "conformance" / "corpus" / "negative_controls.yaml") if (root / "conformance" / "corpus" / "negative_controls.yaml").exists() else {}
     neg_count = len(neg_doc.get("negative_controls") or [])
 
+    # ---- Phase 5 security claims (upstream dispositions + symbolic/inherited evidence) ----
+    security_claims = claim_doc.get("security_claims") or []
+    tam_rows = ((tamarin or {}).get("results") or {})
+    tam_mut_rows = ((tamarin_mutants or {}).get("mutants") or {})
+    tamarin_outcome = (tamarin or {}).get("outcome")
+    tamarin_mutants_outcome = (tamarin_mutants or {}).get("outcome")
+
+    def _prop_evidence(pid):
+        pr = prop_reports.get(pid)
+        if not pr:
+            return {"property_id": pid, "found": False, "outcome_matched": False}
+        return {
+            "property_id": pid,
+            "found": True,
+            "status": pr["status"],
+            "outcome": pr["outcome"],
+            "expected_outcome": pr["expected_outcome"],
+            "outcome_matched": bool(pr["outcome"] == pr["expected_outcome"]),
+            "evidence_class": pr["evidence_class"],
+        }
+
+    def _tamarin_evidence(lid):
+        r = tam_rows.get(lid)
+        mr = tam_mut_rows.get(lid)
+        found = r is not None
+        proof_ok = bool(r and r.get("outcome") == "verified" and r.get("executability_ok"))
+        killed = bool(mr and mr.get("killed"))
+        return {
+            "lemma_id": lid,
+            "found": found,
+            "theory": (r or {}).get("theory"),
+            "lemma": (r or {}).get("lemma"),
+            "outcome": (r or {}).get("outcome"),
+            "executability_ok": (r or {}).get("executability_ok"),
+            "proof_ok": proof_ok,
+            "mutant": (mr or {}).get("mutant") or (r or {}).get("mutant"),
+            "mutant_outcome": (mr or {}).get("outcome"),
+            "mutant_killed": killed,
+            "ok": bool(proof_ok and killed),
+        }
+
+    security_claim_reports = {}
+    for sc in security_claims:
+        if not isinstance(sc, dict):
+            continue
+        cid = sc.get("claim_id")
+        if not cid:
+            continue
+        disp = sc.get("disposition")
+        support = list(sc.get("supporting_property_ids") or [])
+        support_ev = [_prop_evidence(pid) for pid in support]
+        support_ok = all(x.get("outcome_matched") for x in support_ev)
+        reasons = []
+        entry = {
+            "claim_id": cid,
+            "statement": sc.get("statement"),
+            "citation": sc.get("citation") or {},
+            "status": sc.get("status"),
+            "disposition": disp,
+            "notes": sc.get("notes"),
+            "supporting_property_ids": support,
+            "supporting_property_evidence": support_ev,
+        }
+        if disp == "tamarin":
+            tids = list(sc.get("tamarin_lemma_ids") or [])
+            ev = [_tamarin_evidence(tid) for tid in tids]
+            tam_ok = (tamarin_outcome == "passed" and tamarin_mutants_outcome == "passed"
+                      and bool(ev) and all(x["ok"] for x in ev))
+            if not tam_ok:
+                if tamarin_outcome != "passed":
+                    reasons.append(f"CHECK-TAMARIN outcome {tamarin_outcome}")
+                if tamarin_mutants_outcome != "passed":
+                    reasons.append(f"CHECK-TAMARIN-MUTANTS outcome {tamarin_mutants_outcome}")
+                for x in ev:
+                    if not x["found"]:
+                        reasons.append(f"missing tamarin lemma {x['lemma_id']}")
+                    elif not x["ok"]:
+                        reasons.append(f"lemma {x['lemma_id']} proof/executability/mutant not all ok")
+            if not support_ok:
+                reasons.append("supporting property evidence mismatch")
+            entry.update({
+                "tamarin_lemma_ids": tids,
+                "tamarin_evidence": ev,
+                "evidence_ok": bool(tam_ok and support_ok),
+            })
+        elif disp == "inherit-mls":
+            inh = sc.get("inherit_mls") or {}
+            evd = inh.get("mls_use_evidence") or {}
+            pids = list(evd.get("property_ids") or [])
+            tids = list(evd.get("tamarin_lemma_ids") or [])
+            pev = [_prop_evidence(pid) for pid in pids]
+            tev = [_tamarin_evidence(tid) for tid in tids]
+            prop_ok = bool(pev) and all(x.get("outcome_matched") for x in pev)
+            tam_ok = all(x["ok"] for x in tev) and (not tev or (tamarin_outcome == "passed" and tamarin_mutants_outcome == "passed"))
+            if not prop_ok:
+                reasons.append("inherited MLS evidence property missing or outcome mismatch")
+            if not tam_ok:
+                reasons.append("inherited MLS evidence tamarin lemma proof/executability/mutant not all ok")
+            if not support_ok:
+                reasons.append("supporting property evidence mismatch")
+            entry.update({
+                "inherit_mls": inh,
+                "mls_use_property_evidence": pev,
+                "mls_use_tamarin_evidence": tev,
+                "evidence_ok": bool(prop_ok and tam_ok and support_ok),
+            })
+        elif disp == "out-of-scope":
+            reason = sc.get("reason")
+            if not (isinstance(reason, str) and reason.strip()):
+                reasons.append("missing out-of-scope reason")
+            if not support_ok:
+                reasons.append("supporting property evidence mismatch")
+            entry.update({
+                "reason": reason,
+                "evidence_ok": bool(isinstance(reason, str) and reason.strip() and support_ok),
+            })
+        else:
+            reasons.append(f"invalid disposition {disp!r}")
+            entry["evidence_ok"] = False
+        entry["evidence_reasons"] = reasons
+        security_claim_reports[cid] = entry
+
     # summary counts
     check_outcomes = {}
     for row in check_rows:
@@ -786,6 +990,29 @@ def build_report(root: Path = ROOT, bundle: Path | None = None, baseline: dict |
             "Falsified findings are reported defects; uncovered obligations are excluded."
         )
     core_safety_summary = (core_safety or {}).get("summary") or {}
+    sec_disp_counts = {}
+    sec_status_counts = {}
+    for sc in security_claim_reports.values():
+        d = sc.get("disposition")
+        st = sc.get("status")
+        if d:
+            sec_disp_counts[d] = sec_disp_counts.get(d, 0) + 1
+        if st:
+            sec_status_counts[st] = sec_status_counts.get(st, 0) + 1
+    sec_not_ok = sorted(cid for cid, sc in security_claim_reports.items() if not sc.get("evidence_ok"))
+    security_summary = {
+        "total": len(security_claim_reports),
+        "dispositions": dict(sorted(sec_disp_counts.items())),
+        "statuses": dict(sorted(sec_status_counts.items())),
+        "evidence_ok": len(security_claim_reports) - len(sec_not_ok),
+        "evidence_not_ok": sec_not_ok,
+        "tamarin_check_outcome": tamarin_outcome,
+        "tamarin_mutants_check_outcome": tamarin_mutants_outcome,
+        "tamarin_lemma_count": len(tam_rows),
+        "tamarin_theory_count": (tamarin or {}).get("theory_count"),
+        "tamarin_mutation_total": (tamarin_mutants or {}).get("total"),
+        "tamarin_mutation_killed": (tamarin_mutants or {}).get("killed"),
+    }
 
     adapters_doc = {}
     adapters_path = root / "conformance" / "adapters" / "adapters.yaml"
@@ -845,6 +1072,7 @@ def build_report(root: Path = ROOT, bundle: Path | None = None, baseline: dict |
             "counted_assurance_claims": counted_assurance_claims,
             "active_claims_not_counted": active_claims_not_counted,
             "core_safety": core_safety_summary,
+            "security_claims": security_summary,
             "assurance_statement": assurance_statement,
         },
         "properties": dict(sorted(prop_reports.items())),
@@ -859,8 +1087,11 @@ def build_report(root: Path = ROOT, bundle: Path | None = None, baseline: dict |
         "bounded_modelcheck": bounded_modelcheck,
         "liveness": liveness,
         "lean_proofs": lean_proofs,
+        "tamarin": tamarin,
+        "tamarin_mutants": tamarin_mutants,
         "tla_generation": tla_generation,
         "core_safety": core_safety,
+        "security_claims": dict(sorted(security_claim_reports.items())),
         "counterexamples": sorted(counterexamples, key=lambda x: (x["property_id"], x["path"])),
         "implementation_adapters": dict(sorted(adapter_rows.items())),
         "non_claims": NON_CLAIMS,
@@ -1088,6 +1319,69 @@ def _render_bounded_evidence(lines, report: dict):
         lines.append("")
 
 
+def _render_security_section(lines, report: dict):
+    sec = report.get("security_claims") or {}
+    tam = report.get("tamarin") or {}
+    mut = report.get("tamarin_mutants") or {}
+    if not sec:
+        return
+    summ = (report.get("summary") or {}).get("security_claims") or {}
+    lines.append("## Security claims and symbolic Tamarin analysis")
+    lines.append("")
+    lines.append(f"- Upstream security claims disposed: {summ.get('total')} — "
+                 f"dispositions {summ.get('dispositions')}, statuses {summ.get('statuses')}")
+    lines.append(f"- Claims with evidence status ok: {summ.get('evidence_ok')}; not ok: "
+                 f"{summ.get('evidence_not_ok') or 'none'}")
+    if tam:
+        lines.append(f"- CHECK-TAMARIN outcome `{tam.get('outcome')}` (expected `{tam.get('expected_outcome')}`); "
+                     f"checker `{tam.get('checker')}`; theories {tam.get('theory_count')}; "
+                     f"all-traces property lemmas {tam.get('proof_count')}; paired executability lemmas {tam.get('executability_count')}")
+        lines.append(f"- Tamarin/Maude: {tam.get('tool') or {}}; symbolic Dolev-Yao model only "
+                     f"(computational_security={tam.get('computational_security')}, "
+                     f"post_quantum_security={tam.get('post_quantum_security')}, "
+                     f"metadata_privacy={tam.get('metadata_privacy')})")
+    if mut:
+        lines.append(f"- CHECK-TAMARIN-MUTANTS outcome `{mut.get('outcome')}` (expected `{mut.get('expected_outcome')}`); "
+                     f"killed {mut.get('killed')}/{mut.get('total')}; survived {mut.get('survived') or 'none'}; "
+                     f"inconclusive {mut.get('inconclusive') or 'none'}")
+    lines.append("")
+    if tam:
+        lines.append("### Tamarin symbolic lemmas")
+        lines.append("")
+        lines.append("| Lemma ID | Theory | Lemma | Outcome | Executability ok | Mutant killed | Claims |")
+        lines.append("|---|---|---|---|---|---|---|")
+        for lid, row in sorted((tam.get("results") or {}).items()):
+            mr = ((mut.get("mutants") or {}).get(lid) or {}) if mut else {}
+            lines.append(f"| {lid} | `{row.get('theory')}` | `{row.get('lemma')}` | {row.get('outcome')} | "
+                         f"{row.get('executability_ok')} | {mr.get('killed', '-')} | {', '.join(row.get('claim_ids') or [])} |")
+        lines.append("")
+    lines.append("### Security claim dispositions")
+    lines.append("")
+    lines.append("| Claim | Status | Disposition | Evidence ok | Evidence summary | Citation |")
+    lines.append("|---|---|---|---|---|---|")
+    for cid, c in sorted(sec.items()):
+        if c.get("disposition") == "tamarin":
+            summ_ev = "; ".join(f"{x['lemma_id']}:{x.get('outcome')}/exec={x.get('executability_ok')}/killed={x.get('mutant_killed')}"
+                               for x in (c.get("tamarin_evidence") or []))
+        elif c.get("disposition") == "inherit-mls":
+            pev = c.get("mls_use_property_evidence") or []
+            summ_ev = "props: " + ", ".join(f"{x['property_id']}:{x.get('outcome')}" for x in pev)
+            tev = c.get("mls_use_tamarin_evidence") or []
+            if tev:
+                summ_ev += "; tamarin: " + ", ".join(f"{x['lemma_id']}:{x.get('outcome')}" for x in tev)
+        elif c.get("disposition") == "out-of-scope":
+            reason = c.get("reason") or ""
+            summ_ev = reason.replace("|", "/")[:180]
+        else:
+            summ_ev = "-"
+        cite = c.get("citation") or {}
+        lr = cite.get("line_range") or []
+        cite_s = f"{cite.get('path')}:L{lr[0]}-L{lr[1]}" if len(lr) == 2 else str(cite.get("path"))
+        lines.append(f"| {cid} | {c.get('status')} | {c.get('disposition')} | {c.get('evidence_ok')} | "
+                     f"{summ_ev.replace('|', '/')} | `{cite_s}` |")
+    lines.append("")
+
+
 def render_markdown(report: dict, root_bundle_prefix: str = "") -> str:
     s = report["summary"]
     baseline = report.get("baseline") or {}
@@ -1120,6 +1414,13 @@ def render_markdown(report: dict, root_bundle_prefix: str = "") -> str:
     lines.append(f"- Active claims: {s['active_claims']}; passed: {len(s['claims_passed'])}; "
                  f"falsified findings: {len(s['claims_falsified'])}; not passed: {len(s['claims_not_passed'])}")
     lines.append(f"- Ambiguity probes: {s['ambiguity_probes']}; differing findings: {s['violating_ambiguities'] or 'none'}")
+    secs = s.get("security_claims") or {}
+    if secs:
+        lines.append(f"- Security claims: {secs.get('total')} — dispositions {secs.get('dispositions')}; "
+                     f"statuses {secs.get('statuses')}; evidence ok {secs.get('evidence_ok')}; "
+                     f"CHECK-TAMARIN `{secs.get('tamarin_check_outcome')}`; "
+                     f"CHECK-TAMARIN-MUTANTS `{secs.get('tamarin_mutants_check_outcome')}` "
+                     f"({secs.get('tamarin_mutation_killed')}/{secs.get('tamarin_mutation_total')} killed)")
     lines.append(f"- Regressions: {s['regressions']['total']} total, {s['regressions']['trace_pairs']} trace pairs, "
                  f"{s['regressions']['negative_controls']} negative controls")
     lines.append("")
@@ -1141,6 +1442,7 @@ def render_markdown(report: dict, root_bundle_prefix: str = "") -> str:
                      "proved-under-assumptions or model-checked-bounded evidence with matching bounded simulation.")
     lines.append("")
     _render_bounded_evidence(lines, report)
+    _render_security_section(lines, report)
     lines.append("## Active claims")
     lines.append("")
     lines.append("| Claim | Status | Result | Assurance | Evidence classes | Property outcomes |")
@@ -1309,6 +1611,27 @@ def render_assurance_case(report: dict) -> str:
     lines.append("Uncovered obligations are listed separately in `report.json` under "
                  "`obligations.uncovered` with owner, blocker and expiry; they are never counted as assurance.")
     lines.append("")
+    secs = s.get("security_claims") or {}
+    if secs:
+        lines.append("## Security claims (Phase 5)")
+        lines.append("")
+        lines.append(f"- Upstream security claims disposed: {secs.get('total')} — dispositions {secs.get('dispositions')}; "
+                     f"statuses {secs.get('statuses')}; evidence ok {secs.get('evidence_ok')}; "
+                     f"not ok {secs.get('evidence_not_ok') or 'none'}")
+        lines.append(f"- Symbolic Tamarin proof check: `{secs.get('tamarin_check_outcome')}`; "
+                     f"killing-mutant check: `{secs.get('tamarin_mutants_check_outcome')}` "
+                     f"({secs.get('tamarin_mutation_killed')}/{secs.get('tamarin_mutation_total')} killed); "
+                     "symbolic Dolev-Yao evidence only, no computational/post-quantum/metadata claim.")
+        lines.append("")
+        lines.append("| Claim | Status | Disposition | Evidence ok | Evidence reasons | Citation |")
+        lines.append("|---|---|---|---|---|---|")
+        for cid, c in sorted((report.get("security_claims") or {}).items()):
+            cite = c.get("citation") or {}
+            lr = cite.get("line_range") or []
+            cite_s = f"{cite.get('path')}:L{lr[0]}-L{lr[1]}" if len(lr) == 2 else str(cite.get("path"))
+            lines.append(f"| {cid} | {c.get('status')} | {c.get('disposition')} | {c.get('evidence_ok')} | "
+                         f"{'; '.join(c.get('evidence_reasons') or []) or '-'} | `{cite_s}` |")
+        lines.append("")
     lines.append("## Findings and ambiguity probes")
     lines.append("")
     if report.get("findings"):

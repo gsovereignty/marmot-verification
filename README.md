@@ -19,7 +19,7 @@ The submodule gitlink is the exact pin. `spec/obligations.yaml` records the same
 | Layer | Location | Role |
 |---|---|---|
 | 1. Normative specification and registries | normative `*.md` documents in `spec-source/` (git submodule); `spec/` | Sentence-level obligations (`obligations.yaml`, `obligations-review.yaml`), property bindings (`properties.yaml`), claims (`claims.yaml`), assumptions, ambiguities, mutant targets. |
-| 2. Executable models and bounded checks | `protocol/`, `properties/`, `tla/`, `lean/`, `security/` | Generative Quint models (convergence, inbound, retained_history, app_witness, lifecycle, reinit, authz, components, payload_encoding, agents, publication, welcome, identity, keypackages), named safety/relational properties, concrete witness runs, bounded invariant simulation over `step`, TLA+ compiled from Quint for drift checking (bounds schema v3), and separate manual Lean/Tamarin proof artifacts. |
+| 2. Executable models and bounded checks | `protocol/`, `properties/`, `tla/`, `lean/`, `security/` | Generative Quint models (convergence, inbound, retained_history, app_witness, lifecycle, reinit, authz, components, payload_encoding, agents, publication, welcome, identity, keypackages), named safety/relational properties, concrete witness runs, bounded invariant simulation over `step`, TLA+ compiled from Quint for drift checking (bounds schema v3), unbounded Lean kernel-checked proofs, and registered Tamarin symbolic proofs with paired executability witnesses and killing mutants (see `spec/tamarin.yaml`). |
 | 3. Independent oracle and ambiguity layer | `oracle/spec-ref/`, `oracle/variants/` | Spec-derived independent reference semantics with no MDK dependency, known-answer tests, and explicit parameterized competing-interpretation probes whose disagreements are reported findings. |
 | 4. Implementation conformance layer | `conformance/` | Semantic trace schema 2.0, validator/replayer, generator/shrinker, negative controls, committed regression ledger for evaluation findings, fixture defect modes and pinned adapter registry. Live implementation adapters not built by the offline harness are explicitly `unsupported` and never count as passed. |
 | 5. Verification and mutation scripts | `scripts/` | Registry/property validation, bounds validation, model typecheck, bounded invariant checks, TLA+ drift check, ambiguity checks, mutation gate, conformance runner, report generation, hermetic runner/verifier. |
@@ -94,7 +94,7 @@ python3 scripts/affected_claims.py --check --base <base-ref> --json
 python3 scripts/validate_claims.py
 python3 scripts/coverage_report.py --write-report --json
 
-# Optional manual legacy/manual-tool runners (not part of verify_all or active assurance)
+# Direct tool-check entry points (also run inside verify_all.py)
 python3 scripts/run_lean_checks.py --json
 python3 scripts/run_tamarin_checks.py --json
 python3 scripts/run_tamarin_mutation_controls.py --json
@@ -146,7 +146,7 @@ The evidence manifest is self-consistent SHA-256 hashing only; it is not digital
 - Implementation conformance, fixture defect-mode regressions and trace validation are evidence that the behavior matches the specification model for the generated/specified corpus and trace subset; they are not a proof of the Rust/OpenMLS/storage/FFI implementation and currently exercise only the reference conforming adapter plus synthetic defect fixtures.
 - Bounded invariant simulation explores generated executions up to declared sample/step bounds and is non-exhaustive; it does not prove general protocol correctness outside the documented bounds and assumptions. Trace witnesses establish only their concrete trace, and reference-oracle self-tests validate the oracle against itself.
 - The mutation gate runs each registered mutant only against the bound property's witness run (not against bounded invariant simulation), so it measures witness-level mutation sensitivity rather than bounded-simulation mutation adequacy. Typecheck-invalid mutants are classified separately as `invalid_mutant`; equivalent-mutant waivers are not accepted.
-- Lean/Tamarin results carry explicit assumptions and are manual artifacts outside `verify_all`; they do not count as active claim assurance, and computational/post-quantum security and metadata privacy remain outside scope unless separately specified and proved.
+- Lean results carry explicit assumptions and Tamarin results are symbolic Dolev-Yao proofs checked by `CHECK-TAMARIN` and `CHECK-TAMARIN-MUTANTS` inside `verify_all.py`; every Tamarin property lemma has a paired executable witness and a killing mutant. Neither proves computational or post-quantum security, and metadata privacy remains outside scope unless separately specified and proved.
 - Draft features remain labeled draft and are not counted as active normative assurance; draft obligations are always dispositioned uncovered.
 - Uncovered obligations are excluded from assurance; falsified properties are reported findings. Coverage accounting (including keyword-regex mappings) is not assurance.
 - The evidence bundle's SHA-256 hashes are self-consistent integrity checks only, not a signature or third-party attestation.

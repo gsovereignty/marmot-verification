@@ -1,0 +1,189 @@
+/*
+  Marmot agent-delegation local authorization model v1.
+
+  Symbolic model of the reference agent's local policy enforcement from
+  features/agents-in-chats.md (status adopted):
+  - the owner decides who may prompt and who may approve (session item
+    rights; L342-374, "The owner ... decides who may use it" L50);
+  - the agent checks every prompt and request against those rights; rights
+    stay on the owner's machine and other clients cannot enforce or verify
+    them (L574-580, L745-747);
+  - a request from another agent is refused as not_allowed unless the owner
+    listed that agent (L594-595); listing alone does not add a right;
+  - a delegator may pass on a right only when it holds that right directly,
+    so delegation cannot exceed the delegator's rights.  Upstream defines no
+    transitive cryptographic delegation protocol; this is the local policy
+    invariant for the owner/agent rule set, not a claim that other members can
+    verify rights or that agent identity is proven (L751-758).
+
+  Idealizations:
+  - MLS authenticates the app-event author (proved in group_messages_v1).
+    This local policy model therefore treats request sender identity as
+    already authenticated and models any member, including a malicious or
+    compromised member, sending arbitrary requests.  Network delivery,
+    signatures and replay prevention are not re-modelled here.
+  - Membership classes 'person' and 'agent' abstract whether a member has
+    sent a session item (any member may do so, L385-387): 'agent' members are
+    the accounts modelled as having sent one, and the classes are disjoint by
+    construction.  The fixed member names stand for arbitrary accounts.
+  - Computational policy enforcement, timers, and UI display are outside the
+    symbolic model.
+*/
+theory marmot_agent_delegation_v1_mutant_delegation
+begin
+
+rule CreateChat:
+  [ Fr(~gid) ]
+  --[ ChatCreated(~gid) ]->
+  [ !Chat(~gid),
+    !OwnerOf(~gid, 'owner', 'agent'),
+    !Member(~gid, 'owner', 'person'),
+    !Member(~gid, 'alice', 'person'),
+    !Member(~gid, 'bob', 'person'),
+    !Member(~gid, 'agent', 'agent'),
+    !Member(~gid, 'other', 'agent') ]
+
+rule OwnerGrantsPrompt:
+  [ !OwnerOf(gid, owner, agent), !Member(gid, holder, cls) ]
+  --[ OwnerGrantedRight(gid, owner, agent, holder, 'prompt'),
+      RightHeld(agent, gid, holder, 'prompt') ]->
+  [ !HasRight(agent, gid, holder, 'prompt'),
+    !DirectRight(agent, gid, holder, 'prompt') ]
+
+rule OwnerGrantsApprove:
+  [ !OwnerOf(gid, owner, agent), !Member(gid, holder, cls) ]
+  --[ OwnerGrantedRight(gid, owner, agent, holder, 'approve'),
+      RightHeld(agent, gid, holder, 'approve') ]->
+  [ !HasRight(agent, gid, holder, 'approve'),
+    !DirectRight(agent, gid, holder, 'approve') ]
+
+rule OwnerListsAgent:
+  [ !OwnerOf(gid, owner, agent), !Member(gid, listed, 'agent') ]
+  --[ ListedByOwner(gid, owner, agent, listed) ]->
+  [ !Listed(agent, gid, listed) ]
+
+/* Delegation is one hop from a directly owner-granted right.  The delegator
+   must hold the exact right it passes on; a delegated grantee has only
+   !HasRight and cannot be used as the premise of another delegation. */
+rule DelegateRight:
+  [ !OwnerOf(gid, owner, agent),
+    !Member(gid, delegator, clsD),
+    !Member(gid, delegate, clsE),
+    !HasRight(agent, gid, holder, right),
+    !Member(gid, holder, clsH) ]
+  --[ RightDelegated(gid, owner, agent, delegator, delegate, right),
+      RightHeld(agent, gid, delegate, right) ]->
+  [ !HasRight(agent, gid, delegate, right) ]
+
+rule SendPromptRequest:
+  [ !Member(gid, sender, cls), !OwnerOf(gid, owner, agent), Fr(~item) ]
+  --[ RequestSent(gid, sender, agent, 'prompt', 'prompt', ~item) ]->
+  [ PendingRequest(gid, sender, agent, 'prompt', 'prompt', ~item) ]
+
+rule SendApproveRequest:
+  [ !Member(gid, sender, cls), !OwnerOf(gid, owner, agent), Fr(~item) ]
+  --[ RequestSent(gid, sender, agent, 'approve', 'approve', ~item) ]->
+  [ PendingRequest(gid, sender, agent, 'approve', 'approve', ~item) ]
+
+rule SendInterruptRequest:
+  [ !Member(gid, sender, cls), !OwnerOf(gid, owner, agent), Fr(~item) ]
+  --[ RequestSent(gid, sender, agent, 'interrupt', 'prompt', ~item) ]->
+  [ PendingRequest(gid, sender, agent, 'interrupt', 'prompt', ~item) ]
+
+rule HandlePromptFromPerson:
+  [ PendingRequest(gid, sender, agent, 'prompt', 'prompt', item),
+    !Member(gid, sender, 'person'),
+    !OwnerOf(gid, owner, agent),
+    !HasRight(agent, gid, sender, 'prompt') ]
+  --[ AgentActs(agent, gid, owner, sender, 'person', 'prompt', 'prompt', item) ]->
+  [ ]
+
+rule HandlePromptFromAgent:
+  [ PendingRequest(gid, sender, agent, 'prompt', 'prompt', item),
+    !Member(gid, sender, 'agent'),
+    !OwnerOf(gid, owner, agent),
+    !Listed(agent, gid, sender),
+    !HasRight(agent, gid, sender, 'prompt') ]
+  --[ AgentActs(agent, gid, owner, sender, 'agent', 'prompt', 'prompt', item) ]->
+  [ ]
+
+rule HandleApproveFromPerson:
+  [ PendingRequest(gid, sender, agent, 'approve', 'approve', item),
+    !Member(gid, sender, 'person'),
+    !OwnerOf(gid, owner, agent),
+    !HasRight(agent, gid, sender, 'approve') ]
+  --[ AgentActs(agent, gid, owner, sender, 'person', 'approve', 'approve', item) ]->
+  [ ]
+
+rule HandleApproveFromAgent:
+  [ PendingRequest(gid, sender, agent, 'approve', 'approve', item),
+    !Member(gid, sender, 'agent'),
+    !OwnerOf(gid, owner, agent),
+    !Listed(agent, gid, sender),
+    !HasRight(agent, gid, sender, 'approve') ]
+  --[ AgentActs(agent, gid, owner, sender, 'agent', 'approve', 'approve', item) ]->
+  [ ]
+
+rule HandleInterruptFromPerson:
+  [ PendingRequest(gid, sender, agent, 'interrupt', 'prompt', item),
+    !Member(gid, sender, 'person'),
+    !OwnerOf(gid, owner, agent),
+    !HasRight(agent, gid, sender, 'prompt') ]
+  --[ AgentActs(agent, gid, owner, sender, 'person', 'interrupt', 'prompt', item) ]->
+  [ ]
+
+rule HandleInterruptFromAgent:
+  [ PendingRequest(gid, sender, agent, 'interrupt', 'prompt', item),
+    !Member(gid, sender, 'agent'),
+    !OwnerOf(gid, owner, agent),
+    !Listed(agent, gid, sender),
+    !HasRight(agent, gid, sender, 'prompt') ]
+  --[ AgentActs(agent, gid, owner, sender, 'agent', 'interrupt', 'prompt', item) ]->
+  [ ]
+
+/* Any action the agent takes on a request requires a held right for the
+   requester and the action class.  This is the local rule kept on the
+   owner's machine; clients must not treat session-item rights as authority. */
+lemma agent_acts_only_with_owner_granted_right:
+  "All agent gid owner requester cls action right item #i.
+     AgentActs(agent, gid, owner, requester, cls, action, right, item) @i ==>
+       (Ex #j. RightHeld(agent, gid, requester, right) @j & #j < #i)"
+
+/* A request from a member classified as another agent additionally requires
+   that the owner listed that agent; listing does not substitute for a right. */
+lemma listed_agent_request_requires_listing_and_right:
+  "All agent gid owner requester action right item #i.
+     AgentActs(agent, gid, owner, requester, 'agent', action, right, item) @i ==>
+       ((Ex #j. ListedByOwner(gid, owner, agent, requester) @j & #j < #i)
+        & (Ex #k. RightHeld(agent, gid, requester, right) @k & #k < #i))"
+
+/* Delegating a right requires the delegator to hold that same right
+   directly; no agent can exceed the delegator's rights. */
+lemma agent_delegation_cannot_exceed_delegator_rights:
+  "All gid owner agent delegator delegate right #i.
+     RightDelegated(gid, owner, agent, delegator, delegate, right) @i ==>
+       (Ex #j. RightHeld(agent, gid, delegator, right) @j & #j < #i)"
+
+lemma agent_action_executable:
+  exists-trace
+  "Ex agent gid owner requester action right item #i #j.
+     RightHeld(agent, gid, requester, right) @i
+     & AgentActs(agent, gid, owner, requester, 'person', action, right, item) @j
+     & #i < #j"
+
+lemma listed_agent_action_executable:
+  exists-trace
+  "Ex agent gid owner requester action right item #i #j #k.
+     RightHeld(agent, gid, requester, right) @i
+     & ListedByOwner(gid, owner, agent, requester) @j
+     & AgentActs(agent, gid, owner, requester, 'agent', action, right, item) @k
+     & #i < #k & #j < #k"
+
+lemma agent_delegation_executable:
+  exists-trace
+  "Ex gid owner agent delegator delegate right #i #j.
+     RightHeld(agent, gid, delegator, right) @i
+     & RightDelegated(gid, owner, agent, delegator, delegate, right) @j
+     & #i < #j"
+
+end

@@ -1,0 +1,111 @@
+/*
+  Marmot group messaging security model v1.
+
+  Dolev-Yao symbolic model of MLS-style group application messaging:
+  - members hold per-leaf signing keys and a shared per-epoch symmetric key;
+  - application payloads are encrypted under the epoch key and signed by the
+    sending leaf key, with the message binding group id and epoch;
+  - removal advances to a new epoch whose group state omits the removed leaf.
+
+  Security lemmas cover authentication of accepted application messages to a
+  current member at that epoch and confidentiality of application payloads
+  against a non-member network attacker. Ideal symbolic signing/symmetric
+  encryption and hashing are assumed; no computational security is claimed.
+*/
+theory marmot_group_messages_v1_mutant_conf
+begin
+
+builtins: signing, hashing, symmetric-encryption
+
+restriction Equality:
+  "All x y #i. Eq(x,y) @i ==> x = y"
+
+restriction Inequality:
+  "All x y #i. Neq(x,y) @i ==> not (x = y)"
+
+rule CreateGroup:
+  [ Fr(~gid), Fr(~ltkA), Fr(~ltkB), Fr(~ek0) ]
+  --[ Member(~gid, 'alice', 'e0'),
+      Member(~gid, 'bob', 'e0') ]->
+  [ Out(<'group', ~gid>),
+    !Pk(~gid, 'alice', pk(~ltkA)),
+    !Pk(~gid, 'bob', pk(~ltkB)),
+    !Ltk(~gid, 'alice', ~ltkA),
+    !Ltk(~gid, 'bob', ~ltkB),
+    !EpochState(~gid, 'e0', <'alice', 'bob'>, ~ek0) ]
+
+rule SendAppE0Alice:
+  [ !Ltk(gid, 'alice', ltk),
+    !EpochState(gid, 'e0', <'alice', 'bob'>, ek),
+    Fr(~payload) ]
+  --[ AppSent(gid, 'e0', 'alice', ~payload) ]->
+  [ Out(~payload),
+    Out(<'app', gid, 'e0', 'alice', senc(~payload, ek), sign(<'app', gid, 'e0', 'alice', senc(~payload, ek)>, ltk)>)  ]
+
+rule SendAppE0Bob:
+  [ !Ltk(gid, 'bob', ltk),
+    !EpochState(gid, 'e0', <'alice', 'bob'>, ek),
+    Fr(~payload) ]
+  --[ AppSent(gid, 'e0', 'bob', ~payload) ]->
+  [ Out(<'app', gid, 'e0', 'bob', senc(~payload, ek), sign(<'app', gid, 'e0', 'bob', senc(~payload, ek)>, ltk)>)  ]
+
+rule SendAppE1Alice:
+  [ !Ltk(gid, 'alice', ltk),
+    !EpochState(gid, 'e1', <'alice'>, ek),
+    Fr(~payload) ]
+  --[ AppSent(gid, 'e1', 'alice', ~payload) ]->
+  [ Out(<'app', gid, 'e1', 'alice', senc(~payload, ek), sign(<'app', gid, 'e1', 'alice', senc(~payload, ek)>, ltk)>)  ]
+
+rule ReceiveApp:
+  [ !Pk(gid, leaf, pk_leaf),
+    !EpochState(gid, epoch, members, ek),
+    In(<'app', gid, epoch, leaf, senc(payload, ek), sig>) ]
+  --[ Eq(verify(sig, <'app', gid, epoch, leaf, senc(payload, ek)>, pk_leaf), true),
+      AppReceived(gid, epoch, leaf, payload) ]->
+  [ ]
+
+rule RemoveBobAndAdvance:
+  [ !EpochState(gid, 'e0', <'alice', 'bob'>, ek0),
+    Fr(~ek1) ]
+  --[ MemberRemoved(gid, 'bob', 'e0'),
+      Member(gid, 'alice', 'e1') ]->
+  [ !EpochState(gid, 'e1', <'alice'>, ~ek1) ]
+
+lemma app_message_auth_to_current_member:
+  "All gid epoch leaf payload #i.
+     AppReceived(gid, epoch, leaf, payload) @i ==>
+       (Ex #j. AppSent(gid, epoch, leaf, payload) @j & j < i)
+       & (Ex #m. Member(gid, leaf, epoch) @m)"
+
+lemma app_message_confidentiality:
+  "All gid epoch leaf payload #i.
+     AppSent(gid, epoch, leaf, payload) @i ==>
+       not (Ex #j. K(payload) @j)"
+
+lemma removed_member_cannot_authenticate:
+  "All gid payload #i.
+     AppReceived(gid, 'e1', 'bob', payload) @i ==> F"
+
+lemma group_message_executable:
+  exists-trace
+  "Ex gid leaf payload #i #j.
+     AppSent(gid, 'e0', leaf, payload) @i
+     & AppReceived(gid, 'e0', leaf, payload) @j
+     & i < j"
+
+lemma app_confidentiality_executable:
+  exists-trace
+  "Ex gid epoch leaf payload #i #j.
+     AppSent(gid, epoch, leaf, payload) @i
+     & AppReceived(gid, epoch, leaf, payload) @j
+     & i < j"
+
+lemma removal_transition_executable:
+  exists-trace
+  "Ex gid payload #i #j #k.
+     MemberRemoved(gid, 'bob', 'e0') @i
+     & AppSent(gid, 'e1', 'alice', payload) @j
+     & AppReceived(gid, 'e1', 'alice', payload) @k
+     & i < j & j < k"
+
+end

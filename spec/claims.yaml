@@ -299,3 +299,1945 @@ claims:
   owner: adapter-owner
   reviewer: independent-evaluator
   generated_result_ref: evaluation/report.json#/claims/C-CONFORMANCE
+security_claims:
+- claim_id: SEC-SC-A1-MLS-ASSUMPTION
+  statement: The selected cryptographic primitives and MLS construction are assumed to satisfy the relied-upon security properties,
+    and implementations validate them correctly; this is an inherited cryptographic assumption, not a result established here.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 62
+    - 62
+  status: proposed
+  disposition: inherit-mls
+  inherit_mls:
+    result: RFC 9420 section 16 security considerations and published MLS security analysis are relied on as assumption A1
+      (RFC 9420, MLS). Marmot uses the registered MLS profile without claiming a computational reduction.
+    mls_use_evidence:
+      property_ids:
+      - P-FND-MLS-PROFILE-01
+      - P-FND-APP-AUTH-01
+      - P-FND-APP-KIND-01
+  notes: A1 is an explicit inherited assumption; symbolic Tamarin proofs assume ideal cryptography and do not discharge A1.
+- claim_id: SEC-SC-A2-CONDITIONS
+  statement: Randomness, private-key custody, nonce handling, and required key deletion work as specified; copies in backups,
+    compromised hosts, or hostile peers are outside erasure control.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 63
+    - 63
+  status: proposed
+  disposition: inherit-mls
+  inherit_mls:
+    result: RFC 9420 sections 12.4.3.1 and 16 (one-time KeyPackage consumption, CSPRNG nonces, deletion) are the conditions
+      under which MLS Welcome/epoch secrecy holds; Marmot checks single-use consumption, nonce rules and deletion bounds.
+    mls_use_evidence:
+      property_ids:
+      - P-KP-INITKEY-NONLR-01
+      - P-KP-INITKEY-LR-01
+      - P-KP-WELCOME-FAIL-01
+      - P-EM-NONCE-01
+      - P-NOSTR-GROUP-MSG-NONCE-01
+      tamarin_lemma_ids:
+      - T-WELCOME-NONREUSE
+  notes: A2 remains an assumption for the actual randomness, key custody and host erasure behavior.
+- claim_id: SEC-SC-A3-ACCOUNT-AUTH
+  statement: Account signatures establish account-key authorization for exact protocol proof bytes.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 64
+    - 64
+  status: proposed
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-AUTHZ-UNFORG
+  - T-AUTHZ-ENABLED
+  supporting_property_ids:
+  - P-AUTHZ-PROOF-PRODUCE-01
+  - P-AUTHZ-PROOF-EXACT-01
+  - P-AUTHZ-PROOF-KEY-01
+  notes: The symbolic authorization-proof theory models ideal signatures over exact NIP-01 reconstructed proof contexts and
+    verifier class activation.
+- claim_id: SEC-SC-A3-INTENT
+  statement: A valid account signature does not by itself establish that the account, inviter, or device is the intended one;
+    the user/client separately decides intent and device approval.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 64
+    - 64
+  status: proposed
+  disposition: out-of-scope
+  reason: Human/user consent and intended-peer/device decisions are outside the protocol models; account signatures prove
+    only account-key authorization (A3 limit).
+  supporting_property_ids:
+  - P-JOIN-AUTHOR-01
+  - P-JOIN-UNVERIFIED-01
+- claim_id: SEC-SC-FORMER-MEMBER-REVOKED
+  statement: Removing a member changes protocol membership; after the epoch change a removed member cannot authenticate application
+    messages in the new epoch.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 52
+    - 52
+  status: proposed
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-GM-REMOVED
+  notes: The symbolic group-messaging model proves no AppReceived in the post-removal epoch for the removed leaf.
+- claim_id: SEC-SC-FORMER-MEMBER-COPIES
+  statement: A former member retains any plaintext, old keys, files, or external credentials it copied; removal does not erase
+    those copies or automatically revoke independent service capabilities.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 52
+    - 52
+  status: proposed
+  disposition: out-of-scope
+  reason: Erasure of copies held outside the protocol is impossible and is an accepted limitation (A2/host boundary).
+  supporting_property_ids:
+  - P-ROUTE-RETAINED-ADDRESS-01
+- claim_id: SEC-SC-COMPROMISED-DEVICE
+  statement: A compromised device exposes the private state available on that device and its current protocol authority; continued
+    compromise is different from past compromise followed by recovery and erasure.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 53
+    - 53
+  status: proposed
+  disposition: out-of-scope
+  reason: Endpoint compromise exposes state outside the symbolic network-attacker model; recovery requires honest updates/erasure
+    (see T-EPOCH-PCS) and remains conditional on A1-A2.
+  supporting_property_ids:
+  - P-EM-SECRET-HANDLING-01
+- claim_id: SEC-SC-COMPROMISED-ACCOUNT-KEY
+  statement: A compromised account key can authorize new account-to-leaf proofs and published KeyPackages, is not limited
+    to one device's MLS state, and an account signature alone cannot establish user-approved device enrollment.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 54
+    - 54
+  status: proposed
+  disposition: out-of-scope
+  reason: Account-key compromise is accepted residual risk (A2); the symbolic authorization-proof theory proves accepted valid
+    signatures, not key non-compromise, and cannot prove user device approval.
+  supporting_property_ids:
+  - P-KP-PROOF-01
+  - P-AIP-KEYPACKAGE-01
+  notes: 'T-AUTHZ-UNFORG assumes account private-key custody: a compromised key can produce matching valid signatures.'
+- claim_id: SEC-SC-G1-GROUP
+  statement: Outsiders without the relevant secrets cannot read protected group application content; this excludes leakage
+    by a member, retained decryption material, and endpoint compromise.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 118
+    - 118
+  status: proposed
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-GM-CONF
+  supporting_property_ids:
+  - P-NOSTR-GROUP-MSG-KEY-01
+  - P-NOSTR-GROUP-MSG-KDF-01
+  - P-NOSTR-GROUP-MSG-DECRYPT-01
+  notes: Symbolic confidentiality covers application payloads against a non-member network attacker; media and transport-envelope
+    confidentiality are tracked by separate claims.
+- claim_id: SEC-SC-G2-APP-AUTH
+  statement: Delivered application authors match the authenticated MLS sender.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 119
+    - 119
+  status: proposed
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-GM-AUTH
+  supporting_property_ids:
+  - P-FND-APP-AUTH-01
+  notes: 'Symbolic group-messaging authentication: an accepted application message was sent by a current member leaf at that
+    group and epoch.'
+- claim_id: SEC-SC-G2-LEAF-BINDING
+  statement: Accepted leaves bind an account to the exact MLS signature key.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 119
+    - 119
+  status: proposed
+  disposition: inherit-mls
+  inherit_mls:
+    result: RFC 9420 LeafNode signature-key authentication plus Marmot account identity proof placement/validation binds the
+      BasicCredential account identity to the LeafNode MLS signature key.
+    mls_use_evidence:
+      property_ids:
+      - P-IDENTITY-PROOF-01
+      - P-IDENTITY-PROOF-REJECT-01
+      - P-AIP-KEYPACKAGE-01
+      - P-AIP-GROUPCONTEXT-01
+      - P-KP-PROOF-01
+  notes: An identity proof is not human identity verification or user consent.
+- claim_id: SEC-SC-G3-AUTHORITY
+  statement: Accepted state changes follow parent-relative authority and complete resulting-state validation.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 120
+    - 120
+  status: proposed
+  disposition: out-of-scope
+  reason: Protocol authorization/state-transition safety, not a symbolic cryptographic secrecy claim; checked by the Phase
+    4 Lean and model-checked properties listed here. Authorized administrators or same-account devices may still act maliciously
+    within their powers.
+  supporting_property_ids:
+  - P-AUTHZ-AUTH-01
+  - P-AUTHZ-COUPLE-01
+  - P-AUTHZ-DISP-01
+  - P-AUTHZ-TERMINAL-01
+  - P-GM-ADMIN-01
+  - P-GM-NONADMIN-01
+  - P-ADMIN-GATE-01
+- claim_id: SEC-SC-G4-CONVERGENCE
+  statement: Equal admitted evidence under the stated convergence conditions yields equal canonical selection and dispositions.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 121
+    - 121
+  status: proposed
+  disposition: out-of-scope
+  reason: Protocol convergence safety under assumption A4, not a cryptographic claim; checked by the Phase 4 properties listed
+    here. Local settlement is not global finality.
+  supporting_property_ids:
+  - P-CONV-AGREE-01
+  - P-CONV-ORDER-01
+  - P-CONV-FORK-01
+  - P-CONV-PARENT-01
+  - P-CONV-DISP-01
+- claim_id: SEC-SC-G5-DURABILITY
+  statement: Interruption does not manufacture publication success, expose partial application, or duplicate an effective
+    application output.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 122
+    - 122
+  status: proposed
+  disposition: out-of-scope
+  reason: Crash/recovery observer-equivalence safety under A6-A7, not a symbolic cryptographic claim; checked by the Phase
+    4 properties listed here.
+  supporting_property_ids:
+  - P-DUR-CONVERGENCE-01
+  - P-DUR-REPAIR-01
+  - P-DUR-EFFECT-IDENTITY-01
+  - P-PUB-BEFORE-APPLY-01
+  - P-JOIN-ATOMIC-01
+- claim_id: SEC-SC-G6-PROGRESS
+  statement: Continued execution under the stated closure, history, policy, and resource assumptions eventually reaches the
+    specified equivalent canonical result.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 123
+    - 123
+  status: proposed
+  disposition: out-of-scope
+  reason: Progress/liveness under A4-A6; only bounded fair-scheduler liveness witnesses are checked in Phase 4, with no general
+    temporal liveness proof.
+  supporting_property_ids:
+  - P-CONV-LIVENESS-01
+  - P-CONV-LIVENESS-02
+  - P-CONV-LIVENESS-03
+  - P-CONV-LIVENESS-04
+- claim_id: SEC-SC-G7-METADATA
+  statement: Protocol surfaces minimize and constrain exposed metadata according to their owning rules; this is not anonymity,
+    traffic-analysis resistance, or unlinkability across colluding observers.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 124
+    - 124
+  status: proposed
+  disposition: out-of-scope
+  reason: Metadata privacy, anonymity and traffic-analysis resistance are explicitly out of scope for the active symbolic
+    proofs and are not claimed.
+  supporting_property_ids:
+  - P-NOSTR-TAG-TRUST-01
+  - P-NOSTR-EXPIRATION-01
+- claim_id: SEC-SC-FS
+  statement: Within Marmot's use of MLS, exposing an old epoch key and then advancing to a fresh epoch does not reveal the
+    new epoch key to the attacker, and retaining past-epoch material deliberately extends exposure for that retained material
+    only.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 126
+    - 132
+  status: proposed
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-EPOCH-FS
+  supporting_property_ids:
+  - P-RET-APPWIN-01
+  notes: Symbolic key-evolution abstraction of MLS TreeKEM advances; depends on A1-A2, honest key updates, erasure and the
+    stated retention limits.
+- claim_id: SEC-SC-PCS
+  statement: Within Marmot's use of MLS, after compromise of an epoch state and leaf signing key at an epoch, an honest subsequent
+    update derives a new epoch key unknown to the attacker.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 126
+    - 132
+  status: proposed
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-EPOCH-PCS
+  notes: Post-compromise recovery is conditional on honest update, fresh randomness and erasure of the compromised state (A1-A2);
+    continued compromise is not recovered.
+- claim_id: SEC-SC-RETAINED-EXPOSURE
+  statement: Retaining past-epoch material for recovery deliberately extends exposure for that retained material.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 128
+    - 130
+  status: proposed
+  disposition: out-of-scope
+  reason: Retention is a deliberate confidentiality-versus-recovery trade-off; Phase 4 properties track retained-window behavior,
+    not cryptographic exposure of retained plaintext.
+  supporting_property_ids:
+  - P-RET-APPWIN-01
+- claim_id: SEC-SC-PQ-SUITE
+  statement: For new groups and epochs under 0x0020, X-Wing plus ChaCha20-Poly1305 and SHA-384 provide hybrid post-quantum
+    confidentiality for Welcome join secrets, group epoch secrets, application content and exporter-derived group-event/media
+    keys against harvest-now-decrypt-later adversaries, and ML-DSA-44 provides post-quantum in-group authenticity.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 71
+    - 77
+  status: proposed
+  disposition: out-of-scope
+  reason: Post-quantum/computational security is out of scope for the symbolic theories; no computational or post-quantum
+    proof is claimed.
+  supporting_property_ids:
+  - P-FND-MLS-PROFILE-01
+- claim_id: SEC-SC-CLASSICAL-BOUNDS
+  statement: Classical account proofs, Nostr transport signatures, legacy NIP-59 Welcome deliveries, push v1 envelopes, outer
+    push-trigger envelopes and classical X25519 pairing/backup exchanges remain classical secp256k1/X25519/Ed25519 constructions;
+    draft push v2 and v3 account proofs are not active guarantees.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 79
+    - 91
+  status: proposed
+  disposition: out-of-scope
+  reason: Classical vs post-quantum cryptographic strength and draft profile status are computational/PQ questions outside
+    symbolic proofs.
+  supporting_property_ids:
+  - P-IDENTITY-PROOF-01
+  - P-NOSTR-KIND444-SEAL-01
+- claim_id: SEC-SC-PQWELCOME-ENVELOPE
+  statement: A kind 442 MarmotPqWelcomeV1 delivery under a NIP-59 gift wrap protects mls_welcome, ratchet-tree reference metadata
+    and inviter GroupInfo.signer from harvest-now-decrypt-later observers, while legacy classical kind 444 deliveries remain
+    exposed to a later secp256k1 break.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 93
+    - 104
+  status: proposed
+  disposition: out-of-scope
+  reason: Post-quantum/HNDL envelope confidentiality is a computational/post-quantum claim outside the symbolic theories;
+    transport selection/encoding rules are checked by Phase 4 properties.
+  supporting_property_ids:
+  - P-NOSTR-WELCOME-INLINE-01
+  - P-NOSTR-KIND444-RELAYS-01
+  - P-NOSTR-KIND444-SEAL-01
+  - P-NOSTR-SELECT-0X8014-01
+  - P-NOSTR-WELCOME-ADDRESSED-01
+- claim_id: SEC-SC-T1-METADATA
+  statement: Observers and colluding relays can target metadata even without defeating G1; timing, sizes, connection patterns,
+    routing handles, inbox addressing, KeyPackage slots and retention hints can be correlated, and G7 does not promise anonymity.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 136
+    - 150
+  status: proposed
+  disposition: out-of-scope
+  reason: Metadata privacy and traffic-analysis resistance are explicitly out of scope; no anonymity/unlinkability claim is
+    made.
+  supporting_property_ids:
+  - P-NOSTR-TAG-TRUST-01
+  - P-NOSTR-EXPIRATION-01
+  - P-NOSTR-KP-SLOT-ID-01
+- claim_id: SEC-SC-T2-RELAY
+  statement: A relay can supply different histories, replay envelopes, or acknowledge and discard bytes; G2-G5 rely on inner
+    authentication, stable protocol message identities and preserved obligations rather than relay honesty.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 152
+    - 168
+  status: proposed
+  disposition: out-of-scope
+  reason: Relay equivocation, suppression and availability are accepted residual risks (A4-A7); inner author authentication
+    is covered by T-GM-AUTH and message identity/dedup by Phase 4 properties.
+  supporting_property_ids:
+  - P-NOSTR-DEDUP-01
+  - P-NOSTR-ORDER-EVIDENCE-01
+  - P-NOSTR-EVENT-AUTH-01
+  - P-INB-IDENTITY-01
+- claim_id: SEC-SC-T3-FIRSTCONTACT
+  statement: Validation binds account and leaf under G2 but does not prove the inviter's human identity or group continuity;
+    the current Welcome author is the first-contact trust root, and another account speaking on the branch is only an activity
+    signal, not continuity proof.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 170
+    - 195
+  status: proposed
+  disposition: out-of-scope
+  reason: No in-band cryptographic anchor for first-contact group authenticity is defined; this is a protocol design limit,
+    not a symbolic property. T-WELCOME-BIND binds the intended joiner/device and inviter that sent a Welcome but not group
+    continuity.
+  supporting_property_ids:
+  - P-JOIN-UNVERIFIED-01
+  - P-JOIN-AUTHOR-01
+  - P-JOIN-AUTHENTICATE-01
+- claim_id: SEC-SC-T4-DEVICE-KEY
+  statement: Compromise consequences differ for an account key, one leaf's MLS state, and one KeyPackage init_key; reusable
+    last-resort packages widen the Welcome exposure window subject to deletion bounds and do not give indefinite access after
+    other leaf state changes or erasure.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 197
+    - 211
+  status: proposed
+  disposition: out-of-scope
+  reason: Compromise consequences and deletion bounds are accepted trade-offs/limitations; T-WELCOME-CONF and T-WELCOME-NONREUSE
+    assume the honest init_key and non-reuse path, and Phase 4 properties check deletion bounds.
+  supporting_property_ids:
+  - P-KP-INITKEY-NONLR-01
+  - P-KP-INITKEY-LR-01
+  - P-KP-SUPERSEDED-01
+  - P-KP-WELCOME-FAIL-01
+- claim_id: SEC-SC-T5-MALICIOUS-MEMBER
+  statement: Members and administrators, including same-account devices, can copy and disclose content, submit harmful authenticated
+    payloads, withhold traffic, or issue valid competing Commits; G3 checks authority, not good intent, and removing a leaf
+    or disbanding does not erase copied plaintext or credentials.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 213
+    - 252
+  status: proposed
+  disposition: out-of-scope
+  reason: Insider/member content trust and intent are outside symbolic network-attacker authentication; authority rules are
+    checked by Phase 4 properties.
+  supporting_property_ids:
+  - P-GM-ADMIN-01
+  - P-GM-NONADMIN-01
+  - P-ADMIN-REMOVE-01
+  - P-ADMIN-GATE-01
+- claim_id: SEC-SC-T6-FLOODING
+  statement: An outsider or insider can cause validation and trial-decryption work and input flooding; cryptographic rejection
+    does not provide a member-authenticated admission filter or free work, and availability depends on A4-A5.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 254
+    - 265
+  status: proposed
+  disposition: out-of-scope
+  reason: Denial-of-service/availability pressure and operational admission budgets are outside the symbolic proofs and are
+    not claimed as availability guarantees.
+  supporting_property_ids:
+  - P-NOSTR-DECRYPT-REFUSED-01
+  - P-NOSTR-DECRYPT-FAILURE-01
+- claim_id: SEC-SC-T7-CRASH
+  statement: Crash or incomplete recovery can lose volatile progress or unrecoverable facts; G5 requires recovery of uncertain
+    obligations and complete observer projections, not guessing success.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 266
+    - 278
+  status: proposed
+  disposition: out-of-scope
+  reason: Crash/recovery safety is checked by the Phase 4 durability properties listed here; it is not a symbolic cryptographic
+    claim.
+  supporting_property_ids:
+  - P-DUR-CONVERGENCE-01
+  - P-DUR-REPAIR-01
+  - P-DUR-EFFECT-IDENTITY-01
+  - P-JOIN-ATOMIC-01
+- claim_id: SEC-SC-T8-MEDIA
+  statement: Blob services can suppress or replace bytes and correlate uploads/downloads; media authentication and hashes
+    protect accepted content under A1-A2 independently of the locator; authenticated locators can still direct clients to
+    unsafe endpoints (A8), and shared media credentials may remain usable by a former member.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 280
+    - 314
+  status: proposed
+  disposition: out-of-scope
+  reason: External blob availability, locator contact safety (A8) and shared-credential capability persistence are outside
+    the active symbolic models; content authentication/hashes are checked by Phase 4 properties.
+  supporting_property_ids:
+  - P-MEDIA-AUTH-01
+  - P-MEDIA-VALIDATION-01
+  - P-EM-FETCH-AVAILABILITY-01
+  - P-EM-LOCATOR-HASH-01
+  - P-EM-VALIDATION-01
+- claim_id: SEC-SC-T9-PREVIEW
+  statement: The live QUIC preview is retired; clients following retirement rules send no previews and open no QUIC connection,
+    while legacy preview data from older clients must not change how a message is displayed or kept.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 316
+    - 331
+  status: proposed
+  disposition: out-of-scope
+  reason: The retired preview profile is not modeled; legacy malformed-input handling is out of scope for the active symbolic
+    theories.
+  supporting_property_ids:
+  - P-AGENTS-TOLERANT-READING-01
+- claim_id: SEC-SC-T10-PUSH
+  statement: Push is optional and advisory; designated notification servers decrypt platform tokens they serve, token gossip
+    exposes group-visible metadata, and draft push v2 upgrades inner token confidentiality but leaves outer trigger metadata
+    and classical server-key publication under their stated boundaries; push success or failure does not decide group state.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 333
+    - 362
+  status: proposed
+  disposition: out-of-scope
+  reason: Notification-service/platform trust, token metadata and draft PQ push envelopes are not modeled in the active security
+    theories; no push secrecy/trust guarantee is claimed here.
+- claim_id: SEC-SC-T11-LOCAL
+  statement: A hostile client update, unsafe parser, side channel, or compromised local key store can violate A1-A2 without
+    breaking the abstract protocol; no memory safety, constant-time or software-distribution guarantee is proved, and a valid
+    returned external-signer signature does not prove informed consent.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 364
+    - 382
+  status: proposed
+  disposition: out-of-scope
+  reason: Local software, side-channel, key-store and consent boundaries are outside protocol modeling; Phase 4 properties
+    check exact proof event reconstruction and class/context binding.
+  supporting_property_ids:
+  - P-AUTHZ-PROOF-PRODUCE-01
+  - P-AUTHZ-PROOF-EXACT-01
+  - P-AUTHZ-PROOF-KEY-01
+- claim_id: SEC-MLS-CGKA
+  statement: Marmot uses MLS as its continuous group key agreement protocol for groups and epochs, Commits, Proposals, application-message
+    content, Welcomes, KeyPackages, BasicCredential member credentials and capability advertisement; implementations may use
+    any MLS library producing and validating the same protocol bytes.
+  citation:
+    path: foundation/mls-protocol.md
+    line_range:
+    - 7
+    - 65
+  status: active
+  disposition: inherit-mls
+  inherit_mls:
+    result: RFC 9420 (MLS) CGKA security, authentication and group secrecy properties are inherited for Marmot's use of MLS
+      groups, epochs, Commits, Proposals, application messages, Welcomes and KeyPackages under assumption A1.
+    mls_use_evidence:
+      property_ids:
+      - P-FND-MLS-PROFILE-01
+      - P-FND-APP-AUTH-01
+      - P-FND-APP-KIND-01
+      tamarin_lemma_ids:
+      - T-GM-AUTH
+      - T-GM-CONF
+      - T-WELCOME-BIND
+  notes: Symbolic Tamarin models corroborate the authentication/confidentiality shape of Marmot's MLS use but rely on ideal
+    cryptography; no computational MLS proof is repeated here.
+- claim_id: SEC-MLS-PQ-CIPHERSUITE
+  statement: Ciphersuite 0x0020 combines hybrid X-Wing KEM, 256-bit ChaCha20-Poly1305 AEAD, SHA-384/HKDF-SHA384 and ML-DSA-44
+    leaf signatures; codepoint 0x0020 is provisional pending IANA assignment and future suites are inactive until registered.
+  citation:
+    path: foundation/mls-protocol.md
+    line_range:
+    - 15
+    - 41
+  status: active
+  disposition: out-of-scope
+  reason: Post-quantum suite security and provisional codepoint status are computational/PQ questions outside the symbolic
+    proofs.
+  supporting_property_ids:
+  - P-FND-MLS-PROFILE-01
+- claim_id: SEC-MLS-HANDSHAKE-TRANSPORT-CONF
+  statement: Every active transport binding must keep MLS PublicMessage handshake bytes confidential from untrusted delivery
+    infrastructure; the single MLS wire format makes commit digests deterministic.
+  citation:
+    path: foundation/mls-protocol.md
+    line_range:
+    - 72
+    - 86
+  status: active
+  disposition: out-of-scope
+  reason: Handshake outer-envelope confidentiality is delegated to each active transport binding; the active symbolic MLS
+    models cover application messages/Welcomes rather than handshake transport wrapping. Phase 4 properties check the Nostr
+    kind-445 outer AEAD wrapper and deterministic digest rules, and other active transport bindings are not modeled here.
+  supporting_property_ids:
+  - P-NOSTR-GROUP-MSG-KEY-01
+  - P-NOSTR-GROUP-MSG-KDF-01
+  - P-NOSTR-GROUP-MSG-NONCE-01
+  - P-NOSTR-GROUP-MSG-DECRYPT-01
+  - P-NOSTR-GROUP-MSG-EVIDENCE-01
+- claim_id: SEC-MLS-EXPORTER-DISCIPLINE
+  statement: Marmot documents using MLS exporter secrets define their label, context, output length, consuming feature and
+    post-export key schedule; exporter labels and contexts are domain-separated from every other Marmot exporter use, and
+    reusable epoch secrets derive per-use keys with feature-owned contexts.
+  citation:
+    path: foundation/mls-protocol.md
+    line_range:
+    - 131
+    - 141
+  status: active
+  disposition: inherit-mls
+  inherit_mls:
+    result: RFC 9420 section 8.5 MLS-Exporter secrecy and key-schedule domain separation apply to exporter-derived keys under
+      A1; Marmot uses domain-separated exporter labels/contexts and derives per-use keys for group-event and media encryption.
+    mls_use_evidence:
+      property_ids:
+      - P-NOSTR-GROUP-MSG-KEY-01
+      - P-NOSTR-GROUP-MSG-KDF-01
+      - P-EM-SECRET-HANDLING-01
+      - P-EM-NONCE-01
+  notes: Separation of labels/contexts is checked at the model/property level; computational KDF security is inherited under
+    A1.
+- claim_id: SEC-KP-BELONGS
+  statement: Each Marmot account is identified by a Nostr public key; an MLS leaf represents one account-device membership,
+    the credential identity is the raw 32-byte x-only key, and a KeyPackage belongs to the account named by its credential
+    identity and to the device that generated it.
+  citation:
+    path: foundation/key-packages.md
+    line_range:
+    - 23
+    - 43
+  status: active
+  disposition: inherit-mls
+  inherit_mls:
+    result: RFC 9420 section 7.3 BasicCredential identity binding and LeafNode signature-key authentication, with Marmot credentials
+      carrying the raw account x-only key and per-device leaves.
+    mls_use_evidence:
+      property_ids:
+      - P-IDENTITY-CRED-01
+      - P-IDENTITY-MULTILEAF-01
+      - P-KP-REQ-01
+      - P-KP-MULTIDEVICE-01
+- claim_id: SEC-KP-PROOF-UNFORGE
+  statement: Every accepted KeyPackage and member LeafNode must carry a valid required account identity proof binding the
+    credential identity to the LeafNode's MLS signature public key; acceptance of an identity proof requires a valid account
+    signature over that exact proof context, and the verifier only accepts an enabled proof class for that account and key.
+  citation:
+    path: foundation/key-packages.md
+    line_range:
+    - 34
+    - 40
+  status: active
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-AUTHZ-UNFORG
+  - T-AUTHZ-ENABLED
+  supporting_property_ids:
+  - P-KP-PROOF-01
+  - P-KP-REJECT-01
+  - P-KP-ADD-RECEIVER-01
+  - P-IDENTITY-PROOF-01
+  - P-IDENTITY-PROOF-REJECT-01
+  - P-AIP-KEYPACKAGE-01
+  - P-AIP-LEAFCHECK-01
+  notes: Authorization-proof symbolic model proves accepted proofs require account signatures over the exact component/kind/context
+    and an enabled proof class; placement/validation of the component in KeyPackages and leaves is checked by Phase 4 properties.
+- claim_id: SEC-KP-PRIVATE-MATERIAL
+  statement: Only public KeyPackage bytes are published; private init_key material is never published, and a KeyPackageRef
+    is computed over the inner KeyPackage with the ciphersuite's N-length hash.
+  citation:
+    path: foundation/key-packages.md
+    line_range:
+    - 45
+    - 51
+  status: active
+  disposition: inherit-mls
+  inherit_mls:
+    result: RFC 9420 section 10 KeyPackage publication carries public keys only and section 12.4.3.1 keeps the referenced
+      init_key private for Welcome decryption; Marmot publishes only framed public KeyPackage bytes and never init_key.
+    mls_use_evidence:
+      property_ids:
+      - P-KP-REQ-01
+      - P-KP-INITKEY-NONLR-01
+      - P-KP-INITKEY-LR-01
+      tamarin_lemma_ids:
+      - T-WELCOME-CONF
+- claim_id: SEC-KP-AUTH
+  statement: An accepted KeyPackage corresponds to a prior published KeyPackage for that account, device and slot with the
+    same public KeyPackage and leaf signature key.
+  citation:
+    path: foundation/key-packages.md
+    line_range:
+    - 42
+    - 51
+  status: active
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-WELCOME-KP-AUTH
+  supporting_property_ids:
+  - P-KP-PROOF-01
+  - P-KP-VALIDITY-01
+  - P-KP-REJECT-01
+  - P-KP-SELECT-VALIDATE-01
+  notes: Symbolic welcome/keypackage model proves KPAccepted implies an earlier KPPublished for the same account/device/slot/keypair.
+- claim_id: SEC-KP-NONREUSE
+  statement: A KeyPackage consumed by a Welcome cannot be used to accept a second Welcome in the symbolic model; the paired
+    executability witness and killing mutant confirm non-vacuity.
+  citation:
+    path: foundation/key-packages.md
+    line_range:
+    - 232
+    - 235
+  status: active
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-WELCOME-NONREUSE
+  supporting_property_ids:
+  - P-KP-SELECT-DEVICE-01
+  - P-KP-WELCOME-REPLACE-01
+  - P-KP-INITKEY-NONLR-01
+  - P-KP-WELCOME-FAIL-01
+  notes: Matches the inviter rule that at most one KeyPackage per logical device is selected in one Commit and the single-use
+    KeyPackage condition.
+- claim_id: SEC-KP-LIFECYCLE
+  statement: The private init_key material for a consumed non-last-resort KeyPackage must be deleted after successful Welcome
+    processing; a last-resort KeyPackage may keep init_key only until the earlier of the 24-hour post-replacement grace period
+    or Lifetime.not_after; failed Welcome processing must not rotate or delete the consumed KeyPackage.
+  citation:
+    path: foundation/key-packages.md
+    line_range:
+    - 296
+    - 348
+  status: active
+  disposition: inherit-mls
+  inherit_mls:
+    result: RFC 9420 section 12.4.3.1 one-time KeyPackage consumption and init_key deletion is the condition for Welcome confidentiality;
+      Marmot enforces non-last-resort deletion, bounded last-resort deletion and failure preservation.
+    mls_use_evidence:
+      property_ids:
+      - P-KP-INITKEY-NONLR-01
+      - P-KP-INITKEY-LR-01
+      - P-KP-SUPERSEDED-01
+      - P-KP-WELCOME-FAIL-01
+      - P-KP-WELCOME-REPLACE-01
+      - P-KP-SELECT-DEVICE-01
+      - P-KP-LIFETIME-01
+      - P-KP-REJECT-01
+      tamarin_lemma_ids:
+      - T-WELCOME-NONREUSE
+  notes: Deletion bounds are protocol-state properties; actual storage erasure remains an implementation/A2 boundary.
+- claim_id: SEC-KP-WELCOME-CONF
+  statement: While the referenced KeyPackage's private init_key remains secret, the join secrets carried in a Welcome encrypted
+    to that KeyPackage are confidential against a network attacker.
+  citation:
+    path: foundation/key-packages.md
+    line_range:
+    - 326
+    - 331
+  status: active
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-WELCOME-CONF
+  supporting_property_ids:
+  - P-KP-REQ-01
+  - P-KP-PROOF-01
+  notes: Symbolic public-key encryption model; compromise of init_key before deletion, reusable last-resort exposure and the
+    replacement grace window are accepted limits recorded in SEC-KP-LIFECYCLE/INITKEY-EXPOSURE.
+- claim_id: SEC-KP-INITKEY-EXPOSURE
+  statement: Compromise of a KeyPackage init_key before deletion lets an attacker decrypt every recorded Welcome encrypted
+    to that KeyPackage and recover carried join secrets; reuse applies this exposure to multiple joins for a last-resort KeyPackage,
+    the replacement grace period extends exposure by at most 24 hours, and possession of init_key alone does not advance later
+    commits after other leaf state changes or is erased.
+  citation:
+    path: foundation/key-packages.md
+    line_range:
+    - 326
+    - 331
+  status: active
+  disposition: out-of-scope
+  reason: This is the explicit compromise/exposure limitation of Welcome confidentiality; no model proves secrecy against
+    an attacker holding init_key. The lifecycle bounds are checked by Phase 4 properties listed here.
+  supporting_property_ids:
+  - P-KP-INITKEY-LR-01
+  - P-KP-INITKEY-NONLR-01
+  - P-KP-SUPERSEDED-01
+- claim_id: SEC-KP-VALIDATION
+  statement: A client must reject a published KeyPackage when decoding, Lifetime, credential identity, account identity proof,
+    transport author binding, publication encoding, required capabilities or KeyPackageRef hint validation fails; clients
+    validate candidates before ranking and reject incompatible or malformed candidates before selection.
+  citation:
+    path: foundation/key-packages.md
+    line_range:
+    - 237
+    - 251
+  status: active
+  disposition: out-of-scope
+  reason: Protocol validation/encoding rules checked by the Phase 4 properties listed here; the symbolic KeyPackage theory
+    models only the ideal publication/acceptance and proof-unforgeability path.
+  supporting_property_ids:
+  - P-KP-REJECT-01
+  - P-KP-VALIDITY-01
+  - P-KP-PROOF-01
+  - P-KP-COMPAT-01
+  - P-KP-SELECT-VALIDATE-01
+  - P-KP-SELECT-LIMIT-01
+  - P-KP-SELECT-ALL-01
+  - P-KP-SELECT-FALLBACK-01
+  - P-KP-LIFETIME-01
+  - P-KP-BOUNDS-01
+- claim_id: SEC-ID-CRED
+  statement: A Marmot account is one Nostr public key; an MLS leaf represents one account-device membership; the credential
+    identity is exactly 32 bytes carrying the account's x-only secp256k1 public key and clients reject invalid credential
+    identities; the leaf's MLS signing key is separate from the account identity.
+  citation:
+    path: foundation/identity.md
+    line_range:
+    - 14
+    - 49
+  status: active
+  disposition: inherit-mls
+  inherit_mls:
+    result: RFC 9420 section 7.3 BasicCredential identity and LeafNode signature-key proof, with Marmot requiring a valid
+      32-byte x-only Nostr public key as the BasicCredential identity.
+    mls_use_evidence:
+      property_ids:
+      - P-IDENTITY-CRED-01
+      - P-IDENTITY-MULTILEAF-01
+      - P-KP-REQ-01
+- claim_id: SEC-ID-DEVICE-NO-COPY
+  statement: Each device holds its own MLS state, leaves, KeyPackages and private key material; a client must not copy MLS
+    group state, leaf secrets or KeyPackage private key material to another device, because two devices acting from one leaf's
+    state would reuse that leaf's secrets.
+  citation:
+    path: foundation/identity.md
+    line_range:
+    - 24
+    - 30
+  status: active
+  disposition: out-of-scope
+  reason: Client key-custody/no-copy behavior is an implementation and host boundary (A2); it is not enforceable or modeled
+    by protocol state or the symbolic theories.
+  supporting_property_ids:
+  - P-IDENTITY-MULTILEAF-01
+- claim_id: SEC-ID-DEVICE-AUTHORITY
+  statement: No device has protocol authority over another device of the same account except that in a group requiring marmot.group.account-devices.v1
+    any device may add its own account's leaves and remove its other leaves; rules targeting the account apply equally to
+    every device leaf.
+  citation:
+    path: foundation/identity.md
+    line_range:
+    - 32
+    - 36
+  status: active
+  disposition: out-of-scope
+  reason: Protocol authorization policy checked by Phase 4 state-machine properties; it is not a symbolic cryptographic property.
+  supporting_property_ids:
+  - P-ADMIN-STATE-01
+  - P-ADMIN-GATE-01
+  - P-AIP-LEAFCHECK-01
+- claim_id: SEC-ID-PROOF-BINDING
+  statement: Every Marmot member LeafNode must carry the group's required account identity proof component(s) proving that
+    the account named by the BasicCredential authorized the leaf's MLS signature public key; clients must reject a leaf or
+    KeyPackage whose required proof is missing, malformed, does not match the credential identity or MLS leaf signature key,
+    or does not verify under the account keys.
+  citation:
+    path: foundation/identity.md
+    line_range:
+    - 51
+    - 58
+  status: active
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-AUTHZ-UNFORG
+  - T-AUTHZ-ENABLED
+  supporting_property_ids:
+  - P-IDENTITY-PROOF-01
+  - P-IDENTITY-PROOF-REJECT-01
+  - P-AIP-KEYPACKAGE-01
+  - P-AIP-GROUPCONTEXT-01
+  - P-AIP-TREE-01
+  - P-AIP-LEAFCHECK-01
+  - P-KP-PROOF-01
+  notes: The symbolic authorization-proof model proves accepted proofs require account signatures over exact bound contexts
+    and enabled classes; missing/malformed rejection and placement are checked by Phase 4 properties.
+- claim_id: SEC-ID-ADDRESS-SEPARATION
+  statement: 'Delivery addresses are not identities: a group or conversation delivery address must not be derived from an
+    account id, member id, public key, MLS group id, KeyPackage id, message id, relay URL or other stable identity material,
+    except account-level inbox addressing and backup pointer addressing.'
+  citation:
+    path: foundation/identity.md
+    line_range:
+    - 95
+    - 112
+  status: active
+  disposition: out-of-scope
+  reason: Address separation is a metadata-privacy boundary (G7 explicitly not anonymity/unlinkability); structural encoding
+    checks are tracked by Phase 4 properties but no traffic-analysis or anonymity proof is claimed.
+  supporting_property_ids:
+  - P-ROUTE-RETAINED-ADDRESS-01
+- claim_id: SEC-AUTHZ-UNFORGE
+  statement: An accepted MarmotAuthorizationProof requires a BIP-340 signature under a valid x-only signer_pubkey over the
+    NIP-01 event id reconstructed from the exact 104-byte envelope and the owning proof context, binding signer_pubkey, created_at,
+    kind, tags and content exactly; a cryptographically valid envelope is not sufficient unless the proof class's signer-authorization,
+    binding, freshness, replay and carrier rules also pass.
+  citation:
+    path: foundation/authorization-proofs.md
+    line_range:
+    - 16
+    - 102
+  status: active
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-AUTHZ-UNFORG
+  supporting_property_ids:
+  - P-AUTHZ-PROOF-PRODUCE-01
+  - P-AUTHZ-PROOF-EXACT-01
+  - P-AUTHZ-PROOF-KEY-01
+  - P-AUTHZ-PROOF-TIME-01
+  notes: Symbolic signatures/hashing are ideal; exact byte encoding and timestamp range checks are Phase 4 conformance/model
+    properties.
+- claim_id: SEC-AUTHZ-ENABLED-CLASS
+  statement: The verifier applies the owning proof class's signer-authorization, binding, freshness, replay and carrier rules
+    after signature verification, and accepts only a proof class enabled for that account and key.
+  citation:
+    path: foundation/authorization-proofs.md
+    line_range:
+    - 94
+    - 102
+  status: active
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-AUTHZ-ENABLED
+  supporting_property_ids:
+  - P-AUTHZ-PROOF-EXACT-01
+  - P-AUTHZ-PROOF-KEY-01
+  notes: Class-specific binding beyond enabled-class modeling is checked by Phase 4 properties and the component owners.
+- claim_id: SEC-AUTHZ-CLASS-DOMAIN
+  statement: Different authority classes must use different Nostr event kinds and a proof event kind must not be reused merely
+    for shared envelopes or values; tag order, tag name, tag arity, tag value, content, kind, public key and timestamp are
+    all signed and must match exactly.
+  citation:
+    path: foundation/authorization-proofs.md
+    line_range:
+    - 39
+    - 67
+  status: active
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-AUTHZ-UNFORG
+  - T-AUTHZ-ENABLED
+  supporting_property_ids:
+  - P-AUTHZ-PROOF-EXACT-01
+  - P-AUTHZ-PROOF-KEY-01
+  - P-AUTHZ-PROOF-TIME-01
+  notes: The symbolic model fixes exact component, kind and signed context binding and requires proof-class activation; concrete
+    byte/kind registration is a Phase 4 conformance obligation.
+- claim_id: SEC-AUTHZ-EXTERNAL-SIGNER
+  statement: A producer using an external Nostr signer must verify that the returned pubkey, created_at, kind, tags and content
+    exactly equal the requested values, that the event id equals the recomputed NIP-01 event id, and that the signature verifies
+    under the public key; substitutions, extra tags, alternate content or stale responses must not be accepted.
+  citation:
+    path: foundation/authorization-proofs.md
+    line_range:
+    - 84
+    - 88
+  status: active
+  disposition: out-of-scope
+  reason: External-signer response handling is a producer implementation check; Phase 4 property P-AUTHZ-PROOF-PRODUCE-01
+    checks exact reconstruction, but the symbolic authorization model does not model a malicious external signer returning
+    substituted bytes.
+  supporting_property_ids:
+  - P-AUTHZ-PROOF-PRODUCE-01
+  - P-AUTHZ-PROOF-EXACT-01
+- claim_id: SEC-AUTHZ-TIME-CLOCK
+  statement: created_at is constrained to 1..2^53-1; protocol validity must not depend on comparing created_at with a receiver's
+    wall clock unless the owning proof class defines a bounded-time rule and deterministic evaluation point, and a proof does
+    not expire merely because its timestamp is old.
+  citation:
+    path: foundation/authorization-proofs.md
+    line_range:
+    - 34
+    - 35
+  status: active
+  disposition: out-of-scope
+  reason: Integer-range and wall-clock independence are deterministic encoding/evaluation rules checked by Phase 4 properties
+    P-AUTHZ-PROOF-TIME-01 and P-AUTHZ-PROOF-CLOCK-01; the symbolic model binds created_at but does not reason over numeric
+    ranges or wall-clock.
+  supporting_property_ids:
+  - P-AUTHZ-PROOF-TIME-01
+  - P-AUTHZ-PROOF-CLOCK-01
+- claim_id: SEC-AUTHZ-VERSIONING
+  statement: Changing the common envelope, event kind, ordered tags, content, encoding, signed bindings, signer authority
+    or validation semantics requires a new component id/carrier version and, where schema or authority changes, a new event
+    kind; a newer proof class must not reinterpret or silently fall back to older proof carrier bytes.
+  citation:
+    path: foundation/authorization-proofs.md
+    line_range:
+    - 109
+    - 115
+  status: active
+  disposition: out-of-scope
+  reason: Proof-class versioning and fallback prohibition are structural protocol rules; no active symbolic lemma or dedicated
+    property proves version substitution across all proof classes (Phase 4 checks concrete encoding/carrier properties).
+  supporting_property_ids:
+  - P-AUTHZ-PROOF-EXACT-01
+  - P-AIP-V1-MIGRATION-01
+- claim_id: SEC-JOIN-WELCOME-BINDING
+  statement: An accepted Welcome is addressed to the receiver's account identity and references a KeyPackage belonging to
+    that account/device; in the symbolic model an accepted Welcome for a device/slot/group/keypackage/join secret implies
+    an inviter sent exactly that Welcome for that intended joiner, device, slot, group key package and join secret.
+  citation:
+    path: protocol-core/joining.md
+    line_range:
+    - 79
+    - 118
+  status: active
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-WELCOME-BIND
+  supporting_property_ids:
+  - P-JOIN-WRONGDEVICE-01
+  - P-JOIN-ENVELOPE-01
+  - P-JOIN-CONTENT-01
+  - P-NOSTR-WELCOME-ADDRESSED-01
+  - P-NOSTR-WELCOME-NONTARGET-01
+  notes: Symbolic model assumes ideal encryption/signatures and models the Welcome binding fields; first-contact group continuity
+    is not proved (see SEC-JOIN-FIRSTCONTACT-TRUST).
+- claim_id: SEC-JOIN-AUTHOR-AUTHZ
+  statement: The receiver identifies the Welcome author from the MLS GroupInfo signer leaf and validates that author's Marmot
+    account identity, and rejects the Welcome unless the author is an active admin in the resulting group state or is the
+    receiver's own account in a state requiring marmot.group.account-devices.v1; the Welcome is rejected on failure of the
+    listed validation conditions.
+  citation:
+    path: protocol-core/joining.md
+    line_range:
+    - 102
+    - 108
+  status: active
+  disposition: inherit-mls
+  inherit_mls:
+    result: RFC 9420 section 12.4.3.1 GroupInfo signer authentication plus Marmot admin-policy/account-device join-time authorization;
+      the receiver verifies the signer leaf is a member leaf and its account identity before accepting.
+    mls_use_evidence:
+      property_ids:
+      - P-JOIN-AUTHOR-01
+      - P-JOIN-AUTHENTICATE-01
+      - P-ADMIN-WELCOME-01
+      - P-JOIN-REJECT-01
+      - P-JOIN-CONTENT-01
+      - P-JOIN-ENVELOPE-01
+      tamarin_lemma_ids:
+      - T-WELCOME-BIND
+  notes: The symbolic Welcome model binds the inviter account/device that sent the Welcome; admin-policy authorization is
+    checked by Phase 4 properties.
+- claim_id: SEC-JOIN-TENTATIVE-ATOMIC
+  statement: 'Steps 4 through 9 of the receiving flow are one tentative validation operation: it must not durably create or
+    replace group state, consume or rotate the referenced KeyPackage, delete init_key material or erase resumption_psk_secret
+    unless every check succeeds; if MLS processing consumes KeyPackage material first, the receiver must stage or roll back
+    to the exact pre-processing state, and durable mutations begin only at steps 10-12.'
+  citation:
+    path: protocol-core/joining.md
+    line_range:
+    - 120
+    - 130
+  status: active
+  disposition: out-of-scope
+  reason: Protocol-state atomicity/rollback is checked by Phase 4 safety properties listed here; the symbolic welcome model
+    does not model storage transactions.
+  supporting_property_ids:
+  - P-JOIN-ATOMIC-01
+  - P-JOIN-ROLLBACK-01
+  - P-JOIN-RETAINEDID-01
+  - P-KP-WELCOME-FAIL-01
+- claim_id: SEC-JOIN-FIRSTCONTACT-TRUST
+  statement: The join-time authorization check guarantees only that the Welcome author is an admin of the received group state
+    or the joiner's own account under account-devices; it does not prove the group is the one the joiner intended to join,
+    there is no in-band cryptographic anchor for first-contact group authenticity, the Welcome author is the first-contact
+    trust root, and activity from another account on the branch is not group-continuity proof.
+  citation:
+    path: protocol-core/joining.md
+    line_range:
+    - 151
+    - 179
+  status: active
+  disposition: out-of-scope
+  reason: 'Explicit design limitation: no in-band first-contact group-authenticity anchor exists. T-WELCOME-BIND proves intended
+    joiner/device and inviter binding, not group continuity or inviter human identity.'
+  supporting_property_ids:
+  - P-JOIN-UNVERIFIED-01
+  - P-JOIN-AUTHOR-01
+  - P-JOIN-AUTHENTICATE-01
+- claim_id: SEC-JOIN-FAILURE-CONTAINMENT
+  statement: If Welcome processing or tentative validation through step 9 fails or is held for pin confirmation, the receiver
+    must leave the referenced KeyPackage, its init_key and any retained resumption_psk_secret exactly as they were; refusal
+    of one delivery must not stop processing another delivery of the same Welcome unless the refusal follows from the Welcome
+    message alone, and rejection conditions listed in the failure behavior reject the Welcome with the stated effects.
+  citation:
+    path: protocol-core/joining.md
+    line_range:
+    - 181
+    - 223
+  status: active
+  disposition: out-of-scope
+  reason: Protocol failure/containment semantics checked by Phase 4 state-machine properties listed here; not a symbolic cryptographic
+    claim.
+  supporting_property_ids:
+  - P-JOIN-REFUSAL-01
+  - P-JOIN-REJECT-01
+  - P-JOIN-RETRY-01
+  - P-JOIN-REFFAIL-01
+  - P-KP-WELCOME-FAIL-01
+- claim_id: SEC-REINIT-PSK
+  statement: In the draft ReInit resumption path, the resumption_psk_secret derived for a ReInit is not known to the network
+    attacker; both creator and accepting survivor derive the same PSK while it remains secret.
+  citation:
+    path: protocol-core/reinit.md
+    line_range:
+    - 87
+    - 97
+  status: draft
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-REINIT-PSK
+  supporting_property_ids:
+  - P-GS-REINIT-01
+  - P-REINIT-WELCOME-01
+  - P-REINIT-ATOMIC-01
+  notes: Draft-document claim supported by a draft-scope symbolic model; no active assurance is upgraded.
+- claim_id: SEC-REINIT-NEWKEY
+  statement: In the draft ReInit path, the Epoch-1 key of the new group derived from the resumption PSK and fresh creator
+    material is not known to the network attacker.
+  citation:
+    path: protocol-core/reinit.md
+    line_range:
+    - 119
+    - 132
+  status: draft
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-REINIT-NEWKEY
+  supporting_property_ids:
+  - P-GS-REINIT-01
+  - P-REINIT-WELCOME-01
+  - P-REINIT-ATOMIC-01
+  notes: Draft-scope symbolic claim; computational key secrecy is inherited under A1.
+- claim_id: SEC-REINIT-BIND
+  statement: In the draft ReInit path, accepting a new group binds it to the primary creator's ReInit commit on the exact
+    predecessor old_group_id, new_group_id and reinit id, with the new group created by the creator before acceptance.
+  citation:
+    path: protocol-core/reinit.md
+    line_range:
+    - 105
+    - 132
+  status: draft
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-REINIT-BIND
+  supporting_property_ids:
+  - P-GS-REINIT-01
+  - P-GM-REINIT-01
+  - P-ROUTE-REINIT-01
+  - P-REINIT-WELCOME-01
+  notes: Symbolic model fixes the primary creator as the honest ReInit committer and binds the exact group identifiers; admin/leaf-proof
+    authorization rules are separate draft-state claims.
+- claim_id: SEC-REINIT-ANTIDOWNGRADE
+  statement: A classical 0x0001 group may upgrade to a registered higher-security suite, but once G_old uses a non-0x0001
+    suite (specifically 0x0020), any ReInit targeting 0x0001 or a lower-security registered ciphersuite must be rejected with
+    authorization_failed; ReInit also requires C_new distinct from C_old, version at least mls10, and all-leaf capability
+    readiness.
+  citation:
+    path: protocol-core/reinit.md
+    line_range:
+    - 21
+    - 37
+  status: draft
+  disposition: out-of-scope
+  reason: Draft ciphersuite-transition/PQ anti-downgrade policy; the active draft-scope ReInit PSK symbolic model does not
+    model ciphersuite ranks. Draft/Phase 4 state properties listed here track parts of the transition rules, and PQ strength
+    is out of scope.
+  supporting_property_ids:
+  - P-GS-REINIT-01
+  - P-REINIT-WELCOME-01
+  - P-GM-REINIT-01
+- claim_id: SEC-REINIT-COMMIT-AUTH
+  statement: Only an active admin of G_old may commit ReInit; a ReInit Commit must carry a single inline ReInit proposal and
+    zero other proposals, with no commit path, and standalone or external ReInit proposals must be rejected as authorization_failed.
+  citation:
+    path: protocol-core/reinit.md
+    line_range:
+    - 39
+    - 45
+  status: draft
+  disposition: out-of-scope
+  reason: Draft admin-authorization/commit-shape protocol state rules checked by Phase 4 properties listed here; the draft
+    PSK symbolic model fixes the primary creator and does not model admin policy or proposal shapes.
+  supporting_property_ids:
+  - P-GS-REINIT-01
+  - P-GM-REINIT-01
+  - P-GM-ADMIN-01
+  - P-ADMIN-GATE-01
+- claim_id: SEC-REINIT-LEAF-CONTINUITY
+  statement: Before ReInit commit the primary creator must hold for every non-creator surviving leaf an unpublished single-use
+    non-last-resort C_new KeyPackage bound by ReInitLeafProofV1 to the old leaf index, old signature key and old incarnation;
+    receiver validation requires a 1-to-1 leaf bijection, exact creator leaf, valid predecessor signature and rejects ReInitLeafMismatch
+    otherwise.
+  citation:
+    path: protocol-core/reinit.md
+    line_range:
+    - 59
+    - 71
+  status: draft
+  disposition: out-of-scope
+  reason: Draft ReInit leaf-proof/incarnation rules are protocol-state/encoding checks; the draft PSK symbolic model models
+    only a single survivor and does not model leaf proofs or KeyPackage staging. Draft Phase 4 property P-REINIT-WELCOME-01
+    covers the modelled portion.
+  supporting_property_ids:
+  - P-REINIT-WELCOME-01
+  - P-REINIT-ATOMIC-01
+- claim_id: SEC-REINIT-RECEIVER-VALIDATION
+  statement: All ReInit receiver checks execute inside tentative Welcome validation before G_new is installed, the KeyPackage
+    consumed/rotated or resumption_psk_secret erased; rejections/deferrals leave KeyPackage, private keys and PSK intact;
+    duplicate (new_group_id, welcome_digest) is idempotent; predecessor-state/scope, ReInitInfo/GroupContext/GroupInfo.signer
+    binding, leaf continuity and atomic installation checks must pass and fail closed with the listed rejection outcomes.
+  citation:
+    path: protocol-core/reinit.md
+    line_range:
+    - 134
+    - 198
+  status: draft
+  disposition: out-of-scope
+  reason: Draft ReInit receiver-state validation and atomic installation are protocol-state rules checked by Phase 4 properties;
+    the symbolic model proves PSK/new-key secrecy and creator binding for an idealized receiver, not the full validation state
+    machine.
+  supporting_property_ids:
+  - P-REINIT-WELCOME-01
+  - P-REINIT-ATOMIC-01
+  - P-REINIT-DEADLINE-01
+  - P-ROUTE-REINIT-01
+  - P-NOSTR-WELCOME-REINIT-ROUTE-01
+  - P-NOSTR-WELCOME-REINIT-GUARD-01
+  - P-NOSTR-WELCOME-REINIT-CONSUME-01
+- claim_id: SEC-REINIT-PHASE2-LAPSE
+  statement: Before founding G_new Epoch 1, if any staged single-use C_new KeyPackage of a surviving non-creator leaf has
+    passed Lifetime.not_after, the primary creator must abort Phase 2 fail-closed, must not construct a partial G_new omitting
+    that leaf, and must atomically erase ReInitInfo.resumption_psk_secret, staged C_new creator private keys and unused ReInit
+    offers.
+  citation:
+    path: protocol-core/reinit.md
+    line_range:
+    - 110
+    - 117
+  status: draft
+  disposition: out-of-scope
+  reason: Draft Phase-2 fail-closed offer-lapse rule is protocol state checked by Phase 4 draft properties; not modeled in
+    the active ReInit PSK theory.
+  supporting_property_ids:
+  - P-REINIT-WELCOME-01
+  - P-REINIT-ATOMIC-01
+- claim_id: SEC-REINIT-NONREINIT-GUARDS
+  statement: An external non-ReInit Welcome cannot establish automatic old_group_id to new_group_id lineage, inherit G_old
+    invitation consent, erase resumption_psk_secret or delete unused ReInit offers; it is held deferred during an unsettled
+    ReInit pass, rejected as ReInitPredecessorMismatch when colliding with an active unjoined ReInitInfo or Disbanded predecessor,
+    and otherwise processed by the ordinary invitation flow.
+  citation:
+    path: protocol-core/reinit.md
+    line_range:
+    - 200
+    - 231
+  status: draft
+  disposition: out-of-scope
+  reason: Draft predecessor/successor-id guard state rules checked by Phase 4 properties listed here; the symbolic ReInit
+    theory does not model external non-ReInit Welcome collisions.
+  supporting_property_ids:
+  - P-ROUTE-REINIT-01
+  - P-NOSTR-WELCOME-REINIT-GUARD-01
+  - P-GM-REINIT-01
+  - P-GS-REINIT-01
+- claim_id: SEC-REINIT-ABANDONMENT
+  statement: If G_new is never installed, ReInitInfo.resumption_psk_secret is bounded by abandonment_deadline = min(reinit_settled_at
+    + MAX_OFFER_LIFETIME_SECS, offer_not_after); at now >= deadline or earlier explicit dismissal, the client atomically erases
+    resumption_psk_secret and deletes all unused retained ReInit KeyPackage offers and private keys for G_old.
+  citation:
+    path: protocol-core/reinit.md
+    line_range:
+    - 233
+    - 273
+  status: draft
+  disposition: out-of-scope
+  reason: Draft deadline/erasure state rules checked by draft Phase 4 property P-REINIT-DEADLINE-01 and atomicity property
+    P-REINIT-ATOMIC-01; timers/wall-clock and storage erasure are outside the symbolic PSK model.
+  supporting_property_ids:
+  - P-REINIT-DEADLINE-01
+  - P-REINIT-ATOMIC-01
+  - P-REINIT-WELCOME-01
+- claim_id: SEC-PAIR-NEW-AUTH
+  statement: The new device accepts the existing device's confirmation only after verifying a MAC under the SAS shared secret,
+    binding the confirmed link to the exact KeyPackageRef, device_group and leaf signature_key of the existing device; a forged
+    Welcome from another leaf or any other sender is refused before joining.
+  citation:
+    path: features/device-pairing.md
+    line_range:
+    - 247
+    - 255
+  status: draft
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-PAIR-NEW-AUTH
+  supporting_property_ids:
+  - P-NOSTR-PAIRING-01
+  notes: Draft-scope symbolic claim. The model checks existing-device confirmation provenance; sender-group and leaf-key binding
+    are additionally constrained by the epoch/group models and draft device-group rules outside the active property set.
+- claim_id: SEC-PAIR-EXISTING-AUTH
+  statement: The existing device accepts the new device's confirmation only if it was MACed under the SAS secret by a new
+    device that first verified the existing device's confirmation, and may then add only the exact confirmed KeyPackageRef
+    from the named leaf.
+  citation:
+    path: features/device-pairing.md
+    line_range:
+    - 278
+    - 284
+  status: draft
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-PAIR-EXISTING-AUTH
+  notes: Draft-scope symbolic claim; implementation behavior (timers, competing requests, rate limits) is outside the symbolic
+    model.
+- claim_id: SEC-PAIR-SECRECY
+  statement: Each pairing side generates a fresh X25519 key pair per session; the shared secret and the SAS code/MAC keys
+    derived from it are not known to the network/account attacker observing the exchange.
+  citation:
+    path: features/device-pairing.md
+    line_range:
+    - 153
+    - 157
+  status: draft
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-PAIR-SECRECY
+  notes: Symbolic Dolev-Yao secrecy under ideal DH/hash; computational X25519/HKDF security is inherited under assumption
+    A1.
+- claim_id: SEC-PAIR-NEUTRAL
+  statement: A side MUST end the session if the X25519 shared secret is 32 zero bytes (low-order public key), and the model
+    rejects any neutral shared secret before deriving the SAS code.
+  citation:
+    path: features/device-pairing.md
+    line_range:
+    - 156
+    - 157
+  status: draft
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-PAIR-NEUTRAL
+  notes: Draft-scope symbolic claim over the explicit RFC 7748 section 6.1 check.
+- claim_id: SEC-PAIR-GUESS
+  statement: An active attacker that takes either role fixes its key before learning the other side's key, so it can match
+    the code only by blind chance with probability 1 in 2^42; users who confirm without comparing codes are outside cryptographic
+    protection.
+  citation:
+    path: features/device-pairing.md
+    line_range:
+    - 38
+    - 55
+  status: draft
+  disposition: out-of-scope
+  reason: Probabilistic online-guessing bound and user-behavior assumption; not a Dolev-Yao symbolic property. The symbolic
+    model assumes honest code comparison (Eq of independently derived codes).
+  notes: Accepted design argument inherited from Matrix SAS/ZRTP; not upgraded to an assurance result.
+- claim_id: SEC-PAIR-DOS
+  statement: Competing requests and forged Cancels holding the account key can block linking or end a session before its Welcome,
+    but cannot cause a link or add a member of the attacker's own; these are accepted denial-of-service limits.
+  citation:
+    path: features/device-pairing.md
+    line_range:
+    - 354
+    - 362
+  status: draft
+  disposition: out-of-scope
+  reason: Availability/denial-of-service behavior (competing requests, forged Cancel) is a protocol-state/availability limit,
+    not a symbolic secrecy or authentication goal; the draft device-pairing feature has no active compiled Phase 4 model.
+  notes: Draft acceptance rationale; no implementation-conformance case exists because Phase 6 has not selected an implementation.
+- claim_id: SEC-PAIR-METADATA
+  statement: Relays see NIP-59 gift wraps addressed to the account and their padded sizes during pairing, which can reveal
+    that a pairing session is running and possibly which message kind each wrap carries.
+  citation:
+    path: features/device-pairing.md
+    line_range:
+    - 366
+    - 368
+  status: draft
+  disposition: out-of-scope
+  reason: Transport metadata exposure is accepted and outside the symbolic cryptographic model; no metadata-privacy claim
+    is made.
+  notes: Matches security-considerations T4/T5 limits.
+- claim_id: SEC-PAIR-SESSION-SECRETS
+  statement: A device keeps its pairing private key, shared secret, code and MAC keys in memory only for the life of the session
+    and erases them when the session ends; it MUST NOT write any of them to persistent storage or logs.
+  citation:
+    path: features/device-pairing.md
+    line_range:
+    - 340
+    - 342
+  status: draft
+  disposition: out-of-scope
+  reason: Runtime memory-only storage and erasure are implementation behavior not modelled by the symbolic pairing theory;
+    T-PAIR-SECRECY covers network secrecy of the shared secret only.
+  notes: Draft-scope operational rule; Phase 6 implementation conformance is not yet available.
+- claim_id: SEC-EM-KEY-SECRECY
+  statement: encrypted-media-v2 derives media_secret from MLS-Exporter("marmot", "encrypted-media", 32) at the message source
+    epoch and file_key with HKDF-SHA256; media_secret and file_key are key material that clients MUST NOT publish, transmit,
+    log or expose in diagnostics (a file_key may only be shared with the account's own devices in a history bundle).
+  citation:
+    path: features/encrypted-media.md
+    line_range:
+    - 94
+    - 120
+  status: active
+  disposition: inherit-mls
+  inherit_mls:
+    result: Secret confidentiality of the MLS exporter output and HKDF-derived file keys is inherited from RFC 9420 MLS exporter
+      security under assumption A1 (and randomness/custody under A2); no separate computational or symbolic reduction is proved
+      here. Hand-rolled handling rules are checked by the listed Phase 4 properties.
+    mls_use_evidence:
+      property_ids:
+      - P-EM-SECRET-HANDLING-01
+      - P-EM-NONCE-01
+      - P-MEDIA-AUTH-01
+      - P-EM-VALIDATION-01
+  notes: Computational AEAD/exporter secrecy is not proved; storage-at-rest and retention policy are implementation guidance.
+- claim_id: SEC-EM-AEAD-INTEGRITY
+  statement: encrypted-media-v2 encrypts blobs with ChaCha20-Poly1305 under file_key with a fresh random 12-byte nonce and
+    AAD binding the version, plaintext_sha256, canonical media type and filename; plaintext_sha256 identifies the plaintext
+    and ciphertext_sha256 the preferred ciphertext content id.
+  citation:
+    path: features/encrypted-media.md
+    line_range:
+    - 122
+    - 142
+  status: active
+  disposition: inherit-mls
+  inherit_mls:
+    result: AEAD ciphertext integrity and confidentiality are inherited from ChaCha20-Poly1305 under standard cryptographic
+      assumptions (A1); nonce freshness and the exact key/AAD/hash encodings are enforced by the listed Phase 4 properties
+      rather than a symbolic AEAD model.
+    mls_use_evidence:
+      property_ids:
+      - P-EM-NONCE-01
+      - P-EM-VALIDATION-01
+      - P-MEDIA-AUTH-01
+      - P-EM-LOCATOR-HASH-01
+  notes: No symbolic or computational AEAD proof is performed by this repository; properties check deterministic derivation,
+    AAD inputs and nonce rules.
+- claim_id: SEC-EM-VALIDATION
+  statement: A receiver MUST reject a malformed media reference (bad version, missing/duplicate fields, non-canonical MIME
+    type, non-URL or wrong-scheme locator, invalid hashes/nonce, blurhash) attachment-locally without dropping the carrying
+    app payload or other attachments; fetch failure, decryption failure or out-of-policy locator kinds make an attachment
+    unavailable without invalidating the reference.
+  citation:
+    path: features/encrypted-media.md
+    line_range:
+    - 144
+    - 188
+  status: active
+  disposition: out-of-scope
+  reason: Reference parsing, attachment-local rejection, locator policy and availability semantics are protocol-state/format
+    behavior checked by the listed active Phase 4 properties; they are not symbolic cryptographic claims.
+  supporting_property_ids:
+  - P-EM-VALIDATION-01
+  - P-EM-MULTI-ATTACHMENT-01
+  - P-EM-LOCATOR-HASH-01
+  - P-EM-FETCH-AVAILABILITY-01
+  - P-MEDIA-VALIDATION-01
+  - P-MEDIA-AUTH-01
+  - P-MEDIA-REMOVAL-01
+  - P-MEDIA-MIGRATION-01
+  notes: Phase 4 bounded properties cover these checks in the executable model.
+- claim_id: SEC-AGENTS-RIGHTS
+  statement: 'Rights are the agent''s rule kept on the owner''s machine: the agent checks every prompt and request against
+    owner-granted prompt/approve rights, and a client MUST NOT grant or deny anything on the strength of the rights shown
+    in a session item.'
+  citation:
+    path: features/agents-in-chats.md
+    line_range:
+    - 745
+    - 747
+  status: active
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-AGENT-ACTS
+  supporting_property_ids:
+  - P-AGENTS-SESSION-RIGHTS-01
+  notes: Symbolic local-policy model assumes MLS authenticates request authors (T-GM-AUTH) and abstracts computational enforcement,
+    timers and UI; it does not prove other members can verify rights.
+- claim_id: SEC-AGENTS-OTHER-AGENT
+  statement: A request from another member classified as an agent (a member that sent a session item) is refused as not_allowed
+    unless the owner listed that agent, and listing alone does not grant a right.
+  citation:
+    path: features/agents-in-chats.md
+    line_range:
+    - 594
+    - 595
+  status: active
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-AGENT-LISTED
+  supporting_property_ids:
+  - P-AGENTS-OTHER-AGENT-01
+  notes: Any member can send a session item, so 'agent' is a local classification, not a proven identity (see SEC-AGENTS-NO-IDENTITY).
+- claim_id: SEC-AGENTS-DELEGATION
+  statement: A right may be passed on only by a holder of that exact owner-granted right, so delegation cannot exceed the
+    delegator's rights; the symbolic model checks this local policy invariant for the owner/agent rule set.
+  citation:
+    path: features/agents-in-chats.md
+    line_range:
+    - 369
+    - 371
+  status: active
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-AGENT-DELEG
+  supporting_property_ids:
+  - P-AGENTS-SESSION-RIGHTS-01
+  notes: Upstream defines owner-granted session-item prompt/approve rights and owner listing, not a transitive cryptographic
+    delegation protocol; this models the one-hop local policy invariant required for the Phase 5 minimum lemma set and is
+    not a claim that other members can verify delegation.
+- claim_id: SEC-AGENTS-GROUP-CONTENT
+  statement: Everything an agent sends (tool calls, output, file paths, diffs, native and other items) is group content delivered
+    under MLS group encryption to every current member and retained in their history; it is not confidential from current
+    group members.
+  citation:
+    path: features/agents-in-chats.md
+    line_range:
+    - 740
+    - 744
+  status: active
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-GM-CONF
+  notes: Group-message confidentiality versus non-members is proved symbolically in group_messages_v1; notification/filtering
+    policy is not a protocol rule.
+- claim_id: SEC-AGENTS-NO-IDENTITY
+  statement: 'Nothing in this version proves that a member is an agent or whose it is: anyone can send kind 1201/1202 or session
+    items, and owner/rights fields prove nothing; MLS authenticates only the author''s account and only that author''s versions
+    change an item.'
+  citation:
+    path: features/agents-in-chats.md
+    line_range:
+    - 751
+    - 758
+  status: active
+  disposition: out-of-scope
+  reason: 'Accepted design limitation of the adopted feature: agent identity/ownership authentication is explicitly deferred
+    to a later version and is not a protocol guarantee.'
+  supporting_property_ids:
+  - P-AGENTS-VERSION-AUTHOR-01
+  - P-AGENTS-SESSION-RIGHTS-01
+  notes: Honest limitation, not a verified security property beyond MLS author authentication (T-GM-AUTH).
+- claim_id: SEC-AGENTS-APPROVAL-RULES
+  statement: An answer counts only if it names the exact item, the item is waiting and no earlier answer reached it; ordinary
+    text is never an approval; a waiting approval keeps its subject and choice ids/effects across versions; each request acts
+    at most once; a request naming no item is dropped after five minutes.
+  citation:
+    path: features/agents-in-chats.md
+    line_range:
+    - 581
+    - 593
+  status: active
+  disposition: out-of-scope
+  reason: Agent-side settlement, approval stability, replay/idempotence and timeout behavior are local policy/state rules
+    checked by the listed Phase 4 properties; not modelled in the symbolic agent-rights theory.
+  supporting_property_ids:
+  - P-AGENTS-APPROVAL-STABILITY-01
+  - P-AGENTS-SETTLE-01
+  - P-AGENTS-REQUEST-ACTION-01
+  notes: The rules are stated by the spec as agent rules that a client cannot check.
+- claim_id: SEC-AGENTS-SECRET-ANSWERS
+  statement: A secret question answer can be sent from the chat only in a two-person chat; the agent refuses secret answers
+    in larger chats, never repeats a secret answer in its items, and stops carrying native once the question is no longer
+    waiting.
+  citation:
+    path: features/agents-in-chats.md
+    line_range:
+    - 759
+    - 763
+  status: active
+  disposition: out-of-scope
+  reason: Secret-answer handling is agent/client policy and item-shape handling checked by the listed Phase 4 properties,
+    not a symbolic cryptographic guarantee; every member can read requests and the spec accepts that limitation.
+  supporting_property_ids:
+  - P-AGENTS-ITEM-SHAPE-01
+  - P-AGENTS-SHORTENING-01
+  notes: Advisory and agent-enforced rule; clients SHOULD NOT offer such an answer in larger chats.
+- claim_id: SEC-AGENTS-LATE-JOINER
+  statement: A member who joined after an item began cannot tell its author from versions alone; clients build a row from
+    one author's versions only and from the first edit received, so a forged edit can temporarily hide or falsify a displayed
+    item until the first event arrives but cannot make the agent act.
+  citation:
+    path: features/agents-in-chats.md
+    line_range:
+    - 766
+    - 773
+  status: active
+  disposition: out-of-scope
+  reason: Accepted limitation and client rendering/version-selection rules checked by the listed Phase 4 properties; not a
+    symbolic cryptographic claim.
+  supporting_property_ids:
+  - P-AGENTS-VERSION-ACCEPT-01
+  - P-AGENTS-CURRENT-VERSION-01
+  - P-AGENTS-ORPHAN-VERSION-01
+  - P-AGENTS-VERSION-AUTHOR-01
+  notes: Requires an already-hostile group member; agent actions are still gated by request settlement rules.
+- claim_id: SEC-AGENTS-REQUEST-AUTH
+  statement: Requests are authenticated only by MLS group membership of their author; an agent ignores requests naming another
+    agent and acts on each request once.
+  citation:
+    path: features/agents-in-chats.md
+    line_range:
+    - 774
+    - 775
+  status: active
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-GM-AUTH
+  - T-AGENT-ACTS
+  - T-AGENT-LISTED
+  supporting_property_ids:
+  - P-AGENTS-OTHER-AGENT-01
+  - P-AGENTS-REQUEST-ACTION-01
+  - P-NOSTR-EVENT-AUTH-01
+  notes: Combines inner MLS author authentication with the local right/listing policy; no identity proof beyond account membership
+    is claimed.
+- claim_id: SEC-NOSTR-GROUP-MSG-CONF
+  statement: A kind 445 group message encrypts the MLS message under group_event_key = MLS-Exporter("marmot", "group-event",
+    32) for the group epoch using ChaCha20-Poly1305 with a fresh random 12-byte nonce and prepended nonce in base64; the ephemeral
+    transport key/signature proves only envelope integrity while Marmot sender identity comes from the inner MLS message.
+  citation:
+    path: transports/nostr.md
+    line_range:
+    - 121
+    - 141
+  status: active
+  disposition: inherit-mls
+  inherit_mls:
+    result: Outer-layer key derivation and ChaCha20-Poly1305 confidentiality/authentication are inherited from RFC 9420 MLS
+      exporter and AEAD security under A1 (randomness under A2); the listed Phase 4 properties check the exact exporter label/context,
+      key derivation, nonce prepending, decryption and transport-evidence rules, and T-GM-AUTH authenticates the inner MLS
+      sender.
+    mls_use_evidence:
+      property_ids:
+      - P-NOSTR-GROUP-MSG-KEY-01
+      - P-NOSTR-GROUP-MSG-KDF-01
+      - P-NOSTR-GROUP-MSG-NONCE-01
+      - P-NOSTR-GROUP-MSG-DECRYPT-01
+      - P-NOSTR-GROUP-MSG-EVIDENCE-01
+      - P-NOSTR-EVENT-AUTH-01
+      tamarin_lemma_ids:
+      - T-GM-AUTH
+  notes: The outer envelope is AEAD-protected per epoch; no computational proof of ChaCha20-Poly1305 or MLS exporter is performed
+    here.
+- claim_id: SEC-NOSTR-NONCE-PROBABILITY
+  statement: The 12-byte outer nonce is sampled independently and uniformly with a CSPRNG; because group_event_key is scoped
+    to one epoch and Marmot v1 imposes no event-count limit, collision probability after q events is approximately q(q-1)/2^97.
+  citation:
+    path: transports/nostr.md
+    line_range:
+    - 129
+    - 134
+  status: active
+  disposition: out-of-scope
+  reason: Probabilistic nonce-collision bound over an unbounded event count; a computational/CSPRNG assumption not established
+    by symbolic analysis. Nonce sampling and formatting are checked by the listed properties.
+  supporting_property_ids:
+  - P-NOSTR-GROUP-MSG-NONCE-01
+  notes: Accepted probabilistic exposure; see security-considerations T1 limits.
+- claim_id: SEC-NOSTR-OUTER-SIGNATURE
+  statement: Receivers MUST verify the kind 445 event id and Nostr signature before decryption; the signature proves only
+    integrity of the ephemeral transport envelope, and event id, pubkey, tags, relay timestamp and relay URL are transport
+    evidence only, never choosing group state.
+  citation:
+    path: transports/nostr.md
+    line_range:
+    - 137
+    - 141
+  status: active
+  disposition: out-of-scope
+  reason: NIP-01 event-id/Schnorr signature verification and ephemeral-key handling are transport-envelope implementation
+    rules checked by the listed Phase 4 properties; the symbolic MLS authentication claim T-GM-AUTH covers the inner sender
+    after decryption, not the outer signature scheme.
+  supporting_property_ids:
+  - P-NOSTR-EVENT-AUTH-01
+  - P-NOSTR-TAG-TRUST-01
+  - P-NOSTR-GROUP-MSG-EVIDENCE-01
+  notes: No symbolic or computational proof of secp256k1 Schnorr or NIP-01 hashing is included.
+- claim_id: SEC-NOSTR-VALIDATION-BEFORE-PEEL
+  statement: 'A transport client MUST validate the complete event shape before passing recovered MLS bytes to the peeler:
+    kind 445 envelope/tag/content/signature rules, kind 1059 Welcome and inner kind 442/444 rumor rules, kind 30443 KeyPackage
+    rules, pairing gift wraps and deletion/backup pointer shapes, and hex/base64 field decoding.'
+  citation:
+    path: transports/nostr.md
+    line_range:
+    - 961
+    - 986
+  status: active
+  disposition: out-of-scope
+  reason: Transport parsing and pre-peeling validation checklist is format/state behavior checked by the listed Phase 4 properties
+    and Phase 6 conformance corpus; not a symbolic cryptographic claim.
+  supporting_property_ids:
+  - P-NOSTR-PEEL-VALIDATION-01
+  - P-NOSTR-PEEL-SHAPES-01
+  - P-NOSTR-WELCOME-DECODE-FAILURE-01
+  - P-NOSTR-KIND444-RELAYS-01
+  - P-NOSTR-KIND444-SEAL-01
+  - P-NOSTR-WELCOME-ADDRESSED-01
+  - P-NOSTR-WELCOME-NONTARGET-01
+  - P-NOSTR-PAIRING-01
+  notes: Transport validation rules are owned by the named upstream sections; this claim cites the checklist that binds them.
+- claim_id: SEC-NOSTR-REPLAY-DEDUP
+  statement: Relay redelivery and cross-relay duplication are deduplicated on the stable id defined over recovered MLS message
+    bytes (not the Nostr event id) before applying state; relay created_at, arrival order and subscription order are fetch
+    hints only and MUST NOT choose group state.
+  citation:
+    path: transports/nostr.md
+    line_range:
+    - 988
+    - 999
+  status: active
+  disposition: out-of-scope
+  reason: Relay replay, deduplication identity and ordering evidence are state/transport rules checked by the listed Phase
+    4 properties; not a symbolic cryptographic claim.
+  supporting_property_ids:
+  - P-NOSTR-DEDUP-01
+  - P-NOSTR-ORDER-EVIDENCE-01
+  - P-NOSTR-DECRYPT-CANDIDATES-01
+  - P-INB-IDENTITY-01
+  notes: Complements SEC-SC-G4-CONVERGENCE and T-GM-AUTH.
+- claim_id: SEC-NOSTR-TRIAL-DECRYPT
+  statement: A receiver tries the group_event_key of each retained candidate state until one authenticates, MUST NOT widen
+    the candidate set using transport evidence, and trial decryption MUST NOT itself choose the canonical branch; failed or
+    resource-refused events are deferred/retried without blocking valid input or selecting group state.
+  citation:
+    path: transports/nostr.md
+    line_range:
+    - 155
+    - 191
+  status: active
+  disposition: out-of-scope
+  reason: Candidate-key trial decryption, deferred/resource_refused handling and branch neutrality are protocol-state rules
+    checked by the listed Phase 4 properties; the symbolic model does not model trial decryption over retained states.
+  supporting_property_ids:
+  - P-NOSTR-DECRYPT-CANDIDATES-01
+  - P-NOSTR-DECRYPT-FAILURE-01
+  - P-NOSTR-DECRYPT-REFUSED-01
+  - P-NOSTR-GROUP-MSG-DECRYPT-01
+  notes: Outer AEAD confidentiality itself is covered by SEC-NOSTR-GROUP-MSG-CONF and the group-message model.
+- claim_id: SEC-NOSTR-PAIRING-DELIVERY
+  statement: Pairing messages travel in a NIP-59 kind 1059 gift wrap addressing the account itself with an unsigned kind 452..456
+    rumor inside a kind 13 seal signed by the account identity; a receiver MUST drop a pairing rumor unless both the seal
+    signer and the rumor pubkey are its own account identity.
+  citation:
+    path: transports/nostr.md
+    line_range:
+    - 618
+    - 640
+  status: active
+  disposition: out-of-scope
+  reason: Transport delivery/recipient authentication and rumor-shape rules are checked by the listed Phase 4 properties;
+    symbolic pairing authentication (T-PAIR-*) models the SAS exchange rather than NIP-59 gift-wrap routing.
+  supporting_property_ids:
+  - P-NOSTR-PAIRING-01
+  - P-NOSTR-KIND444-SEAL-01
+  - P-NOSTR-PEEL-VALIDATION-01
+  notes: Draft device-pairing feature carried by the adopted Nostr transport.
+- claim_id: SEC-NOSTR-WELCOME-DELIVERY
+  statement: A kind 1059 Welcome must be addressed to the receiver's own account and satisfy NIP-59 seal/gift-wrap signature
+    and shape rules; a kind 442 rumor must have empty tags and decode as MarmotPqWelcomeV1, while a kind 444 rumor carries
+    exactly one e or i tag plus one relays tag; a non-target or malformed Welcome MUST NOT consume a KeyPackage.
+  citation:
+    path: transports/nostr.md
+    line_range:
+    - 329
+    - 350
+  status: active
+  disposition: out-of-scope
+  reason: Welcome envelope, tag cardinality and recipient addressing are transport/joining state rules checked by the listed
+    Phase 4 properties and join ownership; no additional symbolic cryptographic secrecy is claimed here beyond T-WELCOME-*.
+  supporting_property_ids:
+  - P-NOSTR-WELCOME-ADDRESSED-01
+  - P-NOSTR-WELCOME-NONTARGET-01
+  - P-NOSTR-KIND444-SEAL-01
+  - P-NOSTR-KIND444-RELAYS-01
+  - P-NOSTR-PEEL-VALIDATION-01
+  - P-NOSTR-PEEL-SHAPES-01
+  - P-JOIN-WRONGDEVICE-01
+  notes: Welcome confidentiality/binding/non-reuse are covered by T-WELCOME-CONF/T-WELCOME-BIND/T-WELCOME-NONREUSE.
+- claim_id: SEC-NOSTR-PQ-WELCOME-ENVELOPE
+  statement: kind 442 (MarmotPqWelcomeV1) pairs an ephemeral kind 13 seal with RFC 9180 HPKE Base Mode encryption to the target
+    KeyPackage's 0x8014 wrap_pk, omits relays so canonical relays travel only inside MLS-encrypted GroupInfo, and protects
+    mls_welcome/ratchet_tree reference metadata/inviter signer against harvest-now-decrypt-later adversaries with per-KeyPackage
+    forward secrecy matching init_key.
+  citation:
+    path: transports/nostr.md
+    line_range:
+    - 353
+    - 395
+  status: active
+  disposition: out-of-scope
+  reason: Post-quantum HPKE/HNDL protection, secp256k1/quantum adversaries and metadata hiding are outside the classical Dolev-Yao
+    symbolic model and outside the Phase 4 executable slices; the listed properties check envelope shape/selection and wire-size
+    rules only.
+  supporting_property_ids:
+  - P-NOSTR-SELECT-0X8014-01
+  - P-NOSTR-SELECT-TRANSITIONAL-01
+  - P-NOSTR-WELCOME-MIXED-COMMIT-01
+  - P-NOSTR-WIRE-SIZE-TREE-SOURCE-01
+  - P-NOSTR-KIND444-SEAL-01
+  - P-NOSTR-KIND444-RELAYS-01
+  notes: PQ security claim is inherited design rationale, not established by this repository.
+- claim_id: SEC-NOSTR-PQ-DOWNGRADE
+  statement: An inviter inspects decoded KeyPackages for 0x8014 and MUST deliver kind 442 when valid 0x8014 is present, MUST
+    NOT silently downgrade or fall back to kind 444 when 0x8014 is malformed/unsupported (fail closed), MUST NOT select an
+    older pre-0x8014 candidate when a newer valid 0x8014 candidate exists in the slot, and applies receiver transitional/strict
+    policy without rejecting pairing gift wraps.
+  citation:
+    path: transports/nostr.md
+    line_range:
+    - 528
+    - 570
+  status: active
+  disposition: out-of-scope
+  reason: KeyPackage selection, downgrade resistance, fallback and receiver-policy state rules are checked by the listed Phase
+    4 properties; the symbolic models do not model ciphersuite/0x8014 negotiation or downgrade policy.
+  supporting_property_ids:
+  - P-NOSTR-SELECT-0X8014-01
+  - P-NOSTR-SELECT-FAILCLOSED-01
+  - P-NOSTR-SELECT-NEWER-0X8014-01
+  - P-NOSTR-SELECT-TRANSITIONAL-01
+  - P-NOSTR-SELECT-RECEIVER-POLICY-01
+  - P-NOSTR-WELCOME-MIXED-COMMIT-01
+  notes: Fail-closed selection is a protocol policy rule, not a computational PQ proof.
+- claim_id: SEC-NOSTR-METADATA-GROUP
+  statement: 'Relays see kind 445 transport metadata only: the random nostr_group_id h tag, a fresh per-event ephemeral pubkey,
+    relay timestamp and optional expiration tag; they do not see plaintext or MLS secrets.'
+  citation:
+    path: transports/nostr.md
+    line_range:
+    - 1005
+    - 1011
+  status: active
+  disposition: out-of-scope
+  reason: Accepted transport metadata exposure; symbolic group-message secrecy covers message contents, not metadata privacy,
+    which is outside the model.
+  supporting_property_ids:
+  - P-NOSTR-EXPIRATION-01
+  - P-NOSTR-TAG-TRUST-01
+  notes: See security-considerations T4/T5 metadata limits.
+- claim_id: SEC-NOSTR-METADATA-WELCOME
+  statement: Relays see kind 1059 Welcome gift-wrap metadata (recipient p tag, ephemeral E1, randomized created_at, NIP-44
+    framing and padded size); legacy kind 444 exposes inner seal/KeyPackage/relays/tree/rumor timestamp to a future quantum
+    adversary, while kind 442 reduces that to ephemeral keys, timestamps, empty tags and ciphertext.
+  citation:
+    path: transports/nostr.md
+    line_range:
+    - 1012
+    - 1026
+  status: active
+  disposition: out-of-scope
+  reason: Accepted Welcome metadata exposure and mixed-device legacy fallback exposure; not modelled by classical symbolic
+    cryptography or metadata-privacy analysis.
+  supporting_property_ids:
+  - P-NOSTR-KIND444-SEAL-01
+  - P-NOSTR-KIND444-RELAYS-01
+  - P-NOSTR-WELCOME-INLINE-01
+  notes: kind 442 HNDL protection is a design claim (see SEC-NOSTR-PQ-WELCOME-ENVELOPE).
+- claim_id: SEC-NOSTR-METADATA-PAIRING
+  statement: Pairing messages appear to relays as NIP-59 gift wraps addressed to the account; a burst of five or more suggests
+    a pairing session and padded sizes may reveal which message kind each wrap carries.
+  citation:
+    path: transports/nostr.md
+    line_range:
+    - 1027
+    - 1029
+  status: active
+  disposition: out-of-scope
+  reason: Accepted transport metadata exposure; no metadata-privacy property is claimed.
+  supporting_property_ids:
+  - P-NOSTR-PAIRING-01
+  notes: See SEC-PAIR-METADATA for the draft feature's matching statement.
+- claim_id: SEC-NOSTR-METADATA-KEYPACKAGE
+  statement: kind 30443 KeyPackage events are authored by the account identity and expose the device's canonical d_primary
+    and deterministic secondary slots, ciphersuite support and optional client tag; kind 5 deletion requests are authored
+    by the account identity and show that a device stopped publishing.
+  citation:
+    path: transports/nostr.md
+    line_range:
+    - 1030
+    - 1036
+  status: active
+  disposition: out-of-scope
+  reason: Accepted public KeyPackage/slot metadata exposure; selection and deletion behavior are checked by the listed Phase
+    4 properties, but metadata privacy is outside the symbolic model.
+  supporting_property_ids:
+  - P-NOSTR-KP-PUBLICATION-01
+  - P-NOSTR-KP-SLOT-ID-01
+  - P-NOSTR-KP-SLOT-DEDUP-01
+  - P-NOSTR-SLOT-DELETION-01
+  notes: Public visibility of account-authored KeyPackage discovery records is inherent to the transport.
+- claim_id: SEC-NOSTR-METADATA-BACKUP-POINTER
+  statement: The kind 30078 backup pointer is authored by the account identity and reveals a random-looking address replaced
+    about daily and its size, but shows neither the recovery key nor that the event is a backup pointer.
+  citation:
+    path: transports/nostr.md
+    line_range:
+    - 1037
+    - 1040
+  status: active
+  disposition: out-of-scope
+  reason: Accepted metadata exposure and heuristic privacy limit; backup pointer handling is outside the active Phase 4/5
+    models.
+  supporting_property_ids: []
+  notes: Backup pointer is not otherwise modelled in the active property set.
+- claim_id: SEC-NOSTR-NO-EXTRA-METADATA
+  statement: The client tag is permitted only on kind 30443 events and a client MUST NOT add tags, content or encoding markers
+    that expose account ids, group ids, message ids, payloads or key material beyond each event shape's required fields.
+  citation:
+    path: transports/nostr.md
+    line_range:
+    - 1042
+    - 1047
+  status: active
+  disposition: out-of-scope
+  reason: Transport shape/tag-allowlist rule checked by the listed Phase 4 properties; it is a protocol formatting constraint,
+    not a symbolic cryptographic claim.
+  supporting_property_ids:
+  - P-NOSTR-TAG-TRUST-01
+  - P-NOSTR-KP-CLIENT-TAG-01
+  - P-NOSTR-PEEL-SHAPES-01
+  notes: Complements transport metadata limit dispositions.

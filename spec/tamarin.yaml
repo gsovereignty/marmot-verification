@@ -1,0 +1,286 @@
+schema_version: 1
+theories:
+- theory_id: group_messages_v1
+  path: security/tamarin/group_messages_v1.spthy
+  description: Group app-message authentication, confidentiality against non-members, and removal transition.
+  scope_note: Symbolic Dolev-Yao model with ideal signing, hashing and symmetric encryption. It abstracts MLS epoch key agreement
+    and tree mechanics into epoch-scoped keys and honest/removed members; no computational security, post-quantum or metadata
+    claim is made. The attacker controls the network and may be a current or removed member as modelled in the theory.
+  property_options: []
+  executability_options: []
+  property_lemmas:
+  - lemma_id: T-GM-AUTH
+    lemma: app_message_auth_to_current_member
+    kind: all-traces
+    executability:
+    - group_message_executable
+    mutant: security/tamarin/mutants/group_messages_v1_app_message_auth.spthy
+    description: Every accepted app message in an epoch authenticates its sender as a current member of that epoch.
+    claim_ids:
+    - SEC-AGENTS-REQUEST-AUTH
+    - SEC-MLS-CGKA
+    - SEC-NOSTR-GROUP-MSG-CONF
+    - SEC-SC-G2-APP-AUTH
+  - lemma_id: T-GM-CONF
+    lemma: app_message_confidentiality
+    kind: all-traces
+    executability:
+    - app_confidentiality_executable
+    mutant: security/tamarin/mutants/group_messages_v1_app_message_confidentiality.spthy
+    description: An app message payload accepted in an epoch is not known to the network attacker or to non-members.
+    claim_ids:
+    - SEC-AGENTS-GROUP-CONTENT
+    - SEC-MLS-CGKA
+    - SEC-SC-G1-GROUP
+  - lemma_id: T-GM-REMOVED
+    lemma: removed_member_cannot_authenticate
+    kind: all-traces
+    executability:
+    - removal_transition_executable
+    mutant: security/tamarin/mutants/group_messages_v1_removed_member.spthy
+    description: After removal and epoch advance, the removed member cannot authenticate an app message in the new epoch.
+    claim_ids:
+    - SEC-SC-FORMER-MEMBER-REVOKED
+- theory_id: epoch_secrecy_v1
+  path: security/tamarin/epoch_secrecy_v1.spthy
+  description: Forward secrecy after epoch advance and post-compromise epoch secrecy.
+  scope_note: 'Symbolic ratchet abstraction with ideal hashing and signing: an old-epoch exposure does not reveal the next
+    epoch key, and honest post-compromise updates restore secrecy of later epochs. Computational ratchet, deletion timing
+    and endpoint compromise outside the modelled update are outside scope (A1-A2).'
+  property_options: []
+  executability_options: []
+  property_lemmas:
+  - lemma_id: T-EPOCH-FS
+    lemma: forward_secrecy_after_advance
+    kind: all-traces
+    executability:
+    - forward_secrecy_executable
+    mutant: security/tamarin/mutants/epoch_secrecy_v1_forward_secrecy.spthy
+    description: After an honest epoch advance, exposure of the previous epoch state does not reveal the new epoch secret.
+    claim_ids:
+    - SEC-SC-FS
+  - lemma_id: T-EPOCH-PCS
+    lemma: post_compromise_epoch_secrecy
+    kind: all-traces
+    executability:
+    - pcs_executable
+    mutant: security/tamarin/mutants/epoch_secrecy_v1_post_compromise.spthy
+    description: After compromise of an epoch state, an honest subsequent update yields a later epoch secret the attacker
+      does not know.
+    claim_ids:
+    - SEC-SC-PCS
+- theory_id: welcome_keypackage_v1
+  path: security/tamarin/welcome_keypackage_v1.spthy
+  description: KeyPackage authenticity and non-reuse, Welcome confidentiality and binding to intended joiner and inviter.
+  scope_note: Symbolic model with ideal signing, hashing and public-key encryption. It abstracts account identity signatures,
+    single-use KeyPackage consumption and Welcome encryption to the intended joiner. First-contact group continuity is not
+    proved; computational encryption and PQ suites are inherited assumptions (A1-A2).
+  property_options: []
+  executability_options: []
+  property_lemmas:
+  - lemma_id: T-WELCOME-KP-AUTH
+    lemma: keypackage_authenticity
+    kind: all-traces
+    executability:
+    - keypackage_accept_executable
+    mutant: security/tamarin/mutants/welcome_keypackage_v1_kp_authenticity.spthy
+    description: An accepted KeyPackage authenticates the account identity that published it.
+    claim_ids:
+    - SEC-KP-AUTH
+  - lemma_id: T-WELCOME-BIND
+    lemma: welcome_binds_intended_joiner_and_inviter
+    kind: all-traces
+    executability:
+    - welcome_accept_executable
+    mutant: security/tamarin/mutants/welcome_keypackage_v1_welcome_binding.spthy
+    description: A Welcome accepted by the intended joiner was produced by the inviter for that joiner and binds the Welcome
+      to the intended joiner and inviter.
+    claim_ids:
+    - SEC-JOIN-AUTHOR-AUTHZ
+    - SEC-JOIN-WELCOME-BINDING
+    - SEC-MLS-CGKA
+  - lemma_id: T-WELCOME-CONF
+    lemma: welcome_confidentiality
+    kind: all-traces
+    executability:
+    - welcome_accept_executable
+    - welcome_accept_after_publish_executable
+    mutant: security/tamarin/mutants/welcome_keypackage_v1_welcome_confidentiality.spthy
+    description: Welcome secret material is not known to the network attacker when the KeyPackage and delivery remain honest.
+    claim_ids:
+    - SEC-KP-PRIVATE-MATERIAL
+    - SEC-KP-WELCOME-CONF
+  - lemma_id: T-WELCOME-NONREUSE
+    lemma: keypackage_non_reuse
+    kind: all-traces
+    executability:
+    - welcome_accept_executable
+    mutant: security/tamarin/mutants/welcome_keypackage_v1_kp_non_reuse.spthy
+    description: A consumed KeyPackage cannot be used to accept a second Welcome in the model.
+    claim_ids:
+    - SEC-KP-LIFECYCLE
+    - SEC-KP-NONREUSE
+    - SEC-SC-A2-CONDITIONS
+- theory_id: reinit_psk_v1
+  path: security/tamarin/reinit_psk_v1.spthy
+  description: Draft ReInit resumption PSK secrecy, new-group Epoch-1 key secrecy, and predecessor binding.
+  scope_note: Draft-document symbolic model with ideal hashing, signing and symmetric encryption over a single surviving member
+    and an honest primary creator. It proves PSK/new-key secrecy and predecessor binding; admin policy, leaf-proof continuity,
+    ciphersuite anti-downgrade, timers and full receiver state validation are outside this theory and remain draft Phase 4/other
+    claims.
+  property_options: []
+  executability_options: []
+  property_lemmas:
+  - lemma_id: T-REINIT-PSK
+    lemma: reinit_psk_secrecy
+    kind: all-traces
+    executability:
+    - reinit_psk_executable
+    mutant: security/tamarin/mutants/reinit_psk_v1_psk_secrecy.spthy
+    description: The resumption_psk_secret derived for a ReInit is not known to the network attacker.
+    claim_ids:
+    - SEC-REINIT-PSK
+  - lemma_id: T-REINIT-NEWKEY
+    lemma: reinit_new_group_key_secrecy
+    kind: all-traces
+    executability:
+    - reinit_new_group_key_executable
+    mutant: security/tamarin/mutants/reinit_psk_v1_new_group_key_secrecy.spthy
+    description: The new group Epoch-1 key derived from the resumption PSK and fresh material is not known to the network
+      attacker.
+    claim_ids:
+    - SEC-REINIT-NEWKEY
+  - lemma_id: T-REINIT-BIND
+    lemma: reinit_binds_new_group_to_predecessor
+    kind: all-traces
+    executability:
+    - reinit_psk_executable
+    mutant: security/tamarin/mutants/reinit_psk_v1_new_group_binding.spthy
+    description: Acceptance of the new group binds it to the primary creator ReInit commit on the exact predecessor and new
+      group identifiers.
+    claim_ids:
+    - SEC-REINIT-BIND
+- theory_id: authorization_proof_v1
+  path: security/tamarin/authorization_proof_v1.spthy
+  description: Authorization-proof unforgeability and requirement for an enabled identity class.
+  scope_note: Symbolic Dolev-Yao model with ideal account signatures. It models v2 and v3 classical proof production/acceptance
+    and enabled class gates; cryptographic account-key custody, proof hash encoding details, external signers and clocks are
+    covered by other claims/properties or assumptions.
+  property_options: []
+  executability_options: []
+  property_lemmas:
+  - lemma_id: T-AUTHZ-UNFORG
+    lemma: authorization_proof_unforgeable
+    kind: all-traces
+    executability:
+    - authorization_proof_accept_executable
+    mutant: security/tamarin/mutants/authorization_proof_v1_unforgeable.spthy
+    description: Acceptance of an authorization proof requires a matching signature by the account key over the exact proof.
+    claim_ids:
+    - SEC-AUTHZ-CLASS-DOMAIN
+    - SEC-AUTHZ-UNFORGE
+    - SEC-ID-PROOF-BINDING
+    - SEC-KP-PROOF-UNFORGE
+    - SEC-SC-A3-ACCOUNT-AUTH
+  - lemma_id: T-AUTHZ-ENABLED
+    lemma: authorization_proof_requires_enabled_class
+    kind: all-traces
+    executability:
+    - authorization_proof_enabled_class_executable
+    mutant: security/tamarin/mutants/authorization_proof_v1_enabled_class.spthy
+    description: Acceptance requires the presented proof class to have been enabled for the account.
+    claim_ids:
+    - SEC-AUTHZ-CLASS-DOMAIN
+    - SEC-AUTHZ-ENABLED-CLASS
+    - SEC-ID-PROOF-BINDING
+    - SEC-KP-PROOF-UNFORGE
+    - SEC-SC-A3-ACCOUNT-AUTH
+- theory_id: agent_delegation_v1
+  path: security/tamarin/agent_delegation_v1.spthy
+  description: Agent local rights enforcement, owner listing for other agents, and delegation not exceeding delegator rights.
+  scope_note: Symbolic local-policy model of the owner/agent rule set, assuming request authors are authenticated by MLS (T-GM-AUTH).
+    Computational enforcement, timers and UI are outside scope; upstream defines no transitive cryptographic delegation protocol,
+    so delegation models a one-hop local invariant only.
+  property_options: []
+  executability_options: []
+  property_lemmas:
+  - lemma_id: T-AGENT-ACTS
+    lemma: agent_acts_only_with_owner_granted_right
+    kind: all-traces
+    executability:
+    - agent_action_executable
+    mutant: security/tamarin/mutants/agent_delegation_v1_acts_right.spthy
+    description: Any agent action requires an owner-granted right held for the requester and action class.
+    claim_ids:
+    - SEC-AGENTS-REQUEST-AUTH
+    - SEC-AGENTS-RIGHTS
+  - lemma_id: T-AGENT-LISTED
+    lemma: listed_agent_request_requires_listing_and_right
+    kind: all-traces
+    executability:
+    - listed_agent_action_executable
+    mutant: security/tamarin/mutants/agent_delegation_v1_listed_agent.spthy
+    description: An action on another agent class member requires owner listing plus a held right.
+    claim_ids:
+    - SEC-AGENTS-OTHER-AGENT
+    - SEC-AGENTS-REQUEST-AUTH
+  - lemma_id: T-AGENT-DELEG
+    lemma: agent_delegation_cannot_exceed_delegator_rights
+    kind: all-traces
+    executability:
+    - agent_delegation_executable
+    mutant: security/tamarin/mutants/agent_delegation_v1_delegation_rights.spthy
+    description: A delegated right requires the delegator to hold that same right directly.
+    claim_ids:
+    - SEC-AGENTS-DELEGATION
+- theory_id: pairing_security_v1
+  path: security/tamarin/pairing_security_v1.spthy
+  description: Draft device-pairing SAS mutual authentication, shared secret secrecy, and neutral shared-secret rejection.
+  scope_note: Symbolic Dolev-Yao model of the draft SAS exchange with ideal DH, hashing and signing. It assumes honest code
+    comparison and models the new/existing device roles; 42-bit online guessing, cancellation, timers, competing requests,
+    storage erasure and NIP-59 delivery are outside the model.
+  property_options: []
+  executability_options:
+  - --bound=20
+  executability_option_note: Bounded witness search applies only to the two exists-trace executability lemmas (the minimal
+    handshake witness has 17 steps under this theory; bound 20 exceeds it). All four all-traces property lemmas are proven
+    unbounded with property_options empty.
+  property_lemmas:
+  - lemma_id: T-PAIR-NEW-AUTH
+    lemma: pairing_new_authenticates_existing
+    kind: all-traces
+    executability:
+    - pairing_handshake_executable
+    mutant: security/tamarin/mutants/pairing_security_v1_new_auth.spthy
+    description: Verification of the existing device confirmation implies the existing device sent it after approving the
+      compared code.
+    claim_ids:
+    - SEC-PAIR-NEW-AUTH
+  - lemma_id: T-PAIR-EXISTING-AUTH
+    lemma: pairing_existing_authenticates_new
+    kind: all-traces
+    executability:
+    - pairing_handshake_executable
+    mutant: security/tamarin/mutants/pairing_security_v1_existing_auth.spthy
+    description: Establishment of the existing device link implies the new device sent its confirmation after verifying the
+      existing confirmation.
+    claim_ids:
+    - SEC-PAIR-EXISTING-AUTH
+  - lemma_id: T-PAIR-SECRECY
+    lemma: pairing_shared_secret_secrecy
+    kind: all-traces
+    executability:
+    - pairing_secret_compared_executable
+    mutant: security/tamarin/mutants/pairing_security_v1_secret_secrecy.spthy
+    description: The shared SAS secret at a compared session is not known to the network/account attacker.
+    claim_ids:
+    - SEC-PAIR-SECRECY
+  - lemma_id: T-PAIR-NEUTRAL
+    lemma: pairing_rejects_neutral_shared_secret
+    kind: all-traces
+    executability:
+    - pairing_secret_compared_executable
+    mutant: security/tamarin/mutants/pairing_security_v1_neutral.spthy
+    description: The derived shared secret is never the neutral DH element.
+    claim_ids:
+    - SEC-PAIR-NEUTRAL

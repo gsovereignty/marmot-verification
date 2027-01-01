@@ -25,6 +25,8 @@ import liveness_checks  # noqa: E402
 import bounded_modelcheck  # noqa: E402
 import core_safety  # noqa: E402
 import evidence_classes as ec  # noqa: E402
+import security_claims  # noqa: E402
+import tamarin_registry  # noqa: E402
 
 SPEC = ROOT / "spec"
 
@@ -70,6 +72,8 @@ def load_docs(root: Path = ROOT):
         if (spec / "lean-proofs.yaml").exists() else {},
         "core_safety": load_yaml(spec / "core-safety.yaml")
         if (spec / "core-safety.yaml").exists() else {},
+        "tamarin": load_yaml(spec / "tamarin.yaml")
+        if (spec / "tamarin.yaml").exists() else {},
     }
 
 
@@ -715,6 +719,35 @@ def validate_bundle(root: Path, docs: dict, *, check_registry_drift: bool = True
             if not cobs and not all(p and p.get("kind") in {"ambiguity", "implementation-conformance", "reference-oracle-self-test"} for p in non_ob_props):
                 add("UNSUPPORTED_CLAIM", f"active claim {cid} owns no obligations", cid)
 
+    # ---- Phase 5 security claim and Tamarin registry validation ----
+    tamarin_doc = docs.get("tamarin")
+    if tamarin_doc is None and claim_doc.get("security_claims"):
+        add("SECURITY_TAMARIN_MISSING", "security_claims require spec/tamarin.yaml")
+    if tamarin_doc is not None:
+        _, terr = tamarin_registry.validate_registry(root, tamarin_doc, file_texts=file_texts)
+        for msg in terr:
+            add("TAMARIN_REGISTRY", f"tamarin registry: {msg}")
+    if claim_doc.get("security_claims") or tamarin_doc is not None:
+        for e in security_claims.validate_security_claims(root, claim_doc, tamarin_doc, properties,
+                                                        file_texts=file_texts):
+            errors.append({"code": e["code"], "message": e["message"], "ref": e.get("ref")})
+    sec_claims = claim_doc.get("security_claims") or []
+    sec_disp = {}
+    sec_status = {}
+    for c in sec_claims:
+        if isinstance(c, dict):
+            d = c.get("disposition")
+            s = c.get("status")
+            if d:
+                sec_disp[d] = sec_disp.get(d, 0) + 1
+            if s:
+                sec_status[s] = sec_status.get(s, 0) + 1
+    tam_lemmas = 0
+    if isinstance(tamarin_doc, dict):
+        for t in tamarin_doc.get("theories") or []:
+            if isinstance(t, dict):
+                tam_lemmas += len(t.get("property_lemmas") or [])
+
     summary = {
         "obligations": len(obligations),
         "verified": sum(1 for o in obligations if o.get("disposition") == "verified"),
@@ -730,6 +763,10 @@ def validate_bundle(root: Path, docs: dict, *, check_registry_drift: bool = True
         "mutants": len(mutants),
         "ambiguities": len(ambiguities),
         "negative_controls": len(negative_controls),
+        "security_claims": len(sec_claims),
+        "security_claim_dispositions": dict(sorted(sec_disp.items())),
+        "security_claim_statuses": dict(sorted(sec_status.items())),
+        "tamarin_lemmas": tam_lemmas,
     }
     return {"ok": not errors, "errors": errors, "warnings": warnings, "summary": summary}
 
@@ -1011,6 +1048,55 @@ def run_self_tests(root: Path, docs: dict):
     def missing_mutant(d, tx):
         d["mutants"]["mutants"][0]["expected_violating_property"] = "P-NON-EXISTENT-999"
     expect_reject("mutant references unknown property", missing_mutant, "DANGLING")
+
+    def sec_bad_citation_path(d, tx):
+        c = d["claims"]["security_claims"][0]
+        c["citation"]["path"] = "foundation/not-a-phase5-doc.md"
+    expect_reject("security claim invalid citation path", sec_bad_citation_path, "SECURITY_CITATION")
+
+    def sec_bad_citation_range(d, tx):
+        c = d["claims"]["security_claims"][0]
+        c["citation"]["line_range"] = [0, 999999]
+    expect_reject("security claim citation range out of bounds", sec_bad_citation_range, "SECURITY_CITATION")
+
+    def sec_bad_status(d, tx):
+        c = next(x for x in d["claims"]["security_claims"] if x["status"] == "active")
+        c["status"] = "draft"
+    expect_reject("security claim status mismatches upstream doc status", sec_bad_status, "SECURITY_CLAIM_STATUS")
+
+    def sec_unknown_tamarin(d, tx):
+        c = next(x for x in d["claims"]["security_claims"] if x["disposition"] == "tamarin")
+        c["tamarin_lemma_ids"] = ["T-NON-EXISTENT-999"]
+    expect_reject("security claim tamarin disposition unknown lemma", sec_unknown_tamarin, "SECURITY_TAMARIN_LINKS")
+
+    def sec_inherit_missing_prop(d, tx):
+        c = next(x for x in d["claims"]["security_claims"] if x["disposition"] == "inherit-mls")
+        c["inherit_mls"]["mls_use_evidence"]["property_ids"] = ["P-NON-EXISTENT-999"]
+    expect_reject("security claim inherit-mls missing evidence property", sec_inherit_missing_prop, "SECURITY_INHERIT_EVIDENCE")
+
+    def sec_oos_missing_reason(d, tx):
+        c = next(x for x in d["claims"]["security_claims"] if x["disposition"] == "out-of-scope")
+        c.pop("reason", None)
+    expect_reject("security claim out-of-scope without reason", sec_oos_missing_reason, "SECURITY_OUT_OF_SCOPE")
+
+    def sec_registry_claim_mismatch(d, tx):
+        t = d["tamarin"]["theories"][0]["property_lemmas"][0]
+        t["claim_ids"] = t["claim_ids"] + ["SEC-NON-EXISTENT"]
+    expect_reject("tamarin lemma claim_ids mismatch", sec_registry_claim_mismatch, "SECURITY_TAMARIN_LINKS")
+
+    def sec_registry_bad_options(d, tx):
+        d["tamarin"]["theories"][0]["property_options"] = ["--bound=5"]
+    expect_reject("tamarin property_options bounded tamper", sec_registry_bad_options, "TAMARIN_REGISTRY")
+
+    def sec_registry_unregistered_lemma(d, tx):
+        t = d["tamarin"]["theories"][0]
+        t["property_lemmas"][0]["claim_ids"] = []
+    expect_reject("tamarin lemma with empty claim_ids rejected", sec_registry_unregistered_lemma, "TAMARIN_REGISTRY")
+
+    def sec_bad_disposition(d, tx):
+        c = d["claims"]["security_claims"][0]
+        c["disposition"] = "verified"
+    expect_reject("security claim invalid disposition rejected", sec_bad_disposition, "SCHEMA")
 
     def drift_ob(d, tx):
         ob = d["obligations"]["obligations"][0]
