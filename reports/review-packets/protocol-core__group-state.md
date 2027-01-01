@@ -8,13 +8,17 @@ Review status: **UNREVIEWED**. No mapping in this packet is marked
 not yet been made. This packet is generated from the registries and does
 not itself constitute sign-off.
 
-Obligation summary: total 21; verified: 21.
+Obligation summary: total 25; verified: 25.
 
 ## Obligations
 
 | Obligation id | Modality | Requirement (cited sentence) | Disposition | Property ids | Conformance cases |
 | --- | --- | --- | --- | --- | --- |
 | `protocol-core/group-state.md#convergence-status@L183-L184/1` | MUST NOT | Transport synchronization is a separate availability condition and MUST NOT be inferred from `Settled`. (`protocol-core/group-state.md` L183-L184) | verified | P-GS-CONVSTATUS-01 |  |
+| `protocol-core/group-state.md#convergence-status@L191-L191/2` | STRUCTURAL | \| `Syncing`          \| `Stable`, `Recovering`                  \| bounded pass still collecting selection-relevant input         \| (`protocol-core/group-state.md` L191-L191) | verified | P-GS-CONVSTATUS-01 |  |
+| `protocol-core/group-state.md#convergence-status@L192-L192/3` | STRUCTURAL | \| `Resolving`        \| `Stable`, `Recovering`                  \| frozen-batch fixed-point work; no waiting or new input         \| (`protocol-core/group-state.md` L192-L192) | verified | P-GS-CONVSTATUS-01 |  |
+| `protocol-core/group-state.md#convergence-status@L193-L193/4` | STRUCTURAL | \| `Settled`          \| `Stable`, `Disbanded`, `Reinitialized` \| fixed point reached and any selected branch applied            \| (`protocol-core/group-state.md` L193-L193) | verified | P-GS-CONVSTATUS-01 |  |
+| `protocol-core/group-state.md#convergence-status@L194-L194/5` | STRUCTURAL | \| `Blocked`          \| `Stable`, `Recovering`, `Unrecoverable` \| needs retained material, a repair path, or local resources     \| (`protocol-core/group-state.md` L194-L194) | verified | P-GS-CONVSTATUS-01 |  |
 | `protocol-core/group-state.md#group-state@L5-L6/1` | MAY | A client MAY temporarily hold candidate or pending state, but only one state is visible as the group's canonical state. (`protocol-core/group-state.md` L5-L6) | verified | P-GS-CANON-01 |  |
 | `protocol-core/group-state.md#legal-transitions@L120-L121/1` | MUST | A client MUST reject a local group-state commit while the group is in `PendingPublish`, `Merging`, `Recovering`, or `Unrecoverable`. (`protocol-core/group-state.md` L120-L121) | verified | P-GS-COMMIT-01, P-LIFE-TRANS-01 |  |
 | `protocol-core/group-state.md#legal-transitions@L121-L122/7` | DECLARATIVE | A `Disbanded` client rejects all local and inbound group traffic. (`protocol-core/group-state.md` L121-L122) | verified | P-GS-TERM-01, P-LIFE-TERM-01 |  |
@@ -82,6 +86,10 @@ Obligation summary: total 21; verified: 21.
 - Bounds/abstraction: `{"constants":{"ConvergenceStatuses":4,"RepairPaths":3,"lifecycle_states":7},"soundness_note":"Status/lifecycle pair abstraction; collection timers and transport availability are logical flags, bounded simulation only."}`
 - Cited sentences (owning obligations, side by side):
   - `protocol-core/group-state.md#convergence-status@L183-L184/1` (protocol-core/group-state.md L183-L184, disposition `verified`, status `normative`): "Transport synchronization is a separate availability condition and MUST NOT be inferred from `Settled`."
+  - `protocol-core/group-state.md#convergence-status@L191-L191/2` (protocol-core/group-state.md L191-L191, disposition `verified`, status `normative`): "\| `Syncing`          \| `Stable`, `Recovering`                  \| bounded pass still collecting selection-relevant input         \|"
+  - `protocol-core/group-state.md#convergence-status@L192-L192/3` (protocol-core/group-state.md L192-L192, disposition `verified`, status `normative`): "\| `Resolving`        \| `Stable`, `Recovering`                  \| frozen-batch fixed-point work; no waiting or new input         \|"
+  - `protocol-core/group-state.md#convergence-status@L193-L193/4` (protocol-core/group-state.md L193-L193, disposition `verified`, status `normative`): "\| `Settled`          \| `Stable`, `Disbanded`, `Reinitialized` \| fixed point reached and any selected branch applied            \|"
+  - `protocol-core/group-state.md#convergence-status@L194-L194/5` (protocol-core/group-state.md L194-L194, disposition `verified`, status `normative`): "\| `Blocked`          \| `Stable`, `Recovering`, `Unrecoverable` \| needs retained material, a repair path, or local resources     \|"
 
 ### P-GS-OUTBOUND-01 — Unresolved convergence blocks group-state changes and app-payload encryption
 
@@ -110,12 +118,12 @@ Obligation summary: total 21; verified: 21.
 
 ### P-GS-REINIT-01 — Reinitialized predecessor rejects old-group traffic, preserves history and erases the resumption PSK on G_new install
 
-- Status: `active`; claimed evidence class: `proved-over-unlinked-model`; checker: `lean`; scope: `proof`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `inductive-bounded-prestate`; checker: `apalache-inductive`; scope: `inductive`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/group_state.qnt`; property module: `properties/group_state_properties.qnt`; predicate: `P_GS_REINIT_01`.
 - Formal statement: In Reinitialized the group is Settled with canonical_epoch at terminal_epoch, retains ReInitInfo, keeps history read-only, rejects inbound/commit/app/delivery traffic on G_old, has no outgoing transition, and has no resumption PSK installed once G_new is installed while holding it before that point (group-state.md L122-L126).
 - Expected falsification / finding: A Reinitialized predecessor accepts old-group traffic or fails to erase resumption_psk_secret when G_new is installed.
-- Bounds/abstraction: `{"constants":{"ConvergenceStatuses":4,"RepairPaths":3,"lifecycle_states":7},"soundness_note":"Lifecycle and secret-presence abstraction; PSK bytes and ReInitInfo encoding are dropped, bounded simulation only."}`
+- Bounds/abstraction: `{"constants":{"ConvergenceStatuses":4,"RepairPaths":3,"generator_list_cap":3,"lifecycle_states":7,"message_ids":3},"soundness_note":"Inductive invariant IND_P_GS_REINIT_01 of protocol/group_state.qnt (P_GS_REINIT_01, a type invariant and the lemma that G_new is installed only on a Reinitialized predecessor) checked by Apalache from every generated state, unbounded in trace length and in every integer field (epochs, ids, counters). Pre-state lists (event logs and the candidate list) are generated with at most 3 entries; every log is append-only and read by no update, selectBranch reads candidates only through \"some entry has this branch kind\", and the log conjuncts are per entry, so the check covers logs of any length by that argument, which is not machine-checked. PSK bytes and ReInitInfo encoding are dropped."}`
 - Cited sentences (owning obligations, side by side):
   - `protocol-core/group-state.md#legal-transitions@L122-L126/8` (protocol-core/group-state.md L122-L126, disposition `verified`, status `normative`): "A `Reinitialized` client rejects all local outbound commits and application payloads on `G_old`, preserves `G_old` history read-only, and retains `ReInitInfo` to authenticate its successor group `G_new` ([reinit.md](./reinit.md)), erasing `resumption_psk_secret` immediately once `G_new` is installed."
 
@@ -204,7 +212,7 @@ Obligation summary: total 21; verified: 21.
 
 ## Models
 
-- `protocol/group_state.qnt` — properties: P-GS-ABANDON-01, P-GS-CANON-01, P-GS-COMMIT-01, P-GS-CONVSTATUS-01, P-GS-OUTBOUND-01, P-GS-RECOVER-01, P-GS-REINIT-01, P-GS-RETAIN-01, P-GS-STABLE-01, P-GS-STAGED-01, P-GS-TERM-01, P-GS-UNREC-01; evidence classes: model-checked-bounded, proved-over-unlinked-model; model review: UNREVIEWED
+- `protocol/group_state.qnt` — properties: P-GS-ABANDON-01, P-GS-CANON-01, P-GS-COMMIT-01, P-GS-CONVSTATUS-01, P-GS-OUTBOUND-01, P-GS-RECOVER-01, P-GS-REINIT-01, P-GS-RETAIN-01, P-GS-STABLE-01, P-GS-STAGED-01, P-GS-TERM-01, P-GS-UNREC-01; evidence classes: inductive-bounded-prestate, model-checked-bounded; model review: UNREVIEWED
 - `protocol/lifecycle.qnt` — properties: P-LIFE-TERM-01, P-LIFE-TRANS-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
 
 ## Claims and security claims

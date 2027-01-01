@@ -44,7 +44,9 @@ AGGREGATE_CHECK_IDS = [
     "CHECK-CONFORMANCE-CORPUS",
     "CHECK-CODEC-VECTORS",
     "CHECK-CONFORMANCE-MODEL-REPLAY",
+    "CHECK-INDUCTIVE",
     "CHECK-INVARIANTS",
+    "CHECK-MDK-ENGINE-ADAPTER",
     "CHECK-RULE-PORT-ADAPTER",
     "CHECK-MODEL-TYPECHECK",
     "CHECK-MUTATION-GATE",
@@ -981,7 +983,7 @@ def _validate_bounded_modelcheck_result(details: dict, m: dict, errors: list, ro
         if rec.get("model") != f"protocol/{name}.qnt":
             errors.append(f"manifest {cid}: model {name} name mismatch")
         ms = rec.get("max_steps")
-        if not isinstance(ms, int) or ms < 0 or ms > 2:
+        if not isinstance(ms, int) or ms < 1:
             errors.append(f"manifest {cid}: model {name} max_steps invalid")
         if not isinstance(rec.get("timeout_ms"), int) or rec["timeout_ms"] < 1000:
             errors.append(f"manifest {cid}: model {name} timeout_ms invalid")
@@ -1005,9 +1007,18 @@ def _validate_bounded_modelcheck_result(details: dict, m: dict, errors: list, ro
         if not isinstance(r, dict):
             errors.append(f"manifest {cid}: property {pid} result invalid")
             continue
-        if set(r.keys()) != MODELCHECK_RESULT_KEYS:
+        # Apalache rows may add the log digest and the non-vacuity reachability
+        # results; nothing else is accepted.
+        if not (MODELCHECK_RESULT_KEYS <= set(r.keys())
+                and set(r.keys()) <= MODELCHECK_RESULT_KEYS | {"log_sha256", "nonvacuity"}):
             errors.append(f"manifest {cid}: property {pid} result key set invalid")
             continue
+        if "log_sha256" in r and not re.fullmatch(r"[0-9a-f]{64}", str(r.get("log_sha256"))):
+            errors.append(f"manifest {cid}: property {pid} log_sha256 invalid")
+        if "nonvacuity" in r:
+            nv = r.get("nonvacuity")
+            if not isinstance(nv, dict) or any(v not in ("reached", "not_reached") for v in nv.values()):
+                errors.append(f"manifest {cid}: property {pid} nonvacuity results invalid")
         p = expected_props.get(pid)
         expected_outcome = r.get("expected_outcome")
         outcome = r.get("outcome")
@@ -1621,6 +1632,12 @@ def _validate_evidence_class_claims(bundle: Path, manifests: dict, errors: list,
         errors.append("CHECK-LEAN-PROOFS: result rows missing for evidence-class validation")
         lean_rows = {}
     lean_outcome = (lean_m.get("result") or {}).get("outcome")
+    # CHECK-INDUCTIVE rows back apalache-inductive claims; a missing row leaves such a
+    # claim unverified (reported by effective_evidence_class).
+    ind_m = manifests.get("CHECK-INDUCTIVE") or {}
+    ind_details = _manifest_result_details(bundle, ind_m) if ind_m else None
+    ind_rows = ind_details.get("results") if isinstance(ind_details, dict) and isinstance(ind_details.get("results"), dict) else {}
+    ind_outcome = (ind_m.get("result") or {}).get("outcome") if ind_m else None
     liv_m = manifests.get("CHECK-LIVENESS") or {}
     liv_details = _manifest_result_details(bundle, liv_m)
     live_rows = {}
@@ -1681,7 +1698,7 @@ def _validate_evidence_class_claims(bundle: Path, manifests: dict, errors: list,
             live_row=live_rows.get(pid), bmc_outcome=bmc_outcome,
             lean_outcome=lean_outcome, live_outcome=live_outcome,
             lean_meta=lean_meta.get(pid), ambiguity_probe=amb_probe,
-            oracle_ok=oracle_ok,
+            oracle_ok=oracle_ok, ind_row=ind_rows.get(pid), ind_outcome=ind_outcome,
         )
         for r in reasons:
             errors.append(f"property {pid}: EVIDENCE_CLASS: {r}")
@@ -1780,7 +1797,7 @@ def _validate_report_evidence_claims(rep: dict, info: dict, errors: list):
             for pr in b.get("properties") or []:
                 pid = pr.get("property_id")
                 row = info.get(pid)
-                if (row is None or row["effective"] != "proved-under-assumptions"
+                if (row is None or row["effective"] not in ec.CORE_SAFETY_PROOF_CLASSES
                         or row["status"] != "active" or row["outcome"] != "passed"):
                     computed_ok = False
                 if row is not None and pr.get("effective_evidence_class") not in (None, row["effective"]):
@@ -3127,6 +3144,12 @@ def run_tamper_tests(root: Path = ROOT):
                             "formal_predicate": p.get("formal_predicate"), "bound": {},
                             "wall_time": "elapsed: 0.1s",
                         }
+                        if exp == "passed" and p.get("evidence_qualifier") != "decision-table":
+                            _nvs = [x for x in [p.get("nonvacuity_predicate")]
+                                    + list(p.get("nonvacuity_predicates") or []) if x]
+                            _unreached = p.get("evidence_qualifier") == "antecedent-unreached"
+                            bmc_rows[pid]["nonvacuity"] = {
+                                x: ("not_reached" if _unreached else "reached") for x in (_nvs or ["NV"])}
                         if ec.base_evidence_class(p) == "proved-under-assumptions":
                             meta = lean_meta[pid]
                             lean_rows[pid] = {
@@ -3145,6 +3168,21 @@ def run_tamper_tests(root: Path = ROOT):
                             "fair": {"outcome": "passed"},
                             "unfair": {"outcome": "expected_counterexample"},
                         })
+                ind_rows = {}
+                for pid, p in props.items():
+                    if p.get("checker") == ec.INDUCTIVE_CHECKER:
+                        ind_rows[pid] = {
+                            "property_id": pid, "model": p.get("model"),
+                            "property_module": p.get("property_module"),
+                            "formal_predicate": p.get("formal_predicate"),
+                            "inductive_invariant": p.get("inductive_invariant"),
+                            "tool": ec.INDUCTIVE_TOOL, "outcome": "passed",
+                            "phases": {ph: {"result": "no_violation"}
+                                       for ph in ("init", "step", "implication")},
+                            "nonvacuity": {"init_satisfiable": True, "generator_nonempty": True,
+                                           "reachable_witness": True},
+                            "mutant": {"killed": True},
+                        }
                 if bmc_mut:
                     bmc_mut(bmc_rows)
                 if lean_mut:
@@ -3187,6 +3225,10 @@ def run_tamper_tests(root: Path = ROOT):
                     "CHECK-INVARIANTS": {
                         "schema_version": 1, "checker": "quint-run-invariant",
                         "ok": True, "outcome": "passed", "results": inv_results,
+                    },
+                    "CHECK-INDUCTIVE": {
+                        "check_id": "CHECK-INDUCTIVE", "checker": ec.INDUCTIVE_CHECKER,
+                        "outcome": "passed", "results": ind_rows,
                     },
                 }
                 manifests = {}
@@ -3297,7 +3339,7 @@ def run_tamper_tests(root: Path = ROOT):
             cs_bullets = []
             for rec in cs_doc.get("core_safety") or []:
                 _cs_ok = bool(rec.get("property_ids")) and all(
-                    clean_info[pid]["effective"] == "proved-under-assumptions"
+                    clean_info[pid]["effective"] in ec.CORE_SAFETY_PROOF_CLASSES
                     and clean_info[pid]["status"] == "active" and clean_info[pid]["outcome"] == "passed"
                     for pid in rec.get("property_ids") or [])
                 cs_bullets.append({

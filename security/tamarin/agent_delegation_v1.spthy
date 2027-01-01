@@ -1,3 +1,4 @@
+/* RETIRED (2027-01-01, C7 remediation). Removed from spec/tamarin.yaml. Agent rights are a local policy table on the owner's machine with no adversary-facing protocol (features/agents-in-chats.md L574-580, L745-747), so a Tamarin model adds nothing over the Quint agents model; request-author authentication is T-GM-AUTH. Claims SEC-AGENTS-RIGHTS, SEC-AGENTS-OTHER-AGENT and SEC-AGENTS-DELEGATION are dispositioned out-of-scope in spec/claims.yaml. Kept for history. */
 /*
   Marmot agent-delegation local authorization model v1.
 

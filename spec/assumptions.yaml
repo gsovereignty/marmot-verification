@@ -183,7 +183,7 @@ assumptions:
     justification: "Upstream protocol-core/publish-lifecycle.md L54-L62, L96-L97 and L107-L110 condition progress on acknowledged acceptance or the failure path; only fair scheduling is claimed to progress and the unfair configuration must produce a temporal counterexample."
     owner: spec-model-author
   - assumption_id: A-FAIR-INBOUND
-    description: "Inbound liveness assumes weak fairness of Arrive1, Arrive2, Ingest1, Ingest2 and Parent2 for a malformed message and a parent-missing message whose authenticated parent later arrives; UnfairSpec removes fairness as the paired negative control."
+    description: "Inbound liveness assumes weak fairness of Deliver1, Deliver2 and Parent2 for a malformed message and a parent-missing message whose authenticated parent later arrives; UnfairSpec removes fairness as the paired negative control."
     scope: "P-INB-LIVENESS-01, P-INB-LIVENESS-02 and P-INB-LIVENESS-03 finite-slice TLC liveness observations."
     justification: "Upstream protocol-core/inbound-processing.md L51-L52 requires malformed input to fail closed, L57-L58 keeps parent-missing input deferred until authentication, and L91-L92 requires retry once missing state becomes available; only fair scheduling is claimed to progress."
     owner: spec-model-author

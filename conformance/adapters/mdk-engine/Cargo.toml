@@ -1,0 +1,35 @@
+# Conformance adapter that drives REAL MDK code (cgka-engine, cgka-traits,
+# transport-nostr-peeler) from the local checkout at ../mdk (sibling of this
+# repository). It is a standalone package with its own lockfile; the lockfile
+# was seeded from MDK's Cargo.lock at a6431708cad3 so every shared dependency
+# resolves to the version MDK itself pins. Build offline with:
+#   cargo build --offline --locked --release \
+#     --manifest-path conformance/adapters/mdk-engine/Cargo.toml
+[package]
+name = "mdk-engine-adapter"
+version = "1.0.0"
+edition = "2024"
+publish = false
+license = "MIT"
+description = "Neutral-contract (schema 2.0) conformance adapter calling MDK code"
+
+[[bin]]
+name = "mdk-engine-adapter"
+path = "src/main.rs"
+
+[dependencies]
+cgka-engine = { path = "../../../../mdk/crates/cgka-engine" }
+cgka-traits = { path = "../../../../mdk/crates/traits" }
+transport-nostr-peeler = { path = "../../../../mdk/crates/transport-nostr-peeler" }
+serde_json = "1"
+sha2 = "0.10"
+hex = "0.4"
+
+# Same patches MDK's workspace root applies (Cargo.toml [patch.crates-io]);
+# without it the OpenMLS/libcrux graph would resolve to a different source.
+[patch.crates-io]
+hax-lib-macros = { git = "https://github.com/cryspen/hax.git", rev = "8f9cb576e58f6cc7e9ed249a7d4439b0f7ed0da7" }
+libsqlite3-sys = { git = "https://github.com/rusqlite/rusqlite.git", rev = "0f1ab7393ae5d62d44a94a5a5107c00b23d4ed58" }
+
+# Standalone: not a member of any enclosing workspace.
+[workspace]

@@ -32,13 +32,39 @@ adapters:
     rule_port_domains: [obligation_cases]
     defect_modes: []
   - adapter_id: mdk
+    # Real-implementation adapter: links MDK crates cgka-traits, cgka-engine
+    # (OpenMLS rev d8f4c85cd43e8ee62723e4ba1d28ec618dd90562) and
+    # transport-nostr-peeler from the sibling checkout and decides each
+    # supported case with an MDK public function. Trace header adapter_id is
+    # "mdk-engine". Results and per-divergence analysis:
+    # conformance/adapters/mdk-engine-adapter-results.json,
+    # reports/mdk-engine-conformance.md. Runner:
+    # python3 conformance/adapters/run_mdk_engine_adapter.py --check
     repository: ../mdk
-    implementation_commit: a6431708cad3
-    adapter_version: none
-    live_status: unsupported
-    live_unsupported_reason: no adapter drives the MDK protocol engine; the corpus has not been run against MDK
+    implementation_commit: a6431708cad39ba098db32811d8bea8b8b235eeb
+    adapter_version: mdk-engine-1.0.0
+    adapter_source: conformance/adapters/mdk-engine/src/main.rs
+    live_status: supported
+    # Supported means: these obligation-case rules are decided by MDK code.
+    # Nothing else is claimed; base protocol domains are rejected fail-closed.
+    supported_features: [obligation_cases]
+    supported_obligation_rules: [quic_varint, lifecycle_state, component_duplicate_ids, avatar_url, endpoint_url, media_format, relay_url, media_type, blossom_media_type, json_exact_sum, nip01_id, pubkey_auth, system_tag, nostr_tags, mls_ciphersuite_table, mls_ref_length, identity_scheme_valid, proof_created_at]
+    partial_rules:
+      json_exact_sum: only mode=checked cases (mode wrap/inexact is a pre-evaluated fact)
+      pubkey_auth: only authenticated=true cases (authenticated=false is a pre-evaluated fact)
+      nostr_tags: only receiver-side kind 445 and kind 1059 (transport_nostr_peeler::NostrTransportEvent::to_transport_message)
+      media_type: non-UTF-8 raw bytes cannot be passed to MDK's &str canonicalizer
+    unsupported_features:
+      convergence: cgka-engine convergence/canonicalization take materialized candidates and peeled messages in MDK types; mapping the corpus's abstract base scenarios onto them would be adapter-side rule code
+      lifecycle: no public offline entry point over the corpus's abstract lifecycle scenarios
+      reinit: no public offline entry point over the corpus's abstract reinit scenarios
+      authz: authorization checks are pub(crate) in cgka-engine app_components.rs and need an OpenMLS group
+      welcome: Welcome processing needs OpenMLS state and HPKE keys; no offline public entry point over the abstract scenarios
+      agents: agent tag/key/setting checks over the corpus's abstract base scenarios have no public offline entry point
+      deferred_reclass: part of canonicalization over materialized candidates (see convergence)
+      obligation_cases_pre_evaluated: cases whose input is booleans/labels describing a behaviour carry no data an implementation can process
+      obligation_cases_private_or_not_offline: entry points that are pub(crate)/private in MDK, or live in transport-nostr, nostr-directory or marmot-app, which do not build offline
     fixture_status: none
-    supported_features: []
     defect_modes: []
   - adapter_id: whitenoise-android
     repository: ../whitenoise-android

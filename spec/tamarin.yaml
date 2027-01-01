@@ -2,10 +2,13 @@ schema_version: 1
 theories:
 - theory_id: group_messages_v1
   path: security/tamarin/group_messages_v1.spthy
-  description: Group app-message authentication, confidentiality against non-members, and removal transition.
-  scope_note: Symbolic Dolev-Yao model with ideal signing, hashing and symmetric encryption. It abstracts MLS epoch key agreement
-    and tree mechanics into epoch-scoped keys and honest/removed members; no computational security, post-quantum or metadata
-    claim is made. The attacker controls the network and may be a current or removed member as modelled in the theory.
+  description: Group app-message authentication to a member of the epoch, confidentiality against non-members and a removed
+    member, and removal with per-epoch membership, under member, admin and removed-member compromise.
+  scope_note: 'Symbolic Dolev-Yao model with ideal signing, hashing, symmetric and public-key encryption. Three members, one
+    removal commit signed by the admin whose commit secret is encrypted to the remaining member; the receiver takes the sender
+    key from the ratchet tree of the message epoch. Compromise: leaf signing key, epoch state and HPKE key reveal at any time;
+    the removed member keeps its epoch-0 state and key and can send from them. The network attacker is also the relay. No
+    replay cache, generation counters or UpdatePath for the committer; no computational, post-quantum or metadata claim.'
   property_options: []
   executability_options: []
   property_lemmas:
@@ -15,38 +18,52 @@ theories:
     executability:
     - group_message_executable
     mutant: security/tamarin/mutants/group_messages_v1_app_message_auth.spthy
-    description: Every accepted app message in an epoch authenticates its sender as a current member of that epoch.
+    description: Every accepted app message names a member of its epoch and was sent by that member unless its leaf signing
+      key was revealed.
     claim_ids:
     - SEC-AGENTS-REQUEST-AUTH
     - SEC-MLS-CGKA
     - SEC-NOSTR-GROUP-MSG-CONF
     - SEC-SC-G2-APP-AUTH
+    - SEC-SC-COMPROMISED-DEVICE
+    - SEC-SCN-019
+    - SEC-SCN-032
   - lemma_id: T-GM-CONF
     lemma: app_message_confidentiality
     kind: all-traces
     executability:
     - app_confidentiality_executable
     mutant: security/tamarin/mutants/group_messages_v1_app_message_confidentiality.spthy
-    description: An app message payload accepted in an epoch is not known to the network attacker or to non-members.
+    description: An app payload sent in an epoch is secret unless a state of that epoch was revealed or, for the post-removal
+      epoch, the remaining member HPKE key or the admin signing key was revealed; the removed member old state does not expose
+      it.
     claim_ids:
     - SEC-AGENTS-GROUP-CONTENT
     - SEC-MLS-CGKA
     - SEC-SC-G1-GROUP
+    - SEC-SCN-019
   - lemma_id: T-GM-REMOVED
     lemma: removed_member_cannot_authenticate
     kind: all-traces
     executability:
     - removal_transition_executable
+    - removed_member_compromise_executable
     mutant: security/tamarin/mutants/group_messages_v1_removed_member.spthy
-    description: After removal and epoch advance, the removed member cannot authenticate an app message in the new epoch.
+    description: Even with every key revealed, no message is accepted as sent by the removed member in the epoch after its
+      removal.
     claim_ids:
     - SEC-SC-FORMER-MEMBER-REVOKED
+    - SEC-SCN-057
 - theory_id: epoch_secrecy_v1
   path: security/tamarin/epoch_secrecy_v1.spthy
-  description: Forward secrecy after epoch advance and post-compromise epoch secrecy.
-  scope_note: 'Symbolic ratchet abstraction with ideal hashing and signing: an old-epoch exposure does not reveal the next
-    epoch key, and honest post-compromise updates restore secrecy of later epochs. Computational ratchet, deletion timing
-    and endpoint compromise outside the modelled update are outside scope (A1-A2).'
+  description: Forward secrecy after deletion and post-compromise secrecy after an honest commit, under point-in-time device
+    state compromise.
+  scope_note: 'Symbolic model of epoch evolution in a two-member group over three epochs: Welcome encrypted to a KeyPackage
+    init key that is deleted on join; each commit draws a fresh commit secret encrypted to the peer HPKE key, replaces the
+    committer HPKE key and derives the next epoch secret from the previous one and the commit secret; previous epoch secrets
+    are deleted. Compromise: reveal of a member state while held, and of KeyPackage private material before join. Commits
+    and the Welcome are delivered authentically (the attacker records but does not inject), which is the PCS premise that
+    the attacker stops being active. One-level tree, no PSKs, ideal primitives, no computational claim.'
   property_options: []
   executability_options: []
   property_lemmas:
@@ -56,25 +73,37 @@ theories:
     executability:
     - forward_secrecy_executable
     mutant: security/tamarin/mutants/epoch_secrecy_v1_forward_secrecy.spthy
-    description: After an honest epoch advance, exposure of the previous epoch state does not reveal the new epoch secret.
+    description: If the attacker knows an installed epoch secret, some state reveal happened before both members deleted it.
     claim_ids:
     - SEC-SC-FS
+    - SEC-SC-COMPROMISED-DEVICE
+    - SEC-SCN-022
+    - SEC-SCN-023
   - lemma_id: T-EPOCH-PCS
     lemma: post_compromise_epoch_secrecy
     kind: all-traces
     executability:
     - pcs_executable
     mutant: security/tamarin/mutants/epoch_secrecy_v1_post_compromise.spthy
-    description: After compromise of an epoch state, an honest subsequent update yields a later epoch secret the attacker
-      does not know.
+    description: The epoch secret produced by an honest commit is secret unless that epoch state or the peer HPKE key the
+      commit secret was encrypted to was revealed, even if the previous epoch secret is known.
     claim_ids:
     - SEC-SC-PCS
+    - SEC-SC-COMPROMISED-DEVICE
+    - SEC-SCN-019
+    - SEC-SCN-022
+    - SEC-SCN-025
 - theory_id: welcome_keypackage_v1
   path: security/tamarin/welcome_keypackage_v1.spthy
-  description: KeyPackage authenticity and non-reuse, Welcome confidentiality and binding to intended joiner and inviter.
-  scope_note: Symbolic model with ideal signing, hashing and public-key encryption. It abstracts account identity signatures,
-    single-use KeyPackage consumption and Welcome encryption to the intended joiner. First-contact group continuity is not
-    proved; computational encryption and PQ suites are inherited assumptions (A1-A2).
+  description: KeyPackage authenticity and single use, Welcome binding to the GroupInfo signer and KeyPackageRef, admin authorization
+    of the Welcome author, group-id collision check, and joiner-secret confidentiality with init_key deletion, under account,
+    leaf and device compromise.
+  scope_note: 'Symbolic model of joining.md receiving steps 2, 4, 6, 8, 9 and 12 with ideal signing, hashing and encryption:
+    account identity proofs bind accounts to leaf keys, KeyPackageRef names the consumed KeyPackage, the GroupInfo is signed
+    by the inviter leaf, the receiver requires the signer to be an admin, rejects a retained group id (restriction), and deletes
+    the init key. Any member may send a Welcome. Compromise: account key, member leaf key, unconsumed KeyPackage private material,
+    joined device state and the inviter copy of the joiner secret. The own-account exception of step 8, tree and component
+    validation, ratchet-tree references and rollback are Quint-side; no computational or PQ claim.'
   property_options: []
   executability_options: []
   property_lemmas:
@@ -84,50 +113,75 @@ theories:
     executability:
     - keypackage_accept_executable
     mutant: security/tamarin/mutants/welcome_keypackage_v1_kp_authenticity.spthy
-    description: An accepted KeyPackage authenticates the account identity that published it.
+    description: An accepted KeyPackage was published by the named account unless that account key or the KeyPackage leaf
+      key was revealed first.
     claim_ids:
     - SEC-KP-AUTH
+    - SEC-SC-G2-LEAF-BINDING
+    - SEC-SC-COMPROMISED-ACCOUNT-KEY
+    - SEC-SCN-002
+    - SEC-SCN-020
   - lemma_id: T-WELCOME-BIND
     lemma: welcome_binds_intended_joiner_and_inviter
     kind: all-traces
     executability:
     - welcome_accept_executable
     mutant: security/tamarin/mutants/welcome_keypackage_v1_welcome_binding.spthy
-    description: A Welcome accepted by the intended joiner was produced by the inviter for that joiner and binds the Welcome
-      to the intended joiner and inviter.
+    description: A Welcome accepted for a KeyPackage was sent by the GroupInfo signer for that joiner, KeyPackageRef, group
+      and joiner secret, unless the signer account or leaf key was revealed first.
     claim_ids:
     - SEC-JOIN-AUTHOR-AUTHZ
     - SEC-JOIN-WELCOME-BINDING
     - SEC-MLS-CGKA
+    - SEC-SCN-058
+  - lemma_id: T-WELCOME-ADMIN
+    lemma: welcome_author_is_admin
+    kind: all-traces
+    executability:
+    - welcome_accept_executable
+    mutant: security/tamarin/mutants/welcome_keypackage_v1_author_admin.spthy
+    description: The author of an accepted Welcome is an admin of the group (joining.md step 8) unless its account or leaf
+      key was revealed.
+    claim_ids:
+    - SEC-JOIN-AUTHOR-AUTHZ
+    - SEC-SCN-058
   - lemma_id: T-WELCOME-CONF
     lemma: welcome_confidentiality
     kind: all-traces
     executability:
     - welcome_accept_executable
     - welcome_accept_after_publish_executable
+    - welcome_joined_reveal_executable
     mutant: security/tamarin/mutants/welcome_keypackage_v1_welcome_confidentiality.spthy
-    description: Welcome secret material is not known to the network attacker when the KeyPackage and delivery remain honest.
+    description: The joiner secret is secret unless the KeyPackage private material was revealed before consumption, the inviter
+      copy was revealed, or the joiner account or leaf key was revealed before the Welcome was sent; a post-join device reveal
+      does not expose it.
     claim_ids:
     - SEC-KP-PRIVATE-MATERIAL
     - SEC-KP-WELCOME-CONF
+    - SEC-SCN-026
   - lemma_id: T-WELCOME-NONREUSE
     lemma: keypackage_non_reuse
     kind: all-traces
     executability:
     - welcome_accept_executable
     mutant: security/tamarin/mutants/welcome_keypackage_v1_kp_non_reuse.spthy
-    description: A consumed KeyPackage cannot be used to accept a second Welcome in the model.
+    description: A consumed KeyPackage is never used to accept a second Welcome.
     claim_ids:
     - SEC-KP-LIFECYCLE
     - SEC-KP-NONREUSE
     - SEC-SC-A2-CONDITIONS
 - theory_id: reinit_psk_v1
   path: security/tamarin/reinit_psk_v1.spthy
-  description: Draft ReInit resumption PSK secrecy, new-group Epoch-1 key secrecy, and predecessor binding.
-  scope_note: Draft-document symbolic model with ideal hashing, signing and symmetric encryption over a single surviving member
-    and an honest primary creator. It proves PSK/new-key secrecy and predecessor binding; admin policy, leaf-proof continuity,
-    ciphersuite anti-downgrade, timers and full receiver state validation are outside this theory and remain draft Phase 4/other
-    claims.
+  description: 'Draft ReInit: resumption PSK secrecy with erasure, new-group key secrecy, binding of the new group to the
+    admin creator commit and staged creator key, admin authorization of the ReInit commit, and ReInitLeafProofV1 leaf continuity,
+    under member, admin and device compromise.'
+  scope_note: 'Draft-document symbolic model of reinit.md Phases 1-2 and receiver validation with ideal signing, hashing and
+    public-key encryption: three old members (admin C, survivor B, member D), old_leaf_keys, a signed ReInit commit naming
+    old and new group ids and primary_creator_signature_key, ReInitInfo with the PSK, ReInitLeafProofV1 on the survivor offer,
+    a GroupInfo signed by the staged creator key, PSK erasure on install, creator abort or abandonment. Compromise: old leaf
+    keys, old epoch secret, pending ReInit state before erasure, offers before consumption, new-group state. Anti-downgrade,
+    capability readiness, Epoch == 1, deduplication, deferral horizons, lifetimes and timers are Quint-side.'
   property_options: []
   executability_options: []
   property_lemmas:
@@ -136,18 +190,21 @@ theories:
     kind: all-traces
     executability:
     - reinit_psk_executable
+    - reinit_abandonment_executable
     mutant: security/tamarin/mutants/reinit_psk_v1_psk_secrecy.spthy
-    description: The resumption_psk_secret derived for a ReInit is not known to the network attacker.
+    description: The resumption PSK is secret unless an old epoch secret was revealed or a device was revealed while it still
+      held the PSK; reveals after installation or abandonment do not expose it.
     claim_ids:
     - SEC-REINIT-PSK
+    - SEC-SCN-087
   - lemma_id: T-REINIT-NEWKEY
     lemma: reinit_new_group_key_secrecy
     kind: all-traces
     executability:
     - reinit_new_group_key_executable
     mutant: security/tamarin/mutants/reinit_psk_v1_new_group_key_secrecy.spthy
-    description: The new group Epoch-1 key derived from the resumption PSK and fresh material is not known to the network
-      attacker.
+    description: The new group Epoch-1 key is secret unless a new-group state was revealed or both the joiner secret and the
+      PSK were exposed.
     claim_ids:
     - SEC-REINIT-NEWKEY
   - lemma_id: T-REINIT-BIND
@@ -156,16 +213,41 @@ theories:
     executability:
     - reinit_psk_executable
     mutant: security/tamarin/mutants/reinit_psk_v1_new_group_binding.spthy
-    description: Acceptance of the new group binds it to the primary creator ReInit commit on the exact predecessor and new
-      group identifiers.
+    description: The survivor installs the new group only as founded by the admin creator from its ReInit commit on the exact
+      old and new group ids with the same key, unless the creator old leaf key or staged key was revealed; a co-member that
+      knows the PSK cannot substitute.
     claim_ids:
     - SEC-REINIT-BIND
+    - SEC-SCN-087
+  - lemma_id: T-REINIT-ADMIN
+    lemma: reinit_commit_requires_admin
+    kind: all-traces
+    executability:
+    - reinit_admin_executable
+    mutant: security/tamarin/mutants/reinit_psk_v1_commit_admin.spthy
+    description: The survivor records ReInitInfo only for a ReInit commit by an admin of the old group, sent by that admin
+      unless its old leaf key was revealed.
+    claim_ids:
+    - SEC-REINIT-COMMIT-AUTH
+    - SEC-SCN-087
+  - lemma_id: T-REINIT-LEAF
+    lemma: reinit_leaf_continuity
+    kind: all-traces
+    executability:
+    - reinit_leaf_executable
+    mutant: security/tamarin/mutants/reinit_psk_v1_leaf_continuity.spthy
+    description: Every non-creator leaf the creator puts into the new group is bound by ReInitLeafProofV1 to that member own
+      offer, unless the member old leaf key was revealed.
+    claim_ids:
+    - SEC-REINIT-LEAF-CONTINUITY
+    - SEC-SCN-087
 - theory_id: authorization_proof_v1
   path: security/tamarin/authorization_proof_v1.spthy
   description: Authorization-proof unforgeability and requirement for an enabled identity class.
   scope_note: Symbolic Dolev-Yao model with ideal account signatures. It models v2 and v3 classical proof production/acceptance
-    and enabled class gates; cryptographic account-key custody, proof hash encoding details, external signers and clocks are
-    covered by other claims/properties or assumptions.
+    and enabled class gates; producers sign any context the network requests (hostile signer front-end), and account keys
+    can be revealed (RevealAccountKey). Proof hash encoding details, byte ranges and clocks are covered by other claims/properties
+    or assumptions.
   property_options: []
   executability_options: []
   property_lemmas:
@@ -175,13 +257,18 @@ theories:
     executability:
     - authorization_proof_accept_executable
     mutant: security/tamarin/mutants/authorization_proof_v1_unforgeable.spthy
-    description: Acceptance of an authorization proof requires a matching signature by the account key over the exact proof.
+    description: Acceptance of an authorization proof requires a matching signature by the account key over the exact proof,
+      unless the account key was revealed first.
     claim_ids:
     - SEC-AUTHZ-CLASS-DOMAIN
     - SEC-AUTHZ-UNFORGE
     - SEC-ID-PROOF-BINDING
     - SEC-KP-PROOF-UNFORGE
     - SEC-SC-A3-ACCOUNT-AUTH
+    - SEC-SC-COMPROMISED-ACCOUNT-KEY
+    - SEC-SC-G2-LEAF-BINDING
+    - SEC-SCN-020
+    - SEC-SCN-066
   - lemma_id: T-AUTHZ-ENABLED
     lemma: authorization_proof_requires_enabled_class
     kind: all-traces
@@ -195,44 +282,6 @@ theories:
     - SEC-ID-PROOF-BINDING
     - SEC-KP-PROOF-UNFORGE
     - SEC-SC-A3-ACCOUNT-AUTH
-- theory_id: agent_delegation_v1
-  path: security/tamarin/agent_delegation_v1.spthy
-  description: Agent local rights enforcement, owner listing for other agents, and delegation not exceeding delegator rights.
-  scope_note: Symbolic local-policy model of the owner/agent rule set, assuming request authors are authenticated by MLS (T-GM-AUTH).
-    Computational enforcement, timers and UI are outside scope; upstream defines no transitive cryptographic delegation protocol,
-    so delegation models a one-hop local invariant only.
-  property_options: []
-  executability_options: []
-  property_lemmas:
-  - lemma_id: T-AGENT-ACTS
-    lemma: agent_acts_only_with_owner_granted_right
-    kind: all-traces
-    executability:
-    - agent_action_executable
-    mutant: security/tamarin/mutants/agent_delegation_v1_acts_right.spthy
-    description: Any agent action requires an owner-granted right held for the requester and action class.
-    claim_ids:
-    - SEC-AGENTS-REQUEST-AUTH
-    - SEC-AGENTS-RIGHTS
-  - lemma_id: T-AGENT-LISTED
-    lemma: listed_agent_request_requires_listing_and_right
-    kind: all-traces
-    executability:
-    - listed_agent_action_executable
-    mutant: security/tamarin/mutants/agent_delegation_v1_listed_agent.spthy
-    description: An action on another agent class member requires owner listing plus a held right.
-    claim_ids:
-    - SEC-AGENTS-OTHER-AGENT
-    - SEC-AGENTS-REQUEST-AUTH
-  - lemma_id: T-AGENT-DELEG
-    lemma: agent_delegation_cannot_exceed_delegator_rights
-    kind: all-traces
-    executability:
-    - agent_delegation_executable
-    mutant: security/tamarin/mutants/agent_delegation_v1_delegation_rights.spthy
-    description: A delegated right requires the delegator to hold that same right directly.
-    claim_ids:
-    - SEC-AGENTS-DELEGATION
 - theory_id: pairing_security_v1
   path: security/tamarin/pairing_security_v1.spthy
   description: Draft device-pairing SAS mutual authentication, shared secret secrecy, and neutral shared-secret rejection.

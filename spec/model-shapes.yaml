@@ -19,7 +19,7 @@ models:
   protocol/components.qnt: state-machine
   protocol/convergence.qnt: state-machine
   protocol/convergence_policy.qnt: decision-table
-  protocol/durability.qnt: decision-table
+  protocol/durability.qnt: state-machine
   protocol/encrypted_media.qnt: decision-table
   protocol/foundation_rules.qnt: decision-table
   protocol/group_component_policies.qnt: decision-table
@@ -27,14 +27,14 @@ models:
   protocol/group_state.qnt: state-machine
   protocol/identity.qnt: decision-table
   protocol/inbound.qnt: state-machine
-  protocol/keypackages.qnt: decision-table
+  protocol/keypackages.qnt: state-machine
   protocol/lifecycle.qnt: state-machine
-  protocol/member_departure.qnt: decision-table
+  protocol/member_departure.qnt: state-machine
   protocol/nostr_routing.qnt: decision-table
-  protocol/nostr_transport_delivery.qnt: decision-table
+  protocol/nostr_transport_delivery.qnt: state-machine
   protocol/nostr_transport_envelope.qnt: decision-table
   protocol/payload_encoding.qnt: state-machine
   protocol/publication.qnt: state-machine
   protocol/reinit.qnt: state-machine
   protocol/retained_history.qnt: state-machine
-  protocol/welcome.qnt: decision-table
+  protocol/welcome.qnt: state-machine

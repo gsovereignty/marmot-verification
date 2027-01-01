@@ -8,7 +8,7 @@ Review status: **UNREVIEWED**. No mapping in this packet is marked
 not yet been made. This packet is generated from the registries and does
 not itself constitute sign-off.
 
-Obligation summary: total 15; out-of-scope: 5, tested: 1, verified: 9.
+Obligation summary: total 15; out-of-scope: 4, tested: 1, uncovered: 1, verified: 9.
 
 ## Obligations
 
@@ -27,7 +27,7 @@ Obligation summary: total 15; out-of-scope: 5, tested: 1, verified: 9.
 | `foundation/identity.md#capability-negotiation@L89-L91/6` | MAY | When all current members later support it, the group MAY upgrade its required feature set through the required-capability change flow in [../protocol-core/group-setup.md](../protocol-core/group-setup.md) ("Required capability changes"). (`foundation/identity.md` L89-L91) | verified | P-IDENTITY-UPGRADE-01 |  |
 | `foundation/identity.md#delivery-addressing-is-separate@L101-L102/2` | MAY | A transport MAY address an account's own inbox by that account's public key, because reaching a specific account is the purpose of an inbox. (`foundation/identity.md` L101-L102) | out-of-scope (Permissive transport addressing shortcut for an account's own inbox.) |  |  |
 | `foundation/identity.md#delivery-addressing-is-separate@L97-L98/1` | MUST NOT | A group or conversation delivery address MUST NOT be derived from an account id, member id, public key, MLS group id, KeyPackage id, message id, relay URL, or other stable identity material. (`foundation/identity.md` L97-L98) | tested |  | obligation-foundation_identity_md-delivery-addressing-is-separate-L97-L98_1-1, obligation-foundation_identity_md-delivery-addressing-is-separate-L97-L98_1-2, obligation-foundation_identity_md-delivery-addressing-is-separate-L97-L98_1-3, obligation-foundation_identity_md-delivery-addressing-is-separate-L97-L98_1-4 |
-| `foundation/identity.md#devices@L28-L29/1` | MUST NOT | A client MUST NOT copy MLS group state, leaf secrets, or KeyPackage private key material to another device. (`foundation/identity.md` L28-L29) | out-of-scope (Device key-custody operational rule: MLS state/secrets/private keys must not be copied to another device.) |  |  |
+| `foundation/identity.md#devices@L28-L29/1` | MUST NOT | A client MUST NOT copy MLS group state, leaf secrets, or KeyPackage private key material to another device. (`foundation/identity.md` L28-L29) | uncovered |  |  |
 | `foundation/identity.md#mls-credential-identity@L46-L46/1` | MUST | - clients MUST reject credentials whose identity is not a valid x-only secp256k1 public key. (`foundation/identity.md` L46-L46) | verified | P-IDENTITY-CRED-01 |  |
 
 ## Properties and cited sentences side by side

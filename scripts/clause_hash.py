@@ -55,6 +55,11 @@ def doc_status(rel: str, text: str) -> str:
     # of normative text.
     if 'non-normative' in st:
         return 'non-normative'
+    # A status that adopts one version and drafts another is normative at the
+    # document level; spec_registry.MIXED_STATUS_DOCS splits it per section
+    # (ADR-011).
+    if 'adopted' in st and 'draft' in st:
+        return 'normative'
     if 'draft' in st:
         return 'draft'
     if st.startswith('adopted'):

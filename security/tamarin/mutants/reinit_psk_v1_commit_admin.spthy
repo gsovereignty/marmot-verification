@@ -1,0 +1,279 @@
+/* MUTANT: missing admin check on the ReInit commit. The survivor accepts a ReInit commit signed by any old member's leaf key, not only an admin's. Target: reinit_commit_requires_admin. */
+/*
+  Marmot ReInit security model v1 (C7 remediation revision; draft document).
+
+  Symbolic model of protocol-core/reinit.md (status: draft), Phases 1 and 2
+  and receiver validation (L89-198), with compromise:
+
+  - Old group G_old with admin 'C' (the primary creator when it commits),
+    surviving member 'B' and non-admin member 'D'.  Each has an old leaf
+    signing key; old_leaf_keys is the map member -> old leaf public key.
+    Every member holds the G_old epoch secret from which the resumption PSK
+    is derived (RFC 9420 section 8.6 / 11.2, abstracted as a hash of the
+    epoch secret and the two group ids).
+  - Before the ReInit, B sends an unpublished ReInit KeyPackage offer inside
+    G_old: a fresh init key and a fresh new leaf key, with a ReInitLeafProofV1
+    signed by B's old leaf key over (old_group_id, old leaf index, old leaf
+    key, new leaf key).
+  - Phase 1: any old member may try to commit a ReInit (sender-side policy is
+    not assumed).  The commit names old_group_id, a fresh new_group_id and the
+    committer's staged new signature key (primary_creator_signature_key), and
+    is signed by the committer's old leaf key.  B accepts it only if the
+    signer is an admin in G_old and the signature verifies under that
+    signer's old_leaf_keys entry, then persists ReInitInfo (old and new group
+    ids, primary creator, primary_creator_signature_key, resumption PSK).
+  - Phase 2: the creator verifies B's ReInitLeafProofV1 under B's
+    old_leaf_keys entry, founds G_new Epoch 1 with a fresh joiner secret and
+    the resumption PSK (epoch key = h(joiner secret, PSK)), erases its PSK and
+    staged state, and sends B a Welcome: the joiner secret encrypted to the
+    offer's init key, and a GroupInfo (new and old group ids, creator key,
+    B's new leaf key, confirmation tag over joiner secret and PSK) signed by
+    the staged creator key.  The creator may instead abort (Phase-2 offer
+    lapse), erasing the PSK.
+  - Receiver: B accepts only if GroupInfo verifies under
+    ReInitInfo.primary_creator_signature_key and the confirmation tag matches
+    its PSK; installing consumes ReInitInfo (erases the PSK) and the offer
+    (deletes its init key).  At the abandonment deadline B erases ReInitInfo
+    and unused offers without installing G_new (time is not modelled; the
+    deadline is a rule that may fire at any point before installation).
+
+  Compromise rules: RevealOldLeaf (old leaf signing key: compromised admin
+  or member), RevealOldState (a member's G_old epoch secret, at any time,
+  including after Reinitialized), RevealPending (a device holding ReInitInfo
+  or creator staging, before erasure), RevealOffer (unused offer private
+  keys), RevealNewGroup (a G_new state), RevealAbandonedDevice (B's device
+  after the abandonment deadline erased its ReInit state).
+
+  Abstractions: three old members and one survivor receiving a Welcome; the
+  1-to-1 leaf bijection is checked for B's leaf only; ciphersuite
+  anti-downgrade, capability readiness, Epoch == 1, deduplication,
+  deferral horizons, lifetimes and the Reinitializing gate are checked in the
+  Quint reinit/group_state models, not here.  Ideal primitives.
+*/
+theory marmot_reinit_psk_v1
+begin
+
+builtins: signing, hashing, asymmetric-encryption
+
+restriction Equality:
+  "All x y #i. Eq(x,y) @i ==> x = y"
+
+restriction OnlyOnce:
+  "All x #i #j. Once(x) @i & Once(x) @j ==> #i = #j"
+
+/* Device state holding the PSK can be revealed only before it is erased, and
+   offer private keys only before the offer is consumed or discarded. */
+restriction RevealPendingBeforeErasure:
+  "All Y gold #r #e. RevealPending(Y, gold) @r & PskErased(Y, gold) @e ==> #r < #e"
+
+restriction RevealOfferBeforeConsumption:
+  "All gold Y #r #c. RevealOffer(gold, Y) @r & OfferConsumed(gold, Y) @c ==> #r < #c"
+
+rule SetupOldGroup:
+  [ Fr(~gold), Fr(~es), Fr(~lC), Fr(~lB), Fr(~lD) ]
+  --[ OldGroup(~gold), OldAdmin(~gold, 'C') ]->
+  [ !OldLeaf(~gold, 'C', ~lC), !OldLeaf(~gold, 'B', ~lB), !OldLeaf(~gold, 'D', ~lD),
+    !OldLeafPk(~gold, 'C', pk(~lC)), !OldLeafPk(~gold, 'B', pk(~lB)), !OldLeafPk(~gold, 'D', pk(~lD)),
+    !OldAdminFact(~gold, 'C'),
+    !OldState(~gold, 'C', ~es), !OldState(~gold, 'B', ~es), !OldState(~gold, 'D', ~es),
+    Out(<'old-group', ~gold, pk(~lC), pk(~lB), pk(~lD)>) ]
+
+rule SurvivorOffersKeyPackage:
+  let lp = sign(<'reinit-leaf-proof', gold, 'B', pk(lB), pk(~nlB)>, lB)
+      kpsig = sign(<'reinit-kp', gold, pk(~iB), pk(~nlB)>, ~nlB)
+  in
+  [ !OldLeaf(gold, 'B', lB), Fr(~iB), Fr(~nlB) ]
+  --[ Once(<gold, 'offer-B'>), OfferMade(gold, 'B', pk(~nlB)) ]->
+  [ Offer(gold, 'B', ~iB, ~nlB), !OfferSnap(gold, 'B', ~iB, ~nlB),
+    Out(<'offer', gold, 'B', pk(~iB), pk(~nlB), lp, kpsig>) ]
+
+rule CommitReInit:
+  let body = <'reinit', gold, ~gnew, pk(~nlX)>
+      psk = h(<'psk', es, gold, ~gnew>)
+  in
+  [ !OldLeaf(gold, X, lX), !OldState(gold, X, es), Fr(~gnew), Fr(~nlX) ]
+  --[ Once(<gold, 'reinit'>),
+      ReInitCreated(X, gold, ~gnew, pk(~nlX)),
+      PskDerived(X, gold, ~gnew, psk) ]->
+  [ CreatorStaging(gold, ~gnew, X, ~nlX, psk), !StagingSnap(gold, ~gnew, X, ~nlX, psk),
+    Out(<body, sign(body, lX)>) ]
+
+rule SurvivorProcessesReInit:
+  let body = <'reinit', gold, gnew, pkNew>
+      psk = h(<'psk', es, gold, gnew>)
+  in
+  [ !OldState(gold, 'B', es), !OldLeafPk(gold, S, pkS),
+    In(<body, sig>) ]
+  --[ Eq(verify(sig, body, pkS), true),
+      Once(<gold, 'B-reinit'>),
+      PendingReInit('B', gold, gnew, S, pkNew),
+      PskDerived('B', gold, gnew, psk) ]->
+  [ ReInitInfo('B', gold, gnew, S, pkNew, psk), !PendingSnap('B', gold, psk) ]
+
+rule CreatorFoundsNewGroup:
+  let stmt = <'reinit-leaf-proof', gold, 'B', pkOldB, pkNB>
+      k1 = h(<'new-epoch', ~js, psk>)
+      gi = <'gi', gnew, gold, pk(nlX), pkNB, h(<'confirm', ~js, psk>)>
+  in
+  [ CreatorStaging(gold, gnew, X, nlX, psk), !OldLeafPk(gold, 'B', pkOldB),
+    In(<'offer', gold, 'B', pkIB, pkNB, lp, kpsig>), Fr(~js) ]
+  --[ Eq(verify(lp, stmt, pkOldB), true),
+      Eq(verify(kpsig, <'reinit-kp', gold, pkIB, pkNB>, pkNB), true),
+      LeafAdded(gold, gnew, 'B', pkNB),
+      NewGroupCreated(X, gold, gnew, k1),
+      PskErased(X, gold) ]->
+  [ !NewGroupState(gnew, X, nlX, k1),
+    Out(<'reinit-welcome', gnew, aenc(<~js, gold>, pkIB), gi, sign(gi, nlX)>) ]
+
+rule CreatorAbortsPhase2:
+  [ CreatorStaging(gold, gnew, X, nlX, psk) ]
+  --[ CreatorAborted(X, gold), PskErased(X, gold) ]->
+  [ ]
+
+rule SurvivorAcceptsWelcome:
+  let gi = <'gi', gnew, gold, pkNew, pk(nlB), h(<'confirm', js, psk>)>
+      k1 = h(<'new-epoch', js, psk>)
+  in
+  [ ReInitInfo('B', gold, gnew, S, pkNew, psk), Offer(gold, 'B', iB, nlB),
+    In(<'reinit-welcome', gnew, aenc(<js, gold>, pk(iB)), gi, sig>) ]
+  --[ Eq(verify(sig, gi, pkNew), true),
+      NewGroupAccepted('B', gold, gnew, k1),
+      PskErased('B', gold), OfferConsumed(gold, 'B') ]->
+  [ !NewGroupState(gnew, 'B', nlB, k1) ]
+
+rule AbandonmentDeadline:
+  [ ReInitInfo('B', gold, gnew, S, pkNew, psk), Offer(gold, 'B', iB, nlB) ]
+  --[ Abandoned('B', gold), PskErased('B', gold), OfferConsumed(gold, 'B') ]->
+  [ !AbandonedReInit('B', gold, gnew) ]
+
+/* ---- compromise ---- */
+rule RevealOldLeaf:
+  [ !OldLeaf(gold, X, l) ] --[ RevealOldLeaf(gold, X) ]-> [ Out(l) ]
+
+rule RevealOldState:
+  [ !OldState(gold, X, es) ] --[ RevealOldState(gold, X) ]-> [ Out(es) ]
+
+rule RevealSurvivorPending:
+  [ !PendingSnap(Y, gold, psk) ]
+  --[ RevealPending(Y, gold) ]->
+  [ Out(psk) ]
+
+rule RevealCreatorStaging:
+  [ !StagingSnap(gold, gnew, X, nlX, psk) ]
+  --[ RevealPending(X, gold), RevealStagedKey(gnew, X) ]->
+  [ Out(psk), Out(nlX) ]
+
+rule RevealOffer:
+  [ !OfferSnap(gold, Y, iY, nlY) ]
+  --[ RevealOffer(gold, Y) ]->
+  [ Out(iY), Out(nlY) ]
+
+rule RevealNewGroup:
+  [ !NewGroupState(gnew, X, l, k) ]
+  --[ RevealNewGroup(gnew, X) ]->
+  [ Out(l), Out(k) ]
+
+rule RevealAbandonedDevice:
+  [ !AbandonedReInit(Y, gold, gnew) ]
+  --[ RevealAbandonedDevice(Y, gold) ]->
+  [ Out(<'abandoned', gold, gnew>) ]
+
+/* The resumption PSK is secret unless a G_old epoch secret was revealed or a
+   device was revealed while it still held the PSK.  A device revealed after
+   installation or after the abandonment deadline does not expose it. */
+lemma reinit_psk_secrecy:
+  "All X gold gnew psk #i.
+     PskDerived(X, gold, gnew, psk) @i ==>
+       not (Ex #k. K(psk) @k)
+       | (Ex Y #r. RevealOldState(gold, Y) @r)
+       | (Ex Y #r. RevealPending(Y, gold) @r)"
+
+/* The G_new Epoch-1 key needs both the joiner secret and the PSK: it is
+   secret unless a G_new state was revealed, or both the joiner secret
+   (offer private keys, B's old leaf key, or B's new leaf key from any
+   installed new-group state, any of which could sign a substitute offer)
+   and the PSK were exposed. */
+lemma reinit_new_group_key_secrecy:
+  "All X gold gnew k #i.
+     NewGroupCreated(X, gold, gnew, k) @i ==>
+       not (Ex #kk. K(k) @kk)
+       | (Ex Y #r. RevealNewGroup(gnew, Y) @r)
+       | (((Ex #r. RevealOffer(gold, 'B') @r) | (Ex #r. RevealOldLeaf(gold, 'B') @r)
+           | (Ex g2 #r. RevealNewGroup(g2, 'B') @r))
+          & ((Ex Y #r. RevealOldState(gold, Y) @r) | (Ex Y #r. RevealPending(Y, gold) @r)))"
+
+/* B installs G_new only as founded by the admin C from C's ReInit commit on
+   the exact old and new group ids with the same Epoch-1 key, unless C's old
+   leaf key or its staged creator key (also held in its G_new state) was
+   revealed.  Knowledge of the PSK by a
+   compromised co-member (D) is not enough. */
+lemma reinit_binds_new_group_to_predecessor:
+  "All gold gnew k #i.
+     NewGroupAccepted('B', gold, gnew, k) @i ==>
+       (Ex pkN #j #l.
+          ReInitCreated('C', gold, gnew, pkN) @j
+          & NewGroupCreated('C', gold, gnew, k) @l
+          & #j < #l & #l < #i)
+       | (Ex #r. RevealOldLeaf(gold, 'C') @r & #r < #i)
+       | (Ex #r. RevealStagedKey(gnew, 'C') @r & #r < #i)
+       | (Ex #r. RevealNewGroup(gnew, 'C') @r & #r < #i)"
+
+/* B records ReInitInfo only for a commit by an admin of G_old, which that
+   admin sent unless its old leaf key was revealed. */
+lemma reinit_commit_requires_admin:
+  "All gold gnew S pkN #i.
+     PendingReInit('B', gold, gnew, S, pkN) @i ==>
+       (Ex #a. OldAdmin(gold, S) @a)
+       & ((Ex #j. ReInitCreated(S, gold, gnew, pkN) @j & #j < #i)
+          | (Ex #r. RevealOldLeaf(gold, S) @r & #r < #i))"
+
+/* Every non-creator leaf put into G_new is bound to that member's own offer
+   through ReInitLeafProofV1, unless the member's old leaf key was revealed. */
+lemma reinit_leaf_continuity:
+  "All gold gnew pk #i.
+     LeafAdded(gold, gnew, 'B', pk) @i ==>
+       (Ex #j. OfferMade(gold, 'B', pk) @j & #j < #i)
+       | (Ex #r. RevealOldLeaf(gold, 'B') @r & #r < #i)"
+
+lemma reinit_psk_executable:
+  exists-trace
+  "Ex gold gnew psk pkN k #i #j #k #l.
+     ReInitCreated('C', gold, gnew, pkN) @i
+     & PskDerived('B', gold, gnew, psk) @j
+     & NewGroupCreated('C', gold, gnew, k) @k
+     & NewGroupAccepted('B', gold, gnew, k) @l
+     & #i < #k & #k < #l
+     & not (Ex Y #r. RevealOldState(gold, Y) @r)
+     & not (Ex Y #r. RevealOldLeaf(gold, Y) @r)"
+
+lemma reinit_abandonment_executable:
+  exists-trace
+  "Ex gold gnew pkN #i #j #r.
+     PendingReInit('B', gold, gnew, 'C', pkN) @i
+     & Abandoned('B', gold) @j
+     & RevealAbandonedDevice('B', gold) @r
+     & #i < #j & #j < #r"
+
+lemma reinit_new_group_key_executable:
+  exists-trace
+  "Ex gold gnew k #i #j #r.
+     NewGroupCreated('C', gold, gnew, k) @i
+     & NewGroupAccepted('B', gold, gnew, k) @j
+     & RevealOffer(gold, 'B') @r
+     & #i < #j"
+
+lemma reinit_admin_executable:
+  exists-trace
+  "Ex gold gnew pkN #i #j.
+     ReInitCreated('C', gold, gnew, pkN) @i
+     & PendingReInit('B', gold, gnew, 'C', pkN) @j
+     & #i < #j"
+
+lemma reinit_leaf_executable:
+  exists-trace
+  "Ex gold gnew pk #i #j.
+     OfferMade(gold, 'B', pk) @i
+     & LeafAdded(gold, gnew, 'B', pk) @j
+     & #i < #j"
+
+end

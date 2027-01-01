@@ -1,3 +1,4 @@
+-- SUPERSEDED: not evidence. P-INB-OUTCOME-01 is checked by the Apalache inductive invariant IND_P_INB_OUTCOME_01 of protocol/inbound.qnt (scripts/inductive_checks.py); this file models an older decision-table slice.
 -- Lean 4.33.1 unbounded proof module for core inbound outcome safety.
 -- Models the event-sourced inbound classification slice of protocol/inbound.qnt:
 -- outcome/defer/resource event constructors and the reachability list invariant.

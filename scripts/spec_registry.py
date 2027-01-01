@@ -94,6 +94,36 @@ HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
 FENCE_RE = re.compile(r"^\s*```")
 BULLET_RE = re.compile(r"^\s*(?:[-*+]|\d+\.)\s+")
 TABLE_RE = re.compile(r"^\s*\|")
+NUMBERED_RE = re.compile(r"^\s*\d+\.\s+")
+TABLE_SEPARATOR_RE = re.compile(r"^\s*\|[\s:|-]+\|\s*$")
+# Documents whose Status line adopts one version and drafts another. For these
+# the status is decided per section and per sentence (ADR-011), not per file.
+MIXED_STATUS_DOCS = {
+    "features/push-notifications.md": {
+        "draft_heading_re": re.compile(r"\bdraft\b|\bv2\b|marmot-push-v2", re.I),
+        "adopted_heading_re": re.compile(r"\badopted\b|marmot-push-v1", re.I),
+        "draft_sentence_re": re.compile(r"marmot-push-v2|\bv2\b|V2\b", re.I),
+        "adopted_sentence_re": re.compile(r"marmot-push-v1|\bv1\b", re.I),
+    },
+}
+
+
+def mixed_status(doc_path: str, heading_chain: list, sentence: str) -> str:
+    """Status of one sentence in a mixed-status document.
+
+    The nearest enclosing heading that names a version decides. In a section
+    that names none, a sentence that names only the draft version is draft.
+    Everything else is normative.
+    """
+    rule = MIXED_STATUS_DOCS[doc_path]
+    for title in reversed(heading_chain):
+        if rule["adopted_heading_re"].search(title):
+            return "normative"
+        if rule["draft_heading_re"].search(title):
+            return "draft"
+    if rule["draft_sentence_re"].search(sentence) and not rule["adopted_sentence_re"].search(sentence):
+        return "draft"
+    return "normative"
 
 
 def sha256_text(text: str) -> str:
@@ -167,7 +197,9 @@ def parse_sections(text: str):
             headings.append((i, len(m.group(1)), m.group(2).strip()))
     seen = {}
     sections = []
+    chain = []
     for idx, (start, level, title) in enumerate(headings):
+        chain = [c for c in chain if c[0] < level] + [(level, title)]
         end = headings[idx + 1][0] if idx + 1 < len(headings) else len(lines)
         base_anchor = slugify(title)
         count = seen.get(base_anchor, 0) + 1
@@ -181,6 +213,7 @@ def parse_sections(text: str):
             "title": title,
             "level": level,
             "anchor": anchor,
+            "heading_chain": [t for _, t in chain],
             "sha256": sha256_text(section_text),
             "lines": section_lines,
         })
@@ -295,15 +328,55 @@ def extract_obligations():
             body_section["lines"] = body_lines
             body_section["start_line"] = section["start_line"] + 1
             sentences = []
-            for block in blocks_from_section(body_section):
-                sentences.extend(sentences_from_block(block))
+            blocks = blocks_from_section(body_section)
+            for bi, block in enumerate(blocks):
+                first = block[0][1]
+                if TABLE_RE.match(first):
+                    # A table data row is one unit. Header and separator rows
+                    # carry no rule.
+                    is_sep = bool(TABLE_SEPARATOR_RE.match(first))
+                    is_header = (bi + 1 < len(blocks)
+                                 and bool(TABLE_SEPARATOR_RE.match(blocks[bi + 1][0][1])))
+                    block_sents = sentences_from_block(block)
+                    kind = "table-skip" if (is_sep or is_header) else "table-row"
+                    if kind == "table-row" and block_sents and not any(
+                            MODAL_RE.search(x["text"]) or DECLARATIVE_RE.search(x["text"])
+                            for x in block_sents):
+                        joined = " ".join(l.strip() for _, l in block)
+                        block_sents = block_sents + [{
+                            "text": joined, "start_line": block[0][0], "end_line": block[-1][0],
+                            "structural": "table-row"}]
+                    sentences.extend(block_sents)
+                else:
+                    block_sents = sentences_from_block(block)
+                    if NUMBERED_RE.match(first):
+                        for x in block_sents:
+                            # The list marker itself ("3.") splits off as its own
+                            # sentence; it is not a rule.
+                            if not re.fullmatch(r"\d+\.", x["text"]):
+                                x["structural"] = "numbered-step"
+                    sentences.extend(block_sents)
             modal_sentences = [s for s in sentences if MODAL_RE.search(s["text"])]
             kw_count = len(modal_sentences)
+            # Structural obligations are numbered after modal and declarative ones
+            # so the ids of existing obligations do not move.
+            decl_count = len([s for s in sentences if not s.get("structural") == "table-row"
+                              and not MODAL_RE.search(s["text"]) and DECLARATIVE_RE.search(s["text"])])
             kw_idx = 0
             decl_idx = 0
+            struct_idx = 0
             for sent in sentences:
-                modal_matches = list(MODAL_RE.finditer(sent["text"]))
-                if modal_matches:
+                if sent.get("structural") == "table-row":
+                    struct_idx += 1
+                    idx = kw_count + decl_count + struct_idx
+                    occurrences = [{"k": 1, "keyword": None, "modality": "STRUCTURAL", "start": 0}]
+                    modalities = ["STRUCTURAL"]
+                    modal_matches = None
+                else:
+                    modal_matches = list(MODAL_RE.finditer(sent["text"]))
+                if modal_matches is None:
+                    pass
+                elif modal_matches:
                     kw_idx += 1
                     idx = kw_idx
                     occurrences = [
@@ -317,12 +390,20 @@ def extract_obligations():
                     idx = kw_count + decl_idx
                     occurrences = [{"k": 1, "keyword": None, "modality": "DECLARATIVE", "start": 0}]
                     modalities = ["DECLARATIVE"]
+                elif sent.get("structural") == "numbered-step":
+                    struct_idx += 1
+                    idx = kw_count + decl_count + struct_idx
+                    occurrences = [{"k": 1, "keyword": None, "modality": "STRUCTURAL", "start": 0}]
+                    modalities = ["STRUCTURAL"]
                 else:
                     continue
                 # Mapping candidates now live only in the explicit triage records;
                 # the retired obligations-review.yaml is not consulted.
                 matched = []
-                is_draft = status == "draft"
+                ob_status = status
+                if doc_path in MIXED_STATUS_DOCS:
+                    ob_status = mixed_status(doc_path, section.get("heading_chain") or [], sent["text"])
+                is_draft = ob_status == "draft"
                 sentence_id = (
                     f"{doc_path}#{section['anchor']}@L{sent['start_line']}-L{sent['end_line']}/{idx}"
                 )
@@ -418,7 +499,8 @@ def extract_obligations():
                         "subject": before[-120:] if before else section["anchor"],
                         "condition": "",
                         "requirement": sent["text"],
-                        "status": status,
+                        "status": ob_status,
+                        "structural_kind": sent.get("structural"),
                         "disposition": disposition,
                         "triage_class": triage_class,
                         "triage_status": triage_status,

@@ -17,6 +17,13 @@
 > and checked by `CHECK-TAMARIN` / `CHECK-TAMARIN-MUTANTS` inside `verify_all.py`.
 > Upstream security claims are disposed in `spec/claims.yaml#security_claims`. The
 > material below remains historical and is not active assurance.
+>
+> **C7 remediation (2027-01-01).** `distributed_convergence_v0.spthy` (no network
+> adversary), `reinit_keypackage_auth_v1.spthy` (superseded by `reinit_psk_v1.spthy`),
+> `security/pairing/device_pairing_v1.spthy` (superseded by `pairing_security_v1.spthy`;
+> its path cannot be registered) and the `MUT-TAMARIN-*` mutants now carry a
+> `SUPERSEDED` banner and stay unregistered. `agent_delegation_v1.spthy` and its mutants
+> are retired from `spec/tamarin.yaml` (local policy, no adversary). None were deleted.
 
 Date: 2026-12-30 (UTC). Scope: retained and expanded Tamarin symbolic theories, explicit attacker/idealizations, claim-to-assumption/goal/threat/scenario mapping, mutation/sensitivity controls and uncovered gaps. Companion record: `attacker-and-idealizations.md`.
 

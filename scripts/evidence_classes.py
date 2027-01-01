@@ -9,12 +9,24 @@ mismatched evidence degrades the effective class to "unverified".
 """
 from __future__ import annotations
 
-ASSURANCE_EVIDENCE_CLASSES = {"proved-under-assumptions", "model-checked-bounded"}
+# proved-inductive-bounded-constants: an inductive invariant of the Quint model itself,
+# checked by Apalache (scripts/inductive_checks.py) as init => IND, IND and step => IND'
+# over every type-correct state, and IND => property. Unbounded in trace length, fixed
+# at the model's constants and finite identifier domains.
+INDUCTIVE_EVIDENCE_CLASS = "proved-inductive-bounded-constants"
+INDUCTIVE_CHECKER = "apalache-inductive"
+INDUCTIVE_TOOL = "quint verify --backend apalache (inductive: init, step, implication)"
+ASSURANCE_EVIDENCE_CLASSES = {"proved-under-assumptions", "model-checked-bounded", INDUCTIVE_EVIDENCE_CLASS}
+# Effective classes that discharge a core-safety property (spec/core-safety.yaml).
+CORE_SAFETY_PROOF_CLASSES = {"proved-under-assumptions", INDUCTIVE_EVIDENCE_CLASS}
 ALL_CLAIMED_EVIDENCE_CLASSES = [
     "proved-under-assumptions",
+    INDUCTIVE_EVIDENCE_CLASS,
     "model-checked-bounded",
     "model-checked-liveness",
     "decision-table-check",
+    "bounded-antecedent-unreached",
+    "inductive-bounded-prestate",
     "proved-over-unlinked-model",
     "trace-witness",
     "bounded-simulation-invariant",
@@ -51,9 +63,17 @@ def is_quint_backed_property(p: dict) -> bool:
 #     table and not protocol behaviour over time.
 #   unlinked-redefinition: the theorem is about definitions written by hand in
 #     the proof assistant with no mechanical link to the checked Quint model.
+#   antecedent-unreached: the bounded check passes, but the model checker
+#     cannot reach the property's non-vacuity predicate within the same bound,
+#     so the pass says nothing about the case the property is about.
+#   bounded-prestate: the inductive step was checked only over pre-states whose
+#     collections (lists) were generated up to a fixed length; extending it to
+#     every length rests on an argument no tool checks, so it is not a proof.
 EVIDENCE_QUALIFIERS = {
     "decision-table": ("model-checked-bounded", "decision-table-check"),
+    "antecedent-unreached": ("model-checked-bounded", "bounded-antecedent-unreached"),
     "unlinked-redefinition": ("proved-under-assumptions", "proved-over-unlinked-model"),
+    "bounded-prestate": (INDUCTIVE_EVIDENCE_CLASS, "inductive-bounded-prestate"),
 }
 
 
@@ -82,6 +102,8 @@ def claimed_evidence_class(p: dict) -> str:
         return "trace-validated"
     if scope in ("proof", "inductive") and checker in ("lean", "tlaps"):
         return "proved-under-assumptions"
+    if checker == INDUCTIVE_CHECKER and scope == "inductive":
+        return INDUCTIVE_EVIDENCE_CLASS
     if checker in ("apalache", "tlc") and scope == "bounded":
         return "model-checked-bounded"
     if checker == "tlc" and scope == "liveness":
@@ -112,10 +134,11 @@ def evidence_class_shape_errors(p: dict) -> list[str]:
     if sim:
         if expected == "passed":
             if not ((checker == "apalache" and scope == "bounded")
-                    or (checker == "lean" and scope == "proof")):
+                    or (checker == "lean" and scope == "proof")
+                    or (checker == INDUCTIVE_CHECKER and scope == "inductive")):
                 errs.append(
-                    "simulation-backed expected-pass property must claim apalache/bounded "
-                    f"or lean/proof evidence, got checker={checker!r} scope={scope!r}"
+                    "simulation-backed expected-pass property must claim apalache/bounded, "
+                    f"lean/proof or {INDUCTIVE_CHECKER}/inductive evidence, got checker={checker!r} scope={scope!r}"
                 )
         elif expected == "falsified":
             if not (checker == "tlc" and scope == "bounded"):
@@ -144,8 +167,24 @@ def evidence_class_shape_errors(p: dict) -> list[str]:
                     "conformance/oracle property must claim trace-replay evidence, got "
                     f"checker={checker!r} scope={scope!r}"
                 )
-    if scope in ("proof", "inductive") and checker not in ("lean", "tlaps"):
+    if scope == "proof" and checker not in ("lean", "tlaps"):
         errs.append(f"scope {scope!r} requires proof checker lean/tlaps, got checker={checker!r}")
+    if scope == "inductive" and checker not in ("lean", "tlaps", INDUCTIVE_CHECKER):
+        errs.append(f"scope {scope!r} requires lean/tlaps or {INDUCTIVE_CHECKER}, got checker={checker!r}")
+    if checker == INDUCTIVE_CHECKER:
+        if scope != "inductive":
+            errs.append(f"checker {INDUCTIVE_CHECKER} requires inductive scope, got scope={scope!r}")
+        if not sim:
+            errs.append(f"checker {INDUCTIVE_CHECKER} requires a Quint model and property module")
+        if expected != "passed":
+            errs.append(f"checker {INDUCTIVE_CHECKER} requires expected outcome passed")
+        if p.get("evidence_qualifier") not in (None, "bounded-prestate"):
+            errs.append(f"checker {INDUCTIVE_CHECKER} takes only the bounded-prestate evidence_qualifier")
+        ind = p.get("inductive_invariant")
+        if not (isinstance(ind, str) and ind.startswith("IND_")):
+            errs.append(f"checker {INDUCTIVE_CHECKER} requires inductive_invariant IND_<name>")
+    elif p.get("inductive_invariant") is not None:
+        errs.append(f"inductive_invariant is only allowed with checker {INDUCTIVE_CHECKER}")
     if checker in ("lean", "tlaps") and scope not in ("proof", "inductive"):
         errs.append(f"checker {checker!r} requires proof/inductive scope, got scope={scope!r}")
     if checker == "apalache" and scope != "bounded":
@@ -181,6 +220,20 @@ def bmc_row_errors(pid: str, p: dict, row, aggregate_outcome=None) -> list[str]:
         if row.get(key) != p.get(key):
             errs.append(f"bounded result {key} {row.get(key)!r} != {p.get(key)!r}")
     if expected == "passed":
+        qual = p.get("evidence_qualifier")
+        nv = row.get("nonvacuity")
+        if qual == "decision-table":
+            if nv is not None:
+                errs.append("decision-table property carries nonvacuity reachability results")
+        else:
+            if not isinstance(nv, dict) or not nv:
+                errs.append("bounded result lacks model-checker nonvacuity reachability results")
+            elif qual == "antecedent-unreached":
+                if all(v == "reached" for v in nv.values()):
+                    errs.append("qualifier antecedent-unreached is stale: every predicate is reached")
+            elif any(v != "reached" for v in nv.values()):
+                errs.append("nonvacuity predicate not reached within the bound: "
+                            + ", ".join(sorted(k for k, v in nv.items() if v != "reached")))
         if row.get("tool") != APALACHE_TOOL:
             errs.append(f"expected-pass bounded result tool {row.get('tool')!r} != {APALACHE_TOOL!r}")
         if row.get("outcome") != "passed":
@@ -190,6 +243,34 @@ def bmc_row_errors(pid: str, p: dict, row, aggregate_outcome=None) -> list[str]:
             errs.append(f"expected-falsified bounded result tool {row.get('tool')!r} != {TLC_TOOL!r}")
         if row.get("outcome") != "falsified":
             errs.append("expected-falsified bounded result lacks TLC counterexample")
+    return errs
+
+
+def inductive_row_errors(pid: str, p: dict, row, aggregate_outcome=None) -> list[str]:
+    """Row of scripts/inductive_checks.py --json for one apalache-inductive property."""
+    errs: list[str] = []
+    if aggregate_outcome is not None and aggregate_outcome != "passed":
+        errs.append(f"CHECK-INDUCTIVE aggregate outcome {aggregate_outcome!r} != 'passed'")
+    if not isinstance(row, dict):
+        return errs + [f"missing CHECK-INDUCTIVE result row for {pid}"]
+    for key in ("model", "property_module", "formal_predicate", "inductive_invariant"):
+        if row.get(key) != p.get(key):
+            errs.append(f"inductive result {key} {row.get(key)!r} != {p.get(key)!r}")
+    if row.get("tool") != INDUCTIVE_TOOL:
+        errs.append(f"inductive result tool {row.get('tool')!r} != {INDUCTIVE_TOOL!r}")
+    if row.get("outcome") != "passed":
+        errs.append(f"inductive result outcome {row.get('outcome')!r} != 'passed'")
+    phases = row.get("phases") if isinstance(row.get("phases"), dict) else {}
+    for ph in ("init", "step", "implication"):
+        if (phases.get(ph) or {}).get("result") != "no_violation":
+            errs.append(f"inductive phase {ph} did not pass")
+    nv = row.get("nonvacuity") if isinstance(row.get("nonvacuity"), dict) else {}
+    for key in ("init_satisfiable", "generator_nonempty", "reachable_witness"):
+        if nv.get(key) is not True:
+            errs.append(f"inductive non-vacuity {key} not established")
+    mut = row.get("mutant") if isinstance(row.get("mutant"), dict) else {}
+    if mut.get("killed") is not True:
+        errs.append("inductive negative control mutant not killed")
     return errs
 
 
@@ -239,6 +320,7 @@ def liveness_row_errors(pid: str, p: dict, row, aggregate_outcome=None) -> list[
 def effective_evidence_class(p: dict, *, outcome, expected,
                              bmc_row=None, lean_row=None, live_row=None,
                              bmc_outcome=None, lean_outcome=None, live_outcome=None,
+                             ind_row=None, ind_outcome=None,
                              lean_meta=None, ambiguity_probe=None, oracle_ok=None):
     """Return (effective_class, reasons).  Effective class is 'unverified'
     whenever the per-property manifest or matching aggregate tool row is
@@ -261,9 +343,12 @@ def effective_evidence_class(p: dict, *, outcome, expected,
         if claimed == "reference-oracle-self-test" and oracle_ok is False:
             errs.append("reference-oracle self-test did not report ok=true")
         return (claimed, []) if not errs else ("unverified", errs)
-    if is_quint_backed_property(p):
+    if claimed in (INDUCTIVE_EVIDENCE_CLASS, "inductive-bounded-prestate"):
+        errs.extend(inductive_row_errors(pid, p, ind_row, aggregate_outcome=ind_outcome))
+    elif is_quint_backed_property(p):
         errs.extend(bmc_row_errors(pid, p, bmc_row, aggregate_outcome=bmc_outcome))
-    if claimed in ("model-checked-bounded", "decision-table-check"):
+    if claimed in ("model-checked-bounded", "decision-table-check", "bounded-antecedent-unreached",
+                   INDUCTIVE_EVIDENCE_CLASS, "inductive-bounded-prestate"):
         pass
     elif claimed in ("proved-under-assumptions", "proved-over-unlinked-model"):
         errs.extend(lean_row_errors(pid, p, lean_row, aggregate_outcome=lean_outcome, meta=lean_meta))

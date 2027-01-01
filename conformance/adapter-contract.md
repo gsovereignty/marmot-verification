@@ -58,6 +58,20 @@ only in historical records (`reports/MDK-adapter-report.md`,
    produces the same semantic trace projection and digest, so the committed
    results can be checked by re-execution.
 
+## Real-implementation adapter (mdk-engine)
+
+`conformance/adapters/mdk-engine/` is the one adapter that deliberately links
+implementation code: MDK's `cgka-traits`, `cgka-engine` and
+`transport-nostr-peeler` at the pinned MDK commit (registry entry `mdk`,
+trace `adapter_id: mdk-engine`). The "no MDK dependency" rule above applies to
+the contract and reference adapters, not to an adapter whose purpose is to
+exercise MDK. It decides each supported obligation case with an MDK public
+function and rejects every other case or domain fail-closed (exit 3
+`unsupported feature:` / exit 2 `unsupported scenario domain:`). Runner:
+`conformance/adapters/run_mdk_engine_adapter.py`; results:
+`conformance/adapters/mdk-engine-adapter-results.json`; report:
+`reports/mdk-engine-conformance.md`.
+
 ## Covered scenario domains
 
 The generated corpus contains the obligation-case domain plus the base

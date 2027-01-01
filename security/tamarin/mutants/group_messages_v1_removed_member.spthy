@@ -1,117 +1,188 @@
+/* MUTANT: Remove proposal not applied to the ratchet tree. The committer's epoch-1 tree still contains the removed leaf C, so a message signed with C's retained key and encrypted under the epoch-1 key is accepted. Target: removed_member_cannot_authenticate. */
 /*
-  Marmot group messaging security model v1.
+  Marmot group messaging security model v1 (C7 remediation revision).
 
-  Dolev-Yao symbolic model of MLS-style group application messaging:
-  - members hold per-leaf signing keys and a shared per-epoch symmetric key;
-  - application payloads are encrypted under the epoch key and signed by the
-    sending leaf key, with the message binding group id and epoch;
-  - removal advances to a new epoch whose group state omits the removed leaf.
+  Dolev-Yao symbolic model of MLS-style group application messaging with
+  explicit compromise:
+  - a group of three members 'A' (admin), 'B' and 'C' at epoch 'e0'; each
+    member has a leaf signing key and the epoch-0 secret.  'B' also has an
+    HPKE leaf key to receive the next commit secret;
+  - application messages follow the MLS PrivateMessage shape: sender leaf,
+    payload and the leaf signature over (group id, epoch, leaf, payload) are
+    encrypted together under the epoch key;
+  - the receiver looks the signature key up in the ratchet tree of the
+    message's epoch (RFC 9420 section 6.3.2 sender data, section 7 tree), so
+    only members of that epoch can be accepted as senders;
+  - admin 'A' commits the removal of 'C': a fresh commit secret is encrypted to
+    the remaining member 'B' under its HPKE key, the new epoch key is derived
+    from the old epoch key and the commit secret (RFC 9420 section 8 key
+    schedule, abstracted), the commit is signed by A's leaf key, and the
+    epoch-1 tree contains only A and B;
+  - the removed member keeps its old keys: it keeps its epoch-0 state and
+    signing key, may keep sending from that stale state, and may try to send
+    into epoch 1 with them.
 
-  Security lemmas cover authentication of accepted application messages to a
-  current member at that epoch and confidentiality of application payloads
-  against a non-member network attacker. Ideal symbolic signing/symmetric
-  encryption and hashing are assumed; no computational security is claimed.
+  Compromise rules (each logged as an action, used in honesty conditions):
+  - RevealLtk: a member's long-term leaf signing key;
+  - RevealState: a member's epoch state (epoch key) for a given epoch, at any
+    time (device state reveal); a removed member colluding with the attacker
+    is RevealState(e0, C) plus RevealLtk(C);
+  - RevealHpke: B's HPKE private key.
+  The network attacker is also the relay: it reads, drops, replays, reorders
+  and injects.  A compromised admin is RevealLtk(gid, 'A').
+
+  Abstractions: one commit (the removal), no UpdatePath for the committer
+  itself, no generation counters or replay cache (replay/deduplication is
+  checked in the Quint inbound/durability models), ideal primitives.
+  Forward secrecy and post-compromise security are in epoch_secrecy_v1.
 */
-theory marmot_group_messages_v1_mutant_removed
+theory marmot_group_messages_v1
 begin
 
-builtins: signing, hashing, symmetric-encryption
+builtins: signing, hashing, symmetric-encryption, asymmetric-encryption
 
 restriction Equality:
   "All x y #i. Eq(x,y) @i ==> x = y"
 
-restriction Inequality:
-  "All x y #i. Neq(x,y) @i ==> not (x = y)"
+restriction OnlyOnce:
+  "All x #i #j. Once(x) @i & Once(x) @j ==> #i = #j"
 
 rule CreateGroup:
-  [ Fr(~gid), Fr(~ltkA), Fr(~ltkB), Fr(~ek0) ]
-  --[ Member(~gid, 'alice', 'e0'),
-      Member(~gid, 'bob', 'e0') ]->
-  [ Out(<'group', ~gid>),
-    !Pk(~gid, 'alice', pk(~ltkA)),
-    !Pk(~gid, 'bob', pk(~ltkB)),
-    !Ltk(~gid, 'alice', ~ltkA),
-    !Ltk(~gid, 'bob', ~ltkB),
-    !EpochState(~gid, 'e0', <'alice', 'bob'>, ~ek0) ]
+  [ Fr(~gid), Fr(~k0), Fr(~lA), Fr(~lB), Fr(~lC), Fr(~hB) ]
+  --[ Member(~gid, 'e0', 'A'), Member(~gid, 'e0', 'B'), Member(~gid, 'e0', 'C'),
+      GroupCreated(~gid) ]->
+  [ Out(<'group', ~gid, pk(~lA), pk(~lB), pk(~lC), pk(~hB)>),
+    !Tree(~gid, 'e0', 'A', pk(~lA)),
+    !Tree(~gid, 'e0', 'B', pk(~lB)),
+    !Tree(~gid, 'e0', 'C', pk(~lC)),
+    !Ltk(~gid, 'A', ~lA), !Ltk(~gid, 'B', ~lB), !Ltk(~gid, 'C', ~lC),
+    !Hpke(~gid, 'B', ~hB),
+    !St(~gid, 'e0', 'A', ~k0), !St(~gid, 'e0', 'B', ~k0), !St(~gid, 'e0', 'C', ~k0) ]
 
-rule SendAppE0Alice:
-  [ !Ltk(gid, 'alice', ltk),
-    !EpochState(gid, 'e0', <'alice', 'bob'>, ek),
-    Fr(~payload) ]
-  --[ AppSent(gid, 'e0', 'alice', ~payload) ]->
-  [ Out(<'app', gid, 'e0', 'alice', senc(~payload, ek), sign(<'app', gid, 'e0', 'alice', senc(~payload, ek)>, ltk)>)  ]
+/* Honest send from any epoch state the member holds.  For the removed member
+   'C' this includes sending from its stale epoch-0 state after removal. */
+rule SendApp:
+  [ !St(gid, e, X, k), !Ltk(gid, X, l), Fr(~p) ]
+  --[ AppSent(gid, e, X, ~p) ]->
+  [ Out(<'app', gid, e, senc(<X, ~p, sign(<'app', gid, e, X, ~p>, l)>, k)>) ]
 
-rule SendAppE0Bob:
-  [ !Ltk(gid, 'bob', ltk),
-    !EpochState(gid, 'e0', <'alice', 'bob'>, ek),
-    Fr(~payload) ]
-  --[ AppSent(gid, 'e0', 'bob', ~payload) ]->
-  [ Out(<'app', gid, 'e0', 'bob', senc(~payload, ek), sign(<'app', gid, 'e0', 'bob', senc(~payload, ek)>, ltk)>)  ]
+/* A removed member that missed its removal labels a message for the new
+   epoch but can only use the keys it still has. */
+rule RemovedMemberSendsIntoNewEpoch:
+  [ !St(gid, 'e0', 'C', k0), !Ltk(gid, 'C', l), Fr(~p) ]
+  --[ StaleSend(gid, 'C', ~p) ]->
+  [ Out(<'app', gid, 'e1', senc(<'C', ~p, sign(<'app', gid, 'e1', 'C', ~p>, l)>, k0)>) ]
 
-rule SendAppE1Alice:
-  [ !Ltk(gid, 'alice', ltk),
-    !EpochState(gid, 'e1', <'alice'>, ek),
-    Fr(~payload) ]
-  --[ AppSent(gid, 'e1', 'alice', ~payload) ]->
-  [ Out(<'app', gid, 'e1', 'alice', senc(~payload, ek), sign(<'app', gid, 'e1', 'alice', senc(~payload, ek)>, ltk)>)  ]
-
-rule SendAppE1BobMutant:
-  [ !Ltk(gid, 'bob', ltk),
-    !EpochState(gid, 'e1', <'alice'>, ek),
-    Fr(~payload) ]
-  --[ AppSent(gid, 'e1', 'bob', ~payload) ]->
-  [ Out(<'app', gid, 'e1', 'bob', senc(~payload, ek), sign(<'app', gid, 'e1', 'bob', senc(~payload, ek)>, ltk)>) ]
-
+/* Receiver R holds epoch e; the sender's signature key comes from the tree of
+   epoch e, so the sender must be a member of that epoch. */
 rule ReceiveApp:
-  [ !Pk(gid, leaf, pk_leaf),
-    !EpochState(gid, epoch, members, ek),
-    In(<'app', gid, epoch, leaf, senc(payload, ek), sig>) ]
-  --[ Eq(verify(sig, <'app', gid, epoch, leaf, senc(payload, ek)>, pk_leaf), true),
-      AppReceived(gid, epoch, leaf, payload) ]->
+  [ !St(gid, e, R, k),
+    !Tree(gid, e, leaf, pkL),
+    In(<'app', gid, e, senc(<leaf, p, sig>, k)>) ]
+  --[ Eq(verify(sig, <'app', gid, e, leaf, p>, pkL), true),
+      AppReceived(gid, e, leaf, p) ]->
   [ ]
 
-rule RemoveBobAndAdvance:
-  [ !EpochState(gid, 'e0', <'alice', 'bob'>, ek0),
-    Fr(~ek1) ]
-  --[ MemberRemoved(gid, 'bob', 'e0'),
-      Member(gid, 'alice', 'e1') ]->
-  [ !EpochState(gid, 'e1', <'alice'>, ~ek1) ]
+rule AdminCommitsRemoveC:
+  let ct = aenc(<gid, ~cs>, pk(hB))
+      body = <'commit', gid, 'e0', 'remove', 'C', ct>
+      k1 = h(<'epoch', k0, ~cs>)
+  in
+  [ !St(gid, 'e0', 'A', k0), !Ltk(gid, 'A', lA), !Hpke(gid, 'B', hB),
+    !Tree(gid, 'e0', 'A', pkA), !Tree(gid, 'e0', 'B', pkB), !Tree(gid, 'e0', 'C', pkC), Fr(~cs) ]
+  --[ Once(<gid, 'commit-A'>),
+      Removed(gid, 'C', 'e1'),
+      Member(gid, 'e1', 'A'), Member(gid, 'e1', 'B') ]->
+  [ Out(<body, sign(body, lA)>),
+    !St(gid, 'e1', 'A', k1),
+    !Tree(gid, 'e1', 'A', pkA), !Tree(gid, 'e1', 'B', pkB), !Tree(gid, 'e1', 'C', pkC) ]
 
+rule MemberBProcessesCommit:
+  let ct = aenc(<gid, cs>, pk(hB))
+      body = <'commit', gid, 'e0', 'remove', 'C', ct>
+  in
+  [ !St(gid, 'e0', 'B', k0), !Hpke(gid, 'B', hB),
+    !Tree(gid, 'e0', 'A', pkA), !Tree(gid, 'e0', 'B', pkB),
+    In(<body, sig>) ]
+  --[ Eq(verify(sig, body, pkA), true),
+      Once(<gid, 'commit-B'>),
+      CommitAccepted(gid, 'B'),
+      Member(gid, 'e1', 'A'), Member(gid, 'e1', 'B') ]->
+  [ !St(gid, 'e1', 'B', h(<'epoch', k0, cs>)),
+    !Tree(gid, 'e1', 'A', pkA), !Tree(gid, 'e1', 'B', pkB) ]
+
+/* ---- compromise ---- */
+rule RevealLtk:
+  [ !Ltk(gid, X, l) ] --[ RevealLtk(gid, X) ]-> [ Out(l) ]
+
+rule RevealState:
+  [ !St(gid, e, X, k) ] --[ RevealState(gid, e, X) ]-> [ Out(k) ]
+
+rule RevealHpke:
+  [ !Hpke(gid, X, h) ] --[ RevealHpke(gid, X) ]-> [ Out(h) ]
+
+/* An accepted message names a member of the message's epoch, and was sent by
+   that member unless its leaf signing key was revealed. */
 lemma app_message_auth_to_current_member:
-  "All gid epoch leaf payload #i.
-     AppReceived(gid, epoch, leaf, payload) @i ==>
-       (Ex #j. AppSent(gid, epoch, leaf, payload) @j & j < i)
-       & (Ex #m. Member(gid, leaf, epoch) @m)"
+  "All gid e leaf p #i.
+     AppReceived(gid, e, leaf, p) @i ==>
+       (Ex #m. Member(gid, e, leaf) @m)
+       & ((Ex #j. AppSent(gid, e, leaf, p) @j & #j < #i)
+          | (Ex #r. RevealLtk(gid, leaf) @r & #r < #i))"
 
+/* A payload sent in epoch e is secret unless a state of epoch e was revealed,
+   or (for epoch 1) B's HPKE key or the admin's signing key was revealed.
+   Revealing the removed member's epoch-0 state and key does not expose
+   epoch-1 payloads. */
 lemma app_message_confidentiality:
-  "All gid epoch leaf payload #i.
-     AppSent(gid, epoch, leaf, payload) @i ==>
-       not (Ex #j. K(payload) @j)"
+  "All gid e leaf p #i.
+     AppSent(gid, e, leaf, p) @i ==>
+       not (Ex #k. K(p) @k)
+       | (Ex X #r. RevealState(gid, e, X) @r)
+       | (e = 'e1' & (Ex #r. RevealHpke(gid, 'B') @r))
+       | (e = 'e1' & (Ex #r. RevealLtk(gid, 'A') @r))"
 
+/* Even with every key revealed, no message is accepted as coming from the
+   removed member in the epoch after its removal. */
 lemma removed_member_cannot_authenticate:
-  "All gid payload #i.
-     AppReceived(gid, 'e1', 'bob', payload) @i ==> F"
+  "All gid p #i.
+     AppReceived(gid, 'e1', 'C', p) @i ==> F"
 
 lemma group_message_executable:
   exists-trace
-  "Ex gid leaf payload #i #j.
-     AppSent(gid, 'e0', leaf, payload) @i
-     & AppReceived(gid, 'e0', leaf, payload) @j
-     & i < j"
+  "Ex gid leaf p #i #j.
+     AppSent(gid, 'e0', leaf, p) @i
+     & AppReceived(gid, 'e0', leaf, p) @j
+     & #i < #j"
 
 lemma app_confidentiality_executable:
   exists-trace
-  "Ex gid epoch leaf payload #i #j.
-     AppSent(gid, epoch, leaf, payload) @i
-     & AppReceived(gid, epoch, leaf, payload) @j
-     & i < j"
+  "Ex gid p #i #j #c.
+     CommitAccepted(gid, 'B') @c
+     & AppSent(gid, 'e1', 'B', p) @i
+     & AppReceived(gid, 'e1', 'B', p) @j
+     & #i < #j
+     & not (Ex X e #r. RevealState(gid, e, X) @r)
+     & not (Ex X #r. RevealLtk(gid, X) @r)
+     & not (Ex X #r. RevealHpke(gid, X) @r)"
 
 lemma removal_transition_executable:
   exists-trace
-  "Ex gid payload #i #j #k.
-     MemberRemoved(gid, 'bob', 'e0') @i
-     & AppSent(gid, 'e1', 'alice', payload) @j
-     & AppReceived(gid, 'e1', 'alice', payload) @k
-     & i < j & j < k"
+  "Ex gid p #i #j #k #c.
+     Removed(gid, 'C', 'e1') @i
+     & CommitAccepted(gid, 'B') @c
+     & AppSent(gid, 'e1', 'A', p) @j
+     & AppReceived(gid, 'e1', 'A', p) @k
+     & #i < #j & #j < #k"
+
+lemma removed_member_compromise_executable:
+  exists-trace
+  "Ex gid p q #r1 #r2 #s #i #j.
+     RevealState(gid, 'e0', 'C') @r1
+     & RevealLtk(gid, 'C') @r2
+     & StaleSend(gid, 'C', q) @s
+     & AppSent(gid, 'e1', 'A', p) @i
+     & AppReceived(gid, 'e1', 'A', p) @j
+     & #i < #j"
 
 end

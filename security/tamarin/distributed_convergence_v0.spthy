@@ -1,3 +1,4 @@
+/* SUPERSEDED (2027-01-01, C7 remediation). Not registered in spec/tamarin.yaml and not active assurance. This theory has no network adversary (zero In/Out rules); it is a closed-scenario rule-composition check of convergence policy, which the Quint convergence models now own. Kept for history; see security/security-report.md. */
 /*
   Marmot distributed convergence, v0 (closed-fixture rule-composition model).
 

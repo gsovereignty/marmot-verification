@@ -56,7 +56,7 @@ models:
     property_module: properties/agents_properties.qnt
     strategy: batch
     max_steps: 2
-    timeout_ms: 120000
+    timeout_ms: 900000
     heap_mb: 4000
     constants: {}
     bound_rationale: >-
@@ -80,7 +80,7 @@ models:
     property_module: properties/app_witness_properties.qnt
     strategy: batch
     max_steps: 2
-    timeout_ms: 120000
+    timeout_ms: 900000
     heap_mb: 4000
     constants:
       MaxWitnessOverrideDepth: 1
@@ -96,7 +96,7 @@ models:
     property_module: properties/authz_properties.qnt
     strategy: batch
     max_steps: 1
-    timeout_ms: 120000
+    timeout_ms: 900000
     heap_mb: 12000
     constants:
       Accounts: 4
@@ -122,7 +122,7 @@ models:
     property_module: properties/components_properties.qnt
     strategy: batch
     max_steps: 2
-    timeout_ms: 120000
+    timeout_ms: 900000
     heap_mb: 4000
     constants:
       AllComponents: 4
@@ -135,7 +135,7 @@ models:
     property_module: properties/convergence_properties.qnt
     strategy: per_property
     max_steps: 1
-    timeout_ms: 180000
+    timeout_ms: 900000
     heap_mb: 8000
     constants:
       MaxRewind: 5
@@ -162,15 +162,19 @@ models:
   durability:
     model: protocol/durability.qnt
     property_module: properties/durability_properties.qnt
-    strategy: batch
-    max_steps: 1
-    timeout_ms: 120000
+    strategy: per_property
+    max_steps: 8
+    timeout_ms: 900000
     heap_mb: 12000
     constants: {}
     bound_rationale: >-
-      Apalache bounded symbolic search up to 1 symbolic step over the declared constants; at 2
-      steps this model exceeded the per-model time budget during Phase 4 sizing, so the
-      smaller bound is recorded honestly. Bounded evidence, not an unbounded proof.
+      Apalache bounded symbolic search up to 8 symbolic steps of the crash/restart state
+      machine. Eight steps is the length of the longest non-vacuity scenario (prepare, persist
+      obligation, mark attempt, publish, acknowledge, apply, crash, restart; and admit, freeze,
+      tip write, disposition write, emit, crash, restart, re-emit), so every crash-restart-recover
+      cycle the properties speak about is inside the bound. Checked one property at a time; the
+      21-invariant batch did not finish in 30 minutes at this depth. Bounded evidence, not an
+      unbounded proof.
   encrypted_media:
     model: protocol/encrypted_media.qnt
     property_module: properties/encrypted_media_properties.qnt
@@ -212,7 +216,7 @@ models:
     property_module: properties/group_setup_properties.qnt
     strategy: batch
     max_steps: 2
-    timeout_ms: 120000
+    timeout_ms: 900000
     heap_mb: 4000
     constants:
       CipherSuites: 3
@@ -226,7 +230,7 @@ models:
     property_module: properties/group_state_properties.qnt
     strategy: batch
     max_steps: 2
-    timeout_ms: 120000
+    timeout_ms: 900000
     heap_mb: 4000
     constants:
       lifecycle_states: 7
@@ -254,38 +258,56 @@ models:
     model: protocol/inbound.qnt
     property_module: properties/inbound_properties.qnt
     strategy: batch
-    max_steps: 2
-    timeout_ms: 120000
+    max_steps: 3
+    timeout_ms: 1800000
     heap_mb: 4000
     constants:
       MaxRewind: 5
+      AppPayloadPastEpochLimit: 5
+      MaxId: 3
+      InitTip: 6
+      InitAnchor: 3
     bound_rationale: >-
-      Apalache bounded symbolic search checks every initialization and step execution up to 2
-      symbolic steps over the declared constants; deeper bounds exceeded the per-model time
-      budget during Phase 4 sizing. Bounded evidence, not an unbounded proof.
+      Apalache bounded symbolic search checks every initialization and step execution of the
+      inbound state machine up to 3 symbolic steps over the declared constants. Every registered
+      non-vacuity predicate is reachable within 3 steps (delivery, redelivery, parent arrival,
+      tip advance, retained-state loss, branch selection). At 4 steps the 13-invariant batch was
+      stopped unfinished after more than 35 minutes on a heavily loaded shared machine, so 4 is
+      untested rather than known infeasible. Bounded evidence, not an unbounded proof.
   keypackages:
     model: protocol/keypackages.qnt
     property_module: properties/keypackages_properties.qnt
-    strategy: batch
-    max_steps: 0
-    timeout_ms: 120000
+    strategy: per_property
+    max_steps: 4
+    timeout_ms: 900000
     heap_mb: 12000
     constants:
       classical: 1
       pq: 32
+      Devices: 3
+      Groups: 2
+      MaxKp: 5
+      MaxCommits: 3
+      SelectLimit: 2
+      MaxLifetime: 7261200
+      PublishTarget: 2595600
+      FreshWindow: 2592000
+      ReplacementGrace: 86400
     bound_rationale: >-
-      Apalache checks the registered invariants over all symbolic initial states at max_steps
-      0. Even one transition step exhausted the time budget in Phase 4 sizing (a grouped
-      1-step run exceeded 300 s; a single predicate at 1 step was still exploring after 100 s)
-      and TLC depth 1 exceeded 3 minutes with more than 2 million states still queued.
-      max_steps 0 is the largest bound that completes within budget and is recorded honestly;
-      it does not explore transitions. Bounded evidence, not an unbounded proof.
+      State-machine model. Apalache checks each registered invariant over every execution of up
+      to 4 steps from every initial state (any retention preference and capability set per
+      device), and checks that every non-vacuity predicate is reachable within the same 4
+      steps. At 5 steps P_KP_SELECT_FALLBACK_01 did not finish in 13 minutes and at 6 steps not
+      in 15 minutes on a heavily loaded machine, so 4 is the largest depth known to finish.
+      Four steps do not reach a second inviter reusing a consumed KeyPackage or a last-resort
+      KeyPackage consumed twice; those schedules are covered by simulation and witness runs
+      only. Bounded evidence, not an unbounded proof.
   lifecycle:
     model: protocol/lifecycle.qnt
     property_module: properties/lifecycle_properties.qnt
     strategy: batch
     max_steps: 2
-    timeout_ms: 120000
+    timeout_ms: 900000
     heap_mb: 4000
     constants:
       lifecycle_states: 7
@@ -297,14 +319,22 @@ models:
     model: protocol/member_departure.qnt
     property_module: properties/member_departure_properties.qnt
     strategy: batch
-    max_steps: 1
-    timeout_ms: 120000
+    max_steps: 5
+    timeout_ms: 5400000
     heap_mb: 12000
     constants: {}
     bound_rationale: >-
-      Apalache bounded symbolic search up to 1 symbolic step over the declared constants; at 2
-      steps this model exceeded the per-model time budget during Phase 4 sizing, so the
-      smaller bound is recorded honestly. Bounded evidence, not an unbounded proof.
+      Apalache bounded symbolic search up to 5 steps of the member-departure state machine
+      (21 actions per step, five leaves, at most six accepted Commits). Five steps is the
+      shortest depth at which every non-vacuity predicate is reachable: a second SelfRemove
+      for a later source epoch (leave, Commit, accept, sync, publish) and a lowest-digest
+      choice between two retained alternatives (two proposals, two deliveries, Commit) both
+      need exactly five. The 17 properties together took about 25 seconds at 3 steps and
+      about 38 minutes at 5 steps on a loaded machine; 6 steps was not attempted, as the
+      cost grows by well over an order of magnitude per step at this depth. Behaviour that
+      needs more than five steps (for example remove, re-add, Welcome and a later second
+      removal) is covered only by the 20-step random simulation, not by this search.
+      Bounded evidence, not an unbounded proof.
   nostr_routing:
     model: protocol/nostr_routing.qnt
     property_module: properties/nostr_routing_properties.qnt
@@ -321,14 +351,18 @@ models:
     model: protocol/nostr_transport_delivery.qnt
     property_module: properties/nostr_transport_delivery_properties.qnt
     strategy: batch
-    max_steps: 2
-    timeout_ms: 120000
+    max_steps: 7
+    timeout_ms: 3600000
     heap_mb: 4000
     constants: {}
     bound_rationale: >-
-      Apalache bounded symbolic search checks every initialization and step execution up to 2
-      symbolic steps over the declared empty constants; deeper bounds exceeded the per-model
-      time budget during Phase 4 sizing. Bounded evidence, not an unbounded proof.
+      Apalache bounded symbolic search checks every initialization and step execution up to 7
+      symbolic steps. The initial state is nondeterministic (routing list, local policy, what
+      each relay holds for the invitee account, both Welcome policies). 7 steps is the length
+      of the shortest run that reaches the deepest non-vacuity predicate (fanout ended after an
+      early acknowledgement and a restart); every non-vacuity predicate is reached within it.
+      The 19-invariant batch at 7 steps took 1419 s on a shared machine; 8 steps was not
+      attempted. Bounded evidence, not an unbounded proof.
   nostr_transport_envelope:
     model: protocol/nostr_transport_envelope.qnt
     property_module: properties/nostr_transport_envelope_properties.qnt
@@ -346,7 +380,7 @@ models:
     property_module: properties/payload_properties.qnt
     strategy: batch
     max_steps: 2
-    timeout_ms: 120000
+    timeout_ms: 900000
     heap_mb: 4000
     constants: {}
     bound_rationale: >-
@@ -358,7 +392,7 @@ models:
     property_module: properties/publication.qnt
     strategy: batch
     max_steps: 2
-    timeout_ms: 120000
+    timeout_ms: 900000
     heap_mb: 4000
     constants: {}
     bound_rationale: >-
@@ -370,7 +404,7 @@ models:
     property_module: properties/reinit_properties.qnt
     strategy: batch
     max_steps: 2
-    timeout_ms: 120000
+    timeout_ms: 900000
     heap_mb: 4000
     constants:
       MaxOfferLifetime: 7261200
@@ -385,7 +419,7 @@ models:
     property_module: properties/retained_properties.qnt
     strategy: batch
     max_steps: 2
-    timeout_ms: 120000
+    timeout_ms: 900000
     heap_mb: 4000
     constants:
       MaxRewind: 5
@@ -398,15 +432,22 @@ models:
     model: protocol/welcome.qnt
     property_module: properties/welcome_properties.qnt
     strategy: batch
-    max_steps: 2
-    timeout_ms: 120000
+    max_steps: 5
+    timeout_ms: 900000
     heap_mb: 4000
     constants:
-      MaxEntries: 2
+      MaxDeliveries: 4
+      MaxCommits: 2
+      MaxCrashes: 1
+      LocalKps: 2
+      GroupIds: 2
     bound_rationale: >-
-      Apalache bounded symbolic search checks every initialization and step execution up to 2
-      symbolic steps over the declared constants; deeper bounds exceeded the per-model time
-      budget during Phase 4 sizing. Bounded evidence, not an unbounded proof.
+      Apalache bounded symbolic search over the Welcome state machine checks every execution of
+      up to 5 steps from both initial states (with and without a group already retained). Every
+      non-vacuity predicate is reachable within 5 steps: the deepest are a full join followed by
+      steps 11-12 and a Welcome-level refusal followed by a re-wrapped delivery. Depth 5 with all
+      22 invariants finished in about 260 s on a loaded host; depth 6 did not finish in 900 s and
+      depth 7 did not finish in 1500 s. Bounded evidence, not an unbounded proof.
 findings:
   P-CONV-DEPTH-01:
     model: convergence

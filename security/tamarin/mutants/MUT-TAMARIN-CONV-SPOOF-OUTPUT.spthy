@@ -1,3 +1,4 @@
+/* SUPERSEDED (2027-01-01, C7 remediation). Legacy mutant of a theory that is no longer registered in spec/tamarin.yaml; not run by the mutation controls and not active assurance. Kept for history. */
 /*
   Marmot distributed convergence, v0 (closed-fixture rule-composition model).
 

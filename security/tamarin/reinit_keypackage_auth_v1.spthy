@@ -1,3 +1,4 @@
+/* SUPERSEDED (2027-01-01, C7 remediation). Not registered in spec/tamarin.yaml and not active assurance. Its creator-binding and signature-check content is now modelled, with compromise rules, executability lemmas and realistic mutants, in security/tamarin/reinit_psk_v1.spthy (T-REINIT-BIND, T-REINIT-ADMIN, T-REINIT-LEAF) and KeyPackage authentication in welcome_keypackage_v1.spthy (T-WELCOME-KP-AUTH). Ciphersuite downgrade is Quint-side. Kept for history; see security/security-report.md. */
 /*
   Expanded symbolic ReInit / KeyPackage authentication model (draft boundary).
   This theory is draft-scoped: it checks creator binding, KeyPackage publication

@@ -8,7 +8,7 @@ Review status: **UNREVIEWED**. No mapping in this packet is marked
 not yet been made. This packet is generated from the registries and does
 not itself constitute sign-off.
 
-Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
+Obligation summary: total 62; out-of-scope: 1, tested: 1, uncovered: 4, verified: 56.
 
 ## Obligations
 
@@ -20,10 +20,16 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 | `protocol-core/convergence.md#applying-the-selected-branch@L384-L385/1` | MUST | Before exposing any result of that replay, it MUST compute the selected branch's canonical state, dispositions, protocol gates or terminal conditions, and application effects. (`protocol-core/convergence.md` L384-L385) | verified | P-CONV-APPLY-01 |  |
 | `protocol-core/convergence.md#applying-the-selected-branch@L386-L387/2` | MUST NOT | Interrupted application follows [durability.md](./durability.md) ("Observer-atomic transitions") and MUST NOT expose a partially applied branch. (`protocol-core/convergence.md` L386-L387) | verified | P-CONV-APPLY-01 |  |
 | `protocol-core/convergence.md#applying-the-selected-branch@L405-L406/3` | MAY | Applying the selected branch also produces application-visible state notifications for changes the application MAY need to render or act on. (`protocol-core/convergence.md` L405-L406) | verified | P-CONV-NOTIFY-01 |  |
-| `protocol-core/convergence.md#applying-the-selected-branch@L429-L432/4` | MUST | When branch selection supersedes a commit the client previously applied — including the client's own published and confirmed commit — the client MUST emit a group-state-change invalidation naming the superseded commit, and every state notification attributed to that commit is withdrawn: the application treats the changes it announced as not having happened. (`protocol-core/convergence.md` L429-L432) | verified | P-CONV-NOTIFY-01 |  |
-| `protocol-core/convergence.md#applying-the-selected-branch@L437-L439/5` | MUST NOT | Once convergence is settled, the state notifications still in effect are exactly those derivable from the accepted commits on the selected branch, and a group-state change that lost branch selection MUST NOT remain visible to the application as a completed change. (`protocol-core/convergence.md` L437-L439) | verified | P-CONV-SETTLED-VIEW-01 |  |
+| `protocol-core/convergence.md#applying-the-selected-branch@L429-L432/4` | MUST | When branch selection supersedes a commit the client previously applied — including the client's own published and confirmed commit — the client MUST emit a group-state-change invalidation naming the superseded commit, and every state notification attributed to that commit is withdrawn: the application treats the changes it announced as not having happened. (`protocol-core/convergence.md` L429-L432) | verified | P-CONV-NOTIFY-01, P-INB-INVALIDATION-01 |  |
+| `protocol-core/convergence.md#applying-the-selected-branch@L437-L439/5` | MUST NOT | Once convergence is settled, the state notifications still in effect are exactly those derivable from the accepted commits on the selected branch, and a group-state change that lost branch selection MUST NOT remain visible to the application as a completed change. (`protocol-core/convergence.md` L437-L439) | verified | P-CONV-SETTLED-VIEW-01, P-INB-INVALIDATION-01 |  |
 | `protocol-core/convergence.md#applying-the-selected-branch@L441-L442/6` | MUST | If required retained state is unavailable, the client MUST report the missing retained anchor and MUST NOT mutate canonical group state. (`protocol-core/convergence.md` L441-L442) | verified | P-RET-ANCHOR-01 |  |
 | `protocol-core/convergence.md#applying-the-selected-branch@L441-L442/6.2` | MUST NOT | If required retained state is unavailable, the client MUST report the missing retained anchor and MUST NOT mutate canonical group state. (`protocol-core/convergence.md` L441-L442) | verified | P-RET-ANCHOR-01 |  |
+| `protocol-core/convergence.md#branch-selection@L334-L334/3` | STRUCTURAL | Higher `effective_commit_depth`. (`protocol-core/convergence.md` L334-L334) | verified | P-CONV-WITNESS-01, P-CONV-ORDER-01 |  |
+| `protocol-core/convergence.md#branch-selection@L335-L335/4` | STRUCTURAL | Witness quorum beats no quorum. (`protocol-core/convergence.md` L335-L335) | verified | P-CONV-WITNESS-01, P-CONV-ORDER-01 |  |
+| `protocol-core/convergence.md#branch-selection@L336-L336/5` | STRUCTURAL | Higher `app_witness_score`. (`protocol-core/convergence.md` L336-L336) | verified | P-CONV-WITNESS-01, P-CONV-ORDER-01 |  |
+| `protocol-core/convergence.md#branch-selection@L337-L337/6` | STRUCTURAL | Lower `tip_priority` (`privileged` before `ordinary`). (`protocol-core/convergence.md` L337-L337) | verified | P-CONV-WITNESS-01, P-CONV-ORDER-01 |  |
+| `protocol-core/convergence.md#branch-selection@L338-L338/7` | STRUCTURAL | Lower `tip_committer`. (`protocol-core/convergence.md` L338-L338) | verified | P-CONV-WITNESS-01, P-CONV-ORDER-01 |  |
+| `protocol-core/convergence.md#branch-selection@L339-L339/8` | STRUCTURAL | Lower `tip_digest`. (`protocol-core/convergence.md` L339-L339) | verified | P-CONV-WITNESS-01, P-CONV-ORDER-01 |  |
 | `protocol-core/convergence.md#branch-selection@L348-L349/1` | MUST | Every value in this comparison MUST come from MLS-valid bytes, retained state, decrypted app payloads, or the pinned convergence policy. (`protocol-core/convergence.md` L348-L349) | verified | P-CONV-COMPARE-01 |  |
 | `protocol-core/convergence.md#branch-selection@L351-L352/2` | MUST NOT | Transport arrival order, transport timestamps, outer transport event ids, and local receive order MUST NOT participate in branch selection. (`protocol-core/convergence.md` L351-L352) | verified | P-CONV-ORDER-01 |  |
 | `protocol-core/convergence.md#candidate-branches@L196-L197/5` | DECLARATIVE | Failure against a retained state whose MLS authentication does not match is not an authorization failure and cannot reject the Commit. (`protocol-core/convergence.md` L196-L197) | verified | P-CONV-CANDIDATE-01 |  |
@@ -33,6 +39,8 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 | `protocol-core/convergence.md#candidate-branches@L231-L231/4` | MUST NOT | A client MUST NOT trust transport-provided parent metadata when building a branch. (`protocol-core/convergence.md` L231-L231) | verified | P-CONV-CANDIDATE-01 |  |
 | `protocol-core/convergence.md#convergence-policy@L100-L101/11` | MUST NOT | It MUST NOT restart either timer, resnapshot `pass_base_epoch`, or briefly apply the formerly linear edge as canonical state. (`protocol-core/convergence.md` L100-L101) | verified | P-CONV-ADMIT-01 |  |
 | `protocol-core/convergence.md#convergence-policy@L108-L108/12` | MUST NOT | The absolute pass deadline starts when the pass starts and MUST NOT restart. (`protocol-core/convergence.md` L108-L108) | verified | P-CONV-SETTLE-01 |  |
+| `protocol-core/convergence.md#convergence-policy@L110-L110/31` | STRUCTURAL | `settlement_quiescence_ms` elapsing without selection-relevant input; or (`protocol-core/convergence.md` L110-L110) | uncovered |  |  |
+| `protocol-core/convergence.md#convergence-policy@L111-L111/32` | STRUCTURAL | `max_convergence_pass_ms` elapsing. (`protocol-core/convergence.md` L111-L111) | uncovered |  |  |
 | `protocol-core/convergence.md#convergence-policy@L115-L116/13` | MUST NOT | This `Resolving` phase MUST NOT wait for a fetch, admit newly retained input, or restart either collection timer. (`protocol-core/convergence.md` L115-L116) | verified | P-CONV-RESOLVE-01 |  |
 | `protocol-core/convergence.md#convergence-policy@L119-L120/14` | MUST NOT | Fixed-point resolution is not subject to a protocol wall-clock deadline: device speed MUST NOT make clients resolve the same frozen batch differently. (`protocol-core/convergence.md` L119-L120) | verified | P-CONV-AGREE-01 |  |
 | `protocol-core/convergence.md#convergence-policy@L120-L121/15` | MAY | An implementation MAY yield and resume the work locally, but it MUST complete deterministic resolution of that immutable batch before starting another pass. (`protocol-core/convergence.md` L120-L121) | verified | P-CONV-RESOLVE-01 |  |
@@ -52,6 +60,13 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 | `protocol-core/convergence.md#convergence-policy@L56-L57/5` | MUST NOT | This deadline is measured from the start of collection and MUST NOT be extended by later input. (`protocol-core/convergence.md` L56-L57) | verified | P-CONV-SETTLE-01 |  |
 | `protocol-core/convergence.md#convergence-policy@L60-L60/6` | MUST | - `witness_quorum_epochs`: the number of branch epochs that MUST meet sender quorum. (`protocol-core/convergence.md` L60-L60) | verified | P-WIT-QUORUM-01 |  |
 | `protocol-core/convergence.md#convergence-policy@L61-L61/7` | MAY | - `max_witness_override_depth`: the maximum commit-depth boost a branch MAY receive from witness quorum. (`protocol-core/convergence.md` L61-L61) | verified | P-CONV-WITNESS-01 |  |
+| `protocol-core/convergence.md#convergence-policy@L67-L67/24` | STRUCTURAL | \| `max_rewind_commits`                \| `5`     \| (`protocol-core/convergence.md` L67-L67) | verified | P-INB-STALE-01, P-RET-ANCHOR-01 |  |
+| `protocol-core/convergence.md#convergence-policy@L68-L68/25` | STRUCTURAL | \| `app_payload_past_epoch_limit`      \| `5`     \| (`protocol-core/convergence.md` L68-L68) | verified | P-RET-APPWIN-01 |  |
+| `protocol-core/convergence.md#convergence-policy@L69-L69/26` | STRUCTURAL | \| `settlement_quiescence_ms`          \| `1000`  \| (`protocol-core/convergence.md` L69-L69) | uncovered |  |  |
+| `protocol-core/convergence.md#convergence-policy@L70-L70/27` | STRUCTURAL | \| `max_convergence_pass_ms`           \| `5000`  \| (`protocol-core/convergence.md` L70-L70) | uncovered |  |  |
+| `protocol-core/convergence.md#convergence-policy@L71-L71/28` | STRUCTURAL | \| `witness_quorum_senders_per_epoch`  \| `2`     \| (`protocol-core/convergence.md` L71-L71) | verified | P-WIT-QUORUM-01 |  |
+| `protocol-core/convergence.md#convergence-policy@L72-L72/29` | STRUCTURAL | \| `witness_quorum_epochs`             \| `1`     \| (`protocol-core/convergence.md` L72-L72) | verified | P-WIT-QUORUM-01 |  |
+| `protocol-core/convergence.md#convergence-policy@L73-L73/30` | STRUCTURAL | \| `max_witness_override_depth`        \| `1`     \| (`protocol-core/convergence.md` L73-L73) | verified | P-WIT-QUORUM-01 |  |
 | `protocol-core/convergence.md#convergence-policy@L77-L77/8` | MUST NOT | `max_witness_override_depth` MUST NOT exceed `max_rewind_commits`. (`protocol-core/convergence.md` L77-L77) | verified | P-CONV-POLICY-01 |  |
 | `protocol-core/convergence.md#convergence-policy@L79-L80/9` | MUST | The version-1 values satisfy this bound, and any future policy component MUST satisfy it. (`protocol-core/convergence.md` L79-L80) | verified | P-CONV-POLICY-01 |  |
 | `protocol-core/convergence.md#convergence-policy@L92-L93/10` | MUST NOT | While the lifecycle is `PendingPublish` or `Merging`, inbound input is retained but the scheduler MUST NOT admit it into a new pass. (`protocol-core/convergence.md` L92-L93) | verified | P-CONV-ADMIT-01 |  |
@@ -193,6 +208,12 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 - Expected falsification / finding: The selected chain is ineligible or is outranked by another eligible candidate.
 - Bounds/abstraction: `{"constants":{"MaxRewind":5,"clients":2},"soundness_note":"Bounded simulation; the non-vacuity predicate requires a pass with at least three candidates in which the canonical suffix lost."}`
 - Cited sentences (owning obligations, side by side):
+  - `protocol-core/convergence.md#branch-selection@L334-L334/3` (protocol-core/convergence.md L334-L334, disposition `verified`, status `normative`): "Higher `effective_commit_depth`."
+  - `protocol-core/convergence.md#branch-selection@L335-L335/4` (protocol-core/convergence.md L335-L335, disposition `verified`, status `normative`): "Witness quorum beats no quorum."
+  - `protocol-core/convergence.md#branch-selection@L336-L336/5` (protocol-core/convergence.md L336-L336, disposition `verified`, status `normative`): "Higher `app_witness_score`."
+  - `protocol-core/convergence.md#branch-selection@L337-L337/6` (protocol-core/convergence.md L337-L337, disposition `verified`, status `normative`): "Lower `tip_priority` (`privileged` before `ordinary`)."
+  - `protocol-core/convergence.md#branch-selection@L338-L338/7` (protocol-core/convergence.md L338-L338, disposition `verified`, status `normative`): "Lower `tip_committer`."
+  - `protocol-core/convergence.md#branch-selection@L339-L339/8` (protocol-core/convergence.md L339-L339, disposition `verified`, status `normative`): "Lower `tip_digest`."
   - `protocol-core/convergence.md#branch-selection@L351-L352/2` (protocol-core/convergence.md L351-L352, disposition `verified`, status `normative`): "Transport arrival order, transport timestamps, outer transport event ids, and local receive order MUST NOT participate in branch selection."
   - `protocol-core/convergence.md#convergence-policy@L136-L137/18` (protocol-core/convergence.md L136-L137, disposition `verified`, status `normative`): "Input arrival time, cutoff time, and pass membership MUST NOT enter candidate validity or the branch score."
 
@@ -300,6 +321,12 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 - Bounds/abstraction: `{"constants":{"MaxWitnessOverrideDepth":1,"WitnessQuorumEpochs":1,"WitnessQuorumSendersPerEpoch":2,"branchDepthBound":4},"soundness_note":"Bounded generated branches and witnesses; raw depth is derived from fork and tip epochs. Tip committer and tip digest are abstract integers standing for the byte-wise orders. Eligibility is an input owned by the convergence model."}`
 - Cited sentences (owning obligations, side by side):
   - `protocol-core/convergence.md#app-payload-witnesses@L327-L328/3` (protocol-core/convergence.md L327-L328, disposition `verified`, status `normative`): "App payload traffic MUST NOT let a branch beat an arbitrarily longer valid commit branch."
+  - `protocol-core/convergence.md#branch-selection@L334-L334/3` (protocol-core/convergence.md L334-L334, disposition `verified`, status `normative`): "Higher `effective_commit_depth`."
+  - `protocol-core/convergence.md#branch-selection@L335-L335/4` (protocol-core/convergence.md L335-L335, disposition `verified`, status `normative`): "Witness quorum beats no quorum."
+  - `protocol-core/convergence.md#branch-selection@L336-L336/5` (protocol-core/convergence.md L336-L336, disposition `verified`, status `normative`): "Higher `app_witness_score`."
+  - `protocol-core/convergence.md#branch-selection@L337-L337/6` (protocol-core/convergence.md L337-L337, disposition `verified`, status `normative`): "Lower `tip_priority` (`privileged` before `ordinary`)."
+  - `protocol-core/convergence.md#branch-selection@L338-L338/7` (protocol-core/convergence.md L338-L338, disposition `verified`, status `normative`): "Lower `tip_committer`."
+  - `protocol-core/convergence.md#branch-selection@L339-L339/8` (protocol-core/convergence.md L339-L339, disposition `verified`, status `normative`): "Lower `tip_digest`."
   - `protocol-core/convergence.md#convergence-policy@L61-L61/7` (protocol-core/convergence.md L61-L61, disposition `verified`, status `normative`): "- `max_witness_override_depth`: the maximum commit-depth boost a branch MAY receive from witness quorum."
 
 ### P-INB-AUTH-01 — Signature and authorization failures after parent authentication are terminal
@@ -309,9 +336,36 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 - Model: `protocol/inbound.qnt`; property module: `properties/inbound_properties.qnt`; predicate: `P_INB_AUTH_01`.
 - Formal statement: Signature and authorization failures are terminal pre-convergence rejections (invalid_signature, authorization_failed) with no convergence disposition, issued only after the candidate parent is authenticated; accepted input passed both checks.
 - Expected falsification / finding: An authorization failure after parent authentication is deferred or accepted, or is inferred while the parent is absent.
-- Bounds/abstraction: `{"constants":{"anchor":1,"tip_epoch":6},"soundness_note":"Bounded per-message classification model."}`
+- Bounds/abstraction: `{"constants":{"MaxId":3,"anchor":3,"tip_epoch":6},"soundness_note":"State machine for one receiving client with nondeterministic delivery order, redelivery, parent arrival (authenticating or not), tip advances elsewhere, retained-state loss and at most one branch selection, over at most 3 message ids (anchor 3, tip 6, max_rewind_commits 5). Sender-signature and authorization results are per-message facts; bounded symbolic search and bounded simulation only."}`
 - Cited sentences (owning obligations, side by side):
   - `protocol-core/convergence.md#candidate-branches@L209-L210/2` (protocol-core/convergence.md L209-L210, disposition `verified`, status `normative`): "An implementation MUST NOT infer terminal authorization failure merely from the current absence of that parent."
+
+### P-INB-INVALIDATION-01 — Superseding a previously applied commit invalidates its notification
+
+- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
+- Model: `protocol/inbound.qnt`; property module: `properties/inbound_properties.qnt`; predicate: `P_INB_INVALIDATION_01`.
+- Formal statement: When convergence supersedes a commit the client previously applied, the client emits a group-state-change invalidation naming the superseded commit and withdraws state notifications attributed to that commit, so no contradictory group-state change remains visible (protocol-core/inbound-processing.md L136-L139).
+- Expected falsification / finding: A previously applied Commit that is no longer on the canonical chain is not named in an invalidation, still has a notification in effect, or is still accepted; or the notifications in effect differ from the canonical Commits.
+- Bounds/abstraction: `{"constants":{"MaxId":3,"anchor":3,"tip_epoch":6},"soundness_note":"State machine for one receiving client with nondeterministic delivery order, redelivery, parent arrival, tip advances elsewhere, retained-state loss and at most one branch selection, over at most 3 message ids (anchor 3, tip 6, max_rewind_commits 5). The competing branch is the set of retained valid fork candidates and the environment decides that it wins; branch scoring and chain contiguity are left to protocol/convergence.qnt. Bounded symbolic search and bounded simulation only."}`
+- Cited sentences (owning obligations, side by side):
+  - `protocol-core/convergence.md#applying-the-selected-branch@L429-L432/4` (protocol-core/convergence.md L429-L432, disposition `verified`, status `normative`): "When branch selection supersedes a commit the client previously applied — including the client's own published and confirmed commit — the client MUST emit a group-state-change invalidation naming the superseded commit, and every state notification attributed to that commit is withdrawn: the application treats the changes it announced as not having happened."
+  - `protocol-core/convergence.md#applying-the-selected-branch@L437-L439/5` (protocol-core/convergence.md L437-L439, disposition `verified`, status `normative`): "Once convergence is settled, the state notifications still in effect are exactly those derivable from the accepted commits on the selected branch, and a group-state change that lost branch selection MUST NOT remain visible to the application as a completed change."
+  - `protocol-core/inbound-processing.md#application-visible-output@L136-L139/1` (protocol-core/inbound-processing.md L136-L139, disposition `verified`, status `normative`): "When convergence supersedes a commit the client previously applied, the client MUST emit a group-state-change invalidation naming the superseded commit, and state notifications attributed to that commit are withdrawn from application output (see [convergence.md](./convergence.md), "Applying the selected branch"), so the application never keeps rendering a group-state change that the canonical state contradicts."
+
+### P-INB-STALE-01 — Input older than retained anchor is stale and never mutates canonical state
+
+- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
+- Model: `protocol/inbound.qnt`; property module: `properties/inbound_properties.qnt`; predicate: `P_INB_STALE_01`.
+- Formal statement: A Commit older than the retained anchor is stale (BeyondAnchor) even when it is inside the rollback horizon; every stale input is older than the anchor, older than the rollback horizon or app-payload window, or on a permanently ineligible losing branch; stale is permanent, stale input is never canonical and has no application output, and processing inbound input moves the canonical tip only by applying exactly one accepted Commit whose source epoch was the tip (protocol-core/retained-history.md L53-L54; protocol-core/inbound-processing.md L96-L109).
+- Expected falsification / finding: A Commit below the retained anchor is deferred, a fork candidate or applied instead of stale, a stale input later changes disposition, or the canonical tip moves while processing input that was not applied.
+- Bounds/abstraction: `{"constants":{"MaxId":3,"anchor":3,"tip_epoch":6},"soundness_note":"State machine for one receiving client with nondeterministic delivery order, redelivery, parent arrival, tip advances elsewhere, retained-state loss and at most one branch selection, over at most 3 message ids. The retained anchor (3) is closer to the tip (6) than max_rewind_commits (5), so the anchor rule and the horizon rule differ; the anchor does not move. Bounded symbolic search and bounded simulation only."}`
+- Cited sentences (owning obligations, side by side):
+  - `protocol-core/convergence.md#convergence-policy@L67-L67/24` (protocol-core/convergence.md L67-L67, disposition `verified`, status `normative`): "\| `max_rewind_commits`                \| `5`     \|"
+  - `protocol-core/inbound-processing.md#stale-input@L109-L109/2` (protocol-core/inbound-processing.md L109-L109, disposition `verified`, status `normative`): "Stale input MUST NOT mutate canonical group state."
+  - `protocol-core/inbound-processing.md#stale-input@L96-L96/1` (protocol-core/inbound-processing.md L96-L96, disposition `verified`, status `normative`): "Input that cannot affect the group MUST receive a stale disposition."
+  - `protocol-core/retained-history.md#late-commits@L53-L54/2` (protocol-core/retained-history.md L53-L54, disposition `verified`, status `normative`): "- If the source epoch is older than the retained anchor, the commit MUST receive a stale disposition, reported as `BeyondAnchor`."
 
 ### P-LIFE-RECOVER-01 — Recovering is entered and left only as group-state.md allows
 
@@ -335,6 +389,7 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 - Cited sentences (owning obligations, side by side):
   - `protocol-core/convergence.md#applying-the-selected-branch@L441-L442/6` (protocol-core/convergence.md L441-L442, disposition `verified`, status `normative`): "If required retained state is unavailable, the client MUST report the missing retained anchor and MUST NOT mutate canonical group state."
   - `protocol-core/convergence.md#applying-the-selected-branch@L441-L442/6.2` (protocol-core/convergence.md L441-L442, disposition `verified`, status `normative`): "If required retained state is unavailable, the client MUST report the missing retained anchor and MUST NOT mutate canonical group state."
+  - `protocol-core/convergence.md#convergence-policy@L67-L67/24` (protocol-core/convergence.md L67-L67, disposition `verified`, status `normative`): "\| `max_rewind_commits`                \| `5`     \|"
   - `protocol-core/retained-history.md#late-commits@L53-L54/2` (protocol-core/retained-history.md L53-L54, disposition `verified`, status `normative`): "- If the source epoch is older than the retained anchor, the commit MUST receive a stale disposition, reported as `BeyondAnchor`."
   - `protocol-core/retained-history.md#late-commits@L55-L56/3` (protocol-core/retained-history.md L55-L56, disposition `verified`, status `normative`): "- If the source epoch is inside the rollback horizon but the required retained state is missing, convergence MUST report `MissingRetainedAnchor`, leave canonical group state unchanged, and move the local group to `Unrecoverable`."
 
@@ -348,6 +403,7 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 - Bounds/abstraction: `{"constants":{"AppPayloadPastEpochLimit":5},"soundness_note":"Boundary witness where pre-apply and selected tips differ on the verdict."}`
 - Cited sentences (owning obligations, side by side):
   - `protocol-core/convergence.md#convergence-policy@L52-L53/3` (protocol-core/convergence.md L52-L53, disposition `verified`, status `normative`): "- `app_payload_past_epoch_limit`: how many past MLS epochs MAY still produce delivered app payloads or app-payload witnesses (the exact window formula is in [retained-history.md](./retained-history.md), "App-payload retention")."
+  - `protocol-core/convergence.md#convergence-policy@L68-L68/25` (protocol-core/convergence.md L68-L68, disposition `verified`, status `normative`): "\| `app_payload_past_epoch_limit`      \| `5`     \|"
   - `protocol-core/retained-history.md#app-payload-retention@L79-L79/1` (protocol-core/retained-history.md L79-L79, disposition `verified`, status `normative`): "An MLS application message outside the retained app-payload window MUST expire (a stale disposition)."
 
 ### P-RET-RECLASS-01 — Deferred commits and retained losing candidates age out on the live canonical tip
@@ -372,6 +428,9 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 - Cited sentences (owning obligations, side by side):
   - `protocol-core/convergence.md#app-payload-witnesses@L315-L317/2` (protocol-core/convergence.md L315-L317, disposition `verified`, status `normative`): "Each epoch is evaluated independently; the qualifying sender set MAY differ from epoch to epoch, and no single cohort is required to span all quorum-counted epochs."
   - `protocol-core/convergence.md#convergence-policy@L60-L60/6` (protocol-core/convergence.md L60-L60, disposition `verified`, status `normative`): "- `witness_quorum_epochs`: the number of branch epochs that MUST meet sender quorum."
+  - `protocol-core/convergence.md#convergence-policy@L71-L71/28` (protocol-core/convergence.md L71-L71, disposition `verified`, status `normative`): "\| `witness_quorum_senders_per_epoch`  \| `2`     \|"
+  - `protocol-core/convergence.md#convergence-policy@L72-L72/29` (protocol-core/convergence.md L72-L72, disposition `verified`, status `normative`): "\| `witness_quorum_epochs`             \| `1`     \|"
+  - `protocol-core/convergence.md#convergence-policy@L73-L73/30` (protocol-core/convergence.md L73-L73, disposition `verified`, status `normative`): "\| `max_witness_override_depth`        \| `1`     \|"
 
 ### P-WIT-WINDOW-01 — Witnesses before fork or outside candidate-tip window do not count
 
@@ -389,7 +448,7 @@ Obligation summary: total 47; out-of-scope: 1, tested: 1, verified: 45.
 - `protocol/app_witness.qnt` — properties: P-CONV-WITNESS-01, P-WIT-QUORUM-01, P-WIT-WINDOW-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
 - `protocol/convergence.qnt` — properties: P-CONV-AGREE-01, P-CONV-ORDER-01, P-CONV-PARENT-01, P-CONV-PART-01, P-CONV-SOURCE-EPOCH-01; evidence classes: model-checked-bounded, proved-over-unlinked-model; model review: UNREVIEWED
 - `protocol/convergence_policy.qnt` — properties: P-CONV-ABANDON-01, P-CONV-ADMIT-01, P-CONV-APPLY-01, P-CONV-CANDIDATE-01, P-CONV-COMPARE-01, P-CONV-ELIGIBLE-01, P-CONV-LIVENESS-01, P-CONV-NO-TUNING-01, P-CONV-NOTIFY-01, P-CONV-POLICY-01, P-CONV-PREPARE-01, P-CONV-RESOLVE-01, P-CONV-SETTLE-01, P-CONV-SETTLED-VIEW-01; evidence classes: decision-table-check; model review: UNREVIEWED
-- `protocol/inbound.qnt` — properties: P-INB-AUTH-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/inbound.qnt` — properties: P-INB-AUTH-01, P-INB-INVALIDATION-01, P-INB-STALE-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
 - `protocol/lifecycle.qnt` — properties: P-LIFE-RECOVER-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
 - `protocol/retained_history.qnt` — properties: P-RET-ANCHOR-01, P-RET-APPWIN-01, P-RET-RECLASS-01; evidence classes: proved-over-unlinked-model; model review: UNREVIEWED
 

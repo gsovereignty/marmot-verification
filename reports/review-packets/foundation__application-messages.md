@@ -8,7 +8,7 @@ Review status: **UNREVIEWED**. No mapping in this packet is marked
 not yet been made. This packet is generated from the registries and does
 not itself constitute sign-off.
 
-Obligation summary: total 29; out-of-scope: 18, tested: 5, verified: 6.
+Obligation summary: total 29; out-of-scope: 17, tested: 5, uncovered: 1, verified: 6.
 
 ## Obligations
 
@@ -27,7 +27,7 @@ Obligation summary: total 29; out-of-scope: 18, tested: 5, verified: 6.
 | `foundation/application-messages.md#message-edits-kind-1009@L106-L107/2` | SHOULD | Clients SHOULD overlay the latest replacement onto the original message body and SHOULD indicate that the row has been edited. (`foundation/application-messages.md` L106-L107) | out-of-scope (Application transcript rendering/indicator rule for edits.) |  |  |
 | `foundation/application-messages.md#message-edits-kind-1009@L106-L107/2.2` | SHOULD | Clients SHOULD overlay the latest replacement onto the original message body and SHOULD indicate that the row has been edited. (`foundation/application-messages.md` L106-L107) | out-of-scope (Application transcript rendering/indicator rule for edits.) |  |  |
 | `foundation/application-messages.md#message-edits-kind-1009@L126-L126/3` | MUST NOT | - The unread count MUST NOT advance on an edit. (`foundation/application-messages.md` L126-L126) | out-of-scope (Application unread-count rule for edits.) |  |  |
-| `foundation/application-messages.md#message-edits-kind-1009@L134-L135/4` | MUST | A client receiving a kind `1009` from a different account MUST ignore the edit. (`foundation/application-messages.md` L134-L135) | out-of-scope (Application-layer handling of edits from another account.) |  |  |
+| `foundation/application-messages.md#message-edits-kind-1009@L134-L135/4` | MUST | A client receiving a kind `1009` from a different account MUST ignore the edit. (`foundation/application-messages.md` L134-L135) | uncovered |  |  |
 | `foundation/application-messages.md#message-edits-kind-1009@L136-L136/5` | MAY | A client MAY retain accepted edit events for history while rendering only the selected overlay. (`foundation/application-messages.md` L136-L136) | out-of-scope (Permissive local retention of edit history.) |  |  |
 | `foundation/application-messages.md#message-edits-kind-1009@L139-L139/6` | MAY | A history surface MAY list each version with its timestamp. (`foundation/application-messages.md` L139-L139) | out-of-scope (Permissive history-surface presentation choice.) |  |  |
 | `foundation/application-messages.md#message-edits-kind-1009@L141-L142/7` | MAY | A client receiving an edit whose target it has not yet ingested MAY hold the edit for a bounded window and apply it when the target arrives, or drop it. (`foundation/application-messages.md` L141-L142) | out-of-scope (Application edit-buffering/display choice.) |  |  |
@@ -101,6 +101,7 @@ Obligation summary: total 29; out-of-scope: 18, tested: 5, verified: 6.
 - Expected falsification / finding: A payload with a sig member, unknown member, duplicate key or id mismatch is decoded.
 - Bounds/abstraction: `{"constants":{"payloads":150},"soundness_note":"Bounded structural feature vectors."}`
 - Cited sentences (owning obligations, side by side):
+  - `features/push-notifications.md#removal-signing-test-vector@L652-L652/3` (features/push-notifications.md L652-L652, disposition `verified`, status `normative`): "The carrying event stays an ordinary unsigned Marmot app payload and MUST NOT carry a `sig` member (see "Validation")."
   - `foundation/application-messages.md#encoding@L56-L56/1` (foundation/application-messages.md L56-L56, disposition `verified`, status `normative`): "Decoders MUST reject a payload that:"
 
 ## Models

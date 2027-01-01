@@ -1,996 +1,505 @@
-// Marmot durability/restart model: recoverable facts, restart equivalence,
-// publish/convergence interruption boundaries, observer-atomic transitions,
-// missing/corrupt material handling and application-effect identity after restart.
-// Upstream: protocol-core/durability.md.
+// Marmot durability and restart: one client process holding two retained groups,
+// with a durable store that survives a crash and volatile state that does not.
+// Upstream: protocol-core/durability.md (all line numbers below refer to it unless
+// another file is named) and protocol-core/publish-lifecycle.md L35-43, L104-111.
+//
+// Group A exercises the local publish pipeline (durability.md L71-97, L119-124,
+// L148-154): prepare -> persist obligation -> mark attempt -> publish -> ack ->
+// apply. Every arrow is a separate durable write or external effect, and the
+// process can crash between any two of them.
+//
+// Group B exercises inbound convergence and application effects (L60-65,
+// L99-117, L156-179, L181-222): admit -> freeze batch -> write selected tip ->
+// write dispositions, then emit / acknowledge / re-expose effects.
+//
+// Fields are grouped by what a crash does to them:
+//   a_*, b_*   durable: survive `crash` unchanged;
+//   va_*, vb_* volatile: reset by `crash`, recomputed by `restart` from durable
+//              state only (`recovered`);
+//   g_*, ref_* ghost history for properties. No client guard reads them, except
+//              nonce freshness (`g_prepared`), transport truthfulness
+//              (`g_accepted`) and the application's own memory (`g_appVol`).
+//
+// Client actions are total: a request the client must refuse leaves the state
+// unchanged. Environment and fault actions are guarded.
+//
+// Abstractions: commits and inputs are small integers; branch selection is the
+// deterministic stand-in "lowest id wins" for convergence.md; a publish failure
+// report, retained-history horizons, ReInit/disband atomic transitions (L127-146)
+// and resuming a durably frozen batch (L106, a MAY) are not modelled.
 module durability {
-  type Projection = {
-    canonical: int,
-    disposition: int,
-    gate: int,
-    outbound_resolved: bool,
-    effect_present: bool
-  }
+  import types.* from "./types"
 
-  type FactInput = {
-    fact_kind: str,
-    needed_by_future: bool,
-    retained_or_reconstructible: bool,
-    release_requested: bool
+  type Proj = {
+    a_epoch: int, a_tip: int, a_life: int,
+    b_tip: int, b_done: Set[int], b_known: Set[int], b_life: int
   }
-  type FactEvent = {
-    input: FactInput,
-    retained_after: bool,
-    released: bool,
-    continuation_allowed: bool
+  type Freeze = {
+    batch: Set[int], admitted: Set[int], done: Set[int], lost: Set[int], precrash: Set[int]
   }
-
-  type PrePublishInput = {
-    publish_attempt: bool,
-    obligation_recoverable: bool,
-    prior_state_recoverable: bool,
-    pending_state_recoverable: bool
-  }
-  type PrePublishEvent = { input: PrePublishInput, permitted: bool }
-
-  type RestartInput = {
-    timers_changed: bool,
-    pass_partition_changed: bool,
-    work_order_changed: bool,
-    device_speed_changed: bool,
-    retained_inputs_same: bool,
-    required_fact_reconstructible: bool,
-    input_closed: bool,
-    uninterrupted_projection: int,
-    restarted_projection: int,
-    uninterrupted_disposition: int,
-    restarted_disposition: int,
-    delayed: bool,
-    safe_intermediate_pass: bool,
-    transition_unapplied: bool,
-    outbound_blocked: bool
-  }
-  type RestartEvent = {
-    input: RestartInput,
-    projection_before: Projection,
-    projection_after: Projection,
-    convergence_ok: bool,
-    blocking_ok: bool
-  }
-
-  type PreparedInput = {
-    possible_external_publish: bool,
-    choice: str,
-    exposes_pending_canonical: bool
-  }
-  type PreparedEvent = {
-    input: PreparedInput,
-    permitted: bool,
-    lifecycle_after: int,
-    pending_exposed: bool
-  }
-
-  type UncertainInput = {
-    external_acceptance_possible: bool,
-    acknowledgement_available: bool,
-    choice: str
-  }
-  type UncertainEvent = {
-    input: UncertainInput,
-    permitted: bool,
-    lifecycle_after: int,
-    remains_pending: bool,
-    assumes_success: bool,
-    assumes_failure: bool,
-    same_obligation_republished: bool,
-    replaced_with_new_commit: bool
-  }
-
-  type ConfirmedInput = {
-    publication_confirmed: bool,
-    apply_incomplete: bool,
-    choice: str
-  }
-  type ConfirmedEvent = {
-    input: ConfirmedInput,
-    permitted: bool,
-    lifecycle_after: int,
-    generated_replacement: bool,
-    exposed_partial: bool,
-    applied_once: bool
-  }
-
-  type DerivedInput = {
-    apply_complete: bool,
-    derived_incomplete: bool,
-    choice: str
-  }
-  type DerivedEvent = {
-    input: DerivedInput,
-    permitted: bool,
-    lifecycle_after: int,
-    reapplied_commit: bool,
-    reopened_pending: bool,
-    reconstructed_derived: bool
-  }
-
-  type UnrecoverableInput = {
-    external_acceptance_cannot_be_excluded: bool,
-    obligation_or_state_permanently_missing: bool,
-    verified_repair_available: bool,
-    choice: str
-  }
-  type UnrecoverableEvent = {
-    input: UnrecoverableInput,
-    permitted: bool,
-    enters_unrecoverable: bool,
-    discarded_uncertainty: bool,
-    prepared_new_change: bool,
-    selected_local_branch: bool
-  }
-
-  type CollectionInput = {
-    boundaries_reconstructible: bool,
-    volatile_membership_lost: bool,
-    elapsed_time_lost: bool,
-    choice: str
-  }
-  type CollectionEvent = {
-    input: CollectionInput,
-    permitted: bool,
-    restarted_timers: bool,
-    omitted_admitted_input: bool,
-    resumed_pass: bool,
-    started_new_pass: bool
-  }
-
-  type BatchInput = {
-    choice: str,
-    batch_size: int,
-    resolved_count: int,
-    applied_count: int,
-    all_still_eligible_admitted: bool,
-    later_retained_excluded: bool
-  }
-  type BatchEvent = {
-    input: BatchInput,
-    permitted: bool,
-    resolved_subset: bool,
-    applied_subset: bool
-  }
-
-  type BranchInput = {
-    choice: str,
-    canonical_side: str,
-    dispositions_side: str,
-    gates_side: str,
-    effects_side: str
-  }
-  type BranchEvent = {
-    input: BranchInput,
-    permitted: bool,
-    mixed_projection_exposed: bool
-  }
-
-  type SelectLossInput = {
-    admitted_input_missing: bool,
-    candidate_parent_missing: bool,
-    dependency_missing: bool,
-    affects_selection: bool,
-    choice: str
-  }
-  type SelectLossEvent = {
-    input: SelectLossInput,
-    permitted: bool,
-    hidden_by_local_branch: bool
-  }
-
-  type AtomicInput = {
-    transition_kind: str,
-    parts_total: int,
-    parts_applied: int,
-    observer_sees: int,
-    projection_consistent: bool
-  }
-  type AtomicEvent = {
-    input: AtomicInput,
-    permitted: bool,
-    partial_transition_exposed: bool,
-    inconsistent_projection_exposed: bool
-  }
-
-  type LifecycleInput = { work_incomplete: bool, lifecycle: int }
-  type LifecycleEvent = { input: LifecycleInput, permitted: bool }
-
-  type ReproduceInput = {
-    authenticated_inputs_reproduce_fact: bool,
-    choice: str
-  }
-  type ReproduceEvent = { input: ReproduceInput, permitted: bool }
-
-  type MissingInput = {
-    canonical_missing_permanent: bool,
-    maybe_published_transition: bool,
-    selection_relevant_missing: bool,
-    verified_repair_path: bool,
-    choice: str
-  }
-  type MissingEvent = {
-    input: MissingInput,
-    permitted: bool,
-    repair_permitted: bool,
-    selected_local_branch: bool,
-    shortened_horizon: bool,
-    discarded_uncertain: bool,
-    terminalized_input: bool
-  }
-
-  type DerivedLossInput = {
-    only_derived_lost: bool,
-    canonical_intact: bool,
-    admitted_inputs_intact: bool,
-    reconstructible_exactly: bool
-  }
-  type DerivedLossEvent = {
-    input: DerivedLossInput,
-    unrecoverable_required: bool,
-    reconstruction_permitted: bool
-  }
-
-  type ReconstructInput = {
-    derived_reconstruction_needed: bool,
-    reconstruction_complete: bool,
-    choice: str
-  }
-  type ReconstructEvent = {
-    input: ReconstructInput,
-    permitted: bool,
-    claimed_settled: bool,
-    exposed_guessed_projection: bool
-  }
-
-  type EffectInput = {
-    effect_kind: str,
-    effect_identity: int,
-    identity_basis: str,
-    already_effective: bool,
-    replay_or_restart: bool,
-    choice: str
-  }
-  type EffectEvent = {
-    input: EffectInput,
-    permitted: bool,
-    effective_output_created: bool,
-    duplicate_effective: bool,
-    identity_ok: bool,
-    reinit_identity_ok: bool
-  }
-
-  type ObservationInput = {
-    restart_occurred: bool,
-    observation_boundary_established: bool,
-    relies_on_projection: bool,
-    projection_reexposed_first: bool,
-    choice: str
-  }
-  type ObservationEvent = {
-    input: ObservationInput,
-    permitted: bool,
-    suppression_without_reexpose: bool,
-    suppressed_without_observation: bool,
-    reemitted_same_identity: bool,
-    reexposed_projection: bool
-  }
+  type Apply = { batch: Set[int], missing: Set[int] }
+  type PendingState = { nonce: int, epoch: int }
+  type Snap = { epoch: int, tip: int, pubs: int, life: int }
+  type Complete = { tip: int, done: Set[int] }
 
   type DState = {
-    crashed: bool,
-    projection: Projection,
-    fact_events: List[FactEvent],
-    prepublish_events: List[PrePublishEvent],
-    restart_events: List[RestartEvent],
-    prepared_events: List[PreparedEvent],
-    uncertain_events: List[UncertainEvent],
-    confirmed_events: List[ConfirmedEvent],
-    derived_events: List[DerivedEvent],
-    unrecoverable_events: List[UnrecoverableEvent],
-    collection_events: List[CollectionEvent],
-    batch_events: List[BatchEvent],
-    branch_events: List[BranchEvent],
-    selectloss_events: List[SelectLossEvent],
-    atomic_events: List[AtomicEvent],
-    lifecycle_events: List[LifecycleEvent],
-    reproduce_events: List[ReproduceEvent],
-    missing_events: List[MissingEvent],
-    derived_loss_events: List[DerivedLossEvent],
-    reconstruct_events: List[ReconstructEvent],
-    effect_events: List[EffectEvent],
-    observe_events: List[ObservationEvent]
+    up: bool,
+
+    // ---- group A, durable ----
+    a_epoch: int,        // canonical state: epoch
+    a_tip: int,          // canonical state: commit that produced it (0 = genesis)
+    a_pending: int,      // pending-state record: nonce of the prepared Commit (0 = none)
+    a_prior: int,        // prior canonical epoch stored with the pending state
+    a_oblig: int,        // publish-obligation record: exact bytes, scope, prior state (0 = none)
+    a_attempt: bool,     // "an external publish attempt might have occurred" (L35)
+    a_ack: bool,         // "the required acknowledgement is known to have succeeded" (L36)
+    a_unavail: bool,     // the pending state cannot be read right now (temporary, L67-69)
+    // ---- group A, volatile ----
+    va_life: int,        // exposed lifecycle
+
+    // ---- group B, durable ----
+    b_bytes: Set[int],   // exact bytes of admitted inputs
+    b_known: Set[int],   // identity/disposition records of admitted inputs (L29-33)
+    b_tip: int,          // physical canonical tip
+    b_done: Set[int],    // inputs already accounted for by a completed application
+    b_journal: Set[int], // batch of a selected-branch application in progress
+    b_jprior: int,       // tip before that application
+    b_observed: Set[int],// effect identities with a recoverable application acknowledgement (L210)
+    b_recorded: Set[int],// effect identities the client recorded as emitted (L216-217)
+    b_unrec: bool,       // durable Unrecoverable gate (L37-38)
+    // ---- group B, volatile ----
+    vb_tip: int,         // exposed canonical tip
+    vb_done: Set[int],   // exposed terminal dispositions
+    vb_known: Set[int],  // exposed admitted inputs
+    vb_life: int,        // exposed gate: Stable or Unrecoverable
+    vb_window: Set[int], // inputs seen in this process lifetime (volatile pass membership)
+    vb_batch: Set[int],  // frozen batch not yet written
+    vb_handled: Set[int],// effects emitted or suppressed in this lifetime
+    vb_emitted: Set[int],// effects emitted in this lifetime
+    vb_reexposed: bool,  // current projection was re-exposed to the application (L211-215)
+
+    // ---- ghost history ----
+    g_prepared: Set[int],
+    g_pendings: Set[PendingState],
+    g_published: Set[int],   // nonces whose bytes became externally observable
+    g_pubCount: int,
+    g_accepted: Set[int],    // nonces an endpoint accepted
+    g_acked: Set[int],       // nonces whose acknowledgement reached the client
+    g_appliedA: Set[int],
+    g_reappliedA: Set[int],
+    g_lostA: bool,
+    g_snap: Snap,
+    g_admitted: Set[int],
+    g_proc2: Set[int],       // inputs processed as new more than once
+    g_dups: Set[int],        // duplicates seen after a restart
+    ref_tip: int,            // reference client that never crashes
+    ref_done: Set[int],
+    g_frozen: Set[Set[int]],
+    g_freezes: Set[Freeze],
+    g_applies: Set[Apply],
+    g_resolved: Set[Set[int]],
+    g_completeB: Set[Complete],
+    g_lostB: Set[int],
+    g_repaired: Set[int],
+    g_everUnrecB: bool,
+    g_precrash: Set[int],
+    g_crashMid: bool,
+    g_restarts: int,
+    g_pre: Proj,
+    g_post: Proj,
+    g_cmp: bool,
+    g_faultDown: bool,
+    g_appVol: Set[int],      // effects the application holds in memory
+    g_appDur: Set[int],      // effects the application acknowledged durably
+    g_emitted: Set[int],
+    g_reemitted: Set[int]
   }
 
   var s: DState
 
-  // Model decision helpers (not used by properties).
+  pure val Nonces = Set(10, 11)
+  pure val Inputs = Set(1, 2)
 
-  pure def factCanRelease(x: FactInput): bool =
-    not(x.needed_by_future)
+  pure def lowest(xs: Set[int]): int =
+    if (xs.contains(1)) 1 else if (xs.contains(2)) 2 else 0
 
-  pure def factContinuationAllowed(x: FactInput): bool =
-    if (x.needed_by_future)
-      x.retained_or_reconstructible and not(x.release_requested and factCanRelease(x))
-    else true
+  // Deterministic selection (stand-in for convergence.md): the lowest id among
+  // the batch and the current tip wins, whatever the pass partitioning.
+  pure def winner(tip: int, batch: Set[int]): int =
+    lowest(if (tip == 0) batch else batch.union(Set(tip)))
 
-  pure def prepublishAllowed(x: PrePublishInput): bool =
-    x.obligation_recoverable and x.prior_state_recoverable and x.pending_state_recoverable
+  pure def pendingIds(st: DState): Set[int] = st.b_known.exclude(st.b_done)
+  pure def missingIds(st: DState): Set[int] = pendingIds(st).exclude(st.b_bytes)
 
-  pure def restartProjection(p: Projection): Projection = {
-    canonical: p.canonical,
-    disposition: p.disposition,
-    gate: p.gate,
-    outbound_resolved: p.outbound_resolved,
-    effect_present: p.effect_present
+  // L29-33: an input is a duplicate when its durable identity record exists.
+  pure def isKnown(st: DState, i: int): bool =
+    st.b_known.contains(i)
+
+  // L103-105: a pass takes every still-eligible retained input, from durable
+  // state; volatile pass membership (vb_window) must not decide it.
+  pure def frozenBatch(st: DState): Set[int] =
+    pendingIds(st).intersect(st.b_bytes)
+
+  // L67-69, L115-117, L167-168: no pass while selection-relevant material is missing.
+  pure def canFreeze(st: DState): bool =
+    st.up and st.vb_life == Stable and
+    st.b_journal.size() == 0 and st.vb_batch.size() == 0
+
+  // L90-91: obligation, prior state and pending state are durable before bytes
+  // can become observable. L35: so is the fact that an attempt may have happened.
+  // L67-68: outbound work is blocked while a required fact is unavailable.
+  pure def canPublish(st: DState): bool =
+    st.up and st.a_pending != 0 and st.a_tip != st.a_pending and
+    st.a_oblig == st.a_pending and
+    st.a_attempt and not(st.a_ack) and
+    not(st.a_unavail)
+
+  // publish-lifecycle.md L8-9, durability.md L83-85: only a confirmed obligation is applied.
+  pure def canApply(st: DState): bool =
+    st.up and st.va_life == Merging and
+    st.a_pending == st.a_oblig and not(st.a_unavail)
+
+  // L76-77 (MAY abandon when no external publish is possible); L79-82 (MUST NOT
+  // discard or replace an obligation that may have been published).
+  pure def canAbandon(st: DState): bool =
+    st.up and st.a_pending != 0 and st.a_tip != st.a_pending and
+    not(st.a_attempt) and not(st.a_unavail)
+
+  // L50-51: a fact MAY be released when no decision depends on it any more.
+  pure def canRelease(st: DState, i: int): bool =
+    st.up and st.b_bytes.contains(i) and st.b_done.contains(i)
+
+  // L174-175: leaving Unrecoverable needs the missing material back.
+  pure def canResume(st: DState): bool =
+    st.up and st.vb_life == Unrecoverable and missingIds(st).size() == 0
+
+  // L207-217: re-emission may be suppressed only with a recoverable
+  // acknowledgement or after re-exposing the recovered projection.
+  pure def canSuppress(st: DState, e: int): bool =
+    st.b_observed.contains(e) or st.vb_reexposed
+
+  pure def due(st: DState): Set[int] =
+    if (st.vb_tip == 0) Set() else Set(st.vb_tip)
+
+  // Lifecycle of group A after restart, from durable facts only (L73-97).
+  pure def recoverLifeA(st: DState): int =
+    // no complete preparation: nothing was exposed (L123-124)
+    if (st.a_oblig == 0) Stable
+    // boundary 4 (L86-88): canonical apply complete
+    else if (st.a_tip == st.a_oblig) Stable
+    // L94-97: state needed to resolve a possibly published obligation is gone
+    else if (st.a_pending != st.a_oblig)
+      (if (st.a_attempt) Unrecoverable else Stable)
+    // boundary 3 (L83-85): publication confirmed, resume Merging
+    else if (st.a_ack) Merging
+    // boundaries 1 and 2 (L76-82): unresolved
+    else PendingPublish
+
+  // Restart: every volatile field is recomputed from durable state (L56-58).
+  pure def recovered(st: DState): DState = {
+    ...st,
+    up: true,
+    va_life: recoverLifeA(st),
+    // L158, L167-170: validation on restart finds permanently missing
+    // selection-relevant input; the gate is durable (L37-38, L57)
+    b_unrec: st.b_unrec or missingIds(st).size() > 0,
+    vb_life: if (st.b_unrec or missingIds(st).size() > 0) Unrecoverable else Stable,
+    // L110-112: expose the complete projection from before an unfinished application
+    vb_tip: if (st.b_journal.size() > 0) st.b_jprior else st.b_tip,
+    vb_done: st.b_done,
+    vb_known: st.b_known,
+    vb_window: Set(),
+    vb_batch: Set(),
+    // L219-220: nothing is treated as already delivered in the new lifetime
+    vb_handled: Set(),
+    vb_emitted: Set(),
+    vb_reexposed: false
   }
 
-  pure def restartConvergenceOk(x: RestartInput): bool =
-    if (x.retained_inputs_same and x.input_closed)
-      x.uninterrupted_projection == x.restarted_projection and
-        x.uninterrupted_disposition == x.restarted_disposition
-    else true
+  pure def proj(st: DState): Proj = {
+    a_epoch: st.a_epoch, a_tip: st.a_tip, a_life: st.va_life,
+    b_tip: st.vb_tip, b_done: st.vb_done, b_known: st.vb_known, b_life: st.vb_life
+  }
 
-  pure def restartBlockingOk(x: RestartInput): bool =
-    if (not(x.required_fact_reconstructible))
-      x.transition_unapplied and x.outbound_blocked
-    else true
-
-  pure def preparedAllowed(x: PreparedInput): bool =
-    (not(x.possible_external_publish)) and
-    (x.choice == "abandon" or x.choice == "retry_exact") and
-    not(x.exposes_pending_canonical)
-
-  pure def uncertainCase(x: UncertainInput): bool =
-    x.external_acceptance_possible and not(x.acknowledgement_available)
-
-  pure def uncertainActionAllowed(x: UncertainInput): bool =
-    if (uncertainCase(x))
-      x.choice == "stay_pending" or x.choice == "republish_identical"
-    else true
-
-  pure def confirmedActionAllowed(x: ConfirmedInput): bool =
-    if (x.publication_confirmed and x.apply_incomplete)
-      x.choice == "resume_merging" or x.choice == "replay_deterministic"
-    else true
-
-  pure def derivedActionAllowed(x: DerivedInput): bool =
-    if (x.apply_complete and x.derived_incomplete)
-      x.choice == "reconstruct"
-    else true
-
-  pure def unrecoverableCondition(x: UnrecoverableInput): bool =
-    x.external_acceptance_cannot_be_excluded and
-      x.obligation_or_state_permanently_missing and
-      not(x.verified_repair_available)
-
-  pure def unrecoverableActionAllowed(x: UnrecoverableInput): bool =
-    if (unrecoverableCondition(x))
-      x.choice == "enter_unrecoverable"
-    else true
-
-  pure def collectionActionAllowed(x: CollectionInput): bool =
-    if (x.choice == "resume_same_pass") x.boundaries_reconstructible
-    else if (x.choice == "start_new_pass") true
-    else if (x.choice == "restart_timers") true
-    else false
-
-  pure def batchActionAllowed(x: BatchInput): bool =
-    if (x.choice == "resume_full")
-      x.resolved_count == x.batch_size and
-        (x.applied_count == 0 or x.applied_count == x.batch_size)
-    else if (x.choice == "abandon_readmit")
-      x.applied_count == 0 and x.batch_size > 0 and
-        x.all_still_eligible_admitted and x.later_retained_excluded
-    else false
-
-  pure def branchSidesEqual(x: BranchInput): bool =
-    x.canonical_side == x.dispositions_side and
-      x.canonical_side == x.gates_side and
-      x.canonical_side == x.effects_side
-
-  pure def branchActionOk(x: BranchInput): bool =
-    (x.choice == "recover_before" or x.choice == "recover_after") and
-      branchSidesEqual(x) and
-      (x.canonical_side == "before" or x.canonical_side == "after")
-
-  pure def selectLossCondition(x: SelectLossInput): bool =
-    (x.admitted_input_missing or x.candidate_parent_missing or x.dependency_missing) and
-      x.affects_selection
-
-  pure def selectLossActionAllowed(x: SelectLossInput): bool =
-    if (selectLossCondition(x)) x.choice == "handle_missing" else true
-
-  pure def atomicComplete(x: AtomicInput): bool =
-    x.parts_applied == 0 or x.parts_applied == x.parts_total
-
-  pure def atomicExposureAllowed(x: AtomicInput): bool =
-    atomicComplete(x) and x.projection_consistent
-
-  pure def lifecycleExposureAllowed(x: LifecycleInput): bool =
-    x.work_incomplete or
-      not(x.lifecycle == 1 or x.lifecycle == 2 or x.lifecycle == 3)
-
-  pure def reproduceActionAllowed(x: ReproduceInput): bool =
-    if (x.authenticated_inputs_reproduce_fact)
-      x.choice == "continue_from_reproduced"
-    else true
-
-  pure def unrecoverableMissing(x: MissingInput): bool =
-    (x.canonical_missing_permanent or x.maybe_published_transition or
-      x.selection_relevant_missing) and not(x.verified_repair_path)
-
-  pure def missingActionAllowed(x: MissingInput): bool =
-    if (unrecoverableMissing(x))
-      x.choice == "enter_unrecoverable"
-    else true
-
-  pure def repairActionAllowed(x: MissingInput): bool =
-    x.choice == "repair" and x.verified_repair_path
-
-  pure def derivedOnlyReconstructible(x: DerivedLossInput): bool =
-    x.only_derived_lost and x.canonical_intact and
-      x.admitted_inputs_intact and x.reconstructible_exactly
-
-  pure def derivedLossUnrecoverableRequired(x: DerivedLossInput): bool =
-    not(derivedOnlyReconstructible(x))
-
-  pure def reconstructIncomplete(x: ReconstructInput): bool =
-    x.derived_reconstruction_needed and not(x.reconstruction_complete)
-
-  pure def reconstructActionAllowed(x: ReconstructInput): bool =
-    if (reconstructIncomplete(x))
-      x.choice == "continue_waiting" or x.choice == "finish_reconstruct"
-    else true
-
-  pure def effectReplayAllowed(x: EffectInput): bool =
-    not(x.already_effective and x.replay_or_restart and x.choice == "emit_duplicate")
-
-  pure def effectIdentityValid(x: EffectInput): bool =
-    x.identity_basis == "commit_digest" or
-      x.identity_basis == "stable_message_identity" or
-      x.identity_basis == "selected_state_and_inputs"
-
-  pure def reinitIdentityValid(x: EffectInput): bool =
-    not(x.effect_kind == "reinit_state_notification") or
-      x.identity_basis == "commit_digest"
-
-  pure def observationActionAllowed(x: ObservationInput): bool =
-    if (x.restart_occurred and not(x.observation_boundary_established))
-      x.choice == "reemit_same" or x.choice == "reexpose"
-    else if (x.restart_occurred and x.choice == "suppress" and x.relies_on_projection)
-      x.projection_reexposed_first
-    else true
-
-  // Template lists.
-
-  pure val FactChoices: List[FactInput] = List(
-    { fact_kind: "canonical_state", needed_by_future: true, retained_or_reconstructible: true, release_requested: false },
-    { fact_kind: "candidate_state", needed_by_future: true, retained_or_reconstructible: false, release_requested: false },
-    { fact_kind: "terminal_record", needed_by_future: false, retained_or_reconstructible: true, release_requested: true },
-    { fact_kind: "admitted_input", needed_by_future: true, retained_or_reconstructible: true, release_requested: true }
-  )
-
-  pure val PrePublishChoices: List[PrePublishInput] = List(
-    { publish_attempt: true, obligation_recoverable: true, prior_state_recoverable: true, pending_state_recoverable: true },
-    { publish_attempt: true, obligation_recoverable: false, prior_state_recoverable: true, pending_state_recoverable: true },
-    { publish_attempt: true, obligation_recoverable: true, prior_state_recoverable: false, pending_state_recoverable: true },
-    { publish_attempt: true, obligation_recoverable: true, prior_state_recoverable: true, pending_state_recoverable: false }
-  )
-
-  pure val RestartChoices: List[RestartInput] = List(
-    { timers_changed: true, pass_partition_changed: false, work_order_changed: false, device_speed_changed: false, retained_inputs_same: true, required_fact_reconstructible: true, input_closed: true, uninterrupted_projection: 1, restarted_projection: 1, uninterrupted_disposition: 1, restarted_disposition: 1, delayed: true, safe_intermediate_pass: true, transition_unapplied: false, outbound_blocked: false },
-    { timers_changed: false, pass_partition_changed: false, work_order_changed: true, device_speed_changed: false, retained_inputs_same: true, required_fact_reconstructible: true, input_closed: true, uninterrupted_projection: 1, restarted_projection: 2, uninterrupted_disposition: 1, restarted_disposition: 1, delayed: false, safe_intermediate_pass: false, transition_unapplied: false, outbound_blocked: false },
-    { timers_changed: false, pass_partition_changed: true, work_order_changed: false, device_speed_changed: false, retained_inputs_same: true, required_fact_reconstructible: true, input_closed: false, uninterrupted_projection: 1, restarted_projection: 2, uninterrupted_disposition: 1, restarted_disposition: 1, delayed: true, safe_intermediate_pass: true, transition_unapplied: false, outbound_blocked: false },
-    { timers_changed: false, pass_partition_changed: false, work_order_changed: false, device_speed_changed: true, retained_inputs_same: false, required_fact_reconstructible: true, input_closed: true, uninterrupted_projection: 1, restarted_projection: 2, uninterrupted_disposition: 1, restarted_disposition: 1, delayed: false, safe_intermediate_pass: false, transition_unapplied: false, outbound_blocked: false },
-    { timers_changed: false, pass_partition_changed: false, work_order_changed: false, device_speed_changed: false, retained_inputs_same: true, required_fact_reconstructible: false, input_closed: true, uninterrupted_projection: 1, restarted_projection: 1, uninterrupted_disposition: 1, restarted_disposition: 1, delayed: false, safe_intermediate_pass: false, transition_unapplied: true, outbound_blocked: true },
-    { timers_changed: false, pass_partition_changed: false, work_order_changed: false, device_speed_changed: false, retained_inputs_same: true, required_fact_reconstructible: false, input_closed: true, uninterrupted_projection: 1, restarted_projection: 1, uninterrupted_disposition: 1, restarted_disposition: 1, delayed: false, safe_intermediate_pass: false, transition_unapplied: false, outbound_blocked: false }
-  )
-
-  pure val PreparedChoices: List[PreparedInput] = List(
-    { possible_external_publish: false, choice: "abandon", exposes_pending_canonical: false },
-    { possible_external_publish: false, choice: "retry_exact", exposes_pending_canonical: false },
-    { possible_external_publish: false, choice: "expose_pending", exposes_pending_canonical: true },
-    { possible_external_publish: false, choice: "new_commit", exposes_pending_canonical: false }
-  )
-
-  pure val UncertainChoices: List[UncertainInput] = List(
-    { external_acceptance_possible: true, acknowledgement_available: false, choice: "stay_pending" },
-    { external_acceptance_possible: true, acknowledgement_available: false, choice: "republish_identical" },
-    { external_acceptance_possible: true, acknowledgement_available: false, choice: "replace_new_commit" },
-    { external_acceptance_possible: true, acknowledgement_available: false, choice: "assume_success" },
-    { external_acceptance_possible: true, acknowledgement_available: false, choice: "assume_failure" }
-  )
-
-  pure val ConfirmedChoices: List[ConfirmedInput] = List(
-    { publication_confirmed: true, apply_incomplete: true, choice: "resume_merging" },
-    { publication_confirmed: true, apply_incomplete: true, choice: "replay_deterministic" },
-    { publication_confirmed: true, apply_incomplete: true, choice: "generate_replacement" },
-    { publication_confirmed: true, apply_incomplete: true, choice: "expose_partial" }
-  )
-
-  pure val DerivedChoices: List[DerivedInput] = List(
-    { apply_complete: true, derived_incomplete: true, choice: "reconstruct" },
-    { apply_complete: true, derived_incomplete: true, choice: "reapply_commit" },
-    { apply_complete: true, derived_incomplete: true, choice: "reopen_pending" },
-    { apply_complete: true, derived_incomplete: true, choice: "generate_replacement" }
-  )
-
-  pure val UnrecoverableChoices: List[UnrecoverableInput] = List(
-    { external_acceptance_cannot_be_excluded: true, obligation_or_state_permanently_missing: true, verified_repair_available: false, choice: "enter_unrecoverable" },
-    { external_acceptance_cannot_be_excluded: true, obligation_or_state_permanently_missing: true, verified_repair_available: false, choice: "discard_uncertainty" },
-    { external_acceptance_cannot_be_excluded: true, obligation_or_state_permanently_missing: true, verified_repair_available: false, choice: "prepare_new_change" },
-    { external_acceptance_cannot_be_excluded: true, obligation_or_state_permanently_missing: true, verified_repair_available: false, choice: "select_local_branch" },
-    { external_acceptance_cannot_be_excluded: true, obligation_or_state_permanently_missing: true, verified_repair_available: false, choice: "repair" }
-  )
-
-  pure val CollectionChoices: List[CollectionInput] = List(
-    { boundaries_reconstructible: true, volatile_membership_lost: true, elapsed_time_lost: true, choice: "resume_same_pass" },
-    { boundaries_reconstructible: false, volatile_membership_lost: true, elapsed_time_lost: false, choice: "resume_same_pass" },
-    { boundaries_reconstructible: false, volatile_membership_lost: true, elapsed_time_lost: false, choice: "start_new_pass" },
-    { boundaries_reconstructible: false, volatile_membership_lost: false, elapsed_time_lost: true, choice: "restart_timers" },
-    { boundaries_reconstructible: true, volatile_membership_lost: true, elapsed_time_lost: true, choice: "omit_admitted" }
-  )
-
-  pure val BatchChoices: List[BatchInput] = List(
-    { choice: "resume_full", batch_size: 2, resolved_count: 2, applied_count: 2, all_still_eligible_admitted: false, later_retained_excluded: true },
-    { choice: "abandon_readmit", batch_size: 2, resolved_count: 0, applied_count: 0, all_still_eligible_admitted: true, later_retained_excluded: true },
-    { choice: "resume_full", batch_size: 2, resolved_count: 1, applied_count: 0, all_still_eligible_admitted: false, later_retained_excluded: true },
-    { choice: "resume_full", batch_size: 2, resolved_count: 2, applied_count: 1, all_still_eligible_admitted: false, later_retained_excluded: true },
-    { choice: "abandon_readmit", batch_size: 2, resolved_count: 0, applied_count: 1, all_still_eligible_admitted: true, later_retained_excluded: true },
-    { choice: "abandon_readmit", batch_size: 2, resolved_count: 0, applied_count: 0, all_still_eligible_admitted: false, later_retained_excluded: true }
-  )
-
-  pure val BranchChoices: List[BranchInput] = List(
-    { choice: "recover_before", canonical_side: "before", dispositions_side: "before", gates_side: "before", effects_side: "before" },
-    { choice: "recover_after", canonical_side: "after", dispositions_side: "after", gates_side: "after", effects_side: "after" },
-    { choice: "recover_before", canonical_side: "before", dispositions_side: "after", gates_side: "before", effects_side: "before" },
-    { choice: "recover_before", canonical_side: "before", dispositions_side: "before", gates_side: "after", effects_side: "before" },
-    { choice: "mixed_sides", canonical_side: "before", dispositions_side: "before", gates_side: "before", effects_side: "before" }
-  )
-
-  pure val SelectLossChoices: List[SelectLossInput] = List(
-    { admitted_input_missing: true, candidate_parent_missing: false, dependency_missing: false, affects_selection: true, choice: "handle_missing" },
-    { admitted_input_missing: true, candidate_parent_missing: false, dependency_missing: false, affects_selection: true, choice: "resolve_local_branch" },
-    { admitted_input_missing: false, candidate_parent_missing: false, dependency_missing: false, affects_selection: false, choice: "resolve_local_branch" }
-  )
-
-  pure val AtomicChoices: List[AtomicInput] = List(
-    { transition_kind: "prepare_commit", parts_total: 2, parts_applied: 2, observer_sees: 2, projection_consistent: true },
-    { transition_kind: "selected_branch_apply", parts_total: 3, parts_applied: 2, observer_sees: 2, projection_consistent: true },
-    { transition_kind: "selected_branch_apply", parts_total: 3, parts_applied: 0, observer_sees: 0, projection_consistent: true },
-    { transition_kind: "local_leaf_removal", parts_total: 2, parts_applied: 2, observer_sees: 2, projection_consistent: true },
-    { transition_kind: "disband", parts_total: 4, parts_applied: 4, observer_sees: 4, projection_consistent: true },
-    { transition_kind: "reinit", parts_total: 5, parts_applied: 2, observer_sees: 2, projection_consistent: true },
-    { transition_kind: "construct_g_new", parts_total: 4, parts_applied: 4, observer_sees: 4, projection_consistent: false },
-    { transition_kind: "install_g_new", parts_total: 5, parts_applied: 5, observer_sees: 5, projection_consistent: true }
-  )
-
-  pure val LifecycleChoices: List[LifecycleInput] = List(
-    { work_incomplete: true, lifecycle: 1 },
-    { work_incomplete: true, lifecycle: 2 },
-    { work_incomplete: true, lifecycle: 3 },
-    { work_incomplete: false, lifecycle: 1 },
-    { work_incomplete: false, lifecycle: 0 }
-  )
-
-  pure val ReproduceChoices: List[ReproduceInput] = List(
-    { authenticated_inputs_reproduce_fact: true, choice: "continue_from_reproduced" },
-    { authenticated_inputs_reproduce_fact: true, choice: "block" },
-    { authenticated_inputs_reproduce_fact: false, choice: "continue_from_reproduced" }
-  )
-
-  pure val MissingChoices: List[MissingInput] = List(
-    { canonical_missing_permanent: true, maybe_published_transition: false, selection_relevant_missing: false, verified_repair_path: false, choice: "enter_unrecoverable" },
-    { canonical_missing_permanent: true, maybe_published_transition: false, selection_relevant_missing: false, verified_repair_path: false, choice: "select_local_branch" },
-    { canonical_missing_permanent: false, maybe_published_transition: true, selection_relevant_missing: false, verified_repair_path: false, choice: "shorten_horizon" },
-    { canonical_missing_permanent: false, maybe_published_transition: false, selection_relevant_missing: true, verified_repair_path: false, choice: "discard_uncertain" },
-    { canonical_missing_permanent: true, maybe_published_transition: false, selection_relevant_missing: false, verified_repair_path: false, choice: "terminalize_input" },
-    { canonical_missing_permanent: false, maybe_published_transition: true, selection_relevant_missing: false, verified_repair_path: true, choice: "repair" },
-    { canonical_missing_permanent: false, maybe_published_transition: true, selection_relevant_missing: false, verified_repair_path: false, choice: "repair" },
-    { canonical_missing_permanent: false, maybe_published_transition: false, selection_relevant_missing: false, verified_repair_path: false, choice: "repair" }
-  )
-
-  pure val DerivedLossChoices: List[DerivedLossInput] = List(
-    { only_derived_lost: true, canonical_intact: true, admitted_inputs_intact: true, reconstructible_exactly: true },
-    { only_derived_lost: true, canonical_intact: true, admitted_inputs_intact: true, reconstructible_exactly: false },
-    { only_derived_lost: true, canonical_intact: true, admitted_inputs_intact: false, reconstructible_exactly: true }
-  )
-
-  pure val ReconstructChoices: List[ReconstructInput] = List(
-    { derived_reconstruction_needed: true, reconstruction_complete: false, choice: "continue_waiting" },
-    { derived_reconstruction_needed: true, reconstruction_complete: false, choice: "claim_settled" },
-    { derived_reconstruction_needed: true, reconstruction_complete: false, choice: "expose_guessed_projection" },
-    { derived_reconstruction_needed: true, reconstruction_complete: true, choice: "claim_settled" }
-  )
-
-  pure val EffectChoices: List[EffectInput] = List(
-    { effect_kind: "app_delivery", effect_identity: 1, identity_basis: "stable_message_identity", already_effective: true, replay_or_restart: true, choice: "emit" },
-    { effect_kind: "state_change", effect_identity: 2, identity_basis: "selected_state_and_inputs", already_effective: true, replay_or_restart: true, choice: "emit_duplicate" },
-    { effect_kind: "reinit_state_notification", effect_identity: 3, identity_basis: "commit_digest", already_effective: true, replay_or_restart: true, choice: "emit" },
-    { effect_kind: "reinit_state_notification", effect_identity: 4, identity_basis: "receipt_order", already_effective: true, replay_or_restart: true, choice: "emit" },
-    { effect_kind: "app_delivery", effect_identity: 5, identity_basis: "storage_id", already_effective: false, replay_or_restart: false, choice: "emit" },
-    { effect_kind: "app_delivery", effect_identity: 6, identity_basis: "commit_digest", already_effective: false, replay_or_restart: false, choice: "emit" }
-  )
-
-  pure val ObservationChoices: List[ObservationInput] = List(
-    { restart_occurred: true, observation_boundary_established: false, relies_on_projection: false, projection_reexposed_first: false, choice: "reemit_same" },
-    { restart_occurred: true, observation_boundary_established: false, relies_on_projection: true, projection_reexposed_first: false, choice: "reexpose" },
-    { restart_occurred: true, observation_boundary_established: false, relies_on_projection: false, projection_reexposed_first: false, choice: "suppress" },
-    { restart_occurred: true, observation_boundary_established: true, relies_on_projection: true, projection_reexposed_first: false, choice: "suppress" },
-    { restart_occurred: true, observation_boundary_established: true, relies_on_projection: true, projection_reexposed_first: true, choice: "suppress" },
-    { restart_occurred: true, observation_boundary_established: true, relies_on_projection: false, projection_reexposed_first: false, choice: "suppress" }
-  )
+  pure val NoProj: Proj = {
+    a_epoch: 0, a_tip: 0, a_life: Stable, b_tip: 0, b_done: Set(), b_known: Set(), b_life: Stable
+  }
 
   action init = all {
     s' = {
-      crashed: false,
-      projection: { canonical: 1, disposition: 1, gate: 0, outbound_resolved: false, effect_present: true },
-      fact_events: List(),
-      prepublish_events: List(),
-      restart_events: List(),
-      prepared_events: List(),
-      uncertain_events: List(),
-      confirmed_events: List(),
-      derived_events: List(),
-      unrecoverable_events: List(),
-      collection_events: List(),
-      batch_events: List(),
-      branch_events: List(),
-      selectloss_events: List(),
-      atomic_events: List(),
-      lifecycle_events: List(),
-      reproduce_events: List(),
-      missing_events: List(),
-      derived_loss_events: List(),
-      reconstruct_events: List(),
-      effect_events: List(),
-      observe_events: List()
+      up: true,
+      a_epoch: 0, a_tip: 0, a_pending: 0, a_prior: 0, a_oblig: 0,
+      a_attempt: false, a_ack: false, a_unavail: false, va_life: Stable,
+      b_bytes: Set(), b_known: Set(), b_tip: 0, b_done: Set(), b_journal: Set(), b_jprior: 0,
+      b_observed: Set(), b_recorded: Set(), b_unrec: false,
+      vb_tip: 0, vb_done: Set(), vb_known: Set(), vb_life: Stable, vb_window: Set(),
+      vb_batch: Set(), vb_handled: Set(), vb_emitted: Set(), vb_reexposed: false,
+      g_prepared: Set(), g_pendings: Set(), g_published: Set(), g_pubCount: 0,
+      g_accepted: Set(), g_acked: Set(), g_appliedA: Set(), g_reappliedA: Set(),
+      g_lostA: false, g_snap: { epoch: 0, tip: 0, pubs: 0, life: Stable },
+      g_admitted: Set(), g_proc2: Set(), g_dups: Set(), ref_tip: 0, ref_done: Set(),
+      g_frozen: Set(), g_freezes: Set(), g_applies: Set(), g_resolved: Set(),
+      g_completeB: Set({ tip: 0, done: Set() }),
+      g_lostB: Set(), g_repaired: Set(), g_everUnrecB: false, g_precrash: Set(),
+      g_crashMid: false, g_restarts: 0, g_pre: NoProj, g_post: NoProj, g_cmp: false,
+      g_faultDown: false, g_appVol: Set(), g_appDur: Set(), g_emitted: Set(), g_reemitted: Set()
     }
   }
 
-  action crash = all {
-    s' = s.with("crashed", true)
+  // ======================= group A: local publish =======================
+
+  // First durable write of a preparation: the pending state with its prior epoch.
+  // L123-124: the preparation is not observable until the obligation is durable too.
+  action prepare(n: int): bool = all {
+    Nonces.contains(n),
+    s' = if (s.up and s.va_life == Stable and not(s.a_unavail) and not(s.g_prepared.contains(n)))
+        { ...s,
+          a_pending: n, a_prior: s.a_epoch, a_oblig: 0, a_attempt: false, a_ack: false,
+          va_life: Stable,
+          g_prepared: s.g_prepared.union(Set(n)),
+          g_pendings: s.g_pendings.union(Set({ nonce: n, epoch: s.a_epoch + 1 })) }
+      else s
   }
 
-  action attemptRestart(x: RestartInput): bool = {
-    val pBefore = s.projection
-    val pAfter = restartProjection(pBefore)
-    val ev: RestartEvent = {
-      input: x,
-      projection_before: pBefore,
-      projection_after: pAfter,
-      convergence_ok: restartConvergenceOk(x),
-      blocking_ok: restartBlockingOk(x)
+  // Second durable write: the complete obligation. Only now is PendingPublish exposed.
+  action persistObligation: bool = all {
+    s' = if (s.up and s.va_life == Stable and s.a_pending != 0 and s.a_oblig == 0 and not(s.a_unavail))
+        { ...s, a_oblig: s.a_pending, va_life: PendingPublish }
+      else s
+  }
+
+  // Durable note that an external attempt may follow (L35), written before it.
+  action markAttempt: bool = all {
+    s' = if (s.up and s.a_pending != 0 and s.a_tip != s.a_pending and not(s.a_attempt) and not(s.a_unavail))
+        { ...s, a_attempt: true }
+      else s
+  }
+
+  // The bytes become externally observable. An endpoint may accept them or not.
+  // Repeating the action is the byte-identical republication of L80-81, L91-92.
+  action publish(accept: bool): bool = all {
+    s' = if (canPublish(s))
+        { ...s,
+          g_published: s.g_published.union(Set(s.a_pending)),
+          g_pubCount: s.g_pubCount + 1,
+          g_accepted: if (accept) s.g_accepted.union(Set(s.a_pending)) else s.g_accepted }
+      else s
+  }
+
+  // An acknowledged accept reaches the client and is recorded durably
+  // (publish-lifecycle.md L54-58). A relay that withholds it never enables this.
+  action ack: bool = all {
+    s' = if (s.up and s.va_life == PendingPublish and s.g_accepted.contains(s.a_oblig) and not(s.a_unavail))
+        { ...s, a_ack: true, va_life: Merging, g_acked: s.g_acked.union(Set(s.a_oblig)) }
+      else s
+  }
+
+  // Canonical apply, replayed from the last complete prior state (L83-85): one
+  // durable write of the whole pending state.
+  action applyPending: bool = all {
+    s' = if (canApply(s))
+        { ...s,
+          a_epoch: s.a_prior + 1, a_tip: s.a_pending, va_life: Stable,
+          g_appliedA: s.g_appliedA.union(Set(s.a_pending)),
+          g_reappliedA: if (s.g_appliedA.contains(s.a_pending)) s.g_reappliedA.union(Set(s.a_pending))
+            else s.g_reappliedA }
+      else s
+  }
+
+  action abandon: bool = all {
+    s' = if (canAbandon(s))
+        { ...s, a_pending: 0, a_oblig: 0, va_life: Stable }
+      else s
+  }
+
+  // ======================= group B: inbound convergence =======================
+
+  // A relay delivers input i (first delivery, duplicate, replay after restart, or
+  // the authenticated bytes of an input whose bytes were lost, L161-162).
+  action admit(i: int): bool = all {
+    Inputs.contains(i),
+    s' = if (not(s.up)) s
+      else if (not(isKnown(s, i)))
+        { ...s,
+          b_known: s.b_known.union(Set(i)), b_bytes: s.b_bytes.union(Set(i)),
+          vb_known: s.vb_known.union(Set(i)), vb_window: s.vb_window.union(Set(i)),
+          g_admitted: s.g_admitted.union(Set(i)),
+          g_proc2: if (s.g_admitted.contains(i)) s.g_proc2.union(Set(i)) else s.g_proc2,
+          ref_tip: if (s.g_admitted.contains(i)) s.ref_tip else winner(s.ref_tip, Set(i)),
+          ref_done: s.ref_done.union(Set(i)) }
+      else if (not(s.b_bytes.contains(i)) and not(s.b_done.contains(i)))
+        { ...s,
+          b_bytes: s.b_bytes.union(Set(i)), vb_window: s.vb_window.union(Set(i)),
+          g_lostB: s.g_lostB.exclude(Set(i)), g_repaired: s.g_repaired.union(Set(i)) }
+      else
+        { ...s, g_dups: if (s.g_precrash.contains(i)) s.g_dups.union(Set(i)) else s.g_dups }
+  }
+
+  // Freeze a batch for one bounded pass (volatile until the tip is written).
+  action freeze: bool = all {
+    s' = if (canFreeze(s) and frozenBatch(s).size() > 0)
+        { ...s,
+          vb_batch: frozenBatch(s),
+          g_frozen: s.g_frozen.union(Set(frozenBatch(s))),
+          g_freezes: s.g_freezes.union(Set({
+            batch: frozenBatch(s), admitted: s.g_admitted, done: s.b_done,
+            lost: s.g_lostB, precrash: s.g_precrash })) }
+      else s
+  }
+
+  // Selected-branch application, first physical write: the new tip together with
+  // a journal of the exact frozen batch and the prior tip (L106-112, L150).
+  action applyTip: bool = all {
+    s' = if (s.up and s.vb_batch.size() > 0 and s.b_journal.size() == 0)
+        { ...s,
+          b_journal: s.vb_batch,
+          b_jprior: s.b_tip,
+          b_tip: winner(s.b_tip, s.vb_batch),
+          vb_batch: Set(),
+          g_applies: s.g_applies.union(Set({ batch: s.vb_batch, missing: s.g_lostB })) }
+      else s
+  }
+
+  // Second physical write: dispositions of the whole batch. Only now does the
+  // observer see the new projection (L125-126). Also finishes the application
+  // after a restart, from the journal.
+  action applyRest: bool = all {
+    s' = if (s.up and s.b_journal.size() > 0 and s.vb_life == Stable)
+        { ...s,
+          b_done: s.b_done.union(s.b_journal),
+          b_journal: Set(),
+          vb_tip: s.b_tip,
+          vb_done: s.b_done.union(s.b_journal),
+          vb_reexposed: s.vb_reexposed and s.b_tip == s.vb_tip,
+          g_resolved: s.g_resolved.union(Set(s.b_journal)),
+          g_completeB: s.g_completeB.union(Set({ tip: s.b_tip, done: s.b_done.union(s.b_journal) })) }
+      else s
+  }
+
+  action release(i: int): bool = all {
+    Inputs.contains(i),
+    s' = if (canRelease(s, i)) { ...s, b_bytes: s.b_bytes.exclude(Set(i)) } else s
+  }
+
+  // L161-162: once the material is reproduced the client MAY continue. Not
+  // taking this action (staying blocked) is equally allowed.
+  action resumeB: bool = all {
+    s' = if (canResume(s)) { ...s, b_unrec: false, vb_life: Stable } else s
+  }
+
+  // ======================= application effects =======================
+
+  // Invoke the application callback for effect e and record that (L216-217:
+  // neither establishes observation).
+  action emit(e: int): bool = all {
+    s' = if (s.up and due(s).contains(e) and not(s.vb_handled.contains(e)))
+        { ...s,
+          vb_emitted: s.vb_emitted.union(Set(e)), vb_handled: s.vb_handled.union(Set(e)),
+          b_recorded: s.b_recorded.union(Set(e)),
+          g_appVol: s.g_appVol.union(Set(e)),
+          g_emitted: s.g_emitted.union(Set(e)),
+          g_reemitted: if (s.g_emitted.contains(e) and s.g_restarts > 0) s.g_reemitted.union(Set(e))
+            else s.g_reemitted }
+      else s
+  }
+
+  // The application acknowledges an effect it holds; the acknowledgement is
+  // recoverable on both sides (L210).
+  action appAck(e: int): bool = all {
+    s.up,
+    s.g_appVol.contains(e),
+    s' = { ...s, b_observed: s.b_observed.union(Set(e)), g_appDur: s.g_appDur.union(Set(e)) }
+  }
+
+  // Re-expose the recovered selected-branch projection (L211-215).
+  action reexpose: bool = all {
+    s' = if (s.up and not(s.vb_reexposed) and s.vb_tip != 0)
+        { ...s, vb_reexposed: true, g_appVol: s.g_appVol.union(due(s)) }
+      else s
+  }
+
+  // Decide not to emit e again in this lifetime.
+  action suppress(e: int): bool = all {
+    s' = if (s.up and due(s).contains(e) and not(s.vb_handled.contains(e)) and canSuppress(s, e))
+        { ...s, vb_handled: s.vb_handled.union(Set(e)) }
+      else s
+  }
+
+  // ======================= environment and faults =======================
+
+  // Process interruption: volatile state is gone, including what the
+  // application held in memory. Durable state is untouched.
+  action crash: bool = all {
+    s.up,
+    s' = { ...s,
+      up: false,
+      va_life: Stable,
+      vb_tip: 0, vb_done: Set(), vb_known: Set(), vb_life: Stable, vb_window: Set(),
+      vb_batch: Set(), vb_handled: Set(), vb_emitted: Set(), vb_reexposed: false,
+      g_appVol: Set(),
+      g_pre: proj(s), g_cmp: false, g_faultDown: false,
+      g_precrash: s.g_admitted,
+      g_crashMid: s.g_crashMid or pendingIds(s).size() > 0 or s.b_journal.size() > 0 }
+  }
+
+  action restart: bool = all {
+    not(s.up),
+    s' = { ...recovered(s),
+      g_post: proj(recovered(s)),
+      g_cmp: not(s.g_faultDown),
+      g_restarts: s.g_restarts + 1,
+      g_everUnrecB: s.g_everUnrecB or recovered(s).vb_life == Unrecoverable }
+  }
+
+  // The pending state of an unfinished preparation becomes temporarily unreadable.
+  action stallA: bool = all {
+    not(s.a_unavail),
+    s.a_pending != 0,
+    s.a_tip != s.a_pending,
+    s' = { ...s,
+      a_unavail: true,
+      g_snap: { epoch: s.a_epoch, tip: s.a_tip, pubs: s.g_pubCount,
+                life: if (s.up) s.va_life else s.g_pre.a_life } }
+  }
+
+  action healA: bool = all {
+    s.a_unavail,
+    s' = { ...s, a_unavail: false }
+  }
+
+  // Storage fault while down: the pending state of an obligation that may have
+  // been published is permanently lost (L94-97).
+  action loseA: bool = all {
+    not(s.up),
+    not(s.a_unavail),
+    s.a_attempt,
+    s.a_oblig != 0,
+    s.a_pending == s.a_oblig,
+    s.a_tip != s.a_oblig,
+    s' = { ...s, a_pending: 0, g_lostA: true, g_faultDown: true }
+  }
+
+  // Storage fault while down: the bytes of an admitted, unresolved input are lost
+  // (L115-117, L167-170). Its identity record survives.
+  action loseB(i: int): bool = all {
+    not(s.up),
+    s.b_bytes.contains(i),
+    not(s.b_done.contains(i)),
+    s' = { ...s,
+      b_bytes: s.b_bytes.exclude(Set(i)),
+      g_lostB: s.g_lostB.union(Set(i)),
+      g_faultDown: true }
+  }
+
+  action step = {
+    nondet n = Nonces.oneOf()
+    nondet i = Inputs.oneOf()
+    nondet b = Set(true, false).oneOf()
+    any {
+      prepare(n), persistObligation, markAttempt, publish(b), ack, applyPending, abandon,
+      admit(i), freeze, applyTip, applyRest, release(i), resumeB,
+      emit(i), appAck(i), reexpose, suppress(i),
+      crash, restart, stallA, healA, loseA, loseB(i)
     }
-    val withProj = s.with("projection", pAfter)
-    val withCrash = withProj.with("crashed", false)
-    val nextState = withCrash.with("restart_events", s.restart_events.append(ev))
-    all { s.crashed, s' = nextState }
-  }
-
-  action restart = {
-    nondet idx = RestartChoices.indices().oneOf()
-    attemptRestart(RestartChoices.nth(idx))
-  }
-
-  action attemptFact(x: FactInput): bool = {
-    val released = x.release_requested and factCanRelease(x)
-    val retainedAfter = x.retained_or_reconstructible and not(released)
-    val ev: FactEvent = {
-      input: x,
-      retained_after: retainedAfter,
-      released: released,
-      continuation_allowed: factContinuationAllowed(x)
-    }
-    all { s' = s.with("fact_events", s.fact_events.append(ev)) }
-  }
-
-  action attemptPrePublish(x: PrePublishInput): bool = {
-    val ev: PrePublishEvent = { input: x, permitted: prepublishAllowed(x) }
-    all { s' = s.with("prepublish_events", s.prepublish_events.append(ev)) }
-  }
-
-  action attemptPrepared(x: PreparedInput): bool = {
-    val allowed = preparedAllowed(x)
-    val ev: PreparedEvent = {
-      input: x,
-      permitted: allowed,
-      lifecycle_after: if (x.choice == "abandon") 0 else 1,
-      pending_exposed: allowed and x.exposes_pending_canonical
-    }
-    all { s' = s.with("prepared_events", s.prepared_events.append(ev)) }
-  }
-
-  action attemptUncertain(x: UncertainInput): bool = {
-    val allowed = uncertainActionAllowed(x)
-    val uncertain = uncertainCase(x)
-    val ev: UncertainEvent = {
-      input: x,
-      permitted: allowed,
-      lifecycle_after: if (uncertain) 1 else 0,
-      remains_pending: uncertain,
-      assumes_success: allowed and x.choice == "assume_success",
-      assumes_failure: allowed and x.choice == "assume_failure",
-      same_obligation_republished: allowed and x.choice == "republish_identical",
-      replaced_with_new_commit: allowed and x.choice == "replace_new_commit"
-    }
-    all { s' = s.with("uncertain_events", s.uncertain_events.append(ev)) }
-  }
-
-  action attemptConfirmed(x: ConfirmedInput): bool = {
-    val allowed = confirmedActionAllowed(x)
-    val ev: ConfirmedEvent = {
-      input: x,
-      permitted: allowed,
-      lifecycle_after: if (x.choice == "resume_merging") 2 else 0,
-      generated_replacement: allowed and x.choice == "generate_replacement",
-      exposed_partial: allowed and x.choice == "expose_partial",
-      applied_once: allowed and (x.choice == "resume_merging" or x.choice == "replay_deterministic")
-    }
-    all { s' = s.with("confirmed_events", s.confirmed_events.append(ev)) }
-  }
-
-  action attemptDerived(x: DerivedInput): bool = {
-    val allowed = derivedActionAllowed(x)
-    val ev: DerivedEvent = {
-      input: x,
-      permitted: allowed,
-      lifecycle_after: 0,
-      reapplied_commit: allowed and x.choice == "reapply_commit",
-      reopened_pending: allowed and x.choice == "reopen_pending",
-      reconstructed_derived: allowed and x.choice == "reconstruct"
-    }
-    all { s' = s.with("derived_events", s.derived_events.append(ev)) }
-  }
-
-  action attemptUnrecoverable(x: UnrecoverableInput): bool = {
-    val allowed = unrecoverableActionAllowed(x)
-    val ev: UnrecoverableEvent = {
-      input: x,
-      permitted: allowed,
-      enters_unrecoverable: allowed and x.choice == "enter_unrecoverable",
-      discarded_uncertainty: allowed and x.choice == "discard_uncertainty",
-      prepared_new_change: allowed and x.choice == "prepare_new_change",
-      selected_local_branch: allowed and x.choice == "select_local_branch"
-    }
-    all { s' = s.with("unrecoverable_events", s.unrecoverable_events.append(ev)) }
-  }
-
-  action attemptCollection(x: CollectionInput): bool = {
-    val allowed = collectionActionAllowed(x)
-    val ev: CollectionEvent = {
-      input: x,
-      permitted: allowed,
-      restarted_timers: allowed and x.choice == "restart_timers",
-      omitted_admitted_input: allowed and x.choice == "omit_admitted",
-      resumed_pass: allowed and x.choice == "resume_same_pass",
-      started_new_pass: allowed and x.choice == "start_new_pass"
-    }
-    all { s' = s.with("collection_events", s.collection_events.append(ev)) }
-  }
-
-  action attemptBatch(x: BatchInput): bool = {
-    val allowed = batchActionAllowed(x)
-    val ev: BatchEvent = {
-      input: x,
-      permitted: allowed,
-      resolved_subset: allowed and x.resolved_count > 0 and x.resolved_count < x.batch_size,
-      applied_subset: allowed and x.applied_count > 0 and x.applied_count < x.batch_size
-    }
-    all { s' = s.with("batch_events", s.batch_events.append(ev)) }
-  }
-
-  action attemptBranch(x: BranchInput): bool = {
-    val allowed = branchActionOk(x)
-    val ev: BranchEvent = {
-      input: x,
-      permitted: allowed,
-      mixed_projection_exposed: allowed and not(branchSidesEqual(x))
-    }
-    all { s' = s.with("branch_events", s.branch_events.append(ev)) }
-  }
-
-  action attemptSelectLoss(x: SelectLossInput): bool = {
-    val allowed = selectLossActionAllowed(x)
-    val ev: SelectLossEvent = {
-      input: x,
-      permitted: allowed,
-      hidden_by_local_branch: selectLossCondition(x) and allowed and
-        x.choice == "resolve_local_branch"
-    }
-    all { s' = s.with("selectloss_events", s.selectloss_events.append(ev)) }
-  }
-
-  action attemptAtomic(x: AtomicInput): bool = {
-    val allowed = atomicExposureAllowed(x)
-    val complete = atomicComplete(x)
-    val ev: AtomicEvent = {
-      input: x,
-      permitted: allowed,
-      partial_transition_exposed: allowed and not(complete) and
-        x.observer_sees > 0 and x.observer_sees < x.parts_total,
-      inconsistent_projection_exposed: allowed and not(x.projection_consistent)
-    }
-    all { s' = s.with("atomic_events", s.atomic_events.append(ev)) }
-  }
-
-  action attemptLifecycle(x: LifecycleInput): bool = {
-    val ev: LifecycleEvent = { input: x, permitted: lifecycleExposureAllowed(x) }
-    all { s' = s.with("lifecycle_events", s.lifecycle_events.append(ev)) }
-  }
-
-  action attemptReproduce(x: ReproduceInput): bool = {
-    val ev: ReproduceEvent = { input: x, permitted: reproduceActionAllowed(x) }
-    all { s' = s.with("reproduce_events", s.reproduce_events.append(ev)) }
-  }
-
-  action attemptMissing(x: MissingInput): bool = {
-    val allowed = missingActionAllowed(x)
-    val ev: MissingEvent = {
-      input: x,
-      permitted: allowed,
-      repair_permitted: repairActionAllowed(x),
-      selected_local_branch: allowed and x.choice == "select_local_branch",
-      shortened_horizon: allowed and x.choice == "shorten_horizon",
-      discarded_uncertain: allowed and x.choice == "discard_uncertain",
-      terminalized_input: allowed and x.choice == "terminalize_input"
-    }
-    all { s' = s.with("missing_events", s.missing_events.append(ev)) }
-  }
-
-  action attemptDerivedLoss(x: DerivedLossInput): bool = {
-    val ev: DerivedLossEvent = {
-      input: x,
-      unrecoverable_required: derivedLossUnrecoverableRequired(x),
-      reconstruction_permitted: derivedOnlyReconstructible(x)
-    }
-    all { s' = s.with("derived_loss_events", s.derived_loss_events.append(ev)) }
-  }
-
-  action attemptReconstruct(x: ReconstructInput): bool = {
-    val allowed = reconstructActionAllowed(x)
-    val ev: ReconstructEvent = {
-      input: x,
-      permitted: allowed,
-      claimed_settled: allowed and x.choice == "claim_settled",
-      exposed_guessed_projection: allowed and x.choice == "expose_guessed_projection"
-    }
-    all { s' = s.with("reconstruct_events", s.reconstruct_events.append(ev)) }
-  }
-
-  action attemptEffect(x: EffectInput): bool = {
-    val allowed = effectReplayAllowed(x)
-    val ev: EffectEvent = {
-      input: x,
-      permitted: allowed,
-      effective_output_created: allowed and x.choice == "emit" and
-        not(x.already_effective and x.replay_or_restart),
-      duplicate_effective: allowed and x.choice == "emit_duplicate",
-      identity_ok: effectIdentityValid(x),
-      reinit_identity_ok: reinitIdentityValid(x)
-    }
-    all { s' = s.with("effect_events", s.effect_events.append(ev)) }
-  }
-
-  action attemptObserve(x: ObservationInput): bool = {
-    val allowed = observationActionAllowed(x)
-    val ev: ObservationEvent = {
-      input: x,
-      permitted: allowed,
-      suppression_without_reexpose: allowed and x.choice == "suppress" and
-        x.restart_occurred and x.relies_on_projection and
-        not(x.projection_reexposed_first),
-      suppressed_without_observation: allowed and x.choice == "suppress" and
-        x.restart_occurred and not(x.observation_boundary_established),
-      reemitted_same_identity: allowed and x.choice == "reemit_same" and x.restart_occurred,
-      reexposed_projection: allowed and x.choice == "reexpose" and x.restart_occurred
-    }
-    all { s' = s.with("observe_events", s.observe_events.append(ev)) }
-  }
-
-  action randomFact = {
-    nondet idx = FactChoices.indices().oneOf()
-    attemptFact(FactChoices.nth(idx))
-  }
-  action randomPrePublish = {
-    nondet idx = PrePublishChoices.indices().oneOf()
-    attemptPrePublish(PrePublishChoices.nth(idx))
-  }
-  action randomPrepared = {
-    nondet idx = PreparedChoices.indices().oneOf()
-    attemptPrepared(PreparedChoices.nth(idx))
-  }
-  action randomUncertain = {
-    nondet idx = UncertainChoices.indices().oneOf()
-    attemptUncertain(UncertainChoices.nth(idx))
-  }
-  action randomConfirmed = {
-    nondet idx = ConfirmedChoices.indices().oneOf()
-    attemptConfirmed(ConfirmedChoices.nth(idx))
-  }
-  action randomDerived = {
-    nondet idx = DerivedChoices.indices().oneOf()
-    attemptDerived(DerivedChoices.nth(idx))
-  }
-  action randomUnrecoverable = {
-    nondet idx = UnrecoverableChoices.indices().oneOf()
-    attemptUnrecoverable(UnrecoverableChoices.nth(idx))
-  }
-  action randomCollection = {
-    nondet idx = CollectionChoices.indices().oneOf()
-    attemptCollection(CollectionChoices.nth(idx))
-  }
-  action randomBatch = {
-    nondet idx = BatchChoices.indices().oneOf()
-    attemptBatch(BatchChoices.nth(idx))
-  }
-  action randomBranch = {
-    nondet idx = BranchChoices.indices().oneOf()
-    attemptBranch(BranchChoices.nth(idx))
-  }
-  action randomSelectLoss = {
-    nondet idx = SelectLossChoices.indices().oneOf()
-    attemptSelectLoss(SelectLossChoices.nth(idx))
-  }
-  action randomAtomic = {
-    nondet idx = AtomicChoices.indices().oneOf()
-    attemptAtomic(AtomicChoices.nth(idx))
-  }
-  action randomLifecycle = {
-    nondet idx = LifecycleChoices.indices().oneOf()
-    attemptLifecycle(LifecycleChoices.nth(idx))
-  }
-  action randomReproduce = {
-    nondet idx = ReproduceChoices.indices().oneOf()
-    attemptReproduce(ReproduceChoices.nth(idx))
-  }
-  action randomMissing = {
-    nondet idx = MissingChoices.indices().oneOf()
-    attemptMissing(MissingChoices.nth(idx))
-  }
-  action randomDerivedLoss = {
-    nondet idx = DerivedLossChoices.indices().oneOf()
-    attemptDerivedLoss(DerivedLossChoices.nth(idx))
-  }
-  action randomReconstruct = {
-    nondet idx = ReconstructChoices.indices().oneOf()
-    attemptReconstruct(ReconstructChoices.nth(idx))
-  }
-  action randomEffect = {
-    nondet idx = EffectChoices.indices().oneOf()
-    attemptEffect(EffectChoices.nth(idx))
-  }
-  action randomObservation = {
-    nondet idx = ObservationChoices.indices().oneOf()
-    attemptObserve(ObservationChoices.nth(idx))
-  }
-
-  action step = any {
-    crash,
-    restart,
-    randomFact,
-    randomPrePublish,
-    randomPrepared,
-    randomUncertain,
-    randomConfirmed,
-    randomDerived,
-    randomUnrecoverable,
-    randomCollection,
-    randomBatch,
-    randomBranch,
-    randomSelectLoss,
-    randomAtomic,
-    randomLifecycle,
-    randomReproduce,
-    randomMissing,
-    randomDerivedLoss,
-    randomReconstruct,
-    randomEffect,
-    randomObservation
   }
 }

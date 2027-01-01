@@ -522,4 +522,83 @@ module group_state_properties {
     .expect(P_GS_STAGED_01 and NV_P_GS_STAGED_01 and s.staged_events.length() == 2 and
       s.staged_events[0].outcome == "rejected" and s.staged_events[0].staged_epoch == 1 and
       s.staged_events[0].canonical_epoch == 2 and s.staged_events[1].outcome == "accepted")
+
+  // ---- Inductive invariant for P-GS-REINIT-01 (scripts/inductive_checks.py) ----
+  // Checked by Apalache in three phases: init => IND, IND and step => IND' from every state
+  // INDGEN_P_GS_REINIT_01 produces (unbounded integers, the model's message ids {1, 2, 3}),
+  // and IND => P_GS_REINIT_01. Lists are generated with apalache::generate(IndListCap):
+  // pre-states carry logs of at most IndListCap arbitrary entries. Every log is written
+  // only by append (candidates is also reset to List()), no update reads an event log,
+  // and the guard of selectBranch reads candidates only through "some entry has branch
+  // kind", so the check over logs of at most one entry already covers every log length
+  // (the P_GS_REINIT_01 log conjuncts are per entry and read no other state).
+  pure val IndMsgIds = Set(1, 2, 3)
+  pure val IndListCap = 3
+
+  val IND_TYPE_GS = and {
+    s.visible.size() == 1,
+    s.retained.subseteq(IndMsgIds),
+    s.applied.subseteq(IndMsgIds),
+    s.frozen_batch.subseteq(IndMsgIds)
+  }
+
+  val IND_LEMMAS_GS_REINIT = and {
+    // G_new is installed only on a Reinitialized predecessor, which is absorbing
+    s.gnew_installed implies s.lifecycle == Reinitialized
+  }
+
+  val IND_P_GS_REINIT_01 = and { IND_TYPE_GS, P_GS_REINIT_01, IND_LEMMAS_GS_REINIT }
+
+  action INDGEN_P_GS_REINIT_01 = {
+    nondet lifecycle = Int.oneOf()
+    nondet convergence = Int.oneOf()
+    nondet canonical_id = Int.oneOf()
+    nondet canonical_epoch = Int.oneOf()
+    nondet vis = Int.oneOf()
+    nondet candidates: List[Candidate] = apalache::generate(IndListCap)
+    nondet pending_id = Int.oneOf()
+    nondet staged_epoch = Int.oneOf()
+    nondet staged_valid = Set(true, false).oneOf()
+    nondet retained = powerset(IndMsgIds).oneOf()
+    nondet applied = powerset(IndMsgIds).oneOf()
+    nondet delivered: List[int] = apalache::generate(IndListCap)
+    nondet commit_events: List[Event] = apalache::generate(IndListCap)
+    nondet app_events: List[Event] = apalache::generate(IndListCap)
+    nondet inbound_events: List[InboundEvent] = apalache::generate(IndListCap)
+    nondet delivery_events: List[Event] = apalache::generate(IndListCap)
+    nondet recovery_events: List[Event] = apalache::generate(IndListCap)
+    nondet status_events: List[StatusEvent] = apalache::generate(IndListCap)
+    nondet transitions: List[TransitionEvent] = apalache::generate(IndListCap)
+    nondet epoch_events: List[EpochEvent] = apalache::generate(IndListCap)
+    nondet repair_events: List[RepairEvent] = apalache::generate(IndListCap)
+    nondet abandon_events: List[AbandonEvent] = apalache::generate(IndListCap)
+    nondet branch_events: List[BranchEvent] = apalache::generate(IndListCap)
+    nondet staged_events: List[StagedEvent] = apalache::generate(IndListCap)
+    nondet reinit_events: List[ReinitEvent] = apalache::generate(IndListCap)
+    nondet transport_synced = Set(true, false).oneOf()
+    nondet frozen_batch = powerset(IndMsgIds).oneOf()
+    nondet flags = tuples(Set(true, false), Set(true, false), Set(true, false), Set(true, false), Set(true, false)).oneOf()
+    nondet terminal_epoch = Int.oneOf()
+    nondet replays = Int.oneOf()
+    nondet next_id = Int.oneOf()
+    val st: GSState = {
+      lifecycle: lifecycle, convergence: convergence, canonical_id: canonical_id,
+      canonical_epoch: canonical_epoch, visible: Set(vis), candidates: candidates,
+      pending_id: pending_id, staged_epoch: staged_epoch, staged_valid: staged_valid,
+      retained: retained, applied: applied, delivered: delivered, commit_events: commit_events,
+      app_events: app_events, inbound_events: inbound_events, delivery_events: delivery_events,
+      recovery_events: recovery_events, status_events: status_events, transitions: transitions,
+      epoch_events: epoch_events, repair_events: repair_events, abandon_events: abandon_events,
+      branch_events: branch_events, staged_events: staged_events, reinit_events: reinit_events,
+      transport_synced: transport_synced, frozen_batch: frozen_batch,
+      all_input_restart: flags._1, reinit_info: flags._2, psk_present: flags._3,
+      gnew_installed: flags._4, history_read_only: flags._5, terminal_epoch: terminal_epoch,
+      replays: replays, next_id: next_id
+    }
+    all { s' = st, IND_P_GS_REINIT_01 }
+  }
+
+  // Non-vacuity: the state PropertyWitness_P_GS_REINIT_01 reaches after seven steps satisfies the inductive invariant and
+  // the property's non-vacuity predicate.
+  run IndWitness_P_GS_REINIT_01 = PropertyWitness_P_GS_REINIT_01.expect(IND_P_GS_REINIT_01 and NV_P_GS_REINIT_01)
 }

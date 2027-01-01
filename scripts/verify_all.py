@@ -277,12 +277,16 @@ def build_aggregate_specs(root: Path):
         ("CHECK-CODEC-VECTORS", "json-ok", ["python3", "conformance/codec_vectors_test.py"], 60000),
         ("CHECK-CONFORMANCE-MODEL-REPLAY", "json-ok", ["python3", "scripts/conformance_model_replay.py", "--json"], 300000),
         ("CHECK-RULE-PORT-ADAPTER", "rule-port-adapter", ["python3", "conformance/adapters/run_rule_port_adapter.py", "--check", "--json"], 180000),
+        # Real implementation: the corpus against MDK engine code at the pinned MDK commit
+        # (../mdk); recorded divergences must each carry an analysis.
+        ("CHECK-MDK-ENGINE-ADAPTER", "json-ok", ["python3", "conformance/adapters/run_mdk_engine_adapter.py", "--check", "--json"], 1800000),
         ("CHECK-REVIEW-PACKETS", "json-ok", ["python3", "scripts/generate_review_packets.py", "--check", "--json"], 120000),
         ("CHECK-REGRESSION-LEDGER", "regression-ledger", ["python3", "scripts/generate_regressions.py", "--check", "--json"], 120000),
         ("CHECK-MUTATION-GATE", "mutation-gate", ["python3", "scripts/mutation_gate.py", "--json", "--jobs", "8", "--timeout", "60"], 1800000),
         ("CHECK-INVARIANTS", "invariant-checks", ["python3", "scripts/invariant_checks.py", "--json", "--jobs", "8"], 2400000),
         ("CHECK-BOUNDED-MODELCHECK", "bounded-modelcheck", ["python3", "scripts/bounded_modelcheck.py", "--json", "--jobs", "4"], 1800000),
         ("CHECK-LIVENESS", "liveness-checks", ["python3", "scripts/liveness_checks.py", "--json"], 1800000),
+        ("CHECK-INDUCTIVE", "json-ok", ["python3", "scripts/inductive_checks.py", "--json", "--jobs", "2"], 3600000),
         ("CHECK-LEAN-PROOFS", "lean-proofs", ["python3", "scripts/run_lean_checks.py", "--json"], 600000),
         ("CHECK-TAMARIN", "tamarin-proofs", ["python3", "scripts/run_tamarin_checks.py", "--json", "--jobs", "2"], 2400000),
         ("CHECK-TAMARIN-MUTANTS", "tamarin-mutants", ["python3", "scripts/run_tamarin_mutation_controls.py", "--json", "--jobs", "4"], 1800000),

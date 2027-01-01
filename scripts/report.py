@@ -367,7 +367,7 @@ def _core_safety_section(root: Path, prop_reports: dict, lean_proofs):
             eff = pr.get("evidence_class")
             outcome = pr.get("outcome")
             status = pr.get("status")
-            proved = status == "active" and outcome == "passed" and eff == "proved-under-assumptions"
+            proved = status == "active" and outcome == "passed" and eff in ec.CORE_SAFETY_PROOF_CLASSES
             prop_rows.append({
                 "property_id": pid,
                 "status": status,
@@ -401,6 +401,7 @@ def _core_safety_section(root: Path, prop_reports: dict, lean_proofs):
             "properties": prop_rows,
             "supporting_theorems": sup_rows,
             "status": "satisfied" if ok else "not_satisfied",
+            "unsatisfied_reason": rec.get("unsatisfied_reason"),
             "upstream_citations": rec.get("upstream_citations") or [],
         })
     satisfied = sorted(b["id"] for b in bullets if b["status"] == "satisfied")
@@ -455,6 +456,11 @@ def build_report(root: Path = ROOT, bundle: Path | None = None, baseline: dict |
     lean_outcome = (lean_proofs or {}).get("outcome")
     live_rows = ((liveness or {}).get("results") or {})
     live_outcome = (liveness or {}).get("outcome")
+    # CHECK-INDUCTIVE (scripts/inductive_checks.py): rows for apalache-inductive properties.
+    ind_m = manifests.get("CHECK-INDUCTIVE") or {}
+    ind_details = ((_read_result(bundle, ind_m) or {}).get("details") if ind_m else None) or {}
+    ind_rows = ind_details.get("results") if isinstance(ind_details.get("results"), dict) else {}
+    ind_outcome = (ind_m.get("result") or {}).get("outcome") if ind_m else None
     lean_meta = {}
     lp_path = spec / "lean-proofs.yaml"
     if lp_path.is_file():
@@ -496,6 +502,8 @@ def build_report(root: Path = ROOT, bundle: Path | None = None, baseline: dict |
             lean_outcome=lean_outcome,
             live_outcome=live_outcome,
             lean_meta=lean_meta.get(pid),
+            ind_row=ind_rows.get(pid),
+            ind_outcome=ind_outcome,
         )
         prop_reports[pid] = {
             "property_id": pid,
@@ -1196,10 +1204,11 @@ def _render_bounded_evidence(lines, report: dict):
                 for c in (b.get("upstream_citations") or []) if isinstance(c, dict) and c.get("line_range")
             ) or "none"
             lines.append(f"- **{b.get('id')}** [{b.get('status')}]: {b.get('requirement')} "
-                         f"— properties: {props}; supporting theorems: {sups}; upstream: {cites}")
+                         f"— properties: {props}; supporting theorems: {sups}; upstream: {cites}"
+                         + (f"; unsatisfied because: {b.get('unsatisfied_reason')}" if b.get("unsatisfied_reason") else ""))
         lines.append("")
         lines.append("Core safety bullets are satisfied only when every mapped active property has passed with "
-                     "effective proved-under-assumptions evidence and every registered supporting theorem passed "
+                     "effective proved-under-assumptions or proved-inductive-bounded-constants evidence and every registered supporting theorem passed "
                      "kernel and axiom checks. This mapping is generated from `spec/core-safety.yaml` and executed results.")
         lines.append("")
     sim = report.get("bounded_invariant_simulation")
@@ -1679,8 +1688,12 @@ def render_assurance_case(report: dict) -> str:
     lines.append("Fixture defect-mode regressions and trace validation exercise adapter behavior and "
                  "classification contracts only. The standalone Rust rule port is checked against the "
                  "tested-obligation corpus and recorded in conformance/adapters/rule-port-adapter-results.json; "
-                 "it does not link MDK/OpenMLS crate internals. Live implementation adapters marked "
-                 "unsupported are explicitly excluded from assurance; no live implementation pass is claimed.")
+                 "it does not link MDK/OpenMLS crate internals. The mdk-engine adapter runs the obligation "
+                 "corpus against real MDK engine code (cgka-engine, OpenMLS) at the pinned MDK commit and is "
+                 "recorded in conformance/adapters/mdk-engine-adapter-results.json: only the obligation cases it "
+                 "exercises with raw input count, pre-evaluated-fact cases and all base protocol scenarios are "
+                 "unsupported, and every divergence is listed with its analysis. It is not a full protocol-engine "
+                 "conformance pass.")
     lines.append("")
     lines.append("## Non-claims and maintenance")
     lines.append("")

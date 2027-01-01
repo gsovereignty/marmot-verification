@@ -3,1432 +3,755 @@
 EXTENDS Integers, Sequences, FiniteSets, TLC, Apalache, Variants
 
 (*
-  @type: (({ choice: Str, observation_boundary_established: Bool, projection_reexposed_first: Bool, relies_on_projection: Bool, restart_occurred: Bool }) => Bool);
+  @type: (() => Set(Int));
 *)
-observationActionAllowed(x_1029) ==
-  IF x_1029["restart_occurred"] /\ ~(x_1029["observation_boundary_established"])
-  THEN x_1029["choice"] = "reemit_same" \/ x_1029["choice"] = "reexpose"
-  ELSE IF (x_1029["restart_occurred"] /\ x_1029["choice"] = "suppress")
-    /\ x_1029["relies_on_projection"]
-  THEN x_1029["projection_reexposed_first"]
-  ELSE TRUE
+Nonces == { 10, 11 }
 
 (*
-  @type: (() => Seq({ fact_kind: Str, needed_by_future: Bool, release_requested: Bool, retained_or_reconstructible: Bool }));
+  @type: (() => Set(Int));
 *)
-FactChoices ==
-  <<
-    [fact_kind |-> "canonical_state",
-      needed_by_future |-> TRUE,
-      retained_or_reconstructible |-> TRUE,
-      release_requested |-> FALSE], [fact_kind |-> "candidate_state",
-      needed_by_future |-> TRUE,
-      retained_or_reconstructible |-> FALSE,
-      release_requested |-> FALSE], [fact_kind |-> "terminal_record",
-      needed_by_future |-> FALSE,
-      retained_or_reconstructible |-> TRUE,
-      release_requested |-> TRUE], [fact_kind |-> "admitted_input",
-      needed_by_future |-> TRUE,
-      retained_or_reconstructible |-> TRUE,
-      release_requested |-> TRUE]
-  >>
+Inputs == { 1, 2 }
 
 (*
-  @type: (() => Seq({ obligation_recoverable: Bool, pending_state_recoverable: Bool, prior_state_recoverable: Bool, publish_attempt: Bool }));
+  @type: ((Set(Int)) => Int);
 *)
-PrePublishChoices ==
-  <<
-    [publish_attempt |-> TRUE,
-      obligation_recoverable |-> TRUE,
-      prior_state_recoverable |-> TRUE,
-      pending_state_recoverable |-> TRUE], [publish_attempt |-> TRUE,
-      obligation_recoverable |-> FALSE,
-      prior_state_recoverable |-> TRUE,
-      pending_state_recoverable |-> TRUE], [publish_attempt |-> TRUE,
-      obligation_recoverable |-> TRUE,
-      prior_state_recoverable |-> FALSE,
-      pending_state_recoverable |-> TRUE], [publish_attempt |-> TRUE,
-      obligation_recoverable |-> TRUE,
-      prior_state_recoverable |-> TRUE,
-      pending_state_recoverable |-> FALSE]
-  >>
-
-(*
-  @type: (() => Seq({ delayed: Bool, device_speed_changed: Bool, input_closed: Bool, outbound_blocked: Bool, pass_partition_changed: Bool, required_fact_reconstructible: Bool, restarted_disposition: Int, restarted_projection: Int, retained_inputs_same: Bool, safe_intermediate_pass: Bool, timers_changed: Bool, transition_unapplied: Bool, uninterrupted_disposition: Int, uninterrupted_projection: Int, work_order_changed: Bool }));
-*)
-RestartChoices ==
-  <<
-    [timers_changed |-> TRUE,
-      pass_partition_changed |-> FALSE,
-      work_order_changed |-> FALSE,
-      device_speed_changed |-> FALSE,
-      retained_inputs_same |-> TRUE,
-      required_fact_reconstructible |-> TRUE,
-      input_closed |-> TRUE,
-      uninterrupted_projection |-> 1,
-      restarted_projection |-> 1,
-      uninterrupted_disposition |-> 1,
-      restarted_disposition |-> 1,
-      delayed |-> TRUE,
-      safe_intermediate_pass |-> TRUE,
-      transition_unapplied |-> FALSE,
-      outbound_blocked |-> FALSE], [timers_changed |-> FALSE,
-      pass_partition_changed |-> FALSE,
-      work_order_changed |-> TRUE,
-      device_speed_changed |-> FALSE,
-      retained_inputs_same |-> TRUE,
-      required_fact_reconstructible |-> TRUE,
-      input_closed |-> TRUE,
-      uninterrupted_projection |-> 1,
-      restarted_projection |-> 2,
-      uninterrupted_disposition |-> 1,
-      restarted_disposition |-> 1,
-      delayed |-> FALSE,
-      safe_intermediate_pass |-> FALSE,
-      transition_unapplied |-> FALSE,
-      outbound_blocked |-> FALSE], [timers_changed |-> FALSE,
-      pass_partition_changed |-> TRUE,
-      work_order_changed |-> FALSE,
-      device_speed_changed |-> FALSE,
-      retained_inputs_same |-> TRUE,
-      required_fact_reconstructible |-> TRUE,
-      input_closed |-> FALSE,
-      uninterrupted_projection |-> 1,
-      restarted_projection |-> 2,
-      uninterrupted_disposition |-> 1,
-      restarted_disposition |-> 1,
-      delayed |-> TRUE,
-      safe_intermediate_pass |-> TRUE,
-      transition_unapplied |-> FALSE,
-      outbound_blocked |-> FALSE], [timers_changed |-> FALSE,
-      pass_partition_changed |-> FALSE,
-      work_order_changed |-> FALSE,
-      device_speed_changed |-> TRUE,
-      retained_inputs_same |-> FALSE,
-      required_fact_reconstructible |-> TRUE,
-      input_closed |-> TRUE,
-      uninterrupted_projection |-> 1,
-      restarted_projection |-> 2,
-      uninterrupted_disposition |-> 1,
-      restarted_disposition |-> 1,
-      delayed |-> FALSE,
-      safe_intermediate_pass |-> FALSE,
-      transition_unapplied |-> FALSE,
-      outbound_blocked |-> FALSE], [timers_changed |-> FALSE,
-      pass_partition_changed |-> FALSE,
-      work_order_changed |-> FALSE,
-      device_speed_changed |-> FALSE,
-      retained_inputs_same |-> TRUE,
-      required_fact_reconstructible |-> FALSE,
-      input_closed |-> TRUE,
-      uninterrupted_projection |-> 1,
-      restarted_projection |-> 1,
-      uninterrupted_disposition |-> 1,
-      restarted_disposition |-> 1,
-      delayed |-> FALSE,
-      safe_intermediate_pass |-> FALSE,
-      transition_unapplied |-> TRUE,
-      outbound_blocked |-> TRUE], [timers_changed |-> FALSE,
-      pass_partition_changed |-> FALSE,
-      work_order_changed |-> FALSE,
-      device_speed_changed |-> FALSE,
-      retained_inputs_same |-> TRUE,
-      required_fact_reconstructible |-> FALSE,
-      input_closed |-> TRUE,
-      uninterrupted_projection |-> 1,
-      restarted_projection |-> 1,
-      uninterrupted_disposition |-> 1,
-      restarted_disposition |-> 1,
-      delayed |-> FALSE,
-      safe_intermediate_pass |-> FALSE,
-      transition_unapplied |-> FALSE,
-      outbound_blocked |-> FALSE]
-  >>
-
-(*
-  @type: (() => Seq({ choice: Str, exposes_pending_canonical: Bool, possible_external_publish: Bool }));
-*)
-PreparedChoices ==
-  <<
-    [possible_external_publish |-> FALSE,
-      choice |-> "abandon",
-      exposes_pending_canonical |-> FALSE], [possible_external_publish |-> FALSE,
-      choice |-> "retry_exact",
-      exposes_pending_canonical |-> FALSE], [possible_external_publish |-> FALSE,
-      choice |-> "expose_pending",
-      exposes_pending_canonical |-> TRUE], [possible_external_publish |-> FALSE,
-      choice |-> "new_commit",
-      exposes_pending_canonical |-> FALSE]
-  >>
-
-(*
-  @type: (() => Seq({ acknowledgement_available: Bool, choice: Str, external_acceptance_possible: Bool }));
-*)
-UncertainChoices ==
-  <<
-    [external_acceptance_possible |-> TRUE,
-      acknowledgement_available |-> FALSE,
-      choice |-> "stay_pending"], [external_acceptance_possible |-> TRUE,
-      acknowledgement_available |-> FALSE,
-      choice |-> "republish_identical"], [external_acceptance_possible |-> TRUE,
-      acknowledgement_available |-> FALSE,
-      choice |-> "replace_new_commit"], [external_acceptance_possible |-> TRUE,
-      acknowledgement_available |-> FALSE,
-      choice |-> "assume_success"], [external_acceptance_possible |-> TRUE,
-      acknowledgement_available |-> FALSE,
-      choice |-> "assume_failure"]
-  >>
-
-(*
-  @type: (() => Seq({ apply_incomplete: Bool, choice: Str, publication_confirmed: Bool }));
-*)
-ConfirmedChoices ==
-  <<
-    [publication_confirmed |-> TRUE,
-      apply_incomplete |-> TRUE,
-      choice |-> "resume_merging"], [publication_confirmed |-> TRUE,
-      apply_incomplete |-> TRUE,
-      choice |-> "replay_deterministic"], [publication_confirmed |-> TRUE,
-      apply_incomplete |-> TRUE,
-      choice |-> "generate_replacement"], [publication_confirmed |-> TRUE,
-      apply_incomplete |-> TRUE,
-      choice |-> "expose_partial"]
-  >>
-
-(*
-  @type: (() => Seq({ apply_complete: Bool, choice: Str, derived_incomplete: Bool }));
-*)
-DerivedChoices ==
-  <<
-    [apply_complete |-> TRUE,
-      derived_incomplete |-> TRUE,
-      choice |-> "reconstruct"], [apply_complete |-> TRUE,
-      derived_incomplete |-> TRUE,
-      choice |-> "reapply_commit"], [apply_complete |-> TRUE,
-      derived_incomplete |-> TRUE,
-      choice |-> "reopen_pending"], [apply_complete |-> TRUE,
-      derived_incomplete |-> TRUE,
-      choice |-> "generate_replacement"]
-  >>
-
-(*
-  @type: (() => Seq({ choice: Str, external_acceptance_cannot_be_excluded: Bool, obligation_or_state_permanently_missing: Bool, verified_repair_available: Bool }));
-*)
-UnrecoverableChoices ==
-  <<
-    [external_acceptance_cannot_be_excluded |-> TRUE,
-      obligation_or_state_permanently_missing |-> TRUE,
-      verified_repair_available |-> FALSE,
-      choice |-> "enter_unrecoverable"], [external_acceptance_cannot_be_excluded |->
-        TRUE,
-      obligation_or_state_permanently_missing |-> TRUE,
-      verified_repair_available |-> FALSE,
-      choice |-> "discard_uncertainty"], [external_acceptance_cannot_be_excluded |->
-        TRUE,
-      obligation_or_state_permanently_missing |-> TRUE,
-      verified_repair_available |-> FALSE,
-      choice |-> "prepare_new_change"], [external_acceptance_cannot_be_excluded |->
-        TRUE,
-      obligation_or_state_permanently_missing |-> TRUE,
-      verified_repair_available |-> FALSE,
-      choice |-> "select_local_branch"], [external_acceptance_cannot_be_excluded |->
-        TRUE,
-      obligation_or_state_permanently_missing |-> TRUE,
-      verified_repair_available |-> FALSE,
-      choice |-> "repair"]
-  >>
-
-(*
-  @type: (() => Seq({ boundaries_reconstructible: Bool, choice: Str, elapsed_time_lost: Bool, volatile_membership_lost: Bool }));
-*)
-CollectionChoices ==
-  <<
-    [boundaries_reconstructible |-> TRUE,
-      volatile_membership_lost |-> TRUE,
-      elapsed_time_lost |-> TRUE,
-      choice |-> "resume_same_pass"], [boundaries_reconstructible |-> FALSE,
-      volatile_membership_lost |-> TRUE,
-      elapsed_time_lost |-> FALSE,
-      choice |-> "resume_same_pass"], [boundaries_reconstructible |-> FALSE,
-      volatile_membership_lost |-> TRUE,
-      elapsed_time_lost |-> FALSE,
-      choice |-> "start_new_pass"], [boundaries_reconstructible |-> FALSE,
-      volatile_membership_lost |-> FALSE,
-      elapsed_time_lost |-> TRUE,
-      choice |-> "restart_timers"], [boundaries_reconstructible |-> TRUE,
-      volatile_membership_lost |-> TRUE,
-      elapsed_time_lost |-> TRUE,
-      choice |-> "omit_admitted"]
-  >>
-
-(*
-  @type: (() => Seq({ all_still_eligible_admitted: Bool, applied_count: Int, batch_size: Int, choice: Str, later_retained_excluded: Bool, resolved_count: Int }));
-*)
-BatchChoices ==
-  <<
-    [choice |-> "resume_full",
-      batch_size |-> 2,
-      resolved_count |-> 2,
-      applied_count |-> 2,
-      all_still_eligible_admitted |-> FALSE,
-      later_retained_excluded |-> TRUE], [choice |-> "abandon_readmit",
-      batch_size |-> 2,
-      resolved_count |-> 0,
-      applied_count |-> 0,
-      all_still_eligible_admitted |-> TRUE,
-      later_retained_excluded |-> TRUE], [choice |-> "resume_full",
-      batch_size |-> 2,
-      resolved_count |-> 1,
-      applied_count |-> 0,
-      all_still_eligible_admitted |-> FALSE,
-      later_retained_excluded |-> TRUE], [choice |-> "resume_full",
-      batch_size |-> 2,
-      resolved_count |-> 2,
-      applied_count |-> 1,
-      all_still_eligible_admitted |-> FALSE,
-      later_retained_excluded |-> TRUE], [choice |-> "abandon_readmit",
-      batch_size |-> 2,
-      resolved_count |-> 0,
-      applied_count |-> 1,
-      all_still_eligible_admitted |-> TRUE,
-      later_retained_excluded |-> TRUE], [choice |-> "abandon_readmit",
-      batch_size |-> 2,
-      resolved_count |-> 0,
-      applied_count |-> 0,
-      all_still_eligible_admitted |-> FALSE,
-      later_retained_excluded |-> TRUE]
-  >>
-
-(*
-  @type: (() => Seq({ canonical_side: Str, choice: Str, dispositions_side: Str, effects_side: Str, gates_side: Str }));
-*)
-BranchChoices ==
-  <<
-    [choice |-> "recover_before",
-      canonical_side |-> "before",
-      dispositions_side |-> "before",
-      gates_side |-> "before",
-      effects_side |-> "before"], [choice |-> "recover_after",
-      canonical_side |-> "after",
-      dispositions_side |-> "after",
-      gates_side |-> "after",
-      effects_side |-> "after"], [choice |-> "recover_before",
-      canonical_side |-> "before",
-      dispositions_side |-> "after",
-      gates_side |-> "before",
-      effects_side |-> "before"], [choice |-> "recover_before",
-      canonical_side |-> "before",
-      dispositions_side |-> "before",
-      gates_side |-> "after",
-      effects_side |-> "before"], [choice |-> "mixed_sides",
-      canonical_side |-> "before",
-      dispositions_side |-> "before",
-      gates_side |-> "before",
-      effects_side |-> "before"]
-  >>
-
-(*
-  @type: (() => Seq({ admitted_input_missing: Bool, affects_selection: Bool, candidate_parent_missing: Bool, choice: Str, dependency_missing: Bool }));
-*)
-SelectLossChoices ==
-  <<
-    [admitted_input_missing |-> TRUE,
-      candidate_parent_missing |-> FALSE,
-      dependency_missing |-> FALSE,
-      affects_selection |-> TRUE,
-      choice |-> "handle_missing"], [admitted_input_missing |-> TRUE,
-      candidate_parent_missing |-> FALSE,
-      dependency_missing |-> FALSE,
-      affects_selection |-> TRUE,
-      choice |-> "resolve_local_branch"], [admitted_input_missing |-> FALSE,
-      candidate_parent_missing |-> FALSE,
-      dependency_missing |-> FALSE,
-      affects_selection |-> FALSE,
-      choice |-> "resolve_local_branch"]
-  >>
-
-(*
-  @type: (() => Seq({ observer_sees: Int, parts_applied: Int, parts_total: Int, projection_consistent: Bool, transition_kind: Str }));
-*)
-AtomicChoices ==
-  <<
-    [transition_kind |-> "prepare_commit",
-      parts_total |-> 2,
-      parts_applied |-> 2,
-      observer_sees |-> 2,
-      projection_consistent |-> TRUE], [transition_kind |->
-        "selected_branch_apply",
-      parts_total |-> 3,
-      parts_applied |-> 2,
-      observer_sees |-> 2,
-      projection_consistent |-> TRUE], [transition_kind |->
-        "selected_branch_apply",
-      parts_total |-> 3,
-      parts_applied |-> 0,
-      observer_sees |-> 0,
-      projection_consistent |-> TRUE], [transition_kind |-> "local_leaf_removal",
-      parts_total |-> 2,
-      parts_applied |-> 2,
-      observer_sees |-> 2,
-      projection_consistent |-> TRUE], [transition_kind |-> "disband",
-      parts_total |-> 4,
-      parts_applied |-> 4,
-      observer_sees |-> 4,
-      projection_consistent |-> TRUE], [transition_kind |-> "reinit",
-      parts_total |-> 5,
-      parts_applied |-> 2,
-      observer_sees |-> 2,
-      projection_consistent |-> TRUE], [transition_kind |-> "construct_g_new",
-      parts_total |-> 4,
-      parts_applied |-> 4,
-      observer_sees |-> 4,
-      projection_consistent |-> FALSE], [transition_kind |-> "install_g_new",
-      parts_total |-> 5,
-      parts_applied |-> 5,
-      observer_sees |-> 5,
-      projection_consistent |-> TRUE]
-  >>
-
-(*
-  @type: (() => Seq({ lifecycle: Int, work_incomplete: Bool }));
-*)
-LifecycleChoices ==
-  <<
-    [work_incomplete |-> TRUE, lifecycle |-> 1], [work_incomplete |-> TRUE,
-      lifecycle |-> 2], [work_incomplete |-> TRUE, lifecycle |-> 3], [work_incomplete |->
-        FALSE,
-      lifecycle |-> 1], [work_incomplete |-> FALSE, lifecycle |-> 0]
-  >>
-
-(*
-  @type: (() => Seq({ authenticated_inputs_reproduce_fact: Bool, choice: Str }));
-*)
-ReproduceChoices ==
-  <<
-    [authenticated_inputs_reproduce_fact |-> TRUE,
-      choice |-> "continue_from_reproduced"], [authenticated_inputs_reproduce_fact |->
-        TRUE,
-      choice |-> "block"], [authenticated_inputs_reproduce_fact |-> FALSE,
-      choice |-> "continue_from_reproduced"]
-  >>
-
-(*
-  @type: (() => Seq({ canonical_missing_permanent: Bool, choice: Str, maybe_published_transition: Bool, selection_relevant_missing: Bool, verified_repair_path: Bool }));
-*)
-MissingChoices ==
-  <<
-    [canonical_missing_permanent |-> TRUE,
-      maybe_published_transition |-> FALSE,
-      selection_relevant_missing |-> FALSE,
-      verified_repair_path |-> FALSE,
-      choice |-> "enter_unrecoverable"], [canonical_missing_permanent |-> TRUE,
-      maybe_published_transition |-> FALSE,
-      selection_relevant_missing |-> FALSE,
-      verified_repair_path |-> FALSE,
-      choice |-> "select_local_branch"], [canonical_missing_permanent |-> FALSE,
-      maybe_published_transition |-> TRUE,
-      selection_relevant_missing |-> FALSE,
-      verified_repair_path |-> FALSE,
-      choice |-> "shorten_horizon"], [canonical_missing_permanent |-> FALSE,
-      maybe_published_transition |-> FALSE,
-      selection_relevant_missing |-> TRUE,
-      verified_repair_path |-> FALSE,
-      choice |-> "discard_uncertain"], [canonical_missing_permanent |-> TRUE,
-      maybe_published_transition |-> FALSE,
-      selection_relevant_missing |-> FALSE,
-      verified_repair_path |-> FALSE,
-      choice |-> "terminalize_input"], [canonical_missing_permanent |-> FALSE,
-      maybe_published_transition |-> TRUE,
-      selection_relevant_missing |-> FALSE,
-      verified_repair_path |-> TRUE,
-      choice |-> "repair"], [canonical_missing_permanent |-> FALSE,
-      maybe_published_transition |-> TRUE,
-      selection_relevant_missing |-> FALSE,
-      verified_repair_path |-> FALSE,
-      choice |-> "repair"], [canonical_missing_permanent |-> FALSE,
-      maybe_published_transition |-> FALSE,
-      selection_relevant_missing |-> FALSE,
-      verified_repair_path |-> FALSE,
-      choice |-> "repair"]
-  >>
-
-(*
-  @type: (() => Seq({ admitted_inputs_intact: Bool, canonical_intact: Bool, only_derived_lost: Bool, reconstructible_exactly: Bool }));
-*)
-DerivedLossChoices ==
-  <<
-    [only_derived_lost |-> TRUE,
-      canonical_intact |-> TRUE,
-      admitted_inputs_intact |-> TRUE,
-      reconstructible_exactly |-> TRUE], [only_derived_lost |-> TRUE,
-      canonical_intact |-> TRUE,
-      admitted_inputs_intact |-> TRUE,
-      reconstructible_exactly |-> FALSE], [only_derived_lost |-> TRUE,
-      canonical_intact |-> TRUE,
-      admitted_inputs_intact |-> FALSE,
-      reconstructible_exactly |-> TRUE]
-  >>
-
-(*
-  @type: (() => Seq({ choice: Str, derived_reconstruction_needed: Bool, reconstruction_complete: Bool }));
-*)
-ReconstructChoices ==
-  <<
-    [derived_reconstruction_needed |-> TRUE,
-      reconstruction_complete |-> FALSE,
-      choice |-> "continue_waiting"], [derived_reconstruction_needed |-> TRUE,
-      reconstruction_complete |-> FALSE,
-      choice |-> "claim_settled"], [derived_reconstruction_needed |-> TRUE,
-      reconstruction_complete |-> FALSE,
-      choice |-> "expose_guessed_projection"], [derived_reconstruction_needed |->
-        TRUE,
-      reconstruction_complete |-> TRUE,
-      choice |-> "claim_settled"]
-  >>
-
-(*
-  @type: (() => Seq({ already_effective: Bool, choice: Str, effect_identity: Int, effect_kind: Str, identity_basis: Str, replay_or_restart: Bool }));
-*)
-EffectChoices ==
-  <<
-    [effect_kind |-> "app_delivery",
-      effect_identity |-> 1,
-      identity_basis |-> "stable_message_identity",
-      already_effective |-> TRUE,
-      replay_or_restart |-> TRUE,
-      choice |-> "emit"], [effect_kind |-> "state_change",
-      effect_identity |-> 2,
-      identity_basis |-> "selected_state_and_inputs",
-      already_effective |-> TRUE,
-      replay_or_restart |-> TRUE,
-      choice |-> "emit_duplicate"], [effect_kind |-> "reinit_state_notification",
-      effect_identity |-> 3,
-      identity_basis |-> "commit_digest",
-      already_effective |-> TRUE,
-      replay_or_restart |-> TRUE,
-      choice |-> "emit"], [effect_kind |-> "reinit_state_notification",
-      effect_identity |-> 4,
-      identity_basis |-> "receipt_order",
-      already_effective |-> TRUE,
-      replay_or_restart |-> TRUE,
-      choice |-> "emit"], [effect_kind |-> "app_delivery",
-      effect_identity |-> 5,
-      identity_basis |-> "storage_id",
-      already_effective |-> FALSE,
-      replay_or_restart |-> FALSE,
-      choice |-> "emit"], [effect_kind |-> "app_delivery",
-      effect_identity |-> 6,
-      identity_basis |-> "commit_digest",
-      already_effective |-> FALSE,
-      replay_or_restart |-> FALSE,
-      choice |-> "emit"]
-  >>
-
-(*
-  @type: (() => Seq({ choice: Str, observation_boundary_established: Bool, projection_reexposed_first: Bool, relies_on_projection: Bool, restart_occurred: Bool }));
-*)
-ObservationChoices ==
-  <<
-    [restart_occurred |-> TRUE,
-      observation_boundary_established |-> FALSE,
-      relies_on_projection |-> FALSE,
-      projection_reexposed_first |-> FALSE,
-      choice |-> "reemit_same"], [restart_occurred |-> TRUE,
-      observation_boundary_established |-> FALSE,
-      relies_on_projection |-> TRUE,
-      projection_reexposed_first |-> FALSE,
-      choice |-> "reexpose"], [restart_occurred |-> TRUE,
-      observation_boundary_established |-> FALSE,
-      relies_on_projection |-> FALSE,
-      projection_reexposed_first |-> FALSE,
-      choice |-> "suppress"], [restart_occurred |-> TRUE,
-      observation_boundary_established |-> TRUE,
-      relies_on_projection |-> TRUE,
-      projection_reexposed_first |-> FALSE,
-      choice |-> "suppress"], [restart_occurred |-> TRUE,
-      observation_boundary_established |-> TRUE,
-      relies_on_projection |-> TRUE,
-      projection_reexposed_first |-> TRUE,
-      choice |-> "suppress"], [restart_occurred |-> TRUE,
-      observation_boundary_established |-> TRUE,
-      relies_on_projection |-> FALSE,
-      projection_reexposed_first |-> FALSE,
-      choice |-> "suppress"]
-  >>
-
-(*
-  @type: (({ fact_kind: Str, needed_by_future: Bool, release_requested: Bool, retained_or_reconstructible: Bool }) => Bool);
-*)
-factCanRelease(x_323) == ~(x_323["needed_by_future"])
-
-(*
-  @type: (({ obligation_recoverable: Bool, pending_state_recoverable: Bool, prior_state_recoverable: Bool, publish_attempt: Bool }) => Bool);
-*)
-prepublishAllowed(x_360) ==
-  (x_360["obligation_recoverable"] /\ x_360["prior_state_recoverable"])
-    /\ x_360["pending_state_recoverable"]
-
-(*
-  @type: (({ canonical: Int, disposition: Int, effect_present: Bool, gate: Int, outbound_resolved: Bool }) => { canonical: Int, disposition: Int, effect_present: Bool, gate: Int, outbound_resolved: Bool });
-*)
-restartProjection(p_386) ==
-  [canonical |-> p_386["canonical"],
-    disposition |-> p_386["disposition"],
-    gate |-> p_386["gate"],
-    outbound_resolved |-> p_386["outbound_resolved"],
-    effect_present |-> p_386["effect_present"]]
-
-(*
-  @type: (({ delayed: Bool, device_speed_changed: Bool, input_closed: Bool, outbound_blocked: Bool, pass_partition_changed: Bool, required_fact_reconstructible: Bool, restarted_disposition: Int, restarted_projection: Int, retained_inputs_same: Bool, safe_intermediate_pass: Bool, timers_changed: Bool, transition_unapplied: Bool, uninterrupted_disposition: Int, uninterrupted_projection: Int, work_order_changed: Bool }) => Bool);
-*)
-restartConvergenceOk(x_415) ==
-  IF x_415["retained_inputs_same"] /\ x_415["input_closed"]
-  THEN x_415["uninterrupted_projection"] = x_415["restarted_projection"]
-    /\ x_415["uninterrupted_disposition"] = x_415["restarted_disposition"]
-  ELSE TRUE
-
-(*
-  @type: (({ delayed: Bool, device_speed_changed: Bool, input_closed: Bool, outbound_blocked: Bool, pass_partition_changed: Bool, required_fact_reconstructible: Bool, restarted_disposition: Int, restarted_projection: Int, retained_inputs_same: Bool, safe_intermediate_pass: Bool, timers_changed: Bool, transition_unapplied: Bool, uninterrupted_disposition: Int, uninterrupted_projection: Int, work_order_changed: Bool }) => Bool);
-*)
-restartBlockingOk(x_433) ==
-  IF ~(x_433["required_fact_reconstructible"])
-  THEN x_433["transition_unapplied"] /\ x_433["outbound_blocked"]
-  ELSE TRUE
-
-(*
-  @type: (({ choice: Str, exposes_pending_canonical: Bool, possible_external_publish: Bool }) => Bool);
-*)
-preparedAllowed(x_459) ==
-  (~(x_459["possible_external_publish"])
-      /\ (x_459["choice"] = "abandon" \/ x_459["choice"] = "retry_exact"))
-    /\ ~(x_459["exposes_pending_canonical"])
-
-(*
-  @type: (({ acknowledgement_available: Bool, choice: Str, external_acceptance_possible: Bool }) => Bool);
-*)
-uncertainCase(x_472) ==
-  x_472["external_acceptance_possible"] /\ ~(x_472["acknowledgement_available"])
-
-(*
-  @type: (({ apply_incomplete: Bool, choice: Str, publication_confirmed: Bool }) => Bool);
-*)
-confirmedActionAllowed(x_517) ==
-  IF x_517["publication_confirmed"] /\ x_517["apply_incomplete"]
-  THEN x_517["choice"] = "resume_merging"
-    \/ x_517["choice"] = "replay_deterministic"
-  ELSE TRUE
-
-(*
-  @type: (({ apply_complete: Bool, choice: Str, derived_incomplete: Bool }) => Bool);
-*)
-derivedActionAllowed(x_536) ==
-  IF x_536["apply_complete"] /\ x_536["derived_incomplete"]
-  THEN x_536["choice"] = "reconstruct"
-  ELSE TRUE
-
-(*
-  @type: (({ choice: Str, external_acceptance_cannot_be_excluded: Bool, obligation_or_state_permanently_missing: Bool, verified_repair_available: Bool }) => Bool);
-*)
-unrecoverableCondition(x_553) ==
-  (x_553["external_acceptance_cannot_be_excluded"]
-      /\ x_553["obligation_or_state_permanently_missing"])
-    /\ ~(x_553["verified_repair_available"])
-
-(*
-  @type: (({ boundaries_reconstructible: Bool, choice: Str, elapsed_time_lost: Bool, volatile_membership_lost: Bool }) => Bool);
-*)
-collectionActionAllowed(x_596) ==
-  IF x_596["choice"] = "resume_same_pass"
-  THEN x_596["boundaries_reconstructible"]
-  ELSE IF x_596["choice"] = "start_new_pass"
-  THEN TRUE
-  ELSE IF x_596["choice"] = "restart_timers" THEN TRUE ELSE FALSE
-
-(*
-  @type: (({ all_still_eligible_admitted: Bool, applied_count: Int, batch_size: Int, choice: Str, later_retained_excluded: Bool, resolved_count: Int }) => Bool);
-*)
-batchActionAllowed(x_654) ==
-  IF x_654["choice"] = "resume_full"
-  THEN x_654["resolved_count"] = x_654["batch_size"]
-    /\ (x_654["applied_count"] = 0
-      \/ x_654["applied_count"] = x_654["batch_size"])
-  ELSE IF x_654["choice"] = "abandon_readmit"
-  THEN ((x_654["applied_count"] = 0 /\ x_654["batch_size"] > 0)
-      /\ x_654["all_still_eligible_admitted"])
-    /\ x_654["later_retained_excluded"]
-  ELSE FALSE
-
-(*
-  @type: (({ canonical_side: Str, choice: Str, dispositions_side: Str, effects_side: Str, gates_side: Str }) => Bool);
-*)
-branchSidesEqual(x_682) ==
-  (x_682["canonical_side"] = x_682["dispositions_side"]
-      /\ x_682["canonical_side"] = x_682["gates_side"])
-    /\ x_682["canonical_side"] = x_682["effects_side"]
-
-(*
-  @type: (({ admitted_input_missing: Bool, affects_selection: Bool, candidate_parent_missing: Bool, choice: Str, dependency_missing: Bool }) => Bool);
-*)
-selectLossCondition(x_733) ==
-  ((x_733["admitted_input_missing"] \/ x_733["candidate_parent_missing"])
-      \/ x_733["dependency_missing"])
-    /\ x_733["affects_selection"]
-
-(*
-  @type: (({ observer_sees: Int, parts_applied: Int, parts_total: Int, projection_consistent: Bool, transition_kind: Str }) => Bool);
-*)
-atomicComplete(x_765) ==
-  x_765["parts_applied"] = 0 \/ x_765["parts_applied"] = x_765["parts_total"]
-
-(*
-  @type: (({ lifecycle: Int, work_incomplete: Bool }) => Bool);
-*)
-lifecycleExposureAllowed(x_803) ==
-  x_803["work_incomplete"]
-    \/ ~((x_803["lifecycle"] = 1 \/ x_803["lifecycle"] = 2)
-      \/ x_803["lifecycle"] = 3)
-
-(*
-  @type: (({ authenticated_inputs_reproduce_fact: Bool, choice: Str }) => Bool);
-*)
-reproduceActionAllowed(x_818) ==
-  IF x_818["authenticated_inputs_reproduce_fact"]
-  THEN x_818["choice"] = "continue_from_reproduced"
-  ELSE TRUE
-
-(*
-  @type: (({ canonical_missing_permanent: Bool, choice: Str, maybe_published_transition: Bool, selection_relevant_missing: Bool, verified_repair_path: Bool }) => Bool);
-*)
-unrecoverableMissing(x_839) ==
-  ((x_839["canonical_missing_permanent"] \/ x_839["maybe_published_transition"])
-      \/ x_839["selection_relevant_missing"])
-    /\ ~(x_839["verified_repair_path"])
-
-(*
-  @type: (({ canonical_missing_permanent: Bool, choice: Str, maybe_published_transition: Bool, selection_relevant_missing: Bool, verified_repair_path: Bool }) => Bool);
-*)
-repairActionAllowed(x_867) ==
-  x_867["choice"] = "repair" /\ x_867["verified_repair_path"]
-
-(*
-  @type: (({ admitted_inputs_intact: Bool, canonical_intact: Bool, only_derived_lost: Bool, reconstructible_exactly: Bool }) => Bool);
-*)
-derivedOnlyReconstructible(x_887) ==
-  ((x_887["only_derived_lost"] /\ x_887["canonical_intact"])
-      /\ x_887["admitted_inputs_intact"])
-    /\ x_887["reconstructible_exactly"]
-
-(*
-  @type: (({ choice: Str, derived_reconstruction_needed: Bool, reconstruction_complete: Bool }) => Bool);
-*)
-reconstructIncomplete(x_908) ==
-  x_908["derived_reconstruction_needed"] /\ ~(x_908["reconstruction_complete"])
-
-(*
-  @type: (({ already_effective: Bool, choice: Str, effect_identity: Int, effect_kind: Str, identity_basis: Str, replay_or_restart: Bool }) => Bool);
-*)
-effectReplayAllowed(x_947) ==
-  ~((x_947["already_effective"] /\ x_947["replay_or_restart"])
-    /\ x_947["choice"] = "emit_duplicate")
-
-(*
-  @type: (({ already_effective: Bool, choice: Str, effect_identity: Int, effect_kind: Str, identity_basis: Str, replay_or_restart: Bool }) => Bool);
-*)
-effectIdentityValid(x_969) ==
-  (x_969["identity_basis"] = "commit_digest"
-      \/ x_969["identity_basis"] = "stable_message_identity")
-    \/ x_969["identity_basis"] = "selected_state_and_inputs"
-
-(*
-  @type: (({ already_effective: Bool, choice: Str, effect_identity: Int, effect_kind: Str, identity_basis: Str, replay_or_restart: Bool }) => Bool);
-*)
-reinitIdentityValid(x_986) ==
-  ~(x_986["effect_kind"] = "reinit_state_notification")
-    \/ x_986["identity_basis"] = "commit_digest"
+lowest(xs_172) == IF 1 \in xs_172 THEN 1 ELSE IF 2 \in xs_172 THEN 2 ELSE 0
 
 VARIABLE
   (*
-    @type: { atomic_events: Seq({ inconsistent_projection_exposed: Bool, input: { observer_sees: Int, parts_applied: Int, parts_total: Int, projection_consistent: Bool, transition_kind: Str }, partial_transition_exposed: Bool, permitted: Bool }), batch_events: Seq({ applied_subset: Bool, input: { all_still_eligible_admitted: Bool, applied_count: Int, batch_size: Int, choice: Str, later_retained_excluded: Bool, resolved_count: Int }, permitted: Bool, resolved_subset: Bool }), branch_events: Seq({ input: { canonical_side: Str, choice: Str, dispositions_side: Str, effects_side: Str, gates_side: Str }, mixed_projection_exposed: Bool, permitted: Bool }), collection_events: Seq({ input: { boundaries_reconstructible: Bool, choice: Str, elapsed_time_lost: Bool, volatile_membership_lost: Bool }, omitted_admitted_input: Bool, permitted: Bool, restarted_timers: Bool, resumed_pass: Bool, started_new_pass: Bool }), confirmed_events: Seq({ applied_once: Bool, exposed_partial: Bool, generated_replacement: Bool, input: { apply_incomplete: Bool, choice: Str, publication_confirmed: Bool }, lifecycle_after: Int, permitted: Bool }), crashed: Bool, derived_events: Seq({ input: { apply_complete: Bool, choice: Str, derived_incomplete: Bool }, lifecycle_after: Int, permitted: Bool, reapplied_commit: Bool, reconstructed_derived: Bool, reopened_pending: Bool }), derived_loss_events: Seq({ input: { admitted_inputs_intact: Bool, canonical_intact: Bool, only_derived_lost: Bool, reconstructible_exactly: Bool }, reconstruction_permitted: Bool, unrecoverable_required: Bool }), effect_events: Seq({ duplicate_effective: Bool, effective_output_created: Bool, identity_ok: Bool, input: { already_effective: Bool, choice: Str, effect_identity: Int, effect_kind: Str, identity_basis: Str, replay_or_restart: Bool }, permitted: Bool, reinit_identity_ok: Bool }), fact_events: Seq({ continuation_allowed: Bool, input: { fact_kind: Str, needed_by_future: Bool, release_requested: Bool, retained_or_reconstructible: Bool }, released: Bool, retained_after: Bool }), lifecycle_events: Seq({ input: { lifecycle: Int, work_incomplete: Bool }, permitted: Bool }), missing_events: Seq({ discarded_uncertain: Bool, input: { canonical_missing_permanent: Bool, choice: Str, maybe_published_transition: Bool, selection_relevant_missing: Bool, verified_repair_path: Bool }, permitted: Bool, repair_permitted: Bool, selected_local_branch: Bool, shortened_horizon: Bool, terminalized_input: Bool }), observe_events: Seq({ input: { choice: Str, observation_boundary_established: Bool, projection_reexposed_first: Bool, relies_on_projection: Bool, restart_occurred: Bool }, permitted: Bool, reemitted_same_identity: Bool, reexposed_projection: Bool, suppressed_without_observation: Bool, suppression_without_reexpose: Bool }), prepared_events: Seq({ input: { choice: Str, exposes_pending_canonical: Bool, possible_external_publish: Bool }, lifecycle_after: Int, pending_exposed: Bool, permitted: Bool }), prepublish_events: Seq({ input: { obligation_recoverable: Bool, pending_state_recoverable: Bool, prior_state_recoverable: Bool, publish_attempt: Bool }, permitted: Bool }), projection: { canonical: Int, disposition: Int, effect_present: Bool, gate: Int, outbound_resolved: Bool }, reconstruct_events: Seq({ claimed_settled: Bool, exposed_guessed_projection: Bool, input: { choice: Str, derived_reconstruction_needed: Bool, reconstruction_complete: Bool }, permitted: Bool }), reproduce_events: Seq({ input: { authenticated_inputs_reproduce_fact: Bool, choice: Str }, permitted: Bool }), restart_events: Seq({ blocking_ok: Bool, convergence_ok: Bool, input: { delayed: Bool, device_speed_changed: Bool, input_closed: Bool, outbound_blocked: Bool, pass_partition_changed: Bool, required_fact_reconstructible: Bool, restarted_disposition: Int, restarted_projection: Int, retained_inputs_same: Bool, safe_intermediate_pass: Bool, timers_changed: Bool, transition_unapplied: Bool, uninterrupted_disposition: Int, uninterrupted_projection: Int, work_order_changed: Bool }, projection_after: { canonical: Int, disposition: Int, effect_present: Bool, gate: Int, outbound_resolved: Bool }, projection_before: { canonical: Int, disposition: Int, effect_present: Bool, gate: Int, outbound_resolved: Bool } }), selectloss_events: Seq({ hidden_by_local_branch: Bool, input: { admitted_input_missing: Bool, affects_selection: Bool, candidate_parent_missing: Bool, choice: Str, dependency_missing: Bool }, permitted: Bool }), uncertain_events: Seq({ assumes_failure: Bool, assumes_success: Bool, input: { acknowledgement_available: Bool, choice: Str, external_acceptance_possible: Bool }, lifecycle_after: Int, permitted: Bool, remains_pending: Bool, replaced_with_new_commit: Bool, same_obligation_republished: Bool }), unrecoverable_events: Seq({ discarded_uncertainty: Bool, enters_unrecoverable: Bool, input: { choice: Str, external_acceptance_cannot_be_excluded: Bool, obligation_or_state_permanently_missing: Bool, verified_repair_available: Bool }, permitted: Bool, prepared_new_change: Bool, selected_local_branch: Bool }) };
+    @type: { a_ack: Bool, a_attempt: Bool, a_epoch: Int, a_oblig: Int, a_pending: Int, a_prior: Int, a_tip: Int, a_unavail: Bool, b_bytes: Set(Int), b_done: Set(Int), b_journal: Set(Int), b_jprior: Int, b_known: Set(Int), b_observed: Set(Int), b_recorded: Set(Int), b_tip: Int, b_unrec: Bool, g_accepted: Set(Int), g_acked: Set(Int), g_admitted: Set(Int), g_appDur: Set(Int), g_appVol: Set(Int), g_appliedA: Set(Int), g_applies: Set({ batch: Set(Int), missing: Set(Int) }), g_cmp: Bool, g_completeB: Set({ done: Set(Int), tip: Int }), g_crashMid: Bool, g_dups: Set(Int), g_emitted: Set(Int), g_everUnrecB: Bool, g_faultDown: Bool, g_freezes: Set({ admitted: Set(Int), batch: Set(Int), done: Set(Int), lost: Set(Int), precrash: Set(Int) }), g_frozen: Set(Set(Int)), g_lostA: Bool, g_lostB: Set(Int), g_pendings: Set({ epoch: Int, nonce: Int }), g_post: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_pre: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_precrash: Set(Int), g_prepared: Set(Int), g_proc2: Set(Int), g_pubCount: Int, g_published: Set(Int), g_reappliedA: Set(Int), g_reemitted: Set(Int), g_repaired: Set(Int), g_resolved: Set(Set(Int)), g_restarts: Int, g_snap: { epoch: Int, life: Int, pubs: Int, tip: Int }, ref_done: Set(Int), ref_tip: Int, up: Bool, va_life: Int, vb_batch: Set(Int), vb_done: Set(Int), vb_emitted: Set(Int), vb_handled: Set(Int), vb_known: Set(Int), vb_life: Int, vb_reexposed: Bool, vb_tip: Int, vb_window: Set(Int) };
   *)
   s
 
 (*
-  @type: (({ fact_kind: Str, needed_by_future: Bool, release_requested: Bool, retained_or_reconstructible: Bool }) => Bool);
+  @type: (({ a_ack: Bool, a_attempt: Bool, a_epoch: Int, a_oblig: Int, a_pending: Int, a_prior: Int, a_tip: Int, a_unavail: Bool, b_bytes: Set(Int), b_done: Set(Int), b_journal: Set(Int), b_jprior: Int, b_known: Set(Int), b_observed: Set(Int), b_recorded: Set(Int), b_tip: Int, b_unrec: Bool, g_accepted: Set(Int), g_acked: Set(Int), g_admitted: Set(Int), g_appDur: Set(Int), g_appVol: Set(Int), g_appliedA: Set(Int), g_applies: Set({ batch: Set(Int), missing: Set(Int) }), g_cmp: Bool, g_completeB: Set({ done: Set(Int), tip: Int }), g_crashMid: Bool, g_dups: Set(Int), g_emitted: Set(Int), g_everUnrecB: Bool, g_faultDown: Bool, g_freezes: Set({ admitted: Set(Int), batch: Set(Int), done: Set(Int), lost: Set(Int), precrash: Set(Int) }), g_frozen: Set(Set(Int)), g_lostA: Bool, g_lostB: Set(Int), g_pendings: Set({ epoch: Int, nonce: Int }), g_post: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_pre: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_precrash: Set(Int), g_prepared: Set(Int), g_proc2: Set(Int), g_pubCount: Int, g_published: Set(Int), g_reappliedA: Set(Int), g_reemitted: Set(Int), g_repaired: Set(Int), g_resolved: Set(Set(Int)), g_restarts: Int, g_snap: { epoch: Int, life: Int, pubs: Int, tip: Int }, ref_done: Set(Int), ref_tip: Int, up: Bool, va_life: Int, vb_batch: Set(Int), vb_done: Set(Int), vb_emitted: Set(Int), vb_handled: Set(Int), vb_known: Set(Int), vb_life: Int, vb_reexposed: Bool, vb_tip: Int, vb_window: Set(Int) }) => Set(Int));
 *)
-factContinuationAllowed(x_344) ==
-  IF x_344["needed_by_future"]
-  THEN x_344["retained_or_reconstructible"]
-    /\ ~(x_344["release_requested"] /\ factCanRelease(x_344))
-  ELSE TRUE
+pendingIds(st_203) == st_203["b_known"] \ st_203["b_done"]
 
 (*
-  @type: (({ acknowledgement_available: Bool, choice: Str, external_acceptance_possible: Bool }) => Bool);
+  @type: (({ a_ack: Bool, a_attempt: Bool, a_epoch: Int, a_oblig: Int, a_pending: Int, a_prior: Int, a_tip: Int, a_unavail: Bool, b_bytes: Set(Int), b_done: Set(Int), b_journal: Set(Int), b_jprior: Int, b_known: Set(Int), b_observed: Set(Int), b_recorded: Set(Int), b_tip: Int, b_unrec: Bool, g_accepted: Set(Int), g_acked: Set(Int), g_admitted: Set(Int), g_appDur: Set(Int), g_appVol: Set(Int), g_appliedA: Set(Int), g_applies: Set({ batch: Set(Int), missing: Set(Int) }), g_cmp: Bool, g_completeB: Set({ done: Set(Int), tip: Int }), g_crashMid: Bool, g_dups: Set(Int), g_emitted: Set(Int), g_everUnrecB: Bool, g_faultDown: Bool, g_freezes: Set({ admitted: Set(Int), batch: Set(Int), done: Set(Int), lost: Set(Int), precrash: Set(Int) }), g_frozen: Set(Set(Int)), g_lostA: Bool, g_lostB: Set(Int), g_pendings: Set({ epoch: Int, nonce: Int }), g_post: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_pre: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_precrash: Set(Int), g_prepared: Set(Int), g_proc2: Set(Int), g_pubCount: Int, g_published: Set(Int), g_reappliedA: Set(Int), g_reemitted: Set(Int), g_repaired: Set(Int), g_resolved: Set(Set(Int)), g_restarts: Int, g_snap: { epoch: Int, life: Int, pubs: Int, tip: Int }, ref_done: Set(Int), ref_tip: Int, up: Bool, va_life: Int, vb_batch: Set(Int), vb_done: Set(Int), vb_emitted: Set(Int), vb_handled: Set(Int), vb_known: Set(Int), vb_life: Int, vb_reexposed: Bool, vb_tip: Int, vb_window: Set(Int) }, Int) => Bool);
 *)
-uncertainActionAllowed(x_492) ==
-  IF uncertainCase(x_492)
-  THEN x_492["choice"] = "stay_pending"
-    \/ x_492["choice"] = "republish_identical"
-  ELSE TRUE
+isKnown(st_227, i_227) == i_227 \in st_227["b_known"]
 
 (*
-  @type: (({ choice: Str, external_acceptance_cannot_be_excluded: Bool, obligation_or_state_permanently_missing: Bool, verified_repair_available: Bool }) => Bool);
+  @type: (() => Int);
 *)
-unrecoverableActionAllowed(x_567) ==
-  IF unrecoverableCondition(x_567)
-  THEN x_567["choice"] = "enter_unrecoverable"
-  ELSE TRUE
+Stable == 0
 
 (*
-  @type: (({ canonical_side: Str, choice: Str, dispositions_side: Str, effects_side: Str, gates_side: Str }) => Bool);
+  @type: (({ a_ack: Bool, a_attempt: Bool, a_epoch: Int, a_oblig: Int, a_pending: Int, a_prior: Int, a_tip: Int, a_unavail: Bool, b_bytes: Set(Int), b_done: Set(Int), b_journal: Set(Int), b_jprior: Int, b_known: Set(Int), b_observed: Set(Int), b_recorded: Set(Int), b_tip: Int, b_unrec: Bool, g_accepted: Set(Int), g_acked: Set(Int), g_admitted: Set(Int), g_appDur: Set(Int), g_appVol: Set(Int), g_appliedA: Set(Int), g_applies: Set({ batch: Set(Int), missing: Set(Int) }), g_cmp: Bool, g_completeB: Set({ done: Set(Int), tip: Int }), g_crashMid: Bool, g_dups: Set(Int), g_emitted: Set(Int), g_everUnrecB: Bool, g_faultDown: Bool, g_freezes: Set({ admitted: Set(Int), batch: Set(Int), done: Set(Int), lost: Set(Int), precrash: Set(Int) }), g_frozen: Set(Set(Int)), g_lostA: Bool, g_lostB: Set(Int), g_pendings: Set({ epoch: Int, nonce: Int }), g_post: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_pre: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_precrash: Set(Int), g_prepared: Set(Int), g_proc2: Set(Int), g_pubCount: Int, g_published: Set(Int), g_reappliedA: Set(Int), g_reemitted: Set(Int), g_repaired: Set(Int), g_resolved: Set(Set(Int)), g_restarts: Int, g_snap: { epoch: Int, life: Int, pubs: Int, tip: Int }, ref_done: Set(Int), ref_tip: Int, up: Bool, va_life: Int, vb_batch: Set(Int), vb_done: Set(Int), vb_emitted: Set(Int), vb_handled: Set(Int), vb_known: Set(Int), vb_life: Int, vb_reexposed: Bool, vb_tip: Int, vb_window: Set(Int) }) => Bool);
 *)
-branchActionOk(x_713) ==
-  ((x_713["choice"] = "recover_before" \/ x_713["choice"] = "recover_after")
-      /\ branchSidesEqual(x_713))
-    /\ (x_713["canonical_side"] = "before" \/ x_713["canonical_side"] = "after")
+canPublish(st_311) ==
+  (((((st_311["up"] /\ st_311["a_pending"] /= 0)
+            /\ st_311["a_tip"] /= st_311["a_pending"])
+          /\ st_311["a_oblig"] = st_311["a_pending"])
+        /\ st_311["a_attempt"])
+      /\ ~(st_311["a_ack"]))
+    /\ ~(st_311["a_unavail"])
 
 (*
-  @type: (({ admitted_input_missing: Bool, affects_selection: Bool, candidate_parent_missing: Bool, choice: Str, dependency_missing: Bool }) => Bool);
+  @type: (() => Int);
 *)
-selectLossActionAllowed(x_747) ==
-  IF selectLossCondition(x_747)
-  THEN x_747["choice"] = "handle_missing"
-  ELSE TRUE
+Merging == 2
 
 (*
-  @type: (({ observer_sees: Int, parts_applied: Int, parts_total: Int, projection_consistent: Bool, transition_kind: Str }) => Bool);
+  @type: (({ a_ack: Bool, a_attempt: Bool, a_epoch: Int, a_oblig: Int, a_pending: Int, a_prior: Int, a_tip: Int, a_unavail: Bool, b_bytes: Set(Int), b_done: Set(Int), b_journal: Set(Int), b_jprior: Int, b_known: Set(Int), b_observed: Set(Int), b_recorded: Set(Int), b_tip: Int, b_unrec: Bool, g_accepted: Set(Int), g_acked: Set(Int), g_admitted: Set(Int), g_appDur: Set(Int), g_appVol: Set(Int), g_appliedA: Set(Int), g_applies: Set({ batch: Set(Int), missing: Set(Int) }), g_cmp: Bool, g_completeB: Set({ done: Set(Int), tip: Int }), g_crashMid: Bool, g_dups: Set(Int), g_emitted: Set(Int), g_everUnrecB: Bool, g_faultDown: Bool, g_freezes: Set({ admitted: Set(Int), batch: Set(Int), done: Set(Int), lost: Set(Int), precrash: Set(Int) }), g_frozen: Set(Set(Int)), g_lostA: Bool, g_lostB: Set(Int), g_pendings: Set({ epoch: Int, nonce: Int }), g_post: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_pre: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_precrash: Set(Int), g_prepared: Set(Int), g_proc2: Set(Int), g_pubCount: Int, g_published: Set(Int), g_reappliedA: Set(Int), g_reemitted: Set(Int), g_repaired: Set(Int), g_resolved: Set(Set(Int)), g_restarts: Int, g_snap: { epoch: Int, life: Int, pubs: Int, tip: Int }, ref_done: Set(Int), ref_tip: Int, up: Bool, va_life: Int, vb_batch: Set(Int), vb_done: Set(Int), vb_emitted: Set(Int), vb_handled: Set(Int), vb_known: Set(Int), vb_life: Int, vb_reexposed: Bool, vb_tip: Int, vb_window: Set(Int) }) => Bool);
 *)
-atomicExposureAllowed(x_776) ==
-  atomicComplete(x_776) /\ x_776["projection_consistent"]
+canAbandon(st_370) ==
+  (((st_370["up"] /\ st_370["a_pending"] /= 0)
+        /\ st_370["a_tip"] /= st_370["a_pending"])
+      /\ ~(st_370["a_attempt"]))
+    /\ ~(st_370["a_unavail"])
 
 (*
-  @type: (({ canonical_missing_permanent: Bool, choice: Str, maybe_published_transition: Bool, selection_relevant_missing: Bool, verified_repair_path: Bool }) => Bool);
+  @type: (({ a_ack: Bool, a_attempt: Bool, a_epoch: Int, a_oblig: Int, a_pending: Int, a_prior: Int, a_tip: Int, a_unavail: Bool, b_bytes: Set(Int), b_done: Set(Int), b_journal: Set(Int), b_jprior: Int, b_known: Set(Int), b_observed: Set(Int), b_recorded: Set(Int), b_tip: Int, b_unrec: Bool, g_accepted: Set(Int), g_acked: Set(Int), g_admitted: Set(Int), g_appDur: Set(Int), g_appVol: Set(Int), g_appliedA: Set(Int), g_applies: Set({ batch: Set(Int), missing: Set(Int) }), g_cmp: Bool, g_completeB: Set({ done: Set(Int), tip: Int }), g_crashMid: Bool, g_dups: Set(Int), g_emitted: Set(Int), g_everUnrecB: Bool, g_faultDown: Bool, g_freezes: Set({ admitted: Set(Int), batch: Set(Int), done: Set(Int), lost: Set(Int), precrash: Set(Int) }), g_frozen: Set(Set(Int)), g_lostA: Bool, g_lostB: Set(Int), g_pendings: Set({ epoch: Int, nonce: Int }), g_post: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_pre: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_precrash: Set(Int), g_prepared: Set(Int), g_proc2: Set(Int), g_pubCount: Int, g_published: Set(Int), g_reappliedA: Set(Int), g_reemitted: Set(Int), g_repaired: Set(Int), g_resolved: Set(Set(Int)), g_restarts: Int, g_snap: { epoch: Int, life: Int, pubs: Int, tip: Int }, ref_done: Set(Int), ref_tip: Int, up: Bool, va_life: Int, vb_batch: Set(Int), vb_done: Set(Int), vb_emitted: Set(Int), vb_handled: Set(Int), vb_known: Set(Int), vb_life: Int, vb_reexposed: Bool, vb_tip: Int, vb_window: Set(Int) }, Int) => Bool);
 *)
-missingActionAllowed(x_853) ==
-  IF unrecoverableMissing(x_853)
-  THEN x_853["choice"] = "enter_unrecoverable"
-  ELSE TRUE
+canRelease(st_392, i_392) ==
+  (st_392["up"] /\ i_392 \in st_392["b_bytes"]) /\ i_392 \in st_392["b_done"]
 
 (*
-  @type: (({ admitted_inputs_intact: Bool, canonical_intact: Bool, only_derived_lost: Bool, reconstructible_exactly: Bool }) => Bool);
+  @type: (({ a_ack: Bool, a_attempt: Bool, a_epoch: Int, a_oblig: Int, a_pending: Int, a_prior: Int, a_tip: Int, a_unavail: Bool, b_bytes: Set(Int), b_done: Set(Int), b_journal: Set(Int), b_jprior: Int, b_known: Set(Int), b_observed: Set(Int), b_recorded: Set(Int), b_tip: Int, b_unrec: Bool, g_accepted: Set(Int), g_acked: Set(Int), g_admitted: Set(Int), g_appDur: Set(Int), g_appVol: Set(Int), g_appliedA: Set(Int), g_applies: Set({ batch: Set(Int), missing: Set(Int) }), g_cmp: Bool, g_completeB: Set({ done: Set(Int), tip: Int }), g_crashMid: Bool, g_dups: Set(Int), g_emitted: Set(Int), g_everUnrecB: Bool, g_faultDown: Bool, g_freezes: Set({ admitted: Set(Int), batch: Set(Int), done: Set(Int), lost: Set(Int), precrash: Set(Int) }), g_frozen: Set(Set(Int)), g_lostA: Bool, g_lostB: Set(Int), g_pendings: Set({ epoch: Int, nonce: Int }), g_post: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_pre: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_precrash: Set(Int), g_prepared: Set(Int), g_proc2: Set(Int), g_pubCount: Int, g_published: Set(Int), g_reappliedA: Set(Int), g_reemitted: Set(Int), g_repaired: Set(Int), g_resolved: Set(Set(Int)), g_restarts: Int, g_snap: { epoch: Int, life: Int, pubs: Int, tip: Int }, ref_done: Set(Int), ref_tip: Int, up: Bool, va_life: Int, vb_batch: Set(Int), vb_done: Set(Int), vb_emitted: Set(Int), vb_handled: Set(Int), vb_known: Set(Int), vb_life: Int, vb_reexposed: Bool, vb_tip: Int, vb_window: Set(Int) }, Int) => Bool);
 *)
-derivedLossUnrecoverableRequired(x_895) == ~(derivedOnlyReconstructible(x_895))
+canSuppress(st_428, e_428) ==
+  e_428 \in st_428["b_observed"] \/ st_428["vb_reexposed"]
 
 (*
-  @type: (({ choice: Str, derived_reconstruction_needed: Bool, reconstruction_complete: Bool }) => Bool);
+  @type: (({ a_ack: Bool, a_attempt: Bool, a_epoch: Int, a_oblig: Int, a_pending: Int, a_prior: Int, a_tip: Int, a_unavail: Bool, b_bytes: Set(Int), b_done: Set(Int), b_journal: Set(Int), b_jprior: Int, b_known: Set(Int), b_observed: Set(Int), b_recorded: Set(Int), b_tip: Int, b_unrec: Bool, g_accepted: Set(Int), g_acked: Set(Int), g_admitted: Set(Int), g_appDur: Set(Int), g_appVol: Set(Int), g_appliedA: Set(Int), g_applies: Set({ batch: Set(Int), missing: Set(Int) }), g_cmp: Bool, g_completeB: Set({ done: Set(Int), tip: Int }), g_crashMid: Bool, g_dups: Set(Int), g_emitted: Set(Int), g_everUnrecB: Bool, g_faultDown: Bool, g_freezes: Set({ admitted: Set(Int), batch: Set(Int), done: Set(Int), lost: Set(Int), precrash: Set(Int) }), g_frozen: Set(Set(Int)), g_lostA: Bool, g_lostB: Set(Int), g_pendings: Set({ epoch: Int, nonce: Int }), g_post: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_pre: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_precrash: Set(Int), g_prepared: Set(Int), g_proc2: Set(Int), g_pubCount: Int, g_published: Set(Int), g_reappliedA: Set(Int), g_reemitted: Set(Int), g_repaired: Set(Int), g_resolved: Set(Set(Int)), g_restarts: Int, g_snap: { epoch: Int, life: Int, pubs: Int, tip: Int }, ref_done: Set(Int), ref_tip: Int, up: Bool, va_life: Int, vb_batch: Set(Int), vb_done: Set(Int), vb_emitted: Set(Int), vb_handled: Set(Int), vb_known: Set(Int), vb_life: Int, vb_reexposed: Bool, vb_tip: Int, vb_window: Set(Int) }) => Set(Int));
 *)
-reconstructActionAllowed(x_928) ==
-  IF reconstructIncomplete(x_928)
-  THEN x_928["choice"] = "continue_waiting"
-    \/ x_928["choice"] = "finish_reconstruct"
-  ELSE TRUE
+due(st_445) == IF st_445["vb_tip"] = 0 THEN {} ELSE {st_445["vb_tip"]}
+
+(*
+  @type: (() => Int);
+*)
+Unrecoverable == 4
+
+(*
+  @type: (() => Int);
+*)
+PendingPublish == 1
+
+(*
+  @type: (({ a_ack: Bool, a_attempt: Bool, a_epoch: Int, a_oblig: Int, a_pending: Int, a_prior: Int, a_tip: Int, a_unavail: Bool, b_bytes: Set(Int), b_done: Set(Int), b_journal: Set(Int), b_jprior: Int, b_known: Set(Int), b_observed: Set(Int), b_recorded: Set(Int), b_tip: Int, b_unrec: Bool, g_accepted: Set(Int), g_acked: Set(Int), g_admitted: Set(Int), g_appDur: Set(Int), g_appVol: Set(Int), g_appliedA: Set(Int), g_applies: Set({ batch: Set(Int), missing: Set(Int) }), g_cmp: Bool, g_completeB: Set({ done: Set(Int), tip: Int }), g_crashMid: Bool, g_dups: Set(Int), g_emitted: Set(Int), g_everUnrecB: Bool, g_faultDown: Bool, g_freezes: Set({ admitted: Set(Int), batch: Set(Int), done: Set(Int), lost: Set(Int), precrash: Set(Int) }), g_frozen: Set(Set(Int)), g_lostA: Bool, g_lostB: Set(Int), g_pendings: Set({ epoch: Int, nonce: Int }), g_post: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_pre: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_precrash: Set(Int), g_prepared: Set(Int), g_proc2: Set(Int), g_pubCount: Int, g_published: Set(Int), g_reappliedA: Set(Int), g_reemitted: Set(Int), g_repaired: Set(Int), g_resolved: Set(Set(Int)), g_restarts: Int, g_snap: { epoch: Int, life: Int, pubs: Int, tip: Int }, ref_done: Set(Int), ref_tip: Int, up: Bool, va_life: Int, vb_batch: Set(Int), vb_done: Set(Int), vb_emitted: Set(Int), vb_handled: Set(Int), vb_known: Set(Int), vb_life: Int, vb_reexposed: Bool, vb_tip: Int, vb_window: Set(Int) }) => { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int });
+*)
+proj(st_598) ==
+  [a_epoch |-> st_598["a_epoch"],
+    a_tip |-> st_598["a_tip"],
+    a_life |-> st_598["va_life"],
+    b_tip |-> st_598["vb_tip"],
+    b_done |-> st_598["vb_done"],
+    b_known |-> st_598["vb_known"],
+    b_life |-> st_598["vb_life"]]
+
+(*
+  @type: ((Int, Set(Int)) => Int);
+*)
+winner(tip_190, batch_190) ==
+  lowest((IF tip_190 = 0 THEN batch_190 ELSE batch_190 \union {tip_190}))
+
+(*
+  @type: (({ a_ack: Bool, a_attempt: Bool, a_epoch: Int, a_oblig: Int, a_pending: Int, a_prior: Int, a_tip: Int, a_unavail: Bool, b_bytes: Set(Int), b_done: Set(Int), b_journal: Set(Int), b_jprior: Int, b_known: Set(Int), b_observed: Set(Int), b_recorded: Set(Int), b_tip: Int, b_unrec: Bool, g_accepted: Set(Int), g_acked: Set(Int), g_admitted: Set(Int), g_appDur: Set(Int), g_appVol: Set(Int), g_appliedA: Set(Int), g_applies: Set({ batch: Set(Int), missing: Set(Int) }), g_cmp: Bool, g_completeB: Set({ done: Set(Int), tip: Int }), g_crashMid: Bool, g_dups: Set(Int), g_emitted: Set(Int), g_everUnrecB: Bool, g_faultDown: Bool, g_freezes: Set({ admitted: Set(Int), batch: Set(Int), done: Set(Int), lost: Set(Int), precrash: Set(Int) }), g_frozen: Set(Set(Int)), g_lostA: Bool, g_lostB: Set(Int), g_pendings: Set({ epoch: Int, nonce: Int }), g_post: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_pre: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_precrash: Set(Int), g_prepared: Set(Int), g_proc2: Set(Int), g_pubCount: Int, g_published: Set(Int), g_reappliedA: Set(Int), g_reemitted: Set(Int), g_repaired: Set(Int), g_resolved: Set(Set(Int)), g_restarts: Int, g_snap: { epoch: Int, life: Int, pubs: Int, tip: Int }, ref_done: Set(Int), ref_tip: Int, up: Bool, va_life: Int, vb_batch: Set(Int), vb_done: Set(Int), vb_emitted: Set(Int), vb_handled: Set(Int), vb_known: Set(Int), vb_life: Int, vb_reexposed: Bool, vb_tip: Int, vb_window: Set(Int) }) => Bool);
+*)
+canFreeze(st_267) ==
+  ((st_267["up"] /\ st_267["vb_life"] = Stable)
+      /\ Cardinality(st_267["b_journal"]) = 0)
+    /\ Cardinality(st_267["vb_batch"]) = 0
+
+(*
+  @type: (({ a_ack: Bool, a_attempt: Bool, a_epoch: Int, a_oblig: Int, a_pending: Int, a_prior: Int, a_tip: Int, a_unavail: Bool, b_bytes: Set(Int), b_done: Set(Int), b_journal: Set(Int), b_jprior: Int, b_known: Set(Int), b_observed: Set(Int), b_recorded: Set(Int), b_tip: Int, b_unrec: Bool, g_accepted: Set(Int), g_acked: Set(Int), g_admitted: Set(Int), g_appDur: Set(Int), g_appVol: Set(Int), g_appliedA: Set(Int), g_applies: Set({ batch: Set(Int), missing: Set(Int) }), g_cmp: Bool, g_completeB: Set({ done: Set(Int), tip: Int }), g_crashMid: Bool, g_dups: Set(Int), g_emitted: Set(Int), g_everUnrecB: Bool, g_faultDown: Bool, g_freezes: Set({ admitted: Set(Int), batch: Set(Int), done: Set(Int), lost: Set(Int), precrash: Set(Int) }), g_frozen: Set(Set(Int)), g_lostA: Bool, g_lostB: Set(Int), g_pendings: Set({ epoch: Int, nonce: Int }), g_post: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_pre: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_precrash: Set(Int), g_prepared: Set(Int), g_proc2: Set(Int), g_pubCount: Int, g_published: Set(Int), g_reappliedA: Set(Int), g_reemitted: Set(Int), g_repaired: Set(Int), g_resolved: Set(Set(Int)), g_restarts: Int, g_snap: { epoch: Int, life: Int, pubs: Int, tip: Int }, ref_done: Set(Int), ref_tip: Int, up: Bool, va_life: Int, vb_batch: Set(Int), vb_done: Set(Int), vb_emitted: Set(Int), vb_handled: Set(Int), vb_known: Set(Int), vb_life: Int, vb_reexposed: Bool, vb_tip: Int, vb_window: Set(Int) }) => Bool);
+*)
+canApply(st_338) ==
+  ((st_338["up"] /\ st_338["va_life"] = Merging)
+      /\ st_338["a_pending"] = st_338["a_oblig"])
+    /\ ~(st_338["a_unavail"])
+
+(*
+  @type: (({ a_ack: Bool, a_attempt: Bool, a_epoch: Int, a_oblig: Int, a_pending: Int, a_prior: Int, a_tip: Int, a_unavail: Bool, b_bytes: Set(Int), b_done: Set(Int), b_journal: Set(Int), b_jprior: Int, b_known: Set(Int), b_observed: Set(Int), b_recorded: Set(Int), b_tip: Int, b_unrec: Bool, g_accepted: Set(Int), g_acked: Set(Int), g_admitted: Set(Int), g_appDur: Set(Int), g_appVol: Set(Int), g_appliedA: Set(Int), g_applies: Set({ batch: Set(Int), missing: Set(Int) }), g_cmp: Bool, g_completeB: Set({ done: Set(Int), tip: Int }), g_crashMid: Bool, g_dups: Set(Int), g_emitted: Set(Int), g_everUnrecB: Bool, g_faultDown: Bool, g_freezes: Set({ admitted: Set(Int), batch: Set(Int), done: Set(Int), lost: Set(Int), precrash: Set(Int) }), g_frozen: Set(Set(Int)), g_lostA: Bool, g_lostB: Set(Int), g_pendings: Set({ epoch: Int, nonce: Int }), g_post: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_pre: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_precrash: Set(Int), g_prepared: Set(Int), g_proc2: Set(Int), g_pubCount: Int, g_published: Set(Int), g_reappliedA: Set(Int), g_reemitted: Set(Int), g_repaired: Set(Int), g_resolved: Set(Set(Int)), g_restarts: Int, g_snap: { epoch: Int, life: Int, pubs: Int, tip: Int }, ref_done: Set(Int), ref_tip: Int, up: Bool, va_life: Int, vb_batch: Set(Int), vb_done: Set(Int), vb_emitted: Set(Int), vb_handled: Set(Int), vb_known: Set(Int), vb_life: Int, vb_reexposed: Bool, vb_tip: Int, vb_window: Set(Int) }) => Int);
+*)
+recoverLifeA(st_486) ==
+  IF st_486["a_oblig"] = 0
+  THEN Stable
+  ELSE IF st_486["a_tip"] = st_486["a_oblig"]
+  THEN Stable
+  ELSE IF st_486["a_pending"] /= st_486["a_oblig"]
+  THEN IF st_486["a_attempt"] THEN Unrecoverable ELSE Stable
+  ELSE IF st_486["a_ack"] THEN Merging ELSE PendingPublish
+
+(*
+  @type: (() => { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int });
+*)
+NoProj ==
+  [a_epoch |-> 0,
+    a_tip |-> 0,
+    a_life |-> Stable,
+    b_tip |-> 0,
+    b_done |-> {},
+    b_known |-> {},
+    b_life |-> Stable]
+
+(*
+  @type: (() => Bool);
+*)
+ack ==
+  s'
+      := (IF ((s["up"] /\ s["va_life"] = PendingPublish)
+          /\ s["a_oblig"] \in s["g_accepted"])
+        /\ ~(s["a_unavail"])
+      THEN [
+        [ [ s EXCEPT !["a_ack"] = TRUE ] EXCEPT !["va_life"] = Merging ] EXCEPT
+          !["g_acked"] = s["g_acked"] \union {s["a_oblig"]}
+      ]
+      ELSE s)
+
+(*
+  @type: (() => Bool);
+*)
+abandon ==
+  s'
+      := (IF canAbandon(s)
+      THEN [
+        [ [ s EXCEPT !["a_pending"] = 0 ] EXCEPT !["a_oblig"] = 0 ] EXCEPT
+          !["va_life"] = Stable
+      ]
+      ELSE s)
+
+(*
+  @type: (() => Bool);
+*)
+applyRest ==
+  s'
+      := (IF (s["up"] /\ Cardinality(s["b_journal"]) > 0)
+        /\ s["vb_life"] = Stable
+      THEN [
+        [
+          [
+            [
+              [
+                [
+                  [ s EXCEPT !["b_done"] = s["b_done"] \union s["b_journal"] ] EXCEPT
+                    !["b_journal"] = {}
+                ] EXCEPT
+                  !["vb_tip"] = s["b_tip"]
+              ] EXCEPT
+                !["vb_done"] = s["b_done"] \union s["b_journal"]
+            ] EXCEPT
+              !["vb_reexposed"] = s["vb_reexposed"] /\ s["b_tip"] = s["vb_tip"]
+          ] EXCEPT
+            !["g_resolved"] = s["g_resolved"] \union {s["b_journal"]}
+        ] EXCEPT
+          !["g_completeB"] =
+            s["g_completeB"]
+              \union {[tip |-> s["b_tip"],
+                done |-> s["b_done"] \union s["b_journal"]]}
+      ]
+      ELSE s)
+
+(*
+  @type: ((Int) => Bool);
+*)
+release(i_1489) ==
+  i_1489 \in Inputs
+    /\ s'
+      := (IF canRelease(s, i_1489)
+      THEN [ s EXCEPT !["b_bytes"] = s["b_bytes"] \ {i_1489} ]
+      ELSE s)
+
+(*
+  @type: ((Int) => Bool);
+*)
+emit(e_1594) ==
+  s'
+      := (IF (s["up"] /\ e_1594 \in due(s)) /\ ~(e_1594 \in s["vb_handled"])
+      THEN [
+        [
+          [
+            [
+              [
+                [ s EXCEPT !["vb_emitted"] = s["vb_emitted"] \union {e_1594} ] EXCEPT
+                  !["vb_handled"] = s["vb_handled"] \union {e_1594}
+              ] EXCEPT
+                !["b_recorded"] = s["b_recorded"] \union {e_1594}
+            ] EXCEPT
+              !["g_appVol"] = s["g_appVol"] \union {e_1594}
+          ] EXCEPT
+            !["g_emitted"] = s["g_emitted"] \union {e_1594}
+        ] EXCEPT
+          !["g_reemitted"] =
+            IF e_1594 \in s["g_emitted"] /\ s["g_restarts"] > 0
+            THEN s["g_reemitted"] \union {e_1594}
+            ELSE s["g_reemitted"]
+      ]
+      ELSE s)
+
+(*
+  @type: ((Int) => Bool);
+*)
+appAck(e_1627) ==
+  s["up"]
+    /\ e_1627 \in s["g_appVol"]
+    /\ s'
+      := [
+        [ s EXCEPT !["b_observed"] = s["b_observed"] \union {e_1627} ] EXCEPT
+          !["g_appDur"] = s["g_appDur"] \union {e_1627}
+      ]
+
+(*
+  @type: (() => Bool);
+*)
+reexpose ==
+  s'
+      := (IF (s["up"] /\ ~(s["vb_reexposed"])) /\ s["vb_tip"] /= 0
+      THEN [
+        [ s EXCEPT !["vb_reexposed"] = TRUE ] EXCEPT
+          !["g_appVol"] = s["g_appVol"] \union due(s)
+      ]
+      ELSE s)
+
+(*
+  @type: ((Int) => Bool);
+*)
+suppress(e_1698) ==
+  s'
+      := (IF ((s["up"] /\ e_1698 \in due(s)) /\ ~(e_1698 \in s["vb_handled"]))
+        /\ canSuppress(s, e_1698)
+      THEN [ s EXCEPT !["vb_handled"] = s["vb_handled"] \union {e_1698} ]
+      ELSE s)
+
+(*
+  @type: (() => Bool);
+*)
+crash ==
+  s["up"]
+    /\ s'
+      := [
+        [
+          [
+            [
+              [
+                [
+                  [
+                    [
+                      [
+                        [
+                          [
+                            [
+                              [
+                                [
+                                  [
+                                    [
+                                      [ s EXCEPT !["up"] = FALSE ] EXCEPT
+                                        !["va_life"] = Stable
+                                    ] EXCEPT
+                                      !["vb_tip"] = 0
+                                  ] EXCEPT
+                                    !["vb_done"] = {}
+                                ] EXCEPT
+                                  !["vb_known"] = {}
+                              ] EXCEPT
+                                !["vb_life"] = Stable
+                            ] EXCEPT
+                              !["vb_window"] = {}
+                          ] EXCEPT
+                            !["vb_batch"] = {}
+                        ] EXCEPT
+                          !["vb_handled"] = {}
+                      ] EXCEPT
+                        !["vb_emitted"] = {}
+                    ] EXCEPT
+                      !["vb_reexposed"] = FALSE
+                  ] EXCEPT
+                    !["g_appVol"] = {}
+                ] EXCEPT
+                  !["g_pre"] = proj(s)
+              ] EXCEPT
+                !["g_cmp"] = FALSE
+            ] EXCEPT
+              !["g_faultDown"] = FALSE
+          ] EXCEPT
+            !["g_precrash"] = s["g_admitted"]
+        ] EXCEPT
+          !["g_crashMid"] =
+            (s["g_crashMid"] \/ Cardinality((pendingIds(s))) > 0)
+              \/ Cardinality(s["b_journal"]) > 0
+      ]
+
+(*
+  @type: (() => Bool);
+*)
+stallA ==
+  ~(s["a_unavail"])
+    /\ s["a_pending"] /= 0
+    /\ s["a_tip"] /= s["a_pending"]
+    /\ s'
+      := [
+        [ s EXCEPT !["a_unavail"] = TRUE ] EXCEPT
+          !["g_snap"] =
+            [epoch |-> s["a_epoch"],
+              tip |-> s["a_tip"],
+              pubs |-> s["g_pubCount"],
+              life |-> IF s["up"] THEN s["va_life"] ELSE s["g_pre"]["a_life"]]
+      ]
+
+(*
+  @type: (() => Bool);
+*)
+healA == s["a_unavail"] /\ s' := [ s EXCEPT !["a_unavail"] = FALSE ]
+
+(*
+  @type: (() => Bool);
+*)
+loseA ==
+  ~(s["up"])
+    /\ ~(s["a_unavail"])
+    /\ s["a_attempt"]
+    /\ s["a_oblig"] /= 0
+    /\ s["a_pending"] = s["a_oblig"]
+    /\ s["a_tip"] /= s["a_oblig"]
+    /\ s'
+      := [
+        [ [ s EXCEPT !["a_pending"] = 0 ] EXCEPT !["g_lostA"] = TRUE ] EXCEPT
+          !["g_faultDown"] = TRUE
+      ]
+
+(*
+  @type: ((Int) => Bool);
+*)
+loseB(i_1970) ==
+  ~(s["up"])
+    /\ i_1970 \in s["b_bytes"]
+    /\ ~(i_1970 \in s["b_done"])
+    /\ s'
+      := [
+        [
+          [ s EXCEPT !["b_bytes"] = s["b_bytes"] \ {i_1970} ] EXCEPT
+            !["g_lostB"] = s["g_lostB"] \union {i_1970}
+        ] EXCEPT
+          !["g_faultDown"] = TRUE
+      ]
+
+(*
+  @type: (({ a_ack: Bool, a_attempt: Bool, a_epoch: Int, a_oblig: Int, a_pending: Int, a_prior: Int, a_tip: Int, a_unavail: Bool, b_bytes: Set(Int), b_done: Set(Int), b_journal: Set(Int), b_jprior: Int, b_known: Set(Int), b_observed: Set(Int), b_recorded: Set(Int), b_tip: Int, b_unrec: Bool, g_accepted: Set(Int), g_acked: Set(Int), g_admitted: Set(Int), g_appDur: Set(Int), g_appVol: Set(Int), g_appliedA: Set(Int), g_applies: Set({ batch: Set(Int), missing: Set(Int) }), g_cmp: Bool, g_completeB: Set({ done: Set(Int), tip: Int }), g_crashMid: Bool, g_dups: Set(Int), g_emitted: Set(Int), g_everUnrecB: Bool, g_faultDown: Bool, g_freezes: Set({ admitted: Set(Int), batch: Set(Int), done: Set(Int), lost: Set(Int), precrash: Set(Int) }), g_frozen: Set(Set(Int)), g_lostA: Bool, g_lostB: Set(Int), g_pendings: Set({ epoch: Int, nonce: Int }), g_post: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_pre: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_precrash: Set(Int), g_prepared: Set(Int), g_proc2: Set(Int), g_pubCount: Int, g_published: Set(Int), g_reappliedA: Set(Int), g_reemitted: Set(Int), g_repaired: Set(Int), g_resolved: Set(Set(Int)), g_restarts: Int, g_snap: { epoch: Int, life: Int, pubs: Int, tip: Int }, ref_done: Set(Int), ref_tip: Int, up: Bool, va_life: Int, vb_batch: Set(Int), vb_done: Set(Int), vb_emitted: Set(Int), vb_handled: Set(Int), vb_known: Set(Int), vb_life: Int, vb_reexposed: Bool, vb_tip: Int, vb_window: Set(Int) }) => Set(Int));
+*)
+missingIds(st_215) == pendingIds(st_215) \ st_215["b_bytes"]
+
+(*
+  @type: (({ a_ack: Bool, a_attempt: Bool, a_epoch: Int, a_oblig: Int, a_pending: Int, a_prior: Int, a_tip: Int, a_unavail: Bool, b_bytes: Set(Int), b_done: Set(Int), b_journal: Set(Int), b_jprior: Int, b_known: Set(Int), b_observed: Set(Int), b_recorded: Set(Int), b_tip: Int, b_unrec: Bool, g_accepted: Set(Int), g_acked: Set(Int), g_admitted: Set(Int), g_appDur: Set(Int), g_appVol: Set(Int), g_appliedA: Set(Int), g_applies: Set({ batch: Set(Int), missing: Set(Int) }), g_cmp: Bool, g_completeB: Set({ done: Set(Int), tip: Int }), g_crashMid: Bool, g_dups: Set(Int), g_emitted: Set(Int), g_everUnrecB: Bool, g_faultDown: Bool, g_freezes: Set({ admitted: Set(Int), batch: Set(Int), done: Set(Int), lost: Set(Int), precrash: Set(Int) }), g_frozen: Set(Set(Int)), g_lostA: Bool, g_lostB: Set(Int), g_pendings: Set({ epoch: Int, nonce: Int }), g_post: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_pre: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_precrash: Set(Int), g_prepared: Set(Int), g_proc2: Set(Int), g_pubCount: Int, g_published: Set(Int), g_reappliedA: Set(Int), g_reemitted: Set(Int), g_repaired: Set(Int), g_resolved: Set(Set(Int)), g_restarts: Int, g_snap: { epoch: Int, life: Int, pubs: Int, tip: Int }, ref_done: Set(Int), ref_tip: Int, up: Bool, va_life: Int, vb_batch: Set(Int), vb_done: Set(Int), vb_emitted: Set(Int), vb_handled: Set(Int), vb_known: Set(Int), vb_life: Int, vb_reexposed: Bool, vb_tip: Int, vb_window: Set(Int) }) => Set(Int));
+*)
+frozenBatch(st_239) == pendingIds(st_239) \intersect st_239["b_bytes"]
+
+(*
+  @type: ((Int) => Bool);
+*)
+prepare(n_836) ==
+  n_836 \in Nonces
+    /\ s'
+      := (IF ((s["up"] /\ s["va_life"] = Stable) /\ ~(s["a_unavail"]))
+        /\ ~(n_836 \in s["g_prepared"])
+      THEN [
+        [
+          [
+            [
+              [
+                [
+                  [
+                    [ s EXCEPT !["a_pending"] = n_836 ] EXCEPT
+                      !["a_prior"] = s["a_epoch"]
+                  ] EXCEPT
+                    !["a_oblig"] = 0
+                ] EXCEPT
+                  !["a_attempt"] = FALSE
+              ] EXCEPT
+                !["a_ack"] = FALSE
+            ] EXCEPT
+              !["va_life"] = Stable
+          ] EXCEPT
+            !["g_prepared"] = s["g_prepared"] \union {n_836}
+        ] EXCEPT
+          !["g_pendings"] =
+            s["g_pendings"]
+              \union {[nonce |-> n_836, epoch |-> s["a_epoch"] + 1]}
+      ]
+      ELSE s)
+
+(*
+  @type: (() => Bool);
+*)
+persistObligation ==
+  s'
+      := (IF (((s["up"] /\ s["va_life"] = Stable) /\ s["a_pending"] /= 0)
+          /\ s["a_oblig"] = 0)
+        /\ ~(s["a_unavail"])
+      THEN [
+        [ s EXCEPT !["a_oblig"] = s["a_pending"] ] EXCEPT
+          !["va_life"] = PendingPublish
+      ]
+      ELSE s)
+
+(*
+  @type: (() => Bool);
+*)
+markAttempt ==
+  s'
+      := (IF (((s["up"] /\ s["a_pending"] /= 0) /\ s["a_tip"] /= s["a_pending"])
+          /\ ~(s["a_attempt"]))
+        /\ ~(s["a_unavail"])
+      THEN [ s EXCEPT !["a_attempt"] = TRUE ]
+      ELSE s)
+
+(*
+  @type: ((Bool) => Bool);
+*)
+publish(accept_961) ==
+  s'
+      := (IF canPublish(s)
+      THEN [
+        [
+          [
+            s EXCEPT
+              !["g_published"] = s["g_published"] \union {s["a_pending"]}
+          ] EXCEPT
+            !["g_pubCount"] = s["g_pubCount"] + 1
+        ] EXCEPT
+          !["g_accepted"] =
+            IF accept_961
+            THEN s["g_accepted"] \union {s["a_pending"]}
+            ELSE s["g_accepted"]
+      ]
+      ELSE s)
+
+(*
+  @type: (() => Bool);
+*)
+applyPending ==
+  s'
+      := (IF canApply(s)
+      THEN [
+        [
+          [
+            [
+              [ s EXCEPT !["a_epoch"] = s["a_prior"] + 1 ] EXCEPT
+                !["a_tip"] = s["a_pending"]
+            ] EXCEPT
+              !["va_life"] = Stable
+          ] EXCEPT
+            !["g_appliedA"] = s["g_appliedA"] \union {s["a_pending"]}
+        ] EXCEPT
+          !["g_reappliedA"] =
+            IF s["a_pending"] \in s["g_appliedA"]
+            THEN s["g_reappliedA"] \union {s["a_pending"]}
+            ELSE s["g_reappliedA"]
+      ]
+      ELSE s)
+
+(*
+  @type: ((Int) => Bool);
+*)
+admit(i_1252) ==
+  i_1252 \in Inputs
+    /\ s'
+      := (IF ~(s["up"])
+      THEN s
+      ELSE IF ~(isKnown(s, i_1252))
+      THEN [
+        [
+          [
+            [
+              [
+                [
+                  [
+                    [ s EXCEPT !["b_known"] = s["b_known"] \union {i_1252} ] EXCEPT
+                      !["b_bytes"] = s["b_bytes"] \union {i_1252}
+                  ] EXCEPT
+                    !["vb_known"] = s["vb_known"] \union {i_1252}
+                ] EXCEPT
+                  !["vb_window"] = s["vb_window"] \union {i_1252}
+              ] EXCEPT
+                !["g_admitted"] = s["g_admitted"] \union {i_1252}
+            ] EXCEPT
+              !["g_proc2"] =
+                IF i_1252 \in s["g_admitted"]
+                THEN s["g_proc2"] \union {i_1252}
+                ELSE s["g_proc2"]
+          ] EXCEPT
+            !["ref_tip"] =
+              IF i_1252 \in s["g_admitted"]
+              THEN s["ref_tip"]
+              ELSE winner(s["ref_tip"], {i_1252})
+        ] EXCEPT
+          !["ref_done"] = s["ref_done"] \union {i_1252}
+      ]
+      ELSE IF ~(i_1252 \in s["b_bytes"]) /\ ~(i_1252 \in s["b_done"])
+      THEN [
+        [
+          [
+            [ s EXCEPT !["b_bytes"] = s["b_bytes"] \union {i_1252} ] EXCEPT
+              !["vb_window"] = s["vb_window"] \union {i_1252}
+          ] EXCEPT
+            !["g_lostB"] = s["g_lostB"] \ {i_1252}
+        ] EXCEPT
+          !["g_repaired"] = s["g_repaired"] \union {i_1252}
+      ]
+      ELSE [
+        s EXCEPT
+          !["g_dups"] =
+            IF i_1252 \in s["g_precrash"]
+            THEN s["g_dups"] \union {i_1252}
+            ELSE s["g_dups"]
+      ])
+
+(*
+  @type: (() => Bool);
+*)
+applyTip ==
+  s'
+      := (IF (s["up"] /\ Cardinality(s["vb_batch"]) > 0)
+        /\ Cardinality(s["b_journal"]) = 0
+      THEN [
+        [
+          [
+            [
+              [ s EXCEPT !["b_journal"] = s["vb_batch"] ] EXCEPT
+                !["b_jprior"] = s["b_tip"]
+            ] EXCEPT
+              !["b_tip"] = winner(s["b_tip"], s["vb_batch"])
+          ] EXCEPT
+            !["vb_batch"] = {}
+        ] EXCEPT
+          !["g_applies"] =
+            s["g_applies"]
+              \union {[batch |-> s["vb_batch"], missing |-> s["g_lostB"]]}
+      ]
+      ELSE s)
 
 (*
   @type: (() => Bool);
 *)
 init ==
   s
-      = [crashed |-> FALSE,
-        projection |->
-          [canonical |-> 1,
-            disposition |-> 1,
-            gate |-> 0,
-            outbound_resolved |-> FALSE,
-            effect_present |-> TRUE],
-        fact_events |-> <<>>,
-        prepublish_events |-> <<>>,
-        restart_events |-> <<>>,
-        prepared_events |-> <<>>,
-        uncertain_events |-> <<>>,
-        confirmed_events |-> <<>>,
-        derived_events |-> <<>>,
-        unrecoverable_events |-> <<>>,
-        collection_events |-> <<>>,
-        batch_events |-> <<>>,
-        branch_events |-> <<>>,
-        selectloss_events |-> <<>>,
-        atomic_events |-> <<>>,
-        lifecycle_events |-> <<>>,
-        reproduce_events |-> <<>>,
-        missing_events |-> <<>>,
-        derived_loss_events |-> <<>>,
-        reconstruct_events |-> <<>>,
-        effect_events |-> <<>>,
-        observe_events |-> <<>>]
+      = [up |-> TRUE,
+        a_epoch |-> 0,
+        a_tip |-> 0,
+        a_pending |-> 0,
+        a_prior |-> 0,
+        a_oblig |-> 0,
+        a_attempt |-> FALSE,
+        a_ack |-> FALSE,
+        a_unavail |-> FALSE,
+        va_life |-> Stable,
+        b_bytes |-> {},
+        b_known |-> {},
+        b_tip |-> 0,
+        b_done |-> {},
+        b_journal |-> {},
+        b_jprior |-> 0,
+        b_observed |-> {},
+        b_recorded |-> {},
+        b_unrec |-> FALSE,
+        vb_tip |-> 0,
+        vb_done |-> {},
+        vb_known |-> {},
+        vb_life |-> Stable,
+        vb_window |-> {},
+        vb_batch |-> {},
+        vb_handled |-> {},
+        vb_emitted |-> {},
+        vb_reexposed |-> FALSE,
+        g_prepared |-> {},
+        g_pendings |-> {},
+        g_published |-> {},
+        g_pubCount |-> 0,
+        g_accepted |-> {},
+        g_acked |-> {},
+        g_appliedA |-> {},
+        g_reappliedA |-> {},
+        g_lostA |-> FALSE,
+        g_snap |-> [epoch |-> 0, tip |-> 0, pubs |-> 0, life |-> Stable],
+        g_admitted |-> {},
+        g_proc2 |-> {},
+        g_dups |-> {},
+        ref_tip |-> 0,
+        ref_done |-> {},
+        g_frozen |-> {},
+        g_freezes |-> {},
+        g_applies |-> {},
+        g_resolved |-> {},
+        g_completeB |-> {[tip |-> 0, done |-> {}]},
+        g_lostB |-> {},
+        g_repaired |-> {},
+        g_everUnrecB |-> FALSE,
+        g_precrash |-> {},
+        g_crashMid |-> FALSE,
+        g_restarts |-> 0,
+        g_pre |-> NoProj,
+        g_post |-> NoProj,
+        g_cmp |-> FALSE,
+        g_faultDown |-> FALSE,
+        g_appVol |-> {},
+        g_appDur |-> {},
+        g_emitted |-> {},
+        g_reemitted |-> {}]
 
 (*
   @type: (() => Bool);
 *)
-crash == s' := [ s EXCEPT !["crashed"] = TRUE ]
-
-(*
-  @type: (({ obligation_recoverable: Bool, pending_state_recoverable: Bool, prior_state_recoverable: Bool, publish_attempt: Bool }) => Bool);
-*)
-attemptPrePublish(x_2363) ==
-  LET (*
-    @type: (() => { input: { obligation_recoverable: Bool, pending_state_recoverable: Bool, prior_state_recoverable: Bool, publish_attempt: Bool }, permitted: Bool });
-  *)
-  ev == [input |-> x_2363, permitted |-> prepublishAllowed(x_2363)]
-  IN
+freeze ==
   s'
-      := [
-        s EXCEPT
-          !["prepublish_events"] = Append(s["prepublish_events"], (ev))
+      := (IF canFreeze(s) /\ Cardinality((frozenBatch(s))) > 0
+      THEN [
+        [
+          [ s EXCEPT !["vb_batch"] = frozenBatch(s) ] EXCEPT
+            !["g_frozen"] = s["g_frozen"] \union {(frozenBatch(s))}
+        ] EXCEPT
+          !["g_freezes"] =
+            s["g_freezes"]
+              \union {[batch |-> frozenBatch(s),
+                admitted |-> s["g_admitted"],
+                done |-> s["b_done"],
+                lost |-> s["g_lostB"],
+                precrash |-> s["g_precrash"]]}
       ]
+      ELSE s)
 
 (*
-  @type: (({ choice: Str, exposes_pending_canonical: Bool, possible_external_publish: Bool }) => Bool);
+  @type: (({ a_ack: Bool, a_attempt: Bool, a_epoch: Int, a_oblig: Int, a_pending: Int, a_prior: Int, a_tip: Int, a_unavail: Bool, b_bytes: Set(Int), b_done: Set(Int), b_journal: Set(Int), b_jprior: Int, b_known: Set(Int), b_observed: Set(Int), b_recorded: Set(Int), b_tip: Int, b_unrec: Bool, g_accepted: Set(Int), g_acked: Set(Int), g_admitted: Set(Int), g_appDur: Set(Int), g_appVol: Set(Int), g_appliedA: Set(Int), g_applies: Set({ batch: Set(Int), missing: Set(Int) }), g_cmp: Bool, g_completeB: Set({ done: Set(Int), tip: Int }), g_crashMid: Bool, g_dups: Set(Int), g_emitted: Set(Int), g_everUnrecB: Bool, g_faultDown: Bool, g_freezes: Set({ admitted: Set(Int), batch: Set(Int), done: Set(Int), lost: Set(Int), precrash: Set(Int) }), g_frozen: Set(Set(Int)), g_lostA: Bool, g_lostB: Set(Int), g_pendings: Set({ epoch: Int, nonce: Int }), g_post: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_pre: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_precrash: Set(Int), g_prepared: Set(Int), g_proc2: Set(Int), g_pubCount: Int, g_published: Set(Int), g_reappliedA: Set(Int), g_reemitted: Set(Int), g_repaired: Set(Int), g_resolved: Set(Set(Int)), g_restarts: Int, g_snap: { epoch: Int, life: Int, pubs: Int, tip: Int }, ref_done: Set(Int), ref_tip: Int, up: Bool, va_life: Int, vb_batch: Set(Int), vb_done: Set(Int), vb_emitted: Set(Int), vb_handled: Set(Int), vb_known: Set(Int), vb_life: Int, vb_reexposed: Bool, vb_tip: Int, vb_window: Set(Int) }) => Bool);
 *)
-attemptPrepared(x_2406) ==
-  LET (*@type: (() => Bool); *) allowed == preparedAllowed(x_2406) IN
-  LET (*
-    @type: (() => { input: { choice: Str, exposes_pending_canonical: Bool, possible_external_publish: Bool }, lifecycle_after: Int, pending_exposed: Bool, permitted: Bool });
-  *)
-  ev ==
-    [input |-> x_2406,
-      permitted |-> allowed,
-      lifecycle_after |-> IF x_2406["choice"] = "abandon" THEN 0 ELSE 1,
-      pending_exposed |-> allowed /\ x_2406["exposes_pending_canonical"]]
-  IN
-  s' := [ s EXCEPT !["prepared_events"] = Append(s["prepared_events"], (ev)) ]
+canResume(st_412) ==
+  (st_412["up"] /\ st_412["vb_life"] = Unrecoverable)
+    /\ Cardinality((missingIds(st_412))) = 0
 
 (*
-  @type: (({ apply_incomplete: Bool, choice: Str, publication_confirmed: Bool }) => Bool);
+  @type: (({ a_ack: Bool, a_attempt: Bool, a_epoch: Int, a_oblig: Int, a_pending: Int, a_prior: Int, a_tip: Int, a_unavail: Bool, b_bytes: Set(Int), b_done: Set(Int), b_journal: Set(Int), b_jprior: Int, b_known: Set(Int), b_observed: Set(Int), b_recorded: Set(Int), b_tip: Int, b_unrec: Bool, g_accepted: Set(Int), g_acked: Set(Int), g_admitted: Set(Int), g_appDur: Set(Int), g_appVol: Set(Int), g_appliedA: Set(Int), g_applies: Set({ batch: Set(Int), missing: Set(Int) }), g_cmp: Bool, g_completeB: Set({ done: Set(Int), tip: Int }), g_crashMid: Bool, g_dups: Set(Int), g_emitted: Set(Int), g_everUnrecB: Bool, g_faultDown: Bool, g_freezes: Set({ admitted: Set(Int), batch: Set(Int), done: Set(Int), lost: Set(Int), precrash: Set(Int) }), g_frozen: Set(Set(Int)), g_lostA: Bool, g_lostB: Set(Int), g_pendings: Set({ epoch: Int, nonce: Int }), g_post: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_pre: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_precrash: Set(Int), g_prepared: Set(Int), g_proc2: Set(Int), g_pubCount: Int, g_published: Set(Int), g_reappliedA: Set(Int), g_reemitted: Set(Int), g_repaired: Set(Int), g_resolved: Set(Set(Int)), g_restarts: Int, g_snap: { epoch: Int, life: Int, pubs: Int, tip: Int }, ref_done: Set(Int), ref_tip: Int, up: Bool, va_life: Int, vb_batch: Set(Int), vb_done: Set(Int), vb_emitted: Set(Int), vb_handled: Set(Int), vb_known: Set(Int), vb_life: Int, vb_reexposed: Bool, vb_tip: Int, vb_window: Set(Int) }) => { a_ack: Bool, a_attempt: Bool, a_epoch: Int, a_oblig: Int, a_pending: Int, a_prior: Int, a_tip: Int, a_unavail: Bool, b_bytes: Set(Int), b_done: Set(Int), b_journal: Set(Int), b_jprior: Int, b_known: Set(Int), b_observed: Set(Int), b_recorded: Set(Int), b_tip: Int, b_unrec: Bool, g_accepted: Set(Int), g_acked: Set(Int), g_admitted: Set(Int), g_appDur: Set(Int), g_appVol: Set(Int), g_appliedA: Set(Int), g_applies: Set({ batch: Set(Int), missing: Set(Int) }), g_cmp: Bool, g_completeB: Set({ done: Set(Int), tip: Int }), g_crashMid: Bool, g_dups: Set(Int), g_emitted: Set(Int), g_everUnrecB: Bool, g_faultDown: Bool, g_freezes: Set({ admitted: Set(Int), batch: Set(Int), done: Set(Int), lost: Set(Int), precrash: Set(Int) }), g_frozen: Set(Set(Int)), g_lostA: Bool, g_lostB: Set(Int), g_pendings: Set({ epoch: Int, nonce: Int }), g_post: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_pre: { a_epoch: Int, a_life: Int, a_tip: Int, b_done: Set(Int), b_known: Set(Int), b_life: Int, b_tip: Int }, g_precrash: Set(Int), g_prepared: Set(Int), g_proc2: Set(Int), g_pubCount: Int, g_published: Set(Int), g_reappliedA: Set(Int), g_reemitted: Set(Int), g_repaired: Set(Int), g_resolved: Set(Set(Int)), g_restarts: Int, g_snap: { epoch: Int, life: Int, pubs: Int, tip: Int }, ref_done: Set(Int), ref_tip: Int, up: Bool, va_life: Int, vb_batch: Set(Int), vb_done: Set(Int), vb_emitted: Set(Int), vb_handled: Set(Int), vb_known: Set(Int), vb_life: Int, vb_reexposed: Bool, vb_tip: Int, vb_window: Set(Int) });
 *)
-attemptConfirmed(x_2544) ==
-  LET (*@type: (() => Bool); *) allowed == confirmedActionAllowed(x_2544) IN
-  LET (*
-    @type: (() => { applied_once: Bool, exposed_partial: Bool, generated_replacement: Bool, input: { apply_incomplete: Bool, choice: Str, publication_confirmed: Bool }, lifecycle_after: Int, permitted: Bool });
-  *)
-  ev ==
-    [input |-> x_2544,
-      permitted |-> allowed,
-      lifecycle_after |-> IF x_2544["choice"] = "resume_merging" THEN 2 ELSE 0,
-      generated_replacement |->
-        allowed /\ x_2544["choice"] = "generate_replacement",
-      exposed_partial |-> allowed /\ x_2544["choice"] = "expose_partial",
-      applied_once |->
-        allowed
-          /\ (x_2544["choice"] = "resume_merging"
-            \/ x_2544["choice"] = "replay_deterministic")]
-  IN
-  s' := [ s EXCEPT !["confirmed_events"] = Append(s["confirmed_events"], (ev)) ]
-
-(*
-  @type: (({ apply_complete: Bool, choice: Str, derived_incomplete: Bool }) => Bool);
-*)
-attemptDerived(x_2598) ==
-  LET (*@type: (() => Bool); *) allowed == derivedActionAllowed(x_2598) IN
-  LET (*
-    @type: (() => { input: { apply_complete: Bool, choice: Str, derived_incomplete: Bool }, lifecycle_after: Int, permitted: Bool, reapplied_commit: Bool, reconstructed_derived: Bool, reopened_pending: Bool });
-  *)
-  ev ==
-    [input |-> x_2598,
-      permitted |-> allowed,
-      lifecycle_after |-> 0,
-      reapplied_commit |-> allowed /\ x_2598["choice"] = "reapply_commit",
-      reopened_pending |-> allowed /\ x_2598["choice"] = "reopen_pending",
-      reconstructed_derived |-> allowed /\ x_2598["choice"] = "reconstruct"]
-  IN
-  s' := [ s EXCEPT !["derived_events"] = Append(s["derived_events"], (ev)) ]
-
-(*
-  @type: (({ boundaries_reconstructible: Bool, choice: Str, elapsed_time_lost: Bool, volatile_membership_lost: Bool }) => Bool);
-*)
-attemptCollection(x_2718) ==
-  LET (*@type: (() => Bool); *) allowed == collectionActionAllowed(x_2718) IN
-  LET (*
-    @type: (() => { input: { boundaries_reconstructible: Bool, choice: Str, elapsed_time_lost: Bool, volatile_membership_lost: Bool }, omitted_admitted_input: Bool, permitted: Bool, restarted_timers: Bool, resumed_pass: Bool, started_new_pass: Bool });
-  *)
-  ev ==
-    [input |-> x_2718,
-      permitted |-> allowed,
-      restarted_timers |-> allowed /\ x_2718["choice"] = "restart_timers",
-      omitted_admitted_input |-> allowed /\ x_2718["choice"] = "omit_admitted",
-      resumed_pass |-> allowed /\ x_2718["choice"] = "resume_same_pass",
-      started_new_pass |-> allowed /\ x_2718["choice"] = "start_new_pass"]
-  IN
-  s'
-      := [
-        s EXCEPT
-          !["collection_events"] = Append(s["collection_events"], (ev))
-      ]
-
-(*
-  @type: (({ all_still_eligible_admitted: Bool, applied_count: Int, batch_size: Int, choice: Str, later_retained_excluded: Bool, resolved_count: Int }) => Bool);
-*)
-attemptBatch(x_2778) ==
-  LET (*@type: (() => Bool); *) allowed == batchActionAllowed(x_2778) IN
-  LET (*
-    @type: (() => { applied_subset: Bool, input: { all_still_eligible_admitted: Bool, applied_count: Int, batch_size: Int, choice: Str, later_retained_excluded: Bool, resolved_count: Int }, permitted: Bool, resolved_subset: Bool });
-  *)
-  ev ==
-    [input |-> x_2778,
-      permitted |-> allowed,
-      resolved_subset |->
-        (allowed /\ x_2778["resolved_count"] > 0)
-          /\ x_2778["resolved_count"] < x_2778["batch_size"],
-      applied_subset |->
-        (allowed /\ x_2778["applied_count"] > 0)
-          /\ x_2778["applied_count"] < x_2778["batch_size"]]
-  IN
-  s' := [ s EXCEPT !["batch_events"] = Append(s["batch_events"], (ev)) ]
-
-(*
-  @type: (({ lifecycle: Int, work_incomplete: Bool }) => Bool);
-*)
-attemptLifecycle(x_2934) ==
-  LET (*
-    @type: (() => { input: { lifecycle: Int, work_incomplete: Bool }, permitted: Bool });
-  *)
-  ev == [input |-> x_2934, permitted |-> lifecycleExposureAllowed(x_2934)]
-  IN
-  s' := [ s EXCEPT !["lifecycle_events"] = Append(s["lifecycle_events"], (ev)) ]
-
-(*
-  @type: (({ authenticated_inputs_reproduce_fact: Bool, choice: Str }) => Bool);
-*)
-attemptReproduce(x_2959) ==
-  LET (*
-    @type: (() => { input: { authenticated_inputs_reproduce_fact: Bool, choice: Str }, permitted: Bool });
-  *)
-  ev == [input |-> x_2959, permitted |-> reproduceActionAllowed(x_2959)]
-  IN
-  s' := [ s EXCEPT !["reproduce_events"] = Append(s["reproduce_events"], (ev)) ]
-
-(*
-  @type: (({ already_effective: Bool, choice: Str, effect_identity: Int, effect_kind: Str, identity_basis: Str, replay_or_restart: Bool }) => Bool);
-*)
-attemptEffect(x_3153) ==
-  LET (*@type: (() => Bool); *) allowed == effectReplayAllowed(x_3153) IN
-  LET (*
-    @type: (() => { duplicate_effective: Bool, effective_output_created: Bool, identity_ok: Bool, input: { already_effective: Bool, choice: Str, effect_identity: Int, effect_kind: Str, identity_basis: Str, replay_or_restart: Bool }, permitted: Bool, reinit_identity_ok: Bool });
-  *)
-  ev ==
-    [input |-> x_3153,
-      permitted |-> allowed,
-      effective_output_created |->
-        (allowed /\ x_3153["choice"] = "emit")
-          /\ ~(x_3153["already_effective"] /\ x_3153["replay_or_restart"]),
-      duplicate_effective |-> allowed /\ x_3153["choice"] = "emit_duplicate",
-      identity_ok |-> effectIdentityValid(x_3153),
-      reinit_identity_ok |-> reinitIdentityValid(x_3153)]
-  IN
-  s' := [ s EXCEPT !["effect_events"] = Append(s["effect_events"], (ev)) ]
-
-(*
-  @type: (({ choice: Str, observation_boundary_established: Bool, projection_reexposed_first: Bool, relies_on_projection: Bool, restart_occurred: Bool }) => Bool);
-*)
-attemptObserve(x_3243) ==
-  LET (*@type: (() => Bool); *) allowed == observationActionAllowed(x_3243) IN
-  LET (*
-    @type: (() => { input: { choice: Str, observation_boundary_established: Bool, projection_reexposed_first: Bool, relies_on_projection: Bool, restart_occurred: Bool }, permitted: Bool, reemitted_same_identity: Bool, reexposed_projection: Bool, suppressed_without_observation: Bool, suppression_without_reexpose: Bool });
-  *)
-  ev ==
-    [input |-> x_3243,
-      permitted |-> allowed,
-      suppression_without_reexpose |->
-        (((allowed /\ x_3243["choice"] = "suppress")
-              /\ x_3243["restart_occurred"])
-            /\ x_3243["relies_on_projection"])
-          /\ ~(x_3243["projection_reexposed_first"]),
-      suppressed_without_observation |->
-        ((allowed /\ x_3243["choice"] = "suppress")
-            /\ x_3243["restart_occurred"])
-          /\ ~(x_3243["observation_boundary_established"]),
-      reemitted_same_identity |->
-        (allowed /\ x_3243["choice"] = "reemit_same")
-          /\ x_3243["restart_occurred"],
-      reexposed_projection |->
-        (allowed /\ x_3243["choice"] = "reexpose") /\ x_3243["restart_occurred"]]
-  IN
-  s' := [ s EXCEPT !["observe_events"] = Append(s["observe_events"], (ev)) ]
-
-(*
-  @type: (({ delayed: Bool, device_speed_changed: Bool, input_closed: Bool, outbound_blocked: Bool, pass_partition_changed: Bool, required_fact_reconstructible: Bool, restarted_disposition: Int, restarted_projection: Int, retained_inputs_same: Bool, safe_intermediate_pass: Bool, timers_changed: Bool, transition_unapplied: Bool, uninterrupted_disposition: Int, uninterrupted_projection: Int, work_order_changed: Bool }) => Bool);
-*)
-attemptRestart(x_2283) ==
-  LET (*
-    @type: (() => { canonical: Int, disposition: Int, effect_present: Bool, gate: Int, outbound_resolved: Bool });
-  *)
-  pBefore == s["projection"]
-  IN
-  LET (*
-    @type: (() => { canonical: Int, disposition: Int, effect_present: Bool, gate: Int, outbound_resolved: Bool });
-  *)
-  pAfter == restartProjection((pBefore))
-  IN
-  LET (*
-    @type: (() => { blocking_ok: Bool, convergence_ok: Bool, input: { delayed: Bool, device_speed_changed: Bool, input_closed: Bool, outbound_blocked: Bool, pass_partition_changed: Bool, required_fact_reconstructible: Bool, restarted_disposition: Int, restarted_projection: Int, retained_inputs_same: Bool, safe_intermediate_pass: Bool, timers_changed: Bool, transition_unapplied: Bool, uninterrupted_disposition: Int, uninterrupted_projection: Int, work_order_changed: Bool }, projection_after: { canonical: Int, disposition: Int, effect_present: Bool, gate: Int, outbound_resolved: Bool }, projection_before: { canonical: Int, disposition: Int, effect_present: Bool, gate: Int, outbound_resolved: Bool } });
-  *)
-  ev ==
-    [input |-> x_2283,
-      projection_before |-> pBefore,
-      projection_after |-> pAfter,
-      convergence_ok |-> restartConvergenceOk(x_2283),
-      blocking_ok |-> restartBlockingOk(x_2283)]
-  IN
-  LET (*
-    @type: (() => { atomic_events: Seq({ inconsistent_projection_exposed: Bool, input: { observer_sees: Int, parts_applied: Int, parts_total: Int, projection_consistent: Bool, transition_kind: Str }, partial_transition_exposed: Bool, permitted: Bool }), batch_events: Seq({ applied_subset: Bool, input: { all_still_eligible_admitted: Bool, applied_count: Int, batch_size: Int, choice: Str, later_retained_excluded: Bool, resolved_count: Int }, permitted: Bool, resolved_subset: Bool }), branch_events: Seq({ input: { canonical_side: Str, choice: Str, dispositions_side: Str, effects_side: Str, gates_side: Str }, mixed_projection_exposed: Bool, permitted: Bool }), collection_events: Seq({ input: { boundaries_reconstructible: Bool, choice: Str, elapsed_time_lost: Bool, volatile_membership_lost: Bool }, omitted_admitted_input: Bool, permitted: Bool, restarted_timers: Bool, resumed_pass: Bool, started_new_pass: Bool }), confirmed_events: Seq({ applied_once: Bool, exposed_partial: Bool, generated_replacement: Bool, input: { apply_incomplete: Bool, choice: Str, publication_confirmed: Bool }, lifecycle_after: Int, permitted: Bool }), crashed: Bool, derived_events: Seq({ input: { apply_complete: Bool, choice: Str, derived_incomplete: Bool }, lifecycle_after: Int, permitted: Bool, reapplied_commit: Bool, reconstructed_derived: Bool, reopened_pending: Bool }), derived_loss_events: Seq({ input: { admitted_inputs_intact: Bool, canonical_intact: Bool, only_derived_lost: Bool, reconstructible_exactly: Bool }, reconstruction_permitted: Bool, unrecoverable_required: Bool }), effect_events: Seq({ duplicate_effective: Bool, effective_output_created: Bool, identity_ok: Bool, input: { already_effective: Bool, choice: Str, effect_identity: Int, effect_kind: Str, identity_basis: Str, replay_or_restart: Bool }, permitted: Bool, reinit_identity_ok: Bool }), fact_events: Seq({ continuation_allowed: Bool, input: { fact_kind: Str, needed_by_future: Bool, release_requested: Bool, retained_or_reconstructible: Bool }, released: Bool, retained_after: Bool }), lifecycle_events: Seq({ input: { lifecycle: Int, work_incomplete: Bool }, permitted: Bool }), missing_events: Seq({ discarded_uncertain: Bool, input: { canonical_missing_permanent: Bool, choice: Str, maybe_published_transition: Bool, selection_relevant_missing: Bool, verified_repair_path: Bool }, permitted: Bool, repair_permitted: Bool, selected_local_branch: Bool, shortened_horizon: Bool, terminalized_input: Bool }), observe_events: Seq({ input: { choice: Str, observation_boundary_established: Bool, projection_reexposed_first: Bool, relies_on_projection: Bool, restart_occurred: Bool }, permitted: Bool, reemitted_same_identity: Bool, reexposed_projection: Bool, suppressed_without_observation: Bool, suppression_without_reexpose: Bool }), prepared_events: Seq({ input: { choice: Str, exposes_pending_canonical: Bool, possible_external_publish: Bool }, lifecycle_after: Int, pending_exposed: Bool, permitted: Bool }), prepublish_events: Seq({ input: { obligation_recoverable: Bool, pending_state_recoverable: Bool, prior_state_recoverable: Bool, publish_attempt: Bool }, permitted: Bool }), projection: { canonical: Int, disposition: Int, effect_present: Bool, gate: Int, outbound_resolved: Bool }, reconstruct_events: Seq({ claimed_settled: Bool, exposed_guessed_projection: Bool, input: { choice: Str, derived_reconstruction_needed: Bool, reconstruction_complete: Bool }, permitted: Bool }), reproduce_events: Seq({ input: { authenticated_inputs_reproduce_fact: Bool, choice: Str }, permitted: Bool }), restart_events: Seq({ blocking_ok: Bool, convergence_ok: Bool, input: { delayed: Bool, device_speed_changed: Bool, input_closed: Bool, outbound_blocked: Bool, pass_partition_changed: Bool, required_fact_reconstructible: Bool, restarted_disposition: Int, restarted_projection: Int, retained_inputs_same: Bool, safe_intermediate_pass: Bool, timers_changed: Bool, transition_unapplied: Bool, uninterrupted_disposition: Int, uninterrupted_projection: Int, work_order_changed: Bool }, projection_after: { canonical: Int, disposition: Int, effect_present: Bool, gate: Int, outbound_resolved: Bool }, projection_before: { canonical: Int, disposition: Int, effect_present: Bool, gate: Int, outbound_resolved: Bool } }), selectloss_events: Seq({ hidden_by_local_branch: Bool, input: { admitted_input_missing: Bool, affects_selection: Bool, candidate_parent_missing: Bool, choice: Str, dependency_missing: Bool }, permitted: Bool }), uncertain_events: Seq({ assumes_failure: Bool, assumes_success: Bool, input: { acknowledgement_available: Bool, choice: Str, external_acceptance_possible: Bool }, lifecycle_after: Int, permitted: Bool, remains_pending: Bool, replaced_with_new_commit: Bool, same_obligation_republished: Bool }), unrecoverable_events: Seq({ discarded_uncertainty: Bool, enters_unrecoverable: Bool, input: { choice: Str, external_acceptance_cannot_be_excluded: Bool, obligation_or_state_permanently_missing: Bool, verified_repair_available: Bool }, permitted: Bool, prepared_new_change: Bool, selected_local_branch: Bool }) });
-  *)
-  withProj == [ s EXCEPT !["projection"] = pAfter ]
-  IN
-  LET (*
-    @type: (() => { atomic_events: Seq({ inconsistent_projection_exposed: Bool, input: { observer_sees: Int, parts_applied: Int, parts_total: Int, projection_consistent: Bool, transition_kind: Str }, partial_transition_exposed: Bool, permitted: Bool }), batch_events: Seq({ applied_subset: Bool, input: { all_still_eligible_admitted: Bool, applied_count: Int, batch_size: Int, choice: Str, later_retained_excluded: Bool, resolved_count: Int }, permitted: Bool, resolved_subset: Bool }), branch_events: Seq({ input: { canonical_side: Str, choice: Str, dispositions_side: Str, effects_side: Str, gates_side: Str }, mixed_projection_exposed: Bool, permitted: Bool }), collection_events: Seq({ input: { boundaries_reconstructible: Bool, choice: Str, elapsed_time_lost: Bool, volatile_membership_lost: Bool }, omitted_admitted_input: Bool, permitted: Bool, restarted_timers: Bool, resumed_pass: Bool, started_new_pass: Bool }), confirmed_events: Seq({ applied_once: Bool, exposed_partial: Bool, generated_replacement: Bool, input: { apply_incomplete: Bool, choice: Str, publication_confirmed: Bool }, lifecycle_after: Int, permitted: Bool }), crashed: Bool, derived_events: Seq({ input: { apply_complete: Bool, choice: Str, derived_incomplete: Bool }, lifecycle_after: Int, permitted: Bool, reapplied_commit: Bool, reconstructed_derived: Bool, reopened_pending: Bool }), derived_loss_events: Seq({ input: { admitted_inputs_intact: Bool, canonical_intact: Bool, only_derived_lost: Bool, reconstructible_exactly: Bool }, reconstruction_permitted: Bool, unrecoverable_required: Bool }), effect_events: Seq({ duplicate_effective: Bool, effective_output_created: Bool, identity_ok: Bool, input: { already_effective: Bool, choice: Str, effect_identity: Int, effect_kind: Str, identity_basis: Str, replay_or_restart: Bool }, permitted: Bool, reinit_identity_ok: Bool }), fact_events: Seq({ continuation_allowed: Bool, input: { fact_kind: Str, needed_by_future: Bool, release_requested: Bool, retained_or_reconstructible: Bool }, released: Bool, retained_after: Bool }), lifecycle_events: Seq({ input: { lifecycle: Int, work_incomplete: Bool }, permitted: Bool }), missing_events: Seq({ discarded_uncertain: Bool, input: { canonical_missing_permanent: Bool, choice: Str, maybe_published_transition: Bool, selection_relevant_missing: Bool, verified_repair_path: Bool }, permitted: Bool, repair_permitted: Bool, selected_local_branch: Bool, shortened_horizon: Bool, terminalized_input: Bool }), observe_events: Seq({ input: { choice: Str, observation_boundary_established: Bool, projection_reexposed_first: Bool, relies_on_projection: Bool, restart_occurred: Bool }, permitted: Bool, reemitted_same_identity: Bool, reexposed_projection: Bool, suppressed_without_observation: Bool, suppression_without_reexpose: Bool }), prepared_events: Seq({ input: { choice: Str, exposes_pending_canonical: Bool, possible_external_publish: Bool }, lifecycle_after: Int, pending_exposed: Bool, permitted: Bool }), prepublish_events: Seq({ input: { obligation_recoverable: Bool, pending_state_recoverable: Bool, prior_state_recoverable: Bool, publish_attempt: Bool }, permitted: Bool }), projection: { canonical: Int, disposition: Int, effect_present: Bool, gate: Int, outbound_resolved: Bool }, reconstruct_events: Seq({ claimed_settled: Bool, exposed_guessed_projection: Bool, input: { choice: Str, derived_reconstruction_needed: Bool, reconstruction_complete: Bool }, permitted: Bool }), reproduce_events: Seq({ input: { authenticated_inputs_reproduce_fact: Bool, choice: Str }, permitted: Bool }), restart_events: Seq({ blocking_ok: Bool, convergence_ok: Bool, input: { delayed: Bool, device_speed_changed: Bool, input_closed: Bool, outbound_blocked: Bool, pass_partition_changed: Bool, required_fact_reconstructible: Bool, restarted_disposition: Int, restarted_projection: Int, retained_inputs_same: Bool, safe_intermediate_pass: Bool, timers_changed: Bool, transition_unapplied: Bool, uninterrupted_disposition: Int, uninterrupted_projection: Int, work_order_changed: Bool }, projection_after: { canonical: Int, disposition: Int, effect_present: Bool, gate: Int, outbound_resolved: Bool }, projection_before: { canonical: Int, disposition: Int, effect_present: Bool, gate: Int, outbound_resolved: Bool } }), selectloss_events: Seq({ hidden_by_local_branch: Bool, input: { admitted_input_missing: Bool, affects_selection: Bool, candidate_parent_missing: Bool, choice: Str, dependency_missing: Bool }, permitted: Bool }), uncertain_events: Seq({ assumes_failure: Bool, assumes_success: Bool, input: { acknowledgement_available: Bool, choice: Str, external_acceptance_possible: Bool }, lifecycle_after: Int, permitted: Bool, remains_pending: Bool, replaced_with_new_commit: Bool, same_obligation_republished: Bool }), unrecoverable_events: Seq({ discarded_uncertainty: Bool, enters_unrecoverable: Bool, input: { choice: Str, external_acceptance_cannot_be_excluded: Bool, obligation_or_state_permanently_missing: Bool, verified_repair_available: Bool }, permitted: Bool, prepared_new_change: Bool, selected_local_branch: Bool }) });
-  *)
-  withCrash == [ (withProj) EXCEPT !["crashed"] = FALSE ]
-  IN
-  LET (*
-    @type: (() => { atomic_events: Seq({ inconsistent_projection_exposed: Bool, input: { observer_sees: Int, parts_applied: Int, parts_total: Int, projection_consistent: Bool, transition_kind: Str }, partial_transition_exposed: Bool, permitted: Bool }), batch_events: Seq({ applied_subset: Bool, input: { all_still_eligible_admitted: Bool, applied_count: Int, batch_size: Int, choice: Str, later_retained_excluded: Bool, resolved_count: Int }, permitted: Bool, resolved_subset: Bool }), branch_events: Seq({ input: { canonical_side: Str, choice: Str, dispositions_side: Str, effects_side: Str, gates_side: Str }, mixed_projection_exposed: Bool, permitted: Bool }), collection_events: Seq({ input: { boundaries_reconstructible: Bool, choice: Str, elapsed_time_lost: Bool, volatile_membership_lost: Bool }, omitted_admitted_input: Bool, permitted: Bool, restarted_timers: Bool, resumed_pass: Bool, started_new_pass: Bool }), confirmed_events: Seq({ applied_once: Bool, exposed_partial: Bool, generated_replacement: Bool, input: { apply_incomplete: Bool, choice: Str, publication_confirmed: Bool }, lifecycle_after: Int, permitted: Bool }), crashed: Bool, derived_events: Seq({ input: { apply_complete: Bool, choice: Str, derived_incomplete: Bool }, lifecycle_after: Int, permitted: Bool, reapplied_commit: Bool, reconstructed_derived: Bool, reopened_pending: Bool }), derived_loss_events: Seq({ input: { admitted_inputs_intact: Bool, canonical_intact: Bool, only_derived_lost: Bool, reconstructible_exactly: Bool }, reconstruction_permitted: Bool, unrecoverable_required: Bool }), effect_events: Seq({ duplicate_effective: Bool, effective_output_created: Bool, identity_ok: Bool, input: { already_effective: Bool, choice: Str, effect_identity: Int, effect_kind: Str, identity_basis: Str, replay_or_restart: Bool }, permitted: Bool, reinit_identity_ok: Bool }), fact_events: Seq({ continuation_allowed: Bool, input: { fact_kind: Str, needed_by_future: Bool, release_requested: Bool, retained_or_reconstructible: Bool }, released: Bool, retained_after: Bool }), lifecycle_events: Seq({ input: { lifecycle: Int, work_incomplete: Bool }, permitted: Bool }), missing_events: Seq({ discarded_uncertain: Bool, input: { canonical_missing_permanent: Bool, choice: Str, maybe_published_transition: Bool, selection_relevant_missing: Bool, verified_repair_path: Bool }, permitted: Bool, repair_permitted: Bool, selected_local_branch: Bool, shortened_horizon: Bool, terminalized_input: Bool }), observe_events: Seq({ input: { choice: Str, observation_boundary_established: Bool, projection_reexposed_first: Bool, relies_on_projection: Bool, restart_occurred: Bool }, permitted: Bool, reemitted_same_identity: Bool, reexposed_projection: Bool, suppressed_without_observation: Bool, suppression_without_reexpose: Bool }), prepared_events: Seq({ input: { choice: Str, exposes_pending_canonical: Bool, possible_external_publish: Bool }, lifecycle_after: Int, pending_exposed: Bool, permitted: Bool }), prepublish_events: Seq({ input: { obligation_recoverable: Bool, pending_state_recoverable: Bool, prior_state_recoverable: Bool, publish_attempt: Bool }, permitted: Bool }), projection: { canonical: Int, disposition: Int, effect_present: Bool, gate: Int, outbound_resolved: Bool }, reconstruct_events: Seq({ claimed_settled: Bool, exposed_guessed_projection: Bool, input: { choice: Str, derived_reconstruction_needed: Bool, reconstruction_complete: Bool }, permitted: Bool }), reproduce_events: Seq({ input: { authenticated_inputs_reproduce_fact: Bool, choice: Str }, permitted: Bool }), restart_events: Seq({ blocking_ok: Bool, convergence_ok: Bool, input: { delayed: Bool, device_speed_changed: Bool, input_closed: Bool, outbound_blocked: Bool, pass_partition_changed: Bool, required_fact_reconstructible: Bool, restarted_disposition: Int, restarted_projection: Int, retained_inputs_same: Bool, safe_intermediate_pass: Bool, timers_changed: Bool, transition_unapplied: Bool, uninterrupted_disposition: Int, uninterrupted_projection: Int, work_order_changed: Bool }, projection_after: { canonical: Int, disposition: Int, effect_present: Bool, gate: Int, outbound_resolved: Bool }, projection_before: { canonical: Int, disposition: Int, effect_present: Bool, gate: Int, outbound_resolved: Bool } }), selectloss_events: Seq({ hidden_by_local_branch: Bool, input: { admitted_input_missing: Bool, affects_selection: Bool, candidate_parent_missing: Bool, choice: Str, dependency_missing: Bool }, permitted: Bool }), uncertain_events: Seq({ assumes_failure: Bool, assumes_success: Bool, input: { acknowledgement_available: Bool, choice: Str, external_acceptance_possible: Bool }, lifecycle_after: Int, permitted: Bool, remains_pending: Bool, replaced_with_new_commit: Bool, same_obligation_republished: Bool }), unrecoverable_events: Seq({ discarded_uncertainty: Bool, enters_unrecoverable: Bool, input: { choice: Str, external_acceptance_cannot_be_excluded: Bool, obligation_or_state_permanently_missing: Bool, verified_repair_available: Bool }, permitted: Bool, prepared_new_change: Bool, selected_local_branch: Bool }) });
-  *)
-  nextState ==
+recovered(st_564) ==
+  [
     [
-      (withCrash) EXCEPT
-        !["restart_events"] = Append(s["restart_events"], (ev))
-    ]
-  IN
-  s["crashed"] /\ s' := nextState
+      [
+        [
+          [
+            [
+              [
+                [
+                  [
+                    [
+                      [
+                        [ st_564 EXCEPT !["up"] = TRUE ] EXCEPT
+                          !["va_life"] = recoverLifeA(st_564)
+                      ] EXCEPT
+                        !["b_unrec"] =
+                          st_564["b_unrec"]
+                            \/ Cardinality((missingIds(st_564))) > 0
+                    ] EXCEPT
+                      !["vb_life"] =
+                        IF st_564["b_unrec"]
+                          \/ Cardinality((missingIds(st_564))) > 0
+                        THEN Unrecoverable
+                        ELSE Stable
+                  ] EXCEPT
+                    !["vb_tip"] =
+                      IF Cardinality(st_564["b_journal"]) > 0
+                      THEN st_564["b_jprior"]
+                      ELSE st_564["b_tip"]
+                ] EXCEPT
+                  !["vb_done"] = st_564["b_done"]
+              ] EXCEPT
+                !["vb_known"] = st_564["b_known"]
+            ] EXCEPT
+              !["vb_window"] = {}
+          ] EXCEPT
+            !["vb_batch"] = {}
+        ] EXCEPT
+          !["vb_handled"] = {}
+      ] EXCEPT
+        !["vb_emitted"] = {}
+    ] EXCEPT
+      !["vb_reexposed"] = FALSE
+  ]
 
 (*
-  @type: (({ admitted_inputs_intact: Bool, canonical_intact: Bool, only_derived_lost: Bool, reconstructible_exactly: Bool }) => Bool);
+  @type: (() => Bool);
 *)
-attemptDerivedLoss(x_3050) ==
-  LET (*
-    @type: (() => { input: { admitted_inputs_intact: Bool, canonical_intact: Bool, only_derived_lost: Bool, reconstructible_exactly: Bool }, reconstruction_permitted: Bool, unrecoverable_required: Bool });
-  *)
-  ev ==
-    [input |-> x_3050,
-      unrecoverable_required |-> derivedLossUnrecoverableRequired(x_3050),
-      reconstruction_permitted |-> derivedOnlyReconstructible(x_3050)]
-  IN
+resumeB ==
   s'
-      := [
-        s EXCEPT
-          !["derived_loss_events"] = Append(s["derived_loss_events"], (ev))
-      ]
-
-(*
-  @type: (({ fact_kind: Str, needed_by_future: Bool, release_requested: Bool, retained_or_reconstructible: Bool }) => Bool);
-*)
-attemptFact(x_2338) ==
-  LET (*
-    @type: (() => Bool);
-  *)
-  released == x_2338["release_requested"] /\ factCanRelease(x_2338)
-  IN
-  LET (*
-    @type: (() => Bool);
-  *)
-  retainedAfter == x_2338["retained_or_reconstructible"] /\ ~released
-  IN
-  LET (*
-    @type: (() => { continuation_allowed: Bool, input: { fact_kind: Str, needed_by_future: Bool, release_requested: Bool, retained_or_reconstructible: Bool }, released: Bool, retained_after: Bool });
-  *)
-  ev ==
-    [input |-> x_2338,
-      retained_after |-> retainedAfter,
-      released |-> released,
-      continuation_allowed |-> factContinuationAllowed(x_2338)]
-  IN
-  s' := [ s EXCEPT !["fact_events"] = Append(s["fact_events"], (ev)) ]
-
-(*
-  @type: (({ acknowledgement_available: Bool, choice: Str, external_acceptance_possible: Bool }) => Bool);
-*)
-attemptUncertain(x_2477) ==
-  LET (*@type: (() => Bool); *) allowed == uncertainActionAllowed(x_2477) IN
-  LET (*@type: (() => Bool); *) uncertain == uncertainCase(x_2477) IN
-  LET (*
-    @type: (() => { assumes_failure: Bool, assumes_success: Bool, input: { acknowledgement_available: Bool, choice: Str, external_acceptance_possible: Bool }, lifecycle_after: Int, permitted: Bool, remains_pending: Bool, replaced_with_new_commit: Bool, same_obligation_republished: Bool });
-  *)
-  ev ==
-    [input |-> x_2477,
-      permitted |-> allowed,
-      lifecycle_after |-> IF uncertain THEN 1 ELSE 0,
-      remains_pending |-> uncertain,
-      assumes_success |-> allowed /\ x_2477["choice"] = "assume_success",
-      assumes_failure |-> allowed /\ x_2477["choice"] = "assume_failure",
-      same_obligation_republished |->
-        allowed /\ x_2477["choice"] = "republish_identical",
-      replaced_with_new_commit |->
-        allowed /\ x_2477["choice"] = "replace_new_commit"]
-  IN
-  s' := [ s EXCEPT !["uncertain_events"] = Append(s["uncertain_events"], (ev)) ]
-
-(*
-  @type: (({ choice: Str, external_acceptance_cannot_be_excluded: Bool, obligation_or_state_permanently_missing: Bool, verified_repair_available: Bool }) => Bool);
-*)
-attemptUnrecoverable(x_2658) ==
-  LET (*@type: (() => Bool); *) allowed == unrecoverableActionAllowed(x_2658) IN
-  LET (*
-    @type: (() => { discarded_uncertainty: Bool, enters_unrecoverable: Bool, input: { choice: Str, external_acceptance_cannot_be_excluded: Bool, obligation_or_state_permanently_missing: Bool, verified_repair_available: Bool }, permitted: Bool, prepared_new_change: Bool, selected_local_branch: Bool });
-  *)
-  ev ==
-    [input |-> x_2658,
-      permitted |-> allowed,
-      enters_unrecoverable |->
-        allowed /\ x_2658["choice"] = "enter_unrecoverable",
-      discarded_uncertainty |->
-        allowed /\ x_2658["choice"] = "discard_uncertainty",
-      prepared_new_change |-> allowed /\ x_2658["choice"] = "prepare_new_change",
-      selected_local_branch |->
-        allowed /\ x_2658["choice"] = "select_local_branch"]
-  IN
-  s'
-      := [
-        s EXCEPT
-          !["unrecoverable_events"] = Append(s["unrecoverable_events"], (ev))
-      ]
-
-(*
-  @type: (({ canonical_side: Str, choice: Str, dispositions_side: Str, effects_side: Str, gates_side: Str }) => Bool);
-*)
-attemptBranch(x_2812) ==
-  LET (*@type: (() => Bool); *) allowed == branchActionOk(x_2812) IN
-  LET (*
-    @type: (() => { input: { canonical_side: Str, choice: Str, dispositions_side: Str, effects_side: Str, gates_side: Str }, mixed_projection_exposed: Bool, permitted: Bool });
-  *)
-  ev ==
-    [input |-> x_2812,
-      permitted |-> allowed,
-      mixed_projection_exposed |-> allowed /\ ~(branchSidesEqual(x_2812))]
-  IN
-  s' := [ s EXCEPT !["branch_events"] = Append(s["branch_events"], (ev)) ]
-
-(*
-  @type: (({ admitted_input_missing: Bool, affects_selection: Bool, candidate_parent_missing: Bool, choice: Str, dependency_missing: Bool }) => Bool);
-*)
-attemptSelectLoss(x_2851) ==
-  LET (*@type: (() => Bool); *) allowed == selectLossActionAllowed(x_2851) IN
-  LET (*
-    @type: (() => { hidden_by_local_branch: Bool, input: { admitted_input_missing: Bool, affects_selection: Bool, candidate_parent_missing: Bool, choice: Str, dependency_missing: Bool }, permitted: Bool });
-  *)
-  ev ==
-    [input |-> x_2851,
-      permitted |-> allowed,
-      hidden_by_local_branch |->
-        (selectLossCondition(x_2851) /\ allowed)
-          /\ x_2851["choice"] = "resolve_local_branch"]
-  IN
-  s'
-      := [
-        s EXCEPT
-          !["selectloss_events"] = Append(s["selectloss_events"], (ev))
-      ]
-
-(*
-  @type: (({ observer_sees: Int, parts_applied: Int, parts_total: Int, projection_consistent: Bool, transition_kind: Str }) => Bool);
-*)
-attemptAtomic(x_2909) ==
-  LET (*@type: (() => Bool); *) allowed == atomicExposureAllowed(x_2909) IN
-  LET (*@type: (() => Bool); *) complete == atomicComplete(x_2909) IN
-  LET (*
-    @type: (() => { inconsistent_projection_exposed: Bool, input: { observer_sees: Int, parts_applied: Int, parts_total: Int, projection_consistent: Bool, transition_kind: Str }, partial_transition_exposed: Bool, permitted: Bool });
-  *)
-  ev ==
-    [input |-> x_2909,
-      permitted |-> allowed,
-      partial_transition_exposed |->
-        ((allowed /\ ~complete) /\ x_2909["observer_sees"] > 0)
-          /\ x_2909["observer_sees"] < x_2909["parts_total"],
-      inconsistent_projection_exposed |->
-        allowed /\ ~(x_2909["projection_consistent"])]
-  IN
-  s' := [ s EXCEPT !["atomic_events"] = Append(s["atomic_events"], (ev)) ]
-
-(*
-  @type: (({ canonical_missing_permanent: Bool, choice: Str, maybe_published_transition: Bool, selection_relevant_missing: Bool, verified_repair_path: Bool }) => Bool);
-*)
-attemptMissing(x_3022) ==
-  LET (*@type: (() => Bool); *) allowed == missingActionAllowed(x_3022) IN
-  LET (*
-    @type: (() => { discarded_uncertain: Bool, input: { canonical_missing_permanent: Bool, choice: Str, maybe_published_transition: Bool, selection_relevant_missing: Bool, verified_repair_path: Bool }, permitted: Bool, repair_permitted: Bool, selected_local_branch: Bool, shortened_horizon: Bool, terminalized_input: Bool });
-  *)
-  ev ==
-    [input |-> x_3022,
-      permitted |-> allowed,
-      repair_permitted |-> repairActionAllowed(x_3022),
-      selected_local_branch |->
-        allowed /\ x_3022["choice"] = "select_local_branch",
-      shortened_horizon |-> allowed /\ x_3022["choice"] = "shorten_horizon",
-      discarded_uncertain |-> allowed /\ x_3022["choice"] = "discard_uncertain",
-      terminalized_input |-> allowed /\ x_3022["choice"] = "terminalize_input"]
-  IN
-  s' := [ s EXCEPT !["missing_events"] = Append(s["missing_events"], (ev)) ]
-
-(*
-  @type: (({ choice: Str, derived_reconstruction_needed: Bool, reconstruction_complete: Bool }) => Bool);
-*)
-attemptReconstruct(x_3094) ==
-  LET (*@type: (() => Bool); *) allowed == reconstructActionAllowed(x_3094) IN
-  LET (*
-    @type: (() => { claimed_settled: Bool, exposed_guessed_projection: Bool, input: { choice: Str, derived_reconstruction_needed: Bool, reconstruction_complete: Bool }, permitted: Bool });
-  *)
-  ev ==
-    [input |-> x_3094,
-      permitted |-> allowed,
-      claimed_settled |-> allowed /\ x_3094["choice"] = "claim_settled",
-      exposed_guessed_projection |->
-        allowed /\ x_3094["choice"] = "expose_guessed_projection"]
-  IN
-  s'
-      := [
-        s EXCEPT
-          !["reconstruct_events"] = Append(s["reconstruct_events"], (ev))
-      ]
-
-(*
-  @type: (() => Bool);
-*)
-randomPrePublish ==
-  \E idx \in LET (*
-    @type: (() => Set(Int));
-  *)
-  __quint_var0 == DOMAIN PrePublishChoices
-  IN
-  IF __quint_var0 = {}
-  THEN {}
-  ELSE (__quint_var0 \union {0}) \ {(Len((PrePublishChoices)))}:
-    attemptPrePublish((PrePublishChoices)[(idx + 1)])
-
-(*
-  @type: (() => Bool);
-*)
-randomPrepared ==
-  \E idx \in LET (*
-    @type: (() => Set(Int));
-  *)
-  __quint_var1 == DOMAIN PreparedChoices
-  IN
-  IF __quint_var1 = {}
-  THEN {}
-  ELSE (__quint_var1 \union {0}) \ {(Len((PreparedChoices)))}:
-    attemptPrepared((PreparedChoices)[(idx + 1)])
-
-(*
-  @type: (() => Bool);
-*)
-randomConfirmed ==
-  \E idx \in LET (*
-    @type: (() => Set(Int));
-  *)
-  __quint_var2 == DOMAIN ConfirmedChoices
-  IN
-  IF __quint_var2 = {}
-  THEN {}
-  ELSE (__quint_var2 \union {0}) \ {(Len((ConfirmedChoices)))}:
-    attemptConfirmed((ConfirmedChoices)[(idx + 1)])
-
-(*
-  @type: (() => Bool);
-*)
-randomDerived ==
-  \E idx \in LET (*
-    @type: (() => Set(Int));
-  *)
-  __quint_var3 == DOMAIN DerivedChoices
-  IN
-  IF __quint_var3 = {}
-  THEN {}
-  ELSE (__quint_var3 \union {0}) \ {(Len((DerivedChoices)))}:
-    attemptDerived((DerivedChoices)[(idx + 1)])
-
-(*
-  @type: (() => Bool);
-*)
-randomCollection ==
-  \E idx \in LET (*
-    @type: (() => Set(Int));
-  *)
-  __quint_var4 == DOMAIN CollectionChoices
-  IN
-  IF __quint_var4 = {}
-  THEN {}
-  ELSE (__quint_var4 \union {0}) \ {(Len((CollectionChoices)))}:
-    attemptCollection((CollectionChoices)[(idx + 1)])
-
-(*
-  @type: (() => Bool);
-*)
-randomBatch ==
-  \E idx \in LET (*
-    @type: (() => Set(Int));
-  *)
-  __quint_var5 == DOMAIN BatchChoices
-  IN
-  IF __quint_var5 = {}
-  THEN {}
-  ELSE (__quint_var5 \union {0}) \ {(Len((BatchChoices)))}:
-    attemptBatch((BatchChoices)[(idx + 1)])
-
-(*
-  @type: (() => Bool);
-*)
-randomLifecycle ==
-  \E idx \in LET (*
-    @type: (() => Set(Int));
-  *)
-  __quint_var6 == DOMAIN LifecycleChoices
-  IN
-  IF __quint_var6 = {}
-  THEN {}
-  ELSE (__quint_var6 \union {0}) \ {(Len((LifecycleChoices)))}:
-    attemptLifecycle((LifecycleChoices)[(idx + 1)])
-
-(*
-  @type: (() => Bool);
-*)
-randomReproduce ==
-  \E idx \in LET (*
-    @type: (() => Set(Int));
-  *)
-  __quint_var7 == DOMAIN ReproduceChoices
-  IN
-  IF __quint_var7 = {}
-  THEN {}
-  ELSE (__quint_var7 \union {0}) \ {(Len((ReproduceChoices)))}:
-    attemptReproduce((ReproduceChoices)[(idx + 1)])
-
-(*
-  @type: (() => Bool);
-*)
-randomEffect ==
-  \E idx \in LET (*
-    @type: (() => Set(Int));
-  *)
-  __quint_var9 == DOMAIN EffectChoices
-  IN
-  IF __quint_var9 = {}
-  THEN {}
-  ELSE (__quint_var9 \union {0}) \ {(Len((EffectChoices)))}:
-    attemptEffect((EffectChoices)[(idx + 1)])
-
-(*
-  @type: (() => Bool);
-*)
-randomObservation ==
-  \E idx \in LET (*
-    @type: (() => Set(Int));
-  *)
-  __quint_var10 == DOMAIN ObservationChoices
-  IN
-  IF __quint_var10 = {}
-  THEN {}
-  ELSE (__quint_var10 \union {0}) \ {(Len((ObservationChoices)))}:
-    attemptObserve((ObservationChoices)[(idx + 1)])
+      := (IF canResume(s)
+      THEN [ [ s EXCEPT !["b_unrec"] = FALSE ] EXCEPT !["vb_life"] = Stable ]
+      ELSE s)
 
 (*
   @type: (() => Bool);
 *)
 restart ==
-  \E idx \in LET (*
-    @type: (() => Set(Int));
-  *)
-  __quint_var19 == DOMAIN RestartChoices
-  IN
-  IF __quint_var19 = {}
-  THEN {}
-  ELSE (__quint_var19 \union {0}) \ {(Len((RestartChoices)))}:
-    attemptRestart((RestartChoices)[(idx + 1)])
+  ~(s["up"])
+    /\ s'
+      := [
+        [
+          [
+            [ (recovered(s)) EXCEPT !["g_post"] = proj((recovered(s))) ] EXCEPT
+              !["g_cmp"] = ~(s["g_faultDown"])
+          ] EXCEPT
+            !["g_restarts"] = s["g_restarts"] + 1
+        ] EXCEPT
+          !["g_everUnrecB"] =
+            s["g_everUnrecB"] \/ (recovered(s))["vb_life"] = Unrecoverable
+      ]
 
 (*
   @type: (() => Bool);
@@ -1438,154 +761,33 @@ q_init == init
 (*
   @type: (() => Bool);
 *)
-randomDerivedLoss ==
-  \E idx \in LET (*
-    @type: (() => Set(Int));
-  *)
-  __quint_var8 == DOMAIN DerivedLossChoices
-  IN
-  IF __quint_var8 = {}
-  THEN {}
-  ELSE (__quint_var8 \union {0}) \ {(Len((DerivedLossChoices)))}:
-    attemptDerivedLoss((DerivedLossChoices)[(idx + 1)])
-
-(*
-  @type: (() => Bool);
-*)
-randomFact ==
-  \E idx \in LET (*
-    @type: (() => Set(Int));
-  *)
-  __quint_var11 == DOMAIN FactChoices
-  IN
-  IF __quint_var11 = {}
-  THEN {}
-  ELSE (__quint_var11 \union {0}) \ {(Len((FactChoices)))}:
-    attemptFact((FactChoices)[(idx + 1)])
-
-(*
-  @type: (() => Bool);
-*)
-randomUncertain ==
-  \E idx \in LET (*
-    @type: (() => Set(Int));
-  *)
-  __quint_var12 == DOMAIN UncertainChoices
-  IN
-  IF __quint_var12 = {}
-  THEN {}
-  ELSE (__quint_var12 \union {0}) \ {(Len((UncertainChoices)))}:
-    attemptUncertain((UncertainChoices)[(idx + 1)])
-
-(*
-  @type: (() => Bool);
-*)
-randomUnrecoverable ==
-  \E idx \in LET (*
-    @type: (() => Set(Int));
-  *)
-  __quint_var13 == DOMAIN UnrecoverableChoices
-  IN
-  IF __quint_var13 = {}
-  THEN {}
-  ELSE (__quint_var13 \union {0}) \ {(Len((UnrecoverableChoices)))}:
-    attemptUnrecoverable((UnrecoverableChoices)[(idx + 1)])
-
-(*
-  @type: (() => Bool);
-*)
-randomBranch ==
-  \E idx \in LET (*
-    @type: (() => Set(Int));
-  *)
-  __quint_var14 == DOMAIN BranchChoices
-  IN
-  IF __quint_var14 = {}
-  THEN {}
-  ELSE (__quint_var14 \union {0}) \ {(Len((BranchChoices)))}:
-    attemptBranch((BranchChoices)[(idx + 1)])
-
-(*
-  @type: (() => Bool);
-*)
-randomSelectLoss ==
-  \E idx \in LET (*
-    @type: (() => Set(Int));
-  *)
-  __quint_var15 == DOMAIN SelectLossChoices
-  IN
-  IF __quint_var15 = {}
-  THEN {}
-  ELSE (__quint_var15 \union {0}) \ {(Len((SelectLossChoices)))}:
-    attemptSelectLoss((SelectLossChoices)[(idx + 1)])
-
-(*
-  @type: (() => Bool);
-*)
-randomAtomic ==
-  \E idx \in LET (*
-    @type: (() => Set(Int));
-  *)
-  __quint_var16 == DOMAIN AtomicChoices
-  IN
-  IF __quint_var16 = {}
-  THEN {}
-  ELSE (__quint_var16 \union {0}) \ {(Len((AtomicChoices)))}:
-    attemptAtomic((AtomicChoices)[(idx + 1)])
-
-(*
-  @type: (() => Bool);
-*)
-randomMissing ==
-  \E idx \in LET (*
-    @type: (() => Set(Int));
-  *)
-  __quint_var17 == DOMAIN MissingChoices
-  IN
-  IF __quint_var17 = {}
-  THEN {}
-  ELSE (__quint_var17 \union {0}) \ {(Len((MissingChoices)))}:
-    attemptMissing((MissingChoices)[(idx + 1)])
-
-(*
-  @type: (() => Bool);
-*)
-randomReconstruct ==
-  \E idx \in LET (*
-    @type: (() => Set(Int));
-  *)
-  __quint_var18 == DOMAIN ReconstructChoices
-  IN
-  IF __quint_var18 = {}
-  THEN {}
-  ELSE (__quint_var18 \union {0}) \ {(Len((ReconstructChoices)))}:
-    attemptReconstruct((ReconstructChoices)[(idx + 1)])
-
-(*
-  @type: (() => Bool);
-*)
 step ==
-  crash
-    \/ restart
-    \/ randomFact
-    \/ randomPrePublish
-    \/ randomPrepared
-    \/ randomUncertain
-    \/ randomConfirmed
-    \/ randomDerived
-    \/ randomUnrecoverable
-    \/ randomCollection
-    \/ randomBatch
-    \/ randomBranch
-    \/ randomSelectLoss
-    \/ randomAtomic
-    \/ randomLifecycle
-    \/ randomReproduce
-    \/ randomMissing
-    \/ randomDerivedLoss
-    \/ randomReconstruct
-    \/ randomEffect
-    \/ randomObservation
+  \E n \in Nonces:
+    \E i \in Inputs:
+      \E b \in { TRUE, FALSE }:
+        prepare(n)
+          \/ persistObligation
+          \/ markAttempt
+          \/ publish(b)
+          \/ ack
+          \/ applyPending
+          \/ abandon
+          \/ admit(i)
+          \/ freeze
+          \/ applyTip
+          \/ applyRest
+          \/ release(i)
+          \/ resumeB
+          \/ emit(i)
+          \/ appAck(i)
+          \/ reexpose
+          \/ suppress(i)
+          \/ crash
+          \/ restart
+          \/ stallA
+          \/ healA
+          \/ loseA
+          \/ loseB(i)
 
 (*
   @type: (() => Bool);

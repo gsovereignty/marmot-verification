@@ -126,8 +126,8 @@ mutants:
   expected_counterexample_class: "Parentless Commit beyond max_rewind_commits deferred instead of stale"
   must_be_killed: true
   patches:
-  - search: "(if (deferredExpired(m.source_epoch, tip)) Stale else Deferred)"
-    replace: "(if (false) Stale else Deferred)"
+  - search: "      (if (deferredExpired(m.source_epoch, st.tip)) { ...st, stale: st.stale.union(Set(id)) }\n       else { ...st,"
+    replace: "      (if (false) { ...st, stale: st.stale.union(Set(id)) }\n       else { ...st,"
 - mutant_id: MUT-INB-AUTH-01
   target_model: protocol/inbound.qnt
   mutation: "Classify authorization failure after parent authentication as deferred."
@@ -135,17 +135,17 @@ mutants:
   expected_counterexample_class: "Authorization failure deferred instead of terminal"
   must_be_killed: true
   patches:
-  - search: "else if (not(m.authz_ok)) AuthorizationFailed"
-    replace: "else if (not(m.authz_ok)) Deferred"
+  - search: "    else if (not(m.authz_ok))\n      { ...st, rejected: st.rejected.union(Set((id, AuthorizationFailed))) }"
+    replace: "    else if (not(m.authz_ok))\n      { ...st, deferred: st.deferred.union(Set(id)) }"
 - mutant_id: MUT-INB-STALE-01
   target_model: protocol/inbound.qnt
-  mutation: "Disable source_epoch below anchor stale classification."
+  mutation: "Disable the stale classification of a Commit whose source epoch is older than the retained anchor."
   expected_violating_property: P-INB-STALE-01
-  expected_counterexample_class: "Message below retained anchor accepted instead of stale"
+  expected_counterexample_class: "Commit below the retained anchor but inside the rollback horizon kept as a deferred fork candidate instead of stale"
   must_be_killed: true
   patches:
-  - search: "else if (m.source_epoch < anchor) Stale"
-    replace: "else if (m.source_epoch < anchor and false) Stale"
+  - search: "    if (m.source_epoch < st.anchor)\n"
+    replace: "    if (m.source_epoch < st.anchor and false)\n"
 - mutant_id: MUT-RET-SOURCE-EPOCH-01
   target_model: protocol/retained_history.qnt
   mutation: "Let the canonical tip advance after the group became Unrecoverable."
@@ -713,515 +713,375 @@ mutants:
   patches:
   - search: "    val accepted = env.signer_pubkey_valid and\n      env.created_at >= 1 and env.created_at <= MaxSafeTimestamp and\n      env.signature_valid"
     replace: "    val accepted = env.signer_pubkey_valid and\n      env.created_at >= 1 and env.created_at <= MaxSafeTimestamp and\n      env.signature_valid and\n      (env.bounded_time_rule or env.local_clock - env.created_at <= 3600)"
-- mutant_id: MUT-KP-PROOF-01
-  target_model: protocol/keypackages.qnt
-  mutation: "Drop v2 proof validity/binding and v3 proof requirements in proofRuleOk."
-  expected_violating_property: P-KP-PROOF-01
-  expected_counterexample_class: "Accepted publication with invalid or absent required proof"
-  must_be_killed: true
-  patches:
-  - search: "    v2p and v2v and v2b and (not(v3c) or (v3p and v3v and v3b))"
-    replace: "    v2p"
-
-- mutant_id: MUT-KP-ADVERTISE-01
-  target_model: protocol/keypackages.qnt
-  mutation: "Skip required component advertisement checks in pubAdvertiseOk."
-  expected_violating_property: P-KP-ADVERTISE-01
-  expected_counterexample_class: "Accepted v3 publication that does not advertise 0x8009 or 0x8011"
-  must_be_killed: true
-  patches:
-  - search: "    p.advertised_components.contains(ProofV2) and\n    (not(p.v3_capable) or p.advertised_components.contains(ProofV3))"
-    replace: "    true"
-
-- mutant_id: MUT-KP-CAPCHANGE-01
-  target_model: protocol/keypackages.qnt
-  mutation: "Never publish a replacement on supported component-set change."
-  expected_violating_property: P-KP-CAPCHANGE-01
-  expected_counterexample_class: "Supported set changed without replacement published"
-  must_be_killed: true
-  patches:
-  - search: "val replacementPublished = changed"
-    replace: "val replacementPublished = false"
-
-- mutant_id: MUT-KP-CAPRETAIN-01
-  target_model: protocol/keypackages.qnt
-  mutation: "Drop still-supported component ids from the replacement advertisement."
-  expected_violating_property: P-KP-CAPRETAIN-01
-  expected_counterexample_class: "Replacement advertisement omits an id still supported before and after"
-  must_be_killed: true
-  patches:
-  - search: "val replacementAdvertised = after"
-    replace: "val replacementAdvertised = after.exclude(before)"
-
-- mutant_id: MUT-KP-LASTRESORT-01
-  target_model: protocol/keypackages.qnt
-  mutation: "Allow the outer last-resort entry on non-last-resort KeyPackages."
-  expected_violating_property: P-KP-LASTRESORT-01
-  expected_counterexample_class: "Accepted non-last-resort publication carrying outer last-resort entry"
-  must_be_killed: true
-  patches:
-  - search: "not(p.outer_last_resort_entry) or p.last_resort"
-    replace: "true"
-
-- mutant_id: MUT-KP-MULTIDEVICE-01
-  target_model: protocol/keypackages.qnt
-  mutation: "Reject sign-in of a second device for the same account."
-  expected_violating_property: P-KP-MULTIDEVICE-01
-  expected_counterexample_class: "Second device sign-in rejected although multiple devices are permitted"
-  must_be_killed: true
-  patches:
-  - search: "val accepted = true"
-    replace: "val accepted = prior.size() == 0"
-
 - mutant_id: MUT-KP-SLOTS-01
   target_model: protocol/keypackages.qnt
-  mutation: "Accept any secondary ciphersuite derivation in slotRulesOk."
+  mutation: "Lose the primary slot id when the client stops, so the device creates a second slot after a restart."
   expected_violating_property: P-KP-SLOTS-01
-  expected_counterexample_class: "Accepted secondary slot with wrong derived suite or classical suite"
+  expected_counterexample_class: "One device publishes into two different primary slots across a restart"
   must_be_killed: true
   patches:
-  - search: "p.kp_suite != classical and p.slot_derived_for == p.kp_suite and p.slot_suite == p.kp_suite"
-    replace: "true"
+  - search: "primary: s.primary // durable: d_primary is kept for the device's lifetime"
+    replace: "primary: s.primary.set(d, 0) // durable: d_primary is kept for the device's lifetime"
 
 - mutant_id: MUT-KP-SLOT-OWNER-01
   target_model: protocol/keypackages.qnt
-  mutation: "Allow any device to publish or modify any slot."
+  mutation: "On sign-out delete every active slot of the account, not only the device's own."
   expected_violating_property: P-KP-SLOT-OWNER-01
-  expected_counterexample_class: "Foreign slot operation or publication accepted without feature permission"
+  expected_counterexample_class: "Deletion request issued by a device for a slot a sibling device created"
   must_be_killed: true
   patches:
-  - search: "slotOwner == device or featureAllows"
-    replace: "true"
+  - search: "val mine = Devices.filter(x => x == d)"
+    replace: "val mine = Devices"
 
 - mutant_id: MUT-KP-LIFETIME-01
   target_model: protocol/keypackages.qnt
   mutation: "Enforce the 2,595,600 publishing target as the validity limit instead of 7,261,200."
   expected_violating_property: P-KP-LIFETIME-01
-  expected_counterexample_class: "Longer range within validity limit rejected"
+  expected_counterexample_class: "Candidate with a range within the validity limit rejected in validation"
   must_be_killed: true
   patches:
-  - search: "pure val MaxLifetime = 7261200"
-    replace: "pure val MaxLifetime = 2595600"
-
-- mutant_id: MUT-KP-REFRESH-01
-  target_model: protocol/keypackages.qnt
-  mutation: "Skip weekly refresh publication for active slots."
-  expected_violating_property: P-KP-REFRESH-01
-  expected_counterexample_class: "Active slot weekly trigger does not publish"
-  must_be_killed: true
-  patches:
-  - search: "val published = slotActive and RefreshTriggers.contains(trigger)"
-    replace: "val published = slotActive and RefreshTriggers.contains(trigger) and trigger != \"weekly\""
-
-- mutant_id: MUT-KP-SUPERSEDED-01
-  target_model: protocol/keypackages.qnt
-  mutation: "Never retain superseded unconsumed KeyPackage init_key within the grace window."
-  expected_violating_property: P-KP-SUPERSEDED-01
-  expected_counterexample_class: "Unconsumed superseded KeyPackage not retained before grace/not_after"
-  must_be_killed: true
-  patches:
-  - search: "val retained = not(x.consumed) and x.now < keepWindow"
-    replace: "val retained = false"
+  - search: "k.nb <= t and t <= k.na and k.na - k.nb <= MaxLifetime"
+    replace: "k.nb <= t and t <= k.na and k.na - k.nb <= PublishTarget"
 
 - mutant_id: MUT-KP-INITKEY-NONLR-01
   target_model: protocol/keypackages.qnt
   mutation: "Keep init_key after successful consumption of a non-last-resort KeyPackage."
   expected_violating_property: P-KP-INITKEY-NONLR-01
-  expected_counterexample_class: "Non-last-resort init_key retained after successful Welcome"
+  expected_counterexample_class: "Non-last-resort init_key held after a successful Welcome"
   must_be_killed: true
   patches:
-  - search: "      if (w.welcome_success) (if (w.last_resort) (w.init_key_before and keepLastResort) else false)"
-    replace: "      if (w.welcome_success) (if (w.last_resort) (w.init_key_before and keepLastResort) else w.init_key_before)"
+  - search: "val dropKey = ok and not(k.lr)"
+    replace: "val dropKey = false"
 
 - mutant_id: MUT-KP-INITKEY-LR-01
   target_model: protocol/keypackages.qnt
-  mutation: "Ignore grace and not_after deadlines for last-resort init_key retention."
+  mutation: "Ignore Lifetime.not_after when deciding which init_key material to keep."
   expected_violating_property: P-KP-INITKEY-LR-01
-  expected_counterexample_class: "Last-resort init_key retained at or after deadline"
+  expected_counterexample_class: "Consumed last-resort init_key held by a running device at not_after"
   must_be_killed: true
   patches:
-  - search: "val keepLastResort = w.last_resort and w.now < minDeadline"
-    replace: "val keepLastResort = w.last_resort"
+  - search: "t < pubs.get(x).na and"
+    replace: "true and"
 
 - mutant_id: MUT-KP-BOUNDS-01
   target_model: protocol/keypackages.qnt
-  mutation: "Let local retention policy extend the effective deletion deadline."
+  mutation: "Let the local retention preference replace the 24-hour replacement grace period."
   expected_violating_property: P-KP-BOUNDS-01
-  expected_counterexample_class: "Effective deadline exceeds grace_end or not_after"
+  expected_counterexample_class: "Consumed last-resort init_key held 24 hours after the confirmed replacement"
   must_be_killed: true
   patches:
-  - search: "val effectiveDeadline = bound"
-    replace: "val effectiveDeadline = if (x.policy_extends) bound + 3600 else bound"
+  - search: "t < repl.get(x) + minInt(ret, ReplacementGrace)"
+    replace: "t < repl.get(x) + ret"
 
 - mutant_id: MUT-KP-SIGNEDOUT-KEY-01
   target_model: protocol/keypackages.qnt
-  mutation: "Signed-out device continues accepting Welcomes."
+  mutation: "A signed-out device that still holds the key keeps processing Welcomes."
   expected_violating_property: P-KP-SIGNEDOUT-KEY-01
-  expected_counterexample_class: "Signed-out key event reports accepting Welcomes"
+  expected_counterexample_class: "Join recorded for a device that had signed out"
   must_be_killed: true
   patches:
-  - search: "val acceptsWelcomesAfter = false"
-    replace: "val acceptsWelcomesAfter = true"
-
-- mutant_id: MUT-KP-EARLY-DELETE-01
-  target_model: protocol/keypackages.qnt
-  mutation: "Disallow early deletion even after the device stops accepting the KeyPackage."
-  expected_violating_property: P-KP-EARLY-DELETE-01
-  expected_counterexample_class: "Early deletion denied when still_accepting is false"
-  must_be_killed: true
-  patches:
-  - search: "val permitted = not(x.still_accepting)"
-    replace: "val permitted = false"
+  - search: "val ok = s.signed_in.get(d) and not(garbled) and hadKey and not(already)"
+    replace: "val ok = not(garbled) and hadKey and not(already)"
 
 - mutant_id: MUT-KP-WELCOME-FAIL-01
   target_model: protocol/keypackages.qnt
-  mutation: "Rotate the KeyPackage even when Welcome processing fails."
+  mutation: "Delete the KeyPackage's init_key whenever a Welcome for it is handled, also when processing fails."
   expected_violating_property: P-KP-WELCOME-FAIL-01
-  expected_counterexample_class: "Failed Welcome reports rotation"
+  expected_counterexample_class: "init_key gone after a failed Welcome"
   must_be_killed: true
   patches:
-  - search: "val rotated = w.welcome_success"
-    replace: "val rotated = true"
-
-- mutant_id: MUT-KP-WELCOME-REPLACE-01
-  target_model: protocol/keypackages.qnt
-  mutation: "Do not publish a fresh replacement after a successful Welcome."
-  expected_violating_property: P-KP-WELCOME-REPLACE-01
-  expected_counterexample_class: "Successful Welcome does not publish replacement"
-  must_be_killed: true
-  patches:
-  - search: "val replacementPublished = w.welcome_success"
-    replace: "val replacementPublished = false"
-
-- mutant_id: MUT-KP-MONITOR-01
-  target_model: protocol/keypackages.qnt
-  mutation: "Republish with the same publication time instead of later than observed publications."
-  expected_violating_property: P-KP-MONITOR-01
-  expected_counterexample_class: "Foreign publication not outranked by republish time"
-  must_be_killed: true
-  patches:
-  - search: "val newTime = if (x.serves_other) x.max_other_time + 1 else x.max_other_time"
-    replace: "val newTime = x.max_other_time"
-
-- mutant_id: MUT-KP-DELETE-AHEAD-01
-  target_model: protocol/keypackages.qnt
-  mutation: "Publish a new KeyPackage without a later timestamp after delete-ahead."
-  expected_violating_property: P-KP-DELETE-AHEAD-01
-  expected_counterexample_class: "Delete-ahead republish not later than observed publications"
-  must_be_killed: true
-  patches:
-  - search: "val newTime = if (x.own_slot) x.max_other_time + 1 else 0"
-    replace: "val newTime = x.max_other_time"
-
-- mutant_id: MUT-KP-EMPTY-SLOT-01
-  target_model: protocol/keypackages.qnt
-  mutation: "Republish the latest KeyPackage again after finding an emptied slot."
-  expected_violating_property: P-KP-EMPTY-SLOT-01
-  expected_counterexample_class: "Emptied slot republishes the latest KeyPackage instead of a new one"
-  must_be_killed: true
-  patches:
-  - search: "val isLatestAgain = false"
-    replace: "val isLatestAgain = true"
-
-- mutant_id: MUT-KP-REPUBLISH-SECONDARY-01
-  target_model: protocol/keypackages.qnt
-  mutation: "Do not refresh secondary slot publication times after primary whole-slot deletion."
-  expected_violating_property: P-KP-REPUBLISH-SECONDARY-01
-  expected_counterexample_class: "Secondary slots keep times at or before the deletion"
-  must_be_killed: true
-  patches:
-  - search: "x.before.keys().fold(Map(), (acc, id) => acc.put(id, x.delete_time + 1))"
-    replace: "x.before"
-
-- mutant_id: MUT-KP-SIGNOUT-SLOTS-01
-  target_model: protocol/keypackages.qnt
-  mutation: "Delete foreign slots as well as own slots on sign-out."
-  expected_violating_property: P-KP-SIGNOUT-SLOTS-01
-  expected_counterexample_class: "Foreign slot deleted during sign-out"
-  must_be_killed: true
-  patches:
-  - search: "val deletedSlots = x.own_slots"
-    replace: "val deletedSlots = x.own_slots.union(x.foreign_slots)"
-
-- mutant_id: MUT-KP-STOP-SUITE-01
-  target_model: protocol/keypackages.qnt
-  mutation: "Omit deleting the secondary slot and primary capability on intentional suite stop."
-  expected_violating_property: P-KP-STOP-SUITE-01
-  expected_counterexample_class: "Intentional suite stop does not delete slot or omit capability"
-  must_be_killed: true
-  patches:
-  - search: "val omit = x.remaining_signed_in and x.stopped_suite != classical"
-    replace: "val omit = false"
+  - search: "val dropKey = ok and not(k.lr)"
+    replace: "val dropKey = hadKey and not(k.lr)"
 
 - mutant_id: MUT-KP-SELECT-DEVICE-01
   target_model: protocol/keypackages.qnt
-  mutation: "Skip per-logical-device grouping before selection."
+  mutation: "Treat every fetched publication as a candidate, ignoring that a later publication replaces the earlier one in its slot."
   expected_violating_property: P-KP-SELECT-DEVICE-01
-  expected_counterexample_class: "Two selected KeyPackages belong to the same logical device"
+  expected_counterexample_class: "Two KeyPackages of one slot, a replayed one and the current one, selected in one Commit"
   must_be_killed: true
   patches:
-  - search: "val perDeviceIds = bestByDevice.keys().fold(Set(), (acc, d) => acc.union(Set(bestByDevice.get(d))))"
-    replace: "val perDeviceIds = selectableIds"
+  - search: "not(fetchedIds.exists(j => supersedes(s.kps.get(j), s.kps.get(i)))))"
+    replace: "true)"
 
 - mutant_id: MUT-KP-SELECT-VALIDATE-01
   target_model: protocol/keypackages.qnt
-  mutation: "Drop transport-deletion and primary-slot-deletion checks before selection."
+  mutation: "Ignore the deletion requests the inviter holds when validating candidates."
   expected_violating_property: P-KP-SELECT-VALIDATE-01
-  expected_counterexample_class: "Deleted candidate selected"
+  expected_counterexample_class: "Candidate covered by a held deletion request selected"
   must_be_killed: true
   patches:
-  - search: "not(c.transport_deleted) and\n    not(c.slot_primary_deleted)"
+  - search: "not(held.exists(dl => deletionCovers(dl, k)))"
     replace: "true"
 
 - mutant_id: MUT-KP-ADD-RECEIVER-01
   target_model: protocol/keypackages.qnt
-  mutation: "Skip receiver candidate checks on Add when it would have been excluded from selection."
+  mutation: "A member applies an authenticated Add without the account-identity proof checks."
   expected_violating_property: P-KP-ADD-RECEIVER-01
-  expected_counterexample_class: "Invalid candidate accepted on authenticated Add with would_exclude true"
+  expected_counterexample_class: "Member holds a leaf whose KeyPackage fails the proof check"
   must_be_killed: true
   patches:
-  - search: "val accepted = candidateSelectable(candidate, required, suite, selectionTime)"
-    replace: "val accepted = if (wouldExclude) true else candidateSelectable(candidate, required, suite, selectionTime)"
-
-- mutant_id: MUT-KP-REQ-01
-  target_model: protocol/keypackages.qnt
-  mutation: "Ignore creator_required during founding selection."
-  expected_violating_property: P-KP-REQ-01
-  expected_counterexample_class: "Founding selection uses group_required instead of creator_required"
-  must_be_killed: true
-  patches:
-  - search: "val reqBase = if (scenario.founding) scenario.creator_required else scenario.group_required"
-    replace: "val reqBase = scenario.group_required"
+  - search: "val accept = s.kps.get(i).proof_ok"
+    replace: "val accept = true"
 
 - mutant_id: MUT-KP-COMPAT-01
   target_model: protocol/keypackages.qnt
-  mutation: "Drop candidate compatibility checks."
+  mutation: "Drop the required-capability half of the compatibility check."
   expected_violating_property: P-KP-COMPAT-01
-  expected_counterexample_class: "Incompatible candidate selected"
+  expected_counterexample_class: "Group leaf that does not advertise what the group requires"
   must_be_killed: true
   patches:
-  - search: "c.suite == suite and req.subseteq(c.advertised_components)"
-    replace: "true"
+  - search: "k.suite == suite and (not(req) or k.adv)"
+    replace: "k.suite == suite"
 
 - mutant_id: MUT-KP-VALIDITY-01
   target_model: protocol/keypackages.qnt
-  mutation: "Drop credential identity validity check for selection candidates."
+  mutation: "Drop the transport author binding check for selection candidates."
   expected_violating_property: P-KP-VALIDITY-01
-  expected_counterexample_class: "Selected candidate with invalid credential"
+  expected_counterexample_class: "Fresher candidate with a failing author binding selected"
   must_be_killed: true
   patches:
-  - search: "    c.credential_valid,"
-    replace: "    true,"
-
-- mutant_id: MUT-KP-SELECT-ALL-01
-  target_model: protocol/keypackages.qnt
-  mutation: "Select only the highest-ranked fresh candidate instead of every fresh per-device candidate."
-  expected_violating_property: P-KP-SELECT-ALL-01
-  expected_counterexample_class: "Fresh per-device candidate set not fully selected"
-  must_be_killed: true
-  patches:
-  - search: "val freshSelection = topN(freshIds, candidates, MaxSelectedPerAccount)"
-    replace: "val freshSelection = topN(freshIds, candidates, 1)"
+  - search: "k.proof_ok and k.author_ok and lifetimeValid(k, t) and"
+    replace: "k.proof_ok and lifetimeValid(k, t) and"
 
 - mutant_id: MUT-KP-SELECT-LIMIT-01
   target_model: protocol/keypackages.qnt
-  mutation: "Raise the per-account selection limit to 21."
+  mutation: "Off by one in the per-account selection limit."
   expected_violating_property: P-KP-SELECT-LIMIT-01
-  expected_counterexample_class: "More than 20 fresh KeyPackages selected for one account"
+  expected_counterexample_class: "More KeyPackages than the limit selected for one account in one Commit"
   must_be_killed: true
   patches:
-  - search: "pure val MaxSelectedPerAccount = 20"
-    replace: "pure val MaxSelectedPerAccount = 21"
+  - search: "freshOnes.filter(j => outranks(s.kps.get(j), s.kps.get(i))).size() < SelectLimit)"
+    replace: "freshOnes.filter(j => outranks(s.kps.get(j), s.kps.get(i))).size() <= SelectLimit)"
 
 - mutant_id: MUT-KP-SELECT-FALLBACK-01
   target_model: protocol/keypackages.qnt
-  mutation: "Select all stale per-device candidates instead of the single highest-ranked fallback."
+  mutation: "Use the 30-day-plus-one-hour publishing target as the freshness window."
   expected_violating_property: P-KP-SELECT-FALLBACK-01
-  expected_counterexample_class: "Stale fallback selects more than one KeyPackage"
+  expected_counterexample_class: "Two candidates published 2,592,001 s before selection selected together"
   must_be_killed: true
   patches:
-  - search: "else if (perDeviceIds.size() > 0) Set(staleBest)"
-    replace: "else if (perDeviceIds.size() > 0) perDeviceIds"
-
-- mutant_id: MUT-KP-REJECT-01
-  target_model: protocol/keypackages.qnt
-  mutation: "Drop the transport publication encoding validity check on published KeyPackages."
-  expected_violating_property: P-KP-REJECT-01
-  expected_counterexample_class: "Published KeyPackage with invalid encoding accepted"
-  must_be_killed: true
-  patches:
-  - search: "p.encoding_valid,"
-    replace: "true,"
+  - search: "pure def isFresh(k: KP, t: int): bool = t - k.pub_time <= FreshWindow"
+    replace: "pure def isFresh(k: KP, t: int): bool = t - k.pub_time <= PublishTarget"
 
 - mutant_id: MUT-JOIN-PUBLISH-01
   target_model: protocol/welcome.qnt
-  mutation: "Send the Welcome whenever attempted, ignoring the non-founding Commit publication prerequisite."
+  mutation: "Send a Welcome delivery without waiting for the non-founding Commit publish obligation."
   expected_violating_property: P-JOIN-PUBLISH-01
-  expected_counterexample_class: "Welcome sent before non-founding Commit publication succeeds"
+  expected_counterexample_class: "Welcome delivery exists for a non-founding Commit whose publication has not succeeded"
   must_be_killed: true
   patches:
-  - search: "  pure def publishWaitSent(x: PublishWaitInput): bool =\n    x.attempted and (x.founding or x.commit_published)"
-    replace: "  pure def publishWaitSent(x: PublishWaitInput): bool =\n    x.attempted"
+  - search: "        (c.founding or c.published))"
+    replace: "        true)"
 
 - mutant_id: MUT-JOIN-SOURCE-CHOICE-01
   target_model: protocol/welcome.qnt
-  mutation: "Allow by-reference ratchet tree choice even when not every added KeyPackage advertises the reference feature."
+  mutation: "Use a ratchet tree reference even when an added KeyPackage does not advertise the reference feature."
   expected_violating_property: P-JOIN-SOURCE-CHOICE-01
-  expected_counterexample_class: "By-reference source accepted when an added KeyPackage lacks reference advertisement"
+  expected_counterexample_class: "By-reference delivery for a Commit adding a KeyPackage without the reference feature"
   must_be_killed: true
   patches:
-  - search: "  pure def sourceChoiceAccepted(x: SourceChoiceInput): bool =\n    not(x.choose_ref) or x.all_added_advertise_ref"
-    replace: "  pure def sourceChoiceAccepted(x: SourceChoiceInput): bool =\n    true"
+  - search: "    val useRef = wantRef and adds.subseteq(RefAdvertisingKps)"
+    replace: "    val useRef = wantRef"
 
 - mutant_id: MUT-JOIN-SOURCE-REJECT-01
   target_model: protocol/welcome.qnt
-  mutation: "Drop the requirement that a delivery offers exactly one ratchet tree source."
+  mutation: "Skip the check that a delivery offers exactly one ratchet tree source."
   expected_violating_property: P-JOIN-SOURCE-REJECT-01
-  expected_counterexample_class: "Delivery offering both ratchet tree sources accepted"
+  expected_counterexample_class: "Delivery offering both tree sources or neither completes step 4"
   must_be_killed: true
   patches:
-  - search: "  pure def sourceDeliveryAccepted(x: SourceRejectInput): bool =\n    (x.inline_present != x.ref_present) and x.entries >= 1 and\n    (not(x.ref_present) or x.entries == 1)"
-    replace: "  pure def sourceDeliveryAccepted(x: SourceRejectInput): bool =\n    x.entries >= 1 and\n    (not(x.ref_present) or x.entries == 1)"
+  - search: '    else if (d.w.inline_tree == d.has_ref) "tree_source"'
+    replace: '    else if (false) "tree_source"'
 
 - mutant_id: MUT-JOIN-DELIVERIES-01
   target_model: protocol/welcome.qnt
-  mutation: "Accept a delivery plan when only some added KeyPackages have a naming delivery."
+  mutation: "Close the Welcome fan-out once any one added KeyPackage has a delivery."
   expected_violating_property: P-JOIN-DELIVERIES-01
-  expected_counterexample_class: "Delivery plan missing a delivery for an added KeyPackage accepted"
+  expected_counterexample_class: "Fan-out closed while an added KeyPackage has no delivery naming it"
   must_be_killed: true
   patches:
-  - search: "    x.added.indices().forall(i => x.deliveries.indices().exists(j =>\n      x.deliveries.nth(j).named_pkg == x.added.nth(i).pkg))"
-    replace: "    x.added.indices().exists(i => x.deliveries.indices().exists(j =>\n      x.deliveries.nth(j).named_pkg == x.added.nth(i).pkg))"
+  - search: "    if (c.exists and c.adds.forall(k => deliveredTo(st, cid, k)))"
+    replace: "    if (c.exists and c.adds.exists(k => deliveredTo(st, cid, k)))"
 
 - mutant_id: MUT-JOIN-CONTENT-01
   target_model: protocol/welcome.qnt
-  mutation: "Accept Welcome content with multiple EncryptedGroupSecrets entries when the first entry names the KeyPackage."
+  mutation: "Allow a by-reference delivery to carry a Welcome with entries for every added KeyPackage."
   expected_violating_property: P-JOIN-CONTENT-01
-  expected_counterexample_class: "Welcome with multiple entries accepted under only-named content rule"
+  expected_counterexample_class: "By-reference delivery whose Welcome has more than the named KeyPackage's entry"
   must_be_killed: true
   patches:
-  - search: "  pure def contentOnlyNamed(entryPkgs: List[int], namedPkg: int): bool =\n    entryPkgs.length() == 1 and entryPkgs.nth(0) == namedPkg"
-    replace: "  pure def contentOnlyNamed(entryPkgs: List[int], namedPkg: int): bool =\n    entryPkgs.length() >= 1 and entryPkgs.nth(0) == namedPkg"
+  - search: "    val single = wantSingle or useRef"
+    replace: "    val single = wantSingle"
 
 - mutant_id: MUT-JOIN-WRONGDEVICE-01
   target_model: protocol/welcome.qnt
-  mutation: "Let a wrong-device delivery suppress processing of the device's own delivery."
+  mutation: "Remember a step-2 failure as a refusal of the whole Welcome."
   expected_violating_property: P-JOIN-WRONGDEVICE-01
-  expected_counterexample_class: "Wrong-device delivery prevents processing of the device's own delivery"
+  expected_counterexample_class: "Delivery naming another device's KeyPackage blocks the Welcome"
   must_be_killed: true
   patches:
-  - search: "  pure def wrongDeviceOwnProcessed(wrong: bool, available: bool): bool =\n    available"
-    replace: "  pure def wrongDeviceOwnProcessed(wrong: bool, available: bool): bool =\n    available and not(wrong)"
+  - search: "    if (reason != \"\") endAttempt(st, d, reason, \"refused\", false)\n    else if (st.blocks"
+    replace: "    if (reason != \"\") endAttempt(st, d, reason, \"refused\", reason == \"kp_not_local\")\n    else if (st.blocks"
 
 - mutant_id: MUT-JOIN-ENVELOPE-01
   target_model: protocol/welcome.qnt
-  mutation: "Let a used group hint in the Welcome delivery envelope advance group state."
+  mutation: "Store the joined group under the group id suggested by the delivery envelope."
   expected_violating_property: P-JOIN-ENVELOPE-01
-  expected_counterexample_class: "Envelope group hint chooses or changes group state"
+  expected_counterexample_class: "Retained group id chosen by envelope metadata instead of the MLS Welcome"
   must_be_killed: true
   patches:
-  - search: "  pure def envelopeGroupAfter(before: int, hintUsed: bool): int =\n    before"
-    replace: "  pure def envelopeGroupAfter(before: int, hintUsed: bool): int =\n    if (hintUsed) before + 1 else before"
+  - search: "    val g = d.w.group\n    val k = d.named_kp"
+    replace: "    val g = d.hint_group\n    val k = d.named_kp"
 
 - mutant_id: MUT-JOIN-AUTHOR-01
   target_model: protocol/welcome.qnt
-  mutation: "Allow an unauthorized Welcome author (neither admin nor own account in account-devices state)."
+  mutation: "Accept an own-account author without requiring the account-devices component in the resulting state."
   expected_violating_property: P-JOIN-AUTHOR-01
-  expected_counterexample_class: "Welcome from unauthorized author accepted"
+  expected_counterexample_class: "Group joined from a non-admin own-account author in a state not requiring account-devices"
   must_be_killed: true
   patches:
-  - search: "  pure def authorAllowed(x: ReceiveInput): bool =\n    x.author_is_admin or (x.author_is_own_account and x.requires_account_devices)"
-    replace: "  pure def authorAllowed(x: ReceiveInput): bool =\n    true"
+  - search: "    w.author_admin or (w.author == OwnAccount and w.requires_ad)"
+    replace: "    w.author_admin or w.author == OwnAccount"
 
 - mutant_id: MUT-JOIN-RETAINEDID-01
   target_model: protocol/welcome.qnt
-  mutation: "Skip the retained-group-id check in Welcome receiving validation."
+  mutation: "Skip receiving-flow step 9, the retained group id check."
   expected_violating_property: P-JOIN-RETAINEDID-01
-  expected_counterexample_class: "Welcome matching retained MLS group id joined or mutates group/KeyPackage state"
+  expected_counterexample_class: "Welcome replaces a retained group without an explicit discard"
   must_be_killed: true
   patches:
-  - search: "    not(x.group_id_retained),"
-    replace: "    true,"
+  - search: '    else if (st.dur.groups.get(w.group).present) "group_id_retained"'
+    replace: '    else if (false) "group_id_retained"'
 
 - mutant_id: MUT-JOIN-ATOMIC-01
   target_model: protocol/welcome.qnt
-  mutation: "Skip restoring init_key presence on rejected Welcome processing."
+  mutation: "Let early KeyPackage consumption by MLS processing delete the durable init_key during step 4."
   expected_violating_property: P-JOIN-ATOMIC-01
-  expected_counterexample_class: "Rejected or pin-held Welcome loses init_key material"
+  expected_counterexample_class: "init_key deleted durably before the tentative validation operation succeeded"
   must_be_killed: true
   patches:
-  - search: "  pure def restoreInit(x: ReceiveInput): bool = x.init_key_present_before"
-    replace: "  pure def restoreInit(x: ReceiveInput): bool = false"
+  - search: "            staged: if (early) Set(d.named_kp) else Set(),"
+    replace: "            dur: if (early) { ...st2.dur, kp: st2.dur.kp.setBy(d.named_kp, r => { ...r, init_key: false }) } else st2.dur,"
 
 - mutant_id: MUT-JOIN-ROLLBACK-01
   target_model: protocol/welcome.qnt
-  mutation: "Fail to restore consumed KeyPackage state on rejection when MLS consumed material early."
+  mutation: "Leave staged KeyPackage consumption in place when an attempt is rejected."
   expected_violating_property: P-JOIN-ROLLBACK-01
-  expected_counterexample_class: "Rejection after early KeyPackage consumption does not restore KeyPackage state"
+  expected_counterexample_class: "Staged consumption survives a rejected attempt, so the pre-processing KeyPackage state is not restored"
   must_be_killed: true
   patches:
-  - search: "  pure def restoreKp(x: ReceiveInput): bool = x.kp_present_before"
-    replace: "  pure def restoreKp(x: ReceiveInput): bool = x.kp_present_before and not(x.mls_consumes_early)"
+  - search: "      staged: Set(), // rollback of staged KeyPackage consumption (J L125-127)"
+    replace: "      staged: st.staged, // rollback of staged KeyPackage consumption (J L125-127)"
 
 - mutant_id: MUT-JOIN-REFFAIL-01
   target_model: protocol/welcome.qnt
-  mutation: "Treat a ratchet tree reference failure as rejecting the Welcome."
+  mutation: "Remember an MLS failure under a tree reference as a refusal of the whole Welcome."
   expected_violating_property: P-JOIN-REFFAIL-01
-  expected_counterexample_class: "Reference failure rejects the Welcome itself"
+  expected_counterexample_class: "Reference failure blocks other deliveries of the same Welcome"
   must_be_killed: true
   patches:
-  - search: "  pure def refFailRejectsWelcome(failed: bool): bool = false"
-    replace: "  pure def refFailRejectsWelcome(failed: bool): bool = failed"
+  - search: 'remember and reason == "mls" and not(d.has_ref))'
+    replace: 'remember and reason == "mls")'
 
 - mutant_id: MUT-JOIN-AUTHENTICATE-01
   target_model: protocol/welcome.qnt
-  mutation: "Join without authenticating the Welcome author account identity, requiring only identity presentation."
+  mutation: "Skip validation of the Welcome author's Marmot account identity (step 6)."
   expected_violating_property: P-JOIN-AUTHENTICATE-01
-  expected_counterexample_class: "Join proceeds without authenticating Welcome author identity"
+  expected_counterexample_class: "Group joined from a Welcome whose author identity is not authenticated"
   must_be_killed: true
   patches:
-  - search: "  pure def authTrustJoined(x: AuthTrustInput): bool =\n    x.author_identity_authenticated and x.identity_presented_to_user"
-    replace: "  pure def authTrustJoined(x: AuthTrustInput): bool =\n    x.identity_presented_to_user"
+  - search: '    else if (not(w.author_id_ok)) "author_identity"'
+    replace: '    else if (false) "author_identity"'
 
-- mutant_id: MUT-JOIN-UNVERIFIED-01
+- mutant_id: MUT-JOIN-RECV-ADDRESS-01
   target_model: protocol/welcome.qnt
-  mutation: "Clear unverified status on an authenticating message from the Welcome author or without other-account branch authentication."
-  expected_violating_property: P-JOIN-UNVERIFIED-01
-  expected_counterexample_class: "Unverified group clears on a Welcome-author message"
+  mutation: "Skip receiving-flow step 1, the check that the Welcome is addressed to the local account."
+  expected_violating_property: P-JOIN-RECV-ADDRESS-01
+  expected_counterexample_class: "Delivery addressed to another account proceeds past step 1"
   must_be_killed: true
   patches:
-  - search: "  pure def trustAfter(prior: bool, fromAuthor: bool, authenticates: bool): bool =\n    prior and not(not(fromAuthor) and authenticates)"
-    replace: "  pure def trustAfter(prior: bool, fromAuthor: bool, authenticates: bool): bool =\n    prior and not(authenticates)"
+  - search: '    else if (d.to_account != OwnAccount) "not_addressed"'
+    replace: '    else if (false) "not_addressed"'
 
-- mutant_id: MUT-JOIN-RETRY-01
+- mutant_id: MUT-JOIN-RECV-NOFETCH-01
   target_model: protocol/welcome.qnt
-  mutation: "Disallow choosing an alternative KeyPackage when retrying after failure."
-  expected_violating_property: P-JOIN-RETRY-01
-  expected_counterexample_class: "Alternative KeyPackage retry denied after failure"
+  mutation: "Treat any KeyPackage of the own account as passing step 2, so a sibling device's delivery reaches step 4."
+  expected_violating_property: P-JOIN-RECV-NOFETCH-01
+  expected_counterexample_class: "Delivery naming another device's KeyPackage enters step 4 and can trigger a tree fetch"
   must_be_killed: true
   patches:
-  - search: "  pure def retryPermitted(x: RetryInput): bool =\n    x.previous_failed and (x.retry_same or x.alternative_available)"
-    replace: "  pure def retryPermitted(x: RetryInput): bool =\n    x.previous_failed and x.retry_same"
+  - search: '    else if (not(LocalKps.contains(d.named_kp))) "kp_not_local"'
+    replace: '    else if (d.named_kp == ForeignKp) "kp_not_local"'
+
+- mutant_id: MUT-JOIN-TREE-UNAVAILABLE-01
+  target_model: protocol/welcome.qnt
+  mutation: "Treat a referenced tree that no locator serves as a rejection of the delivery."
+  expected_violating_property: P-JOIN-TREE-UNAVAILABLE-01
+  expected_counterexample_class: "Delivery with an unserved tree is marked refused instead of kept for retry"
+  must_be_killed: true
+  patches:
+  - search: '      if (fetch == "unserved") endAttempt(st1, d, "", "held", false)'
+    replace: '      if (fetch == "unserved") endAttempt(st1, d, "tree_unavailable", "refused", false)'
+
+- mutant_id: MUT-JOIN-RECV-PROOFS-01
+  target_model: protocol/welcome.qnt
+  mutation: "Skip receiving-flow step 5, the member identity and account proof checks."
+  expected_violating_property: P-JOIN-RECV-PROOFS-01
+  expected_counterexample_class: "Group joined from a Welcome with a member leaf failing its account proof"
+  must_be_killed: true
+  patches:
+  - search: "    if (not(w.proofs_ok)) \"proofs\"\n    else if"
+    replace: "    if (false) \"proofs\"\n    else if"
+
+- mutant_id: MUT-JOIN-RECV-STATE-01
+  target_model: protocol/welcome.qnt
+  mutation: "Skip receiving-flow step 7, validation of the resulting Marmot group state."
+  expected_violating_property: P-JOIN-RECV-STATE-01
+  expected_counterexample_class: "Group joined from a Welcome whose resulting state lacks required Marmot state"
+  must_be_killed: true
+  patches:
+  - search: '    else if (not(w.state_ok)) "state"'
+    replace: '    else if (false) "state"'
+
+- mutant_id: MUT-JOIN-RECV-STORE-01
+  target_model: protocol/welcome.qnt
+  mutation: "Store the group at step 10 without marking the named KeyPackage consumed."
+  expected_violating_property: P-JOIN-RECV-STORE-01
+  expected_counterexample_class: "Group stored while the consumed KeyPackage is not marked consumed"
+  must_be_killed: true
+  patches:
+  - search: "      kp: st.dur.kp.setBy(k, r => { ...r, consumed: true }),"
+    replace: "      kp: st.dur.kp,"
+
+- mutant_id: MUT-JOIN-RECV-INITKEY-01
+  target_model: protocol/welcome.qnt
+  mutation: "Allow a consumed non-last-resort KeyPackage to keep its init_key after steps 11-12."
+  expected_violating_property: P-JOIN-RECV-INITKEY-01
+  expected_counterexample_class: "init_key of a consumed non-last-resort KeyPackage retained after successful Welcome processing"
+  must_be_killed: true
+  patches:
+  - search: "        init_key: r.init_key and LastResortKps.contains(k) and keep,"
+    replace: "        init_key: r.init_key and keep,"
 
 - mutant_id: MUT-JOIN-REFUSAL-01
   target_model: protocol/welcome.qnt
-  mutation: "Let refusal of one delivery stop processing another delivery even when the refusal is delivery-specific."
+  mutation: "Treat a retained-group-id refusal, which depends on local state, as a refusal of the whole Welcome."
   expected_violating_property: P-JOIN-REFUSAL-01
-  expected_counterexample_class: "Delivery-specific refusal blocks processing of another delivery"
+  expected_counterexample_class: "Delivery of a valid Welcome skipped because another delivery was refused for local state"
   must_be_killed: true
   patches:
-  - search: "  pure def refusalOtherProcessed(x: RefusalInput): bool =\n    if (refusalMustProcessOther(x.same_welcome, x.refusal_from_welcome_only))\n      true\n    else x.other_processed_choice"
-    replace: "  pure def refusalOtherProcessed(x: RefusalInput): bool =\n    x.other_processed_choice"
+  - search: 'Set("proofs", "author_unidentified", "author_identity", "state", "authorization_failed")'
+    replace: 'Set("proofs", "author_unidentified", "author_identity", "state", "authorization_failed", "group_id_retained")'
 
 - mutant_id: MUT-JOIN-REJECT-01
   target_model: protocol/welcome.qnt
-  mutation: "Skip the required-capability support check in Welcome receiving validation."
+  mutation: "Skip the required-capability support check in Welcome validation."
   expected_violating_property: P-JOIN-REJECT-01
-  expected_counterexample_class: "Welcome requiring unsupported capability accepted"
+  expected_counterexample_class: "Group joined from a Welcome requiring an unsupported capability"
   must_be_killed: true
   patches:
-  - search: "    x.capability_supported,"
-    replace: "    true,"
+  - search: '    else if (not(w.caps_ok)) "unsupported"'
+    replace: '    else if (false) "unsupported"'
 
 - mutant_id: MUT-PUB-BEFORE-APPLY-01
   target_model: protocol/publication.qnt
@@ -1325,273 +1185,243 @@ mutants:
 
 - mutant_id: MUT-DUR-FACTS-01
   target_model: protocol/durability.qnt
-  mutation: "Release a fact still needed by the current continuation or a future transition."
+  mutation: "Release the bytes of an admitted input that is not yet accounted for."
   expected_violating_property: P-DUR-FACTS-01
-  expected_counterexample_class: "Needed fact is released and continuation proceeds without it"
+  expected_counterexample_class: "Unresolved admitted input has no bytes and no storage fault occurred"
   must_be_killed: true
   patches:
-  - search: "  pure def factCanRelease(x: FactInput): bool =\n    not(x.needed_by_future)"
-    replace: "  pure def factCanRelease(x: FactInput): bool =\n    true"
+  - search: "st.up and st.b_bytes.contains(i) and st.b_done.contains(i)"
+    replace: "st.up and st.b_bytes.contains(i)"
 
 - mutant_id: MUT-DUR-PREPUBLISH-01
   target_model: protocol/durability.qnt
-  mutation: "Permit publishing before the pending state is recoverable."
+  mutation: "Publish without checking that the obligation record is durable."
   expected_violating_property: P-DUR-PREPUBLISH-01
-  expected_counterexample_class: "Publish attempt permitted with unrecoverable pending state"
+  expected_counterexample_class: "Bytes observable while the durable obligation record is absent"
   must_be_killed: true
   patches:
-  - search: "  pure def prepublishAllowed(x: PrePublishInput): bool =\n    x.obligation_recoverable and x.prior_state_recoverable and x.pending_state_recoverable"
-    replace: "  pure def prepublishAllowed(x: PrePublishInput): bool =\n    x.obligation_recoverable and x.prior_state_recoverable"
+  - search: "    st.a_oblig == st.a_pending and\n    st.a_attempt and not(st.a_ack) and"
+    replace: "    st.a_attempt and not(st.a_ack) and"
 
 - mutant_id: MUT-DUR-RESTART-01
   target_model: protocol/durability.qnt
-  mutation: "Drop the application-effect presence from the canonical projection during restart."
+  mutation: "On restart expose only terminally dispositioned inputs as admitted."
   expected_violating_property: P-DUR-RESTART-01
-  expected_counterexample_class: "Restart changes the effect presence in the canonical projection"
+  expected_counterexample_class: "An admitted unresolved input is no longer exposed after restart"
   must_be_killed: true
   patches:
-  - search: "  pure def restartProjection(p: Projection): Projection = {\n    canonical: p.canonical,\n    disposition: p.disposition,\n    gate: p.gate,\n    outbound_resolved: p.outbound_resolved,\n    effect_present: p.effect_present\n  }"
-    replace: "  pure def restartProjection(p: Projection): Projection = {\n    canonical: p.canonical,\n    disposition: p.disposition,\n    gate: p.gate,\n    outbound_resolved: p.outbound_resolved,\n    effect_present: false\n  }"
+  - search: "    vb_known: st.b_known,"
+    replace: "    vb_known: st.b_done,"
 
 - mutant_id: MUT-DUR-CONVERGENCE-01
   target_model: protocol/durability.qnt
-  mutation: "Ignore divergent projections/dispositions when retained inputs are the same and input is closed."
+  mutation: "Keep the current tip when a later pass brings a better candidate (first applied wins)."
   expected_violating_property: P-DUR-CONVERGENCE-01
-  expected_counterexample_class: "Restart convergence accepted with a different closed-input projection or disposition"
+  expected_counterexample_class: "Batched client and one-at-a-time reference client end on different tips"
   must_be_killed: true
   patches:
-  - search: "  pure def restartConvergenceOk(x: RestartInput): bool =\n    if (x.retained_inputs_same and x.input_closed)\n      x.uninterrupted_projection == x.restarted_projection and\n        x.uninterrupted_disposition == x.restarted_disposition\n    else true"
-    replace: "  pure def restartConvergenceOk(x: RestartInput): bool =\n    true"
+  - search: "    lowest(if (tip == 0) batch else batch.union(Set(tip)))"
+    replace: "    if (tip == 0) lowest(batch) else tip"
 
 - mutant_id: MUT-DUR-BLOCK-01
   target_model: protocol/durability.qnt
-  mutation: "Allow an unreconstructible required fact to leave the transition applied or outbound unblocked."
+  mutation: "Publish while the pending state is temporarily unavailable."
   expected_violating_property: P-DUR-BLOCK-01
-  expected_counterexample_class: "Missing required fact does not keep transition unapplied and outbound blocked"
+  expected_counterexample_class: "Publish event recorded while the required fact is unavailable"
   must_be_killed: true
   patches:
-  - search: "  pure def restartBlockingOk(x: RestartInput): bool =\n    if (not(x.required_fact_reconstructible))\n      x.transition_unapplied and x.outbound_blocked\n    else true"
-    replace: "  pure def restartBlockingOk(x: RestartInput): bool =\n    true"
+  - search: "    st.a_attempt and not(st.a_ack) and\n    not(st.a_unavail)"
+    replace: "    st.a_attempt and not(st.a_ack)"
 
 - mutant_id: MUT-DUR-PREPARED-01
   target_model: protocol/durability.qnt
-  mutation: "Allow exposing the pending canonical state in the prepared-without-external-publish boundary."
+  mutation: "Apply the pending state optimistically while still in PendingPublish."
   expected_violating_property: P-DUR-PREPARED-01
-  expected_counterexample_class: "Pending canonical state exposed before any external publish"
+  expected_counterexample_class: "Unpublished pending state becomes canonical"
   must_be_killed: true
   patches:
-  - search: "  pure def preparedAllowed(x: PreparedInput): bool =\n    (not(x.possible_external_publish)) and\n    (x.choice == \"abandon\" or x.choice == \"retry_exact\") and\n    not(x.exposes_pending_canonical)"
-    replace: "  pure def preparedAllowed(x: PreparedInput): bool =\n    (not(x.possible_external_publish)) and\n    (x.choice == \"abandon\" or x.choice == \"retry_exact\" or x.choice == \"expose_pending\") and\n    true"
+  - search: "    st.up and st.va_life == Merging and"
+    replace: "    st.up and (st.va_life == Merging or st.va_life == PendingPublish) and"
 
 - mutant_id: MUT-DUR-UNCERTAIN-01
   target_model: protocol/durability.qnt
-  mutation: "Allow replacing an uncertain obligation with newly generated Commit bytes."
+  mutation: "Allow abandoning a preparation whose bytes may have been published."
   expected_violating_property: P-DUR-UNCERTAIN-01
-  expected_counterexample_class: "Uncertain obligation is replaced by a new Commit instead of staying pending or republishing identical bytes"
+  expected_counterexample_class: "Published unacknowledged obligation discarded"
   must_be_killed: true
   patches:
-  - search: "  pure def uncertainActionAllowed(x: UncertainInput): bool =\n    if (uncertainCase(x))\n      x.choice == \"stay_pending\" or x.choice == \"republish_identical\"\n    else true"
-    replace: "  pure def uncertainActionAllowed(x: UncertainInput): bool =\n    if (uncertainCase(x))\n      x.choice == \"stay_pending\" or x.choice == \"republish_identical\" or x.choice == \"replace_new_commit\"\n    else true"
+  - search: "    not(st.a_attempt) and not(st.a_unavail)"
+    replace: "    not(st.a_unavail)"
 
 - mutant_id: MUT-DUR-CONFIRMED-01
   target_model: protocol/durability.qnt
-  mutation: "Allow generating a replacement Commit or exposing partial state after confirmed publication."
+  mutation: "After restart do not resume the confirmed transition; return to Stable."
   expected_violating_property: P-DUR-CONFIRMED-01
-  expected_counterexample_class: "Confirmed incomplete apply generates replacement bytes or exposes a partial canonical state"
+  expected_counterexample_class: "Acknowledged unapplied transition not in Merging after restart"
   must_be_killed: true
   patches:
-  - search: "  pure def confirmedActionAllowed(x: ConfirmedInput): bool =\n    if (x.publication_confirmed and x.apply_incomplete)\n      x.choice == \"resume_merging\" or x.choice == \"replay_deterministic\"\n    else true"
-    replace: "  pure def confirmedActionAllowed(x: ConfirmedInput): bool =\n    true"
+  - search: "    else if (st.a_ack) Merging"
+    replace: "    else if (st.a_ack) Stable"
 
 - mutant_id: MUT-DUR-DERIVED-01
   target_model: protocol/durability.qnt
-  mutation: "Allow reapplying the Commit or reopening PendingPublish for incomplete derived work."
+  mutation: "After restart do not recognise that the confirmed Commit is already canonical."
   expected_violating_property: P-DUR-DERIVED-01
-  expected_counterexample_class: "Complete apply with incomplete derived work reapplies or reopens instead of reconstructing only"
+  expected_counterexample_class: "Merging reopened for an applied Commit after restart"
   must_be_killed: true
   patches:
-  - search: "  pure def derivedActionAllowed(x: DerivedInput): bool =\n    if (x.apply_complete and x.derived_incomplete)\n      x.choice == \"reconstruct\"\n    else true"
-    replace: "  pure def derivedActionAllowed(x: DerivedInput): bool =\n    true"
+  - search: "    if (st.a_oblig == 0) Stable\n    // boundary 4 (L86-88): canonical apply complete\n    else if (st.a_tip == st.a_oblig) Stable\n"
+    replace: "    if (st.a_oblig == 0) Stable\n"
 
 - mutant_id: MUT-DUR-UNRECOVERABLE-01
   target_model: protocol/durability.qnt
-  mutation: "Allow discarding uncertainty or selecting a local branch when Unrecoverable is required."
+  mutation: "Treat lost state of a possibly published obligation like an unpublished preparation."
   expected_violating_property: P-DUR-UNRECOVERABLE-01
-  expected_counterexample_class: "Uncertainty discarded or local branch selected despite permanent missing obligation/state"
+  expected_counterexample_class: "Stable exposed after losing the pending state of a possibly published obligation"
   must_be_killed: true
   patches:
-  - search: "  pure def unrecoverableActionAllowed(x: UnrecoverableInput): bool =\n    if (unrecoverableCondition(x))\n      x.choice == \"enter_unrecoverable\"\n    else true"
-    replace: "  pure def unrecoverableActionAllowed(x: UnrecoverableInput): bool =\n    true"
+  - search: "      (if (st.a_attempt) Unrecoverable else Stable)"
+    replace: "      Stable"
 
 - mutant_id: MUT-DUR-COLLECTION-01
   target_model: protocol/durability.qnt
-  mutation: "Allow omitting an admitted input because volatile collection state was lost."
+  mutation: "Build the pass from inputs seen in this process lifetime instead of durable admitted inputs."
   expected_violating_property: P-DUR-COLLECTION-01
-  expected_counterexample_class: "Admitted input omitted from collection after restart"
+  expected_counterexample_class: "Input admitted before the crash is missing from the frozen batch"
   must_be_killed: true
   patches:
-  - search: "  pure def collectionActionAllowed(x: CollectionInput): bool =\n    if (x.choice == \"resume_same_pass\") x.boundaries_reconstructible\n    else if (x.choice == \"start_new_pass\") true\n    else if (x.choice == \"restart_timers\") true\n    else false"
-    replace: "  pure def collectionActionAllowed(x: CollectionInput): bool =\n    if (x.choice == \"resume_same_pass\") x.boundaries_reconstructible\n    else if (x.choice == \"start_new_pass\") true\n    else if (x.choice == \"restart_timers\") true\n    else true"
+  - search: "    pendingIds(st).intersect(st.b_bytes)"
+    replace: "    st.vb_window.exclude(st.b_done)"
 
 - mutant_id: MUT-DUR-BATCH-01
   target_model: protocol/durability.qnt
-  mutation: "Resolve only a subset of the frozen batch instead of the exact full batch."
+  mutation: "Journal only the winning input instead of the whole frozen batch."
   expected_violating_property: P-DUR-BATCH-01
-  expected_counterexample_class: "Accidental subset of frozen batch resolved or applied"
+  expected_counterexample_class: "Durable journal is a strict subset of the frozen batch"
   must_be_killed: true
   patches:
-  - search: "  pure def batchActionAllowed(x: BatchInput): bool =\n    if (x.choice == \"resume_full\")\n      x.resolved_count == x.batch_size and\n        (x.applied_count == 0 or x.applied_count == x.batch_size)\n    else if (x.choice == \"abandon_readmit\")\n      x.applied_count == 0 and x.batch_size > 0 and\n        x.all_still_eligible_admitted and x.later_retained_excluded\n    else false"
-    replace: "  pure def batchActionAllowed(x: BatchInput): bool =\n    if (x.choice == \"resume_full\")\n      true and\n        (x.applied_count == 0 or x.applied_count == x.batch_size)\n    else if (x.choice == \"abandon_readmit\")\n      x.applied_count == 0 and x.batch_size > 0 and\n        x.all_still_eligible_admitted and x.later_retained_excluded\n    else false"
+  - search: "          b_journal: s.vb_batch,"
+    replace: "          b_journal: Set(winner(s.b_tip, s.vb_batch)),"
 
 - mutant_id: MUT-DUR-BRANCH-01
   target_model: protocol/durability.qnt
-  mutation: "Expose a mixed projection using canonical state from one side and other components from the other side."
+  mutation: "On restart expose the physical tip even when the application is unfinished."
   expected_violating_property: P-DUR-BRANCH-01
-  expected_counterexample_class: "Mixed before/after projection exposed after branch recovery"
+  expected_counterexample_class: "New tip exposed with dispositions from before the application"
   must_be_killed: true
   patches:
-  - search: "  pure def branchActionOk(x: BranchInput): bool =\n    (x.choice == \"recover_before\" or x.choice == \"recover_after\") and\n      branchSidesEqual(x) and\n      (x.canonical_side == \"before\" or x.canonical_side == \"after\")"
-    replace: "  pure def branchActionOk(x: BranchInput): bool =\n    (x.choice == \"recover_before\" or x.choice == \"recover_after\") and\n      true and\n      (x.canonical_side == \"before\" or x.canonical_side == \"after\")"
+  - search: "    vb_tip: if (st.b_journal.size() > 0) st.b_jprior else st.b_tip,"
+    replace: "    vb_tip: st.b_tip,"
 
 - mutant_id: MUT-DUR-SELECTLOSS-01
   target_model: protocol/durability.qnt
-  mutation: "Hide selection-affecting missing material by resolving the locally remaining branch."
+  mutation: "Start a pass although the group is Unrecoverable."
   expected_violating_property: P-DUR-SELECTLOSS-01
-  expected_counterexample_class: "Selection-affecting missing material hidden by local branch resolution"
+  expected_counterexample_class: "Remaining branch resolved while an admitted input is missing"
   must_be_killed: true
   patches:
-  - search: "  pure def selectLossActionAllowed(x: SelectLossInput): bool =\n    if (selectLossCondition(x)) x.choice == \"handle_missing\" else true"
-    replace: "  pure def selectLossActionAllowed(x: SelectLossInput): bool =\n    true"
-
-- mutant_id: MUT-DUR-ATOMIC-01
-  target_model: protocol/durability.qnt
-  mutation: "Expose a partially applied multi-part transition to the observer."
-  expected_violating_property: P-DUR-ATOMIC-01
-  expected_counterexample_class: "Partial multi-part transition exposed"
-  must_be_killed: true
-  patches:
-  - search: "  pure def atomicExposureAllowed(x: AtomicInput): bool =\n    atomicComplete(x) and x.projection_consistent"
-    replace: "  pure def atomicExposureAllowed(x: AtomicInput): bool =\n    x.projection_consistent"
-
-- mutant_id: MUT-DUR-LIFECYCLE-01
-  target_model: protocol/durability.qnt
-  mutation: "Expose a transitional lifecycle even when no work remains incomplete."
-  expected_violating_property: P-DUR-LIFECYCLE-01
-  expected_counterexample_class: "PendingPublish/Merging/Recovering exposed at a complete boundary"
-  must_be_killed: true
-  patches:
-  - search: "  pure def lifecycleExposureAllowed(x: LifecycleInput): bool =\n    x.work_incomplete or\n      not(x.lifecycle == 1 or x.lifecycle == 2 or x.lifecycle == 3)"
-    replace: "  pure def lifecycleExposureAllowed(x: LifecycleInput): bool =\n    true"
-
-- mutant_id: MUT-DUR-REPRODUCE-01
-  target_model: protocol/durability.qnt
-  mutation: "Block continuation even when authenticated retained inputs reproduce the fact."
-  expected_violating_property: P-DUR-REPRODUCE-01
-  expected_counterexample_class: "Authenticated reproduction does not permit continuing from the reproduced fact"
-  must_be_killed: true
-  patches:
-  - search: "  pure def reproduceActionAllowed(x: ReproduceInput): bool =\n    if (x.authenticated_inputs_reproduce_fact)\n      x.choice == \"continue_from_reproduced\"\n    else true"
-    replace: "  pure def reproduceActionAllowed(x: ReproduceInput): bool =\n    true"
+  - search: "    st.up and st.vb_life == Stable and\n    st.b_journal.size() == 0"
+    replace: "    st.up and\n    st.b_journal.size() == 0"
 
 - mutant_id: MUT-DUR-MISSING-01
   target_model: protocol/durability.qnt
-  mutation: "Select the only locally complete branch instead of entering Unrecoverable for permanent missing material."
+  mutation: "Do not expose Unrecoverable when restart validation finds a missing admitted input."
   expected_violating_property: P-DUR-MISSING-01
-  expected_counterexample_class: "Local branch selected or uncertainty discarded for permanent missing material"
+  expected_counterexample_class: "Stable exposed while an admitted input is missing"
   must_be_killed: true
   patches:
-  - search: "  pure def missingActionAllowed(x: MissingInput): bool =\n    if (unrecoverableMissing(x))\n      x.choice == \"enter_unrecoverable\"\n    else true"
-    replace: "  pure def missingActionAllowed(x: MissingInput): bool =\n    true"
+  - search: "    vb_life: if (st.b_unrec or missingIds(st).size() > 0) Unrecoverable else Stable,"
+    replace: "    vb_life: if (st.b_unrec) Unrecoverable else Stable,"
 
 - mutant_id: MUT-DUR-REPAIR-01
   target_model: protocol/durability.qnt
-  mutation: "Permit repair without a verified repair path."
+  mutation: "Leave Unrecoverable without checking that the missing input is back."
   expected_violating_property: P-DUR-REPAIR-01
-  expected_counterexample_class: "Repair permitted without verified repair path"
+  expected_counterexample_class: "Stable after Unrecoverable with an input still missing"
   must_be_killed: true
   patches:
-  - search: "  pure def repairActionAllowed(x: MissingInput): bool =\n    x.choice == \"repair\" and x.verified_repair_path"
-    replace: "  pure def repairActionAllowed(x: MissingInput): bool =\n    x.choice == \"repair\""
+  - search: "    st.up and st.vb_life == Unrecoverable and missingIds(st).size() == 0"
+    replace: "    st.up and st.vb_life == Unrecoverable"
 
-- mutant_id: MUT-DUR-DERIVED-RECOVERY-01
+- mutant_id: MUT-DUR-ATOMIC-01
   target_model: protocol/durability.qnt
-  mutation: "Allow claiming Settled or exposing a guessed projection before derived reconstruction completes."
-  expected_violating_property: P-DUR-DERIVED-RECOVERY-01
-  expected_counterexample_class: "Incomplete derived reconstruction claims settled or exposes guessed projection"
+  mutation: "Expose PendingPublish after the first of the two preparation writes."
+  expected_violating_property: P-DUR-ATOMIC-01
+  expected_counterexample_class: "PendingPublish exposed without a durable obligation"
   must_be_killed: true
   patches:
-  - search: "  pure def reconstructActionAllowed(x: ReconstructInput): bool =\n    if (reconstructIncomplete(x))\n      x.choice == \"continue_waiting\" or x.choice == \"finish_reconstruct\"\n    else true"
-    replace: "  pure def reconstructActionAllowed(x: ReconstructInput): bool =\n    true"
+  - search: "          va_life: Stable,\n          g_prepared:"
+    replace: "          va_life: PendingPublish,\n          g_prepared:"
+
+- mutant_id: MUT-DUR-LIFECYCLE-01
+  target_model: protocol/durability.qnt
+  mutation: "Advance the canonical epoch when the acknowledgement arrives, before apply."
+  expected_violating_property: P-DUR-LIFECYCLE-01
+  expected_counterexample_class: "Canonical epoch differs from the prior epoch while Merging"
+  must_be_killed: true
+  patches:
+  - search: "{ ...s, a_ack: true, va_life: Merging,"
+    replace: "{ ...s, a_ack: true, a_epoch: s.a_prior + 1, va_life: Merging,"
 
 - mutant_id: MUT-DUR-EFFECT-01
   target_model: protocol/durability.qnt
-  mutation: "Emit a second effective output on duplicate replay after restart."
+  mutation: "Detect duplicates from inputs seen in this process lifetime instead of durable identity records."
   expected_violating_property: P-DUR-EFFECT-01
-  expected_counterexample_class: "Duplicate replay creates a second effective output or ReInit notification"
+  expected_counterexample_class: "Redelivered input processed as new after restart"
   must_be_killed: true
   patches:
-  - search: "  pure def effectReplayAllowed(x: EffectInput): bool =\n    not(x.already_effective and x.replay_or_restart and x.choice == \"emit_duplicate\")"
-    replace: "  pure def effectReplayAllowed(x: EffectInput): bool =\n    true"
-
-- mutant_id: MUT-DUR-EFFECT-IDENTITY-01
-  target_model: protocol/durability.qnt
-  mutation: "Accept an effect identity derived from local receipt order or local storage identifier."
-  expected_violating_property: P-DUR-EFFECT-IDENTITY-01
-  expected_counterexample_class: "Non-deterministic local identity accepted as stable effect identity"
-  must_be_killed: true
-  patches:
-  - search: "  pure def effectIdentityValid(x: EffectInput): bool =\n    x.identity_basis == \"commit_digest\" or\n      x.identity_basis == \"stable_message_identity\" or\n      x.identity_basis == \"selected_state_and_inputs\""
-    replace: "  pure def effectIdentityValid(x: EffectInput): bool =\n    true"
+  - search: "    st.b_known.contains(i)\n"
+    replace: "    st.vb_window.contains(i)\n"
 
 - mutant_id: MUT-DUR-OBSERVE-01
   target_model: protocol/durability.qnt
-  mutation: "Suppress re-emission while relying on the recovered projection without re-exposing it first."
+  mutation: "Treat an effect recorded as emitted as observed when deciding to suppress re-emission."
   expected_violating_property: P-DUR-OBSERVE-01
-  expected_counterexample_class: "Projection-reliant effect suppressed after restart without re-exposure"
+  expected_counterexample_class: "Effect suppressed after restart without acknowledgement or re-exposed projection"
   must_be_killed: true
   patches:
-  - search: "    else if (x.restart_occurred and x.choice == \"suppress\" and x.relies_on_projection)\n      x.projection_reexposed_first"
-    replace: "    else if (x.restart_occurred and x.choice == \"suppress\" and x.relies_on_projection)\n      true"
+  - search: "    st.b_observed.contains(e) or st.vb_reexposed"
+    replace: "    st.b_observed.contains(e) or st.b_recorded.contains(e)"
 
 - mutant_id: MUT-DUR-REEMIT-01
   target_model: protocol/durability.qnt
-  mutation: "Suppress an effect whose observation boundary was not established after restart."
+  mutation: "On restart mark every effect recorded as emitted as already handled."
   expected_violating_property: P-DUR-REEMIT-01
-  expected_counterexample_class: "Unobserved effect suppressed instead of re-emitted or re-exposed"
+  expected_counterexample_class: "Effect regarded as handled that the application does not hold"
   must_be_killed: true
   patches:
-  - search: "  pure def observationActionAllowed(x: ObservationInput): bool =\n    if (x.restart_occurred and not(x.observation_boundary_established))\n      x.choice == \"reemit_same\" or x.choice == \"reexpose\""
-    replace: "  pure def observationActionAllowed(x: ObservationInput): bool =\n    if (x.restart_occurred and not(x.observation_boundary_established))\n      true"
+  - search: "    vb_handled: Set(),\n    vb_emitted: Set(),\n    vb_reexposed: false\n  }"
+    replace: "    vb_handled: st.b_recorded,\n    vb_emitted: Set(),\n    vb_reexposed: false\n  }"
 
 - mutant_id: MUT-INB-OUTCOME-01
   target_model: protocol/inbound.qnt
-  mutation: "Accept malformed input before convergence instead of failing closed with invalid_encoding."
+  mutation: "Hand the payload of a deferred (not accepted) application message to the application."
   expected_violating_property: P-INB-OUTCOME-01
-  expected_counterexample_class: "Malformed input reaches convergence without a pre-convergence rejection category"
+  expected_counterexample_class: "Delivered app payload for a future-epoch application message whose disposition is deferred"
   must_be_killed: true
   patches:
-  - search: "  pure def outcomePreCategory(x: OutcomeInput): str =\n    if (x.malformed) \"invalid_encoding\"\n    else if (not(x.group_known)) \"unknown_group\""
-    replace: "  pure def outcomePreCategory(x: OutcomeInput): str =\n    if (not(x.group_known)) \"unknown_group\""
+  - search: "      payloads: st.payloads.union(acc),\n"
+    replace: "      payloads: st.payloads.union(acc).union(dfr),\n"
 
 - mutant_id: MUT-INB-IDENTITY-01
   target_model: protocol/inbound.qnt
-  mutation: "Accept a deduplication message id derived from local receive order or local storage identifiers."
+  mutation: "Make the deduplication key depend on the transport source the bytes arrived through."
   expected_violating_property: P-INB-IDENTITY-01
-  expected_counterexample_class: "Local-context-based message id accepted as stable for the carried protocol bytes"
+  expected_counterexample_class: "Same bytes delivered through a second transport source are processed and delivered a second time"
   must_be_killed: true
   patches:
-  - search: "  pure def identityBasisAllowed(basis: str): bool =\n    basis == \"protocol_bytes\" or basis == \"stable_message_id\""
-    replace: "  pure def identityBasisAllowed(basis: str): bool =\n    true"
+  - search: "  pure def dedupKey(id: int, via: int): int = id\n"
+    replace: "  pure def dedupKey(id: int, via: int): int = id * 10 + via\n"
 
 - mutant_id: MUT-INB-DUPLICATE-01
   target_model: protocol/inbound.qnt
-  mutation: "Apply duplicate input instead of deduplicating it before state changes."
+  mutation: "Drop the deduplication check, so a redelivered message is processed again."
   expected_violating_property: P-INB-DUPLICATE-01
-  expected_counterexample_class: "Duplicate input is applied again and not mapped to the duplicate category"
+  expected_counterexample_class: "Redelivery of an applied Commit changes its disposition, or a redelivered application message is delivered twice"
   must_be_killed: true
   patches:
-  - search: "  pure def duplicateShouldDeduplicate(x: DupInput): bool =\n    x.seen_before"
-    replace: "  pure def duplicateShouldDeduplicate(x: DupInput): bool =\n    false"
+  - search: "      if (s.seen.contains(dedupKey(id, via)))\n"
+    replace: "      if (false)\n"
 
 - mutant_id: MUT-INB-CLASSIFY-01
   target_model: protocol/inbound.qnt
@@ -1600,220 +1430,290 @@ mutants:
   expected_counterexample_class: "Malformed input admitted to convergence"
   must_be_killed: true
   patches:
-  - search: "  pure def classifyOutcome(x: ClassifyInput): str =\n    if (x.malformed) \"invalid_encoding\"\n    else if (x.unsupported_required and x.policy_requires_support)\n      \"unsupported_required_feature\"\n    else \"admitted\""
-    replace: "  pure def classifyOutcome(x: ClassifyInput): str =\n    if (x.unsupported_required and x.policy_requires_support)\n      \"unsupported_required_feature\"\n    else \"admitted\""
+  - search: "    if (m.malformed) InvalidEncoding\n    else if (not(m.group_known)) \"unknown_group\""
+    replace: "    if (not(m.group_known)) \"unknown_group\""
 
 - mutant_id: MUT-INB-TRANSPORT-01
   target_model: protocol/inbound.qnt
-  mutation: "Accept stale, invalid_encoding, or duplicate labels for an undecryptable transport object."
+  mutation: "Do not retry retained transport objects when the transport decryption context changes."
   expected_violating_property: P-INB-TRANSPORT-01
-  expected_counterexample_class: "Undecryptable transport object mislabeled as stale, invalid encoding, or duplicate"
+  expected_counterexample_class: "Retained transport object stays transport_deferred although the current context can decrypt it"
   must_be_killed: true
   patches:
-  - search: "  pure def deferLabelAllowed(x: DeferInput): bool =\n    x.label_choice == \"transport_deferred\""
-    replace: "  pure def deferLabelAllowed(x: DeferInput): bool =\n    true"
+  - search: "    val due = st.retained.filter(i => decryptable(st.messages.get(i), st.tip))\n"
+    replace: "    val due = st.retained.filter(i => false)\n"
 
 - mutant_id: MUT-INB-RESOURCE-01
   target_model: protocol/inbound.qnt
-  mutation: "Allow refusal variants that mark the object invalid, permanently unreadable, or a terminal duplicate."
+  mutation: "Record a resource-refused transport object in the deduplication record, as a terminal duplicate."
   expected_violating_property: P-INB-RESOURCE-01
-  expected_counterexample_class: "Resource-refused object marked invalid or as a terminal duplicate"
+  expected_counterexample_class: "Refused object is in the duplicate record, so its next delivery would be dropped as a duplicate"
   must_be_killed: true
   patches:
-  - search: "  pure def resourceActionAllowed(x: ResourceInput): bool =\n    x.choice == \"retain\" or (x.choice == \"refuse\" and x.bound_exceeded)"
-    replace: "  pure def resourceActionAllowed(x: ResourceInput): bool =\n    x.choice == \"retain\" or x.bound_exceeded"
+  - search: "      refused: st.refused.union(Set(id)),\n      ever_refused"
+    replace: "      refused: st.refused.union(Set(id)),\n      seen: st.seen.union(Set(id)),\n      ever_refused"
 
 - mutant_id: MUT-INB-INVALIDATION-01
   target_model: protocol/inbound.qnt
-  mutation: "Keep a superseded applied commit notification without emitting invalidation."
+  mutation: "Do not emit the group-state-change invalidation when branch selection supersedes an applied Commit."
   expected_violating_property: P-INB-INVALIDATION-01
-  expected_counterexample_class: "Contradictory group-state notification remains visible after superseding commit"
+  expected_counterexample_class: "Previously applied Commit is superseded but no invalidation names it"
   must_be_killed: true
   patches:
-  - search: "  pure def invalidationAllowed(x: InvalidationInput): bool =\n    not(x.supersedes_previously_applied) or x.choice == \"invalidate\""
-    replace: "  pure def invalidationAllowed(x: InvalidationInput): bool =\n    true"
+  - search: "      invalidations: s.invalidations.union(sup),\n"
+    replace: "      invalidations: s.invalidations,\n"
 
 - mutant_id: MUT-INB-LIVE-01
   target_model: protocol/inbound.qnt
-  mutation: "Change a current disposition without missing state arrival or a later pass selecting a different branch."
+  mutation: "Leave a Commit in the deferred set when it is replayed after its parent arrives."
   expected_violating_property: P-INB-LIVE-01
-  expected_counterexample_class: "Disposition changes without an allowed convergence trigger"
+  expected_counterexample_class: "Input is deferred and accepted at the same time"
   must_be_killed: true
   patches:
-  - search: "  pure def liveChangeAllowed(x: LiveInput): bool =\n    x.trigger == \"missing_state_arrives\" or x.trigger == \"later_pass_selects_branch\""
-    replace: "  pure def liveChangeAllowed(x: LiveInput): bool =\n    true"
+  - search: "      parent_auth: s.parent_auth.union(Set(id)),\n      deferred: s.deferred.exclude(Set(id)) }, id)"
+    replace: "      parent_auth: s.parent_auth.union(Set(id)) }, id)"
+
+- mutant_id: MUT-INB-PAYLOAD-01
+  target_model: protocol/inbound.qnt
+  mutation: "Keep delivered app payloads whose application message decrypts only on the branch that lost selection."
+  expected_violating_property: P-INB-PAYLOAD-01
+  expected_counterexample_class: "Payload of a losing-branch application message remains delivered after branch selection"
+  must_be_killed: true
+  patches:
+  - search: "      payloads: s.payloads.exclude(lostPayloads),\n"
+    replace: "      payloads: s.payloads,\n"
+
+- mutant_id: MUT-INB-MISSING-ANCHOR-01
+  target_model: protocol/inbound.qnt
+  mutation: "Skip the check for lost retained state, so a Commit needing it is handled as an ordinary deferred or candidate Commit."
+  expected_violating_property: P-INB-MISSING-ANCHOR-01
+  expected_counterexample_class: "Commit whose source-epoch state was lost inside the rollback horizon is deferred without MissingRetainedAnchor and the group stays Stable"
+  must_be_killed: true
+  patches:
+  - search: "    else if (st.lost.contains(m.source_epoch) and st.tip - m.source_epoch <= MaxRewind)\n"
+    replace: "    else if (false and st.lost.contains(m.source_epoch))\n"
 
 
 
 - mutant_id: MUT-DEP-ACCOUNT-01
   target_model: protocol/member_departure.qnt
-  mutation: "Account removal leaves one current leaf behind, splitting the account across Commits."
+  mutation: "An account removal removes only the named leaf and leaves the account's other leaves in the group."
   expected_violating_property: P-DEP-ACCOUNT-01
-  expected_counterexample_class: "Account removal Commit omits a current leaf and the account is left partly removed"
+  expected_counterexample_class: "A conforming account-removal Commit omits a current leaf of the account"
   must_be_killed: true
   patches:
-  - search: "  pure def accountRemovedLeaves(x: AccountCommitInput): int =\n    if (x.removes_account) x.current_leaves else 1"
-    replace: "  pure def accountRemovedLeaves(x: AccountCommitInput): int =\n    if (x.removes_account) x.current_leaves - 1 else 1"
+  - search: "    val removes = if (whole) v.leaves.filter(o => acct(o) == acct(t)) else Set(t)"
+    replace: "    val removes = if (whole) Set(t) else Set(t)"
+
+- mutant_id: MUT-DEP-ACCOUNT-02
+  target_model: protocol/member_departure.qnt
+  mutation: "A receiver accepts a Remove that leaves a removed account on the admin list."
+  expected_violating_property: P-DEP-ACCOUNT-01
+  expected_counterexample_class: "A canonical state lists an admin account that has no member leaf"
+  must_be_killed: true
+  patches:
+  - search: "    c.admins == p.admins.filter(a => p.leaves.exclude(c.removes).exists(o => acct(o) == a))"
+    replace: "    c.admins.subseteq(p.admins)"
+
+- mutant_id: MUT-DEP-PARTIAL-01
+  target_model: protocol/member_departure.qnt
+  mutation: "A receiver rejects a Remove unless it removes every leaf of each account it touches."
+  expected_violating_property: P-DEP-PARTIAL-01
+  expected_counterexample_class: "An admin's Remove of one of an account's two leaves is rejected"
+  must_be_killed: true
+  patches:
+  - search: "    c.removes.subseteq(p.leaves),"
+    replace: "    c.removes.subseteq(p.leaves) and p.leaves.forall(o => c.removes.exists(r => acct(r) == acct(o)) implies c.removes.contains(o)),"
 
 - mutant_id: MUT-DEP-CREATE-01
   target_model: protocol/member_departure.qnt
-  mutation: "Treat a SelfRemove proposal from an active admin source-epoch sender as valid."
+  mutation: "A Leaving client publishes a SelfRemove while canonical state still lists its account as an admin."
   expected_violating_property: P-DEP-CREATE-01
-  expected_counterexample_class: "SelfRemove proposal valid although sender is an active admin in its authenticated source epoch"
+  expected_counterexample_class: "SelfRemove created for a source epoch in which the sender's account is an active admin"
   must_be_killed: true
   patches:
-  - search: "  pure def selfRemoveProposalValid(x: CreateInput): bool =\n    x.targets_authenticated_sender and not(x.sender_active_admin_source_epoch)"
-    replace: "  pure def selfRemoveProposalValid(x: CreateInput): bool =\n    x.targets_authenticated_sender"
+  - search: "      cl.leaving.contains(l),\n      not(isAdminIn(cl.view.get(l), l)),\n      not(generatedHere(l)),"
+    replace: "      cl.leaving.contains(l),\n      not(generatedHere(l)),"
 
 - mutant_id: MUT-DEP-LEAVE-01
   target_model: protocol/member_departure.qnt
-  mutation: "Accept a leave request from the last active admin without a prior designation."
+  mutation: "A leave is accepted for an account that canonical state makes the last active admin."
   expected_violating_property: P-DEP-LEAVE-START-01
-  expected_counterexample_class: "Leave request accepted for an account that canonical state makes the last active admin"
+  expected_counterexample_class: "Leave accepted while the account is the only entry of the admin list"
   must_be_killed: true
   patches:
-  - search: "  pure def leaveAccepted(x: LeaveInput): bool =\n    x.accepts_leave_request and not(effectiveLastAdmin(x))"
-    replace: "  pure def leaveAccepted(x: LeaveInput): bool =\n    x.accepts_leave_request"
+  - search: "      not(cl.leaving.contains(l)),\n      not(lastAdmin(l)),\n      admin or not(generatedHere(l)),"
+    replace: "      not(cl.leaving.contains(l)),\n      admin or not(generatedHere(l)),"
 
 - mutant_id: MUT-DEP-LEAVING-01
   target_model: protocol/member_departure.qnt
-  mutation: "Generate fresh SelfRemove bytes for a source epoch that already has a generated SelfRemove."
+  mutation: "A Leaving client generates fresh SelfRemove bytes for a source epoch it already generated one for."
   expected_violating_property: P-DEP-LEAVING-01
-  expected_counterexample_class: "Leaving member generates a fresh SelfRemove for the current source epoch although already generated"
+  expected_counterexample_class: "Two different SelfRemove proposals of one leaf for one source epoch"
   must_be_killed: true
   patches:
-  - search: "  pure def leavingFreshPermitted(x: LeavingInput): bool =\n    not(x.active_admin) and not(x.generated_current_epoch) and x.local_commits_allowed and\n      x.attempted_action == \"selfremove_fresh\""
-    replace: "  pure def leavingFreshPermitted(x: LeavingInput): bool =\n    not(x.active_admin) and x.local_commits_allowed and\n      x.attempted_action == \"selfremove_fresh\""
+  - search: "      not(isAdminIn(cl.view.get(l), l)),\n      not(generatedHere(l)),"
+    replace: "      not(isAdminIn(cl.view.get(l), l)),"
+
+- mutant_id: MUT-DEP-LEAVING-02
+  target_model: protocol/member_departure.qnt
+  mutation: "A Leaving client sends application messages and other proposals."
+  expected_violating_property: P-DEP-LEAVING-01
+  expected_counterexample_class: "Application message sent by a member in the Leaving state"
+  must_be_killed: true
+  patches:
+  - search: "    active(l),\n    not(cl.leaving.contains(l)),\n    s' = {\n      g: g,"
+    replace: "    active(l),\n    s' = {\n      g: g,"
 
 - mutant_id: MUT-DEP-ADMIN-01
   target_model: protocol/member_departure.qnt
-  mutation: "Allow a blocked last-admin leave to perform an admin-policy update."
+  mutation: "A Leaving admin commits an ordinary admin-policy update, for example to designate another admin."
   expected_violating_property: P-DEP-ADMIN-01
-  expected_counterexample_class: "Last-active-admin leave is not blocked and permits an admin-policy update"
+  expected_counterexample_class: "A Commit by a Leaving member that is not its step-down"
   must_be_killed: true
   patches:
-  - search: "  pure def leavingAdminUpdatePossible(x: LeavingInput): bool =\n    x.active_admin and x.another_active_admin_remains"
-    replace: "  pure def leavingAdminUpdatePossible(x: LeavingInput): bool =\n    x.active_admin"
+  - search: "      canCommit(l),\n      not(cl.leaving.contains(l)),\n      isAdminIn(v, l),\n      upd.size() > 0,"
+    replace: "      canCommit(l),\n      isAdminIn(v, l),\n      upd.size() > 0,"
+
+- mutant_id: MUT-DEP-BLOCKED-01
+  target_model: protocol/member_departure.qnt
+  mutation: "A Leaving client sends the step-down while its account is the last active admin."
+  expected_violating_property: P-DEP-BLOCKED-01
+  expected_counterexample_class: "A Commit generated by a Leaving member whose canonical state makes its account the last active admin"
+  must_be_killed: true
+  patches:
+  - search: "      isAdminIn(v, l),\n      not(lastAdmin(l)),\n      submit(l, {"
+    replace: "      isAdminIn(v, l),\n      submit(l, {"
 
 - mutant_id: MUT-DEP-CANCEL-01
   target_model: protocol/member_departure.qnt
-  mutation: "Allow cancel without verifying the account is still the last active admin."
+  mutation: "A leave is cancelled without checking that the account is still the last active admin."
   expected_violating_property: P-DEP-CANCEL-01
-  expected_counterexample_class: "Cancel permitted although canonical state no longer makes the account the last active admin"
+  expected_counterexample_class: "Cancel of a leave that is not blocked"
   must_be_killed: true
   patches:
-  - search: "  pure def cancelAllowed(x: CancelInput): bool = x.blocked and cancelChecksPass(x)"
-    replace: "  pure def cancelAllowed(x: CancelInput): bool = x.blocked and x.lifecycle == Stable and x.convergence_settled"
-
-- mutant_id: MUT-DEP-COMMIT-01
-  target_model: protocol/member_departure.qnt
-  mutation: "Prepare a SelfRemove Commit even when the proposal was consumed before preparation."
-  expected_violating_property: P-DEP-COMMIT-SCHED-01
-  expected_counterexample_class: "Commit preparation proceeds for a SelfRemove already consumed by an accepted Commit"
-  must_be_killed: true
-  patches:
-  - search: "  pure def schedulePreparesCommit(x: ScheduleInput): bool =\n    scheduleShouldRun(x) and not(x.consumed_before_prepare)"
-    replace: "  pure def schedulePreparesCommit(x: ScheduleInput): bool =\n    scheduleShouldRun(x)"
-
-- mutant_id: MUT-DEP-JITTER-01
-  target_model: protocol/member_departure.qnt
-  mutation: "Include local scheduling jitter in branch scoring."
-  expected_violating_property: P-DEP-JITTER-01
-  expected_counterexample_class: "Scheduling jitter changes branch scoring"
-  must_be_killed: true
-  patches:
-  - search: "  pure def jitterScoring(x: JitterInput): int = x.base_score"
-    replace: "  pure def jitterScoring(x: JitterInput): int = x.base_score + x.jitter_ms"
+  - search: "    cl.leaving.contains(l),\n    lastAdmin(l),\n    cl.pending.get(l).size() == 0,"
+    replace: "    cl.leaving.contains(l),\n    cl.pending.get(l).size() == 0,"
 
 - mutant_id: MUT-DEP-PUBLISH-01
   target_model: protocol/member_departure.qnt
-  mutation: "Retain pending publish state after publish failure."
+  mutation: "A failed publish discards the retained SelfRemove proposals together with the pending state."
   expected_violating_property: P-DEP-PUBLISH-FAIL-01
-  expected_counterexample_class: "Failed publish leaves pending state applied"
+  expected_counterexample_class: "After a failed publish the SelfRemove the Commit referenced is no longer retained"
   must_be_killed: true
   patches:
-  - search: "  pure def publishPendingAfter(x: PublishInput): bool =\n    if (x.publish_succeeded) x.pending_present else false"
-    replace: "  pure def publishPendingAfter(x: PublishInput): bool =\n    x.pending_present"
+  - search: "    val kept = cl.retained.get(l)"
+    replace: "    val kept = cl.retained.get(l).filter(q => false)"
 
 - mutant_id: MUT-DEP-AUTH-01
   target_model: protocol/member_departure.qnt
-  mutation: "Allow committing retained SelfRemove proposals without complete resulting-state invariants."
+  mutation: "A receiver accepts a SelfRemove-only Commit whose committer is the leaving member."
   expected_violating_property: P-DEP-AUTH-COMMIT-01
-  expected_counterexample_class: "Retained SelfRemove commit permitted while complete state invariants do not hold"
+  expected_counterexample_class: "Accepted SelfRemove-only Commit committed by the sender of the SelfRemove"
   must_be_killed: true
   patches:
-  - search: "  pure def authorizeMayCommit(x: AuthorizeInput): bool =\n    x.remaining_member and x.account_authorized_parent and\n      not(x.sender_is_leaving_member_committing_own) and x.complete_state_invariants_hold"
-    replace: "  pure def authorizeMayCommit(x: AuthorizeInput): bool =\n    x.remaining_member and x.account_authorized_parent and\n      not(x.sender_is_leaving_member_committing_own)"
+  - search: "    c.refs.forall(r => r.sender != c.committer)\n  }"
+    replace: "    c.refs.forall(r => r.sender == r.target)\n  }"
 
 - mutant_id: MUT-DEP-RETAIN-01
   target_model: protocol/member_departure.qnt
-  mutation: "Retain only the first SelfRemove proposal instead of all distinct alternatives."
+  mutation: "A client keeps only the latest SelfRemove proposal of a leaving leaf."
   expected_violating_property: P-DEP-RETAIN-01
-  expected_counterexample_class: "Only one of multiple distinct valid SelfRemove proposals from the same leaf and epoch is retained"
+  expected_counterexample_class: "A distinct valid SelfRemove of the same leaf and source epoch is dropped when another arrives"
   must_be_killed: true
   patches:
-  - search: "  pure def retainedProposalsFor(x: RetainInput): List[Proposal] =\n    if (retainRequired(x)) distinctProposals(x.proposals) else List()"
-    replace: "  pure def retainedProposalsFor(x: RetainInput): List[Proposal] =\n    if (retainRequired(x)) List(x.proposals.nth(0)) else List()"
-
-- mutant_id: MUT-DEP-RELEASE-01
-  target_model: protocol/member_departure.qnt
-  mutation: "Permit release of retained alternatives without any allowed release ground."
-  expected_violating_property: P-DEP-RELEASE-01
-  expected_counterexample_class: "Retained alternatives released without an allowed release ground"
-  must_be_killed: true
-  patches:
-  - search: "  pure def releaseGrounds(x: ReleaseInput): bool =\n    x.one_accepted_selected_branch or x.source_epoch_outside_horizon_no_ref or x.ordinary_mls_release_rule"
-    replace: "  pure def releaseGrounds(x: ReleaseInput): bool =\n    true"
+  - search: "      cl: { ...cl, retained: cl.retained.set(l, cl.retained.get(l).union(Set(p))) },"
+    replace: "      cl: { ...cl, retained: cl.retained.set(l, cl.retained.get(l).filter(q => q.sender != p.sender).union(Set(p))) },"
 
 - mutant_id: MUT-DEP-SELECT-01
   target_model: protocol/member_departure.qnt
-  mutation: "Select the first eligible SelfRemove in local arrival order instead of the lowest digest."
+  mutation: "The committer picks the highest digest instead of the lowest."
   expected_violating_property: P-DEP-SELECT-01
-  expected_counterexample_class: "Local arrival order chooses the proposal instead of the lexicographically lowest self_remove_proposal_digest"
+  expected_counterexample_class: "Local SelfRemove-only Commit references a proposal that is not the lowest digest"
   must_be_killed: true
   patches:
-  - search: "    if (elig.length() == 0) -1 else elig.indices().fold(999999, (acc, j) => if (elig.nth(j).digest < acc) elig.nth(j).digest else acc)"
-    replace: "    if (elig.length() == 0) -1 else elig.nth(0).digest"
+  - search: "      cands.forall(q => p.digest <= q.digest),"
+    replace: "      cands.forall(q => p.digest >= q.digest),"
 
 - mutant_id: MUT-DEP-VALIDATE-01
   target_model: protocol/member_departure.qnt
-  mutation: "Accept a SelfRemove-only Commit whose referenced proposal sender is an active admin in its source epoch."
+  mutation: "A receiver does not check that a referenced SelfRemove sender is not an active admin."
   expected_violating_property: P-DEP-VALIDATE-01
-  expected_counterexample_class: "SelfRemove-only Commit accepted although a referenced proposal sender is an active admin in its authenticated source-epoch state"
+  expected_counterexample_class: "Accepted SelfRemove-only Commit references a SelfRemove of an active admin"
   must_be_killed: true
   patches:
-  - search: "  pure def validationValid(x: ValidateInput): bool =\n    x.selfremove_ref_count > 0 and not(x.other_proposal_type_present) and\n      x.targets_authenticated_sender and not(x.sender_active_admin_source_epoch) and"
-    replace: "  pure def validationValid(x: ValidateInput): bool =\n    x.selfremove_ref_count > 0 and not(x.other_proposal_type_present) and\n      x.targets_authenticated_sender and"
+  - search: "    c.refs.forall(r => not(isAdminIn(p, r.sender))),"
+    replace: "    c.refs.forall(r => r.src == p.sid),"
+
+- mutant_id: MUT-DEP-VALIDATE-02
+  target_model: protocol/member_departure.qnt
+  mutation: "A receiver accepts a SelfRemove-only Commit that also carries a proposal of another type."
+  expected_violating_property: P-DEP-VALIDATE-01
+  expected_counterexample_class: "Accepted SelfRemove-only Commit contains another proposal type"
+  must_be_killed: true
+  patches:
+  - search: "    c.refs.size() > 0,\n    not(c.other),"
+    replace: "    c.refs.size() > 0,"
 
 - mutant_id: MUT-DEP-DEVICE-01
   target_model: protocol/member_departure.qnt
-  mutation: "Allow removing another own-account leaf without the required account-devices group component."
+  mutation: "A receiver accepts a Remove from any member, admin or not, of any leaf."
   expected_violating_property: P-DEP-DEVICE-01
-  expected_counterexample_class: "Device removal permitted in a group that does not require marmot.group.account-devices.v1"
+  expected_counterexample_class: "Accepted Remove of another account's leaf committed by a member that is not an active admin"
   must_be_killed: true
   patches:
-  - search: "  pure def deviceRemovePermitted(x: DeviceInput): bool =\n    x.group_requires_account_devices and x.sender_current_leaf and"
-    replace: "  pure def deviceRemovePermitted(x: DeviceInput): bool =\n    x.sender_current_leaf and"
+  - search: "    isAdminIn(p, c.committer) or (ad and c.removes.forall(r => acct(r) == acct(c.committer))),"
+    replace: "    isAdminIn(p, c.committer) or c.removes.size() > 0,"
 
 - mutant_id: MUT-DEP-REALIZE-01
   target_model: protocol/member_departure.qnt
-  mutation: "Skip marking the local group copy removed during leaf-scoped removal realization."
+  mutation: "On restart the client does not check for an outstanding removal realization."
   expected_violating_property: P-DEP-REALIZE-01
-  expected_counterexample_class: "Required removal realization does not mark the local group copy removed"
+  expected_counterexample_class: "A running client's canonical state records its removal and the copy is not marked removed"
   must_be_killed: true
   patches:
-  - search: "  pure def realizeMarksCopy(x: RealizeInput): bool = realizePerforms(x)"
-    replace: "  pure def realizeMarksCopy(x: RealizeInput): bool = false"
+  - search: "      cl: if (owed) realize(k, l, cl.view.get(l)) else k,"
+    replace: "      cl: k,"
 
 - mutant_id: MUT-DEP-REMOVED-01
   target_model: protocol/member_departure.qnt
-  mutation: "Present the group as removed even without authenticated removal evidence."
+  mutation: "A client that receives undecryptable input marks its group copy removed."
   expected_violating_property: P-DEP-REMOVED-01
-  expected_counterexample_class: "Group presented as removed from the account or device with only undecryptable input and no authenticated removal evidence"
+  expected_counterexample_class: "Copy marked removed while its canonical state still contains its leaf"
   must_be_killed: true
   patches:
-  - search: "  pure def removedPresentRemoved(x: RemovedInput): bool = removedEvidencePresent(x)"
-    replace: "  pure def removedPresentRemoved(x: RemovedInput): bool = true"
+  - search: "      cl: { ...cl, repair: cl.repair.union(Set(l)) },"
+    replace: "      cl: { ...cl, repair: cl.repair.union(Set(l)), marked: cl.marked.union(Set(l)) },"
+
+- mutant_id: MUT-DEP-REMOVED-02
+  target_model: protocol/member_departure.qnt
+  mutation: "A removed group copy still sends application messages and proposals."
+  expected_violating_property: P-DEP-REMOVED-01
+  expected_counterexample_class: "Message generated by a leaf that its own canonical state does not contain"
+  must_be_killed: true
+  patches:
+  - search: "  action doSendOther(l: str, kind: str): bool = all {\n    active(l),"
+    replace: "  action doSendOther(l: str, kind: str): bool = all {\n    up(l),"
+
+- mutant_id: MUT-DEP-REENTRY-01
+  target_model: protocol/member_departure.qnt
+  mutation: "A receiver accepts an Add committed by a member that is not an active admin."
+  expected_violating_property: P-DEP-REENTRY-01
+  expected_counterexample_class: "A removed leaf is in the group again through an Add by a non-admin of another account"
+  must_be_killed: true
+  patches:
+  - search: "    isAdminIn(p, c.committer) or (ad and c.adds.forall(t => acct(t) == acct(c.committer)))"
+    replace: "    isAdminIn(p, c.committer) or c.adds.size() == 1"
+
+- mutant_id: MUT-DEP-REENTRY-02
+  target_model: protocol/member_departure.qnt
+  mutation: "A receiver does not check that the committer is a current member."
+  expected_violating_property: P-DEP-REENTRY-01
+  expected_counterexample_class: "A removed member adds its own leaf back"
+  must_be_killed: true
+  patches:
+  - search: "    c.parent == p.sid,\n    p.leaves.contains(c.committer),"
+    replace: "    c.parent == p.sid,"
 
 - mutant_id: MUT-CONV-POLICY-01
   target_model: protocol/convergence_policy.qnt
@@ -3241,174 +3141,174 @@ mutants:
   - search: "  pure def orderChoosesGroupStateRule(x: OrderEvidenceInput): bool = false"
     replace: "  pure def orderChoosesGroupStateRule(x: OrderEvidenceInput): bool =\n    x.used_to_choose_group_state"
 
-- mutant_id: MUT-NOSTR-KP-PUBLICATION-01
-  target_model: protocol/nostr_transport_delivery.qnt
-  mutation: "Publish private init_key material in a kind 30443 KeyPackage event."
-  expected_violating_property: P-NOSTR-KP-PUBLICATION-01
-  expected_counterexample_class: "Private init_key published."
-  must_be_killed: true
-  patches:
-  - search: "  pure def publicationValidRule(x: KeyPackagePublicationInput): bool =\n    x.content_is_base64_mls_key_package and x.authored_by_keypackage_owner_account and\n      x.signed_as_normal_nostr_event and not(x.private_init_key_published)"
-    replace: "  pure def publicationValidRule(x: KeyPackagePublicationInput): bool =\n    x.content_is_base64_mls_key_package and x.authored_by_keypackage_owner_account and\n      x.signed_as_normal_nostr_event"
 - mutant_id: MUT-NOSTR-KP-CLIENT-TAG-01
   target_model: protocol/nostr_transport_delivery.qnt
-  mutation: "Let the NIP-89 client tag affect KeyPackage validity, selection or group state."
+  mutation: "Inviter validation rejects a KeyPackage event whose client tag is outside the name bounds."
   expected_violating_property: P-NOSTR-KP-CLIENT-TAG-01
-  expected_counterexample_class: "Client tag affects validity/selection/state."
+  expected_counterexample_class: "Two events differing only in the client tag are classified differently."
   must_be_killed: true
   patches:
-  - search: "  pure def clientTagAffectsRule(x: KeyPackageClientTagInput): bool = false"
-    replace: "  pure def clientTagAffectsRule(x: KeyPackageClientTagInput): bool =\n    true"
-- mutant_id: MUT-NOSTR-KP-APP-COMPONENTS-01
-  target_model: protocol/nostr_transport_delivery.qnt
-  mutation: "Drop the requirement to validate decoded LeafNode support and proof data."
-  expected_violating_property: P-NOSTR-KP-APP-COMPONENTS-01
-  expected_counterexample_class: "LeafNode validation requirement dropped."
-  must_be_killed: true
-  patches:
-  - search: "  pure def leafnodeValidationRequiredRule(x: KeyPackageAppComponentsInput): bool = true"
-    replace: "  pure def leafnodeValidationRequiredRule(x: KeyPackageAppComponentsInput): bool =\n    false"
-- mutant_id: MUT-NOSTR-KP-SLOT-NEWEST-01
-  target_model: protocol/nostr_transport_delivery.qnt
-  mutation: "Keep any valid event in a slot regardless of created_at or id tie-break."
-  expected_violating_property: P-NOSTR-KP-SLOT-NEWEST-01
-  expected_counterexample_class: "Older or higher-id slot event kept."
-  must_be_killed: true
-  patches:
-  - search: "  pure def keptAsNewestRule(x: KeyPackageSlotNewestInput): bool =\n    x.same_slot_author_kind_d and x.valid_event and\n      (x.timestamp_relation_to_held == \"newer\" or\n        (x.timestamp_relation_to_held == \"equal\" and x.lower_event_id_on_equal_timestamp) or\n        x.timestamp_relation_to_held == \"no_held\")"
-    replace: "  pure def keptAsNewestRule(x: KeyPackageSlotNewestInput): bool =\n    x.same_slot_author_kind_d and x.valid_event"
+  - search: "    wrapAcceptable(Cands.get(id))"
+    replace: "    wrapAcceptable(Cands.get(id)) and Cands.get(id).client_tag != \"bad\""
 - mutant_id: MUT-NOSTR-KP-SLOT-ID-01
   target_model: protocol/nostr_transport_delivery.qnt
-  mutation: "Permit generating an unrelated second random d for an account."
+  mutation: "The device does not retain d_primary across a restart."
   expected_violating_property: P-NOSTR-KP-SLOT-ID-01
-  expected_counterexample_class: "Unrelated second random d accepted."
+  expected_counterexample_class: "A second random slot id is generated after a restart."
   must_be_killed: true
   patches:
-  - search: "  pure def slotIdCompliantRule(x: KeyPackageSlotIdInput): bool =\n    not(x.generates_unrelated_second_random_d) and\n      not(x.d_primary_derived_from_identity_material) and"
-    replace: "  pure def slotIdCompliantRule(x: KeyPackageSlotIdInput): bool =\n    not(x.d_primary_derived_from_identity_material) and"
+  - search: "  pure def deviceSlotAfterRestart(d: int): int =\n    d"
+    replace: "  pure def deviceSlotAfterRestart(d: int): int =\n    0"
 - mutant_id: MUT-NOSTR-KP-SLOT-DEDUP-01
   target_model: protocol/nostr_transport_delivery.qnt
-  mutation: "Do not treat an unrelated slot as a separate logical device."
+  mutation: "Treat the derived secondary slot as its own logical device."
   expected_violating_property: P-NOSTR-KP-SLOT-DEDUP-01
-  expected_counterexample_class: "Unrelated slot not treated as separate device."
+  expected_counterexample_class: "Primary-slot and secondary-slot KeyPackages of one device added in one Commit."
   must_be_killed: true
   patches:
-  - search: "  pure def unrelatedSlotSeparateRule(x: KeyPackageSlotDedupInput): bool =\n    x.publishes_into_unrelated_slot"
-    replace: "  pure def unrelatedSlotSeparateRule(x: KeyPackageSlotDedupInput): bool =\n    false"
-- mutant_id: MUT-NOSTR-KP-SLOT-ORDER-01
-  target_model: protocol/nostr_transport_delivery.qnt
-  mutation: "Order candidates without hex-decoding the i tag before comparison."
-  expected_violating_property: P-NOSTR-KP-SLOT-ORDER-01
-  expected_counterexample_class: "i tag compared before hex decoding."
-  must_be_killed: true
-  patches:
-  - search: "  pure def candidateAOrderedBeforeBRule(x: KeyPackageSlotOrderInput): bool =\n    x.i_tag_hex_decoded_before_comparison and\n      x.candidates_equivalent_after_foundation_ranking and x.selection_must_leave_some_out and\n      x.candidate_a_decoded_i_tag_lower and not(x.candidate_b_decoded_i_tag_lower)"
-    replace: "  pure def candidateAOrderedBeforeBRule(x: KeyPackageSlotOrderInput): bool =\n    x.candidates_equivalent_after_foundation_ranking and x.selection_must_leave_some_out and\n      x.candidate_a_decoded_i_tag_lower and not(x.candidate_b_decoded_i_tag_lower)"
-- mutant_id: MUT-NOSTR-WELCOME-MIXED-COMMIT-01
-  target_model: protocol/nostr_transport_delivery.qnt
-  mutation: "Downgrade a sibling 0x8014 delivery in a mixed Add Commit."
-  expected_violating_property: P-NOSTR-WELCOME-MIXED-COMMIT-01
-  expected_counterexample_class: "Sibling 0x8014 delivery downgraded."
-  must_be_killed: true
-  patches:
-  - search: "  pure def siblingDowngradeRule(x: WelcomeMixedCommitInput): bool = false"
-    replace: "  pure def siblingDowngradeRule(x: WelcomeMixedCommitInput): bool = true"
+  - search: "    if (Cands.get(id).slot == \"U\") \"unrelated\" else \"canonical\""
+    replace: "    Cands.get(id).slot"
 - mutant_id: MUT-NOSTR-WELCOME-DECODE-FAILURE-01
   target_model: protocol/nostr_transport_delivery.qnt
-  mutation: "Mutate candidate K state on a step 4 or step 6 decoding failure."
+  mutation: "Mark the target KeyPackage consumed when a delivery is rejected or refused."
   expected_violating_property: P-NOSTR-WELCOME-DECODE-FAILURE-01
-  expected_counterexample_class: "Candidate K not left untouched on failure."
+  expected_counterexample_class: "KeyPackage consumed with no well-formed delivery processed."
   must_be_killed: true
   patches:
-  - search: "  pure def candidateKeyUntouchedRule(x: WelcomeDecodeFailureInput): bool = true"
-    replace: "  pure def candidateKeyUntouchedRule(x: WelcomeDecodeFailureInput): bool =\n    not(decodeFailurePresentRule(x))"
+  - search: "  pure def consumedAfterRejectedDelivery(consumed: Set[int], m: Welcome): Set[int] =\n    consumed"
+    replace: "  pure def consumedAfterRejectedDelivery(consumed: Set[int], m: Welcome): Set[int] =\n    consumed.union(Set(m.kp))"
 - mutant_id: MUT-NOSTR-PUBLISH-FANOUT-01
   target_model: protocol/nostr_transport_delivery.qnt
-  mutation: "Let a first accepted acknowledgement permit skipping remaining permitted targets."
+  mutation: "End the fanout obligation as soon as any target has acknowledged."
   expected_violating_property: P-NOSTR-PUBLISH-FANOUT-01
-  expected_counterexample_class: "First ack permits skipping other targets."
+  expected_counterexample_class: "Fanout ended with a permitted snapshotted target never attempted."
   must_be_killed: true
   patches:
-  - search: "  pure def firstAckPermitsSkippingRule(x: PublishFanoutInput): bool = false"
-    replace: "  pure def firstAckPermitsSkippingRule(x: PublishFanoutInput): bool =\n    x.first_accepted_ack_received"
+  - search: "    expired or p.snapshot.forall(r => targetComplete(p, r))"
+    replace: "    expired or p.acked != Set() or p.snapshot.forall(r => targetComplete(p, r))"
+- mutant_id: MUT-NOSTR-PUBLISH-SNAPSHOT-01
+  target_model: protocol/nostr_transport_delivery.qnt
+  mutation: "A routing rotation prunes the recorded fanout snapshot to the new routing list."
+  expected_violating_property: P-NOSTR-PUBLISH-SNAPSHOT-01
+  expected_counterexample_class: "Recorded snapshot differs from the target list at signing time."
+  must_be_killed: true
+  patches:
+  - search: "  pure def afterRotation(p: Publisher, newRouting: Set[Relay]): Publisher =\n    p"
+    replace: "  pure def afterRotation(p: Publisher, newRouting: Set[Relay]): Publisher =\n    { ...p, snapshot: p.snapshot.intersect(newRouting) }"
+- mutant_id: MUT-NOSTR-PUBLISH-SAME-EVENT-01
+  target_model: protocol/nostr_transport_delivery.qnt
+  mutation: "Sign a fresh event on restart while the publish is unresolved."
+  expected_violating_property: P-NOSTR-PUBLISH-SAME-EVENT-01
+  expected_counterexample_class: "Recorded event differs from the event as first signed after a restart."
+  must_be_killed: true
+  patches:
+  - search: "    { ...p, acked: Set(), failed: Set() }"
+    replace: "    { ...p, acked: Set(), failed: Set(),\n      event_id: if (p.lifecycle == \"PendingPublish\") p.event_id + 1 else p.event_id }"
+- mutant_id: MUT-NOSTR-PUBLISH-LIFECYCLE-01
+  target_model: protocol/nostr_transport_delivery.qnt
+  mutation: "A rejecting OK from a target returns the group to PendingPublish."
+  expected_violating_property: P-NOSTR-PUBLISH-LIFECYCLE-01
+  expected_counterexample_class: "Lifecycle back in PendingPublish after canonical apply."
+  must_be_killed: true
+  patches:
+  - search: "    { ...p, failed: p.failed.union(Set(r)) }"
+    replace: "    { ...p, failed: p.failed.union(Set(r)), lifecycle: \"PendingPublish\" }"
+- mutant_id: MUT-NOSTR-PUBLISH-ACK-01
+  target_model: protocol/nostr_transport_delivery.qnt
+  mutation: "Do not compare the event in a relay response with the signed event."
+  expected_violating_property: P-NOSTR-PUBLISH-ACK-01
+  expected_counterexample_class: "Publish lifecycle satisfied by a response about another event."
+  must_be_killed: true
+  patches:
+  - search: "    m.ev == p.event_id and (m.kind == \"ok_accept\" or m.kind == \"req_hit\")"
+    replace: "    m.kind == \"ok_accept\" or m.kind == \"req_hit\""
+- mutant_id: MUT-NOSTR-PUBLISH-ABANDON-01
+  target_model: protocol/nostr_transport_delivery.qnt
+  mutation: "Treat targets that answered with a rejecting OK as never sent when abandoning."
+  expected_violating_property: P-NOSTR-PUBLISH-ABANDON-01
+  expected_counterexample_class: "Obligation abandoned although a relay received the event."
+  must_be_killed: true
+  patches:
+  - search: "    p.lifecycle == \"PendingPublish\" and p.attempted == Set()"
+    replace: "    p.lifecycle == \"PendingPublish\" and p.attempted.exclude(p.failed) == Set()"
 - mutant_id: MUT-NOSTR-REQ-ACK-01
   target_model: protocol/nostr_transport_delivery.qnt
-  mutation: "Treat REQ-without-event as evidence that publication failed."
+  mutation: "Treat a REQ that ends without the event as evidence that publication failed."
   expected_violating_property: P-NOSTR-REQ-ACK-01
-  expected_counterexample_class: "REQ-without-event treated as publication failure evidence."
+  expected_counterexample_class: "Target reported failed with no rejecting OK processed."
   must_be_killed: true
   patches:
-  - search: "  pure def treatedAsEvidenceFailedRule(x: ReqAckInput): bool = false"
-    replace: "  pure def treatedAsEvidenceFailedRule(x: ReqAckInput): bool =\n    x.reply_kind == \"req_without_event\""
+  - search: "    m.ev == p.event_id and m.kind == \"ok_reject\""
+    replace: "    m.ev == p.event_id and (m.kind == \"ok_reject\" or m.kind == \"req_miss\")"
 - mutant_id: MUT-NOSTR-SELECT-0X8014-01
   target_model: protocol/nostr_transport_delivery.qnt
-  mutation: "Allow legacy kind 444 delivery for a valid 0x8014 KeyPackage."
+  mutation: "Pick one Welcome kind for the whole Commit: kind 442 only when every added KeyPackage carries 0x8014."
   expected_violating_property: P-NOSTR-SELECT-0X8014-01
-  expected_counterexample_class: "Valid 0x8014 not delivered as kind 442."
+  expected_counterexample_class: "A 0x8014 KeyPackage added next to a non-0x8014 sibling is delivered as kind 444."
   must_be_killed: true
   patches:
-  - search: "  pure def kind442RequiredRule(x: Select0x8014Input): bool =\n    x.valid_0x8014_entry_present_in_extensions"
-    replace: "  pure def kind442RequiredRule(x: Select0x8014Input): bool =\n    false"
+  - search: "    if (Cands.get(c).wrap == \"valid\") 442 else 444"
+    replace: "    if (sel.forall(x => Cands.get(x).wrap == \"valid\")) 442 else 444"
 - mutant_id: MUT-NOSTR-SELECT-FAILCLOSED-01
   target_model: protocol/nostr_transport_delivery.qnt
-  mutation: "Silently fall back to legacy kind 444 on malformed or unsupported 0x8014."
+  mutation: "Treat a LeafNode that lists 0x8014 without the extension entry as a plain non-0x8014 KeyPackage."
   expected_violating_property: P-NOSTR-SELECT-FAILCLOSED-01
-  expected_counterexample_class: "Silent fallback permitted."
+  expected_counterexample_class: "Invalid 0x8014 candidate added to the Commit."
   must_be_killed: true
   patches:
-  - search: "  pure def silentFallbackPermittedRule(x: SelectFailclosedInput): bool = false"
-    replace: "  pure def silentFallbackPermittedRule(x: SelectFailclosedInput): bool = true"
+  - search: "    c.wrap == \"valid\" or c.wrap == \"absent\""
+    replace: "    c.wrap == \"valid\" or c.wrap == \"absent\" or c.wrap == \"leaf_only\""
 - mutant_id: MUT-NOSTR-SELECT-NEWER-0X8014-01
   target_model: protocol/nostr_transport_delivery.qnt
-  mutation: "Permit selecting an older pre-0x8014 candidate despite a newer 0x8014 one."
+  mutation: "Drop the check for a newer observed 0x8014 candidate in the same slot."
   expected_violating_property: P-NOSTR-SELECT-NEWER-0X8014-01
-  expected_counterexample_class: "Older pre-0x8014 candidate selected."
+  expected_counterexample_class: "Older pre-0x8014 candidate selected although a newer 0x8014 one was observed."
   must_be_killed: true
   patches:
-  - search: "  pure def olderSelectionPermittedRule(x: SelectNewer0x8014Input): bool =\n    not(olderSelectionForbiddenRule(x))"
-    replace: "  pure def olderSelectionPermittedRule(x: SelectNewer0x8014Input): bool =\n    true"
+  - search: "    Cands.get(id).wrap == \"absent\" and held.exists(n => and {"
+    replace: "    false and held.exists(n => and {"
 - mutant_id: MUT-NOSTR-SELECT-TRANSITIONAL-01
   target_model: protocol/nostr_transport_delivery.qnt
-  mutation: "Permit downgrading sibling 0x8014 deliveries under transitional policy."
+  mutation: "Strict inviter policy requires only some added KeyPackage to carry 0x8014."
   expected_violating_property: P-NOSTR-SELECT-TRANSITIONAL-01
-  expected_counterexample_class: "Sibling 0x8014 downgrade permitted."
+  expected_counterexample_class: "Strict inviter adds a non-0x8014 KeyPackage."
   must_be_killed: true
   patches:
-  - search: "  pure def siblingDowngradePermittedRule(x: SelectTransitionalInput): bool = false"
-    replace: "  pure def siblingDowngradePermittedRule(x: SelectTransitionalInput): bool =\n    true"
+  - search: "    strict implies sel.forall(c => Cands.get(c).wrap == \"valid\")"
+    replace: "    strict implies sel.exists(c => Cands.get(c).wrap == \"valid\")"
 - mutant_id: MUT-NOSTR-SELECT-RECEIVER-POLICY-01
   target_model: protocol/nostr_transport_delivery.qnt
-  mutation: "Reject kinds 452..456 device-pairing gift wraps."
+  mutation: "A default-policy receiver refuses legacy kind 444 for a KeyPackage that carries 0x8014."
   expected_violating_property: P-NOSTR-SELECT-RECEIVER-POLICY-01
-  expected_counterexample_class: "Pairing gift wrap rejected."
+  expected_counterexample_class: "Well-formed legacy Welcome refused under the default receiver policy."
   must_be_killed: true
   patches:
-  - search: "  pure def pairingAcceptedRule(x: SelectReceiverPolicyInput): bool = true"
-    replace: "  pure def pairingAcceptedRule(x: SelectReceiverPolicyInput): bool = false"
+  - search: "    strict and m.kind == 444"
+    replace: "    m.kind == 444 and (strict or Cands.get(m.kp).wrap == \"valid\")"
 - mutant_id: MUT-NOSTR-SLOT-DELETION-01
   target_model: protocol/nostr_transport_delivery.qnt
-  mutation: "Select a candidate covered by a held kind 5 deletion request."
+  mutation: "Deletion coverage uses a strict created_at comparison."
   expected_violating_property: P-NOSTR-SLOT-DELETION-01
-  expected_counterexample_class: "Covered candidate selected."
+  expected_counterexample_class: "Candidate dated exactly at the request's created_at selected."
   must_be_killed: true
   patches:
-  - search: "  pure def candidateSelectionPermittedRule(x: SlotDeletionInput): bool =\n    not(coveredByHeldRequestRule(x))"
-    replace: "  pure def candidateSelectionPermittedRule(x: SlotDeletionInput): bool =\n    true"
+  - search: "      Cands.get(id).created_at <= DELETION_CREATED_AT"
+    replace: "      Cands.get(id).created_at < DELETION_CREATED_AT"
 - mutant_id: MUT-NOSTR-SUBSCRIPTION-01
   target_model: protocol/nostr_transport_delivery.qnt
-  mutation: "Let the kind 445 #h filter replace signed-event and exact h-tag validation."
+  mutation: "The subscriber trusts the relay-side #h filter and skips the exact h tag check."
   expected_violating_property: P-NOSTR-SUBSCRIPTION-01
-  expected_counterexample_class: "Filter replaces receiver validation."
+  expected_counterexample_class: "Validly signed event of another group accepted."
   must_be_killed: true
   patches:
-  - search: "  pure def filterReplacesValidationRule(x: SubscriptionInput): bool = false"
-    replace: "  pure def filterReplacesValidationRule(x: SubscriptionInput): bool =\n    x.filter_replaces_signed_event_and_exact_h_validation"
+  - search: "    e.sig_ok and e.h == GROUP_H"
+    replace: "    e.sig_ok"
 - mutant_id: MUT-NOSTR-WIRE-SIZE-TREE-SOURCE-01
   target_model: protocol/nostr_transport_delivery.qnt
-  mutation: "Treat every 64 KiB inline/external tree-source choice as compliant."
+  mutation: "Allow the external ratchet tree when some, not every, added KeyPackage advertises 0xf2e1."
   expected_violating_property: P-NOSTR-WIRE-SIZE-TREE-SOURCE-01
-  expected_counterexample_class: "Non-compliant tree-source choice accepted."
+  expected_counterexample_class: "External ratchet tree used although an added KeyPackage lacks 0xf2e1."
   must_be_killed: true
   patches:
-  - search: "  pure def treeSourceCompliantRule(x: WireSizeTreeSourceInput): bool =\n    if (mustStayInlineRule(x)) x.stays_inline\n    else if (externalTreeShouldRule(x)) x.external_ratchet_tree_used\n    else true"
-    replace: "  pure def treeSourceCompliantRule(x: WireSizeTreeSourceInput): bool =\n    true"
+  - search: "    ext implies sel.forall(c => Cands.get(c).rtref)"
+    replace: "    ext implies sel.exists(c => Cands.get(c).rtref)"

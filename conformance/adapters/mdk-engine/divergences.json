@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "note": "Hand-written analysis of every case where MDK (a6431708cad3) disagrees with the corpus expectation. Read by conformance/adapters/run_mdk_engine_adapter.py; a divergence without an entry here, or an entry whose case no longer diverges, fails the runner. Classifications: oracle_or_corpus_wrong | mdk_wrong | spec_ambiguous.",
+  "divergences": {
+    "obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L390-L390_2-3": {
+      "classification": "mdk_wrong",
+      "analysis": "Input: a received kind-1059 gift wrap whose tags are [[\"p\", <64 lowercase hex>], [\"x\", \"y\"]]. Upstream requires kind 1059 tags to be exactly [[\"p\", <lowercase hex recipient>]] with no other tags. MDK's receive path only counts p tags (NostrTransportEvent::single_tag_value) and hex-decodes the value; it never checks that no other tag is present, so it accepts the event and turns it into a Welcome envelope. The account gift-wrap peel path does the same (ensure_welcome_routing_matches and open_account_gift_wrap call single_tag_value(\"p\") and decode_hex_exact, with no other-tag check). The oracle's reading (reject) follows the text; MDK is more permissive than the MUST. Impact: low (the extra tag is ignored, not acted on), but it is a wire-validation gap.",
+      "citations": [
+        "spec-source/transports/nostr.md L390 (kind 1059.tags MUST be [[\"p\", <lowercase_hex_recipient_account_pubkey>]] with no other tags)",
+        "spec-source/transports/nostr.md L73 (kind 1059 p: exactly one tag, exactly one value, lowercase hex)",
+        "../mdk crates/transport-nostr-peeler/src/event.rs L77-L80 (to_transport_message, kind 1059 branch) and L246-L262 (single_tag_value)",
+        "../mdk crates/transport-nostr-peeler/src/inbox_sealer.rs L376-L381 and L1186-L1193 (gift-wrap peel: p tag only)"
+      ]
+    },
+    "obligation-transports_nostr_md-envelope-format-kind-442-and-marmotpqwelcomev1-L390-L390_2-4": {
+      "classification": "mdk_wrong",
+      "analysis": "Input: a received kind-1059 gift wrap whose single p tag value is 64 UPPERCASE hex characters. Upstream requires the p value to be lowercase hex. MDK decodes it with decode_hex_exact -> hex::decode, which accepts either case, so the event is accepted and routed to the recipient whose bytes equal the decoded value. The kind-445 h tag path in the same file does check lowercase explicitly (kind_445_transport_group_id), so this is an inconsistency inside MDK rather than a deliberate reading. The oracle's reading (reject) follows the text.",
+      "citations": [
+        "spec-source/transports/nostr.md L390 and L73 (lowercase hex recipient)",
+        "../mdk crates/transport-nostr-peeler/src/event.rs L79 and L353-L370 (decode_hex/decode_hex_exact use hex::decode, case-insensitive)",
+        "../mdk crates/transport-nostr-peeler/src/event.rs kind_445_transport_group_id (h tag: explicit lowercase check, for contrast)"
+      ]
+    },
+    "obligation-transports_nostr_md-relay-url-profile-L52-L52_4-1": {
+      "classification": "spec_ambiguous",
+      "analysis": "Input: relay URL \"wss:///path\". The relay URL profile says the URL MUST be absolute and the host MUST be present, but does not name the URL grammar. Under RFC 3986 (the oracle uses Python urlsplit) the authority is empty, so there is no host and the value is rejected. MDK parses with the Rust url crate, which implements the WHATWG URL Standard: for a special scheme (ws/wss) the parser ignores the extra slashes and takes \"path\" as the host, so validate_nostr_relay_url accepts it. Marmot names WHATWG as normative for other URL fields (group avatar URL, encrypted-media endpoints) but not for relay URLs, and the profile also says receivers compare relay URL byte strings exactly after validation, so the two readings lead to different accepted byte strings. Which grammar governs relay URLs should be settled upstream; until then neither side is clearly wrong. Note that the corpus's analogous endpoint-URL case \"https:///path\" matches, because the encrypted-media-v2 decoder additionally requires the stored bytes to equal the WHATWG serialization (\"https://path/\"), which relay URLs do not require.",
+      "citations": [
+        "spec-source/transports/nostr.md L44-L57 (Relay URL profile: absolute, wss/ws, host present; byte-exact comparison after validation)",
+        "spec-source/app-components/group-avatar-url-v1.md L60-L72 and spec-source/app-components/group-encrypted-media-v2.md L85 (WHATWG named for those URL fields only)",
+        "../mdk crates/traits/src/app_components/routing.rs L118-L141 (validate_nostr_relay_url uses url::Url::parse, WHATWG)",
+        "oracle/spec-ref/reference.py _ob_relay_url_valid (urllib.parse.urlsplit, RFC 3986 style)"
+      ]
+    }
+  }
+}

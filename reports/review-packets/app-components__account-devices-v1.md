@@ -8,7 +8,7 @@ Review status: **UNREVIEWED**. No mapping in this packet is marked
 not yet been made. This packet is generated from the registries and does
 not itself constitute sign-off.
 
-Obligation summary: total 28; out-of-scope: 2, verified: 26.
+Obligation summary: total 29; out-of-scope: 2, uncovered: 1, verified: 26.
 
 ## Obligations
 
@@ -29,6 +29,7 @@ Obligation summary: total 28; out-of-scope: 2, verified: 26.
 | `app-components/account-devices-v1.md#data@L38-L39/3` | DECLARATIVE | - GroupContext and LeafNode: a Commit whose resulting state requires `0x800d` is invalid if that state carries an entry with id `0x800d` in its GroupContext or in any member LeafNode. (`app-components/account-devices-v1.md` L38-L39) | verified | P-AD-DATA-01 |  |
 | `app-components/account-devices-v1.md#data@L42-L44/4` | DECLARATIVE | - GroupInfo: a joiner rejects a Welcome whose GroupInfo carries an entry with id `0x800d` when the resulting state requires `0x800d`, as part of validating required components ([../protocol-core/joining.md](../protocol-core/joining.md), receiving flow, step 7). (`app-components/account-devices-v1.md` L42-L44) | verified | P-AD-DATA-01 |  |
 | `app-components/account-devices-v1.md#data@L46-L47/5` | DECLARATIVE | - AppDataUpdate: a Commit whose candidate parent state requires `0x800d` is invalid if it contains an AppDataUpdate targeting `0x800d`. (`app-components/account-devices-v1.md` L46-L47) | verified | P-AD-DATA-01 |  |
+| `app-components/account-devices-v1.md#leaf-limit@L121-L121/2` | STRUCTURAL | \| `max_leaves_per_account` \| `20`  \| (`app-components/account-devices-v1.md` L121-L121) | uncovered |  |  |
 | `app-components/account-devices-v1.md#leaf-limit@L125-L127/1` | DECLARATIVE | A Commit whose resulting state breaks it is invalid and creates no candidate edge ([../protocol-core/convergence.md](../protocol-core/convergence.md), "Candidate branches"). (`app-components/account-devices-v1.md` L125-L127) | verified | P-AD-LEAF-LIMIT-01 |  |
 | `app-components/account-devices-v1.md#migration@L235-L236/1` | DECLARATIVE | Groups that do not require it remain valid, and in them adding or removing a leaf of one's own account follows the ordinary admin rules. (`app-components/account-devices-v1.md` L235-L236) | verified | P-AD-MIGRATION-01 |  |
 | `app-components/account-devices-v1.md#removal@L208-L208/1` | MUST | Once a group requires this component, it MUST keep requiring it for the rest of the group's lifetime. (`app-components/account-devices-v1.md` L208-L208) | verified | P-AD-REMOVAL-01 |  |

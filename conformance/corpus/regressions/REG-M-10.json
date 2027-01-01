@@ -24,6 +24,7 @@
   "source_finding": "M-10",
   "specification_obligations": [
     "protocol-core/convergence.md#convergence-policy@L52-L53/3",
+    "protocol-core/convergence.md#convergence-policy@L68-L68/25",
     "protocol-core/retained-history.md#app-payload-retention@L79-L79/1"
   ],
   "trace_or_test_path": "conformance/corpus/regressions/traces/REG-M-10.before.json"

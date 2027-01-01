@@ -8,7 +8,7 @@ Review status: **UNREVIEWED**. No mapping in this packet is marked
 not yet been made. This packet is generated from the registries and does
 not itself constitute sign-off.
 
-Obligation summary: total 35; out-of-scope: 1, tested: 4, verified: 30.
+Obligation summary: total 35; tested: 4, uncovered: 1, verified: 30.
 
 ## Obligations
 
@@ -36,7 +36,7 @@ Obligation summary: total 35; out-of-scope: 1, tested: 4, verified: 30.
 | `app-components/account-identity-proof-v2.md#placement-cases@L159-L160/5` | DECLARATIVE | Repeat with an invalid v2 proof on that leaf and reject the tree both times. (`app-components/account-identity-proof-v2.md` L159-L160) | verified | P-AIP-CREATOR-LEAF-01 |  |
 | `app-components/account-identity-proof-v2.md#placement-cases@L161-L161/6` | DECLARATIVE | - Reject a Welcome with `0x8009` data in GroupInfo even when every leaf has a valid proof. (`app-components/account-identity-proof-v2.md` L161-L161) | verified | P-AIP-ORIGIN-01 |  |
 | `app-components/account-identity-proof-v2.md#production-and-reuse@L77-L78/1` | MUST | `proof.signer_pubkey` MUST be the same 32-byte Nostr account public key carried as the LeafNode `BasicCredential.identity`. (`app-components/account-identity-proof-v2.md` L77-L78) | verified | P-AIP-BINDING-01 |  |
-| `app-components/account-identity-proof-v2.md#production-and-reuse@L80-L80/2` | MUST | A producer MUST set `proof.created_at` to its local current Unix time when requesting the account signature. (`app-components/account-identity-proof-v2.md` L80-L80) | out-of-scope (Local clock behavior at proof production; not a protocol-state invariant.) |  |  |
+| `app-components/account-identity-proof-v2.md#production-and-reuse@L80-L80/2` | MUST | A producer MUST set `proof.created_at` to its local current Unix time when requesting the account signature. (`app-components/account-identity-proof-v2.md` L80-L80) | uncovered |  |  |
 | `app-components/account-identity-proof-v2.md#production-and-reuse@L84-L84/3` | MAY | The same proof MAY be reused only while all signed inputs remain byte-for-byte identical. (`app-components/account-identity-proof-v2.md` L84-L84) | verified | P-AIP-BINDING-01 |  |
 | `app-components/account-identity-proof-v2.md#production-and-reuse@L85-L87/4` | MAY | A multi-ciphersuite client MAY retain and reuse independent proofs concurrently across different `(account, ciphersuite, mls_signature_key)` bindings. (`app-components/account-identity-proof-v2.md` L85-L87) | verified | P-AIP-BINDING-01 |  |
 | `app-components/account-identity-proof-v2.md#registry@L20-L20/1` | MUST | Producers MUST originate proof data only in the LeafNode. (`app-components/account-identity-proof-v2.md` L20-L20) | verified | P-AIP-ORIGIN-01 |  |

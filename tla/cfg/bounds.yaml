@@ -28,7 +28,7 @@ models:
     bounds:
       max_samples: 2000
       max_steps: 20
-    timeout_ms: 120000
+    timeout_ms: 900000
     property_ids:
     - P-PUB-BEFORE-APPLY-01
     - P-PUB-ACK-01
@@ -50,33 +50,45 @@ models:
     generated_tla: tla/generated/welcome.tla
     checker: quint-bounded-simulation
     constants:
-      MaxEntries: 2
+      MaxDeliveries: 4
+      MaxCommits: 2
+      MaxCrashes: 1
+      LocalKps: 2
+      GroupIds: 2
     bounds:
       max_samples: 2000
       max_steps: 20
-    timeout_ms: 120000
+    timeout_ms: 900000
     property_ids:
     - P-JOIN-PUBLISH-01
     - P-JOIN-SOURCE-CHOICE-01
-    - P-JOIN-SOURCE-REJECT-01
     - P-JOIN-DELIVERIES-01
     - P-JOIN-CONTENT-01
+    - P-JOIN-RECV-ADDRESS-01
+    - P-JOIN-RECV-NOFETCH-01
     - P-JOIN-WRONGDEVICE-01
-    - P-JOIN-ENVELOPE-01
+    - P-JOIN-SOURCE-REJECT-01
+    - P-JOIN-TREE-UNAVAILABLE-01
+    - P-JOIN-REFFAIL-01
+    - P-JOIN-RECV-PROOFS-01
+    - P-JOIN-AUTHENTICATE-01
+    - P-JOIN-RECV-STATE-01
     - P-JOIN-AUTHOR-01
     - P-JOIN-RETAINEDID-01
+    - P-JOIN-REJECT-01
+    - P-JOIN-ENVELOPE-01
     - P-JOIN-ATOMIC-01
     - P-JOIN-ROLLBACK-01
-    - P-JOIN-REFFAIL-01
-    - P-JOIN-AUTHENTICATE-01
-    - P-JOIN-UNVERIFIED-01
-    - P-JOIN-RETRY-01
     - P-JOIN-REFUSAL-01
-    - P-JOIN-REJECT-01
-    abstraction_soundness_note: Finite symbolic event-template slice for Welcome publish ordering,
-      ratchet-tree source/delivery, receiving-flow authorization/retained-id/atomicity/rollback,
-      author trust and failure isolation across 14 random action branches; MLS cryptographic
-      processing, ratchet trees and transport bindings are abstracted.
+    - P-JOIN-RECV-STORE-01
+    - P-JOIN-RECV-INITKEY-01
+    abstraction_soundness_note: State machine of one joiner device (two local KeyPackages, two
+      group ids), one conforming inviter (two Commits) and an adversary that injects and re-wraps
+      deliveries, at most 4 deliveries and 1 crash. The receiving flow runs as ordered steps with
+      a grow-only network, so deliveries can be withheld, reordered, duplicated and replayed.
+      Cryptography is symbolic (a Welcome carries the verdict of each MLS and Marmot check);
+      ReInit, device-pairing and pin checks are single flags; clocks are nondeterministic choice;
+      receiving-flow steps 13-14 are not modelled.
   lifecycle:
     slice: M2
     model: protocol/lifecycle.qnt
@@ -87,7 +99,7 @@ models:
     bounds:
       max_samples: 2000
       max_steps: 20
-    timeout_ms: 120000
+    timeout_ms: 900000
     property_ids:
     - P-LIFE-RECOVER-01
     - P-LIFE-SUPPRESS-01
@@ -102,10 +114,14 @@ models:
     checker: quint-bounded-simulation
     constants:
       MaxRewind: 5
+      AppPayloadPastEpochLimit: 5
+      MaxId: 3
+      InitTip: 6
+      InitAnchor: 3
     bounds:
       max_samples: 2000
       max_steps: 20
-    timeout_ms: 120000
+    timeout_ms: 1800000
     property_ids:
     - P-INB-AUTH-01
     - P-INB-DEFER-01
@@ -118,10 +134,13 @@ models:
     - P-INB-RESOURCE-01
     - P-INB-INVALIDATION-01
     - P-INB-LIVE-01
-    abstraction_soundness_note: Finite arrival-order and commit-category slice plus event-template slice for inbound
-      outcomes/categories, message identity and deduplication, malformed/unsupported fail-closed admission,
-      transport-deferred retry and labels, resource refusal, superseded-commit invalidation and live dispositions;
-      sources and parents drawn from bounded finite commits, MLS bytes and transport bindings abstracted.
+    - P-INB-PAYLOAD-01
+    - P-INB-MISSING-ANCHOR-01
+    abstraction_soundness_note: State machine for one receiving client over at most 3 message ids (Commits and
+      application messages) with nondeterministic delivery order, redelivery through two transport sources, withheld
+      objects, parent arrival, tip advances elsewhere, retained-state loss and at most one branch selection; retained
+      anchor 3, initial tip 6, one retained undecryptable transport object. Signature, authorization, decryption branch
+      and transport key epoch are per-message facts; branch scoring is left to protocol/convergence.qnt.
   convergence:
     slice: M2
     model: protocol/convergence.qnt
@@ -134,7 +153,7 @@ models:
     bounds:
       max_samples: 2000
       max_steps: 20
-    timeout_ms: 180000
+    timeout_ms: 900000
     property_ids:
     - P-CONV-AGREE-01
     - P-CONV-CLOCK-01
@@ -159,7 +178,7 @@ models:
     bounds:
       max_samples: 2000
       max_steps: 20
-    timeout_ms: 120000
+    timeout_ms: 900000
     property_ids:
     - P-RET-ANCHOR-01
     - P-RET-APPWIN-01
@@ -186,7 +205,7 @@ models:
     bounds:
       max_samples: 2000
       max_steps: 20
-    timeout_ms: 120000
+    timeout_ms: 900000
     property_ids:
     - P-CONV-WITNESS-01
     - P-WIT-DISTINCT-01
@@ -226,46 +245,36 @@ models:
     constants:
       classical: 1
       pq: 32
+      Devices: 3
+      Groups: 2
+      MaxKp: 5
+      MaxCommits: 3
+      SelectLimit: 2
+      MaxLifetime: 7261200
+      PublishTarget: 2595600
+      FreshWindow: 2592000
+      ReplacementGrace: 86400
     bounds:
       max_samples: 2000
       max_steps: 20
-    timeout_ms: 120000
+    timeout_ms: 900000
     property_ids:
-    - P-KP-PROOF-01
-    - P-KP-ADVERTISE-01
-    - P-KP-CAPCHANGE-01
-    - P-KP-CAPRETAIN-01
-    - P-KP-LASTRESORT-01
-    - P-KP-MULTIDEVICE-01
     - P-KP-SLOTS-01
     - P-KP-SLOT-OWNER-01
     - P-KP-LIFETIME-01
-    - P-KP-REFRESH-01
-    - P-KP-SUPERSEDED-01
     - P-KP-INITKEY-NONLR-01
     - P-KP-INITKEY-LR-01
     - P-KP-BOUNDS-01
     - P-KP-SIGNEDOUT-KEY-01
-    - P-KP-EARLY-DELETE-01
     - P-KP-WELCOME-FAIL-01
-    - P-KP-WELCOME-REPLACE-01
-    - P-KP-MONITOR-01
-    - P-KP-DELETE-AHEAD-01
-    - P-KP-EMPTY-SLOT-01
-    - P-KP-REPUBLISH-SECONDARY-01
-    - P-KP-SIGNOUT-SLOTS-01
-    - P-KP-STOP-SUITE-01
     - P-KP-SELECT-DEVICE-01
     - P-KP-SELECT-VALIDATE-01
     - P-KP-ADD-RECEIVER-01
-    - P-KP-REQ-01
     - P-KP-COMPAT-01
     - P-KP-VALIDITY-01
-    - P-KP-SELECT-ALL-01
     - P-KP-SELECT-LIMIT-01
     - P-KP-SELECT-FALLBACK-01
-    - P-KP-REJECT-01
-    abstraction_soundness_note: Finite symbolic KeyPackage event and candidate-selection slice over two ciphersuites, six scenario templates (including duplicate logical device and 21-candidate limit pools), finite lifecycle input templates and 18 random action branches; cryptographic proofs, encodings and transport bindings are abstracted.
+    abstraction_soundness_note: State machine of one invitee account with three devices, two ciphersuites, two groups, at most five publications and three Commits. Devices publish, replace, crash, restart, sign out and process Welcomes; an adversary holding the account key publishes, republishes and deletes; a fetch is any subset of everything ever published, which covers relay replay, withholding and reordering; Welcomes can arrive late, twice or never. KeyPackage bytes, proofs and signatures are opaque booleans, slot ids are small integers, the 20-device selection limit is scaled to SelectLimit 2 (the literal 20 is not checked), and founding-time ciphersuite choice is a free choice of the creator.
   authz:
     slice: M3
     model: protocol/authz.qnt
@@ -277,7 +286,7 @@ models:
     bounds:
       max_samples: 2000
       max_steps: 20
-    timeout_ms: 120000
+    timeout_ms: 900000
     property_ids:
     - P-AUTHZ-AUTH-01
     - P-AUTHZ-COUPLE-01
@@ -300,7 +309,7 @@ models:
     bounds:
       max_samples: 2000
       max_steps: 20
-    timeout_ms: 120000
+    timeout_ms: 900000
     property_ids:
     - P-COMP-ACT-01
     - P-COMP-DET-01
@@ -318,7 +327,7 @@ models:
     bounds:
       max_samples: 2000
       max_steps: 20
-    timeout_ms: 120000
+    timeout_ms: 900000
     draft: true
     property_ids:
     - P-REINIT-ATOMIC-01
@@ -335,7 +344,7 @@ models:
     bounds:
       max_samples: 2000
       max_steps: 20
-    timeout_ms: 120000
+    timeout_ms: 900000
     property_ids:
     - P-PAY-CANON-01
     - P-PAY-STRUCT-01
@@ -351,7 +360,7 @@ models:
     bounds:
       max_samples: 2000
       max_steps: 20
-    timeout_ms: 120000
+    timeout_ms: 900000
     property_ids:
     - P-AGENT-KEY-01
     - P-AGENT-SETTING-01
@@ -370,7 +379,7 @@ models:
     bounds:
       max_samples: 2000
       max_steps: 20
-    timeout_ms: 120000
+    timeout_ms: 900000
     property_ids:
     - P-GS-ABANDON-01
     - P-GS-CANON-01
@@ -398,7 +407,7 @@ models:
     bounds:
       max_samples: 2000
       max_steps: 20
-    timeout_ms: 120000
+    timeout_ms: 900000
     property_ids:
     - P-SETUP-ADMIN-01
     - P-SETUP-AUTHSTATE-01
@@ -422,7 +431,7 @@ models:
     bounds:
       max_samples: 2000
       max_steps: 20
-    timeout_ms: 120000
+    timeout_ms: 900000
     property_ids:
     - P-DUR-FACTS-01
     - P-DUR-PREPUBLISH-01
@@ -440,19 +449,16 @@ models:
     - P-DUR-SELECTLOSS-01
     - P-DUR-ATOMIC-01
     - P-DUR-LIFECYCLE-01
-    - P-DUR-REPRODUCE-01
     - P-DUR-MISSING-01
     - P-DUR-REPAIR-01
-    - P-DUR-DERIVED-RECOVERY-01
     - P-DUR-EFFECT-01
-    - P-DUR-EFFECT-IDENTITY-01
     - P-DUR-OBSERVE-01
     - P-DUR-REEMIT-01
-    abstraction_soundness_note: Finite symbolic event-template slice for recoverable protocol facts, restart
-      equivalence/convergence and blocking, publish and convergence interruption boundaries, observer-atomic
-      transitions, missing/corrupt material handling, derived reconstruction and application-effect
-      identity/re-emission across crash/restart templates and 21 event branches; storage, scheduling and
-      transport bindings are abstracted.
+    abstraction_soundness_note: Crash/restart state machine for one client with two retained groups, durable
+      versus volatile state, a multi-write publish pipeline and an inbound convergence pipeline with crash
+      possible between any two steps, relay duplication, withheld acknowledgements, storage faults and a
+      never-crashing reference client; two local Commit nonces and two inbound inputs, branch selection
+      abstracted to lowest-id-wins; storage, scheduling and transport bindings are abstracted.
   member_departure:
     slice: M2
     model: protocol/member_departure.qnt
@@ -462,29 +468,32 @@ models:
     bounds:
       max_samples: 2000
       max_steps: 20
-    timeout_ms: 120000
+    timeout_ms: 5400000
     property_ids:
     - P-DEP-ACCOUNT-01
+    - P-DEP-PARTIAL-01
     - P-DEP-CREATE-01
     - P-DEP-LEAVE-START-01
     - P-DEP-LEAVING-01
     - P-DEP-ADMIN-01
+    - P-DEP-BLOCKED-01
     - P-DEP-CANCEL-01
-    - P-DEP-COMMIT-SCHED-01
-    - P-DEP-JITTER-01
     - P-DEP-PUBLISH-FAIL-01
     - P-DEP-AUTH-COMMIT-01
     - P-DEP-RETAIN-01
-    - P-DEP-RELEASE-01
     - P-DEP-SELECT-01
     - P-DEP-VALIDATE-01
     - P-DEP-DEVICE-01
     - P-DEP-REALIZE-01
     - P-DEP-REMOVED-01
-    abstraction_soundness_note: Finite symbolic event-template slice for account removal completeness, SelfRemove creation
-      and leaving-state behavior, step-down/blocked/cancel handling, commit scheduling/jitter/publish failure/authorization,
-      proposal retention/release/selection, SelfRemove-only Commit validation, device removal, removal realization and
-      removed-copy behavior over 17 recorded event branches; MLS bytes, signatures, transport and UI presentation are abstracted.
+    - P-DEP-REENTRY-01
+    abstraction_soundness_note: State machine over one group with five device leaves of four accounts (one account has two
+      devices, one leaf starts as a removed former member), a canonical branch of at most six accepted Commits whose tip a
+      sibling Commit may replace, per-device copies that lag, crash between recording and realizing a removal, leave, cancel
+      and rejoin by Welcome, a network that never drops a published message (so delivery is reordered, repeated or never
+      happens), and an adversary that publishes arbitrary Commits and SelfRemove proposals under any leaf. MLS bytes, signatures
+      and encryption are opaque; a source epoch is a unique state id; proposal digests are three integers; Commit validation
+      is done once for all receivers; convergence scoring, disband, forged Welcomes and presentation rows are not modelled.
   convergence_policy:
     slice: M2
     model: protocol/convergence_policy.qnt
@@ -776,18 +785,18 @@ models:
     bounds:
       max_samples: 2000
       max_steps: 20
-    timeout_ms: 120000
+    timeout_ms: 3600000
     property_ids:
-    - P-NOSTR-KP-PUBLICATION-01
     - P-NOSTR-KP-CLIENT-TAG-01
-    - P-NOSTR-KP-APP-COMPONENTS-01
-    - P-NOSTR-KP-SLOT-NEWEST-01
     - P-NOSTR-KP-SLOT-ID-01
     - P-NOSTR-KP-SLOT-DEDUP-01
-    - P-NOSTR-KP-SLOT-ORDER-01
-    - P-NOSTR-WELCOME-MIXED-COMMIT-01
     - P-NOSTR-WELCOME-DECODE-FAILURE-01
     - P-NOSTR-PUBLISH-FANOUT-01
+    - P-NOSTR-PUBLISH-SNAPSHOT-01
+    - P-NOSTR-PUBLISH-SAME-EVENT-01
+    - P-NOSTR-PUBLISH-LIFECYCLE-01
+    - P-NOSTR-PUBLISH-ACK-01
+    - P-NOSTR-PUBLISH-ABANDON-01
     - P-NOSTR-REQ-ACK-01
     - P-NOSTR-SELECT-0X8014-01
     - P-NOSTR-SELECT-FAILCLOSED-01
@@ -797,7 +806,7 @@ models:
     - P-NOSTR-SLOT-DELETION-01
     - P-NOSTR-SUBSCRIPTION-01
     - P-NOSTR-WIRE-SIZE-TREE-SOURCE-01
-    abstraction_soundness_note: "Finite symbolic event-template slice for Nostr KeyPackage publication tags/slots, welcome mixed commit and decode failure, publish fanout and acknowledgement, 0x8014 selection/failclosed/transitional/receiver policies, slot deletion, subscriptions and wire-size tree source over 19 recorded event branches; NIP-01/NIP-44/NIP-59 cryptography and serialization, HPKE, MLS parsing, relay networking, clocks and UI are abstracted."
+    abstraction_soundness_note: "State machine with three relays, one publisher with one signed kind 445 event, one subscriber, one invitee account with a fixed catalogue of eight kind 30443 candidate events and one slot deletion request, one inviter making one Add Commit, and one Welcome receiver. The network is a persistent message set (loss, delay, duplication, reordering, replay); relays may accept, reject, store silently, claim acceptance without storing, forward, withhold and answer with other events. Cryptography, encodings, event ids and signatures are symbols; created_at is 1..3; kind 463 ReInit offers, foundation ranking, freshness and per-account limits are not modelled."
 retired_legacy_modelchecking:
   status: retired-not-evidence
   evidence_claimed: false

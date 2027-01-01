@@ -1,9 +1,11 @@
 schema_version: 1
 # Core safety obligations from formal-spec-completion-instructions.md Phase 4
-# item 3, mapped to active properties whose evidence is unbounded Lean 4
-# proofs (spec/lean-proofs.yaml). Supporting theorems discharge clauses that
-# are broader than the property predicates themselves (for example monotonicity
-# of canonicalTip across every retained-history transition).
+# item 3. An item is satisfied only when every mapped property has passed with a
+# core-safety proof class: an Apalache inductive invariant of the Quint model
+# itself (checker apalache-inductive, scripts/inductive_checks.py) or a Lean
+# proof linked to the model. Lean proofs qualified unlinked-redefinition do not
+# count. An item mapping any other property states unsatisfied_reason
+# (scripts/core_safety.py) and is reported not satisfied.
 core_safety:
   - id: CS-CONVERGENCE
     requirement: "Convergence agreement, ordering, parent and fork consistency."
@@ -14,6 +16,7 @@ core_safety:
       - P-CONV-PARENT-01
       - P-CONV-SOURCE-EPOCH-01
     supporting_theorems: []
+    unsatisfied_reason: "P-CONV-* have only Lean proofs over hand re-definitions (unlinked-redefinition). No inductive invariant was attempted: protocol/convergence.qnt holds clients as a set of records with per-client maps and branches as a map of records with nested sets, which Apalache cannot generate as arbitrary pre-states; this needs a proof tied to the model (Veil is not installed offline) or a restructured model."
     upstream_citations:
       - path: protocol-core/convergence.md
         line_range: [16, 18]
@@ -46,6 +49,7 @@ core_safety:
         theorem: RetReach_anchor_le_tip
         assumptions: "Induction over the projected retained-history transition relation starting from emptyRet (anchor 1, canonicalTip 6)."
         description: "Every reachable retained-history state keeps the retained anchor at or below the canonical tip."
+    unsatisfied_reason: "P-RET-ANCHOR-01 has only a Lean proof over a hand projection (unlinked-redefinition), as do the supporting theorems. No inductive invariant was attempted: protocol/retained_history.qnt keys its commit, message and witness maps by ids 100..799 with record values and folds over every judged id on each tip advance, beyond what an Apalache pre-state generator handles."
     upstream_citations:
       - path: protocol-core/convergence.md
         line_range: [441, 442]
@@ -59,6 +63,7 @@ core_safety:
       - P-AUTHZ-DISP-01
       - P-AUTHZ-TERMINAL-01
     supporting_theorems: []
+    unsatisfied_reason: "P-AUTHZ-* have only Lean proofs over hand re-definitions (unlinked-redefinition). No inductive invariant was attempted: protocol/authz.qnt keeps commits as a map over ids 1..299 whose records carry nested maps and sets, beyond what an Apalache pre-state generator handles."
     upstream_citations:
       - path: app-components/admin-policy-v1.md
         line_range: [37, 38]
@@ -80,6 +85,7 @@ core_safety:
       - P-DEP-REMOVED-01
       - P-AUTHZ-AUTH-01
     supporting_theorems: []
+    unsatisfied_reason: "P-DEP-REMOVED-01 is a bounded Apalache property of the rebuilt member-departure state machine and P-AUTHZ-AUTH-01 has only an unlinked Lean proof. No inductive invariant: the member-departure state holds sets of nested records (Commits with proposal sets, Welcomes with group states, history records), which Apalache cannot generate as arbitrary pre-states."
     upstream_citations:
       - path: protocol-core/member-departure.md
         line_range: [221, 222]
@@ -113,6 +119,7 @@ core_safety:
       - P-RET-FUTURE-01
       - P-RET-PRUNE-01
     supporting_theorems: []
+    unsatisfied_reason: "P-RET-ANCHOR-01, P-RET-APPWIN-01 and P-RET-RECLASS-01 have only Lean proofs over a hand projection (see CS-EPOCH-MONOTONICITY). P-RET-STORE-01, P-RET-MATERIAL-01, P-RET-LATE-01, P-RET-FUTURE-01 and P-RET-PRUNE-01 are predicates over *_events logs that decision-table slice actions (attemptStore, attemptMaterial, attemptLateReplay, attemptFuture, attemptPrune) append; the model has no storage, material or pruning state, so STORE, MATERIAL and PRUNE cannot be stated over real state. LATE is stated over real state by the BeyondAnchor conjuncts of P-RET-ANCHOR-01 and FUTURE by the delivered conjunct of P-RET-APPWIN-01 (a delivered message is not from a future epoch); neither is proved."
     upstream_citations:
       - path: protocol-core/convergence.md
         line_range: [52, 53]
@@ -138,6 +145,7 @@ core_safety:
     requirement: "Reinit: old-group closure and PSK handling."
     property_ids:
       - P-GS-REINIT-01
+    unsatisfied_reason: "P-GS-REINIT-01 is inductive over protocol/group_state.qnt only for pre-states whose event lists have at most 3 entries (apalache::generate(3)); extending the step to every list length rests on a hand argument (append-only logs read by no update) that no tool checks, so the property is qualified bounded-prestate and does not count as a proof."
     supporting_theorems: []
     upstream_citations:
       - path: protocol-core/group-state.md

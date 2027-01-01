@@ -8,7 +8,7 @@ Review status: **UNREVIEWED**. No mapping in this packet is marked
 not yet been made. This packet is generated from the registries and does
 not itself constitute sign-off.
 
-Obligation summary: total 22; out-of-scope: 4, verified: 18.
+Obligation summary: total 24; out-of-scope: 4, uncovered: 2, verified: 18.
 
 ## Obligations
 
@@ -28,6 +28,8 @@ Obligation summary: total 22; out-of-scope: 4, verified: 18.
 | `app-components/nostr-routing-v1.md#routing-rotation@L59-L60/3` | MUST | Members MUST be able to map more than one routing id to the same group until no epoch using the prior address remains in either retained-history window. (`app-components/nostr-routing-v1.md` L59-L60) | verified | P-ROUTE-RETAINED-ADDRESS-01 |  |
 | `app-components/nostr-routing-v1.md#routing-rotation@L66-L66/4` | MAY | A group MAY be reachable at more than one Nostr routing address over its lifetime. (`app-components/nostr-routing-v1.md` L66-L66) | verified | P-ROUTE-ADDRESS-MODEL-01 |  |
 | `app-components/nostr-routing-v1.md#routing-rotation@L66-L67/5` | MAY | v1 state carries exactly one current `nostr_group_id`; a future component version MAY carry multiple concurrent routing ids. (`app-components/nostr-routing-v1.md` L66-L67) | verified | P-ROUTE-ADDRESS-MODEL-01 |  |
+| `app-components/nostr-routing-v1.md#routing-rotation@L74-L74/7` | STRUCTURAL | a membership commit removes the member without changing `nostr_group_id` for this privacy purpose; (`app-components/nostr-routing-v1.md` L74-L74) | uncovered |  |  |
+| `app-components/nostr-routing-v1.md#routing-rotation@L75-L75/8` | STRUCTURAL | after that removal is canonical, a later commit rotates `nostr_group_id` from the post-removal epoch. (`app-components/nostr-routing-v1.md` L75-L75) | uncovered |  |  |
 | `app-components/nostr-routing-v1.md#routing-rotation@L81-L81/6` | DECLARATIVE | This sequence does not require automatic rotation after every removal. (`app-components/nostr-routing-v1.md` L81-L81) | out-of-scope (Scope clarification that automatic rotation after removal is not required.) |  |  |
 | `app-components/nostr-routing-v1.md#state@L27-L28/1` | MUST | Every `nostr_group_id` value — the one chosen at group creation and any replacement committed by a routing rotation — MUST be generated from cryptographically secure randomness. (`app-components/nostr-routing-v1.md` L27-L28) | verified | P-ROUTE-RANDOM-01 |  |
 | `app-components/nostr-routing-v1.md#state@L28-L29/2` | MUST NOT | It MUST NOT be derived from any account id, member id, public key, MLS group id, KeyPackage id, message id, or relay URL. (`app-components/nostr-routing-v1.md` L28-L29) | verified | P-ROUTE-RANDOM-01 |  |

@@ -30,13 +30,13 @@ import tamarin_registry  # noqa: E402
 
 SPEC = ROOT / "spec"
 
-ALLOWED_MODALITIES = {"MUST", "MUST NOT", "SHOULD", "SHOULD NOT", "MAY", "DECLARATIVE"}
+ALLOWED_MODALITIES = {"MUST", "MUST NOT", "SHOULD", "SHOULD NOT", "MAY", "DECLARATIVE", "STRUCTURAL"}
 ALLOWED_KINDS = {"safety", "liveness", "relational", "refinement", "ambiguity", "mutation", "implementation-conformance", "reference-oracle-self-test"}
 ALLOWED_SCOPES = {"bounded", "witness", "inductive", "proof", "trace-replay", "liveness"}
 ALLOWED_OUTCOMES = {"passed", "falsified", "failed", "inconclusive", "unsupported", "skipped", "uncovered"}
 ALLOWED_DISPOSITIONS = {"verified", "tested", "inherited", "out-of-scope", "uncovered"}
 ALLOWED_TRIAGE_CLASSES = {"state-machine", "crypto", "encoding", "interop", "advisory", "meta"}
-ALLOWED_CHECKERS = {"tlc", "apalache", "quint", "lean", "tlaps", "trace-validation", "implementation-conformance", "reference-oracle-self-test", "ambiguity-check"}
+ALLOWED_CHECKERS = {"tlc", "apalache", "apalache-inductive", "quint", "lean", "tlaps", "trace-validation", "implementation-conformance", "reference-oracle-self-test", "ambiguity-check"}
 ALLOWED_PROP_STATUS = {"active", "draft", "proposed"}
 ALLOWED_CLAIM_STATUS = {"active", "draft", "proposed", "deprecated"}
 ALLOWED_RELATIONSHIPS = {"all_hold", "any", "conditional"}
@@ -250,7 +250,7 @@ def validate_bundle(root: Path, docs: dict, *, check_registry_drift: bool = True
         # Evidence qualifier must agree with the declared model shape, and Lean
         # proofs stay qualified until a mechanical model link is registered.
         qual = p.get("evidence_qualifier")
-        if qual is not None and qual not in ("decision-table", "unlinked-redefinition"):
+        if qual is not None and qual not in ("decision-table", "unlinked-redefinition", "antecedent-unreached", "bounded-prestate"):
             add("SCHEMA", f"property {pid} invalid evidence_qualifier {qual!r}", pid)
         shape = model_shapes.get(p.get("model"))
         is_qnt_model = isinstance(p.get("model"), str) and p.get("model").startswith("protocol/")
@@ -260,8 +260,11 @@ def validate_bundle(root: Path, docs: dict, *, check_registry_drift: bool = True
             if shape == "decision-table" and qual != "decision-table":
                 add("MODEL_SHAPE", f"property {pid}: model {p.get('model')} is a decision table; "
                     "property must carry evidence_qualifier: decision-table", pid)
-            if shape == "state-machine" and qual is not None:
+            if shape == "state-machine" and qual not in (None, "antecedent-unreached"):
                 add("MODEL_SHAPE", f"property {pid}: evidence_qualifier {qual!r} on a state-machine model", pid)
+        if p.get("checker") == "apalache-inductive" and shape != "state-machine":
+            add("MODEL_SHAPE", f"property {pid}: an inductive invariant needs a state-machine model, "
+                f"{p.get('model')} is {shape!r}", pid)
         if p.get("checker") == "lean":
             linked = isinstance(p.get("model_link"), str) and p.get("model_link").strip()
             if not linked and qual != "unlinked-redefinition":
@@ -274,8 +277,12 @@ def validate_bundle(root: Path, docs: dict, *, check_registry_drift: bool = True
         q = p.get("quantifiers") or {}
         if q.get("scope") not in ALLOWED_SCOPES:
             add("SCHEMA", f"property {pid} invalid quantifier scope {q.get('scope')}", pid)
-        if q.get("scope") in ("proof", "inductive") and p.get("checker") not in ("lean", "tlaps"):
+        if q.get("scope") == "proof" and p.get("checker") not in ("lean", "tlaps"):
             add("SCHEMA", f"property {pid} declares proof scope for non-proof checker {p.get('checker')}", pid)
+        if q.get("scope") == "inductive" and p.get("checker") not in ("lean", "tlaps", "apalache-inductive"):
+            add("SCHEMA", f"property {pid} declares inductive scope for checker {p.get('checker')}", pid)
+        if p.get("checker") == "apalache-inductive" and q.get("scope") != "inductive":
+            add("SCHEMA", f"property {pid} checker apalache-inductive requires scope inductive", pid)
         if q.get("scope") == "liveness" and not (p.get("checker") == "tlc" and p.get("kind") == "liveness"):
             add("SCHEMA", f"property {pid} declares liveness scope but is not a tlc liveness property", pid)
         if p.get("checker") == "tlc" and not (
@@ -581,6 +588,26 @@ def validate_bundle(root: Path, docs: dict, *, check_registry_drift: bool = True
                     blob = " ".join(str(p.get(k, "")) for k in ("title", "statement_formal", "expected_falsification"))
                     if "source_epoch" in blob and "source_epoch" not in body:
                         add("PROPERTY_MUTANT", f"property {pid} is about source_epoch but predicate body does not reference source_epoch", pid)
+                if checker == "apalache-inductive":
+                    # scripts/inductive_checks.py needs IND_<P>, the generator INDGEN_<P>
+                    # and the reachable-state witness IndWitness_<P> in the module.
+                    ind = p.get("inductive_invariant")
+                    if not (isinstance(ind, str) and ind.startswith("IND_")):
+                        add("SCHEMA", f"property {pid} checker apalache-inductive missing inductive_invariant IND_<name>", pid)
+                    else:
+                        gen = "INDGEN_" + ind[len("IND_"):]
+                        wit = "IndWitness_" + ind[len("IND_"):]
+                        if not re.search(r"(?m)^\s*val\s+" + re.escape(ind) + r"\s*=", module_text):
+                            add("DANGLING", f"property {pid} inductive_invariant {ind} not defined as a val in {module_rel}", pid)
+                        if not re.search(r"(?m)^\s*action\s+" + re.escape(gen) + r"\s*=", module_text):
+                            add("DANGLING", f"property {pid} inductive generator action {gen} not defined in {module_rel}", pid)
+                        if not re.search(r"(?m)^\s*run\s+" + re.escape(wit) + r"\s*=", module_text):
+                            add("DANGLING", f"property {pid} inductive witness run {wit} not defined in {module_rel}", pid)
+                        body_ind = _definition_body(module_text, ind)
+                        if body_ind is not None and predicate and not re.search(r"\b" + re.escape(predicate) + r"\b", body_ind):
+                            add("SCHEMA", f"property {pid} inductive invariant {ind} does not conjoin {predicate}", pid)
+                elif p.get("inductive_invariant") is not None:
+                    add("SCHEMA", f"property {pid} inductive_invariant requires checker apalache-inductive", pid)
                 if witness_run:
                     if not re.search(r"(?m)^\s*run\s+" + re.escape(witness_run) + r"\s*=", module_text):
                         add("DANGLING", f"property {pid} witness_run {witness_run} not found in {module_rel}", pid)
@@ -1061,14 +1088,32 @@ def run_self_tests(root: Path, docs: dict):
     expect_reject("core safety bullet with missing supporting theorem rejected", core_safety_unknown_theorem, "CORE_SAFETY")
 
     def core_safety_weak_class(d, tx):
-        rec = next(x for x in d["core_safety"]["core_safety"] if x.get("id") == "CS-CONVERGENCE")
+        # an item claiming proof whose property is downgraded must state why it is unsatisfied
+        rec = next(x for x in d["core_safety"]["core_safety"] if "unsatisfied_reason" not in x)
         pid = rec["property_ids"][0]
         prop = next(x for x in d["properties"]["properties"] if x["property_id"] == pid)
         prop["checker"] = "apalache"
         prop["quantifiers"]["scope"] = "bounded"
+        prop.pop("inductive_invariant", None)
         d["lean_proofs"]["proofs"] = [r for r in d["lean_proofs"]["proofs"]
                                       if r.get("property_id") != pid]
-    expect_reject("core safety property downgraded from proof class rejected", core_safety_weak_class, "CORE_SAFETY")
+    expect_reject("core safety property downgraded from proof class without unsatisfied_reason rejected",
+                  core_safety_weak_class, "CORE_SAFETY")
+
+    def core_safety_stale_reason(d, tx):
+        rec = next(x for x in d["core_safety"]["core_safety"] if "unsatisfied_reason" not in x)
+        rec["unsatisfied_reason"] = "stale reason on an item whose properties all claim proof"
+    expect_reject("core safety unsatisfied_reason on a proof-claiming item rejected", core_safety_stale_reason, "CORE_SAFETY")
+
+    def inductive_missing_ind(d, tx):
+        prop = next(x for x in d["properties"]["properties"] if x.get("checker") == "apalache-inductive")
+        prop["inductive_invariant"] = "IND_NO_SUCH_INVARIANT"
+    expect_reject("apalache-inductive property naming an undefined IND val rejected", inductive_missing_ind, "DANGLING")
+
+    def inductive_wrong_scope(d, tx):
+        prop = next(x for x in d["properties"]["properties"] if x.get("checker") == "apalache-inductive")
+        prop["quantifiers"]["scope"] = "bounded"
+    expect_reject("apalache-inductive property with bounded scope rejected", inductive_wrong_scope, "SCHEMA")
 
     def unsupported_claim(d, tx):
         c = next(x for x in d["claims"]["claims"] if x["status"] == "active")

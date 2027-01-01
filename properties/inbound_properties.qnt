@@ -1,681 +1,648 @@
-// Inbound properties over recorded dispositions, rejections, the deferral history and the
-// canonical tip. They do not call classifyMessage/deferredExpired/sweepDeferred; the
-// rollback bound is the literal pinned upstream (max_rewind_commits = 5).
+// Inbound properties. They are stated over the client's protocol state (disposition sets,
+// rejections, retained and refused transport objects, canonical chain, application output)
+// and over ghost history (what was delivered, processed, applied, handed to the
+// application, and the state before the last step). They do not call the model's decision
+// functions (admissionDefect, appOutcome, processCommit, sweep, dedupKey, deferredExpired);
+// the numeric bounds are the literals pinned upstream (max_rewind_commits = 5,
+// app_payload_past_epoch_limit = 5, spec-source/protocol-core/convergence.md L66-68).
 module inbound_properties {
   import types.* from "../protocol/types"
   import inbound.* from "../protocol/inbound"
 
-  def disp(id: int): str = if (s.dispositions.keys().contains(id)) s.dispositions.get(id) else "none"
-  def rej(id: int): str = if (s.rejections.keys().contains(id)) s.rejections.get(id) else "none"
-  def parentAuthenticated(id: int): bool = s.messages.get(id).parent_present and s.messages.get(id).parent_auth_ok
+  def known: Set[int] = s.messages.keys()
+  def isCommit(i: int): bool = s.messages.get(i).kind == "commit"
+  def isApp(i: int): bool = s.messages.get(i).kind == "app"
+  def src(i: int): int = s.messages.get(i).source_epoch
+  def rejectedIds: Set[int] = s.rejected.map(p => p._1)
+  def hasRejection(i: int, c: str): bool = s.rejected.contains((i, c))
+  def dispositioned: Set[int] = s.accepted.union(s.deferred).union(s.stale).union(s.invalidated)
+  // true when input i currently has more than one outcome
+  def severalOutcomes(i: int): bool = or {
+    s.accepted.contains(i) and (s.deferred.contains(i) or s.stale.contains(i) or s.invalidated.contains(i) or rejectedIds.contains(i)),
+    s.deferred.contains(i) and (s.stale.contains(i) or s.invalidated.contains(i) or rejectedIds.contains(i)),
+    s.stale.contains(i) and (s.invalidated.contains(i) or rejectedIds.contains(i)),
+    s.invalidated.contains(i) and rejectedIds.contains(i),
+    s.rejected.exists(p => s.rejected.exists(q => p._1 == i and q._1 == i and p._2 != q._2))
+  }
+  def gateDefect(i: int): bool = {
+    val m = s.messages.get(i)
+    m.malformed or not(m.group_known) or m.own_echo or m.unsupported_required
+  }
+  // An application message that decrypts only on the branch that lost selection.
+  def losingOnly(i: int): bool =
+    s.switched and s.messages.get(i).on_branch == 0 and src(i) > s.fork_epoch
 
-  // P-INB-DEFER-01. convergence.md L205-226.
+  // P-INB-DEFER-01. convergence.md L207-229, inbound-processing.md L82-92.
   val P_INB_DEFER_01 = and {
-    // deferred input is waiting for an authenticating parent and is inside the horizon of
-    // the LIVE canonical tip
-    s.deferred.forall(id => and {
-      disp(id) == Deferred,
-      not(parentAuthenticated(id)),
-      s.messages.get(id).source_epoch >= s.anchor,
-      s.tip_epoch - s.messages.get(id).source_epoch <= 5
-    }),
-    s.dispositions.keys().forall(id => disp(id) == Deferred implies s.deferred.contains(id)),
-    // absence of the parent never yields a terminal signature/authorization verdict
-    s.rejections.keys().forall(id =>
-      (rej(id) == "invalid_signature" or rej(id) == AuthorizationFailed) implies parentAuthenticated(id)),
-    s.accepted.forall(id => parentAuthenticated(id)),
-    // a once-deferred Commit ends only as deferred, accepted, expired-stale or rejected
-    // after its parent was authenticated
-    s.was_deferred.forall(id => or {
-      s.deferred.contains(id),
-      disp(id) == Accepted,
-      disp(id) == Stale and s.tip_epoch - s.messages.get(id).source_epoch > 5,
-      (rej(id) == "invalid_signature" or rej(id) == AuthorizationFailed) and parentAuthenticated(id)
+    // a Commit waiting for its parent is inside the horizon of the LIVE canonical tip
+    s.deferred.forall(i => (isCommit(i) and not(s.parent_auth.contains(i))) implies
+      (s.messages.get(i).source_epoch >= s.anchor and s.tip - s.messages.get(i).source_epoch <= 5)),
+    // a deferred Commit with an authenticated parent is a fork candidate, never canonical
+    s.deferred.forall(i => (isCommit(i) and s.parent_auth.contains(i)) implies not(s.canon.contains(i))),
+    // absence of the parent never yields a terminal signature or authorization verdict
+    s.rejected.forall(p => (p._2 == "invalid_signature" or p._2 == "authorization_failed")
+      implies s.parent_auth.contains(p._1)),
+    // nothing is applied without an authenticated parent
+    s.canon.forall(i => s.parent_auth.contains(i)),
+    // deferred input was retried: no deferred application message is deliverable now
+    s.deferred.forall(i => isApp(i) implies and {
+      s.tip - src(i) <= 5,
+      src(i) > s.tip or (not(s.switched) and s.messages.get(i).on_branch == 1)
     })
   }
 
-  // A deferred Commit that expired when the tip advanced AND one that was revived.
-  val NV_P_INB_DEFER_01 =
-    s.was_deferred.exists(id => disp(id) == Stale) and
-    s.was_deferred.exists(id => disp(id) == Accepted)
+  // A deferred parentless Commit was revived by its parent and applied.
+  val NV_P_INB_DEFER_01 = and {
+    not(s.switched),
+    s.was_deferred.exists(i => isCommit(i) and s.canon.contains(i))
+  }
 
-  // P-INB-AUTH-01. convergence.md L207-210: signature/authorization failure is a terminal
-  // pre-convergence rejection, with no convergence disposition, and only after the
-  // candidate parent was authenticated. Accepted input passed both checks.
+  // A deferred parentless Commit expired to stale when the live tip moved on.
+  val NV_P_INB_DEFER_01_EXPIRED = and {
+    not(s.switched),
+    s.was_deferred.exists(i => isCommit(i) and s.stale.contains(i) and src(i) >= s.anchor)
+  }
+
+  // P-INB-AUTH-01. convergence.md L207-210, errors.md L57-69: a failed sender signature or
+  // authorization check is a terminal rejection with no convergence disposition, issued
+  // only after the candidate parent was authenticated; what is applied passed both.
   val P_INB_AUTH_01 = and {
-    s.rejections.keys().intersect(s.dispositions.keys()) == Set(),
-    s.rejections.keys().forall(id =>
-      not(s.accepted.contains(id)) and not(s.deferred.contains(id)) and not(s.stale.contains(id))),
-    s.rejections.keys().forall(id => {
-      val m = s.messages.get(id)
-      and {
-        rej(id) == AuthorizationFailed implies (parentAuthenticated(id) and m.sender_sig_ok and not(m.authz_ok)),
-        rej(id) == "invalid_signature" implies (parentAuthenticated(id) and not(m.sender_sig_ok))
-      }
+    rejectedIds.intersect(dispositioned) == Set(),
+    rejectedIds.intersect(s.canon.union(s.notifications).union(s.payloads).union(s.applied)) == Set(),
+    known.forall(i => and {
+      hasRejection(i, "authorization_failed") implies
+        (isCommit(i) and s.parent_auth.contains(i) and s.messages.get(i).sender_sig_ok and
+          not(s.messages.get(i).authz_ok)),
+      hasRejection(i, "invalid_signature") implies
+        (isCommit(i) and s.parent_auth.contains(i) and not(s.messages.get(i).sender_sig_ok))
     }),
-    s.accepted.forall(id => {
-      val m = s.messages.get(id)
-      m.sender_sig_ok and m.authz_ok and not(m.malformed) and m.group_known and not(m.duplicate) and not(m.own_echo)
-    }),
-    s.dispositions.keys().forall(id => disp(id) != Invalidated)
+    s.applied.forall(i => s.messages.get(i).sender_sig_ok and s.messages.get(i).authz_ok),
+    // once the parent is authenticated the failure is terminal, not deferred or accepted
+    s.processed.forall(i =>
+      (isCommit(i) and s.parent_auth.contains(i) and not(gateDefect(i)) and
+        not(s.messages.get(i).sender_sig_ok and s.messages.get(i).authz_ok))
+      implies (not(s.deferred.contains(i)) or s.missing.contains(i)) and not(s.accepted.contains(i)))
   }
 
   // Deferred first, parent authenticated later, then authorization failed terminally.
   val NV_P_INB_AUTH_01 =
-    s.was_deferred.exists(id => rej(id) == AuthorizationFailed)
+    s.was_deferred.exists(i => hasRejection(i, "authorization_failed"))
 
-  // P-INB-STALE-01. retained-history.md L55-56, convergence.md L223-226: input older than
-  // the retained anchor is stale; stale is permanent and never mutates canonical state;
-  // the tip moves only for accepted linear Commits (and external advances).
+  // P-INB-STALE-01. retained-history.md L53-54, inbound-processing.md L96-109: input older
+  // than the retained anchor or the app-payload window is stale; stale is permanent and
+  // does not mutate canonical state or produce output.
   val P_INB_STALE_01 = and {
-    s.dispositions.keys().forall(id => s.messages.get(id).source_epoch < s.anchor implies disp(id) == Stale),
-    s.stale.forall(id => and {
-      disp(id) == Stale,
-      not(s.accepted.contains(id)),
-      not(s.deferred.contains(id)),
-      s.messages.get(id).source_epoch < s.anchor or s.tip_epoch - s.messages.get(id).source_epoch > 5
-    }),
-    s.dispositions.keys().forall(id => disp(id) == Stale implies s.stale.contains(id)),
-    s.canonicalMutations == s.accepted.filter(id => s.messages.get(id).source_epoch == s.ingest_tip.get(id)).size(),
-    s.tip_epoch == 6 + s.canonicalMutations + s.externalAdvances
+    s.processed.forall(i => (isCommit(i) and not(gateDefect(i)) and src(i) < s.anchor)
+      implies s.stale.contains(i)),
+    s.prev_stale.subseteq(s.stale),
+    s.stale.intersect(s.canon.union(s.notifications).union(s.payloads)) == Set(),
+    // every stale input has a cause upstream names
+    s.stale.forall(i =>
+      if (isApp(i)) s.max_tip - src(i) > 5
+      else or {
+        src(i) < s.anchor,
+        s.max_tip - src(i) > 5,
+        s.superseded.contains(i) and s.max_tip - s.fork_epoch > 5
+      }),
+    // processing inbound input moves the canonical tip only by applying exactly one
+    // accepted Commit whose source epoch was the tip
+    (s.last_action == "deliver" or s.last_action == "parentArrives") implies or {
+      s.tip == s.prev_tip and s.canon == s.prev_canon,
+      and {
+        s.tip == s.prev_tip + 1,
+        s.prev_canon.subseteq(s.canon),
+        s.canon.exclude(s.prev_canon).forall(i => s.accepted.contains(i) and src(i) == s.prev_tip),
+        s.canon.exclude(s.prev_canon).forall(i => s.canon.exclude(s.prev_canon).forall(j => i == j)),
+        s.canon != s.prev_canon
+      }
+    }
   }
 
-  // Both stale causes: below the anchor, and beyond the horizon at first classification.
-  val NV_P_INB_STALE_01 =
-    s.stale.exists(id => s.messages.get(id).source_epoch < s.anchor) and
-    s.stale.exists(id => s.messages.get(id).source_epoch >= s.anchor and not(s.was_deferred.contains(id))) and
-    s.canonicalMutations > 0
-
-  pure def msg(id: int, source: int, parent: bool, sig: bool, authz: bool): Msg = {
-    id: id, group_known: true, malformed: false, duplicate: false, own_echo: false, source_epoch: source,
-    parent_present: parent, parent_auth_ok: parent, sender_sig_ok: sig, authz_ok: authz
+  // A Commit below the anchor and an application message older than the window are stale.
+  val NV_P_INB_STALE_01 = and {
+    s.stale.exists(i => isCommit(i) and src(i) < s.anchor),
+    s.stale.exists(i => isApp(i)),
+    s.prev_stale != Set()
   }
 
-  // tip 6: source 6 and 4 without parent are deferred. Parent of 1 arrives -> accepted
-  // (linear, tip 7). Tip moves to 10: 10 - 4 > 5, so 2 expires to stale.
-  // 3 arrives at tip 10 with source 4 and no parent: stale at once. 4 (source 8) deferred.
-  run PropertyWitness_P_INB_DEFER_01 = init
-    .then(arrive(msg(1, 6, false, true, true)))
-    .then(arrive(msg(2, 4, false, true, false)))
-    .then(ingest(1)).then(ingest(2))
-    .then(all { assert(s.deferred == Set(1, 2) and s.rejections.keys() == Set()), s' = s })
-    .then(parentArrives(1, true))
-    .then(all { assert(s.dispositions.get(1) == Accepted and s.tip_epoch == 7 and s.deferred == Set(2)), s' = s })
-    .then(advanceTip(10))
-    .then(arrive(msg(3, 4, false, true, true))).then(ingest(3))
-    .then(arrive(msg(4, 8, false, true, true))).then(ingest(4))
-    .expect(P_INB_DEFER_01 and NV_P_INB_DEFER_01 and
-      s.dispositions == Map(1 -> Accepted, 2 -> Stale, 3 -> Stale, 4 -> Deferred) and
-      s.stale == Set(2, 3) and s.deferred == Set(4) and s.was_deferred == Set(1, 2, 4) and
-      classifyMessage(msg(9, 5, false, true, true), 1, 10) == Deferred and
-      classifyMessage(msg(9, 4, false, true, true), 1, 10) == Stale)
-
-  // 1: parent missing, bad authorization -> deferred, not rejected; when the parent is
-  //    authenticated -> authorization_failed (terminal, no disposition).
-  // 2: parent present, bad signature -> invalid_signature.
-  // 3: parent arrives but does not authenticate -> still deferred.
-  run PropertyWitness_P_INB_AUTH_01 = init
-    .then(arrive(msg(1, 6, false, true, false)))
-    .then(arrive(msg(2, 6, true, false, true)))
-    .then(arrive(msg(3, 6, false, true, false)))
-    .then(ingest(1)).then(ingest(2)).then(ingest(3))
-    .then(all { assert(s.dispositions.get(1) == Deferred and s.rejections.keys() == Set(2)), s' = s })
-    .then(parentArrives(1, true))
-    .then(parentArrives(3, false))
-    .expect(P_INB_AUTH_01 and NV_P_INB_AUTH_01 and
-      s.rejections == Map(1 -> AuthorizationFailed, 2 -> "invalid_signature") and
-      s.dispositions == Map(3 -> Deferred) and s.deferred == Set(3) and s.accepted == Set() and s.tip_epoch == 6)
-
-  run PropertyWitness_P_INB_STALE_01 = init
-    .then(arrive(msg(3, 0, true, true, true)))
-    .then(arrive(msg(4, 6, true, true, true)))
-    .then(arrive(msg(5, 1, false, true, true)))
-    .then(ingest(3)).then(ingest(4)).then(ingest(5))
-    .expect(P_INB_STALE_01 and NV_P_INB_STALE_01 and
-      s.dispositions == Map(3 -> Stale, 4 -> Accepted, 5 -> Stale) and s.stale == Set(3, 5) and
-      s.tip_epoch == 7 and s.canonicalMutations == 1)
-
-  // ---- Phase 3 inbound-processing and errors properties ----
-
-  pure def inbValidDisposition(d: str): bool =
-    d == "accepted" or d == "deferred" or d == "stale" or d == "invalidated"
-
-  pure def inbValidCategory(c: str): bool =
-    c == "duplicate" or c == "own_echo" or c == "wrong_recipient" or
-      c == "unknown_group" or c == "stale_epoch" or c == "invalid_encoding" or
-      c == "invalid_signature" or c == "unsupported_required_feature" or
-      c == "authorization_failed" or c == "missing_history" or
-      c == "transport_deferred" or c == "resource_refused" or c == "transport_rejected"
-
-  pure def inbPreCategory(x: OutcomeInput): str =
-    if (x.malformed) "invalid_encoding"
-    else if (not(x.group_known)) "unknown_group"
-    else if (x.duplicate) "duplicate"
-    else if (x.own_echo) "own_echo"
-    else if (x.wrong_recipient) "wrong_recipient"
-    else if (x.unsupported_required_feature) "unsupported_required_feature"
-    else if (not(x.branch_sig_ok)) "invalid_signature"
-    else "none"
-
-  pure def inbOutcomeCategory(x: OutcomeInput): str =
-    if (inbPreCategory(x) != "none") inbPreCategory(x)
-    else if (x.disposition_choice == "stale" or x.disposition_choice == "deferred")
-      x.reason_category
-    else "none"
-
-  pure def inbIdentityValidBasis(b: str): bool =
-    b == "protocol_bytes" or b == "stable_message_id"
-
-  pure def inbIdentityLocalBasis(b: str): bool =
-    b == "receive_order" or b == "transport_source_order" or
-      b == "subscription_id" or b == "storage_id"
-
-  pure def inbClassifyExpected(x: ClassifyInput): str =
-    if (x.malformed) "invalid_encoding"
-    else if (x.unsupported_required and x.policy_requires_support)
-      "unsupported_required_feature"
-    else "admitted"
-
-  // P-INB-OUTCOME-01 (inbound-processing.md L13-L21; errors.md L11, L46-L50,
-  // L85-L86): every recovered input yields exactly one protocol outcome - either a
-  // pre-convergence rejection category with no convergence disposition, or one of the
-  // four convergence dispositions - and application-visible output appears only for
-  // accepted input whose canonical state or delivered payload changed.
+  // P-INB-OUTCOME-01. inbound-processing.md L13-21, errors.md L46-55, L75-79: every
+  // recovered input has exactly one current outcome, a convergence disposition or a
+  // rejection category; application output exists only for accepted input.
   val P_INB_OUTCOME_01 = and {
-    s.outcome_events.indices().forall(i => {
-      val e = s.outcome_events[i]
-      val x = e.input
-      val preCat = inbPreCategory(x)
-      and {
-        e.category == inbOutcomeCategory(x),
-        e.disposition == (if (preCat == "none") x.disposition_choice else "none"),
-        e.pre_convergence_rejected == (e.disposition == "none"),
-        e.state_notification == (e.disposition == "accepted" and x.canonical_changed),
-        e.payload_output == (e.disposition == "accepted" and x.payload_accepted),
-        e.category != "none" implies inbValidCategory(e.category),
-        e.pre_convergence_rejected implies
-          (e.category != "none" and inbValidCategory(e.category) and
-            not(e.state_notification) and not(e.payload_output)),
-        not(e.pre_convergence_rejected) implies inbValidDisposition(e.disposition),
-        (e.disposition == "stale" or e.disposition == "deferred") implies
-          (e.category != "none" and inbValidCategory(e.category)),
-        x.malformed implies (e.pre_convergence_rejected and e.category == "invalid_encoding"),
-        not(x.group_known) implies (e.pre_convergence_rejected and e.category == "unknown_group"),
-        x.duplicate implies (e.pre_convergence_rejected and e.category == "duplicate"),
-        x.own_echo implies (e.pre_convergence_rejected and e.category == "own_echo"),
-        x.wrong_recipient implies (e.pre_convergence_rejected and e.category == "wrong_recipient"),
-        x.unsupported_required_feature implies
-          (e.pre_convergence_rejected and e.category == "unsupported_required_feature"),
-        not(x.branch_sig_ok) implies
-          (e.pre_convergence_rejected and e.category == "invalid_signature"),
-        e.disposition != "accepted" implies not(e.payload_output),
-        e.disposition == "accepted" implies
-          (e.category == "none" and not(e.pre_convergence_rejected) and
-            (x.canonical_changed implies e.state_notification) and
-            (x.payload_accepted implies e.payload_output))
-      }
-    }),
-    s.defer_events.indices().forall(i =>
-      s.defer_events[i].category == "none" or inbValidCategory(s.defer_events[i].category)),
-    s.resource_events.indices().forall(i =>
-      s.resource_events[i].category == "none" or inbValidCategory(s.resource_events[i].category))
+    s.processed.forall(i =>
+      (dispositioned.contains(i) or rejectedIds.contains(i)) and not(severalOutcomes(i))),
+    dispositioned.union(rejectedIds).subseteq(s.processed),
+    s.payloads.forall(i => isApp(i) and s.accepted.contains(i)),
+    s.notifications.forall(i => isCommit(i) and s.accepted.contains(i)),
+    // errors.md L43: invalidated is the disposition of an MLS application message
+    s.invalidated.forall(i => isApp(i))
   }
-  val NV_P_INB_OUTCOME_01 = s.outcome_events.indices().exists(i => {
-    val e = s.outcome_events[i]
-    or {
-      (e.pre_convergence_rejected and e.category == "invalid_encoding" and
-        not(e.state_notification) and not(e.payload_output)),
-      (not(e.pre_convergence_rejected) and e.disposition == "accepted" and
-        (e.state_notification or e.payload_output))
-    }
-  })
 
-  // P-INB-IDENTITY-01 (inbound-processing.md L32-L33): the deduplication message id
-  // is stable for the carried protocol bytes and does not depend on local receive
-  // order, transport source order, subscription id, or local storage id.
-  val P_INB_IDENTITY_01 = and {
-    s.identity_events.indices().forall(i => {
-      val e = s.identity_events[i]
-      val x = e.input
-      and {
-        e.valid_basis == inbIdentityValidBasis(x.basis),
-        e.depends_on_local == inbIdentityLocalBasis(x.basis),
-        e.allowed == inbIdentityValidBasis(x.basis),
-        e.stable_for_bytes == inbIdentityValidBasis(x.basis),
-        not(e.valid_basis and e.depends_on_local),
-        e.valid_basis implies (x.basis == "protocol_bytes" or x.basis == "stable_message_id")
-      }
-    }),
-    s.identity_events.indices().forall(i =>
-      s.identity_events.indices().forall(j => {
-        val a = s.identity_events[i]
-        val b = s.identity_events[j]
-        (a.input.carried_bytes == b.input.carried_bytes and a.valid_basis and b.valid_basis)
-          implies a.computed_id == b.computed_id
-      }))
+  val NV_P_INB_OUTCOME_01 = and {
+    rejectedIds != Set(),
+    s.payloads != Set(),
+    s.notifications != Set()
   }
-  val NV_P_INB_IDENTITY_01 = and {
-    s.identity_events.indices().exists(i => {
-      val e = s.identity_events[i]
-      e.allowed and e.valid_basis and not(e.depends_on_local) and e.stable_for_bytes
-    }),
-    s.identity_events.indices().exists(i =>
-      s.identity_events.indices().exists(j => {
-        val a = s.identity_events[i]
-        val b = s.identity_events[j]
-        i != j and a.input.carried_bytes == b.input.carried_bytes and
-          a.valid_basis and b.valid_basis and
-          a.input.receive_order != b.input.receive_order and
-          a.computed_id == b.computed_id
-      })),
-    s.identity_events.indices().exists(i => {
-      val e = s.identity_events[i]
-      inbIdentityLocalBasis(e.input.basis) and not(e.allowed) and not(e.valid_basis)
+
+  // P-INB-IDENTITY-01. inbound-processing.md L32-33: the deduplication id is stable for
+  // the carried bytes and independent of transport source, subscription and receive
+  // order, so the same bytes arriving through two sources are processed once.
+  val P_INB_IDENTITY_01 =
+    known.forall(i => (s.delivered_via.contains((i, 0)) and s.delivered_via.contains((i, 1))) implies and {
+      not(s.applied_twice.contains(i)),
+      not(s.out_twice.contains(i)),
+      not(severalOutcomes(i))
     })
-  }
 
-  // P-INB-DUPLICATE-01 (inbound-processing.md L30, L35-L36): deduplicate before
-  // applying state changes; duplicate input maps to the duplicate category and must
-  // not be applied twice.
-  val P_INB_DUPLICATE_01 = s.dup_events.indices().forall(i => {
-    val e = s.dup_events[i]
-    val x = e.input
-    and {
-      e.category == (if (x.seen_before) "duplicate" else "none"),
-      e.disposition == (if (x.seen_before) "none" else "accepted"),
-      e.deduplicated_before_apply == x.seen_before,
-      e.applied_count == (if (x.seen_before) 0 else (if (x.apply_requested) 1 else 0)),
-      e.state_mutations == e.applied_count,
-      x.seen_before implies
-        (e.category == "duplicate" and e.disposition == "none" and
-          e.applied_count == 0 and e.state_mutations == 0),
-      not(x.seen_before) implies
-        (e.category == "none" and not(e.deduplicated_before_apply) and
-          e.applied_count <= 1 and e.state_mutations <= 1)
-    }
-  })
-  val NV_P_INB_DUPLICATE_01 = and {
-    s.dup_events.indices().exists(i => {
-      val e = s.dup_events[i]
-      e.input.seen_before and e.category == "duplicate" and e.disposition == "none" and
-        e.deduplicated_before_apply and e.applied_count == 0 and e.state_mutations == 0
-    }),
-    s.dup_events.indices().exists(i => {
-      val e = s.dup_events[i]
-      not(e.input.seen_before) and e.input.apply_requested and e.category == "none" and
-        e.disposition == "accepted" and not(e.deduplicated_before_apply) and
-        e.applied_count == 1 and e.state_mutations == 1
+  val NV_P_INB_IDENTITY_01 =
+    known.exists(i => and {
+      s.delivered_via.contains((i, 0)),
+      s.delivered_via.contains((i, 1)),
+      s.dup_reported.contains(i),
+      s.applied.contains(i) or s.out.contains(i)
     })
+
+  // P-INB-DUPLICATE-01. inbound-processing.md L30, L35-36: the client deduplicates before
+  // applying state changes, so no input is applied twice and a redelivery of already
+  // processed bytes leaves canonical state, dispositions and application output unchanged.
+  val P_INB_DUPLICATE_01 = and {
+    s.applied_twice == Set(),
+    s.out_twice == Set(),
+    s.last_repeat implies and {
+      s.tip == s.prev_tip,
+      s.canon == s.prev_canon,
+      s.payloads == s.prev_payloads,
+      s.accepted == s.prev_accepted,
+      s.deferred == s.prev_deferred,
+      s.stale == s.prev_stale
+    },
+    s.dup_reported.subseteq(s.processed)
   }
 
-  // P-INB-CLASSIFY-01 (inbound-processing.md L51-L52): malformed input fails closed,
-  // and unsupported input fails closed when the active group policy requires support
-  // for it; otherwise classification reaches convergence.
-  val P_INB_CLASSIFY_01 = s.classify_events.indices().forall(i => {
-    val e = s.classify_events[i]
-    val x = e.input
-    val failed = x.malformed or (x.unsupported_required and x.policy_requires_support)
-    and {
-      e.outcome == inbClassifyExpected(x),
-      e.failed_closed == failed,
-      e.reached_convergence == not(failed),
-      x.malformed implies
-        (e.failed_closed and not(e.reached_convergence) and e.outcome == "invalid_encoding"),
-      (x.unsupported_required and x.policy_requires_support) implies
-        (e.failed_closed and not(e.reached_convergence) and
-          e.outcome == "unsupported_required_feature"),
-      not(failed) implies (e.reached_convergence and not(e.failed_closed))
-    }
-  })
+  // A Commit was redelivered while deferred and applied (once) afterwards.
+  val NV_P_INB_DUPLICATE_01 =
+    s.redelivered_deferred.intersect(s.applied) != Set()
+
+  // An input was redelivered after it had been applied or its payload delivered.
+  val NV_P_INB_DUPLICATE_01_AFTER =
+    s.redelivered_final != Set()
+
+  // P-INB-CLASSIFY-01. inbound-processing.md L51-52, L61-62: malformed input fails closed;
+  // input needing an unsupported required feature fails closed; input for an unknown
+  // group is rejected before convergence. None of it gets a disposition or any effect.
+  val P_INB_CLASSIFY_01 =
+    s.processed.forall(i => gateDefect(i) implies and {
+      rejectedIds.contains(i),
+      not(dispositioned.contains(i)),
+      not(s.canon.contains(i)),
+      not(s.applied.contains(i)),
+      not(s.out.contains(i)),
+      not(s.candidates.contains(i)),
+      s.messages.get(i).malformed implies hasRejection(i, "invalid_encoding")
+    })
+
   val NV_P_INB_CLASSIFY_01 = and {
-    s.classify_events.indices().exists(i => {
-      val e = s.classify_events[i]
-      e.input.malformed and e.failed_closed and not(e.reached_convergence) and
-        e.outcome == "invalid_encoding"
-    }),
-    s.classify_events.indices().exists(i => {
-      val e = s.classify_events[i]
-      e.input.unsupported_required and e.input.policy_requires_support and e.failed_closed and
-        not(e.reached_convergence) and e.outcome == "unsupported_required_feature"
-    }),
-    s.classify_events.indices().exists(i => {
-      val e = s.classify_events[i]
-      not(e.input.malformed) and
-        not(e.input.unsupported_required and e.input.policy_requires_support) and
-        e.reached_convergence and not(e.failed_closed)
-    })
+    s.processed.exists(i => s.messages.get(i).malformed),
+    s.processed.exists(i => s.messages.get(i).unsupported_required and not(s.messages.get(i).malformed))
   }
 
-  // P-INB-TRANSPORT-01 (inbound-processing.md L71-L73; errors.md L70-L72): a
-  // retained transport object is retried whenever the transport decryption context
-  // changes in a way that could change the result; suppression is allowed while the
-  // context is unchanged; an undecryptable retained object is classified
-  // transport_deferred and is never mislabeled stale, invalid_encoding, or duplicate.
-  val P_INB_TRANSPORT_01 = s.defer_events.indices().forall(i => {
-    val e = s.defer_events[i]
-    val x = e.input
-    val mustRetry = x.retained and x.context_changed and x.could_change_result
-    and {
-      e.label_permitted == (x.label_choice == "transport_deferred"),
-      e.category == (if (x.label_choice == "transport_deferred") "transport_deferred" else "none"),
-      e.disposition == "none",
-      e.recorded_duplicate == (e.label_permitted and x.label_choice == "duplicate"),
-      e.recorded_stale == (e.label_permitted and x.label_choice == "stale_epoch"),
-      e.recorded_invalid == (e.label_permitted and x.label_choice == "invalid_encoding"),
-      not(e.recorded_duplicate or e.recorded_stale or e.recorded_invalid),
-      e.retried == (e.retry_permitted and x.retry_choice == "retry"),
-      e.suppressed == (e.retry_permitted and x.retry_choice == "suppress"),
-      mustRetry implies (e.retry_permitted == (x.retry_choice == "retry")),
-      (mustRetry and x.retry_choice == "suppress") implies
-        (not(e.retry_permitted) and not(e.suppressed)),
-      (mustRetry and x.retry_choice == "retry") implies (e.retry_permitted and e.retried),
-      (x.retained and not(x.context_changed)) implies
-        (e.retry_permitted and (x.retry_choice == "suppress" implies e.suppressed)),
-      (x.retained and x.context_changed and not(x.could_change_result)) implies e.retry_permitted
-    }
-  })
-  val NV_P_INB_TRANSPORT_01 = s.defer_events.indices().exists(i => {
-    val e = s.defer_events[i]
-    val x = e.input
-    or {
-      (e.label_permitted and e.category == "transport_deferred" and e.disposition == "none" and
-        not(e.recorded_duplicate) and not(e.recorded_stale) and not(e.recorded_invalid) and
-        (e.retried or e.suppressed)),
-      (x.label_choice == "duplicate" and not(e.label_permitted) and e.category == "none" and
-        not(e.recorded_duplicate))
-    }
-  })
-
-  // P-INB-RESOURCE-01 (inbound-processing.md L75-L78): a client may refuse to retain
-  // an unclassified transport object under a local resource bound with category
-  // resource_refused, which makes no claim that the object is invalid or permanently
-  // unreadable, is not a terminal duplicate, and does not claim transport history
-  // synchronized before another delivery opportunity.
-  val P_INB_RESOURCE_01 = s.resource_events.indices().forall(i => {
-    val e = s.resource_events[i]
-    val x = e.input
-    and {
-      e.permitted == (x.choice == "retain" or (x.choice == "refuse" and x.bound_exceeded)),
-      e.refused == (e.permitted and x.choice == "refuse"),
-      e.category == (if (e.refused) "resource_refused" else "none"),
-      e.disposition == "none",
-      e.terminal_duplicate == (e.permitted and x.choice == "refuse_as_duplicate"),
-      e.rejected_as_invalid == (e.permitted and x.choice == "refuse_as_invalid"),
-      e.permanently_unreadable == (e.permitted and x.choice == "refuse_permanently_unreadable"),
-      not(e.terminal_duplicate or e.rejected_as_invalid or e.permanently_unreadable),
-      e.refused implies
-        (x.bound_exceeded and not(e.terminal_duplicate) and
-          not(e.rejected_as_invalid) and not(e.permanently_unreadable)),
-      e.history_synchronized ==
-        (e.refused and x.claim_synchronized and x.another_delivery_opportunity),
-      (e.refused and x.claim_synchronized and not(x.another_delivery_opportunity)) implies
-        not(e.history_synchronized),
-      not(e.refused) implies (e.category == "none" and not(e.history_synchronized))
-    }
-  })
-  val NV_P_INB_RESOURCE_01 = and {
-    s.resource_events.indices().exists(i => {
-      val e = s.resource_events[i]
-      val x = e.input
-      e.refused and e.category == "resource_refused" and e.disposition == "none" and
-        not(e.terminal_duplicate) and not(e.rejected_as_invalid) and
-        not(e.permanently_unreadable) and x.claim_synchronized and
-        not(x.another_delivery_opportunity) and not(e.history_synchronized)
-    }),
-    s.resource_events.indices().exists(i => {
-      val e = s.resource_events[i]
-      val x = e.input
-      e.refused and e.history_synchronized and x.another_delivery_opportunity and
-        x.claim_synchronized
-    }),
-    s.resource_events.indices().exists(i => {
-      val e = s.resource_events[i]
-      e.permitted and e.input.choice == "retain" and not(e.refused)
-    })
+  // P-INB-TRANSPORT-01. inbound-processing.md L66-72, errors.md L70-73: an object that
+  // cannot be decrypted yet is transport_deferred: it has no disposition, no rejection and
+  // no duplicate record, and it is retried when the decryption context changes, so no
+  // retained object is decryptable under the current context.
+  val P_INB_TRANSPORT_01 = and {
+    s.retained.intersect(dispositioned.union(rejectedIds).union(s.processed)) == Set(),
+    s.retained.intersect(s.seen) == Set(),
+    s.retained.forall(i => s.messages.get(i).key_epoch > s.tip),
+    s.ever_retained.exclude(s.retained).subseteq(s.processed)
   }
 
-  // P-INB-INVALIDATION-01 (inbound-processing.md L136-L139): when convergence
-  // supersedes a previously applied commit, emit a group-state-change invalidation
-  // naming the superseded commit and withdraw state notifications attributed to it,
-  // so no contradictory group-state change remains visible.
-  val P_INB_INVALIDATION_01 = s.invalidation_events.indices().forall(i => {
-    val e = s.invalidation_events[i]
-    val x = e.input
-    val required = x.supersedes_previously_applied
-    val permittedExpected = not(required) or x.choice == "invalidate"
-    val emittedExpected = permittedExpected and x.choice == "invalidate" and required
-    and {
-      e.permitted == permittedExpected,
-      e.invalidation_emitted == emittedExpected,
-      e.named_superseded_commit == (if (emittedExpected) x.superseded_commit else 0),
-      e.notification_withdrawn == (emittedExpected and x.notification_visible),
-      (e.permitted and required) implies
-        (e.invalidation_emitted and
-          e.named_superseded_commit == x.superseded_commit and
-          (x.notification_visible implies e.notification_withdrawn)),
-      e.invalidation_emitted implies
-        (required and x.choice == "invalidate" and
-          e.named_superseded_commit == x.superseded_commit),
-      e.notification_withdrawn implies (e.invalidation_emitted and x.notification_visible),
-      not(e.contradictory_notification_visible),
-      e.contradictory_notification_visible ==
-        (e.permitted and required and x.notification_visible and
-          not(e.invalidation_emitted and x.notification_visible))
-    }
-  })
-  val NV_P_INB_INVALIDATION_01 = s.invalidation_events.indices().exists(i => {
-    val e = s.invalidation_events[i]
-    val x = e.input
-    x.supersedes_previously_applied and x.choice == "invalidate" and e.permitted and
-      e.invalidation_emitted and e.named_superseded_commit == x.superseded_commit and
-      x.notification_visible and e.notification_withdrawn and
-      not(e.contradictory_notification_visible)
-  })
+  val NV_P_INB_TRANSPORT_01 =
+    s.ever_retained.exists(i => s.accepted.contains(i) and s.payloads.contains(i))
 
-  // P-INB-LIVE-01 (errors.md L78-L79): a convergence disposition is a live
-  // classification that may change when missing state arrives or a later pass selects
-  // a different branch, while at every point the input has only one current
-  // disposition.
-  val P_INB_LIVE_01 = s.live_events.indices().forall(i => {
-    val e = s.live_events[i]
-    val x = e.input
-    val triggerAllowed =
-      x.trigger == "missing_state_arrives" or x.trigger == "later_pass_selects_branch"
-    val changedExpected = triggerAllowed and x.proposed_disposition != x.old_disposition
-    val currentExpected =
-      if (changedExpected) x.proposed_disposition else x.old_disposition
-    and {
-      e.permitted == triggerAllowed,
-      e.changed == changedExpected,
-      e.current_disposition == currentExpected,
-      e.active_disposition_count == 1,
-      inbValidDisposition(e.current_disposition),
-      (not(x.trigger == "missing_state_arrives") and
-        not(x.trigger == "later_pass_selects_branch")) implies
-        (not(e.permitted) and not(e.changed) and e.current_disposition == x.old_disposition),
-      e.changed implies
-        (e.permitted and inbValidDisposition(x.proposed_disposition) and
-          x.proposed_disposition != x.old_disposition),
-      e.changed implies
-        (x.trigger == "missing_state_arrives" or x.trigger == "later_pass_selects_branch")
-    }
-  })
-  val NV_P_INB_LIVE_01 = and {
-    s.live_events.indices().exists(i => {
-      val e = s.live_events[i]
-      e.input.trigger == "missing_state_arrives" and e.changed and
-        e.current_disposition == "accepted" and e.active_disposition_count == 1
-    }),
-    s.live_events.indices().exists(i => {
-      val e = s.live_events[i]
-      e.input.trigger == "later_pass_selects_branch" and e.changed and
-        e.current_disposition == "invalidated" and e.active_disposition_count == 1
-    }),
-    s.live_events.indices().exists(i => {
-      val e = s.live_events[i]
-      not(e.input.trigger == "missing_state_arrives") and
-        not(e.input.trigger == "later_pass_selects_branch") and
-        not(e.changed) and e.active_disposition_count == 1
-    })
+  // P-INB-RESOURCE-01. inbound-processing.md L75-78: a refused object is not recorded as
+  // a terminal duplicate and gets no verdict, and the client does not claim the transport
+  // history synchronized while a refused object has had no further delivery opportunity.
+  val P_INB_RESOURCE_01 = and {
+    s.refused.intersect(s.seen) == Set(),
+    s.refused.intersect(dispositioned.union(rejectedIds).union(s.dup_reported)) == Set(),
+    s.sync_claimed implies s.refused == Set()
   }
+
+  // An object was refused under the resource bound and awaits another delivery.
+  val NV_P_INB_RESOURCE_01 =
+    s.refused != Set() and s.retained != Set()
+
+  // A refused object was delivered again later and then processed normally (needs 4 steps).
+  val NV_P_INB_RESOURCE_01_REDELIVERED =
+    s.ever_refused.intersect(s.processed) != Set()
+
+  // P-INB-INVALIDATION-01. inbound-processing.md L136-139, convergence.md L429-434,
+  // L437-439: a previously applied Commit that branch selection superseded is named in a
+  // group-state-change invalidation, its notifications are withdrawn, and its disposition
+  // is deferred or stale; the notifications in effect are those of the canonical Commits.
+  val P_INB_INVALIDATION_01 = and {
+    s.applied.forall(i => not(s.canon.contains(i)) implies and {
+      s.invalidations.contains(i),
+      not(s.notifications.contains(i)),
+      not(s.accepted.contains(i)),
+      s.deferred.contains(i) or s.stale.contains(i)
+    }),
+    s.notifications == s.canon,
+    s.canon.subseteq(s.accepted),
+    s.invalidations.forall(i => s.applied.contains(i) and not(s.canon.contains(i)))
+  }
+
+  val NV_P_INB_INVALIDATION_01 =
+    s.invalidations != Set() and s.canon != Set()
+
+  // P-INB-LIVE-01. errors.md L75-79: an input has only one current disposition; an
+  // accepted input changes disposition only when a pass selects a different branch, and
+  // an input that leaves deferred or accepted moves to exactly one other outcome.
+  val P_INB_LIVE_01 = and {
+    s.accepted.intersect(s.deferred.union(s.stale).union(s.invalidated)) == Set(),
+    s.deferred.intersect(s.stale.union(s.invalidated)) == Set(),
+    s.stale.intersect(s.invalidated) == Set(),
+    s.prev_accepted.subseteq(s.accepted) or (s.switched and not(s.prev_switched)),
+    s.prev_accepted.exclude(s.accepted).forall(i =>
+      if (isApp(i)) s.invalidated.contains(i) else (s.deferred.contains(i) or s.stale.contains(i))),
+    s.prev_deferred.exclude(s.deferred).subseteq(s.accepted.union(s.stale).union(s.invalidated).union(rejectedIds))
+  }
+
+  // An applied Commit became deferred when another branch was selected.
+  val NV_P_INB_LIVE_01 =
+    s.prev_accepted.intersect(s.deferred) != Set()
+
+  // P-INB-PAYLOAD-01. inbound-processing.md L149-153, convergence.md L398-403: a payload
+  // is delivered only while its application message decrypts on the selected branch; a
+  // message that decrypts only on a losing branch is invalidated, its payload withdrawn
+  // and the withdrawal reported.
+  val P_INB_PAYLOAD_01 = and {
+    s.payloads.forall(i => and {
+      not(losingOnly(i)),
+      s.switched or s.messages.get(i).on_branch == 0,
+      src(i) <= s.tip
+    }),
+    s.out.forall(i => losingOnly(i) implies (s.invalidated.contains(i) and not(s.payloads.contains(i)))),
+    s.invalidated.subseteq(s.payload_invalidated),
+    s.invalidated.intersect(s.payloads) == Set(),
+    s.out.exclude(s.payloads).subseteq(s.payload_invalidated)
+  }
+
+  // A payload was delivered and then withdrawn because its branch lost.
+  val NV_P_INB_PAYLOAD_01 =
+    s.out.intersect(s.invalidated) != Set()
+
+  // P-INB-MISSING-ANCHOR-01. retained-history.md L55-56, errors.md L101-109: when the
+  // retained state a Commit needs inside the rollback horizon was lost from storage, the
+  // client reports MissingRetainedAnchor, keeps the input deferred, leaves canonical
+  // state unchanged and moves the group to Unrecoverable.
+  val P_INB_MISSING_ANCHOR_01 = and {
+    s.deferred.forall(i =>
+      (isCommit(i) and s.lost.contains(src(i)) and src(i) >= s.anchor and s.tip - src(i) <= 5)
+      implies s.missing.contains(i)),
+    s.missing.forall(i => isCommit(i) and s.deferred.contains(i) and s.lost.contains(src(i))),
+    (s.missing != Set()) == (s.lifecycle == Unrecoverable),
+    s.lifecycle == Unrecoverable implies (s.tip == s.prev_tip and s.canon == s.prev_canon),
+    s.missing.intersect(s.canon) == Set()
+  }
+
+  val NV_P_INB_MISSING_ANCHOR_01 =
+    s.missing != Set() and s.lifecycle == Unrecoverable
+
+  // ---- witness runs ----
+
+  pure def commit(id: int, source: int, sig: bool, authz: bool): Msg = {
+    id: id, kind: "commit", group_known: true, malformed: false, unsupported_required: false, own_echo: false,
+    key_epoch: 0, source_epoch: source, on_branch: 0, sender_sig_ok: sig, authz_ok: authz
+  }
+
+  pure def app(id: int, source: int, branch: int, key: int): Msg = {
+    id: id, kind: "app", group_known: true, malformed: false, unsupported_required: false, own_echo: false,
+    key_epoch: key, source_epoch: source, on_branch: branch, sender_sig_ok: true, authz_ok: true
+  }
+
+  // tip 6. Commit 1 (source 6) and Commit 2 (source 5) have no parent: deferred. The parent
+  // of 1 arrives: applied, tip 7. The tip moves to 11: 11 - 5 > 5, Commit 2 expires.
+  // Parentless Commit 3 from epoch 5 arrives after that: stale at once.
+  run PropertyWitness_P_INB_DEFER_01 = init
+    .then(deliver(commit(1, 6, true, true), 0, false))
+    .then(deliver(commit(2, 5, true, false), 0, false))
+    .then(all { assert(s.deferred == Set(1, 2) and s.rejected == Set()), s' = s })
+    .then(parentArrives(1, true))
+    .then(all { assert(s.accepted == Set(1) and s.tip == 7 and s.deferred == Set(2)), s' = s })
+    .then(advanceTip(4))
+    .then(deliver(commit(3, 5, true, true), 0, false))
+    .expect(P_INB_DEFER_01 and NV_P_INB_DEFER_01 and NV_P_INB_DEFER_01_EXPIRED and
+      s.stale == Set(2, 3) and s.deferred == Set() and s.canon == Set(1) and s.tip == 11)
+
+  // 1: no parent, bad authorization: deferred, not rejected; a non-authenticating state
+  //    changes nothing; when the parent authenticates it: authorization_failed.
+  // 2: parent held, bad signature: invalid_signature at once.
+  run PropertyWitness_P_INB_AUTH_01 = init
+    .then(deliver(commit(1, 6, true, false), 0, false))
+    .then(deliver(commit(2, 6, false, true), 0, true))
+    .then(all { assert(s.deferred == Set(1) and s.rejected == Set((2, "invalid_signature"))), s' = s })
+    .then(parentArrives(1, false))
+    .then(all { assert(s.deferred == Set(1)), s' = s })
+    .then(parentArrives(1, true))
+    .expect(P_INB_AUTH_01 and NV_P_INB_AUTH_01 and
+      s.rejected == Set((1, "authorization_failed"), (2, "invalid_signature")) and
+      s.deferred == Set() and s.accepted == Set() and s.tip == 6)
+
+  // anchor 3, tip 6: Commit 1 from epoch 2 is inside the rollback horizon but older than
+  // the retained anchor; application message 2 from epoch 0 is older than the window.
+  run PropertyWitness_P_INB_STALE_01 = init
+    .then(deliver(commit(1, 2, true, true), 0, true))
+    .then(deliver(app(2, 0, 0, 0), 0, false))
+    .then(deliver(commit(3, 6, true, true), 0, true))
+    .expect(P_INB_STALE_01 and NV_P_INB_STALE_01 and
+      s.stale == Set(1, 2) and s.accepted == Set(3) and s.tip == 7 and s.payloads == Set())
 
   run PropertyWitness_P_INB_OUTCOME_01 = init
-    .then(attemptOutcome(OutcomeChoices.nth(0)))
-    .then(attemptOutcome(OutcomeChoices.nth(1)))
-    .then(attemptOutcome(OutcomeChoices.nth(2)))
-    .then(attemptOutcome(OutcomeChoices.nth(3)))
-    .then(attemptOutcome(OutcomeChoices.nth(4)))
-    .then(attemptOutcome(OutcomeChoices.nth(5)))
-    .then(attemptOutcome(OutcomeChoices.nth(6)))
-    .then(attemptOutcome(OutcomeChoices.nth(7)))
-    .then(attemptOutcome(OutcomeChoices.nth(8)))
-    .then(attemptOutcome(OutcomeChoices.nth(9)))
-    .then(attemptOutcome(OutcomeChoices.nth(10)))
-    .then(attemptOutcome(OutcomeChoices.nth(11)))
+    .then(deliver(commit(1, 6, true, true).with("group_known", false), 0, true))
+    .then(deliver(commit(2, 6, true, true), 0, true))
+    .then(deliver(app(3, 8, 0, 0), 0, false))
+    .then(all { assert(P_INB_OUTCOME_01 and s.deferred == Set(3) and s.payloads == Set()), s' = s })
+    .then(advanceTip(1))
     .expect(P_INB_OUTCOME_01 and NV_P_INB_OUTCOME_01 and
-      s.outcome_events[0].category == "none" and
-      s.outcome_events[0].disposition == "accepted" and
-      s.outcome_events[0].state_notification and not(s.outcome_events[0].payload_output) and
-      s.outcome_events[1].payload_output and not(s.outcome_events[1].state_notification) and
-      s.outcome_events[2].disposition == "deferred" and s.outcome_events[2].category == "duplicate" and
-      s.outcome_events[3].disposition == "stale" and s.outcome_events[3].category == "stale_epoch" and
-      s.outcome_events[4].disposition == "invalidated" and
-      s.outcome_events[4].category == "none" and
-      s.outcome_events[5].pre_convergence_rejected and
-      s.outcome_events[5].category == "invalid_encoding" and
-      not(s.outcome_events[5].state_notification) and
-      not(s.outcome_events[5].payload_output) and
-      s.outcome_events[6].category == "unknown_group" and
-      s.outcome_events[7].category == "unsupported_required_feature" and
-      s.outcome_events[8].category == "invalid_signature" and
-      s.outcome_events[9].category == "duplicate" and
-      s.outcome_events[10].category == "own_echo" and
-      s.outcome_events[11].category == "wrong_recipient")
+      s.rejected == Set((1, "unknown_group")) and s.notifications == Set(2) and
+      s.payloads == Set(3) and s.tip == 8)
 
+  // The same bytes arrive through source 0 and then through source 1.
   run PropertyWitness_P_INB_IDENTITY_01 = init
-    .then(attemptIdentity(IdentityChoices.nth(0)))
-    .then(attemptIdentity(IdentityChoices.nth(1)))
-    .then(attemptIdentity(IdentityChoices.nth(2)))
-    .then(attemptIdentity(IdentityChoices.nth(3)))
-    .then(attemptIdentity(IdentityChoices.nth(4)))
-    .then(attemptIdentity(IdentityChoices.nth(5)))
-    .then(attemptIdentity(IdentityChoices.nth(6)))
-    .then(attemptIdentity(IdentityChoices.nth(7)))
+    .then(deliver(app(1, 6, 0, 0), 0, false))
+    .then(deliver(app(1, 6, 0, 0), 1, false))
     .expect(P_INB_IDENTITY_01 and NV_P_INB_IDENTITY_01 and
-      s.identity_events[0].allowed and s.identity_events[0].valid_basis and
-      s.identity_events[1].allowed and s.identity_events[2].allowed and
-      s.identity_events[0].computed_id == s.identity_events[1].computed_id and
-      s.identity_events[1].computed_id == s.identity_events[2].computed_id and
-      not(s.identity_events[3].allowed) and not(s.identity_events[3].valid_basis) and
-      not(s.identity_events[4].allowed) and not(s.identity_events[5].allowed) and
-      not(s.identity_events[6].allowed) and not(s.identity_events[7].allowed))
+      s.payloads == Set(1) and s.out_twice == Set() and s.dup_reported == Set(1))
 
+  // Commit 1 is deferred, redelivered while deferred, applied when its parent arrives and
+  // redelivered again: it is applied exactly once.
   run PropertyWitness_P_INB_DUPLICATE_01 = init
-    .then(attemptDup(DupChoices.nth(0)))
-    .then(attemptDup(DupChoices.nth(1)))
-    .then(attemptDup(DupChoices.nth(2)))
-    .expect(P_INB_DUPLICATE_01 and NV_P_INB_DUPLICATE_01 and
-      s.dup_events[0].category == "duplicate" and s.dup_events[0].disposition == "none" and
-      s.dup_events[0].applied_count == 0 and s.dup_events[0].state_mutations == 0 and
-      s.dup_events[1].category == "duplicate" and s.dup_events[1].applied_count == 0 and
-      s.dup_events[2].category == "none" and s.dup_events[2].disposition == "accepted" and
-      s.dup_events[2].applied_count == 1 and s.dup_events[2].state_mutations == 1)
+    .then(deliver(commit(1, 6, true, true), 0, false))
+    .then(deliver(commit(1, 6, true, true), 0, false))
+    .then(all { assert(P_INB_DUPLICATE_01 and s.deferred == Set(1) and s.last_repeat), s' = s })
+    .then(parentArrives(1, true))
+    .then(deliver(commit(1, 6, true, true), 1, true))
+    .expect(P_INB_DUPLICATE_01 and NV_P_INB_DUPLICATE_01 and NV_P_INB_DUPLICATE_01_AFTER and
+      s.tip == 7 and s.applied == Set(1) and s.accepted == Set(1) and s.deferred == Set())
 
   run PropertyWitness_P_INB_CLASSIFY_01 = init
-    .then(attemptClassify(ClassifyChoices.nth(0)))
-    .then(attemptClassify(ClassifyChoices.nth(1)))
-    .then(attemptClassify(ClassifyChoices.nth(2)))
-    .then(attemptClassify(ClassifyChoices.nth(3)))
+    .then(deliver(commit(1, 6, true, true).with("malformed", true), 0, true))
+    .then(deliver(app(2, 6, 0, 0).with("unsupported_required", true), 0, false))
     .expect(P_INB_CLASSIFY_01 and NV_P_INB_CLASSIFY_01 and
-      s.classify_events[0].failed_closed and
-      s.classify_events[0].outcome == "invalid_encoding" and
-      s.classify_events[1].failed_closed and
-      s.classify_events[1].outcome == "unsupported_required_feature" and
-      s.classify_events[2].reached_convergence and not(s.classify_events[2].failed_closed) and
-      s.classify_events[3].reached_convergence and s.classify_events[3].outcome == "admitted")
+      s.rejected == Set((1, "invalid_encoding"), (2, "unsupported_required_feature")) and
+      s.tip == 6 and s.payloads == Set() and s.accepted == Set())
 
+  // Message 1 needs the transport keys of epoch 7: retained. A redelivery changes nothing.
+  // When the tip reaches 7 it is retried, decrypted and delivered.
   run PropertyWitness_P_INB_TRANSPORT_01 = init
-    .then(attemptDefer(DeferChoices.nth(0)))
-    .then(attemptDefer(DeferChoices.nth(1)))
-    .then(attemptDefer(DeferChoices.nth(2)))
-    .then(attemptDefer(DeferChoices.nth(3)))
-    .then(attemptDefer(DeferChoices.nth(4)))
-    .then(attemptDefer(DeferChoices.nth(5)))
-    .then(attemptDefer(DeferChoices.nth(6)))
+    .then(deliver(app(1, 6, 0, 7), 0, false))
+    .then(deliver(app(1, 6, 0, 7), 1, false))
+    .then(all { assert(P_INB_TRANSPORT_01 and s.retained == Set(1) and s.processed == Set()), s' = s })
+    .then(advanceTip(1))
     .expect(P_INB_TRANSPORT_01 and NV_P_INB_TRANSPORT_01 and
-      s.defer_events[0].label_permitted and
-      s.defer_events[0].category == "transport_deferred" and
-      s.defer_events[0].retried and not(s.defer_events[0].suppressed) and
-      not(s.defer_events[1].retry_permitted) and not(s.defer_events[1].retried) and
-      not(s.defer_events[1].suppressed) and
-      s.defer_events[2].retry_permitted and s.defer_events[2].suppressed and
-      not(s.defer_events[3].label_permitted) and s.defer_events[3].category == "none" and
-      not(s.defer_events[3].recorded_stale) and
-      not(s.defer_events[4].label_permitted) and not(s.defer_events[4].recorded_invalid) and
-      not(s.defer_events[5].label_permitted) and not(s.defer_events[5].recorded_duplicate) and
-      s.defer_events[6].retry_permitted and s.defer_events[6].suppressed)
+      s.retained == Set() and s.payloads == Set(1) and s.retried == Set(1))
 
+  // 1 is retained (bound 1 reached), 2 is refused. The client cannot claim synchronized.
+  // After the tip moves 2 is delivered again and processed; then the claim is allowed.
   run PropertyWitness_P_INB_RESOURCE_01 = init
-    .then(attemptResource(ResourceChoices.nth(0)))
-    .then(attemptResource(ResourceChoices.nth(1)))
-    .then(attemptResource(ResourceChoices.nth(2)))
-    .then(attemptResource(ResourceChoices.nth(3)))
-    .then(attemptResource(ResourceChoices.nth(4)))
-    .then(attemptResource(ResourceChoices.nth(5)))
-    .then(attemptResource(ResourceChoices.nth(6)))
-    .then(attemptResource(ResourceChoices.nth(7)))
-    .expect(P_INB_RESOURCE_01 and NV_P_INB_RESOURCE_01 and
-      s.resource_events[0].permitted and not(s.resource_events[0].refused) and
-      s.resource_events[1].refused and
-      s.resource_events[1].category == "resource_refused" and
-      not(s.resource_events[1].terminal_duplicate) and
-      not(s.resource_events[1].history_synchronized) and
-      s.resource_events[2].refused and not(s.resource_events[2].history_synchronized) and
-      s.resource_events[3].refused and s.resource_events[3].history_synchronized and
-      not(s.resource_events[4].permitted) and not(s.resource_events[4].refused) and
-      not(s.resource_events[5].permitted) and
-      not(s.resource_events[5].terminal_duplicate) and
-      not(s.resource_events[6].permitted) and
-      not(s.resource_events[6].rejected_as_invalid) and
-      not(s.resource_events[7].permitted) and
-      not(s.resource_events[7].permanently_unreadable))
+    .then(deliver(app(1, 6, 0, 7), 0, false))
+    .then(deliver(app(2, 6, 0, 7), 0, false))
+    .then(all { assert(P_INB_RESOURCE_01 and NV_P_INB_RESOURCE_01 and s.refused == Set(2) and s.retained == Set(1)), s' = s })
+    .then(advanceTip(1))
+    .then(deliver(app(2, 6, 0, 7), 0, false))
+    .then(claimSynchronized)
+    .expect(P_INB_RESOURCE_01 and NV_P_INB_RESOURCE_01_REDELIVERED and
+      s.refused == Set() and s.payloads == Set(1, 2) and s.sync_claimed)
 
+  // Commit 1 is applied at epoch 6 (tip 7). Commit 2 is a valid competing Commit from the
+  // same epoch: fork candidate, deferred. A pass selects it: 1 is superseded.
   run PropertyWitness_P_INB_INVALIDATION_01 = init
-    .then(attemptInvalidation(InvalidationChoices.nth(0)))
-    .then(attemptInvalidation(InvalidationChoices.nth(1)))
-    .then(attemptInvalidation(InvalidationChoices.nth(2)))
-    .then(attemptInvalidation(InvalidationChoices.nth(3)))
-    .expect(P_INB_INVALIDATION_01 and NV_P_INB_INVALIDATION_01 and
-      s.invalidation_events[0].permitted and
-      s.invalidation_events[0].invalidation_emitted and
-      s.invalidation_events[0].named_superseded_commit == 7 and
-      s.invalidation_events[0].notification_withdrawn and
-      not(s.invalidation_events[0].contradictory_notification_visible) and
-      s.invalidation_events[1].invalidation_emitted and
-      not(s.invalidation_events[1].notification_withdrawn) and
-      not(s.invalidation_events[2].permitted) and
-      not(s.invalidation_events[2].invalidation_emitted) and
-      not(s.invalidation_events[2].contradictory_notification_visible) and
-      s.invalidation_events[3].permitted and
-      not(s.invalidation_events[3].invalidation_emitted))
+    .then(deliver(commit(1, 6, true, true), 0, true))
+    .then(deliver(commit(2, 6, true, true), 0, true))
+    .then(all { assert(s.canon == Set(1) and s.candidates == Set(2) and s.deferred == Set(2)), s' = s })
+    .then(selectBranchAt(2, 2))
+    .expect(P_INB_INVALIDATION_01 and NV_P_INB_INVALIDATION_01 and P_INB_LIVE_01 and
+      s.canon == Set(2) and s.notifications == Set(2) and s.invalidations == Set(1) and
+      s.deferred == Set(1) and s.accepted == Set(2) and s.tip == 7 and s.fork_epoch == 6)
 
+  // Commit 1 is deferred, then applied when its parent arrives; a competing Commit is
+  // selected, so 1 goes from accepted to deferred; afterwards the tip moves beyond the
+  // losing branch's horizon and 1 becomes stale.
   run PropertyWitness_P_INB_LIVE_01 = init
-    .then(attemptLive(LiveChoices.nth(0)))
-    .then(attemptLive(LiveChoices.nth(1)))
-    .then(attemptLive(LiveChoices.nth(2)))
-    .then(attemptLive(LiveChoices.nth(3)))
-    .then(attemptLive(LiveChoices.nth(4)))
-    .expect(P_INB_LIVE_01 and NV_P_INB_LIVE_01 and
-      s.live_events[0].permitted and s.live_events[0].changed and
-      s.live_events[0].current_disposition == "accepted" and
-      s.live_events[1].permitted and s.live_events[1].changed and
-      s.live_events[1].current_disposition == "invalidated" and
-      s.live_events[2].permitted and not(s.live_events[2].changed) and
-      s.live_events[2].current_disposition == "deferred" and
-      not(s.live_events[3].permitted) and not(s.live_events[3].changed) and
-      s.live_events[3].current_disposition == "accepted" and
-      not(s.live_events[4].permitted) and s.live_events[4].current_disposition == "stale" and
-      s.live_events[0].active_disposition_count == 1 and
-      s.live_events[3].active_disposition_count == 1)
+    .then(deliver(commit(1, 6, true, true), 0, false))
+    .then(parentArrives(1, true))
+    .then(all { assert(P_INB_LIVE_01 and s.accepted == Set(1) and s.deferred == Set()), s' = s })
+    .then(deliver(commit(2, 6, true, true), 0, true))
+    .then(selectBranchAt(2, 2))
+    .then(all { assert(P_INB_LIVE_01 and NV_P_INB_LIVE_01 and s.deferred == Set(1)), s' = s })
+    .then(advanceTip(4))
+    .then(advanceTip(1))
+    .expect(P_INB_LIVE_01 and P_INB_INVALIDATION_01 and P_INB_STALE_01 and
+      s.stale == Set(1) and s.deferred == Set() and s.accepted == Set(2) and s.tip == 12)
 
+  // Commit 1 applied (tip 7); application message 2 of epoch 7 on the original chain is
+  // delivered. Competing Commit 3 from epoch 6 is selected: message 2 decrypts only on the
+  // losing branch, so its payload is withdrawn and reported invalidated.
+  run PropertyWitness_P_INB_PAYLOAD_01 = init
+    .then(deliver(commit(1, 6, true, true), 0, true))
+    .then(deliver(app(2, 7, 0, 0), 0, false))
+    .then(all { assert(s.payloads == Set(2)), s' = s })
+    .then(deliver(commit(3, 6, true, true), 0, true))
+    .then(selectBranchAt(3, 3))
+    .expect(P_INB_PAYLOAD_01 and NV_P_INB_PAYLOAD_01 and
+      s.payloads == Set() and s.invalidated == Set(2) and s.payload_invalidated == Set(2) and
+      s.accepted == Set(3))
+
+  // An application message that decrypts only on the competing branch is deferred until
+  // that branch is selected, then delivered; a late message of the losing branch is
+  // invalidated without ever being delivered.
+  run PropertyWitness_P_INB_PAYLOAD_01_Candidate = init
+    .then(deliver(app(1, 7, 1, 0), 0, false))
+    .then(all { assert(s.deferred == Set(1) and s.payloads == Set()), s' = s })
+    .then(deliver(commit(2, 6, true, true), 0, true))
+    .then(deliver(commit(2, 6, true, true), 1, true))
+    .then(advanceTip(1))
+    .then(deliver(commit(3, 6, true, true), 0, true))
+    .then(selectBranchAt(3, 3))
+    .then(all { assert(P_INB_PAYLOAD_01 and s.payloads == Set(1) and s.tip == 7), s' = s })
+    .expect(P_INB_PAYLOAD_01 and s.accepted == Set(1, 3) and s.deferred == Set(2))
+
+  // The retained state of epoch 5 is lost. A Commit from epoch 5 then arrives.
+  run PropertyWitness_P_INB_MISSING_ANCHOR_01 = init
+    .then(deliver(commit(1, 6, true, true), 0, true))
+    .then(loseRetained(5))
+    .then(deliver(commit(2, 5, true, true), 0, true))
+    .then(all { assert(P_INB_MISSING_ANCHOR_01 and NV_P_INB_MISSING_ANCHOR_01), s' = s })
+    .expect(P_INB_MISSING_ANCHOR_01 and s.missing == Set(2) and s.deferred == Set(2) and
+      s.lifecycle == Unrecoverable and s.tip == 7 and s.canon == Set(1))
+
+  // ---- Inductive invariant for P-INB-OUTCOME-01 (scripts/inductive_checks.py) ----
+  // IND_P_INB_OUTCOME_01 is checked by Apalache in three phases: init => IND, IND and step
+  // => IND' (from every type-correct state INDGEN_P_INB_OUTCOME_01 produces that satisfies
+  // IND, with unbounded integer epochs and message fields), and IND => P_INB_OUTCOME_01.
+  // Fixed finite domains: message ids 1..MaxId (MaxId = 3, the model's constant), the
+  // rejection categories and action labels the model writes, and lost epochs {4, 5, 6}
+  // (the only values loseRetainedRandom draws).
+  pure val IndIds = 1.to(MaxId)
+  pure val IndCats = Set(InvalidEncoding, "unknown_group", "own_echo", "unsupported_required_feature",
+    InvalidSignature, AuthorizationFailed)
+  pure val IndLabels = Set("init", "deliver", "parentArrives", "advanceTip", "loseRetained",
+    "claimSynchronized", "selectBranch")
+  pure val IndLost = Set(4, 5, 6)
+
+  val IND_TYPE_INB = and {
+    s.messages.keys().subseteq(IndIds),
+    s.messages.keys().forall(i => Set(CommitKind, AppKind).contains(s.messages.get(i).kind)),
+    s.seen.subseteq(IndIds), s.parent_auth.subseteq(IndIds), s.accepted.subseteq(IndIds),
+    s.deferred.subseteq(IndIds), s.stale.subseteq(IndIds), s.invalidated.subseteq(IndIds),
+    s.rejected.subseteq(tuples(IndIds, IndCats)), s.retained.subseteq(IndIds),
+    s.refused.subseteq(IndIds), s.missing.subseteq(IndIds), s.candidates.subseteq(IndIds),
+    s.superseded.subseteq(IndIds), s.canon.subseteq(IndIds), s.notifications.subseteq(IndIds),
+    s.invalidations.subseteq(IndIds), s.payloads.subseteq(IndIds),
+    s.payload_invalidated.subseteq(IndIds), s.lost.subseteq(IndLost),
+    s.processed.subseteq(IndIds), s.applied.subseteq(IndIds), s.applied_twice.subseteq(IndIds),
+    s.out.subseteq(IndIds), s.out_twice.subseteq(IndIds),
+    s.delivered_via.subseteq(tuples(IndIds, Set(0, 1))), s.dup_reported.subseteq(IndIds),
+    s.redelivered_deferred.subseteq(IndIds), s.redelivered_final.subseteq(IndIds),
+    s.was_deferred.subseteq(IndIds), s.ever_retained.subseteq(IndIds),
+    s.ever_refused.subseteq(IndIds), s.retried.subseteq(IndIds),
+    IndLabels.contains(s.last_action),
+    s.prev_accepted.subseteq(IndIds), s.prev_deferred.subseteq(IndIds),
+    s.prev_stale.subseteq(IndIds), s.prev_canon.subseteq(IndIds), s.prev_payloads.subseteq(IndIds)
+  }
+
+  // Auxiliary lemmas.
+  val IND_LEMMAS_INB_OUTCOME = and {
+    // everything the client processed or retained has recorded bytes
+    s.seen.subseteq(known),
+    s.retained.subseteq(known),
+    // deduplication: processed input was seen; a retained object was not seen yet
+    s.processed.subseteq(s.seen),
+    s.retained.intersect(s.seen) == Set(),
+    // only application messages wait for transport keys: Commits open with key epoch 0
+    // and the canonical tip never drops below the retained anchor (>= 1)
+    known.forall(i => isCommit(i) implies s.messages.get(i).key_epoch == 0),
+    s.anchor >= 1,
+    s.tip >= s.anchor,
+    s.retained.forall(i => isApp(i)),
+    // retained fork candidates are deferred Commits
+    s.candidates.subseteq(s.deferred),
+    s.candidates.forall(i => isCommit(i)),
+    // the canonical chain is the set of accepted Commits that carry notifications
+    s.canon.subseteq(s.accepted),
+    s.canon.forall(i => isCommit(i)),
+    s.notifications == s.canon,
+    // applied Commits had an authenticated parent; so do the Commits a selection superseded,
+    // which therefore never return as fork candidates
+    s.canon.subseteq(s.parent_auth),
+    s.candidates.subseteq(s.parent_auth),
+    s.superseded.subseteq(s.parent_auth),
+    s.superseded.subseteq(s.processed),
+    s.superseded.intersect(s.candidates) == Set()
+  }
+
+  val IND_P_INB_OUTCOME_01 = and { IND_TYPE_INB, P_INB_OUTCOME_01, IND_LEMMAS_INB_OUTCOME }
+
+  // Every type-correct state satisfying IND_P_INB_OUTCOME_01 (unbounded integers).
+  action INDGEN_P_INB_OUTCOME_01 = {
+    nondet mkeys = powerset(IndIds).oneOf()
+    nondet k1 = Set(CommitKind, AppKind).oneOf()
+    nondet k2 = Set(CommitKind, AppKind).oneOf()
+    nondet k3 = Set(CommitKind, AppKind).oneOf()
+    nondet id1 = Int.oneOf()
+    nondet id2 = Int.oneOf()
+    nondet id3 = Int.oneOf()
+    nondet ke1 = Int.oneOf()
+    nondet ke2 = Int.oneOf()
+    nondet ke3 = Int.oneOf()
+    nondet se1 = Int.oneOf()
+    nondet se2 = Int.oneOf()
+    nondet se3 = Int.oneOf()
+    nondet ob1 = Int.oneOf()
+    nondet ob2 = Int.oneOf()
+    nondet ob3 = Int.oneOf()
+    nondet b1 = tuples(Set(true, false), Set(true, false), Set(true, false), Set(true, false), Set(true, false), Set(true, false)).oneOf()
+    nondet b2 = tuples(Set(true, false), Set(true, false), Set(true, false), Set(true, false), Set(true, false), Set(true, false)).oneOf()
+    nondet b3 = tuples(Set(true, false), Set(true, false), Set(true, false), Set(true, false), Set(true, false), Set(true, false)).oneOf()
+    val m1: Msg = { id: id1, kind: k1, group_known: b1._1, malformed: b1._2, unsupported_required: b1._3,
+      own_echo: b1._4, key_epoch: ke1, source_epoch: se1, on_branch: ob1, sender_sig_ok: b1._5, authz_ok: b1._6 }
+    val m2: Msg = { id: id2, kind: k2, group_known: b2._1, malformed: b2._2, unsupported_required: b2._3,
+      own_echo: b2._4, key_epoch: ke2, source_epoch: se2, on_branch: ob2, sender_sig_ok: b2._5, authz_ok: b2._6 }
+    val m3: Msg = { id: id3, kind: k3, group_known: b3._1, malformed: b3._2, unsupported_required: b3._3,
+      own_echo: b3._4, key_epoch: ke3, source_epoch: se3, on_branch: ob3, sender_sig_ok: b3._5, authz_ok: b3._6 }
+    nondet seen = powerset(IndIds).oneOf()
+    nondet parent_auth = powerset(IndIds).oneOf()
+    nondet accepted = powerset(IndIds).oneOf()
+    nondet deferred = powerset(IndIds).oneOf()
+    nondet stale = powerset(IndIds).oneOf()
+    nondet invalidated = powerset(IndIds).oneOf()
+    nondet rejected = powerset(tuples(IndIds, IndCats)).oneOf()
+    nondet retained = powerset(IndIds).oneOf()
+    nondet refused = powerset(IndIds).oneOf()
+    nondet missing = powerset(IndIds).oneOf()
+    nondet candidates = powerset(IndIds).oneOf()
+    nondet superseded = powerset(IndIds).oneOf()
+    nondet canon = powerset(IndIds).oneOf()
+    nondet notifications = powerset(IndIds).oneOf()
+    nondet invalidations = powerset(IndIds).oneOf()
+    nondet payloads = powerset(IndIds).oneOf()
+    nondet payload_invalidated = powerset(IndIds).oneOf()
+    nondet anchor = Int.oneOf()
+    nondet tip = Int.oneOf()
+    nondet lost = powerset(IndLost).oneOf()
+    nondet lifecycle = Int.oneOf()
+    nondet switched = Set(true, false).oneOf()
+    nondet fork_epoch = Int.oneOf()
+    nondet sync_claimed = Set(true, false).oneOf()
+    nondet processed = powerset(IndIds).oneOf()
+    nondet applied = powerset(IndIds).oneOf()
+    nondet applied_twice = powerset(IndIds).oneOf()
+    nondet out = powerset(IndIds).oneOf()
+    nondet out_twice = powerset(IndIds).oneOf()
+    nondet delivered_via = powerset(tuples(IndIds, Set(0, 1))).oneOf()
+    nondet dup_reported = powerset(IndIds).oneOf()
+    nondet redelivered_deferred = powerset(IndIds).oneOf()
+    nondet redelivered_final = powerset(IndIds).oneOf()
+    nondet was_deferred = powerset(IndIds).oneOf()
+    nondet ever_retained = powerset(IndIds).oneOf()
+    nondet ever_refused = powerset(IndIds).oneOf()
+    nondet retried = powerset(IndIds).oneOf()
+    nondet last_action = IndLabels.oneOf()
+    nondet max_tip = Int.oneOf()
+    nondet prev_accepted = powerset(IndIds).oneOf()
+    nondet prev_deferred = powerset(IndIds).oneOf()
+    nondet prev_stale = powerset(IndIds).oneOf()
+    nondet prev_canon = powerset(IndIds).oneOf()
+    nondet prev_payloads = powerset(IndIds).oneOf()
+    nondet prev_tip = Int.oneOf()
+    nondet prev_switched = Set(true, false).oneOf()
+    nondet last_repeat = Set(true, false).oneOf()
+    val st: InboundState = {
+      messages: mkeys.mapBy(i => if (i == 1) m1 else if (i == 2) m2 else m3),
+      seen: seen, parent_auth: parent_auth, accepted: accepted, deferred: deferred, stale: stale,
+      invalidated: invalidated, rejected: rejected, retained: retained, refused: refused,
+      missing: missing, candidates: candidates, superseded: superseded, canon: canon,
+      notifications: notifications, invalidations: invalidations, payloads: payloads,
+      payload_invalidated: payload_invalidated, anchor: anchor, tip: tip, lost: lost,
+      lifecycle: lifecycle, switched: switched, fork_epoch: fork_epoch, sync_claimed: sync_claimed,
+      processed: processed, applied: applied, applied_twice: applied_twice, out: out,
+      out_twice: out_twice, delivered_via: delivered_via, dup_reported: dup_reported,
+      redelivered_deferred: redelivered_deferred, redelivered_final: redelivered_final,
+      was_deferred: was_deferred, ever_retained: ever_retained, ever_refused: ever_refused,
+      retried: retried, last_action: last_action, max_tip: max_tip, prev_accepted: prev_accepted,
+      prev_deferred: prev_deferred, prev_stale: prev_stale, prev_canon: prev_canon,
+      prev_payloads: prev_payloads, prev_tip: prev_tip, prev_switched: prev_switched,
+      last_repeat: last_repeat
+    }
+    // IND is read on the state being assigned: Apalache evaluates the unprimed state of an
+    // initializer after its assignment, so the generated states are exactly the
+    // type-correct states satisfying IND.
+    all { s' = st, IND_P_INB_OUTCOME_01 }
+  }
+
+  // Non-vacuity: the state PropertyWitness_P_INB_OUTCOME_01 reaches satisfies the inductive invariant and
+  // the property's non-vacuity predicate.
+  run IndWitness_P_INB_OUTCOME_01 = PropertyWitness_P_INB_OUTCOME_01.expect(IND_P_INB_OUTCOME_01 and NV_P_INB_OUTCOME_01)
 }

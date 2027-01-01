@@ -1,1022 +1,408 @@
-// Durability/restart properties: recoverable facts, restart equivalence and
-// convergence, blocking on unrecoverable facts, publish interruption boundaries,
-// convergence interruption boundaries, observer-atomic transitions, missing/
-// corrupt material handling, derived recovery, application-effect identity and
-// re-emission after restart.
-// Upstream: protocol-core/durability.md. Expected behaviour is re-expressed
-// independently over recorded events; properties never call model decision helpers.
+// Durability and restart properties over the crash/restart state machine in
+// protocol/durability.qnt. Upstream: protocol-core/durability.md (line numbers
+// refer to it). Every property is stated over durable state, exposed (volatile)
+// state and ghost history; none calls a model guard or decision helper.
+//
+// Fault exemptions are explicit: `g_lostA` / `g_lostB` record a storage fault
+// injected by the environment, which upstream handles under "Missing or corrupt
+// material" rather than forbidding.
 module durability_properties {
+  import types.* from "../protocol/types"
   import durability.* from "../protocol/durability"
 
-  pure def dpBranchConsistent(x: BranchInput): bool =
-    x.canonical_side == x.dispositions_side and
-      x.canonical_side == x.gates_side and
-      x.canonical_side == x.effects_side
+  pure val AllInputs = Set(1, 2)
 
-  pure def dpSelectLossCondition(x: SelectLossInput): bool =
-    (x.admitted_input_missing or x.candidate_parent_missing or x.dependency_missing) and
-      x.affects_selection
+  // Nonce n is a local Commit whose outcome is not yet canonical.
+  def unresolvedA(n: int): bool = s.a_tip != n and not(s.g_appliedA.contains(n))
 
-  pure def dpAtomicComplete(x: AtomicInput): bool =
-    x.parts_applied == 0 or x.parts_applied == x.parts_total
+  // Effects the exposed projection currently owes the application.
+  val dueNow: Set[int] = if (s.vb_tip == 0) Set() else Set(s.vb_tip)
 
-  pure def dpUnrecoverableCondition(x: UnrecoverableInput): bool =
-    x.external_acceptance_cannot_be_excluded and
-      x.obligation_or_state_permanently_missing and
-      not(x.verified_repair_available)
-
-  pure def dpUnrecoverableMissing(x: MissingInput): bool =
-    (x.canonical_missing_permanent or x.maybe_published_transition or
-      x.selection_relevant_missing) and not(x.verified_repair_path)
-
-  pure def dpDerivedOnlyReconstructible(x: DerivedLossInput): bool =
-    x.only_derived_lost and x.canonical_intact and
-      x.admitted_inputs_intact and x.reconstructible_exactly
-
-  // P-DUR-FACTS-01 (durability.md L23-L24, L50-L51): retain or reconstruct every
-  // fact still needed to continue, and release facts no longer needed.
-  val P_DUR_FACTS_01 = s.fact_events.indices().forall(i => {
-    val e = s.fact_events[i]
-    val x = e.input
-    and {
-      e.released == (x.release_requested and not(x.needed_by_future)),
-      e.retained_after == (x.retained_or_reconstructible and not(e.released)),
-      e.continuation_allowed == (not(x.needed_by_future) or x.retained_or_reconstructible),
-      x.needed_by_future implies (not(e.released) and e.retained_after == x.retained_or_reconstructible),
-      (not(x.needed_by_future) and x.release_requested) implies (e.released and not(e.retained_after)),
-      (not(x.needed_by_future) and not(x.release_requested)) implies e.continuation_allowed
-    }
-  })
-  val NV_P_DUR_FACTS_01 = s.fact_events.indices().exists(i => {
-    val e = s.fact_events[i]
-    val x = e.input
-    x.needed_by_future and x.retained_or_reconstructible and x.release_requested and
-      not(e.released) and e.retained_after and e.continuation_allowed
-  })
-
-  // P-DUR-PREPUBLISH-01 (L90-L91): before external publish, obligation, prior
-  // state, and pending state must all be recoverable.
-  val P_DUR_PREPUBLISH_01 = s.prepublish_events.indices().forall(i => {
-    val e = s.prepublish_events[i]
-    val x = e.input
-    e.permitted == (x.obligation_recoverable and x.prior_state_recoverable and
-      x.pending_state_recoverable)
-  })
-  val NV_P_DUR_PREPUBLISH_01 = s.prepublish_events.indices().exists(i => {
-    val e = s.prepublish_events[i]
-    val x = e.input
-    e.permitted and x.obligation_recoverable and x.prior_state_recoverable and
-      x.pending_state_recoverable
-  })
-
-  // P-DUR-RESTART-01 (L56-L58): restart does not change the canonical protocol
-  // state projection, input disposition, local gate, unresolved outbound work,
-  // or application effect presence.
-  val P_DUR_RESTART_01 = s.restart_events.indices().forall(i => {
-    val e = s.restart_events[i]
-    and {
-      e.projection_after.canonical == e.projection_before.canonical,
-      e.projection_after.disposition == e.projection_before.disposition,
-      e.projection_after.gate == e.projection_before.gate,
-      e.projection_after.outbound_resolved == e.projection_before.outbound_resolved,
-      e.projection_after.effect_present == e.projection_before.effect_present
-    }
-  })
-  val NV_P_DUR_RESTART_01 = s.restart_events.indices().exists(i => {
-    val e = s.restart_events[i]
-    e.projection_after.effect_present and
-      e.projection_after.canonical == e.projection_before.canonical and
-      e.projection_after.disposition == e.projection_before.disposition and
-      e.projection_after.gate == e.projection_before.gate and
-      e.projection_after.outbound_resolved == e.projection_before.outbound_resolved
-  })
-
-  // P-DUR-CONVERGENCE-01 (L60-L65): with the same retained inputs and closed
-  // input, restart reaches the same canonical projection and dispositions;
-  // timer/pass/order/device-speed differences may delay or change intermediate
-  // passes but not the eventual closed-input result.
-  val P_DUR_CONVERGENCE_01 = s.restart_events.indices().forall(i => {
-    val e = s.restart_events[i]
-    val x = e.input
-    val sameResult =
-      x.uninterrupted_projection == x.restarted_projection and
-        x.uninterrupted_disposition == x.restarted_disposition
-    and {
-      e.convergence_ok == (not(x.retained_inputs_same and x.input_closed) or sameResult),
-      (x.retained_inputs_same and x.input_closed) implies (e.convergence_ok == sameResult),
-      (not(x.retained_inputs_same) or not(x.input_closed)) implies e.convergence_ok
-    }
-  })
-  val NV_P_DUR_CONVERGENCE_01 = s.restart_events.indices().exists(i => {
-    val e = s.restart_events[i]
-    val x = e.input
-    e.convergence_ok and x.retained_inputs_same and x.input_closed and
-      (x.timers_changed or x.pass_partition_changed or x.work_order_changed or
-        x.device_speed_changed) and
-      x.uninterrupted_projection == x.restarted_projection and
-      x.uninterrupted_disposition == x.restarted_disposition
-  })
-
-  // P-DUR-BLOCK-01 (L67-L68): an unreconstructible required fact keeps the
-  // affected transition unapplied and outbound work blocked.
-  val P_DUR_BLOCK_01 = s.restart_events.indices().forall(i => {
-    val e = s.restart_events[i]
-    val x = e.input
-    e.blocking_ok == (x.required_fact_reconstructible or
-      (x.transition_unapplied and x.outbound_blocked))
-  })
-  val NV_P_DUR_BLOCK_01 = s.restart_events.indices().exists(i => {
-    val e = s.restart_events[i]
-    val x = e.input
-    e.blocking_ok and not(x.required_fact_reconstructible) and
-      x.transition_unapplied and x.outbound_blocked
-  })
-
-  // P-DUR-PREPARED-01 (L76-L77): with no possible external publish, canonical
-  // state is prior, abandon/retry exact are permitted, exposing pending
-  // canonical state and new commits are forbidden.
-  val P_DUR_PREPARED_01 = s.prepared_events.indices().forall(i => {
-    val e = s.prepared_events[i]
-    val x = e.input
-    val allowedChoice = x.choice == "abandon" or x.choice == "retry_exact"
-    and {
-      e.permitted == (not(x.possible_external_publish) and allowedChoice and
-        not(x.exposes_pending_canonical)),
-      not(e.pending_exposed),
-      (x.choice == "expose_pending" or x.choice == "new_commit") implies not(e.permitted),
-      (e.permitted and x.choice == "abandon") implies e.lifecycle_after == 0,
-      (e.permitted and x.choice == "retry_exact") implies e.lifecycle_after == 1,
-      x.possible_external_publish implies not(e.permitted)
-    }
-  })
-  val NV_P_DUR_PREPARED_01 = s.prepared_events.indices().exists(i => {
-    val e = s.prepared_events[i]
-    val x = e.input
-    e.permitted and x.choice == "abandon" and not(x.exposes_pending_canonical) and
-      not(e.pending_exposed) and e.lifecycle_after == 0
-  })
-
-  // P-DUR-UNCERTAIN-01 (L79-L82): possible external acceptance with unavailable
-  // acknowledgement remains PendingPublish, may stay pending or republish
-  // byte-identical, and must not assume success/failure or replace the
-  // uncertain obligation with newly generated Commit bytes.
-  val P_DUR_UNCERTAIN_01 = s.uncertain_events.indices().forall(i => {
-    val e = s.uncertain_events[i]
-    val x = e.input
-    val uncertain = x.external_acceptance_possible and not(x.acknowledgement_available)
-    and {
-      uncertain implies (e.permitted == (x.choice == "stay_pending" or x.choice == "republish_identical")),
-      uncertain implies e.remains_pending,
-      uncertain implies e.lifecycle_after == 1,
-      uncertain implies not(e.assumes_success or e.assumes_failure or e.replaced_with_new_commit),
-      (uncertain and x.choice == "republish_identical") implies
-        (e.permitted and e.same_obligation_republished and e.remains_pending),
-      (uncertain and x.choice == "stay_pending") implies (e.permitted and e.remains_pending),
-      (uncertain and x.choice == "assume_success") implies not(e.assumes_success),
-      (uncertain and x.choice == "assume_failure") implies not(e.assumes_failure),
-      (uncertain and x.choice == "replace_new_commit") implies
-        (not(e.permitted) and not(e.replaced_with_new_commit)),
-      not(uncertain) implies (not(e.remains_pending) and e.lifecycle_after == 0)
-    }
-  })
-  val NV_P_DUR_UNCERTAIN_01 = s.uncertain_events.indices().exists(i => {
-    val e = s.uncertain_events[i]
-    val x = e.input
-    x.external_acceptance_possible and not(x.acknowledgement_available) and
-      x.choice == "republish_identical" and e.permitted and e.remains_pending and
-      e.same_obligation_republished and e.lifecycle_after == 1 and
-      not(e.assumes_success) and not(e.assumes_failure)
-  })
-
-  // P-DUR-CONFIRMED-01 (L84-L85): confirmed publication with incomplete apply
-  // resumes Merging or deterministically replays once; no replacement Commit or
-  // partially advanced canonical state.
-  val P_DUR_CONFIRMED_01 = s.confirmed_events.indices().forall(i => {
-    val e = s.confirmed_events[i]
-    val x = e.input
-    val incomplete = x.publication_confirmed and x.apply_incomplete
-    and {
-      incomplete implies (e.permitted == (x.choice == "resume_merging" or x.choice == "replay_deterministic")),
-      incomplete implies not(e.generated_replacement or e.exposed_partial),
-      (incomplete and x.choice == "generate_replacement") implies not(e.permitted),
-      (incomplete and x.choice == "expose_partial") implies not(e.permitted),
-      (incomplete and x.choice == "resume_merging") implies
-        (e.permitted and e.lifecycle_after == 2 and e.applied_once),
-      (incomplete and x.choice == "replay_deterministic") implies
-        (e.permitted and e.applied_once),
-      not(incomplete) implies e.permitted
-    }
-  })
-  val NV_P_DUR_CONFIRMED_01 = s.confirmed_events.indices().exists(i => {
-    val e = s.confirmed_events[i]
-    val x = e.input
-    x.publication_confirmed and x.apply_incomplete and x.choice == "resume_merging" and
-      e.permitted and e.lifecycle_after == 2 and e.applied_once and
-      not(e.generated_replacement) and not(e.exposed_partial)
-  })
-
-  // P-DUR-DERIVED-01 (L87-L88): complete apply with incomplete derived work
-  // reconstructs only; it does not reapply the Commit or reopen PendingPublish.
-  val P_DUR_DERIVED_01 = s.derived_events.indices().forall(i => {
-    val e = s.derived_events[i]
-    val x = e.input
-    val complete = x.apply_complete and x.derived_incomplete
-    and {
-      complete implies (e.permitted == (x.choice == "reconstruct")),
-      complete implies (e.permitted implies e.reconstructed_derived),
-      complete implies not(e.reapplied_commit or e.reopened_pending),
-      complete implies e.lifecycle_after == 0,
-      not(complete) implies e.permitted,
-      e.reconstructed_derived implies (e.permitted and x.choice == "reconstruct")
-    }
-  })
-  val NV_P_DUR_DERIVED_01 = s.derived_events.indices().exists(i => {
-    val e = s.derived_events[i]
-    val x = e.input
-    x.apply_complete and x.derived_incomplete and x.choice == "reconstruct" and
-      e.permitted and e.reconstructed_derived and e.lifecycle_after == 0 and
-      not(e.reapplied_commit) and not(e.reopened_pending)
-  })
-
-  // P-DUR-UNRECOVERABLE-01 (L95-L97): when external acceptance cannot be
-  // excluded, the obligation/state is permanently missing, and no verified
-  // repair exists, the client enters Unrecoverable and must not discard the
-  // uncertainty, prepare a new change, or select the local branch.
-  val P_DUR_UNRECOVERABLE_01 = s.unrecoverable_events.indices().forall(i => {
-    val e = s.unrecoverable_events[i]
-    val x = e.input
-    val cond = dpUnrecoverableCondition(x)
-    and {
-      cond implies (e.permitted == (x.choice == "enter_unrecoverable")),
-      cond implies not(e.discarded_uncertainty or e.prepared_new_change or
-        e.selected_local_branch),
-      (cond and x.choice == "enter_unrecoverable") implies
-        (e.permitted and e.enters_unrecoverable),
-      not(cond) implies e.permitted
-    }
-  })
-  val NV_P_DUR_UNRECOVERABLE_01 = s.unrecoverable_events.indices().exists(i => {
-    val e = s.unrecoverable_events[i]
-    val x = e.input
-    dpUnrecoverableCondition(x) and x.choice == "enter_unrecoverable" and
-      e.permitted and e.enters_unrecoverable and
-      not(e.discarded_uncertainty) and not(e.prepared_new_change) and
-      not(e.selected_local_branch)
-  })
-
-  // P-DUR-COLLECTION-01 (L103-L105): resume the same collection window only
-  // when boundaries are reconstructible; start a new pass and restart timers
-  // are permitted; omitting admitted input is forbidden.
-  val P_DUR_COLLECTION_01 = s.collection_events.indices().forall(i => {
-    val e = s.collection_events[i]
-    val x = e.input
-    and {
-      (x.choice == "resume_same_pass") implies (e.permitted == x.boundaries_reconstructible),
-      (x.choice == "start_new_pass") implies (e.permitted and e.started_new_pass),
-      (x.choice == "restart_timers") implies (e.permitted and e.restarted_timers),
-      (x.choice == "omit_admitted") implies (not(e.permitted) and not(e.omitted_admitted_input)),
-      not(e.omitted_admitted_input),
-      e.resumed_pass == (e.permitted and x.choice == "resume_same_pass"),
-      e.started_new_pass == (e.permitted and x.choice == "start_new_pass"),
-      e.restarted_timers == (e.permitted and x.choice == "restart_timers")
-    }
-  })
-  val NV_P_DUR_COLLECTION_01 = s.collection_events.indices().exists(i => {
-    val e = s.collection_events[i]
-    val x = e.input
-    x.choice == "resume_same_pass" and x.boundaries_reconstructible and
-      e.permitted and e.resumed_pass and not(e.omitted_admitted_input)
-  })
-
-  // P-DUR-BATCH-01 (L106-L109): resume only the exact frozen batch in full or
-  // abandon the wholly unapplied pass admitting all still-eligible inputs;
-  // never resolve or apply an accidental subset; later-retained input stays
-  // outside the batch.
-  val P_DUR_BATCH_01 = s.batch_events.indices().forall(i => {
-    val e = s.batch_events[i]
-    val x = e.input
-    val expected =
-      if (x.choice == "resume_full")
-        x.resolved_count == x.batch_size and
-          (x.applied_count == 0 or x.applied_count == x.batch_size)
-      else if (x.choice == "abandon_readmit")
-        x.applied_count == 0 and x.batch_size > 0 and x.all_still_eligible_admitted and
-          x.later_retained_excluded
-      else false
-    and {
-      e.permitted == expected,
-      not(e.resolved_subset),
-      not(e.applied_subset),
-      e.resolved_subset == (e.permitted and x.resolved_count > 0 and
-        x.resolved_count < x.batch_size),
-      e.applied_subset == (e.permitted and x.applied_count > 0 and
-        x.applied_count < x.batch_size),
-      e.permitted implies x.later_retained_excluded
-    }
-  })
-  val NV_P_DUR_BATCH_01 = s.batch_events.indices().exists(i => {
-    val e = s.batch_events[i]
-    val x = e.input
-    x.choice == "resume_full" and x.resolved_count == x.batch_size and
-      x.applied_count == x.batch_size and e.permitted and
-      not(e.resolved_subset) and not(e.applied_subset) and x.later_retained_excluded
-  })
-
-  // P-DUR-BRANCH-01 (L110-L112): recover the complete before or complete after
-  // observer projection and never mix canonical state with dispositions, gates,
-  // or effects from the other side.
-  val P_DUR_BRANCH_01 = s.branch_events.indices().forall(i => {
-    val e = s.branch_events[i]
-    val x = e.input
-    val consistent = dpBranchConsistent(x)
-    val expected =
-      consistent and
-        ((x.choice == "recover_before" and x.canonical_side == "before") or
-          (x.choice == "recover_after" and x.canonical_side == "after"))
-    and {
-      e.permitted == expected,
-      not(e.mixed_projection_exposed),
-      e.mixed_projection_exposed == (e.permitted and not(consistent)),
-      consistent implies (x.canonical_side == "before" or x.canonical_side == "after"),
-      e.permitted implies consistent
-    }
-  })
-  val NV_P_DUR_BRANCH_01 = s.branch_events.indices().exists(i => {
-    val e = s.branch_events[i]
-    val x = e.input
-    x.choice == "recover_before" and x.canonical_side == "before" and
-      dpBranchConsistent(x) and e.permitted and not(e.mixed_projection_exposed)
-  })
-
-  // P-DUR-SELECTLOSS-01 (L115-L117): missing selection-affecting admitted input,
-  // candidate parent, or dependency is handled as missing and not hidden by
-  // resolving the locally remaining branch.
-  val P_DUR_SELECTLOSS_01 = s.selectloss_events.indices().forall(i => {
-    val e = s.selectloss_events[i]
-    val x = e.input
-    val cond = dpSelectLossCondition(x)
-    and {
-      cond implies (e.permitted == (x.choice == "handle_missing")),
-      cond implies (x.choice == "resolve_local_branch" implies not(e.permitted)),
-      not(cond) implies e.permitted,
-      not(e.hidden_by_local_branch),
-      e.hidden_by_local_branch == (cond and e.permitted and
-        x.choice == "resolve_local_branch")
-    }
-  })
-  val NV_P_DUR_SELECTLOSS_01 = s.selectloss_events.indices().exists(i => {
-    val e = s.selectloss_events[i]
-    val x = e.input
-    dpSelectLossCondition(x) and x.choice == "handle_missing" and e.permitted and
-      not(e.hidden_by_local_branch)
-  })
-
-  // P-DUR-ATOMIC-01 (L121, L148-L149): multi-part transitions are observer-
-  // atomic: complete (zero or all parts) with a self-consistent projection, and
-  // no partial or inconsistent projection is exposed.
-  val P_DUR_ATOMIC_01 = s.atomic_events.indices().forall(i => {
-    val e = s.atomic_events[i]
-    val x = e.input
-    val complete = dpAtomicComplete(x)
-    and {
-      e.permitted == (complete and x.projection_consistent),
-      not(e.partial_transition_exposed),
-      not(e.inconsistent_projection_exposed),
-      e.partial_transition_exposed == (e.permitted and not(complete) and
-        x.observer_sees > 0 and x.observer_sees < x.parts_total),
-      e.inconsistent_projection_exposed == (e.permitted and not(x.projection_consistent)),
-      e.permitted implies (complete and x.projection_consistent and
-        x.observer_sees == x.parts_applied),
-      x.parts_total > 0
-    }
-  })
-  val NV_P_DUR_ATOMIC_01 = s.atomic_events.indices().exists(i => {
-    val e = s.atomic_events[i]
-    val x = e.input
-    dpAtomicComplete(x) and x.projection_consistent and x.parts_total > 0 and
-      e.permitted and x.observer_sees == x.parts_applied and
-      not(e.partial_transition_exposed) and not(e.inconsistent_projection_exposed)
-  })
-
-  // P-DUR-LIFECYCLE-01 (L148-L149): while work is incomplete, PendingPublish,
-  // Merging, or Recovering may be exposed; a complete boundary must not expose
-  // those transitional lifecycles.
-  val P_DUR_LIFECYCLE_01 = s.lifecycle_events.indices().forall(i => {
-    val e = s.lifecycle_events[i]
-    val x = e.input
-    val transitional = x.lifecycle == 1 or x.lifecycle == 2 or x.lifecycle == 3
-    and {
-      e.permitted == (x.work_incomplete or not(transitional)),
-      (not(x.work_incomplete) and transitional) implies not(e.permitted),
-      (x.work_incomplete and transitional) implies e.permitted,
-      not(transitional) implies e.permitted
-    }
-  })
-  val NV_P_DUR_LIFECYCLE_01 = s.lifecycle_events.indices().exists(i => {
-    val e = s.lifecycle_events[i]
-    val x = e.input
-    x.work_incomplete and x.lifecycle == 1 and e.permitted
-  })
-
-  // P-DUR-REPRODUCE-01 (L161-L162): authenticated inputs and dependencies that
-  // reproduce the fact permit continuing from the reproduced fact.
-  val P_DUR_REPRODUCE_01 = s.reproduce_events.indices().forall(i => {
-    val e = s.reproduce_events[i]
-    val x = e.input
-    e.permitted == (not(x.authenticated_inputs_reproduce_fact) or
-      x.choice == "continue_from_reproduced")
-  })
-  val NV_P_DUR_REPRODUCE_01 = s.reproduce_events.indices().exists(i => {
-    val e = s.reproduce_events[i]
-    val x = e.input
-    x.authenticated_inputs_reproduce_fact and x.choice == "continue_from_reproduced" and
-      e.permitted
-  })
-
-  // P-DUR-MISSING-01 (L172-L174): unrecoverable permanent missing material with
-  // no verified repair enters Unrecoverable; selecting the local branch,
-  // shortening the horizon, discarding the uncertain branch, and terminalizing
-  // input are forbidden.
-  val P_DUR_MISSING_01 = s.missing_events.indices().forall(i => {
-    val e = s.missing_events[i]
-    val x = e.input
-    val cond = dpUnrecoverableMissing(x)
-    and {
-      e.permitted == (not(cond) or x.choice == "enter_unrecoverable"),
-      cond implies not(e.selected_local_branch or e.shortened_horizon or
-        e.discarded_uncertain or e.terminalized_input),
-      not(cond) implies e.permitted,
-      e.selected_local_branch == (e.permitted and x.choice == "select_local_branch"),
-      e.shortened_horizon == (e.permitted and x.choice == "shorten_horizon"),
-      e.discarded_uncertain == (e.permitted and x.choice == "discard_uncertain"),
-      e.terminalized_input == (e.permitted and x.choice == "terminalize_input")
-    }
-  })
-  val NV_P_DUR_MISSING_01 = s.missing_events.indices().exists(i => {
-    val e = s.missing_events[i]
-    val x = e.input
-    dpUnrecoverableMissing(x) and x.choice == "enter_unrecoverable" and e.permitted and
-      not(e.selected_local_branch) and not(e.shortened_horizon) and
-      not(e.discarded_uncertain) and not(e.terminalized_input)
-  })
-
-  // P-DUR-REPAIR-01 (L174-L175): repair is permitted only with a verified
-  // repair path.
-  val P_DUR_REPAIR_01 = s.missing_events.indices().forall(i => {
-    val e = s.missing_events[i]
-    val x = e.input
-    and {
-      e.repair_permitted == (x.choice == "repair" and x.verified_repair_path),
-      (x.choice == "repair" and not(x.verified_repair_path)) implies
-        not(e.repair_permitted),
-      e.repair_permitted implies x.verified_repair_path
-    }
-  })
-  val NV_P_DUR_REPAIR_01 = s.missing_events.indices().exists(i => {
-    val e = s.missing_events[i]
-    val x = e.input
-    x.choice == "repair" and x.verified_repair_path and e.permitted and
-      e.repair_permitted
-  })
-
-  // P-DUR-DERIVED-RECOVERY-01 (L177-L179): loss of only derived records is not
-  // Unrecoverable when exactly reconstructible from intact canonical state and
-  // admitted inputs; incomplete reconstruction must not claim Settled or expose
-  // a guessed projection.
-  val P_DUR_DERIVED_RECOVERY_01 = and {
-    s.derived_loss_events.indices().forall(i => {
-      val e = s.derived_loss_events[i]
-      val x = e.input
-      val reconstructible = dpDerivedOnlyReconstructible(x)
-      and {
-        e.unrecoverable_required == not(reconstructible),
-        e.reconstruction_permitted == reconstructible,
-        reconstructible implies not(e.unrecoverable_required),
-        (x.only_derived_lost and not(x.reconstructible_exactly)) implies e.unrecoverable_required,
-        (x.only_derived_lost and x.reconstructible_exactly and
-          (not(x.canonical_intact) or not(x.admitted_inputs_intact))) implies
-          e.unrecoverable_required
-      }
-    }),
-    s.reconstruct_events.indices().forall(i => {
-      val e = s.reconstruct_events[i]
-      val x = e.input
-      val incomplete = x.derived_reconstruction_needed and not(x.reconstruction_complete)
-      and {
-        e.permitted == (not(incomplete) or x.choice == "continue_waiting" or
-          x.choice == "finish_reconstruct"),
-        incomplete implies not(e.claimed_settled or e.exposed_guessed_projection),
-        (not(incomplete) and x.choice == "claim_settled") implies
-          (e.permitted and e.claimed_settled),
-        e.claimed_settled == (e.permitted and x.choice == "claim_settled"),
-        e.exposed_guessed_projection == (e.permitted and
-          x.choice == "expose_guessed_projection")
-      }
-    })
+  // P-DUR-FACTS-01 (L23-36): identity records of admitted input, the bytes of
+  // input whose disposition can still change, and the fact that a publish
+  // attempt may have occurred are all retained. Bytes are gone only for input
+  // already accounted for (release, L50-51, is a MAY) or after a storage fault.
+  val P_DUR_FACTS_01 = and {
+    s.g_admitted.forall(i => s.b_known.contains(i)),
+    s.g_admitted.forall(i => s.b_done.contains(i) or s.b_bytes.contains(i) or s.g_lostB.contains(i)),
+    s.g_published.forall(n => unresolvedA(n) implies s.a_attempt)
   }
-  val NV_P_DUR_DERIVED_RECOVERY_01 = and {
-    s.derived_loss_events.indices().exists(i => {
-      val e = s.derived_loss_events[i]
-      val x = e.input
-      dpDerivedOnlyReconstructible(x) and e.reconstruction_permitted and
-        not(e.unrecoverable_required)
-    }),
-    s.reconstruct_events.indices().exists(i => {
-      val e = s.reconstruct_events[i]
-      val x = e.input
-      x.derived_reconstruction_needed and not(x.reconstruction_complete) and
-        x.choice == "continue_waiting" and e.permitted and
-        not(e.claimed_settled) and not(e.exposed_guessed_projection)
-    })
+  val NV_P_DUR_FACTS_01 = and {
+    s.up, s.g_restarts > 0,
+    s.g_precrash.exists(i => not(s.b_done.contains(i)) and s.b_bytes.contains(i)),
+    s.g_admitted.exists(i => s.b_done.contains(i) and not(s.b_bytes.contains(i)))
   }
 
-  // P-DUR-EFFECT-01 (L188, L193-L194): duplicate replay creates no second
-  // effective output; a ReInit state notification is one effective effect
-  // keyed by commit_digest and does not duplicate on restart.
-  val P_DUR_EFFECT_01 = s.effect_events.indices().forall(i => {
-    val e = s.effect_events[i]
-    val x = e.input
-    val replayed = x.already_effective and x.replay_or_restart
-    and {
-      replayed implies not(e.effective_output_created),
-      (replayed and x.choice == "emit_duplicate") implies not(e.permitted),
-      e.duplicate_effective == (e.permitted and x.choice == "emit_duplicate"),
-      e.effective_output_created == (e.permitted and x.choice == "emit" and not(replayed)),
-      replayed implies not(e.duplicate_effective),
-      (x.effect_kind == "reinit_state_notification" and replayed) implies
-        (not(e.effective_output_created) and not(e.duplicate_effective)),
-      x.effect_kind == "reinit_state_notification" implies not(e.duplicate_effective)
-    }
-  })
-  val NV_P_DUR_EFFECT_01 = and {
-    s.effect_events.indices().exists(i => {
-      val e = s.effect_events[i]
-      val x = e.input
-      x.already_effective and x.replay_or_restart and x.choice == "emit" and
-        e.permitted and not(e.effective_output_created) and not(e.duplicate_effective)
-    }),
-    s.effect_events.indices().exists(i => {
-      val e = s.effect_events[i]
-      val x = e.input
-      x.effect_kind == "reinit_state_notification" and x.already_effective and
-        x.replay_or_restart and e.permitted and not(e.effective_output_created) and
-        not(e.duplicate_effective)
-    })
+  // P-DUR-PREPUBLISH-01 (L90-91): once bytes are externally observable, the exact
+  // obligation with its prior state and the pending state are recoverable until
+  // the obligation is resolved, in every state including after a crash.
+  val P_DUR_PREPUBLISH_01 = s.g_published.forall(n =>
+    unresolvedA(n) implies (s.a_oblig == n and (s.a_pending == n or s.g_lostA)))
+  val NV_P_DUR_PREPUBLISH_01 = and {
+    s.up, s.g_restarts > 0,
+    s.g_published.exists(n => unresolvedA(n) and s.a_oblig == n and s.a_pending == n)
   }
 
-  // P-DUR-EFFECT-IDENTITY-01 (L203-L205): effect identity is derived only from
-  // deterministic accepted protocol inputs/selected state, never from local
-  // receipt order, scheduling order, or local storage identifiers; ReInit state
-  // notifications are keyed by commit_digest.
-  val P_DUR_EFFECT_IDENTITY_01 = s.effect_events.indices().forall(i => {
-    val e = s.effect_events[i]
-    val x = e.input
-    val valid =
-      x.identity_basis == "commit_digest" or
-        x.identity_basis == "stable_message_identity" or
-        x.identity_basis == "selected_state_and_inputs"
-    val invalid =
-      x.identity_basis == "receipt_order" or
-        x.identity_basis == "scheduling_order" or
-        x.identity_basis == "storage_id"
-    val reinit = x.effect_kind == "reinit_state_notification"
-    and {
-      e.identity_ok == valid,
-      e.reinit_identity_ok == (not(reinit) or x.identity_basis == "commit_digest"),
-      invalid implies not(e.identity_ok),
-      e.identity_ok implies not(invalid),
-      reinit implies (e.reinit_identity_ok == (x.identity_basis == "commit_digest")),
-      e.reinit_identity_ok implies (not(reinit) or x.identity_basis == "commit_digest"),
-      (reinit and e.reinit_identity_ok) implies x.identity_basis == "commit_digest"
-    }
-  })
-  val NV_P_DUR_EFFECT_IDENTITY_01 = s.effect_events.indices().exists(i => {
-    val e = s.effect_events[i]
-    val x = e.input
-    x.effect_kind == "reinit_state_notification" and
-      x.identity_basis == "commit_digest" and e.identity_ok and e.reinit_identity_ok
-  })
+  // P-DUR-RESTART-01 (L56-58): the projection right after a restart equals the
+  // projection right before the crash (canonical state, dispositions, gates,
+  // unresolved outbound work), when no storage fault hit in between.
+  val P_DUR_RESTART_01 = s.g_cmp implies s.g_pre == s.g_post
+  val NV_P_DUR_RESTART_01 = and {
+    s.g_cmp, s.g_pre.a_life == PendingPublish, s.g_pre.b_known.size() > 0
+  }
 
-  // P-DUR-OBSERVE-01 (L214-L215): a client relying on the recovered projection
-  // re-exposes it after restart before suppressing re-emission.
-  val P_DUR_OBSERVE_01 = s.observe_events.indices().forall(i => {
-    val e = s.observe_events[i]
-    val x = e.input
-    val suppressRelies = x.restart_occurred and x.choice == "suppress" and
-      x.relies_on_projection
-    and {
-      (suppressRelies and not(x.projection_reexposed_first)) implies
-        (not(e.permitted) and not(e.suppression_without_reexpose)),
-      not(e.suppression_without_reexpose),
-      (suppressRelies and x.observation_boundary_established) implies
-        (e.permitted == x.projection_reexposed_first),
-      (suppressRelies and x.observation_boundary_established and
-        x.projection_reexposed_first) implies e.permitted,
-      e.suppression_without_reexpose ==
-        (e.permitted and x.choice == "suppress" and x.restart_occurred and
-          x.relies_on_projection and not(x.projection_reexposed_first))
-    }
-  })
-  val NV_P_DUR_OBSERVE_01 = s.observe_events.indices().exists(i => {
-    val e = s.observe_events[i]
-    val x = e.input
-    x.restart_occurred and x.observation_boundary_established and
-      x.choice == "suppress" and x.relies_on_projection and
-      x.projection_reexposed_first and e.permitted and
-      not(e.suppression_without_reexpose)
-  })
+  // P-DUR-CONVERGENCE-01 (L60-65): after input closes and work is finished, a
+  // client that crashed and restarted shows the same canonical tip and the same
+  // dispositions as the reference client that processed the same inputs
+  // without interruption, one at a time.
+  val quiescentB = and {
+    s.up, s.vb_life == Stable, s.g_admitted == AllInputs,
+    s.vb_known == AllInputs, s.vb_done == s.vb_known
+  }
+  val P_DUR_CONVERGENCE_01 = quiescentB implies (s.vb_tip == s.ref_tip and s.vb_done == s.ref_done)
+  val NV_P_DUR_CONVERGENCE_01 = quiescentB and s.g_crashMid and s.g_restarts > 0
 
-  // P-DUR-REEMIT-01 (L219-L220): after restart with no established observation
-  // boundary, re-emit with the same stable identity or re-expose the
-  // reconstructible current projection; suppression is forbidden.
-  val P_DUR_REEMIT_01 = s.observe_events.indices().forall(i => {
-    val e = s.observe_events[i]
-    val x = e.input
-    val unobserved = x.restart_occurred and not(x.observation_boundary_established)
-    and {
-      unobserved implies (e.permitted ==
-        (x.choice == "reemit_same" or x.choice == "reexpose")),
-      unobserved implies not(e.suppressed_without_observation),
-      (unobserved and x.choice == "reemit_same") implies e.reemitted_same_identity,
-      (unobserved and x.choice == "reexpose") implies e.reexposed_projection,
-      e.suppressed_without_observation ==
-        (e.permitted and x.choice == "suppress" and x.restart_occurred and
-          not(x.observation_boundary_established)),
-      not(e.suppressed_without_observation)
-    }
+  // P-DUR-BLOCK-01 (L67-69): while a required fact cannot be reconstructed the
+  // affected transition stays unapplied, nothing is published, and publish work
+  // stays in its lifecycle state.
+  val P_DUR_BLOCK_01 = s.a_unavail implies and {
+    s.a_epoch == s.g_snap.epoch,
+    s.a_tip == s.g_snap.tip,
+    s.g_pubCount == s.g_snap.pubs,
+    s.up implies s.va_life == s.g_snap.life
+  }
+  val NV_P_DUR_BLOCK_01 = and {
+    s.a_unavail, s.up, s.g_restarts > 0, s.va_life == PendingPublish, s.a_attempt
+  }
+
+  // P-DUR-PREPARED-01 (L76-77): a prepared Commit with no possible external
+  // publish is never canonical.
+  val P_DUR_PREPARED_01 = s.g_prepared.forall(n => not(s.g_published.contains(n)) implies s.a_tip != n)
+  val NV_P_DUR_PREPARED_01 = and {
+    s.up, s.g_restarts > 0,
+    s.g_prepared.exists(n => not(s.g_published.contains(n)) and s.a_pending == n and s.a_oblig == n)
+  }
+
+  // P-DUR-UNCERTAIN-01 (L78-82): possibly accepted bytes without an
+  // acknowledgement stay an unresolved obligation in PendingPublish; nothing
+  // becomes canonical without an acknowledgement; and no second Commit is
+  // published while one is unresolved.
+  val P_DUR_UNCERTAIN_01 = and {
+    s.g_published.forall(n => (unresolvedA(n) and not(s.g_acked.contains(n))) implies and {
+      s.a_oblig == n,
+      s.a_attempt,
+      (s.up and not(s.g_lostA)) implies s.va_life == PendingPublish
+    }),
+    s.a_tip != 0 implies s.g_acked.contains(s.a_tip),
+    s.g_published.exclude(s.g_appliedA).size() <= 1
+  }
+  val NV_P_DUR_UNCERTAIN_01 = and {
+    s.up, s.g_restarts > 0, s.va_life == PendingPublish,
+    s.g_accepted.exists(n => not(s.g_acked.contains(n)) and s.a_oblig == n)
+  }
+
+  // P-DUR-CONFIRMED-01 (L83-85): a confirmed, unapplied transition keeps its exact
+  // pending state and obligation and the client is in Merging; canonical state
+  // is always genesis or one whole prepared pending state, never a mixture.
+  val P_DUR_CONFIRMED_01 = and {
+    s.g_acked.forall(n => unresolvedA(n) implies and {
+      s.a_oblig == n,
+      s.g_lostA or (s.a_pending == n and (s.up implies s.va_life == Merging))
+    }),
+    s.a_tip == 0 implies s.a_epoch == 0,
+    s.a_tip != 0 implies s.g_pendings.contains({ nonce: s.a_tip, epoch: s.a_epoch })
+  }
+  val NV_P_DUR_CONFIRMED_01 = and {
+    s.up, s.g_restarts > 0, s.va_life == Merging,
+    s.g_acked.exists(n => unresolvedA(n))
+  }
+
+  // P-DUR-DERIVED-01 (L86-88): an applied Commit is applied once, and finishing
+  // derived work never reopens PendingPublish or Merging for it.
+  val P_DUR_DERIVED_01 = and {
+    s.g_reappliedA == Set(),
+    (s.up and s.a_tip != 0 and s.a_tip == s.a_oblig) implies s.va_life == Stable
+  }
+  val NV_P_DUR_DERIVED_01 = and {
+    s.up, s.g_restarts > 0, s.a_tip != 0, s.a_tip == s.a_oblig, s.g_pre.a_tip == s.a_tip
+  }
+
+  // P-DUR-UNRECOVERABLE-01 (L94-97): when the state needed to resolve a possibly
+  // published obligation is permanently lost, the group is Unrecoverable, the
+  // uncertainty is kept, and no other group-state change is prepared.
+  val P_DUR_UNRECOVERABLE_01 = s.g_lostA implies and {
+    s.a_attempt, s.a_oblig != 0, s.a_tip != s.a_oblig, s.a_pending == 0,
+    s.up implies s.va_life == Unrecoverable
+  }
+  val NV_P_DUR_UNRECOVERABLE_01 = s.g_lostA and s.up
+
+  // P-DUR-COLLECTION-01 (L103-105): every frozen batch contains every admitted
+  // input that was still unresolved and still had its bytes, including input
+  // admitted before a crash.
+  val P_DUR_COLLECTION_01 = s.g_freezes.forall(f =>
+    f.admitted.exclude(f.done).exclude(f.lost).subseteq(f.batch))
+  val NV_P_DUR_COLLECTION_01 = s.g_freezes.exists(f =>
+    f.batch.intersect(f.precrash).size() > 0 and f.batch.exclude(f.precrash).size() > 0)
+
+  // P-DUR-BATCH-01 (L106-109): what is journalled and what is resolved is always
+  // an exact frozen batch, never a subset of one.
+  val P_DUR_BATCH_01 = and {
+    s.g_resolved.subseteq(s.g_frozen),
+    s.b_journal.size() > 0 implies s.g_frozen.contains(s.b_journal)
+  }
+  val NV_P_DUR_BATCH_01 = s.up and s.g_restarts > 0 and s.b_journal.size() == 2
+
+  // P-DUR-BRANCH-01 (L110-112): the exposed tip and the exposed dispositions
+  // always come from the same complete projection.
+  val P_DUR_BRANCH_01 = s.up implies and {
+    (s.vb_tip == 0) iff (s.vb_done == Set()),
+    s.vb_tip != 0 implies s.vb_done.contains(s.vb_tip),
+    s.g_completeB.contains({ tip: s.vb_tip, done: s.vb_done })
+  }
+  val NV_P_DUR_BRANCH_01 = and {
+    s.up, s.g_restarts > 0, s.b_journal.size() > 0, s.b_tip != s.vb_tip
+  }
+
+  // P-DUR-SELECTLOSS-01 (L115-117): no branch is resolved while an admitted
+  // input that could change selection is missing.
+  val P_DUR_SELECTLOSS_01 = s.g_applies.forall(a => a.missing == Set())
+  val NV_P_DUR_SELECTLOSS_01 = and {
+    s.up, s.g_lostB.size() > 0,
+    s.b_known.exists(i => not(s.b_done.contains(i)) and s.b_bytes.contains(i))
+  }
+
+  // P-DUR-MISSING-01 (L167-174): a permanently missing admitted input keeps its
+  // non-terminal disposition and holds the group in Unrecoverable.
+  val P_DUR_MISSING_01 = s.g_lostB.forall(i => and {
+    s.b_known.contains(i),
+    not(s.b_done.contains(i)),
+    s.up implies (s.vb_life == Unrecoverable and not(s.vb_done.contains(i)))
   })
-  val NV_P_DUR_REEMIT_01 = s.observe_events.indices().exists(i => {
-    val e = s.observe_events[i]
-    val x = e.input
-    x.restart_occurred and not(x.observation_boundary_established) and
-      x.choice == "reemit_same" and e.permitted and e.reemitted_same_identity and
-      not(e.suppressed_without_observation)
-  })
+  val NV_P_DUR_MISSING_01 = s.up and s.g_lostB.size() > 0
+
+  // P-DUR-REPAIR-01 (L174-175): a group that was Unrecoverable is Stable again
+  // only after the missing material came back.
+  val P_DUR_REPAIR_01 = (s.g_everUnrecB and s.up and s.vb_life == Stable) implies
+    (s.g_lostB == Set() and s.g_repaired.size() > 0)
+  val NV_P_DUR_REPAIR_01 = s.g_everUnrecB and s.up and s.vb_life == Stable
+
+  // P-DUR-ATOMIC-01 (L121-124): PendingPublish or Merging is exposed only when
+  // the pending state and its complete obligation are both available.
+  val P_DUR_ATOMIC_01 = (s.up and (s.va_life == PendingPublish or s.va_life == Merging)) implies
+    (s.a_oblig != 0 and s.a_pending == s.a_oblig)
+  val NV_P_DUR_ATOMIC_01 = and {
+    s.up, s.g_restarts > 0, s.a_pending != 0, s.a_oblig == 0, s.va_life == Stable
+  }
+
+  // P-DUR-LIFECYCLE-01 (L148-149): while PendingPublish or Merging is exposed,
+  // canonical state is still the complete prior state.
+  val P_DUR_LIFECYCLE_01 = (s.up and (s.va_life == PendingPublish or s.va_life == Merging)) implies
+    (s.a_tip != s.a_oblig and s.a_epoch == s.a_prior)
+  val NV_P_DUR_LIFECYCLE_01 = s.up and s.va_life == Merging
+
+  // P-DUR-EFFECT-01 (L32-33, L188): bytes met again, also after a restart, are
+  // never processed as new input a second time.
+  val P_DUR_EFFECT_01 = s.g_proc2 == Set()
+  val NV_P_DUR_EFFECT_01 = s.g_dups.size() > 0
+
+  // P-DUR-OBSERVE-01 (L207-217): an effect is left unemitted in this lifetime
+  // only with a recoverable acknowledgement or after the projection was
+  // re-exposed.
+  val P_DUR_OBSERVE_01 = s.up implies dueNow.forall(e =>
+    (s.vb_handled.contains(e) and not(s.vb_emitted.contains(e))) implies
+      (s.b_observed.contains(e) or s.vb_reexposed))
+  val NV_P_DUR_OBSERVE_01 = and {
+    s.up, s.g_restarts > 0, s.vb_reexposed,
+    dueNow.exists(e => s.vb_handled.contains(e) and not(s.vb_emitted.contains(e)) and
+      not(s.b_observed.contains(e)))
+  }
+
+  // P-DUR-REEMIT-01 (L219-222): whenever the client regards a due effect as
+  // handled, the application really holds it, in memory or acknowledged.
+  val P_DUR_REEMIT_01 = s.up implies dueNow.forall(e =>
+    s.vb_handled.contains(e) implies (s.g_appVol.contains(e) or s.g_appDur.contains(e)))
+  val NV_P_DUR_REEMIT_01 = s.up and s.g_reemitted.size() > 0
+
+  // ---------------------------------------------------------------------------
+  // Witness runs. Each one drives the interesting case and, where the model must
+  // refuse a request, issues that request and checks nothing changed.
+  // ---------------------------------------------------------------------------
+  action chk(p: bool): bool = all { assert(p), s' = s }
 
   run PropertyWitness_P_DUR_FACTS_01 = init
-    .then(attemptFact(FactChoices.nth(0)))
-    .then(attemptFact(FactChoices.nth(1)))
-    .then(attemptFact(FactChoices.nth(2)))
-    .then(attemptFact(FactChoices.nth(3)))
-    .expect(P_DUR_FACTS_01 and NV_P_DUR_FACTS_01 and
-      not(s.fact_events[0].released) and s.fact_events[0].retained_after and
-      s.fact_events[0].continuation_allowed and
-      not(s.fact_events[1].continuation_allowed) and
-      not(s.fact_events[1].retained_after) and
-      s.fact_events[2].released and not(s.fact_events[2].retained_after) and
-      not(s.fact_events[3].released) and s.fact_events[3].retained_after and
-      s.fact_events[3].continuation_allowed)
+    .then(admit(1)).then(freeze).then(applyTip).then(applyRest)
+    .then(release(1))
+    .then(admit(2))
+    .then(release(2))
+    .then(chk(P_DUR_FACTS_01 and s.b_bytes == Set(2)))
+    .then(crash).then(restart)
+    .expect(P_DUR_FACTS_01 and NV_P_DUR_FACTS_01 and s.b_bytes == Set(2) and s.b_known == Set(1, 2))
 
   run PropertyWitness_P_DUR_PREPUBLISH_01 = init
-    .then(attemptPrePublish(PrePublishChoices.nth(0)))
-    .then(attemptPrePublish(PrePublishChoices.nth(1)))
-    .then(attemptPrePublish(PrePublishChoices.nth(2)))
-    .then(attemptPrePublish(PrePublishChoices.nth(3)))
-    .expect(P_DUR_PREPUBLISH_01 and NV_P_DUR_PREPUBLISH_01 and
-      s.prepublish_events[0].permitted and
-      not(s.prepublish_events[1].permitted) and
-      not(s.prepublish_events[2].permitted) and
-      not(s.prepublish_events[3].permitted))
+    .then(prepare(10))
+    .then(crash).then(restart)
+    .then(chk(s.va_life == Stable and s.a_pending == 10 and s.a_oblig == 0))
+    .then(markAttempt)
+    .then(publish(true))
+    .then(chk(P_DUR_PREPUBLISH_01 and s.g_published == Set()))
+    .then(persistObligation)
+    .then(publish(true))
+    .then(crash).then(restart)
+    .expect(P_DUR_PREPUBLISH_01 and NV_P_DUR_PREPUBLISH_01 and s.g_published == Set(10) and
+      s.va_life == PendingPublish)
 
   run PropertyWitness_P_DUR_RESTART_01 = init
+    .then(admit(1))
+    .then(prepare(10)).then(persistObligation)
     .then(crash)
-    .then(attemptRestart(RestartChoices.nth(0)))
-    .expect(P_DUR_RESTART_01 and NV_P_DUR_RESTART_01 and
-      s.restart_events[0].projection_after.effect_present and
-      s.restart_events[0].projection_after.canonical ==
-        s.restart_events[0].projection_before.canonical and
-      s.restart_events[0].projection_after.gate ==
-        s.restart_events[0].projection_before.gate)
+    .then(chk(not(s.up) and s.vb_known == Set() and s.b_known == Set(1)))
+    .then(restart)
+    .expect(P_DUR_RESTART_01 and NV_P_DUR_RESTART_01 and s.vb_known == Set(1) and
+      s.va_life == PendingPublish and s.g_post.b_known == Set(1))
 
   run PropertyWitness_P_DUR_CONVERGENCE_01 = init
-    .then(crash).then(attemptRestart(RestartChoices.nth(0)))
-    .then(crash).then(attemptRestart(RestartChoices.nth(1)))
-    .then(crash).then(attemptRestart(RestartChoices.nth(2)))
-    .then(crash).then(attemptRestart(RestartChoices.nth(3)))
-    .then(crash).then(attemptRestart(RestartChoices.nth(4)))
-    .then(crash).then(attemptRestart(RestartChoices.nth(5)))
-    .expect(P_DUR_CONVERGENCE_01 and NV_P_DUR_CONVERGENCE_01 and
-      s.restart_events[0].convergence_ok and
-      not(s.restart_events[1].convergence_ok) and
-      s.restart_events[2].convergence_ok and
-      s.restart_events[3].convergence_ok and
-      s.restart_events[4].convergence_ok and
-      s.restart_events[5].convergence_ok and
-      s.restart_events[0].input.timers_changed and
-      s.restart_events[0].input.delayed)
+    .then(admit(2)).then(admit(1))
+    .then(chk(s.ref_tip == 1 and s.ref_done == Set(1, 2)))
+    .then(freeze)
+    .then(crash).then(restart)
+    .then(chk(s.vb_batch == Set() and s.vb_tip == 0))
+    .then(freeze).then(applyTip).then(applyRest)
+    .expect(P_DUR_CONVERGENCE_01 and NV_P_DUR_CONVERGENCE_01 and s.vb_tip == 1 and s.vb_done == Set(1, 2))
 
   run PropertyWitness_P_DUR_BLOCK_01 = init
-    .then(crash).then(attemptRestart(RestartChoices.nth(4)))
-    .then(crash).then(attemptRestart(RestartChoices.nth(5)))
-    .expect(P_DUR_BLOCK_01 and NV_P_DUR_BLOCK_01 and
-      s.restart_events[0].blocking_ok and
-      not(s.restart_events[1].blocking_ok))
+    .then(prepare(10)).then(persistObligation).then(markAttempt)
+    .then(crash).then(stallA).then(restart)
+    .then(publish(true))
+    .then(ack)
+    .then(applyPending)
+    .then(abandon)
+    .expect(P_DUR_BLOCK_01 and NV_P_DUR_BLOCK_01 and s.g_pubCount == 0 and s.a_tip == 0 and
+      s.a_pending == 10)
 
   run PropertyWitness_P_DUR_PREPARED_01 = init
-    .then(attemptPrepared(PreparedChoices.nth(0)))
-    .then(attemptPrepared(PreparedChoices.nth(1)))
-    .then(attemptPrepared(PreparedChoices.nth(2)))
-    .then(attemptPrepared(PreparedChoices.nth(3)))
-    .expect(P_DUR_PREPARED_01 and NV_P_DUR_PREPARED_01 and
-      s.prepared_events[0].permitted and s.prepared_events[0].lifecycle_after == 0 and
-      s.prepared_events[1].permitted and s.prepared_events[1].lifecycle_after == 1 and
-      not(s.prepared_events[2].permitted) and not(s.prepared_events[3].permitted) and
-      not(s.prepared_events[0].pending_exposed) and
-      not(s.prepared_events[2].pending_exposed))
+    .then(prepare(10)).then(persistObligation)
+    .then(crash).then(restart)
+    .then(applyPending)
+    .expect(P_DUR_PREPARED_01 and NV_P_DUR_PREPARED_01 and s.a_tip == 0 and s.va_life == PendingPublish)
 
   run PropertyWitness_P_DUR_UNCERTAIN_01 = init
-    .then(attemptUncertain(UncertainChoices.nth(0)))
-    .then(attemptUncertain(UncertainChoices.nth(1)))
-    .then(attemptUncertain(UncertainChoices.nth(2)))
-    .then(attemptUncertain(UncertainChoices.nth(3)))
-    .then(attemptUncertain(UncertainChoices.nth(4)))
-    .expect(P_DUR_UNCERTAIN_01 and NV_P_DUR_UNCERTAIN_01 and
-      s.uncertain_events[0].permitted and s.uncertain_events[0].remains_pending and
-      s.uncertain_events[0].lifecycle_after == 1 and
-      s.uncertain_events[1].permitted and
-      s.uncertain_events[1].same_obligation_republished and
-      not(s.uncertain_events[1].replaced_with_new_commit) and
-      not(s.uncertain_events[2].permitted) and
-      not(s.uncertain_events[2].replaced_with_new_commit) and
-      not(s.uncertain_events[3].permitted) and
-      not(s.uncertain_events[3].assumes_success) and
-      not(s.uncertain_events[4].permitted) and
-      not(s.uncertain_events[4].assumes_failure))
+    .then(prepare(10)).then(persistObligation).then(markAttempt)
+    .then(publish(true))
+    .then(crash).then(restart)
+    .then(abandon)
+    .then(prepare(11))
+    .then(applyPending)
+    .then(publish(false))
+    .expect(P_DUR_UNCERTAIN_01 and NV_P_DUR_UNCERTAIN_01 and s.g_pubCount == 2 and
+      s.g_published == Set(10) and s.g_prepared == Set(10) and s.a_tip == 0)
 
   run PropertyWitness_P_DUR_CONFIRMED_01 = init
-    .then(attemptConfirmed(ConfirmedChoices.nth(0)))
-    .then(attemptConfirmed(ConfirmedChoices.nth(1)))
-    .then(attemptConfirmed(ConfirmedChoices.nth(2)))
-    .then(attemptConfirmed(ConfirmedChoices.nth(3)))
-    .expect(P_DUR_CONFIRMED_01 and NV_P_DUR_CONFIRMED_01 and
-      s.confirmed_events[0].permitted and
-      s.confirmed_events[0].lifecycle_after == 2 and
-      s.confirmed_events[0].applied_once and
-      s.confirmed_events[1].permitted and s.confirmed_events[1].applied_once and
-      not(s.confirmed_events[2].permitted) and
-      not(s.confirmed_events[2].generated_replacement) and
-      not(s.confirmed_events[3].permitted) and
-      not(s.confirmed_events[3].exposed_partial))
+    .then(prepare(10)).then(persistObligation).then(markAttempt)
+    .then(publish(true)).then(ack)
+    .then(crash).then(restart)
+    .then(prepare(11))
+    .then(abandon)
+    .expect(P_DUR_CONFIRMED_01 and NV_P_DUR_CONFIRMED_01 and s.a_pending == 10 and
+      s.g_prepared == Set(10) and s.a_tip == 0)
 
   run PropertyWitness_P_DUR_DERIVED_01 = init
-    .then(attemptDerived(DerivedChoices.nth(0)))
-    .then(attemptDerived(DerivedChoices.nth(1)))
-    .then(attemptDerived(DerivedChoices.nth(2)))
-    .then(attemptDerived(DerivedChoices.nth(3)))
-    .expect(P_DUR_DERIVED_01 and NV_P_DUR_DERIVED_01 and
-      s.derived_events[0].permitted and
-      s.derived_events[0].reconstructed_derived and
-      s.derived_events[0].lifecycle_after == 0 and
-      not(s.derived_events[1].permitted) and
-      not(s.derived_events[1].reapplied_commit) and
-      not(s.derived_events[2].permitted) and
-      not(s.derived_events[2].reopened_pending) and
-      not(s.derived_events[3].permitted))
+    .then(prepare(10)).then(persistObligation).then(markAttempt)
+    .then(publish(true)).then(ack).then(applyPending)
+    .then(crash).then(restart)
+    .then(applyPending)
+    .then(ack)
+    .expect(P_DUR_DERIVED_01 and NV_P_DUR_DERIVED_01 and s.a_epoch == 1 and s.a_tip == 10 and
+      s.va_life == Stable and s.g_appliedA == Set(10))
 
   run PropertyWitness_P_DUR_UNRECOVERABLE_01 = init
-    .then(attemptUnrecoverable(UnrecoverableChoices.nth(0)))
-    .then(attemptUnrecoverable(UnrecoverableChoices.nth(1)))
-    .then(attemptUnrecoverable(UnrecoverableChoices.nth(2)))
-    .then(attemptUnrecoverable(UnrecoverableChoices.nth(3)))
-    .then(attemptUnrecoverable(UnrecoverableChoices.nth(4)))
-    .expect(P_DUR_UNRECOVERABLE_01 and NV_P_DUR_UNRECOVERABLE_01 and
-      s.unrecoverable_events[0].permitted and
-      s.unrecoverable_events[0].enters_unrecoverable and
-      not(s.unrecoverable_events[1].permitted) and
-      not(s.unrecoverable_events[1].discarded_uncertainty) and
-      not(s.unrecoverable_events[2].permitted) and
-      not(s.unrecoverable_events[2].prepared_new_change) and
-      not(s.unrecoverable_events[3].permitted) and
-      not(s.unrecoverable_events[3].selected_local_branch) and
-      not(s.unrecoverable_events[4].permitted))
+    .then(prepare(10)).then(persistObligation).then(markAttempt)
+    .then(publish(true))
+    .then(crash).then(loseA).then(restart)
+    .then(prepare(11))
+    .then(abandon)
+    .then(applyPending)
+    .expect(P_DUR_UNRECOVERABLE_01 and NV_P_DUR_UNRECOVERABLE_01 and s.va_life == Unrecoverable and
+      s.g_prepared == Set(10) and s.a_tip == 0)
 
   run PropertyWitness_P_DUR_COLLECTION_01 = init
-    .then(attemptCollection(CollectionChoices.nth(0)))
-    .then(attemptCollection(CollectionChoices.nth(1)))
-    .then(attemptCollection(CollectionChoices.nth(2)))
-    .then(attemptCollection(CollectionChoices.nth(3)))
-    .then(attemptCollection(CollectionChoices.nth(4)))
-    .expect(P_DUR_COLLECTION_01 and NV_P_DUR_COLLECTION_01 and
-      s.collection_events[0].permitted and s.collection_events[0].resumed_pass and
-      not(s.collection_events[1].permitted) and
-      s.collection_events[2].permitted and s.collection_events[2].started_new_pass and
-      s.collection_events[3].permitted and s.collection_events[3].restarted_timers and
-      not(s.collection_events[4].permitted) and
-      not(s.collection_events[4].omitted_admitted_input))
+    .then(admit(1))
+    .then(crash).then(restart)
+    .then(admit(2))
+    .then(freeze)
+    .expect(P_DUR_COLLECTION_01 and NV_P_DUR_COLLECTION_01 and s.vb_batch == Set(1, 2))
 
   run PropertyWitness_P_DUR_BATCH_01 = init
-    .then(attemptBatch(BatchChoices.nth(0)))
-    .then(attemptBatch(BatchChoices.nth(1)))
-    .then(attemptBatch(BatchChoices.nth(2)))
-    .then(attemptBatch(BatchChoices.nth(3)))
-    .then(attemptBatch(BatchChoices.nth(4)))
-    .then(attemptBatch(BatchChoices.nth(5)))
-    .expect(P_DUR_BATCH_01 and NV_P_DUR_BATCH_01 and
-      s.batch_events[0].permitted and
-      s.batch_events[1].permitted and
-      not(s.batch_events[2].permitted) and not(s.batch_events[2].resolved_subset) and
-      not(s.batch_events[3].permitted) and not(s.batch_events[3].applied_subset) and
-      not(s.batch_events[4].permitted) and
-      not(s.batch_events[5].permitted) and
-      not(s.batch_events[0].resolved_subset) and
-      not(s.batch_events[0].applied_subset))
+    .then(admit(1)).then(admit(2))
+    .then(freeze)
+    .then(crash).then(restart)
+    .then(chk(s.vb_batch == Set() and s.b_journal == Set()))
+    .then(freeze).then(applyTip)
+    .then(crash).then(restart)
+    .expect(P_DUR_BATCH_01 and NV_P_DUR_BATCH_01 and s.b_journal == Set(1, 2) and s.vb_tip == 0)
 
   run PropertyWitness_P_DUR_BRANCH_01 = init
-    .then(attemptBranch(BranchChoices.nth(0)))
-    .then(attemptBranch(BranchChoices.nth(1)))
-    .then(attemptBranch(BranchChoices.nth(2)))
-    .then(attemptBranch(BranchChoices.nth(3)))
-    .then(attemptBranch(BranchChoices.nth(4)))
-    .expect(P_DUR_BRANCH_01 and NV_P_DUR_BRANCH_01 and
-      s.branch_events[0].permitted and
-      s.branch_events[1].permitted and
-      not(s.branch_events[2].permitted) and
-      not(s.branch_events[2].mixed_projection_exposed) and
-      not(s.branch_events[3].permitted) and
-      not(s.branch_events[4].permitted))
+    .then(admit(1)).then(freeze).then(applyTip)
+    .then(chk(s.vb_tip == 0 and s.b_tip == 1))
+    .then(crash).then(restart)
+    .expect(P_DUR_BRANCH_01 and NV_P_DUR_BRANCH_01 and s.vb_tip == 0 and s.vb_done == Set() and s.b_tip == 1)
 
   run PropertyWitness_P_DUR_SELECTLOSS_01 = init
-    .then(attemptSelectLoss(SelectLossChoices.nth(0)))
-    .then(attemptSelectLoss(SelectLossChoices.nth(1)))
-    .then(attemptSelectLoss(SelectLossChoices.nth(2)))
-    .expect(P_DUR_SELECTLOSS_01 and NV_P_DUR_SELECTLOSS_01 and
-      s.selectloss_events[0].permitted and
-      not(s.selectloss_events[1].permitted) and
-      not(s.selectloss_events[1].hidden_by_local_branch) and
-      s.selectloss_events[2].permitted)
-
-  run PropertyWitness_P_DUR_ATOMIC_01 = init
-    .then(attemptAtomic(AtomicChoices.nth(0)))
-    .then(attemptAtomic(AtomicChoices.nth(1)))
-    .then(attemptAtomic(AtomicChoices.nth(2)))
-    .then(attemptAtomic(AtomicChoices.nth(3)))
-    .then(attemptAtomic(AtomicChoices.nth(4)))
-    .then(attemptAtomic(AtomicChoices.nth(5)))
-    .then(attemptAtomic(AtomicChoices.nth(6)))
-    .then(attemptAtomic(AtomicChoices.nth(7)))
-    .expect(P_DUR_ATOMIC_01 and NV_P_DUR_ATOMIC_01 and
-      s.atomic_events[0].permitted and
-      not(s.atomic_events[1].permitted) and
-      not(s.atomic_events[1].partial_transition_exposed) and
-      s.atomic_events[2].permitted and
-      s.atomic_events[3].permitted and
-      s.atomic_events[4].permitted and
-      not(s.atomic_events[5].permitted) and
-      not(s.atomic_events[6].permitted) and
-      not(s.atomic_events[6].inconsistent_projection_exposed) and
-      s.atomic_events[7].permitted)
-
-  run PropertyWitness_P_DUR_LIFECYCLE_01 = init
-    .then(attemptLifecycle(LifecycleChoices.nth(0)))
-    .then(attemptLifecycle(LifecycleChoices.nth(1)))
-    .then(attemptLifecycle(LifecycleChoices.nth(2)))
-    .then(attemptLifecycle(LifecycleChoices.nth(3)))
-    .then(attemptLifecycle(LifecycleChoices.nth(4)))
-    .expect(P_DUR_LIFECYCLE_01 and NV_P_DUR_LIFECYCLE_01 and
-      s.lifecycle_events[0].permitted and
-      s.lifecycle_events[1].permitted and
-      s.lifecycle_events[2].permitted and
-      not(s.lifecycle_events[3].permitted) and
-      s.lifecycle_events[4].permitted)
-
-  run PropertyWitness_P_DUR_REPRODUCE_01 = init
-    .then(attemptReproduce(ReproduceChoices.nth(0)))
-    .then(attemptReproduce(ReproduceChoices.nth(1)))
-    .then(attemptReproduce(ReproduceChoices.nth(2)))
-    .expect(P_DUR_REPRODUCE_01 and NV_P_DUR_REPRODUCE_01 and
-      s.reproduce_events[0].permitted and
-      not(s.reproduce_events[1].permitted) and
-      s.reproduce_events[2].permitted)
+    .then(admit(1)).then(admit(2))
+    .then(crash).then(loseB(1)).then(restart)
+    .then(freeze)
+    .then(applyTip)
+    .expect(P_DUR_SELECTLOSS_01 and NV_P_DUR_SELECTLOSS_01 and s.b_tip == 0 and s.g_applies == Set())
 
   run PropertyWitness_P_DUR_MISSING_01 = init
-    .then(attemptMissing(MissingChoices.nth(0)))
-    .then(attemptMissing(MissingChoices.nth(1)))
-    .then(attemptMissing(MissingChoices.nth(2)))
-    .then(attemptMissing(MissingChoices.nth(3)))
-    .then(attemptMissing(MissingChoices.nth(4)))
-    .then(attemptMissing(MissingChoices.nth(5)))
-    .then(attemptMissing(MissingChoices.nth(6)))
-    .then(attemptMissing(MissingChoices.nth(7)))
-    .expect(P_DUR_MISSING_01 and NV_P_DUR_MISSING_01 and
-      s.missing_events[0].permitted and
-      not(s.missing_events[1].permitted) and
-      not(s.missing_events[1].selected_local_branch) and
-      not(s.missing_events[2].permitted) and
-      not(s.missing_events[2].shortened_horizon) and
-      not(s.missing_events[3].permitted) and
-      not(s.missing_events[3].discarded_uncertain) and
-      not(s.missing_events[4].permitted) and
-      not(s.missing_events[4].terminalized_input) and
-      s.missing_events[5].permitted and
-      not(s.missing_events[6].permitted) and
-      s.missing_events[7].permitted)
+    .then(admit(1))
+    .then(crash).then(loseB(1)).then(restart)
+    .then(freeze)
+    .expect(P_DUR_MISSING_01 and NV_P_DUR_MISSING_01 and s.vb_life == Unrecoverable and
+      s.vb_batch == Set() and s.b_unrec)
 
   run PropertyWitness_P_DUR_REPAIR_01 = init
-    .then(attemptMissing(MissingChoices.nth(0)))
-    .then(attemptMissing(MissingChoices.nth(1)))
-    .then(attemptMissing(MissingChoices.nth(2)))
-    .then(attemptMissing(MissingChoices.nth(3)))
-    .then(attemptMissing(MissingChoices.nth(4)))
-    .then(attemptMissing(MissingChoices.nth(5)))
-    .then(attemptMissing(MissingChoices.nth(6)))
-    .then(attemptMissing(MissingChoices.nth(7)))
-    .expect(P_DUR_REPAIR_01 and NV_P_DUR_REPAIR_01 and
-      s.missing_events[5].permitted and
-      s.missing_events[5].repair_permitted and
-      not(s.missing_events[6].repair_permitted) and
-      not(s.missing_events[7].repair_permitted) and
-      not(s.missing_events[0].repair_permitted))
+    .then(admit(1))
+    .then(crash).then(loseB(1)).then(restart)
+    .then(resumeB)
+    .then(chk(P_DUR_REPAIR_01 and s.vb_life == Unrecoverable))
+    .then(crash).then(restart)
+    .then(chk(s.vb_life == Unrecoverable))
+    .then(admit(1))
+    .then(resumeB)
+    .expect(P_DUR_REPAIR_01 and NV_P_DUR_REPAIR_01 and s.g_repaired == Set(1) and s.b_bytes == Set(1))
 
-  run PropertyWitness_P_DUR_DERIVED_RECOVERY_01 = init
-    .then(attemptDerivedLoss(DerivedLossChoices.nth(0)))
-    .then(attemptDerivedLoss(DerivedLossChoices.nth(1)))
-    .then(attemptDerivedLoss(DerivedLossChoices.nth(2)))
-    .then(attemptReconstruct(ReconstructChoices.nth(0)))
-    .then(attemptReconstruct(ReconstructChoices.nth(1)))
-    .then(attemptReconstruct(ReconstructChoices.nth(2)))
-    .then(attemptReconstruct(ReconstructChoices.nth(3)))
-    .expect(P_DUR_DERIVED_RECOVERY_01 and NV_P_DUR_DERIVED_RECOVERY_01 and
-      s.derived_loss_events[0].reconstruction_permitted and
-      not(s.derived_loss_events[0].unrecoverable_required) and
-      s.derived_loss_events[1].unrecoverable_required and
-      not(s.derived_loss_events[1].reconstruction_permitted) and
-      s.derived_loss_events[2].unrecoverable_required and
-      s.reconstruct_events[0].permitted and
-      not(s.reconstruct_events[1].permitted) and
-      not(s.reconstruct_events[1].claimed_settled) and
-      not(s.reconstruct_events[2].permitted) and
-      not(s.reconstruct_events[2].exposed_guessed_projection) and
-      s.reconstruct_events[3].permitted and
-      s.reconstruct_events[3].claimed_settled)
+  run PropertyWitness_P_DUR_ATOMIC_01 = init
+    .then(prepare(10))
+    .then(chk(P_DUR_ATOMIC_01 and s.va_life == Stable))
+    .then(crash).then(restart)
+    .expect(P_DUR_ATOMIC_01 and NV_P_DUR_ATOMIC_01 and s.a_pending == 10)
+
+  run PropertyWitness_P_DUR_LIFECYCLE_01 = init
+    .then(prepare(10)).then(persistObligation).then(markAttempt)
+    .then(publish(true)).then(ack)
+    .expect(P_DUR_LIFECYCLE_01 and NV_P_DUR_LIFECYCLE_01 and s.a_epoch == 0 and s.a_tip == 0)
 
   run PropertyWitness_P_DUR_EFFECT_01 = init
-    .then(attemptEffect(EffectChoices.nth(0)))
-    .then(attemptEffect(EffectChoices.nth(1)))
-    .then(attemptEffect(EffectChoices.nth(2)))
-    .then(attemptEffect(EffectChoices.nth(3)))
-    .then(attemptEffect(EffectChoices.nth(4)))
-    .then(attemptEffect(EffectChoices.nth(5)))
-    .expect(P_DUR_EFFECT_01 and NV_P_DUR_EFFECT_01 and
-      s.effect_events[0].permitted and
-      not(s.effect_events[0].effective_output_created) and
-      not(s.effect_events[1].permitted) and
-      not(s.effect_events[1].duplicate_effective) and
-      s.effect_events[2].permitted and
-      not(s.effect_events[2].effective_output_created) and
-      s.effect_events[3].permitted and
-      not(s.effect_events[3].effective_output_created) and
-      s.effect_events[4].permitted and
-      s.effect_events[4].effective_output_created and
-      s.effect_events[5].permitted and
-      s.effect_events[5].effective_output_created)
-
-  run PropertyWitness_P_DUR_EFFECT_IDENTITY_01 = init
-    .then(attemptEffect(EffectChoices.nth(0)))
-    .then(attemptEffect(EffectChoices.nth(1)))
-    .then(attemptEffect(EffectChoices.nth(2)))
-    .then(attemptEffect(EffectChoices.nth(3)))
-    .then(attemptEffect(EffectChoices.nth(4)))
-    .then(attemptEffect(EffectChoices.nth(5)))
-    .expect(P_DUR_EFFECT_IDENTITY_01 and NV_P_DUR_EFFECT_IDENTITY_01 and
-      s.effect_events[0].identity_ok and s.effect_events[0].reinit_identity_ok and
-      s.effect_events[1].identity_ok and
-      s.effect_events[2].identity_ok and s.effect_events[2].reinit_identity_ok and
-      not(s.effect_events[3].identity_ok) and
-      not(s.effect_events[3].reinit_identity_ok) and
-      not(s.effect_events[4].identity_ok) and
-      s.effect_events[5].identity_ok)
+    .then(admit(1)).then(admit(1))
+    .then(crash).then(restart)
+    .then(admit(1))
+    .expect(P_DUR_EFFECT_01 and NV_P_DUR_EFFECT_01 and s.g_admitted == Set(1) and s.b_known == Set(1))
 
   run PropertyWitness_P_DUR_OBSERVE_01 = init
-    .then(attemptObserve(ObservationChoices.nth(0)))
-    .then(attemptObserve(ObservationChoices.nth(1)))
-    .then(attemptObserve(ObservationChoices.nth(2)))
-    .then(attemptObserve(ObservationChoices.nth(3)))
-    .then(attemptObserve(ObservationChoices.nth(4)))
-    .then(attemptObserve(ObservationChoices.nth(5)))
-    .expect(P_DUR_OBSERVE_01 and NV_P_DUR_OBSERVE_01 and
-      s.observe_events[0].permitted and
-      s.observe_events[1].permitted and
-      not(s.observe_events[2].permitted) and
-      not(s.observe_events[3].permitted) and
-      not(s.observe_events[3].suppression_without_reexpose) and
-      s.observe_events[4].permitted and
-      not(s.observe_events[4].suppression_without_reexpose) and
-      s.observe_events[5].permitted)
+    .then(admit(1)).then(freeze).then(applyTip).then(applyRest)
+    .then(emit(1))
+    .then(crash).then(restart)
+    .then(suppress(1))
+    .then(chk(P_DUR_OBSERVE_01 and s.vb_handled == Set()))
+    .then(reexpose)
+    .then(suppress(1))
+    .expect(P_DUR_OBSERVE_01 and NV_P_DUR_OBSERVE_01 and s.vb_handled == Set(1) and s.g_appVol == Set(1))
 
   run PropertyWitness_P_DUR_REEMIT_01 = init
-    .then(attemptObserve(ObservationChoices.nth(0)))
-    .then(attemptObserve(ObservationChoices.nth(1)))
-    .then(attemptObserve(ObservationChoices.nth(2)))
-    .then(attemptObserve(ObservationChoices.nth(3)))
-    .then(attemptObserve(ObservationChoices.nth(4)))
-    .then(attemptObserve(ObservationChoices.nth(5)))
-    .expect(P_DUR_REEMIT_01 and NV_P_DUR_REEMIT_01 and
-      s.observe_events[0].permitted and
-      s.observe_events[0].reemitted_same_identity and
-      s.observe_events[1].permitted and
-      s.observe_events[1].reexposed_projection and
-      not(s.observe_events[2].permitted) and
-      not(s.observe_events[2].suppressed_without_observation) and
-      s.observe_events[4].permitted and
-      not(s.observe_events[0].suppressed_without_observation))
+    .then(admit(1)).then(freeze).then(applyTip).then(applyRest)
+    .then(emit(1))
+    .then(crash).then(restart)
+    .then(chk(P_DUR_REEMIT_01 and s.vb_handled == Set() and s.g_appVol == Set()))
+    .then(emit(1))
+    .expect(P_DUR_REEMIT_01 and NV_P_DUR_REEMIT_01 and s.g_appVol == Set(1) and s.b_recorded == Set(1))
 }

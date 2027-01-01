@@ -10,7 +10,6 @@ claims:
   - protocol-core/convergence.md#convergence-policy@L119-L120/14
   - protocol-core/convergence.md#convergence-policy@L136-L137/18
   - protocol-core/convergence.md#guarantees-and-assumptions@L16-L18/1
-  - protocol-core/inbound-processing.md#delivered-app-payloads@L152-L153/1
   property_ids:
   - P-CONV-ORDER-01
   - P-CONV-AGREE-01
@@ -53,6 +52,9 @@ claims:
   - protocol-core/convergence.md#app-payload-witnesses@L327-L328/3
   - protocol-core/convergence.md#convergence-policy@L60-L60/6
   - protocol-core/convergence.md#convergence-policy@L61-L61/7
+  - protocol-core/convergence.md#convergence-policy@L71-L71/28
+  - protocol-core/convergence.md#convergence-policy@L72-L72/29
+  - protocol-core/convergence.md#convergence-policy@L73-L73/30
   property_ids:
   - P-CONV-WITNESS-01
   - P-WIT-QUORUM-01
@@ -113,12 +115,12 @@ claims:
   - protocol-core/convergence.md#applying-the-selected-branch@L441-L442/6.2
   - protocol-core/convergence.md#candidate-branches@L226-L226/3
   - protocol-core/convergence.md#convergence-policy@L52-L53/3
-  - protocol-core/inbound-processing.md#delivered-app-payloads@L152-L153/1
+  - protocol-core/convergence.md#convergence-policy@L67-L67/24
+  - protocol-core/convergence.md#convergence-policy@L68-L68/25
   - protocol-core/inbound-processing.md#stale-input@L109-L109/2
   - protocol-core/inbound-processing.md#stale-input@L96-L96/1
   - protocol-core/retained-history.md#app-payload-retention@L79-L79/1
   - protocol-core/retained-history.md#late-commits@L53-L54/2
-  - protocol-core/retained-history.md#late-commits@L55-L56/3
   property_ids:
   - P-RET-ANCHOR-01
   - P-RET-APPWIN-01
@@ -204,6 +206,8 @@ claims:
   - app-components/README.md#groupcontext-update-processing@L261-L262/1
   - app-components/README.md#groupcontext-update-processing@L278-L278/3
   - app-components/README.md#negotiation@L121-L121/3
+  - app-components/README.md#which-rules-apply@L334-L334/19
+  - app-components/README.md#which-rules-apply@L335-L335/20
   - app-components/README.md#which-rules-apply@L352-L353/6
   - app-components/account-devices-v1.md#support-invariant@L109-L110/1
   property_ids:
@@ -222,6 +226,7 @@ claims:
   statement: State-selecting canonical payload decoding rejects non-canonical bytes and forbidden structural members, and
     witness/delivery use only decoded payloads.
   obligation_ids:
+  - features/push-notifications.md#removal-signing-test-vector@L652-L652/3
   - foundation/application-messages.md#encoding@L56-L56/1
   property_ids:
   - P-PAY-CANON-01
@@ -241,6 +246,8 @@ claims:
   obligation_ids:
   - features/agents-in-chats.md#common-rules@L83-L84/2
   - features/agents-in-chats.md#common-rules@L88-L89/4
+  - features/agents-in-chats.md#the-agent-s-words@L481-L481/1
+  - features/agents-in-chats.md#the-agent-s-words@L482-L482/2
   property_ids:
   - P-AGENT-TAG-01
   - P-AGENT-KEY-01
@@ -374,7 +381,6 @@ security_claims:
     only account-key authorization (A3 limit).
   supporting_property_ids:
   - P-JOIN-AUTHOR-01
-  - P-JOIN-UNVERIFIED-01
 - claim_id: SEC-SC-FORMER-MEMBER-REVOKED
   statement: Removing a member changes protocol membership; after the epoch change a removed member cannot authenticate application
     messages in the new epoch.
@@ -387,7 +393,9 @@ security_claims:
   disposition: tamarin
   tamarin_lemma_ids:
   - T-GM-REMOVED
-  notes: The symbolic group-messaging model proves no AppReceived in the post-removal epoch for the removed leaf.
+  notes: group_messages_v1 gives the removed member its old epoch state and signing key, a send rule from that stale state
+    and a rule labelling messages for the new epoch; receivers take the sender key from the epoch tree. T-GM-REMOVED holds
+    with every key revealed. The killing mutant leaves the removed leaf in the new tree.
 - claim_id: SEC-SC-FORMER-MEMBER-COPIES
   statement: A former member retains any plaintext, old keys, files, or external credentials it copied; removal does not erase
     those copies or automatically revoke independent service capabilities.
@@ -410,11 +418,16 @@ security_claims:
     - 53
     - 53
   status: proposed
-  disposition: out-of-scope
-  reason: Endpoint compromise exposes state outside the symbolic network-attacker model; recovery requires honest updates/erasure
-    (see T-EPOCH-PCS) and remains conditional on A1-A2.
+  disposition: tamarin
   supporting_property_ids:
   - P-EM-SECRET-HANDLING-01
+  tamarin_lemma_ids:
+  - T-GM-AUTH
+  - T-EPOCH-FS
+  - T-EPOCH-PCS
+  notes: 'The compromise rules (state reveal at a point in time, leaf key reveal) express this boundary: authentication fails
+    only for a revealed leaf (T-GM-AUTH), deleted secrets stay hidden (T-EPOCH-FS), and recovery needs an honest commit (T-EPOCH-PCS);
+    continued compromise is not recovered. Host key protection is not modelled.'
 - claim_id: SEC-SC-COMPROMISED-ACCOUNT-KEY
   statement: A compromised account key can authorize new account-to-leaf proofs and published KeyPackages, is not limited
     to one device's MLS state, and an account signature alone cannot establish user-approved device enrollment.
@@ -424,13 +437,16 @@ security_claims:
     - 54
     - 54
   status: proposed
-  disposition: out-of-scope
-  reason: Account-key compromise is accepted residual risk (A2); the symbolic authorization-proof theory proves accepted valid
-    signatures, not key non-compromise, and cannot prove user device approval.
+  disposition: tamarin
   supporting_property_ids:
-  - P-KP-PROOF-01
+  - P-KP-VALIDITY-01
   - P-AIP-KEYPACKAGE-01
-  notes: 'T-AUTHZ-UNFORG assumes account private-key custody: a compromised key can produce matching valid signatures.'
+  notes: 'Both lemmas are conditioned on account-key reveal: with the account key the attacker can authorize new leaves, KeyPackages
+    and proofs; without it (and without the leaf key) acceptance implies the account produced them. User approval of a device
+    enrollment is not modelled (A3).'
+  tamarin_lemma_ids:
+  - T-WELCOME-KP-AUTH
+  - T-AUTHZ-UNFORG
 - claim_id: SEC-SC-G1-GROUP
   statement: Outsiders without the relevant secrets cannot read protected group application content; this excludes leakage
     by a member, retained decryption material, and endpoint compromise.
@@ -447,8 +463,9 @@ security_claims:
   - P-NOSTR-GROUP-MSG-KEY-01
   - P-NOSTR-GROUP-MSG-KDF-01
   - P-NOSTR-GROUP-MSG-DECRYPT-01
-  notes: Symbolic confidentiality covers application payloads against a non-member network attacker; media and transport-envelope
-    confidentiality are tracked by separate claims.
+  notes: T-GM-CONF holds unless a state of that epoch, the remaining member HPKE key or (post-removal) the admin signing key
+    was revealed; the removed member retained epoch-0 state does not expose post-removal payloads. Media and transport-envelope
+    confidentiality are separate claims.
 - claim_id: SEC-SC-G2-APP-AUTH
   statement: Delivered application authors match the authenticated MLS sender.
   citation:
@@ -462,8 +479,8 @@ security_claims:
   - T-GM-AUTH
   supporting_property_ids:
   - P-FND-APP-AUTH-01
-  notes: 'Symbolic group-messaging authentication: an accepted application message was sent by a current member leaf at that
-    group and epoch.'
+  notes: 'T-GM-AUTH: an accepted message names a member of its epoch and was sent by that leaf unless the leaf signing key
+    was revealed. The killing mutant looks the sender key up in a stale tree.'
 - claim_id: SEC-SC-G2-LEAF-BINDING
   statement: Accepted leaves bind an account to the exact MLS signature key.
   citation:
@@ -472,18 +489,14 @@ security_claims:
     - 119
     - 119
   status: proposed
-  disposition: inherit-mls
-  inherit_mls:
-    result: RFC 9420 LeafNode signature-key authentication plus Marmot account identity proof placement/validation binds the
-      BasicCredential account identity to the LeafNode MLS signature key.
-    mls_use_evidence:
-      property_ids:
-      - P-IDENTITY-PROOF-01
-      - P-IDENTITY-PROOF-REJECT-01
-      - P-AIP-KEYPACKAGE-01
-      - P-AIP-GROUPCONTEXT-01
-      - P-KP-PROOF-01
-  notes: An identity proof is not human identity verification or user consent.
+  disposition: tamarin
+  notes: Previously inherit-mls without an exact RFC section. T-WELCOME-KP-AUTH binds an accepted KeyPackage account to its
+    leaf signature key through the account identity proof unless the account or leaf key was revealed; T-AUTHZ-UNFORG binds
+    accepted proofs to exact signed contexts. RFC 9420 section 7.3 (leaf node validation) and section 5.3.1 (credential validation)
+    remain the MLS-side checks. Not human identity verification or consent.
+  tamarin_lemma_ids:
+  - T-WELCOME-KP-AUTH
+  - T-AUTHZ-UNFORG
 - claim_id: SEC-SC-G3-AUTHORITY
   statement: Accepted state changes follow parent-relative authority and complete resulting-state validation.
   citation:
@@ -536,7 +549,7 @@ security_claims:
   supporting_property_ids:
   - P-DUR-CONVERGENCE-01
   - P-DUR-REPAIR-01
-  - P-DUR-EFFECT-IDENTITY-01
+  - P-DUR-EFFECT-01
   - P-PUB-BEFORE-APPLY-01
   - P-JOIN-ATOMIC-01
 - claim_id: SEC-SC-G6-PROGRESS
@@ -572,9 +585,9 @@ security_claims:
   - P-NOSTR-TAG-TRUST-01
   - P-NOSTR-EXPIRATION-01
 - claim_id: SEC-SC-FS
-  statement: Within Marmot's use of MLS, exposing an old epoch key and then advancing to a fresh epoch does not reveal the
-    new epoch key to the attacker, and retaining past-epoch material deliberately extends exposure for that retained material
-    only.
+  statement: Within Marmot's use of MLS, an epoch secret that every member has deleted is not exposed by a later compromise
+    of member state, so forward secrecy depends on deleting past-epoch secrets and retaining past-epoch material extends exposure
+    for that material.
   citation:
     path: security-considerations.md
     line_range:
@@ -586,11 +599,14 @@ security_claims:
   - T-EPOCH-FS
   supporting_property_ids:
   - P-RET-APPWIN-01
-  notes: Symbolic key-evolution abstraction of MLS TreeKEM advances; depends on A1-A2, honest key updates, erasure and the
-    stated retention limits.
+  notes: 'Upstream calls FS an inherited MLS goal (RFC 9420 section 16.6). epoch_secrecy_v1 checks the Marmot-use condition:
+    two members, three epochs, commit secrets encrypted to the peer HPKE key, previous epoch secrets and the KeyPackage init
+    key deleted; a reveal after both deletions cannot expose the epoch secret. The killing mutant retains the old epoch secret.
+    One-level tree, ideal primitives.'
 - claim_id: SEC-SC-PCS
-  statement: Within Marmot's use of MLS, after compromise of an epoch state and leaf signing key at an epoch, an honest subsequent
-    update derives a new epoch key unknown to the attacker.
+  statement: Within Marmot's use of MLS, after a member state (epoch secret and HPKE key) is compromised, a commit by an honest
+    member with fresh randomness encrypted to a peer HPKE key the attacker never obtained yields a new epoch secret the attacker
+    does not know, provided the attacker is no longer injecting commits.
   citation:
     path: security-considerations.md
     line_range:
@@ -600,8 +616,9 @@ security_claims:
   disposition: tamarin
   tamarin_lemma_ids:
   - T-EPOCH-PCS
-  notes: Post-compromise recovery is conditional on honest update, fresh randomness and erasure of the compromised state (A1-A2);
-    continued compromise is not recovered.
+  notes: Upstream calls PCS an inherited MLS goal (RFC 9420 section 16.6). T-EPOCH-PCS allows the previous epoch secret and
+    the committer old keys to be known; commits are delivered authentically in the model (attacker stopped being active).
+    The killing mutant derives the path secret from the compromised leaf secret instead of fresh randomness.
 - claim_id: SEC-SC-RETAINED-EXPOSURE
   statement: Retaining past-epoch material for recovery deliberately extends exposure for that retained material.
   citation:
@@ -713,7 +730,6 @@ security_claims:
     not a symbolic property. T-WELCOME-BIND binds the intended joiner/device and inviter that sent a Welcome but not group
     continuity.
   supporting_property_ids:
-  - P-JOIN-UNVERIFIED-01
   - P-JOIN-AUTHOR-01
   - P-JOIN-AUTHENTICATE-01
 - claim_id: SEC-SC-T4-DEVICE-KEY
@@ -732,7 +748,6 @@ security_claims:
   supporting_property_ids:
   - P-KP-INITKEY-NONLR-01
   - P-KP-INITKEY-LR-01
-  - P-KP-SUPERSEDED-01
   - P-KP-WELCOME-FAIL-01
 - claim_id: SEC-SC-T5-MALICIOUS-MEMBER
   statement: Members and administrators, including same-account devices, can copy and disclose content, submit harmful authenticated
@@ -782,7 +797,7 @@ security_claims:
   supporting_property_ids:
   - P-DUR-CONVERGENCE-01
   - P-DUR-REPAIR-01
-  - P-DUR-EFFECT-IDENTITY-01
+  - P-DUR-EFFECT-01
   - P-JOIN-ATOMIC-01
 - claim_id: SEC-SC-T8-MEDIA
   statement: Blob services can suppress or replace bytes and correlate uploads/downloads; media authentication and hashes
@@ -859,19 +874,20 @@ security_claims:
   status: active
   disposition: inherit-mls
   inherit_mls:
-    result: RFC 9420 (MLS) CGKA security, authentication and group secrecy properties are inherited for Marmot's use of MLS
-      groups, epochs, Commits, Proposals, application messages, Welcomes and KeyPackages under assumption A1.
+    result: 'RFC 9420 section 16.2 (confidentiality of group secrets), section 16.5 (authentication) and section 16.6 (forward
+      secrecy and post-compromise security) are inherited under assumption A1. Marmot-use conditions: KeyPackages are single-use
+      and their init keys deleted (RFC 9420 section 16.8), Welcome authors are authenticated and authorized, past-epoch material
+      is retained only for its listed function and released at the horizon.'
     mls_use_evidence:
       property_ids:
-      - P-FND-MLS-PROFILE-01
-      - P-FND-APP-AUTH-01
-      - P-FND-APP-KIND-01
+      - P-RET-MATERIAL-01
+      - P-RET-PRUNE-01
       tamarin_lemma_ids:
       - T-GM-AUTH
       - T-GM-CONF
       - T-WELCOME-BIND
-  notes: Symbolic Tamarin models corroborate the authentication/confidentiality shape of Marmot's MLS use but rely on ideal
-    cryptography; no computational MLS proof is repeated here.
+  notes: Evidence limited to state-machine properties (retained_history.qnt) plus symbolic lemmas with compromise rules; previously
+    cited P-FND-* properties are on a decision-table model and are not assurance. No computational MLS proof is repeated here.
 - claim_id: SEC-MLS-PQ-CIPHERSUITE
   statement: Ciphersuite 0x0020 combines hybrid X-Wing KEM, 256-bit ChaCha20-Poly1305 AEAD, SHA-384/HKDF-SHA384 and ML-DSA-44
     leaf signatures; codepoint 0x0020 is provisional pending IANA assignment and future suites are inactive until registered.
@@ -945,8 +961,8 @@ security_claims:
       property_ids:
       - P-IDENTITY-CRED-01
       - P-IDENTITY-MULTILEAF-01
-      - P-KP-REQ-01
-      - P-KP-MULTIDEVICE-01
+      - P-KP-COMPAT-01
+      - P-KP-SELECT-DEVICE-01
 - claim_id: SEC-KP-PROOF-UNFORGE
   statement: Every accepted KeyPackage and member LeafNode must carry a valid required account identity proof binding the
     credential identity to the LeafNode's MLS signature public key; acceptance of an identity proof requires a valid account
@@ -962,8 +978,8 @@ security_claims:
   - T-AUTHZ-UNFORG
   - T-AUTHZ-ENABLED
   supporting_property_ids:
-  - P-KP-PROOF-01
-  - P-KP-REJECT-01
+  - P-KP-VALIDITY-01
+  - P-KP-SELECT-VALIDATE-01
   - P-KP-ADD-RECEIVER-01
   - P-IDENTITY-PROOF-01
   - P-IDENTITY-PROOF-REJECT-01
@@ -986,14 +1002,14 @@ security_claims:
       init_key private for Welcome decryption; Marmot publishes only framed public KeyPackage bytes and never init_key.
     mls_use_evidence:
       property_ids:
-      - P-KP-REQ-01
+      - P-KP-COMPAT-01
       - P-KP-INITKEY-NONLR-01
       - P-KP-INITKEY-LR-01
       tamarin_lemma_ids:
       - T-WELCOME-CONF
 - claim_id: SEC-KP-AUTH
-  statement: An accepted KeyPackage corresponds to a prior published KeyPackage for that account, device and slot with the
-    same public KeyPackage and leaf signature key.
+  statement: An accepted KeyPackage was published by the account named in it, with the same init key and leaf signature key,
+    unless that account key or the KeyPackage leaf key was compromised first.
   citation:
     path: foundation/key-packages.md
     line_range:
@@ -1004,14 +1020,13 @@ security_claims:
   tamarin_lemma_ids:
   - T-WELCOME-KP-AUTH
   supporting_property_ids:
-  - P-KP-PROOF-01
   - P-KP-VALIDITY-01
-  - P-KP-REJECT-01
   - P-KP-SELECT-VALIDATE-01
-  notes: Symbolic welcome/keypackage model proves KPAccepted implies an earlier KPPublished for the same account/device/slot/keypair.
+  notes: 'welcome_keypackage_v1: the inviter verifies the KeyPackage signature under its leaf key and the account identity
+    proof under the account key. The killing mutant drops the account-proof check.'
 - claim_id: SEC-KP-NONREUSE
-  statement: A KeyPackage consumed by a Welcome cannot be used to accept a second Welcome in the symbolic model; the paired
-    executability witness and killing mutant confirm non-vacuity.
+  statement: A KeyPackage consumed by a Welcome is never used to accept a second Welcome; the paired executability witness
+    and killing mutant confirm non-vacuity.
   citation:
     path: foundation/key-packages.md
     line_range:
@@ -1023,11 +1038,10 @@ security_claims:
   - T-WELCOME-NONREUSE
   supporting_property_ids:
   - P-KP-SELECT-DEVICE-01
-  - P-KP-WELCOME-REPLACE-01
   - P-KP-INITKEY-NONLR-01
   - P-KP-WELCOME-FAIL-01
-  notes: Matches the inviter rule that at most one KeyPackage per logical device is selected in one Commit and the single-use
-    KeyPackage condition.
+  notes: The killing mutant leaves the consumed KeyPackage private state in place. Matches the single-use KeyPackage condition
+    (RFC 9420 section 16.8).
 - claim_id: SEC-KP-LIFECYCLE
   statement: The private init_key material for a consumed non-last-resort KeyPackage must be deleted after successful Welcome
     processing; a last-resort KeyPackage may keep init_key only until the earlier of the 24-hour post-replacement grace period
@@ -1046,18 +1060,17 @@ security_claims:
       property_ids:
       - P-KP-INITKEY-NONLR-01
       - P-KP-INITKEY-LR-01
-      - P-KP-SUPERSEDED-01
       - P-KP-WELCOME-FAIL-01
-      - P-KP-WELCOME-REPLACE-01
       - P-KP-SELECT-DEVICE-01
       - P-KP-LIFETIME-01
-      - P-KP-REJECT-01
+      - P-KP-SELECT-VALIDATE-01
       tamarin_lemma_ids:
       - T-WELCOME-NONREUSE
   notes: Deletion bounds are protocol-state properties; actual storage erasure remains an implementation/A2 boundary.
 - claim_id: SEC-KP-WELCOME-CONF
-  statement: While the referenced KeyPackage's private init_key remains secret, the join secrets carried in a Welcome encrypted
-    to that KeyPackage are confidential against a network attacker.
+  statement: The join secret in a Welcome encrypted to a KeyPackage stays confidential unless that KeyPackage private material
+    was exposed before it was consumed and deleted, the inviter copy leaked, or the joiner keys were compromised before the
+    invitation; a device compromise after joining does not expose it.
   citation:
     path: foundation/key-packages.md
     line_range:
@@ -1068,10 +1081,10 @@ security_claims:
   tamarin_lemma_ids:
   - T-WELCOME-CONF
   supporting_property_ids:
-  - P-KP-REQ-01
-  - P-KP-PROOF-01
-  notes: Symbolic public-key encryption model; compromise of init_key before deletion, reusable last-resort exposure and the
-    replacement grace window are accepted limits recorded in SEC-KP-LIFECYCLE/INITKEY-EXPOSURE.
+  - P-KP-COMPAT-01
+  - P-KP-VALIDITY-01
+  notes: The killing mutant retains the init key after joining (SC-026). Last-resort reuse and the replacement grace window
+    are recorded in SEC-KP-LIFECYCLE / SEC-KP-INITKEY-EXPOSURE.
 - claim_id: SEC-KP-INITKEY-EXPOSURE
   statement: Compromise of a KeyPackage init_key before deletion lets an attacker decrypt every recorded Welcome encrypted
     to that KeyPackage and recover carried join secrets; reuse applies this exposure to multiple joins for a last-resort KeyPackage,
@@ -1089,7 +1102,6 @@ security_claims:
   supporting_property_ids:
   - P-KP-INITKEY-LR-01
   - P-KP-INITKEY-NONLR-01
-  - P-KP-SUPERSEDED-01
 - claim_id: SEC-KP-VALIDATION
   statement: A client must reject a published KeyPackage when decoding, Lifetime, credential identity, account identity proof,
     transport author binding, publication encoding, required capabilities or KeyPackageRef hint validation fails; clients
@@ -1104,13 +1116,11 @@ security_claims:
   reason: Protocol validation/encoding rules checked by the Phase 4 properties listed here; the symbolic KeyPackage theory
     models only the ideal publication/acceptance and proof-unforgeability path.
   supporting_property_ids:
-  - P-KP-REJECT-01
-  - P-KP-VALIDITY-01
-  - P-KP-PROOF-01
-  - P-KP-COMPAT-01
   - P-KP-SELECT-VALIDATE-01
+  - P-KP-VALIDITY-01
+  - P-KP-COMPAT-01
   - P-KP-SELECT-LIMIT-01
-  - P-KP-SELECT-ALL-01
+  - P-KP-SELECT-DEVICE-01
   - P-KP-SELECT-FALLBACK-01
   - P-KP-LIFETIME-01
   - P-KP-BOUNDS-01
@@ -1132,7 +1142,7 @@ security_claims:
       property_ids:
       - P-IDENTITY-CRED-01
       - P-IDENTITY-MULTILEAF-01
-      - P-KP-REQ-01
+      - P-KP-COMPAT-01
 - claim_id: SEC-ID-DEVICE-NO-COPY
   statement: Each device holds its own MLS state, leaves, KeyPackages and private key material; a client must not copy MLS
     group state, leaf secrets or KeyPackage private key material to another device, because two devices acting from one leaf's
@@ -1186,7 +1196,7 @@ security_claims:
   - P-AIP-GROUPCONTEXT-01
   - P-AIP-TREE-01
   - P-AIP-LEAFCHECK-01
-  - P-KP-PROOF-01
+  - P-KP-VALIDITY-01
   notes: The symbolic authorization-proof model proves accepted proofs require account signatures over exact bound contexts
     and enabled classes; missing/malformed rejection and placement are checked by Phase 4 properties.
 - claim_id: SEC-ID-ADDRESS-SEPARATION
@@ -1312,9 +1322,9 @@ security_claims:
   - P-AUTHZ-PROOF-EXACT-01
   - P-AIP-V1-MIGRATION-01
 - claim_id: SEC-JOIN-WELCOME-BINDING
-  statement: An accepted Welcome is addressed to the receiver's account identity and references a KeyPackage belonging to
-    that account/device; in the symbolic model an accepted Welcome for a device/slot/group/keypackage/join secret implies
-    an inviter sent exactly that Welcome for that intended joiner, device, slot, group key package and join secret.
+  statement: An accepted Welcome names this device's KeyPackage by KeyPackageRef and carries a GroupInfo signed by its author;
+    in the symbolic model an accepted Welcome implies that author sent exactly that Welcome for that joiner, KeyPackageRef,
+    group and join secret, unless the author's or joiner's account or leaf key was compromised first.
   citation:
     path: protocol-core/joining.md
     line_range:
@@ -1330,8 +1340,8 @@ security_claims:
   - P-JOIN-CONTENT-01
   - P-NOSTR-WELCOME-ADDRESSED-01
   - P-NOSTR-WELCOME-NONTARGET-01
-  notes: Symbolic model assumes ideal encryption/signatures and models the Welcome binding fields; first-contact group continuity
-    is not proved (see SEC-JOIN-FIRSTCONTACT-TRUST).
+  notes: Receiving steps 2, 4 and 6 of joining.md are modelled. The killing mutant drops the GroupInfo signature check. First-contact
+    group continuity is not proved (see SEC-JOIN-FIRSTCONTACT-TRUST and SEC-SCN-058).
 - claim_id: SEC-JOIN-AUTHOR-AUTHZ
   statement: The receiver identifies the Welcome author from the MLS GroupInfo signer leaf and validates that author's Marmot
     account identity, and rejects the Welcome unless the author is an active admin in the resulting group state or is the
@@ -1343,22 +1353,14 @@ security_claims:
     - 102
     - 108
   status: active
-  disposition: inherit-mls
-  inherit_mls:
-    result: RFC 9420 section 12.4.3.1 GroupInfo signer authentication plus Marmot admin-policy/account-device join-time authorization;
-      the receiver verifies the signer leaf is a member leaf and its account identity before accepting.
-    mls_use_evidence:
-      property_ids:
-      - P-JOIN-AUTHOR-01
-      - P-JOIN-AUTHENTICATE-01
-      - P-ADMIN-WELCOME-01
-      - P-JOIN-REJECT-01
-      - P-JOIN-CONTENT-01
-      - P-JOIN-ENVELOPE-01
-      tamarin_lemma_ids:
-      - T-WELCOME-BIND
-  notes: The symbolic Welcome model binds the inviter account/device that sent the Welcome; admin-policy authorization is
-    checked by Phase 4 properties.
+  disposition: tamarin
+  notes: Previously inherit-mls. T-WELCOME-BIND authenticates the GroupInfo signer and its account identity; T-WELCOME-ADMIN
+    shows an accepted Welcome author is an admin of the group unless its account or leaf key was revealed (any member may
+    send a Welcome in the model). The killing mutant drops the step-8 admin check. The own-account exception (account-devices
+    groups) and the listed rejection conditions are Quint-side.
+  tamarin_lemma_ids:
+  - T-WELCOME-ADMIN
+  - T-WELCOME-BIND
 - claim_id: SEC-JOIN-TENTATIVE-ATOMIC
   statement: 'Steps 4 through 9 of the receiving flow are one tentative validation operation: it must not durably create or
     replace group state, consume or rotate the referenced KeyPackage, delete init_key material or erase resumption_psk_secret
@@ -1393,7 +1395,6 @@ security_claims:
   reason: 'Explicit design limitation: no in-band first-contact group-authenticity anchor exists. T-WELCOME-BIND proves intended
     joiner/device and inviter binding, not group continuity or inviter human identity.'
   supporting_property_ids:
-  - P-JOIN-UNVERIFIED-01
   - P-JOIN-AUTHOR-01
   - P-JOIN-AUTHENTICATE-01
 - claim_id: SEC-JOIN-FAILURE-CONTAINMENT
@@ -1413,12 +1414,13 @@ security_claims:
   supporting_property_ids:
   - P-JOIN-REFUSAL-01
   - P-JOIN-REJECT-01
-  - P-JOIN-RETRY-01
+  - P-JOIN-ATOMIC-01
   - P-JOIN-REFFAIL-01
   - P-KP-WELCOME-FAIL-01
 - claim_id: SEC-REINIT-PSK
-  statement: In the draft ReInit resumption path, the resumption_psk_secret derived for a ReInit is not known to the network
-    attacker; both creator and accepting survivor derive the same PSK while it remains secret.
+  statement: In the draft ReInit path, resumption_psk_secret is not known to the attacker unless an old-group epoch secret
+    or a device still holding the PSK was compromised; a device compromised after installation or after the abandonment deadline
+    erased the PSK does not expose it.
   citation:
     path: protocol-core/reinit.md
     line_range:
@@ -1432,10 +1434,10 @@ security_claims:
   - P-GS-REINIT-01
   - P-REINIT-WELCOME-01
   - P-REINIT-ATOMIC-01
-  notes: Draft-document claim supported by a draft-scope symbolic model; no active assurance is upgraded.
+  notes: Draft-document claim. The killing mutant keeps the PSK after the abandonment deadline.
 - claim_id: SEC-REINIT-NEWKEY
-  statement: In the draft ReInit path, the Epoch-1 key of the new group derived from the resumption PSK and fresh creator
-    material is not known to the network attacker.
+  statement: In the draft ReInit path, the Epoch-1 key of the new group is derived from the joiner secret and the resumption
+    PSK and stays secret unless a new-group state is compromised or both the joiner secret and the PSK are exposed.
   citation:
     path: protocol-core/reinit.md
     line_range:
@@ -1449,10 +1451,12 @@ security_claims:
   - P-GS-REINIT-01
   - P-REINIT-WELCOME-01
   - P-REINIT-ATOMIC-01
-  notes: Draft-scope symbolic claim; computational key secrecy is inherited under A1.
+  notes: Draft-scope symbolic claim. The killing mutant omits the PSK from the new key schedule; computational key secrecy
+    is inherited under A1.
 - claim_id: SEC-REINIT-BIND
-  statement: In the draft ReInit path, accepting a new group binds it to the primary creator's ReInit commit on the exact
-    predecessor old_group_id, new_group_id and reinit id, with the new group created by the creator before acceptance.
+  statement: In the draft ReInit path, a survivor installs the new group only as founded by the old group's admin creator
+    from its ReInit commit on the exact old_group_id and new_group_id with the same Epoch-1 key, verified against ReInitInfo.primary_creator_signature_key,
+    unless the creator's old leaf key or staged key was compromised; a co-member that knows the PSK cannot substitute.
   citation:
     path: protocol-core/reinit.md
     line_range:
@@ -1467,8 +1471,8 @@ security_claims:
   - P-GM-REINIT-01
   - P-ROUTE-REINIT-01
   - P-REINIT-WELCOME-01
-  notes: Symbolic model fixes the primary creator as the honest ReInit committer and binds the exact group identifiers; admin/leaf-proof
-    authorization rules are separate draft-state claims.
+  notes: The killing mutant verifies the GroupInfo under the key it names instead of ReInitInfo.primary_creator_signature_key
+    (co-admin signer substitution).
 - claim_id: SEC-REINIT-ANTIDOWNGRADE
   statement: A classical 0x0001 group may upgrade to a registered higher-security suite, but once G_old uses a non-0x0001
     suite (specifically 0x0020), any ReInit targeting 0x0001 or a lower-security registered ciphersuite must be rejected with
@@ -1497,14 +1501,18 @@ security_claims:
     - 39
     - 45
   status: draft
-  disposition: out-of-scope
-  reason: Draft admin-authorization/commit-shape protocol state rules checked by Phase 4 properties listed here; the draft
-    PSK symbolic model fixes the primary creator and does not model admin policy or proposal shapes.
+  disposition: tamarin
   supporting_property_ids:
   - P-GS-REINIT-01
   - P-GM-REINIT-01
   - P-GM-ADMIN-01
   - P-ADMIN-GATE-01
+  tamarin_lemma_ids:
+  - T-REINIT-ADMIN
+  notes: 'T-REINIT-ADMIN: the survivor records ReInitInfo only for a ReInit commit by an admin of G_old, sent by that admin
+    unless its old leaf key was revealed (any old member may attempt a ReInit in the model). The killing mutant drops the
+    admin check. The commit-shape rules (single inline ReInit, no path, no standalone/external ReInit) are not modelled in
+    Tamarin; they are checked by the Quint publication/group_state models.'
 - claim_id: SEC-REINIT-LEAF-CONTINUITY
   statement: Before ReInit commit the primary creator must hold for every non-creator surviving leaf an unpublished single-use
     non-last-resort C_new KeyPackage bound by ReInitLeafProofV1 to the old leaf index, old signature key and old incarnation;
@@ -1516,13 +1524,16 @@ security_claims:
     - 59
     - 71
   status: draft
-  disposition: out-of-scope
-  reason: Draft ReInit leaf-proof/incarnation rules are protocol-state/encoding checks; the draft PSK symbolic model models
-    only a single survivor and does not model leaf proofs or KeyPackage staging. Draft Phase 4 property P-REINIT-WELCOME-01
-    covers the modelled portion.
+  disposition: tamarin
   supporting_property_ids:
   - P-REINIT-WELCOME-01
   - P-REINIT-ATOMIC-01
+  tamarin_lemma_ids:
+  - T-REINIT-LEAF
+  notes: 'T-REINIT-LEAF: every non-creator leaf the creator adds is bound by ReInitLeafProofV1 to that member''s own offer
+    unless the member''s old leaf key was revealed. The killing mutant drops the predecessor-signature check. Single-use/non-last-resort
+    flags, incarnation epochs, the 7-day lifetime floor and the receiver-side full bijection are not modelled in Tamarin (Quint
+    reinit model).'
 - claim_id: SEC-REINIT-RECEIVER-VALIDATION
   statement: All ReInit receiver checks execute inside tentative Welcome validation before G_new is installed, the KeyPackage
     consumed/rotated or resumption_psk_secret erased; rejections/deferrals leave KeyPackage, private keys and PSK intact;
@@ -1599,6 +1610,8 @@ security_claims:
   - P-REINIT-DEADLINE-01
   - P-REINIT-ATOMIC-01
   - P-REINIT-WELCOME-01
+  notes: The security effect of the erasure (a device compromised after the deadline does not expose the PSK) is covered by
+    T-REINIT-PSK in SEC-REINIT-PSK; the deadline arithmetic and timers remain out of scope here.
 - claim_id: SEC-PAIR-NEW-AUTH
   statement: The new device accepts the existing device's confirmation only after verifying a MAC under the SAS shared secret,
     binding the confirmed link to the exact KeyPackageRef, device_group and leaf signature_key of the existing device; a forged
@@ -1723,16 +1736,16 @@ security_claims:
   status: active
   disposition: inherit-mls
   inherit_mls:
-    result: Secret confidentiality of the MLS exporter output and HKDF-derived file keys is inherited from RFC 9420 MLS exporter
-      security under assumption A1 (and randomness/custody under A2); no separate computational or symbolic reduction is proved
-      here. Hand-rolled handling rules are checked by the listed Phase 4 properties.
+    result: 'RFC 9420 section 8.5 (Exporters): media_secret = MLS-Exporter("marmot", "encrypted-media", 32) is secret while
+      the source epoch secret is, and is independent of exporter outputs with other labels. file_key derivation by HKDF-SHA256
+      is a computational primitive assumption (A1), not an MLS result. Marmot-use condition: the exporter value is retained
+      only for its listed function and never published.'
     mls_use_evidence:
       property_ids:
-      - P-EM-SECRET-HANDLING-01
-      - P-EM-NONCE-01
-      - P-MEDIA-AUTH-01
-      - P-EM-VALIDATION-01
-  notes: Computational AEAD/exporter secrecy is not proved; storage-at-rest and retention policy are implementation guidance.
+      - P-RET-MATERIAL-01
+  notes: P-RET-MATERIAL-01 (retained_history.qnt, state-machine) checks retained exporter material is only available for its
+    listed function. The handling rules P-EM-SECRET-HANDLING-01 and P-EM-NONCE-01 are on a decision-table model and are not
+    cited as assurance. Storage-at-rest is implementation guidance.
 - claim_id: SEC-EM-AEAD-INTEGRITY
   statement: encrypted-media-v2 encrypts blobs with ChaCha20-Poly1305 under file_key with a fresh random 12-byte nonce and
     AAD binding the version, plaintext_sha256, canonical media type and filename; plaintext_sha256 identifies the plaintext
@@ -1743,19 +1756,11 @@ security_claims:
     - 122
     - 142
   status: active
-  disposition: inherit-mls
-  inherit_mls:
-    result: AEAD ciphertext integrity and confidentiality are inherited from ChaCha20-Poly1305 under standard cryptographic
-      assumptions (A1); nonce freshness and the exact key/AAD/hash encodings are enforced by the listed Phase 4 properties
-      rather than a symbolic AEAD model.
-    mls_use_evidence:
-      property_ids:
-      - P-EM-NONCE-01
-      - P-EM-VALIDATION-01
-      - P-MEDIA-AUTH-01
-      - P-EM-LOCATOR-HASH-01
-  notes: No symbolic or computational AEAD proof is performed by this repository; properties check deterministic derivation,
-    AAD inputs and nonce rules.
+  disposition: out-of-scope
+  notes: Previously mis-dispositioned as inherit-mls.
+  reason: 'Not an MLS result: blob integrity and confidentiality rest on ChaCha20-Poly1305 (RFC 8439) with a fresh random
+    nonce and on SHA-256, which are computational primitive assumptions (A1, A2). No symbolic or computational AEAD model
+    is built here; nonce and AAD rules are decision-table properties and not assurance.'
 - claim_id: SEC-EM-VALIDATION
   statement: A receiver MUST reject a malformed media reference (bad version, missing/duplicate fields, non-canonical MIME
     type, non-URL or wrong-scheme locator, invalid hashes/nonce, blurhash) attachment-locally without dropping the carrying
@@ -1790,13 +1795,15 @@ security_claims:
     - 745
     - 747
   status: active
-  disposition: tamarin
-  tamarin_lemma_ids:
-  - T-AGENT-ACTS
+  disposition: out-of-scope
   supporting_property_ids:
   - P-AGENTS-SESSION-RIGHTS-01
   notes: Symbolic local-policy model assumes MLS authenticates request authors (T-GM-AUTH) and abstracts computational enforcement,
     timers and UI; it does not prove other members can verify rights.
+  reason: Local access-control policy kept on the owner's machine with no adversary-facing protocol; other clients cannot
+    verify it (agents-in-chats.md L574-580). The retired agent_delegation_v1 Tamarin theory only restated the local rule table.
+    The Quint agents property P-AGENTS-SESSION-RIGHTS-01 is on a decision-table model and is not assurance; request authors
+    are MLS-authenticated (T-GM-AUTH).
 - claim_id: SEC-AGENTS-OTHER-AGENT
   statement: A request from another member classified as an agent (a member that sent a session item) is refused as not_allowed
     unless the owner listed that agent, and listing alone does not grant a right.
@@ -1806,12 +1813,12 @@ security_claims:
     - 594
     - 595
   status: active
-  disposition: tamarin
-  tamarin_lemma_ids:
-  - T-AGENT-LISTED
+  disposition: out-of-scope
   supporting_property_ids:
   - P-AGENTS-OTHER-AGENT-01
   notes: Any member can send a session item, so 'agent' is a local classification, not a proven identity (see SEC-AGENTS-NO-IDENTITY).
+  reason: Local policy rule on the owner's machine (refuse unlisted agents); no cryptographic protocol to verify and 'agent'
+    is a local classification. P-AGENTS-OTHER-AGENT-01 is on a decision-table model and is not assurance.
 - claim_id: SEC-AGENTS-DELEGATION
   statement: A right may be passed on only by a holder of that exact owner-granted right, so delegation cannot exceed the
     delegator's rights; the symbolic model checks this local policy invariant for the owner/agent rule set.
@@ -1821,14 +1828,15 @@ security_claims:
     - 369
     - 371
   status: active
-  disposition: tamarin
-  tamarin_lemma_ids:
-  - T-AGENT-DELEG
+  disposition: out-of-scope
   supporting_property_ids:
   - P-AGENTS-SESSION-RIGHTS-01
   notes: Upstream defines owner-granted session-item prompt/approve rights and owner listing, not a transitive cryptographic
     delegation protocol; this models the one-hop local policy invariant required for the Phase 5 minimum lemma set and is
     not a claim that other members can verify delegation.
+  reason: Upstream defines owner-granted rights held locally, not a delegation protocol; the one-hop invariant is a local
+    policy rule with no adversary, so it belongs to the Quint agents model (currently decision-table, not assurance). The
+    retired agent_delegation_v1 theory had no adversary.
 - claim_id: SEC-AGENTS-GROUP-CONTENT
   statement: Everything an agent sends (tool calls, output, file paths, diffs, native and other items) is group content delivered
     under MLS group encryption to every current member and retained in their history; it is not confidential from current
@@ -1927,14 +1935,13 @@ security_claims:
   disposition: tamarin
   tamarin_lemma_ids:
   - T-GM-AUTH
-  - T-AGENT-ACTS
-  - T-AGENT-LISTED
   supporting_property_ids:
   - P-AGENTS-OTHER-AGENT-01
   - P-AGENTS-REQUEST-ACTION-01
   - P-NOSTR-EVENT-AUTH-01
-  notes: Combines inner MLS author authentication with the local right/listing policy; no identity proof beyond account membership
-    is claimed.
+  notes: Only the MLS author authentication of a request is a cryptographic property (T-GM-AUTH). Ignoring requests that name
+    another agent and acting once are local policy rules; the agent_delegation_v1 theory was retired (local policy table,
+    no adversary).
 - claim_id: SEC-NOSTR-GROUP-MSG-CONF
   statement: A kind 445 group message encrypts the MLS message under group_event_key = MLS-Exporter("marmot", "group-event",
     32) for the group epoch using ChaCha20-Poly1305 with a fresh random 12-byte nonce and prepended nonce in base64; the ephemeral
@@ -1947,22 +1954,17 @@ security_claims:
   status: active
   disposition: inherit-mls
   inherit_mls:
-    result: Outer-layer key derivation and ChaCha20-Poly1305 confidentiality/authentication are inherited from RFC 9420 MLS
-      exporter and AEAD security under A1 (randomness under A2); the listed Phase 4 properties check the exact exporter label/context,
-      key derivation, nonce prepending, decryption and transport-evidence rules, and T-GM-AUTH authenticates the inner MLS
-      sender.
+    result: 'RFC 9420 section 8.5 (Exporters): group_event_key = MLS-Exporter("marmot", "group-event", 32) is secret while
+      the epoch secret is. The ChaCha20-Poly1305 envelope (RFC 8439) is a computational primitive assumption (A1) with nonce
+      freshness under A2, not an MLS result. Marmot-use condition: the exporter value is retained only for its listed function;
+      sender identity comes from the inner MLS message (T-GM-AUTH).'
     mls_use_evidence:
       property_ids:
-      - P-NOSTR-GROUP-MSG-KEY-01
-      - P-NOSTR-GROUP-MSG-KDF-01
-      - P-NOSTR-GROUP-MSG-NONCE-01
-      - P-NOSTR-GROUP-MSG-DECRYPT-01
-      - P-NOSTR-GROUP-MSG-EVIDENCE-01
-      - P-NOSTR-EVENT-AUTH-01
+      - P-RET-MATERIAL-01
       tamarin_lemma_ids:
       - T-GM-AUTH
-  notes: The outer envelope is AEAD-protected per epoch; no computational proof of ChaCha20-Poly1305 or MLS exporter is performed
-    here.
+  notes: The exact exporter label, KDF, nonce and decryption properties (P-NOSTR-GROUP-MSG-*) are on a decision-table model
+    and are not cited as assurance.
 - claim_id: SEC-NOSTR-NONCE-PROBABILITY
   statement: The 12-byte outer nonce is sampled independently and uniformly with a CSPRNG; because group_event_key is scoped
     to one epoch and Marmot v1 imposes no event-count limit, collision probability after q events is approximately q(q-1)/2^97.
@@ -2116,7 +2118,6 @@ security_claims:
   supporting_property_ids:
   - P-NOSTR-SELECT-0X8014-01
   - P-NOSTR-SELECT-TRANSITIONAL-01
-  - P-NOSTR-WELCOME-MIXED-COMMIT-01
   - P-NOSTR-WIRE-SIZE-TREE-SOURCE-01
   - P-NOSTR-KIND444-SEAL-01
   - P-NOSTR-KIND444-RELAYS-01
@@ -2141,7 +2142,6 @@ security_claims:
   - P-NOSTR-SELECT-NEWER-0X8014-01
   - P-NOSTR-SELECT-TRANSITIONAL-01
   - P-NOSTR-SELECT-RECEIVER-POLICY-01
-  - P-NOSTR-WELCOME-MIXED-COMMIT-01
   notes: Fail-closed selection is a protocol policy rule, not a computational PQ proof.
 - claim_id: SEC-NOSTR-METADATA-GROUP
   statement: 'Relays see kind 445 transport metadata only: the random nostr_group_id h tag, a fresh per-event ephemeral pubkey,
@@ -2205,7 +2205,6 @@ security_claims:
   reason: Accepted public KeyPackage/slot metadata exposure; selection and deletion behavior are checked by the listed Phase
     4 properties, but metadata privacy is outside the symbolic model.
   supporting_property_ids:
-  - P-NOSTR-KP-PUBLICATION-01
   - P-NOSTR-KP-SLOT-ID-01
   - P-NOSTR-KP-SLOT-DEDUP-01
   - P-NOSTR-SLOT-DELETION-01
@@ -2241,3 +2240,1137 @@ security_claims:
   - P-NOSTR-KP-CLIENT-TAG-01
   - P-NOSTR-PEEL-SHAPES-01
   notes: Complements transport metadata limit dispositions.
+- claim_id: SEC-SCN-001
+  statement: G2 requires rejecting invalid KeyPackage candidates before ranking or use, while G6 against a malformed-package
+    discovery flood still depends on resource assumption A5.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 425
+    - 439
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Availability/resource exhaustion: the threat is validation work under a discovery flood; the scenario itself records
+    that no availability result is established, and symbolic or state models do not measure work.'
+  notes: 'Scenario SC-001: Invalid KeyPackage discovery flood. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-002
+  statement: G2-G3 require that the transport author, credential identity and account-to-leaf proof are all checked for the
+    exact MLS leaf key, so a KeyPackage cannot be attributed to another account without that account's or leaf's key.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 443
+    - 459
+  status: proposed
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-WELCOME-KP-AUTH
+  notes: 'T-WELCOME-KP-AUTH: an accepted KeyPackage was published by the named account unless its account key or leaf key
+    was revealed first; the killing mutant drops the account-proof check. The outer Nostr author check is not modelled separately.
+    Scenario SC-002: Package author, credential, and leaf-key substitution. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-003
+  statement: G2 rejects invalid or wrong-device Welcome gift wraps after bounded NIP-59 and kind 442 checks, while G6 under
+    an inbox decryption flood depends on A5 and promises no spam resistance.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 463
+    - 488
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Availability/resource exhaustion: an inbox gift-wrap flood costs decryption work; rejection rules are transport-format
+    checks, and no availability result is claimed upstream.'
+  notes: 'Scenario SC-003: Inbox gift-wrap decryption flood. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-004
+  statement: G1-G3 protect content and acceptance of public group-route messages under A1 by validating outer shape and signatures
+    before peeling, but G6 does not establish member-only admission or unlimited capacity.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 492
+    - 508
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Availability/resource exhaustion: a ciphertext flood on a public route is a capacity question; admission redesign
+    is an open upstream decision (#455).'
+  notes: 'Scenario SC-004: Public group-route ciphertext flood. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-005
+  statement: G7 keeps group routing independent of identity with fresh event keys under A8, but promises neither anonymity
+    nor membership hiding from IP-level observers.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 512
+    - 527
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Metadata and traffic analysis: IP-based membership inference is outside the symbolic and state models; upstream
+    makes no anonymity claim.'
+  notes: 'Scenario SC-005: IP-based membership inference. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-006
+  statement: G7 limits explicit identifiers in publications but is not timing anonymity; publication timing and burst correlation
+    remain observable.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 531
+    - 545
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Metadata and traffic analysis: timing correlation needs an observer model and traffic experiments, not protocol
+    verification.'
+  notes: 'Scenario SC-006: Publication timing and burst correlation. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-007
+  statement: G4 needs equal evidence (A4) and G6 needs delivery, continued execution and resources (A5) when relays censor,
+    flood or disappear; redundancy and fanout support but do not guarantee progress.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 549
+    - 565
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Availability: relay censorship and loss defeat progress premises by design; safe unresolved outcomes are state-machine
+    questions for the Quint delivery/convergence models.'
+  notes: 'Scenario SC-007: Censoring, flooded, or unavailable relays. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-008
+  statement: G2 authenticates a spamming member but not benign behaviour, and G3 checks each proposal and committer, so valid
+    unwanted proposals consume resources without creating alternate canonical rules.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 569
+    - 585
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Availability/resource exhaustion by an authenticated member: authorization of each proposal is a Quint state-machine
+    question; spam volume is not a cryptographic property.'
+  notes: 'Scenario SC-008: Authenticated member message and proposal spam. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-009
+  statement: G1 and G7 do not protect routing, membership or tree state from an authorized member who exports it; transport
+    encryption only reduces outsider exposure.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 589
+    - 605
+  status: proposed
+  disposition: out-of-scope
+  reason: Insider disclosure by an authorized recipient is outside any confidentiality property; the compromise rules of the
+    Tamarin theories already treat a revealed member as knowing its group secrets.
+  notes: 'Scenario SC-009: Insider disclosure of routing, membership, or tree state. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-010
+  statement: G3 authenticates the source-epoch retention policy but cannot force a hostile recipient to erase saved plaintext,
+    and A2 excludes uncontrolled copies.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 609
+    - 627
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Endpoint behaviour and member disclosure: erasure by a noncompliant recipient cannot be enforced or verified by
+    the protocol.'
+  notes: 'Scenario SC-010: Saved plaintext and noncompliant disappearing messages. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-011
+  statement: G3 establishes protocol authority for an Add under A3, not unanimous consent, identity vetting or good intent
+    of the admin who authorizes it.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 631
+    - 646
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Human factors and authorized-but-malicious behaviour: a valid Add by an authorized admin is by definition accepted;
+    unauthorized-author refusal is covered separately by T-WELCOME-ADMIN (SEC-JOIN-AUTHOR-AUTHZ).'
+  notes: 'Scenario SC-011: Socially engineered or maliciously authorized member addition. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-012
+  statement: G3 enforces the parent-state admin authority and admin/leaf coupling for a removal, but does not promise fairness
+    or permanent access against a malicious administrator.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 650
+    - 666
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Authorized-but-malicious administrator action: the removal is valid by construction; authority checks are Quint
+    authorization state-machine properties, not a cryptographic claim.'
+  notes: 'Scenario SC-012: Malicious administrator removes a legitimate account or device. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-013
+  statement: G3 limits additional-device shape and account scope, and A3 is needed for sender-side device approval, because
+    account authority is shared across an account's leaves.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 670
+    - 693
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Authorization policy and user approval: account-devices activation, leaf caps and sender rules are component state
+    rules for Quint; user approval of a device is a human-factors premise (A3).'
+  notes: 'Scenario SC-013: Additional device leaves retain or expand account access. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-014
+  statement: G3 evaluates policy changes with candidate-parent authority and complete resulting-state validity, so a new admin
+    list cannot authorize its own committer, but authorized harmful changes remain possible.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 697
+    - 713
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Authorization policy and social engineering: parent-relative authority is a Quint state-machine question; persuading
+    an admin is a human factor.'
+  notes: 'Scenario SC-014: Authorized policy manipulation and social engineering of admin grants. Upstream verification status:
+    Unverified.'
+- claim_id: SEC-SCN-015
+  statement: G3 rejects invalid resulting state for disband and G4-G5 govern selection and one terminal projection, but nothing
+    protects against an authorized disband.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 717
+    - 735
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Authorized lifecycle action and convergence: disband validity, terminal tombstones and restart are state-machine
+    questions for the Quint lifecycle/convergence models.'
+  notes: 'Scenario SC-015: Authorized terminal disband and invalid attempts to destroy state. Upstream verification status:
+    Unverified.'
+- claim_id: SEC-SCN-016
+  statement: G4 gives deterministic agreement on competing Commits under A4 using authenticated branch evidence and the specified
+    comparison order, not fair random selection, and outer timestamps never choose the winner.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 739
+    - 755
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Convergence/fork selection: determinism under permuted delivery is a state-machine property (Quint convergence
+    model), not a secrecy or authentication property.'
+  notes: 'Scenario SC-016: Competing Commits, fork selection, and digest grinding. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-017
+  statement: G4-G5 remain safety boundaries under rapid valid state changes, while G6 needs A4-A5; local budgets must not
+    change branch validity or scoring.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 759
+    - 774
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Availability/resource exhaustion and liveness: progress under continuous valid changes is a fairness/resource premise,
+    not a cryptographic property.'
+  notes: 'Scenario SC-017: Rapid valid state changes prevent progress or exhaust clients. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-018
+  statement: G3 requires both authorization and complete resulting-state validation even for an admin, so malformed proposals
+    or invalid resulting state are rejected despite a valid signature.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 778
+    - 794
+  status: proposed
+  disposition: out-of-scope
+  reason: 'State validation: resulting-state invariants and encoding rejection are checked by Quint component/authorization
+    models and byte-level conformance, not by symbolic cryptography.'
+  notes: 'Scenario SC-018: Malformed proposals or invalid complete resulting state. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-019
+  statement: 'G1-G2 hold only while the relevant secrets are uncompromised: a compromised device exposes its current epoch
+    secrets and lets the attacker sign as its leaf, and later secrecy needs an honest update with fresh randomness to keys
+    the attacker does not hold.'
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 798
+    - 815
+  status: proposed
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-GM-AUTH
+  - T-GM-CONF
+  - T-EPOCH-PCS
+  notes: 'The lemmas carry the honesty conditions that characterise device compromise: authentication fails only for a leaf
+    whose signing key was revealed, confidentiality only for epochs whose state or key-transport keys were revealed, and recovery
+    needs an honest commit (T-EPOCH-PCS). Host key protection is not modelled. Scenario SC-019: Full device compromise enables
+    plaintext access and impersonation. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-020
+  statement: 'G2 binds possession of the account key, not exclusive ownership: with the account key an attacker can authorize
+    new leaves and KeyPackages, while without it (and without the leaf key) an accepted KeyPackage or authorization proof
+    was produced by the account.'
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 819
+    - 837
+  status: proposed
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-WELCOME-KP-AUTH
+  - T-AUTHZ-UNFORG
+  notes: 'Both lemmas are conditioned on account-key reveal (RevealAccount / RevealAccountKey), which is the boundary this
+    scenario describes. Recovery of a stolen account key and approved-device authentication are not modelled. Scenario SC-020:
+    Account signing-key theft crosses application and device boundaries. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-021
+  statement: G1 and forward-secrecy arguments depend on A2; protocol pruning does not certify physical erasure of backups
+    or restored copies, so restore reintroduces whatever the backup held.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 841
+    - 863
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Endpoint and backup custody: physical erasure and backup confidentiality are platform properties outside the protocol
+    (A2); T-EPOCH-FS shows only that secrets deleted by the protocol are not exposed by later reveals.'
+  notes: 'Scenario SC-021: Saved history, backups, and restore reintroduce exposed secrets. Upstream verification status:
+    Unverified.'
+- claim_id: SEC-SCN-022
+  statement: 'A2 must be qualified by which secrets were resident: a temporary reveal of device memory exposes the epoch and
+    key-transport secrets held at that moment, not secrets already deleted, and later honest updates restore secrecy.'
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 867
+    - 882
+  status: proposed
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-EPOCH-FS
+  - T-EPOCH-PCS
+  notes: 'RevealState in epoch_secrecy_v1 is a point-in-time reveal of resident state; T-EPOCH-FS shows deleted epoch secrets
+    stay secret and T-EPOCH-PCS shows recovery. Memory isolation itself is not modelled. Scenario SC-022: Temporary memory-only
+    key extraction. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-023
+  statement: 'G1 depends on release conditions: an epoch secret that every member has deleted is not exposed by a later compromise,
+    so retaining past-epoch material extends the forward-secrecy window for that material only.'
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 886
+    - 901
+  status: proposed
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-EPOCH-FS
+  notes: 'The killing mutant for T-EPOCH-FS retains the old epoch secret after advancing, which is exactly this scenario.
+    Physical overwrite and the retained-history horizon arithmetic are not modelled. Scenario SC-023: Retained epoch material
+    extends the forward-secrecy window. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-024
+  statement: G1 excludes retained group-image keys and G7 does not make repeated content-address fetches unlinkable; image
+    replacement supplies a new key and credential.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 905
+    - 921
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Retained keys by design and metadata: a member that keeps an old image key keeps access, which upstream states;
+    fetch-pattern linkability is traffic analysis.'
+  notes: 'Scenario SC-024: Persistent group-image keys and image metadata correlation. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-025
+  statement: 'Post-compromise recovery is conditional: a new epoch secret is hidden from an attacker that knew the previous
+    epoch only when an honest member commits fresh randomness to a peer key the attacker never obtained and the attacker cannot
+    inject commits.'
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 925
+    - 942
+  status: proposed
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-EPOCH-PCS
+  notes: 'T-EPOCH-PCS; the killing mutant derives the path secret from the committer''s previous (compromised) leaf secret
+    instead of fresh randomness. Offline peers and catch-up timing are not modelled. Scenario SC-025: Delayed or ineffective
+    post-compromise key updates. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-026
+  statement: 'G1 depends on the KeyPackage lifecycle: recorded Welcomes stay confidential unless the init_key was exposed
+    before it was deleted on consumption, the inviter''s copy leaked, or the joiner''s keys were compromised before the invitation.'
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 946
+    - 969
+  status: proposed
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-WELCOME-CONF
+  notes: 'The killing mutant keeps the init key after joining so that a later device reveal decrypts the recorded Welcome.
+    Last-resort reuse windows and the 0x8014 wrap_sk are not modelled separately. Scenario SC-026: Reusable or consumed init_key
+    material exposes recorded Welcomes. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-027
+  statement: G2 requires validity and capability checks before ranking, not globally freshest discovery; slot replacement,
+    Lifetime and deletion rules limit stale package replay but a deletion request is not revocation.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 973
+    - 989
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Freshness and discovery completeness: stale replay across inconsistent relays is a state and availability question
+    for the Quint KeyPackage/transport models; authenticity itself is T-WELCOME-KP-AUTH.'
+  notes: 'Scenario SC-027: Stale package replay despite slot replacement or deletion. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-028
+  statement: 'G4-G5 need A4 and A6-A7 across Welcome publication races: publish-before-apply ordering and tentative join validation
+    keep the prior package and state on rejection.'
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 993
+    - 1010
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Durability and ordering: publication races and rollback on rejection are state-machine properties (Quint welcome/durability
+    models), not cryptographic ones.'
+  notes: 'Scenario SC-028: Welcome publication races and rejected first joins. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-029
+  statement: G3 validates state but gives no capacity guarantee for large groups or Welcomes, and G6 requires A5; local limits
+    may fail explicitly rather than select from partial evidence.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1014
+    - 1030
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Availability/resource exhaustion: transport and device capacity limits are measured properties of deployments,
+    not protocol security properties.'
+  notes: 'Scenario SC-029: Large groups or Welcomes exceed transport and device capacity. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-030
+  statement: Confidentiality after joining depends on A1-A2 and a prompt post-join self-update; public KeyPackage distribution
+    does not disclose the private init_key, which has its own deletion rules.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1034
+    - 1050
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Timing guidance: ''as soon as practical'' self-update is implementation scheduling with no state bound to verify;
+    the recovery mechanism itself is T-EPOCH-PCS and init_key deletion is T-WELCOME-CONF.'
+  notes: 'Scenario SC-030: Post-join self-update is delayed or confused with public package exposure. Upstream verification
+    status: Unverified.'
+- claim_id: SEC-SCN-031
+  statement: G7 depends on a fresh per-event transport key that is never the account identity; byte-identical retries of one
+    signed event are not key reuse.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1054
+    - 1069
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Metadata linkability: transport event-key freshness affects unlinkability only; it is a format/randomness check
+    (A2), not a secrecy or authentication property.'
+  notes: 'Scenario SC-031: Ephemeral transport event key reuse. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-032
+  statement: G2 requires the receiver to bind a delivered application author to the authenticated MLS sender, so a forged
+    inner authorship claim is not attributed to another member.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1073
+    - 1089
+  status: proposed
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-GM-AUTH
+  notes: 'T-GM-AUTH binds the accepted sender leaf to the signer of the message in that epoch. The byte-level check that the
+    inner event pubkey equals the MLS sender credential, and the omission of an inner sig, are local format rules not modelled
+    symbolically. Scenario SC-032: Signed inner payload leakage and forged inner authorship. Upstream verification status:
+    Unverified.'
+- claim_id: SEC-SCN-033
+  statement: 'G1 is layered: compromise of an exporter-derived outer envelope key exposes only what that key protects, not
+    the MLS private state from which it was derived.'
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1093
+    - 1109
+  status: proposed
+  disposition: inherit-mls
+  inherit_mls:
+    result: 'RFC 9420 section 8.5 (Exporters): an exporter output reveals nothing about the epoch secret or other exporter
+      outputs with different labels or contexts. Marmot-use condition: each consuming feature uses its own exporter label
+      and context and releases the derived key when its owning use expires.'
+    mls_use_evidence:
+      property_ids:
+      - P-RET-MATERIAL-01
+  notes: 'P-RET-MATERIAL-01 (retained_history.qnt, state-machine) checks that retained cryptographic material is available
+    only for its listed function. The exact exporter label/context values are decision-table properties and are not cited
+    as assurance. Scenario SC-033: Compromise of an exporter-derived outer envelope key. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-034
+  statement: 'G4-G5 need stable protocol identity and recovery facts (A4, A6): deduplication on the recovered MLS message
+    identity, not transport ids, yields one effective application under outer replay.'
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1113
+    - 1129
+  status: proposed
+  disposition: out-of-scope
+  reason: Replay deduplication and restart behaviour are state-machine properties (Quint inbound/durability models); the relay
+    is already the Dolev-Yao attacker in the Tamarin theories, which do not model deduplication.
+  notes: 'Scenario SC-034: Replay under new outer event identities. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-035
+  statement: G1 needs A1-A2 against a compromised blob service, which can still observe and suppress stored media; G7 does
+    not promise content-address unlinkability.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1133
+    - 1148
+  status: proposed
+  disposition: out-of-scope
+  reason: 'External service availability and metadata: suppression and access-pattern correlation by a storage provider are
+    availability and traffic-analysis questions; content confidentiality rests on AEAD (A1).'
+  notes: 'Scenario SC-035: Compromised blob service observes or suppresses stored media. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-036
+  statement: 'G1-G3 depend on A1 and exact canonical metadata: tampered blob bytes or authenticated attachment fields fail
+    the v2 hash and AEAD checks, and an attachment failure does not undo valid group processing.'
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1152
+    - 1167
+  status: proposed
+  disposition: out-of-scope
+  reason: Computational AEAD and hash integrity (ChaCha20-Poly1305, RFC 8439; SHA-256) are primitive assumptions (A1), not
+    MLS results and not modelled symbolically; the byte-level checks are conformance rules.
+  notes: 'Scenario SC-036: Tampered blob bytes or authenticated attachment fields. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-037
+  statement: G3 uses declared media formats and G5 preserves unrelated output, so an unknown version or locator stays attachment-local
+    without promising support for every optional attachment.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1171
+    - 1186
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Format and availability handling: attachment-local rejection is a parsing/state rule, not a security property of
+    the cryptographic protocol.'
+  notes: 'Scenario SC-037: Unknown media version or unsupported locator causes wider rejection. Upstream verification status:
+    Unverified.'
+- claim_id: SEC-SCN-038
+  statement: G2 establishes authorship of media, not harmless content; canonical type profiles and application policy apply
+    after decryption without invalidating the carrying message.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1190
+    - 1206
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Endpoint/renderer safety: whether authentic media misleads a renderer is a local application and platform property.'
+  notes: 'Scenario SC-038: Authentic media type misleads a renderer. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-039
+  statement: G1 depends on an unambiguous v2 media key derivation and AAD and on a fresh random nonce for every encryption,
+    including resends.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1210
+    - 1226
+  status: proposed
+  disposition: out-of-scope
+  reason: Computational AEAD nonce uniqueness and randomness quality (A2) are outside symbolic verification; fixed KDF/AAD
+    vectors are byte-level conformance.
+  notes: 'Scenario SC-039: Media key-context ambiguity or nonce reuse on retry. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-040
+  statement: 'G1 excludes retained decryption material: an epoch transition does not revoke a media file key that a member
+    already saved.'
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1230
+    - 1245
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Retained keys by design: upstream states that a saved file key keeps decrypting; no security claim is made to verify.'
+  notes: 'Scenario SC-040: Saved media keys outlive an epoch transition. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-041
+  statement: G7 deliberately permits public KeyPackage discovery metadata that identifies the publishing account and links
+    a device's slots by ciphersuite.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1249
+    - 1267
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Metadata: accepted, intentional discovery leakage; field inventories are format checks, not security properties.'
+  notes: 'Scenario SC-041: Public package metadata fingerprints accounts and devices. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-042
+  statement: G1 protects message content but G7 does not hide ciphertext length, which reveals message shape.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1271
+    - 1286
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Metadata and traffic analysis: length leakage needs an observer experiment; no padding property is claimed upstream.'
+  notes: 'Scenario SC-042: Ciphertext length reveals message shape. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-043
+  statement: G7 separates addressing from identity but not route secrecy from anyone who learned the route; optional post-removal
+    route rotation limits longitudinal tracking.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1290
+    - 1305
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Metadata and traffic analysis: longitudinal route tracking is outside the verified confidentiality and authentication
+    properties.'
+  notes: 'Scenario SC-043: Longitudinal group-route activity tracking. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-044
+  statement: G7 does not establish cross-group unlinkability through relay selection and activity; keeping account keys out
+    of group envelopes limits explicit links.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1309
+    - 1325
+  status: proposed
+  disposition: out-of-scope
+  reason: Metadata and traffic analysis across colluding endpoints; upstream makes no unlinkability claim.
+  notes: 'Scenario SC-044: Relay selection and activity link groups. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-045
+  statement: 'G7 does not hide group size: Welcome content stays confidential and padded, but size-dependent structure and
+    outer length remain observable.'
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1329
+    - 1354
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Metadata and traffic analysis: group-size inference from Welcome length needs measurement, not protocol verification.'
+  notes: 'Scenario SC-045: Welcome size suggests group size. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-046
+  statement: G1-G3 rely on inherited assumption A1 that the selected MLS cryptography, including provisional 0x0020 hybrid
+    primitives, is secure and correctly validated.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1358
+    - 1377
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Computational security: a break or misuse of MLS cryptography is an external cryptographic assumption (upstream
+    verification status: External assumption) that symbolic models assume rather than prove.'
+  notes: 'Scenario SC-046: Break or misuse of the selected MLS cryptography. Upstream verification status: External assumption.'
+- claim_id: SEC-SCN-047
+  statement: G2-G3 and outer G7 rest on account-signature and outer-envelope primitives that remain classical secp256k1/X25519
+    in several places, so a future quantum adversary or signature break defeats them.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1381
+    - 1425
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Post-quantum and computational security: upstream marks this an External assumption; no post-quantum claim is made
+    here.'
+  notes: 'Scenario SC-047: Account-signature break or future quantum adversary. Upstream verification status: External assumption.'
+- claim_id: SEC-SCN-048
+  statement: G2-G5 rely on hash collision resistance (A1) separately from unambiguous canonical preimages.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1429
+    - 1446
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Computational security: collision resistance is a primitive assumption (External assumption upstream); symbolic
+    hashing is collision-free by construction.'
+  notes: 'Scenario SC-048: Hash collision undermines names, commitments, or integrity. Upstream verification status: External
+    assumption.'
+- claim_id: SEC-SCN-049
+  statement: G2-G4 depend on common profile and validation rules during cryptographic migration, including ciphersuite negotiation,
+    capability advertisement and 0x8014 fail-closed anti-downgrade.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1450
+    - 1490
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Capability negotiation and migration policy: mixed-profile behaviour and anti-downgrade selection are state rules
+    for the Quint transport/KeyPackage models, not a symbolic secrecy property.'
+  notes: 'Scenario SC-049: Cryptographic migration splits compatibility or overstates protection. Upstream verification status:
+    Unverified.'
+- claim_id: SEC-SCN-050
+  statement: A1-A2 need implementation and platform qualification against timing, cache, power and other side channels; functional
+    proofs do not establish G1.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1494
+    - 1508
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Endpoint compromise via side channels: an implementation/platform property (External assumption upstream).'
+  notes: 'Scenario SC-050: Timing, cache, power, or other local side-channel extraction. Upstream verification status: External
+    assumption.'
+- claim_id: SEC-SCN-051
+  statement: A2 requires fresh randomness and no repeated nonces or keys for G1 and fresh-identifier privacy; format conformance
+    alone is insufficient.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1512
+    - 1527
+  status: proposed
+  disposition: out-of-scope
+  reason: Randomness quality is an implementation assumption (A2); symbolic fresh names assume ideal randomness.
+  notes: 'Scenario SC-051: Weak randomness or repeated nonces/keys. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-052
+  statement: A1-A2 assume a correct implementation; parser or memory-safety failures can expose secrets regardless of G3's
+    abstract rejection rules.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1531
+    - 1547
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Implementation memory safety: needs fuzzing and language/runtime defences, outside protocol verification.'
+  notes: 'Scenario SC-052: Parser or memory-safety failure exposes secrets. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-053
+  statement: 'G2-G4 depend on canonical authenticated bytes: MLS TLS serialization and Marmot binary encoding must be fully
+    consumed with shortest prefixes and exact boundaries.'
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1551
+    - 1567
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Byte-level encoding ambiguity: symbolic terms are unambiguous by construction; cross-language boundary vectors
+    are conformance tests.'
+  notes: 'Scenario SC-053: Ambiguous or wrong TLS/Marmot canonical encoding. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-054
+  statement: G3 checks parent authority and resulting support when components change, failing closed on unknown required features
+    and preserving unknown optional bytes; G4 needs the same policy (A4).
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1571
+    - 1593
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Component and feature policy: unknown-data handling and downgrade of required features are state-machine/component
+    rules for Quint, not cryptographic properties.'
+  notes: 'Scenario SC-054: Required-feature downgrade or unknown component reinterpretation. Upstream verification status:
+    Unverified.'
+- claim_id: SEC-SCN-055
+  statement: A1-A2 and host trust are prerequisites for G1-G5; a malicious software update or distribution compromise is not
+    constrained by the protocol.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1597
+    - 1612
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Software supply chain and endpoint compromise (External assumption upstream): outside protocol verification.'
+  notes: 'Scenario SC-055: Malicious software update or distribution compromise. Upstream verification status: External assumption.'
+- claim_id: SEC-SCN-056
+  statement: G2 deliberately authenticates the account relation between devices and G7 is not device-ownership unlinkability;
+    slot identifiers must stay independent of device labels.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1616
+    - 1641
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Metadata: common-ownership linkage is intentional; slot-identifier independence is a format check.'
+  notes: 'Scenario SC-056: Device leaves and publication slots reveal common ownership. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-057
+  statement: 'G2-G3 are source-state-relative: a removed device that keeps its old keys and state can still send from its
+    stale epoch, but nothing it sends is accepted as authenticated in the epoch after its removal.'
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1645
+    - 1663
+  status: proposed
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-GM-REMOVED
+  notes: 'group_messages_v1 gives the removed member its old epoch state and signing key, a stale send rule and full reveal;
+    T-GM-REMOVED holds even with every key revealed. Local removal realization and rejoin gates are Quint member-departure
+    properties. Scenario SC-057: Offline removed device sends from stale local state. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-058
+  statement: 'G2-G3 under A3 bind an accepted Welcome to its authenticated GroupInfo signer, who must be an admin of the group,
+    but do not provide a first-contact anchor: a compromised author can still present a fabricated branch.'
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1667
+    - 1682
+  status: proposed
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-WELCOME-BIND
+  - T-WELCOME-ADMIN
+  notes: 'Both lemmas hold unless the signer''s account or leaf key was revealed, which is the SC-058 residual (fabricated
+    branch by a compromised author). First-contact continuity is not proved. Scenario SC-058: Valid Welcome substitutes an
+    unintended group branch. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-059
+  statement: G3 authentication of an external locator does not establish A8 endpoint safety or G7 connection privacy; local
+    connection policy applies at network access.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1686
+    - 1702
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Endpoint safety and connection privacy: contacting an unsafe or tracking endpoint is a local policy and metadata
+    question (#74), not a protocol security property.'
+  notes: 'Scenario SC-059: Authenticated external locator reaches an unsafe or tracking endpoint. Upstream verification status:
+    Unverified.'
+- claim_id: SEC-SCN-060
+  statement: 'G5 depends on A6-A7: an uncertain publication stays a recoverable obligation retried byte-identically, so a
+    crash does not manufacture success or replacement bytes.'
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1706
+    - 1721
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Durability: crash and publication semantics are state-machine properties (Quint durability/publication models).'
+  notes: 'Scenario SC-060: Crash after possible publication manufactures success or replacement bytes. Upstream verification
+    status: Unverified.'
+- claim_id: SEC-SCN-061
+  statement: 'G4-G5 depend on A4 and A6: interrupted convergence resumes the identical frozen batch or recollects all eligible
+    input, never selecting from an accidental partial batch.'
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1725
+    - 1742
+  status: proposed
+  disposition: out-of-scope
+  reason: Convergence and durability under interruption are state-machine properties (Quint convergence/durability models).
+  notes: 'Scenario SC-061: Interrupted convergence selects from an accidental partial batch. Upstream verification status:
+    Unverified.'
+- claim_id: SEC-SCN-062
+  statement: G3 protects component updates but not revocation of an external blob credential a former member already holds;
+    replacement images use a fresh upload credential.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1746
+    - 1761
+  status: proposed
+  disposition: out-of-scope
+  reason: 'External service capability: revoking a disclosed credential at a third-party blob service is outside the protocol
+    and its cryptographic models.'
+  notes: 'Scenario SC-062: Former member retains blob write or delete authority. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-065
+  statement: G2 for push token ownership depends on the feature's owner-proof rules, while G4-G5 keep advisory push outside
+    canonical group state despite replay or lost notifications.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1765
+    - 1790
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Push notifications are advisory and service-mediated: token replay, ownership proofs and notification loss are
+    feature/service behaviour outside the modelled group protocol.'
+  notes: 'Scenario SC-065: Push token replay, unauthorized token ownership, or advisory failure. Upstream verification status:
+    Unverified.'
+- claim_id: SEC-SCN-066
+  statement: 'G2-G3 need the exact proof context: a verifier accepts an authorization proof only for the class, kind and context
+    the account actually signed, so a substituted context or a proof reused for another authority is refused unless the account
+    key is compromised.'
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1794
+    - 1810
+  status: proposed
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-AUTHZ-UNFORG
+  notes: 'In authorization_proof_v1 the producer signs any context the network requests, modelling a hostile external-signer
+    front-end; T-AUTHZ-UNFORG shows acceptance only of the exact signed class/kind/context. Byte-level event-field validation
+    is a conformance obligation. Scenario SC-066: External signer substitutes context or a proof is reused for another authority.
+    Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-067
+  statement: G5 requires one effective application projection under A6 across crash or branch replacement, with stable effect
+    identities and replayed inverse effects.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1814
+    - 1831
+  status: proposed
+  disposition: out-of-scope
+  reason: Application-effect durability is a state-machine property (Quint durability/inbound models), not a cryptographic
+    one.
+  notes: 'Scenario SC-067: Crash or branch replacement duplicates or leaves stale application effects. Upstream verification
+    status: Unverified.'
+- claim_id: SEC-SCN-068
+  statement: 'G2-G4 require authenticated parent-relative evaluation (A1, A4): a missing candidate parent defers input within
+    the horizon instead of being treated as an authorization failure.'
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1835
+    - 1853
+  status: proposed
+  disposition: out-of-scope
+  reason: Inbound classification and deferral are state-machine properties (Quint inbound model).
+  notes: 'Scenario SC-068: Missing candidate parent is mistaken for definitive authorization failure. Upstream verification
+    status: Unverified.'
+- claim_id: SEC-SCN-069
+  statement: G3 requires parent-relative authority and complete resulting-state validation for component activation, so activation
+    cannot borrow authority from the state it creates; G4 needs consistent activation semantics.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1857
+    - 1881
+  status: proposed
+  disposition: out-of-scope
+  reason: Component activation authority is a state rule for the Quint component/authorization models.
+  notes: 'Scenario SC-069: Component activation borrows authority from the state it is creating. Upstream verification status:
+    Unverified.'
+- claim_id: SEC-SCN-070
+  statement: G3 limits the same-account exception to its exact Commit shape and G4 requires identical branch classification,
+    so same-account operations cannot smuggle unrelated authority or priority.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1885
+    - 1905
+  status: proposed
+  disposition: out-of-scope
+  reason: Authorization shape rules and branch classification are state-machine properties (Quint publication/authorization
+    models).
+  notes: 'Scenario SC-070: Same-account operations smuggle unrelated authority or privileged branch priority. Upstream verification
+    status: Unverified.'
+- claim_id: SEC-SCN-071
+  statement: G5 requires the disband intent gate to survive restart and losing branches under A6-A7, while G3 still requires
+    authority in the newly selected state.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1909
+    - 1929
+  status: proposed
+  disposition: out-of-scope
+  reason: Durable intent gates are state-machine properties (Quint durability/lifecycle models).
+  notes: 'Scenario SC-071: Restart or a losing branch silently cancels irreversible disband intent. Upstream verification
+    status: Unverified.'
+- claim_id: SEC-SCN-072
+  statement: G2 requires the exact feature-specific push owner proof so relayed records cannot overwrite sibling devices or
+    cross a proof context, and G5 keeps push record state advisory.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1933
+    - 1958
+  status: proposed
+  disposition: out-of-scope
+  reason: Push record isolation is feature/service behaviour for advisory notifications; not part of the modelled group protocol.
+  notes: 'Scenario SC-072: Relayed push records overwrite sibling devices or cross a proof context. Upstream verification
+    status: Unverified.'
+- claim_id: SEC-SCN-073
+  statement: 'G5 and A6 govern durable ordering evidence for push records: owner timestamps, record digests and persisted
+    tombstones prevent a stale signed record from resurrecting a revoked token.'
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1962
+    - 1984
+  status: proposed
+  disposition: out-of-scope
+  reason: Push record tombstones are advisory feature state outside the modelled protocol; no security claim beyond the feature's
+    own rules.
+  notes: 'Scenario SC-073: A stale signed push record resurrects a revoked token without a tombstone. Upstream verification
+    status: Unverified.'
+- claim_id: SEC-SCN-074
+  statement: Push repair needs execution, resource and delivery assumptions beyond G6; incomplete snapshots or hostile announces
+    must not weaken G3-G5 group processing.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 1988
+    - 2007
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Availability/amplification in advisory push repair: resource and delivery behaviour outside the modelled protocol.'
+  notes: 'Scenario SC-074: Incomplete push snapshots or hostile announces suppress repair or amplify replies. Upstream verification
+    status: Unverified.'
+- claim_id: SEC-SCN-075
+  statement: G1 does not revoke a previously disclosed push wake capability; a removed member can keep using copied encrypted
+    tokens, and G7/A8 include notification-server abuse boundaries.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 2011
+    - 2031
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Retained external capability and notification-service abuse: outside the protocol (token rotation is left to applications
+    and operators).'
+  notes: 'Scenario SC-075: A removed member keeps using copied encrypted tokens as wake capabilities. Upstream verification
+    status: Unverified.'
+- claim_id: SEC-SCN-076
+  statement: A2 is needed for fresh trigger randomness; G6 does not promise wake delivery and G5 keeps push failure advisory,
+    so replay deduplication must not suppress distinct triggers.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 2035
+    - 2057
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Advisory push trigger construction and randomness: availability and implementation behaviour outside the modelled
+    protocol.'
+  notes: 'Scenario SC-076: Trigger construction causes false replay suppression or unintended native wakes. Upstream verification
+    status: Unverified.'
+- claim_id: SEC-SCN-080
+  statement: G2 requires an edit to come from the original message's MLS-authenticated account author and G5 fixes the edit
+    projection, so an edit cannot change another account's text or become new activity.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 2061
+    - 2080
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Application projection rule: edit honouring is a local display/state rule; MLS sender authentication itself is
+    T-GM-AUTH.'
+  notes: 'Scenario SC-080: An edit changes another account''s text or becomes new conversation activity. Upstream verification
+    status: Unverified.'
+- claim_id: SEC-SCN-081
+  statement: G2 authenticates a system-notice author but not its assertion; G3-G5 derive membership and lifecycle facts only
+    from authenticated canonical state, not from member-authored notices.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 2084
+    - 2105
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Application projection and human factors: how clients present member-authored notices is a UI/state rule, not a
+    cryptographic property.'
+  notes: 'Scenario SC-081: A member-authored system notice masquerades as a derived state fact. Upstream verification status:
+    Unverified.'
+- claim_id: SEC-SCN-082
+  statement: G2-G3 require draft moderation verdicts to use authenticated source-epoch admin authority on the event's branch,
+    with G5/A6 retaining established authorization evidence.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 2109
+    - 2130
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Draft feature authorization semantics: a state-machine question for Quint; the moderation feature is draft.'
+  notes: 'Scenario SC-082: Draft moderation uses current authority instead of the event''s source branch. Upstream verification
+    status: Unverified.'
+- claim_id: SEC-SCN-083
+  statement: G4-G5 and A6 require draft deletions to be recomputed per selected branch and withdrawn with their admin event;
+    display suppression is not cryptographic erasure.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 2134
+    - 2152
+  status: proposed
+  disposition: out-of-scope
+  reason: Draft feature display/state semantics; no cryptographic property is claimed.
+  notes: 'Scenario SC-083: Draft deletion destroys content needed when its branch is withdrawn. Upstream verification status:
+    Unverified.'
+- claim_id: SEC-SCN-084
+  statement: G1 protects reports from outsiders only; the draft feature sends reports to all members and G7 promises no private
+    reporting or anonymous moderation.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 2156
+    - 2174
+  status: proposed
+  disposition: out-of-scope
+  reason: Intended disclosure to group members and metadata; no confidentiality from members is claimed.
+  notes: 'Scenario SC-084: A report exposes its author or quoted content beyond the expected audience. Upstream verification
+    status: Unverified.'
+- claim_id: SEC-SCN-085
+  statement: G2 binds a push owner account and signed leaf instance, but under marmot-push-v1 an account-signed index alone
+    cannot distinguish two membership lifetimes, so removed-device records can reappear; push stays advisory.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 2178
+    - 2213
+  status: proposed
+  disposition: out-of-scope
+  reason: Advisory push feature behaviour (and draft v2 leaf-instance mitigation) outside the modelled group protocol.
+  notes: 'Scenario SC-085: Removed-device push records reappear while the account still has another leaf. Upstream verification
+    status: Unverified.'
+- claim_id: SEC-SCN-086
+  statement: A8 and G7 apply if a client follows legacy stream-start candidates; a client that follows the retirement rules
+    never contacts them and keeps tagged messages ordinary.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 2217
+    - 2242
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Retired feature and endpoint policy: connection attempts and display rules for legacy preview data are local client
+    behaviour, not protocol security properties.'
+  notes: 'Scenario SC-086: Legacy preview data steers a client that follows the retirement rules. Upstream verification status:
+    Unverified.'
+- claim_id: SEC-SCN-087
+  statement: 'G3-G6 across ReInit: a survivor installs the new group only from the ReInit commit of an admin of the old group
+    and a GroupInfo signed by the recorded primary-creator key, each new leaf is bound to its holder''s old leaf by ReInitLeafProofV1,
+    and the resumption PSK is erased on install or abandonment.'
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 2246
+    - 2316
+  status: proposed
+  disposition: tamarin
+  tamarin_lemma_ids:
+  - T-REINIT-BIND
+  - T-REINIT-ADMIN
+  - T-REINIT-LEAF
+  - T-REINIT-PSK
+  notes: 'Covers creator substitution, unauthorized creators, roster drift and PSK erasure under compromise of co-members.
+    Ciphersuite anti-downgrade, 0x800e exclusion, capability readiness and kind 462/463 offer scoping are not in the Tamarin
+    model (Quint reinit/group_state models). Scenario SC-087: Downgrade, creator substitution, or roster drift across group
+    ReInit. Upstream verification status: Unverified.'
+- claim_id: SEC-SCN-088
+  statement: G2-G4 against post-quantum account-proof downgrade require both secp256k1 and ML-DSA-44 signatures in 0x8011
+    proofs, anti-downgrade across epochs and ReInit, and pre-compromise pinning outside deterministic MLS validation.
+  citation:
+    path: security-considerations.md
+    line_range:
+    - 2320
+    - 2367
+  status: proposed
+  disposition: out-of-scope
+  reason: 'Post-quantum security and local pinning policy: PQ signature strength is outside symbolic verification and pin
+    handling is local state; no PQ claim is made here.'
+  notes: 'Scenario SC-088: Post-quantum account proof downgrade or unpinned key substitution. Upstream verification status:
+    Unverified.'

@@ -13,3 +13,4 @@
 | ADR-008 | Re-examination of the 41 legacy obligation mappings | accepted (agent checked; reviewed=false) | [ADR-008](ADR-008-legacy-mapping-reexamination.md) |
 | ADR-009 | Retire obligations-review phrase-rule mapping | accepted (agent execution; maintainer review pending) | [ADR-009](ADR-009-retire-obligations-review.md) |
 | ADR-010 | Supersede legacy protocol/mutants and claims artifacts; drop legacy claims from evidence inputs | accepted (agent execution; maintainer review pending) | [ADR-010](ADR-010-supersede-legacy-artifacts.md) |
+| ADR-011 | Structural obligations (numbered steps, table rows) and mixed-status documents | accepted (agent execution; maintainer review pending) | [ADR-011](ADR-011-structural-obligations-and-mixed-status.md) |

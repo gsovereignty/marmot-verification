@@ -1,85 +1,158 @@
+/* MUTANT: old epoch secret retained after advancing. The committer keeps the epoch-0 secret in its store after moving to epoch 1 (no deletion), so a later device compromise exposes it. Target: forward_secrecy_after_advance. */
 /*
-  Marmot epoch secrecy model v1.
+  Marmot epoch secrecy model v1 (C7 remediation revision).
 
-  Dolev-Yao symbolic key-evolution model capturing the extent to which
-  Marmot's MLS use preserves forward secrecy and post-compromise security:
-  - an epoch advance after a member/epoch state exposure derives a fresh
-    epoch key that is not computable from the exposed old key;
-  - after a member-state compromise at an epoch, an honest update with fresh
-    randomness derives a new epoch key unknown to the attacker who learned the
-    prior key and leaf signing key.
+  Symbolic model of MLS epoch key evolution as Marmot uses it, to check
+  forward secrecy (FS) and post-compromise security (PCS) under explicit
+  state compromise.  Upstream (security-considerations.md L126-132) calls FS
+  and PCS inherited MLS goals that depend on which secrets were exposed, on
+  later honest key updates, on attacker access and on erasure.  This theory
+  checks exactly those conditions in a small two-member group:
 
-  The model abstracts MLS TreeKEM update paths and idealizes KDF/hash/encryption.
-  Exposed old material is given to the attacker explicitly via Out.
+  - 'A' founds the group with a fresh epoch-0 secret and adds 'B' by a Welcome
+    encrypted to B's KeyPackage init key (RFC 9420 section 12.4.3.1,
+    abstracted).  B deletes the init key when it joins
+    (key-packages.md init_key deletion; joining.md step 12).
+  - Each epoch state holds the epoch secret, the member's own HPKE leaf
+    private key and the peer's HPKE public key.
+  - A commit (RFC 9420 section 12.4, with UpdatePath, section 7.6) draws a
+    fresh commit secret, encrypts it to the peer's current HPKE key, replaces
+    the committer's own HPKE leaf key, and derives
+    epoch_secret' = h(epoch_secret, commit_secret) (section 8 key schedule,
+    abstracted).  Both committer and receiver replace their state,
+    deleting the previous epoch secret.
+  - Epochs are bounded to e0 -> e1 -> e2 so the analysis terminates.
+
+  Compromise rules:
+  - RevealState: a member's current epoch state (epoch secret and own HPKE
+    private key) at the moment of the reveal; a restriction only allows the
+    reveal while the member still holds that state (before it deletes it);
+  - RevealJoining: B's KeyPackage private material before it joins.
+  The attacker records every Welcome and commit ciphertext but does not
+  inject commits: commits and the Welcome reach their recipient
+  authentically.  That is the "attacker stops being active" premise of PCS
+  (an attacker that keeps a member's signing key can keep injecting, and
+  commit authentication is covered by group_messages_v1).
+
+  FS here: a reveal that happens after both members have deleted an epoch
+  secret does not expose it.  PCS here: after a member's state is exposed, a
+  commit by an honest member with fresh randomness, encrypted to a peer HPKE
+  key that was never revealed, yields an epoch secret the attacker does not
+  know.
+
+  Abstractions: two members, one-level tree (the path secret is the commit
+  secret), no PSKs, no application ratchet (the application key is a function
+  of the epoch secret), ideal primitives, no computational claim.
 */
-theory marmot_epoch_secrecy_v1_mutant_fs
+theory marmot_epoch_secrecy_v1
 begin
 
-builtins: hashing, signing
+builtins: hashing, asymmetric-encryption
 
-restriction Equality:
-  "All x y #i. Eq(x,y) @i ==> x = y"
+/* A state snapshot can be revealed only while the member still holds it:
+   the reveal happens before the member deletes that epoch secret. */
+restriction RevealOnlyWhileHeld:
+  "All gid X es #r #d. RevealedHeld(gid, X, es) @r & Deleted(gid, X, es) @d ==> #r < #d"
 
-rule SetupEpoch:
-  [ Fr(~gid), Fr(~ek0), Fr(~leaf_ltk) ]
-  --[ InitialEpoch(~gid, ~ek0) ]->
-  [ Out(<'group', ~gid>),
-    !Group(~gid),
-    !LeafKey(~gid, ~leaf_ltk),
-    EpochState(~gid, 'e0', ~ek0),
-    KeyRecord(~gid, 'e0', ~ek0) ]
+/* KeyPackage private material can be revealed only before B joins. */
+restriction RevealInitBeforeJoin:
+  "All gid #r #j. RevealInit(gid, 'B') @r & InitDeleted(gid, 'B') @j ==> #r < #j"
 
-rule ExposeOldEpochAndAdvance:
-  [ EpochState(gid, 'e0', ek0) ]
-  --[ OldEpochExposed(gid, ek0),
-      NewEpochKey(gid, h(<'advance', ek0>)) ]->
-  [ Out(ek0),
-    EpochState(gid, 'e1', h(<'advance', ek0>)),
-    KeyRecord(gid, 'e1', h(<'advance', ek0>)) ]
+rule CreateGroup:
+  [ Fr(~gid), Fr(~es0), Fr(~hA), Fr(~iB), Fr(~hB) ]
+  --[ GroupCreated(~gid), Installed(~gid, 'A', 'e0', ~es0) ]->
+  [ St(~gid, 'A', 'B', 'e0', ~es0, ~hA, pk(~hB)), !Snap(~gid, 'A', ~es0, ~hA),
+    Joining(~gid, 'B', ~iB, ~hB, pk(~hA)), !JoinSnap(~gid, 'B', ~iB, ~hB),
+    WelcomeFor(~gid, 'B', ~es0),
+    Out(<pk(~hA), pk(~hB), pk(~iB)>),
+    Out(<'welcome', ~gid, aenc(<~gid, ~es0>, pk(~iB))>) ]
 
-rule CompromiseEpochState:
-  [ EpochState(gid, 'e0', ek0),
-    !LeafKey(gid, ltk) ]
-  --[ CompromisedAtEpoch(gid, ek0, ltk) ]->
-  [ Out(ek0),
-    Out(ltk),
-    CompromisedEpoch(gid, ek0, ltk) ]
+rule BJoins:
+  [ Joining(gid, 'B', iB, hB, pkhA), WelcomeFor(gid, 'B', es0) ]
+  --[ Installed(gid, 'B', 'e0', es0), InitDeleted(gid, 'B') ]->
+  [ St(gid, 'B', 'A', 'e0', es0, hB, pkhA), !Snap(gid, 'B', es0, hB) ]
 
-rule HonestUpdateAfterCompromise:
-  [ CompromisedEpoch(gid, ek0, ltk),
-    Fr(~fresh_update),
-    Fr(~new_leaf_key) ]
-  --[ HonestUpdate(gid, ek0, h(<'pcs-update', ~fresh_update>)),
-      NewLeafKey(gid, pk(~new_leaf_key)) ]->
-  [ Out(pk(~new_leaf_key)),
-    KeyRecord(gid, 'e1', h(<'pcs-update', ~fresh_update>)) ]
+rule Commit_e0_e1:
+  let es1 = h(<'epoch', es, ~cs>)
+  in
+  [ St(gid, X, Y, 'e0', es, hX, pkY), Fr(~cs), Fr(~hX2) ]
+  --[ HonestCommit(gid, X, Y, 'e1', es, es1, pkY),
+      Installed(gid, X, 'e1', es1), Deleted(gid, X, es) ]->
+  [ St(gid, X, Y, 'e1', es1, ~hX2, pkY), !Snap(gid, X, es1, ~hX2), !Retained(gid, X, es),
+    CommitFor(gid, Y, 'e1', ~cs, pk(~hX2)),
+    Out(<'commit', gid, X, 'e1', aenc(<gid, 'e1', ~cs>, pkY), pk(~hX2)>) ]
 
+rule Receive_e0_e1:
+  [ St(gid, Y, X, 'e0', es, hY, pkX), CommitFor(gid, Y, 'e1', cs, pkX2) ]
+  --[ Installed(gid, Y, 'e1', h(<'epoch', es, cs>)), Deleted(gid, Y, es) ]->
+  [ St(gid, Y, X, 'e1', h(<'epoch', es, cs>), hY, pkX2), !Snap(gid, Y, h(<'epoch', es, cs>), hY) ]
+
+rule Commit_e1_e2:
+  let es2 = h(<'epoch', es, ~cs>)
+  in
+  [ St(gid, X, Y, 'e1', es, hX, pkY), Fr(~cs), Fr(~hX2) ]
+  --[ HonestCommit(gid, X, Y, 'e2', es, es2, pkY),
+      Installed(gid, X, 'e2', es2), Deleted(gid, X, es) ]->
+  [ St(gid, X, Y, 'e2', es2, ~hX2, pkY), !Snap(gid, X, es2, ~hX2),
+    CommitFor(gid, Y, 'e2', ~cs, pk(~hX2)),
+    Out(<'commit', gid, X, 'e2', aenc(<gid, 'e2', ~cs>, pkY), pk(~hX2)>) ]
+
+rule Receive_e1_e2:
+  [ St(gid, Y, X, 'e1', es, hY, pkX), CommitFor(gid, Y, 'e2', cs, pkX2) ]
+  --[ Installed(gid, Y, 'e2', h(<'epoch', es, cs>)), Deleted(gid, Y, es) ]->
+  [ St(gid, Y, X, 'e2', h(<'epoch', es, cs>), hY, pkX2), !Snap(gid, Y, h(<'epoch', es, cs>), hY) ]
+
+/* ---- compromise ---- */
+rule RevealState:
+  [ !Snap(gid, X, es, hX) ]
+  --[ Reveal(gid, X), RevealedHeld(gid, X, es), RevealEpoch(gid, es), RevealEnc(gid, pk(hX)) ]->
+  [ Out(es), Out(hX) ]
+
+rule RevealRetainedStore:
+  [ !Retained(gid, X, es) ] --[ Reveal(gid, X) ]-> [ Out(es) ]
+
+rule RevealJoining:
+  [ !JoinSnap(gid, 'B', iB, hB) ]
+  --[ Reveal(gid, 'B'), RevealEnc(gid, pk(hB)), RevealInit(gid, 'B') ]->
+  [ Out(iB), Out(hB) ]
+
+/* Forward secrecy: if the attacker knows an installed epoch secret, some
+   reveal happened before both members had deleted it.  Reveals after both
+   deletions never expose it. */
 lemma forward_secrecy_after_advance:
-  "All gid old_key new_key #i.
-     OldEpochExposed(gid, old_key) @i
-     & NewEpochKey(gid, new_key) @i ==>
-       not (Ex #j. K(new_key) @j)"
+  "All gid X ep es #i #k.
+     Installed(gid, X, ep, es) @i & K(es) @k ==>
+       (Ex Z #r. Reveal(gid, Z) @r
+          & not (Ex #d1 #d2. Deleted(gid, 'A', es) @d1 & Deleted(gid, 'B', es) @d2
+                 & #d1 < #r & #d2 < #r))"
 
+/* Post-compromise security: the epoch secret produced by an honest commit is
+   secret unless that epoch state itself was revealed or the peer HPKE key the
+   commit secret was encrypted to was revealed.  Exposure of the previous
+   epoch secret and of the committer's previous keys is allowed. */
 lemma post_compromise_epoch_secrecy:
-  "All gid old_key ltk new_key #i #j.
-     CompromisedAtEpoch(gid, old_key, ltk) @i
-     & HonestUpdate(gid, old_key, new_key) @j
-     & i < j ==>
-       not (Ex #k. K(new_key) @k)"
+  "All gid X Y ep es_old es_new pkY #i.
+     HonestCommit(gid, X, Y, ep, es_old, es_new, pkY) @i ==>
+       not (Ex #k. K(es_new) @k)
+       | (Ex #r. RevealEpoch(gid, es_new) @r)
+       | (Ex #r. RevealEnc(gid, pkY) @r)"
 
 lemma forward_secrecy_executable:
   exists-trace
-  "Ex gid old_key new_key #i #j.
-     OldEpochExposed(gid, old_key) @i
-     & NewEpochKey(gid, new_key) @i
-     & K(old_key) @j"
+  "Ex gid es es2 #i #d1 #d2 #r #j.
+     Installed(gid, 'A', 'e0', es) @i
+     & Deleted(gid, 'A', es) @d1 & Deleted(gid, 'B', es) @d2
+     & Reveal(gid, 'A') @r & #d1 < #r & #d2 < #r
+     & Installed(gid, 'A', 'e2', es2) @j
+     & not (Ex Z #r0. Reveal(gid, Z) @r0 & #r0 < #d1)"
 
 lemma pcs_executable:
   exists-trace
-  "Ex gid old_key ltk new_key #i #j #k.
-     CompromisedAtEpoch(gid, old_key, ltk) @i
-     & HonestUpdate(gid, old_key, new_key) @j
-     & K(old_key) @k
-     & i < j"
+  "Ex gid X Y es_old es_new pkY #r #i #j.
+     RevealEpoch(gid, es_old) @r
+     & HonestCommit(gid, X, Y, 'e2', es_old, es_new, pkY) @i
+     & Installed(gid, Y, 'e2', es_new) @j
+     & #r < #i
+     & not (Ex #r2. RevealEnc(gid, pkY) @r2)"
 
 end

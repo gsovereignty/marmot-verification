@@ -17,6 +17,7 @@ with a deterministic placeholder so fresh re-execution keeps stable hashes.
 """
 from __future__ import annotations
 
+import hashlib
 import argparse
 import concurrent.futures
 import json
@@ -148,8 +149,10 @@ def validate_config(root: Path, cfg: dict, props) -> list[str]:
         if rec.get("strategy") not in ("batch", "per_property"):
             errors.append(f"model {name}: strategy must be batch or per_property")
         ms = rec.get("max_steps")
-        if not isinstance(ms, int) or ms < 0 or ms > DEFAULT_MAX_STEPS:
-            errors.append(f"model {name}: max_steps must be integer 0..{DEFAULT_MAX_STEPS}")
+        # No ceiling: depth is whatever the model can be checked to. The floor is
+        # one step; a zero-step check explores only the initial state.
+        if not isinstance(ms, int) or ms < 1:
+            errors.append(f"model {name}: max_steps must be an integer >= 1")
         tm = rec.get("timeout_ms")
         if not isinstance(tm, int) or tm < 1000:
             errors.append(f"model {name}: timeout_ms must be integer >= 1000")
@@ -435,6 +438,71 @@ def _apalache_record(p, versions, outcome, result, elapsed, max_steps, constants
     }
 
 
+def _nv_predicates(p: dict) -> list[str]:
+    out = []
+    one = p.get("nonvacuity_predicate")
+    if isinstance(one, str) and one.strip():
+        out.append(one.strip())
+    for extra in p.get("nonvacuity_predicates") or []:
+        if isinstance(extra, str) and extra.strip() and extra.strip() not in out:
+            out.append(extra.strip())
+    return out
+
+
+def _log_digest(r: dict) -> str:
+    text = (r.get("stdout") or "") + "\n" + (r.get("stderr") or "")
+    return hashlib.sha256(text.encode("utf-8", "replace")).hexdigest()
+
+
+def _check_nonvacuity(root: Path, tmp: Path, qhome: Path, model_rec: dict, p: dict,
+                      init, step, max_steps: int, timeout_s: float, port: int) -> dict:
+    """Ask Apalache whether each non-vacuity predicate is reachable within the
+    same bound. 'not(NV)' is checked as an invariant: a counterexample means the
+    property's interesting case occurs within max_steps. No counterexample means
+    the bounded pass says nothing about that case. Decision-table properties are
+    skipped: they are not assurance evidence either way."""
+    if p.get("evidence_qualifier") == "decision-table":
+        return {}
+    out = {}
+    for nv in _nv_predicates(p):
+        r = _run_quint_verify(root, tmp, qhome, model_rec["property_module"],
+                              [f"not({nv})"], init, step, max_steps, timeout_s, port)
+        if r.get("timed_out"):
+            out[nv] = "inconclusive"
+        elif not r.get("ran"):
+            out[nv] = "failed"
+        else:
+            text = (r.get("stdout") or "") + "\n" + (r.get("stderr") or "")
+            st, _ = _classify_verify(text, r.get("exit_code"))
+            out[nv] = {"violated": "reached", "passed": "not_reached",
+                       "inconclusive": "inconclusive"}.get(st, "failed")
+    return out
+
+
+def _apply_nonvacuity(rec: dict, p: dict, nv: dict, errors: list, name: str):
+    """Attach reachability results and fail closed on anything but a truthful
+    record: unqualified properties need every predicate reached; a property
+    qualified antecedent-unreached must really have an unreached predicate."""
+    if p.get("evidence_qualifier") == "decision-table":
+        return
+    rec["nonvacuity"] = nv
+    pid = p["property_id"]
+    vals = list(nv.values())
+    if not vals:
+        rec["outcome"], rec["result"] = "failed", "no_nonvacuity_predicate"
+        errors.append(f"{name}/{pid}: no nonvacuity predicate")
+    elif any(v in ("inconclusive", "failed") for v in vals):
+        rec["outcome"], rec["result"] = "inconclusive", "nonvacuity_inconclusive"
+        errors.append(f"{name}/{pid}: nonvacuity check inconclusive")
+    elif p.get("evidence_qualifier") == "antecedent-unreached":
+        if all(v == "reached" for v in vals):
+            rec["outcome"], rec["result"] = "failed", "qualifier_stale_antecedent_reached"
+            errors.append(f"{name}/{pid}: qualified antecedent-unreached but every predicate is reached")
+    elif any(v != "reached" for v in vals):
+        rec["outcome"], rec["result"] = "inconclusive", "nonvacuity_not_reached"
+        errors.append(f"{name}/{pid}: nonvacuity predicate not reachable within max_steps")
+
+
 def _check_apalache_unit(root: Path, name: str, model_rec: dict, batch_props: list[dict],
                          init: str | None, step: str | None, versions: dict):
     results = {}
@@ -464,9 +532,14 @@ def _check_apalache_unit(root: Path, name: str, model_rec: dict, batch_props: li
                 status, result = _classify_verify(text, r.get("exit_code"))
             if status == "passed":
                 for p in batch_props:
-                    results[p["property_id"]] = _apalache_record(
+                    rec = _apalache_record(
                         p, versions, "passed", "no_violation", r["elapsed"], max_steps,
                         constants, init, step, len(batch_props))
+                    rec["log_sha256"] = _log_digest(r)
+                    _apply_nonvacuity(rec, p, _check_nonvacuity(
+                        root, tmp, qhome, model_rec, p, init, step, max_steps, timeout_s, port),
+                        errors, name)
+                    results[p["property_id"]] = rec
             elif status == "violated" and len(batch_props) > 1:
                 for p in batch_props:
                     started_single = time.monotonic()
@@ -488,9 +561,17 @@ def _check_apalache_unit(root: Path, name: str, model_rec: dict, batch_props: li
                         out1, res1o = "inconclusive", res1
                     else:
                         out1, res1o = "failed", res1
-                    results[p["property_id"]] = _apalache_record(
+                    rec1 = _apalache_record(
                         p, versions, out1, res1o, r1["elapsed"], max_steps, constants,
                         init, step, 1)
+                    rec1["log_sha256"] = _log_digest(r1)
+                    if out1 == "passed":
+                        _apply_nonvacuity(rec1, p, _check_nonvacuity(
+                            root, tmp, qhome, model_rec, p, init, step, max_steps, timeout_s, port),
+                            errors, name)
+                    elif out1 != "passed":
+                        errors.append(f"{name}/{p['property_id']}: {res1o}")
+                    results[p["property_id"]] = rec1
             else:
                 outcome = "falsified" if status == "violated" else (
                     "inconclusive" if status == "inconclusive" else "failed")

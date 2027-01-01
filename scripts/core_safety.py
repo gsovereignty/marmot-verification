@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
 """Core safety mapping validation (instruction Phase 4 item 3).
 
-Maps each core safety bullet to active properties that claim
-proved-under-assumptions (or inductive) evidence, plus any Lean supporting
+Maps each core safety bullet to active properties, plus any Lean supporting
 theorems that discharge clauses not already stated as property predicates.
+
+A bullet claims proof only when every mapped property claims a core-safety proof
+class (evidence_classes.CORE_SAFETY_PROOF_CLASSES: a linked Lean/TLAPS proof, or an
+apalache-inductive invariant of the Quint model). A bullet that maps any other
+property is an open obligation: it must carry `unsatisfied_reason`, and the report
+records it as not satisfied (the executed evidence decides the final status).
 """
 from __future__ import annotations
 
@@ -11,6 +16,8 @@ import re
 from pathlib import Path
 
 import yaml
+
+import evidence_classes as ec
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -24,6 +31,7 @@ REQUIRED_CORE_IDS = (
     "CS-REINIT",
 )
 CORE_ITEM_KEYS = {"id", "requirement", "property_ids", "supporting_theorems", "upstream_citations"}
+OPTIONAL_ITEM_KEYS = {"unsatisfied_reason"}
 SUPPORTING_KEYS = {"file", "theorem", "assumptions", "description"}
 THM_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_']*$")
 
@@ -87,6 +95,30 @@ def supporting_theorems(doc: dict) -> list[dict]:
     return out
 
 
+def property_claims_proof(p) -> bool:
+    """True when the property's claimed evidence class can discharge core safety."""
+    return isinstance(p, dict) and ec.claimed_evidence_class(p) in ec.CORE_SAFETY_PROOF_CLASSES
+
+
+def claimed_item_status(rec: dict, props_doc: dict) -> tuple[str, list[str]]:
+    """('claims-proof', []) when every mapped property claims a proof class, else
+    ('unsatisfied', [reasons])."""
+    props = {p.get("property_id"): p for p in (props_doc.get("properties") or [])
+             if isinstance(p, dict) and p.get("property_id")}
+    reasons = []
+    for pid in rec.get("property_ids") or []:
+        p = props.get(pid)
+        if p is None:
+            reasons.append(f"{pid}: unknown property")
+        elif p.get("status") != "active":
+            reasons.append(f"{pid}: not active")
+        elif not property_claims_proof(p):
+            reasons.append(f"{pid}: claims {ec.claimed_evidence_class(p)}, not a core-safety proof class")
+    if not rec.get("property_ids"):
+        reasons.append("no properties mapped")
+    return ("unsatisfied", reasons) if reasons else ("claims-proof", [])
+
+
 def validate_core_safety(root: Path, doc: dict, props_doc: dict, lean_doc: dict,
                          file_texts=None) -> list[str]:
     errors: list[str] = []
@@ -118,10 +150,10 @@ def validate_core_safety(root: Path, doc: dict, props_doc: dict, lean_doc: dict,
         if cid in seen_ids:
             errors.append(f"core-safety {label}: duplicate id")
         seen_ids.add(cid)
-        if set(rec.keys()) != CORE_ITEM_KEYS:
+        if not (CORE_ITEM_KEYS <= set(rec.keys()) <= CORE_ITEM_KEYS | OPTIONAL_ITEM_KEYS):
             errors.append(
                 f"core-safety {label}: key set mismatch: missing={sorted(CORE_ITEM_KEYS - set(rec))} "
-                f"extra={sorted(set(rec) - CORE_ITEM_KEYS)}"
+                f"extra={sorted(set(rec) - CORE_ITEM_KEYS - OPTIONAL_ITEM_KEYS)}"
             )
             continue
         if not isinstance(rec.get("requirement"), str) or not rec["requirement"].strip():
@@ -140,12 +172,6 @@ def validate_core_safety(root: Path, doc: dict, props_doc: dict, lean_doc: dict,
             if p.get("status") != "active":
                 errors.append(f"core-safety {label}: property {pid} is not active")
             checker = p.get("checker")
-            scope = (p.get("quantifiers") or {}).get("scope")
-            if not (scope in ("proof", "inductive") and checker in ("lean", "tlaps")):
-                errors.append(
-                    f"core-safety {label}: property {pid} must claim proved-under-assumptions/inductive, "
-                    f"got checker={checker!r} scope={scope!r}"
-                )
             if checker == "lean":
                 meta = lean_by_pid.get(pid)
                 if meta is None:
@@ -156,6 +182,13 @@ def validate_core_safety(root: Path, doc: dict, props_doc: dict, lean_doc: dict,
                         errors.append(f"core-safety {label}: property {pid} Lean file missing")
                     elif not re.search(r"(?m)^\s*theorem\s+" + re.escape(meta.get("theorem") or "") + r"\b", src):
                         errors.append(f"core-safety {label}: property {pid} Lean theorem missing")
+        status, why = claimed_item_status(rec, props_doc)
+        reason = rec.get("unsatisfied_reason")
+        if status == "claims-proof" and reason is not None:
+            errors.append(f"core-safety {label}: unsatisfied_reason given but every property claims a proof class")
+        if status == "unsatisfied" and not (isinstance(reason, str) and reason.strip()):
+            errors.append(f"core-safety {label}: maps properties without a core-safety proof class "
+                          f"({'; '.join(why)}) and must state unsatisfied_reason")
         sts = rec.get("supporting_theorems")
         if not isinstance(sts, list):
             errors.append(f"core-safety {label}: supporting_theorems must be a list")

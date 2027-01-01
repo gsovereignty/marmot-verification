@@ -14,8 +14,12 @@
   - BIP-340/Schnorr and SHA-256 are idealised by the signing builtin; NIP-01
     canonical JSON encoding and uint64/timestamp range checks are byte-level
     conformance obligations, not symbolic terms.
-  - Account private-key custody is assumed (A2); a compromised account key can
-    sign matching requests and is the residual risk recorded by SC-066.
+  - Account-key compromise is modelled by RevealAccountKey (SC-020): the
+    unforgeability lemma holds unless the account key was revealed before the
+    proof was accepted.  The producer rules sign any context the network asks
+    for, so they also model a hostile external signer front-end that
+    substitutes the requested context (SC-066); the lemma shows that a
+    verifier accepts only the exact context that was signed.
   - No receiver wall-clock expiry is modelled: the published binding is
     long-lived and depends on the exact signed context (for example
     (account, ciphersuite, signature_scheme, mls_signature_key)).
@@ -87,15 +91,20 @@ rule AcceptIdentityV3Classical:
       ProofAccepted('identity-v3-classical', '490', context, account, signer_pk, created_at) ]->
   [ !AcceptedProof('identity-v3-classical', '490', context, account, signer_pk, created_at) ]
 
+rule RevealAccountKey:
+  [ !AccountKey(account, ak) ] --[ RevealAccountKey(account) ]-> [ Out(ak) ]
+
 /* Accepted proof bytes were produced by the matching account key for the
-   exact proof class, component and signed context.  A proof from one class or
-   context cannot stand in for another, and an unsigned proof cannot pass. */
+   exact proof class, component and signed context, unless the account key
+   was revealed first.  A proof from one class or context cannot stand in for
+   another, and an unsigned proof cannot pass. */
 lemma authorization_proof_unforgeable:
   "All component kind context account signer_pk created_at #i.
      ProofAccepted(component, kind, context, account, signer_pk, created_at) @i ==>
        (Ex #j.
           SignedProof(account, signer_pk, component, kind, context, created_at) @j
-          & #j < #i)"
+          & #j < #i)
+       | (Ex #r. RevealAccountKey(account) @r & #r < #i)"
 
 /* The verifier only accepts a proof class it has enabled for that account and
    key; class activation is not borrowed from valid signature bytes alone. */

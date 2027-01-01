@@ -1,950 +1,428 @@
-// KeyPackage properties: proof/capability advertising, slots, refresh and
-// monitoring, lifecycle/deletion bounds, selection/ranking and rejection.
-// Upstream: foundation/key-packages.md. Expected behaviour is re-expressed
-// independently over recorded events; properties never call model decision helpers.
+// KeyPackage lifecycle properties over protocol state and history.
+// Upstream: spec-source/foundation/key-packages.md (line numbers refer to that
+// file unless another path is given). Expected behaviour is written here from
+// the upstream text; nothing calls the model's own decision helpers.
 module keypackages_properties {
   import keypackages.* from "../protocol/keypackages"
 
-  pure val kpClassical = 1
-  pure val kpPq = 32
-  pure val kpProofV2 = "0x8009"
-  pure val kpProofV3 = "0x8011"
-  pure val kpFeatureDevices = "0x800d"
-  pure val kpMaxLifetime = 7261200
-  pure val kpFreshWindow = 2592000
-  pure val kpGrace = 86400
-  pure val kpMaxSelected = 20
-  pure val kpRefreshTriggers = Set("welcome_consumed", "capabilities_changed", "weekly", "before_not_after")
+  def K(i: int): KP = s.kps.get(i)
 
-  pure def kpProofValid(v2p: bool, v2v: bool, v2b: bool,
-    v3p: bool, v3v: bool, v3b: bool, v3c: bool): bool =
-    v2p and v2v and v2b and (not(v3c) or (v3p and v3v and v3b))
+  // transports/nostr.md L779-L788.
+  def pCoveredDirect(i: int, ds: Set[Deletion]): bool =
+    ds.exists(dl => dl.slot == K(i).slot and dl.slot_suite == K(i).slot_suite and
+      K(i).pub_time <= dl.time)
+  def pCoveredViaPrimary(i: int, ds: Set[Deletion]): bool =
+    K(i).slot_suite != 1 and K(i).suite == K(i).slot_suite and
+    ds.exists(dl => dl.slot == K(i).slot and dl.slot_suite == 1 and K(i).pub_time <= dl.time)
+  def pCovered(i: int, ds: Set[Deletion]): bool =
+    pCoveredDirect(i, ds) or pCoveredViaPrimary(i, ds)
 
-  pure def kpPubProof(p: Publication): bool =
-    kpProofValid(p.proof_v2_present, p.proof_v2_valid, p.proof_v2_binds,
-      p.proof_v3_present, p.proof_v3_valid, p.proof_v3_binds, p.v3_capable)
+  // L296-L298.
+  def pCurrentAt(i: int, t: int): bool = K(i).nb <= t and t <= K(i).na
+  def pSpan(i: int): int = K(i).na - K(i).nb
+  // L237-L239, L293-L294: valid, authenticated, current and not deleted.
+  def pSound(i: int, c: Commit): bool =
+    K(i).proof_ok and K(i).author_ok and pCurrentAt(i, c.time) and pSpan(i) <= 7261200 and
+    not(pCovered(i, c.dels))
+  // L245-L249.
+  def pFits(i: int, c: Commit): bool = K(i).suite == c.suite and (c.req implies K(i).adv)
+  // L253-L255.
+  def pFresh(i: int, t: int): bool = K(i).pub_time + 2592000 >= t
+  // L253-L254: the later publication in a slot is the current one.
+  def pSlotCurrent(i: int, c: Commit): bool =
+    not(c.fetched.exists(j => j != i and K(j).slot == K(i).slot and
+      K(j).slot_suite == K(i).slot_suite and
+      (K(j).pub_time > K(i).pub_time or (K(j).pub_time == K(i).pub_time and j < i))))
+  // L284-L287.
+  def pOutranks(i: int, j: int): bool =
+    (not(K(i).lr) and K(j).lr) or
+    (K(i).lr == K(j).lr and
+      (K(i).pub_time > K(j).pub_time or (K(i).pub_time == K(j).pub_time and i < j)))
+  // A candidate the inviter could have selected in Commit c.
+  def pEligible(i: int, c: Commit): bool =
+    c.fetched.contains(i) and pSlotCurrent(i, c) and pSound(i, c) and pFits(i, c)
 
-  pure def kpPubAdvert(p: Publication): bool =
-    p.advertised_components.contains(kpProofV2) and
-    (not(p.v3_capable) or p.advertised_components.contains(kpProofV3))
-
-  pure def kpPubLastResort(p: Publication): bool =
-    not(p.outer_last_resort_entry) or p.last_resort
-
-  pure def kpPubLifetime(p: Publication): bool =
-    p.lifetime_present and p.not_before <= p.validation_time and
-    p.validation_time <= p.not_after and p.not_after - p.not_before <= kpMaxLifetime
-
-  pure def kpPubSlotRules(p: Publication): bool =
-    p.slot_kind != "extra_random" and
-    (if (p.slot_kind == "primary")
-      p.kp_suite == kpClassical and p.slot_suite == kpClassical and p.slot_derived_for == kpClassical
-    else if (p.slot_kind == "secondary")
-      p.kp_suite != kpClassical and p.slot_derived_for == p.kp_suite and p.slot_suite == p.kp_suite
-    else false)
-
-  pure def kpDeviceOwns(device: int, owner: int, feature: bool): bool =
-    device == owner or feature
-
-  pure def kpPubRejectOk(p: Publication): bool = all {
-    p.decoded_valid,
-    p.credential_valid,
-    kpPubProof(p),
-    kpPubAdvert(p),
-    kpPubLastResort(p),
-    kpPubLifetime(p),
-    p.transport_author_ok,
-    p.encoding_valid,
-    p.required_caps_ok,
-    not(p.ref_hint_present and not(p.ref_hint_matches))
-  }
-
-  pure def kpCandProof(c: Candidate): bool =
-    kpProofValid(c.proof_v2_present, c.proof_v2_valid, c.proof_v2_binds,
-      c.proof_v3_present, c.proof_v3_valid, c.proof_v3_binds, c.v3_capable)
-
-  pure def kpCandAdvert(c: Candidate): bool =
-    c.advertised_components.contains(kpProofV2) and
-    (not(c.v3_capable) or c.advertised_components.contains(kpProofV3))
-
-  pure def kpCandLastResort(c: Candidate): bool =
-    not(c.outer_last_resort_entry) or c.last_resort
-
-  pure def kpCandLifetime(c: Candidate, t: int): bool =
-    c.lifetime_present and c.not_before <= t and t <= c.not_after and
-    c.not_after - c.not_before <= kpMaxLifetime
-
-  pure def kpCandCore(c: Candidate, t: int): bool = all {
-    not(c.malformed),
-    c.decoded_valid,
-    c.credential_valid,
-    kpCandProof(c),
-    kpCandAdvert(c),
-    kpCandLastResort(c),
-    kpCandLifetime(c, t),
-    c.transport_author_ok,
-    c.encoding_valid,
-    not(c.ref_hint_present and not(c.ref_hint_matches))
-  }
-
-  pure def kpCandCompat(c: Candidate, req: Set[str], suite: int): bool =
-    c.suite == suite and req.subseteq(c.advertised_components)
-
-  pure def kpCandFiltered(c: Candidate, req: Set[str], suite: int, t: int): bool =
-    kpCandCore(c, t) and kpCandCompat(c, req, suite) and
-    not(c.transport_deleted) and not(c.slot_primary_deleted)
-
-  pure def kpOutranks(a: Candidate, b: Candidate): bool =
-    if (a.last_resort != b.last_resort) not(a.last_resort)
-    else if (a.publication_time != b.publication_time) a.publication_time > b.publication_time
-    else a.id < b.id
-
-  pure def kpFresh(c: Candidate, t: int): bool =
-    t >= c.publication_time and t - c.publication_time <= kpFreshWindow
-
-  pure def kpExpectedRequired(sc: SelectionScenario): Set[str] =
-    if (sc.founding) sc.creator_required else sc.group_required
-
-  pure def kpFilteredIds(sc: SelectionScenario): Set[int] =
-    sc.candidates.keys().filter(id => {
-      val c = sc.candidates.get(id)
-      kpCandFiltered(c, kpExpectedRequired(sc), sc.group_suite, sc.selection_time)
-    })
-
-  pure def kpPerDeviceBestIds(sc: SelectionScenario): Set[int] = {
-    val filtered = kpFilteredIds(sc)
-    filtered.filter(id => {
-      val dev = sc.candidates.get(id).logical_device
-      val idsForDev = filtered.filter(other => sc.candidates.get(other).logical_device == dev)
-      val bestId = idsForDev.fold(0, (bid, other) =>
-        if (bid == 0 or kpOutranks(sc.candidates.get(other), sc.candidates.get(bid))) other else bid)
-      bestId == id
-    })
-  }
-
-  pure def kpFreshIds(sc: SelectionScenario): Set[int] =
-    kpPerDeviceBestIds(sc).filter(id => kpFresh(sc.candidates.get(id), sc.selection_time))
-
-  pure def kpTopN(ids: Set[int], cands: int -> Candidate, n: int): Set[int] =
-    if (ids.size() <= n) ids
-    else ids.filter(id => ids.filter(other => kpOutranks(cands.get(other), cands.get(id))).size() < n)
-
-  pure def kpHighest(ids: Set[int], cands: int -> Candidate): int =
-    ids.fold(0, (bid, id) => if (bid == 0 or kpOutranks(cands.get(id), cands.get(bid))) id else bid)
-
-  // P-KP-PROOF-01 (foundation/key-packages.md L34-L38): every KeyPackage carries
-  // a valid v2 proof and a v3-capable client also carries a valid v3 proof.
-  val P_KP_PROOF_01 = s.publish_events.indices().forall(i => {
-    val p = s.publish_events[i].publication
-    s.publish_events[i].accepted implies kpPubProof(p)
-  })
-  val NV_P_KP_PROOF_01 = s.publish_events.indices().exists(i =>
-    s.publish_events[i].accepted and s.publish_events[i].publication.v3_capable)
-
-  // P-KP-ADVERTISE-01 (L58-L59): every advertised KeyPackage lists 0x8009 and a
-  // v3-capable client also lists 0x8011.
-  val P_KP_ADVERTISE_01 = s.publish_events.indices().forall(i => {
-    val p = s.publish_events[i].publication
-    s.publish_events[i].accepted implies kpPubAdvert(p)
-  })
-  val NV_P_KP_ADVERTISE_01 = s.publish_events.indices().exists(i =>
-    s.publish_events[i].accepted and s.publish_events[i].publication.v3_capable)
-
-  // P-KP-CAPCHANGE-01 (L66-L67): a supported-component-set change replaces the
-  // publication with one advertising the new set.
-  val P_KP_CAPCHANGE_01 = s.cap_events.indices().forall(i => {
-    val e = s.cap_events[i]
-    and {
-      (e.supported_before != e.supported_after) implies
-        (e.replacement_published and e.supported_after.subseteq(e.replacement_advertised))
+  // L259-L263: a slot is one logical device; a secondary-slot candidate of
+  // that slot's own ciphersuite joins its primary slot's device when the
+  // primary slot holds a valid 0x0001 candidate.
+  def pPaired(i: int, c: Commit): bool =
+    K(i).slot_suite != 1 and K(i).suite == K(i).slot_suite and
+    c.fetched.exists(p => K(p).slot == K(i).slot and K(p).slot_suite == 1 and
+      K(p).suite == 1 and pSlotCurrent(p, c) and pSound(p, c))
+  def pSameDevice(i: int, j: int, c: Commit): bool =
+    K(i).slot == K(j).slot and or {
+      K(i).slot_suite == K(j).slot_suite,
+      K(i).slot_suite == 1 and pPaired(j, c),
+      K(j).slot_suite == 1 and pPaired(i, c),
+      pPaired(i, c) and pPaired(j, c)
     }
-  })
-  val NV_P_KP_CAPCHANGE_01 = s.cap_events.indices().exists(i =>
-    s.cap_events[i].supported_before != s.cap_events[i].supported_after and
-      s.cap_events[i].replacement_published)
 
-  // P-KP-CAPRETAIN-01 (L67-L69): the replacement keeps every still-supported id.
-  val P_KP_CAPRETAIN_01 = s.cap_events.indices().forall(i => {
-    val e = s.cap_events[i]
-    e.replacement_published implies
-      e.supported_before.intersect(e.supported_after).subseteq(e.replacement_advertised)
-  })
-  val NV_P_KP_CAPRETAIN_01 = s.cap_events.indices().exists(i =>
-    s.cap_events[i].replacement_published and
-      s.cap_events[i].supported_before.intersect(s.cap_events[i].supported_after).size() > 0)
+  def honestPubs: Set[int] = s.kps.keys().filter(i => K(i).pub_by != 0)
 
-  // P-KP-LASTRESORT-01 (L74): a non-last-resort KeyPackage has no last-resort entry.
-  val P_KP_LASTRESORT_01 = s.publish_events.indices().forall(i => {
-    val p = s.publish_events[i].publication
-    s.publish_events[i].accepted implies kpPubLastResort(p)
+  // P-KP-SLOTS-01 (L123, L129-L131): a device keeps one primary slot for its
+  // lifetime and never publishes a KeyPackage of one ciphersuite into a slot
+  // of another (so 0x0001 only ever goes into the primary slot).
+  val P_KP_SLOTS_01 = s.kps.keys().forall(i => K(i).pub_by != 0 implies and {
+    K(i).suite == K(i).slot_suite,
+    s.kps.keys().forall(j => K(j).pub_by == K(i).pub_by implies K(j).slot == K(i).slot)
   })
-  val NV_P_KP_LASTRESORT_01 = s.publish_events.indices().exists(i =>
-    s.publish_events[i].accepted and s.publish_events[i].publication.last_resort and
-      s.publish_events[i].publication.outer_last_resort_entry)
+  // Two publications of one device on either side of a restart.
+  val NV_P_KP_SLOTS_01 = honestPubs.exists(i => honestPubs.exists(j =>
+    K(i).pub_by == K(j).pub_by and K(i).boot != K(j).boot))
+  // A device publishing into both its primary and a secondary slot.
+  val NV_P_KP_SLOTS_01_SECONDARY = honestPubs.exists(i => honestPubs.exists(j =>
+    K(i).pub_by == K(j).pub_by and K(i).slot_suite == 1 and K(j).slot_suite == 32))
 
-  // P-KP-MULTIDEVICE-01 (L89): an account may be signed in on several devices and
-  // accepted sign-ins keep prior devices and make the new device visible.
-  val P_KP_MULTIDEVICE_01 = s.device_events.indices().forall(i => {
-    val e = s.device_events[i]
-    e.accepted implies (e.prior_devices.subseteq(s.account_devices.get(e.account)) and
-      s.account_devices.get(e.account).contains(e.device))
-  })
-  val NV_P_KP_MULTIDEVICE_01 = s.device_events.indices().exists(i =>
-    s.device_events[i].accepted and s.device_events[i].prior_devices.size() > 0 and
-      not(s.device_events[i].prior_devices.contains(s.device_events[i].device)))
-
-  // P-KP-SLOTS-01 (L129-L131): primary uses 0x0001, secondary slot matches its
-  // derived suite, 0x0001 is never in a secondary slot, no random extra slot.
-  val P_KP_SLOTS_01 = s.publish_events.indices().forall(i => {
-    val p = s.publish_events[i].publication
-    s.publish_events[i].accepted implies kpPubSlotRules(p)
-  })
-  val NV_P_KP_SLOTS_01 = s.publish_events.indices().exists(i =>
-    s.publish_events[i].accepted and s.publish_events[i].publication.slot_kind == "secondary")
-
-  // P-KP-SLOT-OWNER-01 (L132-L133): a device only publishes/replaces/deletes its
-  // own slot unless a feature explicitly allows a foreign slot.
+  // P-KP-SLOT-OWNER-01 (L132-L133, L186-L187, L217-L218): a device publishes
+  // into and deletes only slots it created.
   val P_KP_SLOT_OWNER_01 = and {
-    s.slot_events.indices().forall(i => {
-      val e = s.slot_events[i]
-      e.accepted implies kpDeviceOwns(e.device, e.slot_owner, e.feature_allows_foreign)
-    }),
-    s.publish_events.indices().forall(i => {
-      val p = s.publish_events[i].publication
-      s.publish_events[i].accepted implies kpDeviceOwns(p.device, p.slot_owner, p.feature_allows_foreign)
+    honestPubs.forall(i => s.slot_creator.get(K(i).slot) == K(i).pub_by),
+    s.dels.forall(dl => dl.issuer != 0 implies s.slot_creator.get(dl.slot) == dl.issuer)
+  }
+  // A device signed out and deleted its slots while a sibling had a publication.
+  val NV_P_KP_SLOT_OWNER_01 = s.dels.exists(dl => and {
+    dl.issuer != 0,
+    not(s.signed_in.get(dl.issuer)),
+    honestPubs.exists(i => K(i).pub_by != dl.issuer and K(i).pub_time <= dl.time)
+  })
+
+  // P-KP-LIFETIME-01 (L296-L298, L145-L146): a selected candidate is current
+  // at selection time and its range is at most 7,261,200 s; a candidate is not
+  // rejected when its range is within that limit and nothing else is wrong.
+  val P_KP_LIFETIME_01 = s.commits.forall(c => and {
+    c.selected.forall(i => pCurrentAt(i, c.time) and pSpan(i) <= 7261200),
+    c.rejected.forall(i => not(pSound(i, c)))
+  })
+  // A range longer than the 2,595,600 s publishing target was accepted.
+  val NV_P_KP_LIFETIME_01 = s.commits.exists(c => c.selected.exists(i => pSpan(i) > 2595600))
+  // One second over the limit, nothing else wrong, rejected.
+  val NV_P_KP_LIFETIME_01_TOOLONG = s.commits.exists(c => c.rejected.exists(i => and {
+    K(i).proof_ok, K(i).author_ok, pCurrentAt(i, c.time), not(pCovered(i, c.dels)),
+    pSpan(i) == 7261201
+  }))
+  // Selected exactly at not_after, after that much time really passed.
+  val NV_P_KP_LIFETIME_01_EDGE = s.commits.exists(c => c.selected.exists(i =>
+    c.time == K(i).na and K(i).pub_by != 0))
+  // One second after not_after, nothing else wrong, rejected.
+  val NV_P_KP_LIFETIME_01_EXPIRED = s.commits.exists(c => c.rejected.exists(i => and {
+    K(i).proof_ok, K(i).author_ok, not(pCovered(i, c.dels)), pSpan(i) <= 7261200,
+    c.time == K(i).na + 1
+  }))
+
+  // P-KP-INITKEY-NONLR-01 (L304-L305): after a Welcome consumed a
+  // non-last-resort KeyPackage no device holds its init_key, so no second
+  // Welcome to it (second inviter, replay, republication) can be processed.
+  val P_KP_INITKEY_NONLR_01 = and {
+    s.consumed.forall(x => not(K(x).lr) implies Devices.forall(d => not(s.held_keys.get(d).contains(x)))),
+    s.joins.forall(a => s.joins.forall(b =>
+      (a.key == b.key and not(K(a.key).lr)) implies a == b))
+  }
+  // After the KeyPackage was consumed, another intact Welcome built from it
+  // (a replay, or a second inviter's) reached the device, which no longer
+  // held the key.
+  val NV_P_KP_INITKEY_NONLR_01 = s.attempts.exists(a => and {
+    not(K(a.key).lr), s.consumed.contains(a.key), not(a.garbled), a.signed_in, not(a.had_key)
+  })
+
+  // The deletion bound of L306-L310 for key x has been reached.
+  def pBoundReached(x: int): bool =
+    s.now >= K(x).na or (s.repl_time.get(x) >= 0 and s.now >= s.repl_time.get(x) + 86400)
+
+  // P-KP-INITKEY-LR-01 (L305-L310): a running device holds the init_key of a
+  // consumed last-resort KeyPackage only before the earlier of its not_after
+  // and 24 h after the confirmed replacement.
+  val P_KP_INITKEY_LR_01 = Devices.forall(d => s.up.get(d) implies
+    s.held_keys.get(d).forall(x => (s.consumed.contains(x) and K(x).lr) implies not(pBoundReached(x))))
+  // A consumed last-resort key whose bound has been reached on a running device.
+  val NV_P_KP_INITKEY_LR_01 = s.consumed.exists(x =>
+    K(x).lr and s.up.get(K(x).dev) and pBoundReached(x))
+  // A consumed last-resort key still held one second before not_after.
+  val NV_P_KP_INITKEY_LR_01_HELD = Devices.exists(d => s.up.get(d) and
+    s.held_keys.get(d).exists(x => s.consumed.contains(x) and K(x).lr and s.now == K(x).na - 1))
+  // P-KP-BOUNDS-01 (L323-L324): a local retention preference longer than the
+  // grace period does not keep the key past either bound.
+  val P_KP_BOUNDS_01 = Devices.forall(d => (s.up.get(d) and s.retain.get(d) > 86400) implies
+    s.held_keys.get(d).forall(x => (s.consumed.contains(x) and K(x).lr) implies and {
+      s.now < K(x).na,
+      s.repl_time.get(x) >= 0 implies s.now < s.repl_time.get(x) + 86400
+    }))
+  // Grace ended before not_after on a device that prefers to keep keys longer.
+  val NV_P_KP_BOUNDS_01 = s.consumed.exists(x => and {
+    K(x).lr, s.up.get(K(x).dev), s.retain.get(K(x).dev) > 86400,
+    s.repl_time.get(x) >= 0, s.now >= s.repl_time.get(x) + 86400, s.now < K(x).na
+  })
+
+  // P-KP-SIGNEDOUT-KEY-01 (L227-L228): a signed-out device no longer accepts
+  // Welcomes, whether or not it deleted its key material at once.
+  val P_KP_SIGNEDOUT_KEY_01 = s.joins.forall(j => j.signed_in)
+  // An intact Welcome reached a signed-out device that still held the key.
+  val NV_P_KP_SIGNEDOUT_KEY_01 = s.attempts.exists(a =>
+    not(a.signed_in) and a.had_key and not(a.garbled))
+
+  // P-KP-WELCOME-FAIL-01 (L335-L336): failed Welcome processing neither
+  // deletes the KeyPackage's key nor rotates the slot's publication.
+  val P_KP_WELCOME_FAIL_01 = s.attempts.forall(a =>
+    a.had_key implies (a.has_key and a.cur_after == a.cur_before))
+  // A Welcome failed while the key was held.
+  val NV_P_KP_WELCOME_FAIL_01 = s.attempts.exists(a => a.had_key and a.garbled)
+  // ... and a retry with the same KeyPackage then succeeded.
+  val NV_P_KP_WELCOME_FAIL_01_RETRY = s.attempts.exists(a => a.had_key and a.garbled and
+    s.joins.exists(j => j.key == a.key and j.dev == a.dev))
+
+  // P-KP-SELECT-DEVICE-01 (L233-L235): at most one KeyPackage per logical
+  // device in one Commit.
+  val P_KP_SELECT_DEVICE_01 = s.commits.forall(c =>
+    c.selected.forall(i => c.selected.forall(j => (i != j) implies not(pSameDevice(i, j, c)))))
+  // A relay also served an older publication of the selected slot that is
+  // itself valid, compatible and fresh.
+  val NV_P_KP_SELECT_DEVICE_01 = s.commits.exists(c => c.selected.exists(i =>
+    c.fetched.exists(j => and {
+      j != i, K(j).slot == K(i).slot, K(j).slot_suite == K(i).slot_suite,
+      pSound(j, c), pFits(j, c), pFresh(j, c.time)
+    })))
+  // Primary and secondary slot of one device were both served and only the
+  // group's ciphersuite was taken.
+  val NV_P_KP_SELECT_DEVICE_01_SUITES = s.commits.exists(c => c.selected.exists(i =>
+    c.fetched.exists(j => j != i and pSameDevice(i, j, c) and
+      K(j).slot_suite != K(i).slot_suite and pSound(j, c))))
+
+  // P-KP-SELECT-VALIDATE-01 (L237-L239, transports/nostr.md L790-L791): no
+  // malformed candidate and no candidate covered by a deletion request the
+  // inviter holds is selected.
+  val P_KP_SELECT_VALIDATE_01 = s.commits.forall(c =>
+    c.selected.forall(i => K(i).proof_ok and not(pCovered(i, c.dels))))
+  def pOtherwiseFine(i: int, c: Commit): bool = and {
+    K(i).author_ok, pCurrentAt(i, c.time), pSpan(i) <= 7261200, pFits(i, c), pSlotCurrent(i, c)
+  }
+  // A candidate covered by a deletion of its own slot, nothing else wrong.
+  val NV_P_KP_SELECT_VALIDATE_01 = s.commits.exists(c => c.fetched.exists(i =>
+    K(i).proof_ok and pOtherwiseFine(i, c) and pCoveredDirect(i, c.dels)))
+  // A secondary-slot candidate covered only by a deletion of its primary slot.
+  val NV_P_KP_SELECT_VALIDATE_01_SECONDARY = s.commits.exists(c => c.fetched.exists(i =>
+    K(i).proof_ok and pOtherwiseFine(i, c) and
+    pCoveredViaPrimary(i, c.dels) and not(pCoveredDirect(i, c.dels))))
+  // A malformed candidate, nothing else wrong.
+  val NV_P_KP_SELECT_VALIDATE_01_MALFORMED = s.commits.exists(c => c.fetched.exists(i =>
+    not(K(i).proof_ok) and pOtherwiseFine(i, c) and not(pCovered(i, c.dels))))
+
+  // P-KP-ADD-RECEIVER-01 (L242-L243): a member applies an Add only when the
+  // account-identity proof checks pass, also for a KeyPackage it would not
+  // have selected itself.
+  val P_KP_ADD_RECEIVER_01 = Groups.forall(g => s.member_leaves.get(g).forall(i => K(i).proof_ok))
+  // An Add with a failing proof was delivered.
+  val NV_P_KP_ADD_RECEIVER_01 = s.member_seen.exists(a => not(K(a.kp).proof_ok))
+  // An Add of a stale or deleted KeyPackage with a passing proof was applied.
+  val NV_P_KP_ADD_RECEIVER_01_EXCLUDED = s.member_seen.exists(a => and {
+    s.member_leaves.get(a.g).contains(a.kp),
+    not(pFresh(a.kp, a.time)) or pCovered(a.kp, s.dels)
+  })
+
+  // P-KP-COMPAT-01 (L245-L249): every leaf added to a group has the group's
+  // ciphersuite and advertises what the group requires; at founding that is
+  // the set the creator requires.
+  val P_KP_COMPAT_01 = Groups.forall(g => s.groups.get(g).founded implies
+    s.groups.get(g).leaves.forall(i =>
+      K(i).suite == s.groups.get(g).suite and (s.groups.get(g).req implies K(i).adv)))
+  // The account's only candidate was fresh, valid and incompatible.
+  val NV_P_KP_COMPAT_01 = s.commits.exists(c => c.fetched.exists(i => and {
+    c.fetched == Set(i), pSound(i, c), pFresh(i, c.time), not(pFits(i, c)), c.selected == Set()
+  }))
+  // A founding Commit with a creator requirement added a leaf.
+  val NV_P_KP_COMPAT_01_FOUNDING = s.commits.exists(c =>
+    c.founding and c.req and c.selected != Set())
+
+  // P-KP-VALIDITY-01 (L293-L294): freshness does not override validity, proof
+  // validity, compatibility or the transport author binding.
+  val P_KP_VALIDITY_01 = s.commits.forall(c => c.selected.forall(i => and {
+    K(i).author_ok, K(i).proof_ok, pFits(i, c)
+  }))
+  // A candidate failing only the author binding was fresher than all selected.
+  val NV_P_KP_VALIDITY_01 = s.commits.exists(c => c.selected != Set() and
+    c.fetched.exists(j => and {
+      not(K(j).author_ok), K(j).proof_ok, pCurrentAt(j, c.time), pSpan(j) <= 7261200,
+      pFits(j, c), not(pCovered(j, c.dels)), pSlotCurrent(j, c), pFresh(j, c.time),
+      c.selected.forall(i => K(j).pub_time > K(i).pub_time)
+    }))
+
+  // P-KP-SELECT-LIMIT-01 (L279-L280, limit scaled from 20 to SelectLimit): at
+  // most SelectLimit KeyPackages per account per Commit, and when the limit is
+  // reached no unselected fresh candidate outranks a selected one.
+  val P_KP_SELECT_LIMIT_01 = s.commits.forall(c => and {
+    c.selected.size() <= SelectLimit,
+    c.selected.size() == SelectLimit implies
+      c.selected.forall(i => c.fetched.forall(u => and {
+        not(c.selected.contains(u)), pEligible(u, c), pFresh(u, c.time)
+      } implies not(pOutranks(u, i))))
+  })
+  // More fresh logical devices than the limit.
+  val NV_P_KP_SELECT_LIMIT_01 = s.commits.exists(c => and {
+    c.selected.size() == SelectLimit,
+    c.fetched.exists(u => and {
+      not(c.selected.contains(u)), pEligible(u, c), pFresh(u, c.time)
     })
-  }
-  val NV_P_KP_SLOT_OWNER_01 = and {
-    s.slot_events.indices().exists(i => s.slot_events[i].accepted),
-    s.publish_events.indices().exists(i =>
-      s.publish_events[i].accepted and
-        s.publish_events[i].publication.slot_owner != s.publish_events[i].publication.device and
-        s.publish_events[i].publication.feature_allows_foreign)
-  }
-
-  // P-KP-LIFETIME-01 (L145-L146, L296-L298): Lifetime present, current at
-  // validation time and range at most 7,261,200; a longer range than the
-  // 2,595,600 publishing target is not rejected.
-  val P_KP_LIFETIME_01 = and {
-    s.publish_events.indices().forall(i => {
-      val p = s.publish_events[i].publication
-      s.publish_events[i].accepted implies kpPubLifetime(p)
-    }),
-    s.add_events.indices().forall(i => {
-      val e = s.add_events[i]
-      e.accepted implies kpCandLifetime(e.candidate, e.selection_time)
-    }),
-    s.selection_events.indices().forall(i => {
-      val e = s.selection_events[i]
-      e.scenario.candidates.keys().forall(id =>
-        e.selected.contains(id) implies
-          kpCandLifetime(e.scenario.candidates.get(id), e.scenario.selection_time))
-    })
-  }
-  val NV_P_KP_LIFETIME_01 = s.publish_events.indices().exists(i => {
-    val p = s.publish_events[i].publication
-    s.publish_events[i].accepted and
-      p.not_after - p.not_before > 2595600 and p.not_after - p.not_before <= kpMaxLifetime
   })
 
-  // P-KP-REFRESH-01 (L148-L150): every active slot publishes on each refresh
-  // trigger into that slot's ciphersuite.
-  val P_KP_REFRESH_01 = s.refresh_events.indices().forall(i => {
-    val e = s.refresh_events[i]
-    and {
-      (e.slot_active and kpRefreshTriggers.contains(e.trigger)) implies e.published,
-      e.published implies e.slot_active,
-      e.published implies kpRefreshTriggers.contains(e.trigger),
-      e.published implies e.kp_suite == e.slot_suite
-    }
-  })
-  val NV_P_KP_REFRESH_01 = s.refresh_events.indices().exists(i =>
-    s.refresh_events[i].published and s.refresh_events[i].trigger == "weekly")
-
-  // P-KP-SUPERSEDED-01 (L160-L162, L318-L319): an unconsumed superseded
-  // KeyPackage keeps init_key until min(confirmed+86400, not_after).
-  val P_KP_SUPERSEDED_01 = s.superseded_events.indices().forall(i => {
-    val e = s.superseded_events[i]
-    val expectedWindow =
-      if (e.input.confirmed_at + kpGrace < e.input.not_after)
-        e.input.confirmed_at + kpGrace
-      else e.input.not_after
-    and {
-      e.keep_window == expectedWindow,
-      e.retained == (not(e.input.consumed) and e.input.now < expectedWindow)
-    }
-  })
-  val NV_P_KP_SUPERSEDED_01 = s.superseded_events.indices().exists(i =>
-    s.superseded_events[i].retained)
-
-  // P-KP-INITKEY-NONLR-01 (L163-L164, L304-L305): a consumed non-last-resort
-  // KeyPackage deletes its init_key after successful Welcome processing.
-  val P_KP_INITKEY_NONLR_01 = s.welcome_events.indices().forall(i => {
-    val e = s.welcome_events[i]
-    (e.input.welcome_success and not(e.input.last_resort)) implies not(e.init_key_after)
-  })
-  val NV_P_KP_INITKEY_NONLR_01 = s.welcome_events.indices().exists(i => {
-    val w = s.welcome_events[i].input
-    w.welcome_success and not(w.last_resort) and w.init_key_before
-  })
-
-  // P-KP-INITKEY-LR-01 (L305-L306): a last-resort KeyPackage may keep init_key
-  // after a successful Welcome only until min(confirmed+86400, not_after).
-  val P_KP_INITKEY_LR_01 = s.welcome_events.indices().forall(i => {
-    val e = s.welcome_events[i]
-    val w = e.input
-    val deadline = if (w.replacement_confirmed_at + kpGrace < w.not_after) (w.replacement_confirmed_at + kpGrace) else w.not_after
-    and {
-      (w.welcome_success and w.last_resort) implies
-        (e.init_key_after == (w.init_key_before and w.now < deadline))
-    }
-  })
-  val NV_P_KP_INITKEY_LR_01 = s.welcome_events.indices().exists(i => {
-    val e = s.welcome_events[i]
-    val w = e.input
-    w.welcome_success and w.last_resort and w.init_key_before and e.init_key_after
-  })
-
-  // P-KP-BOUNDS-01 (L323-L324): local retention policy never extends the
-  // replacement grace or Lifetime.not_after bound.
-  val P_KP_BOUNDS_01 = s.retention_events.indices().forall(i => {
-    val e = s.retention_events[i]
-    val expectedBound =
-      if (e.input.grace_end < e.input.not_after) e.input.grace_end else e.input.not_after
-    and {
-      e.bound == expectedBound,
-      e.effective_deadline == expectedBound,
-      e.effective_deadline <= e.input.grace_end,
-      e.effective_deadline <= e.input.not_after
-    }
-  })
-  val NV_P_KP_BOUNDS_01 = s.retention_events.indices().exists(i =>
-    s.retention_events[i].input.policy_extends and
-      s.retention_events[i].effective_deadline <= s.retention_events[i].input.grace_end and
-      s.retention_events[i].effective_deadline <= s.retention_events[i].input.not_after)
-
-  // P-KP-SIGNEDOUT-KEY-01 (L227-L228, L163-L164): a signed-out device stops
-  // accepting Welcomes and may delete private key material at once.
-  val P_KP_SIGNEDOUT_KEY_01 = s.signout_key_events.indices().forall(i => {
-    val e = s.signout_key_events[i]
-    val x = e.input
-    and {
-      e.signed_out implies not(e.accepts_welcomes_after),
-      e.signed_out implies e.early_deletion_allowed,
-      x.choose_delete implies (e.deleted_at_once and not(e.present_after)),
-      not(x.choose_delete) implies (not(e.deleted_at_once) and e.present_after == x.present_before)
-    }
-  })
-  val NV_P_KP_SIGNEDOUT_KEY_01 = s.signout_key_events.indices().exists(i =>
-    s.signout_key_events[i].signed_out and
-      not(s.signout_key_events[i].accepts_welcomes_after) and
-      s.signout_key_events[i].early_deletion_allowed and s.signout_key_events[i].deleted_at_once)
-
-  // P-KP-EARLY-DELETE-01 (L323): earlier deletion is permitted only after the
-  // client stops accepting the KeyPackage.
-  val P_KP_EARLY_DELETE_01 = s.early_events.indices().forall(i => {
-    val e = s.early_events[i]
-    and {
-      e.permitted == not(e.input.still_accepting),
-      e.deleted implies (e.permitted and e.input.deletion_requested),
-      e.input.still_accepting and e.input.deletion_requested implies not(e.deleted)
-    }
-  })
-  val NV_P_KP_EARLY_DELETE_01 = s.early_events.indices().exists(i =>
-    s.early_events[i].permitted and s.early_events[i].deleted)
-
-  // P-KP-WELCOME-FAIL-01 (L335): failed Welcome processing neither rotates nor
-  // deletes the consumed KeyPackage; existing material remains available.
-  val P_KP_WELCOME_FAIL_01 = s.welcome_events.indices().forall(i => {
-    val e = s.welcome_events[i]
-    not(e.input.welcome_success) implies and {
-      e.init_key_after == e.input.init_key_before,
-      not(e.rotated),
-      not(e.replacement_published)
-    }
-  })
-  val NV_P_KP_WELCOME_FAIL_01 = s.welcome_events.indices().exists(i =>
-    not(s.welcome_events[i].input.welcome_success) and
-      s.welcome_events[i].input.init_key_before and
-      s.welcome_events[i].init_key_after)
-
-  // P-KP-WELCOME-REPLACE-01 (L301-L302): successful Welcome processing publishes
-  // a fresh replacement into the slot.
-  val P_KP_WELCOME_REPLACE_01 = s.welcome_events.indices().forall(i => {
-    val e = s.welcome_events[i]
-    e.input.welcome_success implies e.replacement_published
-  })
-  val NV_P_KP_WELCOME_REPLACE_01 = s.welcome_events.indices().exists(i =>
-    s.welcome_events[i].input.welcome_success and s.welcome_events[i].replacement_published)
-
-  // P-KP-MONITOR-01 (L174-L177): monitoring a foreign publication republishes a
-  // new KeyPackage of the slot's suite later than every observed publication.
-  val P_KP_MONITOR_01 = s.monitor_events.indices().forall(i => {
-    val e = s.monitor_events[i]
-    val x = e.input
-    and {
-      e.published == x.serves_other,
-      e.published implies e.new_time > x.max_other_time,
-      not(e.published) implies e.new_time == x.max_other_time,
-      e.kp_suite == x.slot_suite
-    }
-  })
-  val NV_P_KP_MONITOR_01 = s.monitor_events.indices().exists(i =>
-    s.monitor_events[i].published and s.monitor_events[i].kp_suite == kpPq and
-      s.monitor_events[i].new_time > s.monitor_events[i].input.max_other_time)
-
-  // P-KP-DELETE-AHEAD-01 (L183-L186): delete-ahead is only for the device's own
-  // slot and republishes later than every other publication found there.
-  val P_KP_DELETE_AHEAD_01 = s.delete_ahead_events.indices().forall(i => {
-    val e = s.delete_ahead_events[i]
-    val x = e.input
-    and {
-      e.delete_requested implies x.own_slot,
-      e.published implies x.own_slot,
-      e.published implies e.new_time > x.max_other_time,
-      not(x.own_slot) implies not(e.published)
-    }
-  })
-  val NV_P_KP_DELETE_AHEAD_01 = s.delete_ahead_events.indices().exists(i =>
-    s.delete_ahead_events[i].published and s.delete_ahead_events[i].input.own_slot and
-      s.delete_ahead_events[i].new_time > s.delete_ahead_events[i].input.max_other_time)
-
-  // P-KP-EMPTY-SLOT-01 (L192-L195): an unbounded read of an emptied accepted slot
-  // publishes a new KeyPackage, not the latest one again.
-  val P_KP_EMPTY_SLOT_01 = s.empty_slot_events.indices().forall(i => {
-    val e = s.empty_slot_events[i]
-    and {
-      e.published == e.input.read_empty,
-      e.published implies not(e.is_latest_again),
-      not(e.published) implies not(e.is_latest_again),
-      e.published implies e.kp_suite == e.input.slot_suite
-    }
-  })
-  val NV_P_KP_EMPTY_SLOT_01 = s.empty_slot_events.indices().exists(i =>
-    s.empty_slot_events[i].published and not(s.empty_slot_events[i].is_latest_again))
-
-  // P-KP-REPUBLISH-SECONDARY-01 (L195-L198): republishing the primary after a
-  // whole-slot deletion republishes every active secondary slot later than it.
-  val P_KP_REPUBLISH_SECONDARY_01 = s.primary_republish_events.indices().forall(i => {
-    val e = s.primary_republish_events[i]
-    val x = e.input
-    and {
-      (x.primary_republished and x.whole_slot_deleted) implies
-        (e.after.keys() == x.before.keys() and
-          x.before.keys().forall(id => e.after.get(id) > x.delete_time))
-    }
-  })
-  val NV_P_KP_REPUBLISH_SECONDARY_01 = s.primary_republish_events.indices().exists(i => {
-    val e = s.primary_republish_events[i]
-    e.input.whole_slot_deleted and e.input.primary_republished and
-      e.after.keys().size() > 1 and
-      e.after.keys().forall(id => e.after.get(id) > e.input.delete_time)
-  })
-
-  // P-KP-SIGNOUT-SLOTS-01 (L216-L217): signing out deletes every own active slot
-  // via the transport deletion mechanism and no foreign slot.
-  val P_KP_SIGNOUT_SLOTS_01 = s.signout_slot_events.indices().forall(i => {
-    val e = s.signout_slot_events[i]
-    and {
-      e.deleted_slots == e.input.own_slots,
-      e.deleted_slots.intersect(e.input.foreign_slots).size() == 0,
-      e.deletion_method == "transport_delete"
-    }
-  })
-  val NV_P_KP_SIGNOUT_SLOTS_01 = s.signout_slot_events.indices().exists(i =>
-    s.signout_slot_events[i].input.own_slots.size() > 0 and
-      s.signout_slot_events[i].input.foreign_slots.size() > 0 and
-      s.signout_slot_events[i].deleted_slots == s.signout_slot_events[i].input.own_slots)
-
-  // P-KP-STOP-SUITE-01 (L218-L220): intentionally stopping a non-primary suite
-  // deletes its derived slot, omits it from primary capabilities, and updates the
-  // device-group leaf when in one.
-  val P_KP_STOP_SUITE_01 = s.stop_suite_events.indices().forall(i => {
-    val e = s.stop_suite_events[i]
-    val x = e.input
-    val shouldStop = x.remaining_signed_in and x.stopped_suite != kpClassical
-    and {
-      e.secondary_deleted == shouldStop,
-      e.primary_caps_omit == shouldStop,
-      e.leaf_updated == (shouldStop and x.in_device_group)
-    }
-  })
-  val NV_P_KP_STOP_SUITE_01 = s.stop_suite_events.indices().exists(i =>
-    s.stop_suite_events[i].secondary_deleted and
-      s.stop_suite_events[i].primary_caps_omit and s.stop_suite_events[i].leaf_updated)
-
-  // P-KP-SELECT-DEVICE-01 (L233-L235): at most one selected KeyPackage per
-  // logical device in one Commit.
-  val P_KP_SELECT_DEVICE_01 = s.selection_events.indices().forall(i => {
-    val e = s.selection_events[i]
-    e.selected.subseteq(e.scenario.candidates.keys()) and
-      e.selected.forall(a => e.selected.forall(b =>
-        e.scenario.candidates.get(a).logical_device == e.scenario.candidates.get(b).logical_device
-          implies a == b))
-  })
-  val NV_P_KP_SELECT_DEVICE_01 = s.selection_events.indices().exists(i => {
-    val e = s.selection_events[i]
-    e.selected.size() > 0 and
-      e.scenario.candidates.keys().exists(a =>
-        e.scenario.candidates.keys().exists(b =>
-          a != b and
-            e.scenario.candidates.get(a).logical_device ==
-              e.scenario.candidates.get(b).logical_device))
-  })
-
-  // P-KP-SELECT-VALIDATE-01 (L237-L239): malformed and deletion-covered
-  // candidates are rejected before selection.
-  val P_KP_SELECT_VALIDATE_01 = s.selection_events.indices().forall(i => {
-    val e = s.selection_events[i]
-    val sc = e.scenario
-    e.selected.subseteq(sc.candidates.keys()) and
-      e.selected.forall(id => {
-        val c = sc.candidates.get(id)
-        and {
-          not(c.malformed),
-          not(c.transport_deleted),
-          not(c.slot_primary_deleted)
-        }
-      })
-  })
-  val NV_P_KP_SELECT_VALIDATE_01 = s.selection_events.indices().exists(i => {
-    val e = s.selection_events[i]
-    e.selected.size() > 0 and
-      e.scenario.candidates.keys().exists(id => e.scenario.candidates.get(id).malformed)
-  })
-
-  // P-KP-ADD-RECEIVER-01 (L242-L243): a receiver applies the same candidate
-  // checks on an authenticated Add even when it would exclude that KeyPackage.
-  val P_KP_ADD_RECEIVER_01 = s.add_events.indices().forall(i => {
-    val e = s.add_events[i]
-    e.accepted == kpCandFiltered(e.candidate, e.required, e.suite, e.selection_time)
-  })
-  val NV_P_KP_ADD_RECEIVER_01 = s.add_events.indices().exists(i =>
-    s.add_events[i].accepted and s.add_events[i].would_exclude)
-
-  // P-KP-REQ-01 (L247-L248, L249-L251): founding uses the creator requirement
-  // set and requirements come from the group, not from candidates found.
-  val P_KP_REQ_01 = s.selection_events.indices().forall(i => {
-    val e = s.selection_events[i]
-    val sc = e.scenario
-    e.effective_required == (if (sc.founding) sc.creator_required else sc.group_required)
-  })
-  val NV_P_KP_REQ_01 = s.selection_events.indices().exists(i =>
-    s.selection_events[i].scenario.founding and
-      s.selection_events[i].effective_required.size() > 0)
-
-  // P-KP-COMPAT-01 (L248-L249): an incompatible candidate is never selected.
-  val P_KP_COMPAT_01 = s.selection_events.indices().forall(i => {
-    val e = s.selection_events[i]
-    val sc = e.scenario
-    e.selected.subseteq(sc.candidates.keys()) and
-      e.selected.forall(id =>
-        kpCandCompat(sc.candidates.get(id), e.effective_required, sc.group_suite))
-  })
-  val NV_P_KP_COMPAT_01 = s.selection_events.indices().exists(i => {
-    val e = s.selection_events[i]
-    val sc = e.scenario
-    e.selected.size() > 0 and
-      sc.candidates.keys().exists(id =>
-        not(kpCandCompat(sc.candidates.get(id), e.effective_required, sc.group_suite)))
-  })
-
-  // P-KP-VALIDITY-01 (L293-L294): freshness creates no group state and never
-  // overrides decoded validity, credential/proof validity, compatibility or
-  // transport author binding.
-  val P_KP_VALIDITY_01 = s.selection_events.indices().forall(i => {
-    val e = s.selection_events[i]
-    val sc = e.scenario
-    and {
-      e.group_state_after == e.group_state_before,
-      e.selected.subseteq(sc.candidates.keys()),
-      e.selected.forall(id => {
-        val c = sc.candidates.get(id)
-        kpCandCore(c, sc.selection_time) and
-          kpCandCompat(c, e.effective_required, sc.group_suite)
-      })
-    }
-  })
-  val NV_P_KP_VALIDITY_01 = s.selection_events.indices().exists(i => {
-    val e = s.selection_events[i]
-    e.selected.size() > 0 and
-      e.selected.exists(id => kpFresh(e.scenario.candidates.get(id), e.scenario.selection_time)) and
-      e.group_state_after == e.group_state_before
-  })
-
-  // P-KP-SELECT-ALL-01 (L278-L279): every valid, fresh per-device candidate is
-  // selected (up to the 20-device limit checked separately).
-  val P_KP_SELECT_ALL_01 = s.selection_events.indices().forall(i => {
-    val e = s.selection_events[i]
-    val sc = e.scenario
-    val fresh = kpFreshIds(sc)
-    fresh.size() > 0 implies
-      (if (fresh.size() <= kpMaxSelected) e.selected == fresh
-       else e.selected.subseteq(fresh))
-  })
-  val NV_P_KP_SELECT_ALL_01 = s.selection_events.indices().exists(i =>
-    s.selection_events[i].selected.size() >= 2)
-
-  // P-KP-SELECT-LIMIT-01 (L279-L280): at most 20 logical devices per account per
-  // Commit; more than 20 fresh candidates selects the 20 highest-ranked.
-  val P_KP_SELECT_LIMIT_01 = s.selection_events.indices().forall(i => {
-    val e = s.selection_events[i]
-    val sc = e.scenario
-    val fresh = kpFreshIds(sc)
-    and {
-      e.selected.size() <= kpMaxSelected,
-      fresh.size() > kpMaxSelected implies
-        e.selected == kpTopN(fresh, sc.candidates, kpMaxSelected)
-    }
-  })
-  val NV_P_KP_SELECT_LIMIT_01 = s.selection_events.indices().exists(i => {
-    val e = s.selection_events[i]
-    kpFreshIds(e.scenario).size() > kpMaxSelected and e.selected.size() == kpMaxSelected
-  })
-
-  // P-KP-SELECT-FALLBACK-01 (L281-L282): with no fresh candidate, at most the
-  // single highest-ranked valid candidate is selected.
-  val P_KP_SELECT_FALLBACK_01 = s.selection_events.indices().forall(i => {
-    val e = s.selection_events[i]
-    val sc = e.scenario
-    val fresh = kpFreshIds(sc)
-    val perDev = kpPerDeviceBestIds(sc)
-    and {
-      fresh.size() == 0 and perDev.size() > 0 implies
-        (e.selected.size() <= 1 and
-          (e.selected.size() == 1 implies e.selected == Set(kpHighest(perDev, sc.candidates)))),
-      fresh.size() == 0 and perDev.size() == 0 implies e.selected == Set()
-    }
-  })
-  val NV_P_KP_SELECT_FALLBACK_01 = s.selection_events.indices().exists(i => {
-    val e = s.selection_events[i]
-    kpFreshIds(e.scenario).size() == 0 and kpPerDeviceBestIds(e.scenario).size() > 0 and
-      e.selected.size() == 1
-  })
-
-  // P-KP-REJECT-01 (L338, L346): a published KeyPackage is rejected when decoded
-  // content, lifetime, credential, proof, transport author, encoding, required
-  // capabilities or ref hint fails.
-  val P_KP_REJECT_01 = s.publish_events.indices().forall(i => {
-    val p = s.publish_events[i].publication
-    s.publish_events[i].accepted implies kpPubRejectOk(p)
-  })
-  val NV_P_KP_REJECT_01 = s.publish_events.indices().exists(i =>
-    s.publish_events[i].accepted and
-      s.publish_events[i].publication.encoding_valid and
-      s.publish_events[i].publication.lifetime_present)
+  // P-KP-SELECT-FALLBACK-01 (L253-L255, L281-L282): a candidate published
+  // more than 2,592,000 s before selection is selected only alone, only when
+  // the account has no fresh candidate, and only if it is the highest-ranked.
+  val P_KP_SELECT_FALLBACK_01 = s.commits.forall(c => c.selected.forall(i =>
+    not(pFresh(i, c.time)) implies and {
+      c.selected == Set(i),
+      c.fetched.forall(u => pEligible(u, c) implies
+        (not(pFresh(u, c.time)) and not(pOutranks(u, i))))
+    }))
+  // One second past the window: one of two stale devices selected alone.
+  val NV_P_KP_SELECT_FALLBACK_01 = s.commits.exists(c => c.selected.exists(i => and {
+    c.time == K(i).pub_time + 2592001,
+    c.fetched.exists(u => u != i and pEligible(u, c))
+  }))
+  // Exactly on the window: still fresh, so two devices selected together.
+  val NV_P_KP_SELECT_FALLBACK_01_EDGE = s.commits.exists(c => c.selected.exists(i => and {
+    c.time == K(i).pub_time + 2592000,
+    c.selected.size() > 1
+  }))
 
   // ---- Witnesses ----
-  run PropertyWitness_P_KP_PROOF_01 = init
-    .then(attemptPublish(basePub))
-    .then(attemptPublish(v3Pub))
-    .then(attemptPublish(basePub.with("proof_v2_present", false)))
-    .then(attemptPublish(basePub.with("proof_v2_valid", false)))
-    .then(attemptPublish(basePub.with("proof_v2_binds", false)))
-    .then(attemptPublish(v3Pub.with("proof_v3_present", false)))
-    .expect(P_KP_PROOF_01 and NV_P_KP_PROOF_01 and
-      s.publish_events[0].accepted and s.publish_events[1].accepted and
-      not(s.publish_events[2].accepted) and not(s.publish_events[3].accepted) and
-      not(s.publish_events[4].accepted) and not(s.publish_events[5].accepted))
+  pure val wRetain = Devices.mapBy(d => 86400)
+  pure val wLongRetain = Devices.mapBy(d => 172800)
+  pure val wAll = Devices.mapBy(d => true)
+  pure val wNone = Devices.mapBy(d => false)
+  pure val wNoDels: Set[Deletion] = Set()
 
-  run PropertyWitness_P_KP_ADVERTISE_01 = init
-    .then(attemptPublish(basePub))
-    .then(attemptPublish(v3Pub))
-    .then(attemptPublish(basePub.with("advertised_components", Set())))
-    .then(attemptPublish(v3Pub.with("advertised_components", Set(ProofV2))))
-    .expect(P_KP_ADVERTISE_01 and NV_P_KP_ADVERTISE_01 and
-      s.publish_events[0].accepted and s.publish_events[1].accepted and
-      not(s.publish_events[2].accepted) and not(s.publish_events[3].accepted))
+  run PropertyWitness_P_KP_SLOTS_01 = initWith(wRetain, wAll)
+    .then(publish(1, 1, false, 2595600))
+    .then(crash(1))
+    .then(restart(1))
+    .then(publish(1, 32, false, 2595600))
+    .expect(P_KP_SLOTS_01 and NV_P_KP_SLOTS_01 and NV_P_KP_SLOTS_01_SECONDARY)
 
-  run PropertyWitness_P_KP_CAPCHANGE_01 = init
-    .then(applyCapabilityChange(Set(ProofV2), Set(ProofV2, FeatureDevices)))
-    .then(applyCapabilityChange(Set(ProofV2), Set(ProofV2)))
-    .expect(P_KP_CAPCHANGE_01 and NV_P_KP_CAPCHANGE_01 and
-      s.cap_events[0].replacement_published and
-      s.cap_events[0].supported_after.subseteq(s.cap_events[0].replacement_advertised) and
-      not(s.cap_events[1].replacement_published))
+  run PropertyWitness_P_KP_SLOT_OWNER_01 = initWith(wRetain, wAll)
+    .then(publish(1, 1, false, 2595600))
+    .then(publish(2, 1, false, 2595600))
+    .then(publish(2, 32, false, 2595600))
+    .then(signOut(1, false, true))
+    .expect(P_KP_SLOT_OWNER_01 and NV_P_KP_SLOT_OWNER_01)
 
-  run PropertyWitness_P_KP_CAPRETAIN_01 = init
-    .then(applyCapabilityChange(Set(ProofV2, FeatureDevices), Set(ProofV2, FeatureDevices, ProofV3)))
-    .expect(P_KP_CAPRETAIN_01 and NV_P_KP_CAPRETAIN_01 and
-      s.cap_events[0].replacement_published and
-      s.cap_events[0].supported_before.intersect(s.cap_events[0].supported_after)
-        .subseteq(s.cap_events[0].replacement_advertised))
+  run PropertyWitness_P_KP_LIFETIME_01 = initWith(wRetain, wAll)
+    .then(publish(1, 1, false, 7261200))
+    .then(advPublish(9, 1, 1, false, true, true, true, 7261201, "s.now", 0))
+    .then(selectAdd(1, Set(1, 2), wNoDels, 1, false, true, false))
+    .expect(P_KP_LIFETIME_01 and NV_P_KP_LIFETIME_01 and NV_P_KP_LIFETIME_01_TOOLONG)
+    .then(tick(7261200))
+    .then(selectAdd(2, Set(1), wNoDels, 1, false, true, true))
+    .expect(P_KP_LIFETIME_01 and NV_P_KP_LIFETIME_01_EDGE)
+    .then(tick(1))
+    .then(selectAdd(2, Set(1), wNoDels, 1, false, true, true))
+    .expect(P_KP_LIFETIME_01 and NV_P_KP_LIFETIME_01_EXPIRED)
 
-  run PropertyWitness_P_KP_LASTRESORT_01 = init
-    .then(attemptPublish(basePub.with("last_resort", true).with("outer_last_resort_entry", true)))
-    .then(attemptPublish(basePub.with("outer_last_resort_entry", true)))
-    .expect(P_KP_LASTRESORT_01 and NV_P_KP_LASTRESORT_01 and
-      s.publish_events[0].accepted and not(s.publish_events[1].accepted))
+  run PropertyWitness_P_KP_INITKEY_NONLR_01 = initWith(wRetain, wAll)
+    .then(publish(1, 1, false, 2595600))
+    .then(selectAdd(1, Set(1), wNoDels, 1, false, true, false))
+    .then(selectAdd(2, Set(1), wNoDels, 1, false, true, false))
+    .then(processWelcome(1, { kp: 1, g: 1 }, false, false))
+    .expect(P_KP_INITKEY_NONLR_01)
+    .then(processWelcome(1, { kp: 1, g: 2 }, false, false))
+    .expect(P_KP_INITKEY_NONLR_01 and NV_P_KP_INITKEY_NONLR_01 and s.joins.size() == 1 and
+      s.attempts.exists(a => a.g == 2))
 
-  run PropertyWitness_P_KP_MULTIDEVICE_01 = init
-    .then(attemptDeviceSignIn(1, 1))
-    .then(attemptDeviceSignIn(1, 2))
-    .expect(P_KP_MULTIDEVICE_01 and NV_P_KP_MULTIDEVICE_01 and
-      s.device_events[0].accepted and s.device_events[1].accepted and
-      s.account_devices.get(1) == Set(1, 2))
+  run PropertyWitness_P_KP_INITKEY_LR_01 = initWith(wRetain, wAll)
+    .then(publish(1, 1, true, 86400))
+    .then(selectAdd(1, Set(1), wNoDels, 1, false, true, false))
+    .then(selectAdd(2, Set(1), wNoDels, 1, false, true, false))
+    .then(processWelcome(1, { kp: 1, g: 1 }, false, false))
+    .then(processWelcome(1, { kp: 1, g: 2 }, false, false))
+    .expect(P_KP_INITKEY_LR_01 and s.joins.size() == 2 and s.held_keys.get(1).contains(1))
+    .then(tick(86399))
+    .expect(P_KP_INITKEY_LR_01 and NV_P_KP_INITKEY_LR_01_HELD)
+    .then(tick(1))
+    .expect(P_KP_INITKEY_LR_01 and NV_P_KP_INITKEY_LR_01)
 
-  run PropertyWitness_P_KP_SLOTS_01 = init
-    .then(attemptPublish(basePub.with("slot_kind", "secondary").with("slot_suite", pq)
-      .with("slot_derived_for", pq).with("kp_suite", pq).with("slot", 2)))
-    .then(attemptPublish(basePub.with("slot_kind", "secondary").with("slot_suite", pq)
-      .with("slot_derived_for", 33).with("kp_suite", pq).with("slot", 2)))
-    .then(attemptPublish(basePub.with("slot_kind", "secondary").with("slot_suite", classical)
-      .with("slot_derived_for", classical).with("kp_suite", classical).with("slot", 2)))
-    .then(attemptPublish(basePub.with("slot_kind", "extra_random").with("slot_suite", pq)
-      .with("slot_derived_for", pq).with("kp_suite", pq).with("slot", 2)))
-    .expect(P_KP_SLOTS_01 and NV_P_KP_SLOTS_01 and
-      s.publish_events[0].accepted and not(s.publish_events[1].accepted) and
-      not(s.publish_events[2].accepted) and not(s.publish_events[3].accepted))
+  run PropertyWitness_P_KP_BOUNDS_01 = initWith(wLongRetain, wAll)
+    .then(publish(1, 1, true, 2595600))
+    .then(selectAdd(1, Set(1), wNoDels, 1, false, true, false))
+    .then(processWelcome(1, { kp: 1, g: 1 }, false, true))
+    .then(tick(86399))
+    .expect(P_KP_BOUNDS_01 and s.held_keys.get(1).contains(1))
+    .then(tick(1))
+    .expect(P_KP_BOUNDS_01 and NV_P_KP_BOUNDS_01)
 
-  run PropertyWitness_P_KP_SLOT_OWNER_01 = init
-    .then(attemptSlotOp("delete", 1, 1, false))
-    .then(attemptSlotOp("delete", 1, 2, false))
-    .then(attemptSlotOp("delete", 1, 2, true))
-    .then(attemptPublish(basePub))
-    .then(attemptPublish(basePub.with("slot_owner", 2)))
-    .then(attemptPublish(basePub.with("slot_owner", 2).with("feature_allows_foreign", true)))
-    .expect(P_KP_SLOT_OWNER_01 and NV_P_KP_SLOT_OWNER_01 and
-      s.slot_events[0].accepted and not(s.slot_events[1].accepted) and
-      s.slot_events[2].accepted and s.publish_events[0].accepted and
-      not(s.publish_events[1].accepted) and s.publish_events[2].accepted)
+  run PropertyWitness_P_KP_SIGNEDOUT_KEY_01 = initWith(wRetain, wAll)
+    .then(publish(1, 1, false, 2595600))
+    .then(selectAdd(1, Set(1), wNoDels, 1, false, true, false))
+    .then(signOut(1, false, false))
+    .then(processWelcome(1, { kp: 1, g: 1 }, false, false))
+    .expect(P_KP_SIGNEDOUT_KEY_01 and NV_P_KP_SIGNEDOUT_KEY_01)
 
-  run PropertyWitness_P_KP_LIFETIME_01 = init
-    .then(attemptPublish(basePub))
-    .then(attemptPublish(basePub.with("lifetime_present", false)))
-    .then(attemptPublish(basePub.with("not_before", 1700001000)))
-    .then(attemptPublish(basePub.with("not_after", 1699999000)))
-    .then(attemptPublish(basePub.with("not_after", 1705261201)))
-    .expect(P_KP_LIFETIME_01 and NV_P_KP_LIFETIME_01 and
-      s.publish_events[0].accepted and not(s.publish_events[1].accepted) and
-      not(s.publish_events[2].accepted) and not(s.publish_events[3].accepted) and
-      not(s.publish_events[4].accepted))
+  run PropertyWitness_P_KP_WELCOME_FAIL_01 = initWith(wRetain, wAll)
+    .then(publish(1, 1, false, 2595600))
+    .then(selectAdd(1, Set(1), wNoDels, 1, false, true, false))
+    .then(processWelcome(1, { kp: 1, g: 1 }, true, true))
+    .expect(P_KP_WELCOME_FAIL_01 and NV_P_KP_WELCOME_FAIL_01)
+    .then(processWelcome(1, { kp: 1, g: 1 }, false, false))
+    .expect(P_KP_WELCOME_FAIL_01 and NV_P_KP_WELCOME_FAIL_01_RETRY)
 
-  run PropertyWitness_P_KP_REFRESH_01 = init
-    .then(recordRefresh(true, classical, "weekly"))
-    .then(recordRefresh(false, classical, "weekly"))
-    .then(recordRefresh(true, classical, "unrelated"))
-    .then(recordRefresh(true, pq, "welcome_consumed"))
-    .expect(P_KP_REFRESH_01 and NV_P_KP_REFRESH_01 and
-      s.refresh_events[0].published and not(s.refresh_events[1].published) and
-      not(s.refresh_events[2].published) and s.refresh_events[3].published and
-      s.refresh_events[3].kp_suite == pq)
-
-  run PropertyWitness_P_KP_SUPERSEDED_01 = init
-    .then(attemptSuperseded({ consumed: false, confirmed_at: 1000000, not_after: 2000000, now: 1000100 }))
-    .then(attemptSuperseded({ consumed: false, confirmed_at: 1000000, not_after: 2000000, now: 1086400 }))
-    .then(attemptSuperseded({ consumed: false, confirmed_at: 1000000, not_after: 1050000, now: 1050000 }))
-    .then(attemptSuperseded({ consumed: true, confirmed_at: 1000000, not_after: 2000000, now: 1000100 }))
-    .expect(P_KP_SUPERSEDED_01 and NV_P_KP_SUPERSEDED_01 and
-      s.superseded_events[0].retained and not(s.superseded_events[1].retained) and
-      not(s.superseded_events[2].retained) and not(s.superseded_events[3].retained) and
-      s.superseded_events[0].keep_window == 1086400)
-
-  run PropertyWitness_P_KP_INITKEY_NONLR_01 = init
-    .then(attemptWelcome({ welcome_success: true, last_resort: false, replacement_confirmed_at: 1000000,
-      not_after: 2000000, now: 1000100, init_key_before: true }))
-    .then(attemptWelcome({ welcome_success: false, last_resort: false, replacement_confirmed_at: 1000000,
-      not_after: 2000000, now: 1000100, init_key_before: true }))
-    .expect(P_KP_INITKEY_NONLR_01 and NV_P_KP_INITKEY_NONLR_01 and
-      not(s.welcome_events[0].init_key_after) and s.welcome_events[1].init_key_after)
-
-  run PropertyWitness_P_KP_INITKEY_LR_01 = init
-    .then(attemptWelcome({ welcome_success: true, last_resort: true, replacement_confirmed_at: 1000000,
-      not_after: 2000000, now: 1000100, init_key_before: true }))
-    .then(attemptWelcome({ welcome_success: true, last_resort: true, replacement_confirmed_at: 1000000,
-      not_after: 2000000, now: 1086400, init_key_before: true }))
-    .then(attemptWelcome({ welcome_success: true, last_resort: true, replacement_confirmed_at: 1000000,
-      not_after: 1050000, now: 1050000, init_key_before: true }))
-    .expect(P_KP_INITKEY_LR_01 and NV_P_KP_INITKEY_LR_01 and
-      s.welcome_events[0].init_key_after and not(s.welcome_events[1].init_key_after) and
-      not(s.welcome_events[2].init_key_after))
-
-  run PropertyWitness_P_KP_BOUNDS_01 = init
-    .then(attemptRetention({ grace_end: 1086400, not_after: 2000000, policy_extends: true }))
-    .then(attemptRetention({ grace_end: 1086400, not_after: 2000000, policy_extends: false }))
-    .then(attemptRetention({ grace_end: 1086400, not_after: 1050000, policy_extends: true }))
-    .expect(P_KP_BOUNDS_01 and NV_P_KP_BOUNDS_01 and
-      s.retention_events[0].effective_deadline == 1086400 and
-      s.retention_events[1].effective_deadline == 1086400 and
-      s.retention_events[2].effective_deadline == 1050000)
-
-  run PropertyWitness_P_KP_SIGNEDOUT_KEY_01 = init
-    .then(attemptSignOutKey({ choose_delete: true, present_before: true }))
-    .then(attemptSignOutKey({ choose_delete: false, present_before: true }))
-    .then(attemptSignOutKey({ choose_delete: true, present_before: false }))
-    .expect(P_KP_SIGNEDOUT_KEY_01 and NV_P_KP_SIGNEDOUT_KEY_01 and
-      s.signout_key_events[0].signed_out and
-      not(s.signout_key_events[0].accepts_welcomes_after) and
-      s.signout_key_events[0].early_deletion_allowed and
-      s.signout_key_events[0].deleted_at_once and
-      not(s.signout_key_events[0].present_after) and
-      not(s.signout_key_events[1].deleted_at_once) and
-      s.signout_key_events[1].present_after and
-      not(s.signout_key_events[2].present_after))
-
-  run PropertyWitness_P_KP_EARLY_DELETE_01 = init
-    .then(attemptEarlyDelete({ still_accepting: false, deletion_requested: true }))
-    .then(attemptEarlyDelete({ still_accepting: false, deletion_requested: false }))
-    .then(attemptEarlyDelete({ still_accepting: true, deletion_requested: true }))
-    .then(attemptEarlyDelete({ still_accepting: true, deletion_requested: false }))
-    .expect(P_KP_EARLY_DELETE_01 and NV_P_KP_EARLY_DELETE_01 and
-      s.early_events[0].permitted and s.early_events[0].deleted and
-      not(s.early_events[1].deleted) and not(s.early_events[2].permitted) and
-      not(s.early_events[2].deleted) and not(s.early_events[3].permitted) and
-      not(s.early_events[3].deleted))
-
-  run PropertyWitness_P_KP_WELCOME_FAIL_01 = init
-    .then(attemptWelcome({ welcome_success: true, last_resort: false, replacement_confirmed_at: 1000000,
-      not_after: 2000000, now: 1000100, init_key_before: true }))
-    .then(attemptWelcome({ welcome_success: false, last_resort: false, replacement_confirmed_at: 1000000,
-      not_after: 2000000, now: 1000100, init_key_before: true }))
-    .expect(P_KP_WELCOME_FAIL_01 and NV_P_KP_WELCOME_FAIL_01 and
-      s.welcome_events[0].rotated and not(s.welcome_events[0].init_key_after) and
-      not(s.welcome_events[1].rotated) and s.welcome_events[1].init_key_after and
-      not(s.welcome_events[1].replacement_published))
-
-  run PropertyWitness_P_KP_WELCOME_REPLACE_01 = init
-    .then(attemptWelcome({ welcome_success: true, last_resort: false, replacement_confirmed_at: 2000000,
-      not_after: 3000000, now: 2000100, init_key_before: true }))
-    .then(attemptWelcome({ welcome_success: false, last_resort: false, replacement_confirmed_at: 2000000,
-      not_after: 3000000, now: 2000100, init_key_before: true }))
-    .expect(P_KP_WELCOME_REPLACE_01 and NV_P_KP_WELCOME_REPLACE_01 and
-      s.welcome_events[0].replacement_published and
-      not(s.welcome_events[1].replacement_published))
-
-  run PropertyWitness_P_KP_MONITOR_01 = init
-    .then(attemptMonitor({ serves_other: true, max_other_time: 100, slot_suite: classical }))
-    .then(attemptMonitor({ serves_other: true, max_other_time: 200, slot_suite: pq }))
-    .then(attemptMonitor({ serves_other: false, max_other_time: 100, slot_suite: classical }))
-    .expect(P_KP_MONITOR_01 and NV_P_KP_MONITOR_01 and
-      s.monitor_events[0].published and s.monitor_events[0].new_time > 100 and
-      s.monitor_events[1].published and s.monitor_events[1].kp_suite == pq and
-      not(s.monitor_events[2].published) and s.monitor_events[2].new_time == 100)
-
-  run PropertyWitness_P_KP_DELETE_AHEAD_01 = init
-    .then(attemptDeleteAhead({ own_slot: true, max_other_time: 300 }))
-    .then(attemptDeleteAhead({ own_slot: false, max_other_time: 300 }))
-    .expect(P_KP_DELETE_AHEAD_01 and NV_P_KP_DELETE_AHEAD_01 and
-      s.delete_ahead_events[0].delete_requested and s.delete_ahead_events[0].published and
-      s.delete_ahead_events[0].new_time > 300 and
-      not(s.delete_ahead_events[1].delete_requested) and
-      not(s.delete_ahead_events[1].published) and s.delete_ahead_events[1].new_time == 0)
-
-  run PropertyWitness_P_KP_EMPTY_SLOT_01 = init
-    .then(attemptEmptySlot({ read_empty: true, slot_suite: classical }))
-    .then(attemptEmptySlot({ read_empty: true, slot_suite: pq }))
-    .then(attemptEmptySlot({ read_empty: false, slot_suite: classical }))
-    .expect(P_KP_EMPTY_SLOT_01 and NV_P_KP_EMPTY_SLOT_01 and
-      s.empty_slot_events[0].published and not(s.empty_slot_events[0].is_latest_again) and
-      s.empty_slot_events[0].kp_suite == classical and
-      s.empty_slot_events[1].published and s.empty_slot_events[1].kp_suite == pq and
-      not(s.empty_slot_events[2].published))
-
-  run PropertyWitness_P_KP_REPUBLISH_SECONDARY_01 = init
-    .then(attemptPrimaryRepublish({ whole_slot_deleted: true, primary_republished: true,
-      delete_time: 300, before: Map(1 -> 100, 32 -> 200) }))
-    .then(attemptPrimaryRepublish({ whole_slot_deleted: false, primary_republished: true,
-      delete_time: 300, before: Map(1 -> 100) }))
-    .expect(P_KP_REPUBLISH_SECONDARY_01 and NV_P_KP_REPUBLISH_SECONDARY_01 and
-      s.primary_republish_events[0].after.get(1) > 300 and
-      s.primary_republish_events[0].after.get(32) > 300 and
-      s.primary_republish_events[1].after == Map(1 -> 100))
-
-  run PropertyWitness_P_KP_SIGNOUT_SLOTS_01 = init
-    .then(attemptSignOutSlots({ own_slots: Set(1, 32), foreign_slots: Set(2) }))
-    .then(attemptSignOutSlots({ own_slots: Set(1), foreign_slots: Set(2, 32) }))
-    .then(attemptSignOutSlots({ own_slots: Set(), foreign_slots: Set(2) }))
-    .expect(P_KP_SIGNOUT_SLOTS_01 and NV_P_KP_SIGNOUT_SLOTS_01 and
-      s.signout_slot_events[0].deleted_slots == Set(1, 32) and
-      s.signout_slot_events[0].deleted_slots.intersect(Set(2)).size() == 0 and
-      s.signout_slot_events[0].deletion_method == "transport_delete" and
-      s.signout_slot_events[1].deleted_slots == Set(1) and
-      s.signout_slot_events[2].deleted_slots == Set())
-
-  run PropertyWitness_P_KP_STOP_SUITE_01 = init
-    .then(attemptStopSuite({ remaining_signed_in: true, stopped_suite: pq, in_device_group: true }))
-    .then(attemptStopSuite({ remaining_signed_in: true, stopped_suite: pq, in_device_group: false }))
-    .then(attemptStopSuite({ remaining_signed_in: false, stopped_suite: pq, in_device_group: true }))
-    .expect(P_KP_STOP_SUITE_01 and NV_P_KP_STOP_SUITE_01 and
-      s.stop_suite_events[0].secondary_deleted and s.stop_suite_events[0].primary_caps_omit and
-      s.stop_suite_events[0].leaf_updated and
-      s.stop_suite_events[1].secondary_deleted and s.stop_suite_events[1].primary_caps_omit and
-      not(s.stop_suite_events[1].leaf_updated) and
-      not(s.stop_suite_events[2].secondary_deleted) and
-      not(s.stop_suite_events[2].primary_caps_omit))
-
-  run PropertyWitness_P_KP_SELECT_DEVICE_01 = init
-    .then(attemptSelection(ScenarioDupDevice))
+  run PropertyWitness_P_KP_SELECT_DEVICE_01 = initWith(wRetain, wAll)
+    .then(publish(1, 1, false, 2595600))
+    .then(publish(1, 32, false, 2595600))
+    .then(tick(1))
+    .then(publish(1, 1, false, 2595600))
+    .then(selectAdd(1, Set(1, 2, 3), wNoDels, 1, false, true, false))
     .expect(P_KP_SELECT_DEVICE_01 and NV_P_KP_SELECT_DEVICE_01 and
-      s.selection_events[0].selected == Set(2))
+      NV_P_KP_SELECT_DEVICE_01_SUITES and s.groups.get(1).leaves == Set(3))
 
-  run PropertyWitness_P_KP_SELECT_VALIDATE_01 = init
-    .then(attemptSelection(ScenarioMixed))
-    .expect(P_KP_SELECT_VALIDATE_01 and NV_P_KP_SELECT_VALIDATE_01 and
-      s.selection_events[0].selected == Set(1, 2))
+  run PropertyWitness_P_KP_SELECT_VALIDATE_01 = initWith(wRetain, wAll)
+    .then(publish(1, 32, false, 2595600))
+    .then(publish(2, 1, false, 2595600))
+    .then(requestDelete(1, 1))
+    .then(requestDelete(2, 1))
+    .then(advPublish(9, 32, 32, false, true, false, true, 2595600, "s.now", 0))
+    .then(selectAdd(1, Set(1, 3), s.dels, 32, false, true, true))
+    .expect(P_KP_SELECT_VALIDATE_01 and NV_P_KP_SELECT_VALIDATE_01_SECONDARY and
+      NV_P_KP_SELECT_VALIDATE_01_MALFORMED)
+    .then(selectAdd(2, Set(2), s.dels, 1, false, true, true))
+    .expect(P_KP_SELECT_VALIDATE_01 and NV_P_KP_SELECT_VALIDATE_01)
 
-  run PropertyWitness_P_KP_ADD_RECEIVER_01 = init
-    .then(attemptAdd(AddCandidates.nth(0), Set(FeatureDevices), classical, 1700000000, true))
-    .then(attemptAdd(AddCandidates.nth(1), Set(FeatureDevices), classical, 1700000000, true))
-    .then(attemptAdd(AddCandidates.nth(2), Set(FeatureDevices), classical, 1700000000, true))
-    .then(attemptAdd(AddCandidates.nth(3), Set(FeatureDevices), classical, 1700000000, true))
-    .then(attemptAdd(AddCandidates.nth(0), Set(FeatureDevices), classical, 1700000000, false))
-    .expect(P_KP_ADD_RECEIVER_01 and NV_P_KP_ADD_RECEIVER_01 and
-      s.add_events[0].accepted and not(s.add_events[1].accepted) and
-      not(s.add_events[2].accepted) and not(s.add_events[3].accepted) and
-      s.add_events[4].accepted)
+  run PropertyWitness_P_KP_ADD_RECEIVER_01 = initWith(wRetain, wAll)
+    .then(advPublish(9, 1, 1, false, true, false, true, 2595600, "s.now", 0))
+    .then(advPublish(9, 32, 32, false, true, true, true, 2595600, "s.now", 2592001))
+    .then(memberApply(1, 1))
+    .then(memberApply(1, 2))
+    .expect(P_KP_ADD_RECEIVER_01 and NV_P_KP_ADD_RECEIVER_01 and NV_P_KP_ADD_RECEIVER_01_EXCLUDED)
 
-  run PropertyWitness_P_KP_REQ_01 = init
-    .then(attemptSelection(ScenarioFounding))
-    .then(attemptSelection(ScenarioDropRequirement))
-    .expect(P_KP_REQ_01 and NV_P_KP_REQ_01 and
-      s.selection_events[0].effective_required == Set(FeatureDevices) and
-      s.selection_events[1].effective_required == Set(FeatureDevices) and
-      s.selection_events[0].effective_required != s.selection_events[0].scenario.group_required)
+  run PropertyWitness_P_KP_COMPAT_01 = initWith(wRetain, wNone)
+    .then(publish(1, 1, false, 2595600))
+    .then(selectAdd(1, Set(1), wNoDels, 1, true, true, true))
+    .expect(P_KP_COMPAT_01 and NV_P_KP_COMPAT_01)
+    .then(capChange(2))
+    .then(publish(2, 1, false, 2595600))
+    .then(selectAdd(2, Set(1, 2), wNoDels, 1, true, true, true))
+    .expect(P_KP_COMPAT_01 and NV_P_KP_COMPAT_01_FOUNDING and s.groups.get(2).leaves == Set(2))
 
-  run PropertyWitness_P_KP_COMPAT_01 = init
-    .then(attemptSelection(ScenarioDropRequirement))
-    .then(attemptSelection(ScenarioMixed))
-    .expect(P_KP_COMPAT_01 and NV_P_KP_COMPAT_01 and
-      s.selection_events[0].selected == Set() and
-      s.selection_events[1].selected == Set(1, 2))
+  run PropertyWitness_P_KP_VALIDITY_01 = initWith(wRetain, wAll)
+    .then(publish(1, 1, false, 2595600))
+    .then(tick(1))
+    .then(advPublish(9, 1, 1, false, true, true, false, 2595600, "s.now", 0))
+    .then(selectAdd(1, Set(1, 2), wNoDels, 1, false, true, false))
+    .expect(P_KP_VALIDITY_01 and NV_P_KP_VALIDITY_01)
 
-  run PropertyWitness_P_KP_VALIDITY_01 = init
-    .then(attemptSelection(ScenarioMixed))
-    .expect(P_KP_VALIDITY_01 and NV_P_KP_VALIDITY_01 and
-      s.selection_events[0].selected == Set(1, 2) and
-      s.selection_events[0].group_state_after == s.selection_events[0].group_state_before)
-
-  run PropertyWitness_P_KP_SELECT_ALL_01 = init
-    .then(attemptSelection(ScenarioMixed))
-    .expect(P_KP_SELECT_ALL_01 and NV_P_KP_SELECT_ALL_01 and
-      s.selection_events[0].selected == Set(1, 2))
-
-  run PropertyWitness_P_KP_SELECT_LIMIT_01 = init
-    .then(attemptSelection(ScenarioLimit))
+  run PropertyWitness_P_KP_SELECT_LIMIT_01 = initWith(wRetain, wAll)
+    .then(publish(1, 1, false, 2595600))
+    .then(tick(1))
+    .then(publish(2, 1, false, 2595600))
+    .then(tick(1))
+    .then(publish(3, 1, false, 2595600))
+    .then(selectAdd(1, Set(1, 2, 3), wNoDels, 1, false, true, false))
     .expect(P_KP_SELECT_LIMIT_01 and NV_P_KP_SELECT_LIMIT_01 and
-      s.selection_events[0].selected.size() == 20)
+      s.groups.get(1).leaves == Set(2, 3))
 
-  run PropertyWitness_P_KP_SELECT_FALLBACK_01 = init
-    .then(attemptSelection(ScenarioStale))
+  run PropertyWitness_P_KP_SELECT_FALLBACK_01 = initWith(wRetain, wAll)
+    .then(publish(1, 1, false, 7261200))
+    .then(publish(2, 1, false, 7261200))
+    .then(tick(2592000))
+    .then(selectAdd(1, Set(1, 2), wNoDels, 1, false, true, true))
+    .expect(P_KP_SELECT_FALLBACK_01 and NV_P_KP_SELECT_FALLBACK_01_EDGE)
+    .then(tick(1))
+    .then(selectAdd(2, Set(1, 2), wNoDels, 1, false, true, true))
     .expect(P_KP_SELECT_FALLBACK_01 and NV_P_KP_SELECT_FALLBACK_01 and
-      s.selection_events[0].selected == Set(3))
-
-  run PropertyWitness_P_KP_REJECT_01 = init
-    .then(attemptPublish(basePub))
-    .then(attemptPublish(basePub.with("decoded_valid", false)))
-    .then(attemptPublish(basePub.with("lifetime_present", false)))
-    .then(attemptPublish(basePub.with("credential_valid", false)))
-    .then(attemptPublish(basePub.with("proof_v2_valid", false)))
-    .then(attemptPublish(basePub.with("transport_author_ok", false)))
-    .then(attemptPublish(basePub.with("encoding_valid", false)))
-    .then(attemptPublish(basePub.with("required_caps_ok", false)))
-    .then(attemptPublish(basePub.with("ref_hint_present", true).with("ref_hint_matches", false)))
-    .then(attemptPublish(basePub.with("advertised_components", Set())))
-    .expect(P_KP_REJECT_01 and NV_P_KP_REJECT_01 and
-      s.publish_events[0].accepted and not(s.publish_events[1].accepted) and
-      not(s.publish_events[2].accepted) and not(s.publish_events[3].accepted) and
-      not(s.publish_events[4].accepted) and not(s.publish_events[5].accepted) and
-      not(s.publish_events[6].accepted) and not(s.publish_events[7].accepted) and
-      not(s.publish_events[8].accepted) and not(s.publish_events[9].accepted))
+      s.groups.get(2).leaves == Set(1))
 }

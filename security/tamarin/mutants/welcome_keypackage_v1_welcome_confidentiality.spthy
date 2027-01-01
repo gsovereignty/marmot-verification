@@ -1,22 +1,51 @@
+/* MUTANT: init_key not deleted after joining (joining.md step 12, SC-026). The device keeps the consumed KeyPackage init key in its store, so a later device compromise decrypts the recorded Welcome. Target: welcome_confidentiality. */
 /*
-  Marmot Welcome and KeyPackage security model v1.
+  Marmot Welcome and KeyPackage security model v1 (C7 remediation revision).
 
-  Dolev-Yao symbolic model of:
-  - account/device KeyPackage publication, signature verification by an
-    inviter, and single-use consumption by the target device;
-  - Welcome creation encrypted to the target KeyPackage init key and signed
-    by the inviter's leaf key over the group/device/slot/confirmation context;
-  - Welcome acceptance only by the intended device consuming its KeyPackage.
+  Dolev-Yao symbolic model of KeyPackage publication and the Welcome
+  receiving flow of protocol-core/joining.md (L84-118), with compromise:
 
-  Lemmas prove KeyPackage authenticity and non-reuse, Welcome binding to the
-  intended joiner and inviter, and Welcome join-secret confidentiality against
-  a network attacker. Ideal signatures, public-key encryption and hashing are
-  assumed; computational/quantum guarantees are out of scope.
+  - Accounts hold an account key.  A KeyPackage carries the account name,
+    a public init key, a leaf signature key and an account identity proof:
+    the account's signature binding the account to that leaf key
+    (foundation/identity.md, account-identity-proof).  The KeyPackage is
+    signed by the leaf key and identified by KeyPackageRef = h(KeyPackage).
+  - A group has an admin account and a non-admin member account, each with a
+    leaf key and proof.  Any member may try to invite: sender-side admin
+    policy is not assumed, so the receiver check of step 8 carries the
+    authorization.
+  - Inviting: the inviter validates the KeyPackage signature and account
+    proof, draws a joiner secret, encrypts it to the init key
+    (EncryptedGroupSecrets named by KeyPackageRef), and sends a GroupInfo
+    (group id, admin list, signer account, signer leaf key, signer proof, the
+    joiner's leaf key, confirmation tag) signed by the inviter's leaf key and
+    encrypted under the welcome key derived from the joiner secret (RFC 9420
+    section 12.4.3.1, abstracted).
+  - Receiving (joining.md steps): 2, the KeyPackageRef names this device's
+    KeyPackage; 4, decrypt and check the confirmation tag; 6, verify the
+    GroupInfo signature under the signer leaf key and the signer's account
+    proof under the signer's account key; 8, the signer must be an admin in
+    the resulting state; 9, the device must not already retain the group id
+    (restriction GroupIdNotRetained); 12, the consumed KeyPackage private
+    material (init key) is deleted (the linear fact is consumed).
+
+  Compromise rules: RevealAccount (account signing key), RevealLeaf (a
+  member's leaf key: malicious or compromised inviter/member),
+  RevealKeyPackage (unconsumed KeyPackage private material, SC-026),
+  RevealJoined (the joined device's state after joining), RevealWelcomeSecret
+  (the inviter's copy of the joiner secret).  The network attacker is also
+  the relay and the discovery provider.
+
+  Abstractions: the own-account exception of step 8 (author is the
+  receiver's own account in an account-devices group) is not modelled; tree
+  validation, proof validation of other leaves (step 5), component state
+  (step 7), ratchet-tree references and the tentative/rollback behaviour are
+  checked in the Quint welcome/keypackages models.  Ideal primitives.
 */
-theory marmot_welcome_keypackage_v1_mutant_conf
+theory marmot_welcome_keypackage_v1
 begin
 
-builtins: signing, hashing, asymmetric-encryption
+builtins: signing, hashing, asymmetric-encryption, symmetric-encryption
 
 restriction Equality:
   "All x y #i. Eq(x,y) @i ==> x = y"
@@ -24,105 +53,181 @@ restriction Equality:
 restriction Inequality:
   "All x y #i. Neq(x,y) @i ==> not (x = y)"
 
-rule RegisterDeviceBob:
-  [ Fr(~ltkB) ]
-  --[ DeviceRegistered('bob', 'dev1') ]->
-  [ !DeviceKey('bob', 'dev1', pk(~ltkB)),
-    !DeviceLtk('bob', 'dev1', ~ltkB),
-    Out(<'device', 'bob', 'dev1', pk(~ltkB)>) ]
+restriction OnlyOnce:
+  "All x #i #j. Once(x) @i & Once(x) @j ==> #i = #j"
 
-rule RegisterInviterAlice:
-  [ Fr(~ltkA) ]
-  --[ InviterRegistered('alice') ]->
-  [ !InviterKey('alice', pk(~ltkA)),
-    !InviterLtk('alice', ~ltkA),
-    Out(<'inviter', 'alice', pk(~ltkA)>) ]
+/* joining.md step 9: a device rejects a Welcome whose group id it retains. */
+restriction GroupIdNotRetained:
+  "All dev gid #i #j. StoreGroup(dev, gid) @i & StoreGroup(dev, gid) @j ==> #i = #j"
+
+/* KeyPackage private material can be revealed only before it is consumed. */
+restriction RevealKeyPackageBeforeConsumption:
+  "All kpref #r #c. RevealKP(kpref) @r & KPConsumed(kpref) @c ==> #r < #c"
+
+rule RegisterAccount:
+  [ Fr(~ak) ]
+  --[ Once(<'account', $A>), AccountRegistered($A) ]->
+  [ !AccountKey($A, ~ak), !AccountPk($A, pk(~ak)), Out(pk(~ak)) ]
 
 rule PublishKeyPackage:
-  [ !DeviceLtk('bob', 'dev1', ltk),
-    Fr(~kp_init),
-    Fr(~slot) ]
-  --[ KPPublished('bob', 'dev1', ~slot, pk(~kp_init), pk(ltk)) ]->
-  [ !KPPub('bob', 'dev1', ~slot, pk(~kp_init), pk(ltk)),
-    KPOnce('bob', 'dev1', ~slot, ~kp_init),
-    Out(<'kp', 'bob', 'dev1', ~slot, pk(~kp_init), pk(ltk),
-         sign(<'kp', 'bob', 'dev1', ~slot, pk(~kp_init)>, ltk)>) ]
-
-rule InviterAcceptKeyPackage:
-  [ !DeviceKey(account, device, leaf_pk),
-    In(<'kp', account, device, slot, kp_pub, leaf_pk, sig>) ]
-  --[ Eq(verify(sig, <'kp', account, device, slot, kp_pub>, leaf_pk), true),
-      KPAccepted(account, device, slot, kp_pub, leaf_pk) ]->
-  [ ]
-
-rule SendWelcome:
-  let ctag = h(<'confirm', ~joiner_secret, ~gid, slot, 'bob', 'dev1'>)
-      payload = <'welcome', ~gid, 'bob', 'dev1', slot, kp_pub, ctag>
+  let proof = sign(<'aip', J, pk(~leaf)>, ak)
+      kpb = <'kp', J, pk(~init), pk(~leaf), proof>
   in
-  [ !InviterLtk('alice', ltkA),
-    !KPPub('bob', 'dev1', slot, kp_pub, leaf_pk),
-    Fr(~gid),
-    Fr(~joiner_secret) ]
-  --[ WelcomeSent('alice', 'bob', 'dev1', slot, ~gid, kp_pub, ~joiner_secret, ctag) ]->
-  [ Out(~joiner_secret),
-    Out(aenc(~joiner_secret, kp_pub)),
-    Out(<'welcome', ~gid, 'bob', 'dev1', slot, kp_pub, ctag, sign(payload, ltkA)>) ]
+  [ !AccountKey(J, ak), Fr(~init), Fr(~leaf) ]
+  --[ KPPublished(J, pk(~init), pk(~leaf)) ]->
+  [ KPPriv(J, ~init, ~leaf, h(kpb)), !KPSnap(J, ~init, ~leaf, h(kpb)),
+    Out(<kpb, sign(kpb, ~leaf)>) ]
 
-rule AcceptWelcome:
-  let expected_ctag = h(<'confirm', joiner_secret, gid, slot, 'bob', 'dev1'>)
-      payload = <'welcome', gid, 'bob', 'dev1', slot, kp_pub, ctag>
+rule CreateGroup:
+  let pA = sign(<'aip', Adm, pk(~lA)>, akA)
+      pM = sign(<'aip', Mem, pk(~lM)>, akM)
   in
-  [ KPOnce('bob', 'dev1', slot, kp_init),
-    !InviterKey('alice', pk_ltkA),
-    In(aenc(joiner_secret, pk(kp_init))),
-    In(<'welcome', gid, 'bob', 'dev1', slot, kp_pub, ctag, sig>) ]
-  --[ Eq(kp_pub, pk(kp_init)),
-      Eq(ctag, expected_ctag),
-      Eq(verify(sig, payload, pk_ltkA), true),
-      WelcomeAccepted('bob', 'dev1', slot, gid, kp_pub, joiner_secret) ]->
-  [ !Joined('bob', 'dev1', slot, gid) ]
+  [ !AccountKey(Adm, akA), !AccountKey(Mem, akM), Fr(~gid), Fr(~lA), Fr(~lM) ]
+  --[ Neq(Adm, Mem), GroupAdmin(~gid, Adm), GroupMember(~gid, Mem) ]->
+  [ !MemberLeaf(~gid, Adm, ~lA, pA), !MemberLeaf(~gid, Mem, ~lM, pM),
+    !Admins(~gid, Adm), Out(<'group', ~gid, pk(~lA), pk(~lM)>) ]
 
+rule InviteWithKeyPackage:
+  let kpb = <'kp', J, pkI, pkL, proofJ>
+      kpref = h(kpb)
+      gi = <'gi', gid, adm, X, pk(lX), proofX, pkL, h(<'confirm', ~js>)>
+  in
+  [ !MemberLeaf(gid, X, lX, proofX), !Admins(gid, adm), !AccountPk(J, pkJ),
+    In(<kpb, kpsig>), Fr(~js) ]
+  --[ Eq(verify(kpsig, kpb, pkL), true),
+      Eq(verify(proofJ, <'aip', J, pkL>, pkJ), true),
+      KPAccepted(J, pkI, pkL),
+      WelcomeSent(X, J, kpref, gid, ~js) ]->
+  [ !WelcomeSecret(gid, ~js),
+    Out(<'welcome', kpref, aenc(<kpref, ~js>, pkI),
+         senc(<gi, sign(gi, lX)>, h(<'welcome-key', ~js>))>) ]
+
+rule JoinerAcceptsWelcome:
+  let gi = <'gi', gid, adm, S, pkS, proofS, pk(leaf), ctag>
+  in
+  [ KPPriv(J, init, leaf, kpref), !AccountPk(S, pkAS),
+    In(<'welcome', kpref, aenc(<kpref, js>, pk(init)),
+        senc(<gi, sig>, h(<'welcome-key', js>))>) ]
+  --[ Eq(ctag, h(<'confirm', js>)),
+      Eq(verify(sig, gi, pkS), true),
+      Eq(verify(proofS, <'aip', S, pkS>, pkAS), true),
+      Eq(S, adm),
+      StoreGroup(pk(leaf), gid),
+      KPConsumed(kpref),
+      WelcomeAccepted(J, kpref, gid, js, S) ]->
+  [ !Joined(J, kpref, leaf, gid, h(<'epoch', js>)), !RetainedInit(J, kpref, leaf, gid, init) ]
+
+/* ---- compromise ---- */
+rule RevealAccount:
+  [ !AccountKey(A, ak) ] --[ RevealAccount(A) ]-> [ Out(ak) ]
+
+rule RevealLeaf:
+  [ !MemberLeaf(gid, X, l, p) ] --[ RevealLeaf(X, pk(l)) ]-> [ Out(l) ]
+
+rule RevealKeyPackage:
+  [ !KPSnap(J, init, leaf, kpref) ]
+  --[ RevealKP(kpref), RevealLeaf(J, pk(leaf)) ]->
+  [ Out(init), Out(leaf) ]
+
+rule RevealJoined:
+  [ !Joined(J, kpref, leaf, gid, es) ]
+  --[ RevealJoined(J, gid), RevealLeaf(J, pk(leaf)) ]->
+  [ Out(leaf), Out(es) ]
+
+rule RevealJoinedWithRetainedInit:
+  [ !RetainedInit(J, kpref, leaf, gid, init) ]
+  --[ RevealJoined(J, gid), RevealLeaf(J, pk(leaf)) ]->
+  [ Out(leaf), Out(init) ]
+
+rule RevealWelcomeSecret:
+  [ !WelcomeSecret(gid, js) ] --[ RevealWelcomeSecret(gid, js) ]-> [ Out(js) ]
+
+/* An accepted KeyPackage was published by the named account, unless that
+   account's key or the KeyPackage leaf key was revealed first (SC-002). */
 lemma keypackage_authenticity:
-  "All account device slot kp_pub leaf_pk #i.
-     KPAccepted(account, device, slot, kp_pub, leaf_pk) @i ==>
-       (Ex #j. KPPublished(account, device, slot, kp_pub, leaf_pk) @j & j < i)"
+  "All J pkI pkL #i.
+     KPAccepted(J, pkI, pkL) @i ==>
+       (Ex #j. KPPublished(J, pkI, pkL) @j & #j < #i)
+       | (Ex #r. RevealAccount(J) @r & #r < #i)
+       | (Ex #r. RevealLeaf(J, pkL) @r & #r < #i)"
 
+/* A Welcome accepted for a device's KeyPackage was sent by the GroupInfo
+   signer for that joiner, KeyPackageRef, group and joiner secret, unless the
+   signer's account key or one of its leaf keys, or the joiner's account key
+   or KeyPackage leaf key, was revealed first.  (With the joiner's leaf key
+   the attacker can sign a second KeyPackage for the same leaf with its own
+   init key, learn the joiner secret, and re-wrap the genuine GroupInfo to
+   the original KeyPackageRef.) */
 lemma welcome_binds_intended_joiner_and_inviter:
-  "All slot gid kp_pub secret #i.
-     WelcomeAccepted('bob', 'dev1', slot, gid, kp_pub, secret) @i ==>
-       (Ex inviter ctag #j.
-          WelcomeSent(inviter, 'bob', 'dev1', slot, gid, kp_pub, secret, ctag) @j & j < i)"
+  "All J kpref gid js S #i.
+     WelcomeAccepted(J, kpref, gid, js, S) @i ==>
+       (Ex #j. WelcomeSent(S, J, kpref, gid, js) @j & #j < #i)
+       | (Ex #r. RevealAccount(S) @r & #r < #i)
+       | (Ex pkS #r. RevealLeaf(S, pkS) @r & #r < #i)
+       | (Ex #r. RevealAccount(J) @r & #r < #i)
+       | (Ex pkL #r. RevealLeaf(J, pkL) @r & #r < #i)"
 
+/* joining.md step 8: the Welcome author is an admin of the group, unless the
+   author's account key or leaf key was revealed (a compromised author can
+   sign a fabricated state; SC-058 residual). */
+lemma welcome_author_is_admin:
+  "All J kpref gid js S #i.
+     WelcomeAccepted(J, kpref, gid, js, S) @i ==>
+       (Ex #j. GroupAdmin(gid, S) @j & #j < #i)
+       | (Ex #r. RevealAccount(S) @r & #r < #i)
+       | (Ex pkS #r. RevealLeaf(S, pkS) @r & #r < #i)"
+
+/* The joiner secret is secret unless the KeyPackage private material was
+   revealed before consumption, the inviter's copy was revealed, or the
+   joiner's account or leaf key was revealed before the Welcome was sent.
+   A reveal of the joined device after joining does not expose it, because
+   the init key was deleted (SC-026). */
 lemma welcome_confidentiality:
-  "All inviter account device slot gid kp_pub secret ctag #i.
-     WelcomeSent(inviter, account, device, slot, gid, kp_pub, secret, ctag) @i ==>
-       not (Ex #j. K(secret) @j)"
+  "All S J kpref gid js #i.
+     WelcomeSent(S, J, kpref, gid, js) @i ==>
+       not (Ex #k. K(js) @k)
+       | (Ex #r. RevealKP(kpref) @r)
+       | (Ex #r. RevealWelcomeSecret(gid, js) @r)
+       | (Ex #r. RevealAccount(J) @r & #r < #i)
+       | (Ex pkL #r. RevealLeaf(J, pkL) @r & #r < #i)"
 
+/* A consumed KeyPackage is never used to accept a second Welcome. */
 lemma keypackage_non_reuse:
-  "All slot1 slot2 gid1 gid2 kp_pub secret1 secret2 #i #j.
-     WelcomeAccepted('bob', 'dev1', slot1, gid1, kp_pub, secret1) @i
-     & WelcomeAccepted('bob', 'dev1', slot2, gid2, kp_pub, secret2) @j ==>
+  "All J kpref g1 g2 js1 js2 S1 S2 #i #j.
+     WelcomeAccepted(J, kpref, g1, js1, S1) @i
+     & WelcomeAccepted(J, kpref, g2, js2, S2) @j ==>
        #i = #j"
 
 lemma keypackage_accept_executable:
   exists-trace
-  "Ex account device slot kp_pub leaf_pk #i #j.
-     KPPublished(account, device, slot, kp_pub, leaf_pk) @i
-     & KPAccepted(account, device, slot, kp_pub, leaf_pk) @j
-     & i < j"
+  "Ex J pkI pkL #i #j.
+     KPPublished(J, pkI, pkL) @i
+     & KPAccepted(J, pkI, pkL) @j
+     & #i < #j
+     & not (Ex A #r. RevealAccount(A) @r)"
 
 lemma welcome_accept_executable:
   exists-trace
-  "Ex slot gid kp_pub secret ctag #i #j.
-     WelcomeSent('alice', 'bob', 'dev1', slot, gid, kp_pub, secret, ctag) @i
-     & WelcomeAccepted('bob', 'dev1', slot, gid, kp_pub, secret) @j
-     & i < j"
+  "Ex S J kpref gid js #i #j.
+     WelcomeSent(S, J, kpref, gid, js) @i
+     & WelcomeAccepted(J, kpref, gid, js, S) @j
+     & #i < #j
+     & not (Ex A #r. RevealAccount(A) @r)
+     & not (Ex A pk #r. RevealLeaf(A, pk) @r)"
 
 lemma welcome_accept_after_publish_executable:
   exists-trace
-  "Ex slot gid kp_pub secret leaf_pk #i #j.
-     KPPublished('bob', 'dev1', slot, kp_pub, leaf_pk) @i
-     & WelcomeAccepted('bob', 'dev1', slot, gid, kp_pub, secret) @j
-     & i < j"
+  "Ex J pkI pkL kpref gid js S #i #j.
+     KPPublished(J, pkI, pkL) @i
+     & WelcomeAccepted(J, kpref, gid, js, S) @j
+     & #i < #j"
+
+lemma welcome_joined_reveal_executable:
+  exists-trace
+  "Ex S J kpref gid js #i #j #r.
+     WelcomeSent(S, J, kpref, gid, js) @i
+     & WelcomeAccepted(J, kpref, gid, js, S) @j
+     & RevealJoined(J, gid) @r
+     & #j < #r"
 
 end

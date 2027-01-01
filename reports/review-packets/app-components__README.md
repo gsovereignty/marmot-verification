@@ -8,7 +8,7 @@ Review status: **UNREVIEWED**. No mapping in this packet is marked
 not yet been made. This packet is generated from the registries and does
 not itself constitute sign-off.
 
-Obligation summary: total 93; out-of-scope: 28, tested: 11, verified: 54.
+Obligation summary: total 96; out-of-scope: 28, tested: 11, uncovered: 1, verified: 56.
 
 ## Obligations
 
@@ -95,6 +95,9 @@ Obligation summary: total 93; out-of-scope: 28, tested: 11, verified: 54.
 | `app-components/README.md#which-rules-apply@L330-L330/13` | DECLARATIVE | Reject its removal. (`app-components/README.md` L330-L330) | verified | P-COMP-REMOVE-01 |  |
 | `app-components/README.md#which-rules-apply@L331-L331/14` | DECLARATIVE | Reject GroupContext `safe_aad`, including an empty list, and every AppDataUpdate targeting it. (`app-components/README.md` L331-L331) | verified | P-COMP-SPECIAL-ID-01 |  |
 | `app-components/README.md#which-rules-apply@L332-L332/15` | DECLARATIVE | Reject a nonempty entry there. (`app-components/README.md` L332-L332) | verified | P-COMP-SPECIAL-ID-01 |  |
+| `app-components/README.md#which-rules-apply@L333-L333/18` | STRUCTURAL | \| `0x0000`, `0x0003`, `0x0005` \| Reserved, content media types and AppAck respectively. Use the opaque rule in every dictionary and for updates. \| (`app-components/README.md` L333-L333) | uncovered |  |  |
+| `app-components/README.md#which-rules-apply@L334-L334/19` | STRUCTURAL | \| `0x8001..0x8009`, `0x800b`, `0x800c`, `0x8010` \| Apply the [owning documents](../foundation/registries.md) even when optional. This preserves existing validation of group metadata, v2 proofs, lifecycle and ReInit. \| (`app-components/README.md` L334-L334) | verified | P-COMP-UNKNOWN-01 |  |
+| `app-components/README.md#which-rules-apply@L335-L335/20` | STRUCTURAL | \| All other ids \| Use the opaque rule below while unrequired. This includes [v3 proofs](./account-identity-proof-v3.md#deterministic-mls-validation) (`0x8011`), unassigned ids, GREASE values, withdrawn `0x800a`, and never-required `0x800f`, `0x8013` and `0x8014`. \| (`app-components/README.md` L335-L335) | verified | P-COMP-UNKNOWN-01 |  |
 | `app-components/README.md#which-rules-apply@L343-L343/3` | MUST | A producer including LeafNode `safe_aad` MUST encode the [draft-10 ComponentsList](https://www.ietf.org/archive/id/draft-ietf-mls-extensions-10.html#section-5). (`app-components/README.md` L343-L343) | tested |  | obligation-app-components_README_md-which-rules-apply-L343-L343_3-1, obligation-app-components_README_md-which-rules-apply-L343-L343_3-2 |
 | `app-components/README.md#which-rules-apply@L344-L344/4` | MUST NOT | A receiver MUST NOT infer support from a malformed list. (`app-components/README.md` L344-L344) | tested |  | obligation-app-components_README_md-which-rules-apply-L344-L344_4-1, obligation-app-components_README_md-which-rules-apply-L344-L344_4-2 |
 | `app-components/README.md#which-rules-apply@L344-L346/5` | MUST | Producers MUST respect [draft-10 locations](https://www.ietf.org/archive/id/draft-ietf-mls-extensions-10.html#section-7) and MUST NOT originate entries or updates under `0x0000`, `0x0003`, `0x0005` or withdrawn [`0x800a`](../foundation/registries.md). (`app-components/README.md` L344-L346) | tested |  | obligation-app-components_README_md-which-rules-apply-L344-L346_5-1, obligation-app-components_README_md-which-rules-apply-L344-L346_5-2 |
@@ -352,6 +355,8 @@ Obligation summary: total 93; out-of-scope: 28, tested: 11, verified: 54.
 - Expected falsification / finding: An update to a registered but unrequired component is rejected as inactive or handled as opaque where the owning document applies, or opaque data is interpreted.
 - Bounds/abstraction: `{"constants":{"components":4,"unknownComponent":"c99"},"soundness_note":"Bounded unknown/registered component scenarios."}`
 - Cited sentences (owning obligations, side by side):
+  - `app-components/README.md#which-rules-apply@L334-L334/19` (app-components/README.md L334-L334, disposition `verified`, status `normative`): "\| `0x8001..0x8009`, `0x800b`, `0x800c`, `0x8010` \| Apply the [owning documents](../foundation/registries.md) even when optional. This preserves existing validation of group metadata, v2 proofs, lifecycle and ReInit. \|"
+  - `app-components/README.md#which-rules-apply@L335-L335/20` (app-components/README.md L335-L335, disposition `verified`, status `normative`): "\| All other ids \| Use the opaque rule below while unrequired. This includes [v3 proofs](./account-identity-proof-v3.md#deterministic-mls-validation) (`0x8011`), unassigned ids, GREASE values, withdrawn `0x800a`, and never-required `0x800f`, `0x8013` and `0x8014`. \|"
   - `app-components/README.md#which-rules-apply@L352-L353/6` (app-components/README.md L352-L353, disposition `verified`, status `normative`): "A client MUST reject an unsupported or forbidden requirement even if no entry exists."
 
 ### P-COMP-UPDATE-FORM-01 — AppDataUpdate proposals may be inline or standalone referenced by a Commit

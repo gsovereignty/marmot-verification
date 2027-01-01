@@ -1,3 +1,4 @@
+-- SUPERSEDED: not evidence. P-GS-REINIT-01 is checked by the Apalache inductive invariant IND_P_GS_REINIT_01 of protocol/group_state.qnt (scripts/inductive_checks.py); this file is a hand projection.
 -- Lean 4.33.1 unbounded proof module for core reinit closure/PSK safety
 -- (P-GS-REINIT-01) over a projection of protocol/group_state.qnt.
 -- Tracked state: lifecycle, convergence, canonical/terminal epoch, ReInitInfo,

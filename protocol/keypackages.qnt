@@ -1,800 +1,511 @@
-// Marmot KeyPackage proof/capabilities, publication slots, refresh and monitoring,
-// lifecycle/deletion bounds, selection/ranking/freshness and rejection.
-// Upstream: foundation/key-packages.md.
+// Marmot KeyPackage lifecycle as a state machine.
+// Upstream: spec-source/foundation/key-packages.md (line numbers below refer to
+// that file unless another path is given) and the "Slot deletion" section of
+// spec-source/transports/nostr.md that key-packages.md L238-L239 refers to.
+//
+// One invitee account with three devices publishes KeyPackages into its slots
+// over time. Inviters fetch whatever the relays serve, select, commit and send
+// Welcomes. Devices process Welcomes, delete init_key material, replace
+// publications, crash, restart and sign out. An adversary who can sign as the
+// account (L172) publishes, republishes and deletes; relays replay, withhold
+// and reorder (a fetch is any subset of everything ever published).
+//
+// Abstractions: KeyPackage bytes, proofs and signatures are opaque (two
+// booleans say whether the account-identity proof and the transport author
+// binding verify); slot ids are small integers; time is integer seconds; the
+// 20-device selection limit (L279) is scaled to SelectLimit with three devices;
+// founding-time ciphersuite choice (L265-L276) is a free choice of the creator,
+// so cross-ciphersuite grouping of one logical device (L259-L263) is never
+// needed by the model: the ciphersuite is fixed before candidates are ranked.
 module keypackages {
   pure val classical = 1
   pure val pq = 32
-  pure val ProofV2 = "0x8009"
-  pure val ProofV3 = "0x8011"
-  pure val FeatureDevices = "0x800d"
+  pure val Suites = Set(1, 32)
+  pure val Devices = Set(1, 2, 3)
+  pure val Groups = Set(1, 2)
+  // Slot id of a slot no honest device created.
+  pure val AdvSlot = 9
+  pure val MaxKp = 5
+  pure val MaxCommits = 3
+  // L296-L298: Lifetime span limit, 84 days plus one hour.
   pure val MaxLifetime = 7261200
+  // L144-L145: publishing target (SHOULD), 30 days plus one hour.
   pure val PublishTarget = 2595600
+  // L253-L255: freshness window, 30 days.
   pure val FreshWindow = 2592000
+  // L308-L309: replacement grace period, 24 hours.
   pure val ReplacementGrace = 86400
-  pure val MaxSelectedPerAccount = 20
-  pure val RefreshTriggers = Set("welcome_consumed", "capabilities_changed", "weekly", "before_not_after")
-  pure val AllSuites = Set(classical, pq)
+  // L279-L280 says 20; scaled so that three devices can exceed it.
+  pure val SelectLimit = 2
+  pure val Ticks = Set(1, 86399, 86400, 2592000, 7261200)
+  pure val HonestRanges = Set(86400, 2595600, 7261200)
+  pure val AdvRanges = Set(2595600, 7261200, 7261201)
+  pure val RetainChoices = Set(0, 86400, 172800)
 
-  type DeviceEvent = { account: int, device: int, prior_devices: Set[int], accepted: bool }
-
-  type Publication = {
-    account: int, device: int, slot: int,
-    slot_kind: str, slot_suite: int, slot_derived_for: int,
-    slot_owner: int, feature_allows_foreign: bool,
-    kp_suite: int,
-    decoded_valid: bool, credential_valid: bool,
-    v3_capable: bool,
-    proof_v2_present: bool, proof_v2_valid: bool, proof_v2_binds: bool,
-    proof_v3_present: bool, proof_v3_valid: bool, proof_v3_binds: bool,
-    advertised_components: Set[str],
-    last_resort: bool, outer_last_resort_entry: bool,
-    lifetime_present: bool, not_before: int, not_after: int, validation_time: int,
-    transport_author_ok: bool, encoding_valid: bool, required_caps_ok: bool,
-    ref_hint_present: bool, ref_hint_matches: bool,
-    publication_time: int
+  // One publication of a KeyPackage. `key` names the init_key it was built
+  // with: a republication of old bytes (L177-L178) keeps `key` and gets a new
+  // `id` and `pub_time`. `dev` is the device whose leaf the KeyPackage carries
+  // (0: forged by the adversary), `pub_by` who published it (0: adversary).
+  type KP = {
+    id: int, key: int, dev: int, pub_by: int,
+    slot: int, slot_suite: int, suite: int,
+    lr: bool, nb: int, na: int, pub_time: int,
+    adv: bool, proof_ok: bool, author_ok: bool, boot: int
   }
-  type PublishEvent = { publication: Publication, accepted: bool }
-
-  type SlotOpEvent = {
-    op: str, device: int, slot_owner: int, feature_allows_foreign: bool, accepted: bool
+  // transports/nostr.md L767-L788: one request per slot; `time` is created_at.
+  type Deletion = { issuer: int, slot: int, slot_suite: int, time: int }
+  type Welcome = { kp: int, g: int }
+  type Group = { founded: bool, suite: int, req: bool, leaves: Set[int] }
+  // History of one Commit: what the inviter fetched and held, what it rejected
+  // in validation and what it selected.
+  type Commit = {
+    g: int, time: int, founding: bool, suite: int, req: bool,
+    fetched: Set[int], dels: Set[Deletion], rejected: Set[int], selected: Set[int]
   }
-
-  type CapChangeEvent = {
-    supported_before: Set[str], supported_after: Set[str],
-    replacement_published: bool, replacement_advertised: Set[str]
+  type Join = { dev: int, kp: int, key: int, g: int, time: int, signed_in: bool }
+  // History of one Welcome that was not processed successfully.
+  type Attempt = {
+    dev: int, kp: int, key: int, g: int, time: int, garbled: bool, signed_in: bool,
+    had_key: bool, has_key: bool, cur_before: int, cur_after: int
   }
-
-  type RefreshEvent = {
-    slot_active: bool, slot_suite: int, trigger: str, published: bool, kp_suite: int
-  }
-
-  type WelcomeInput = {
-    welcome_success: bool, last_resort: bool, replacement_confirmed_at: int,
-    not_after: int, now: int, init_key_before: bool
-  }
-  type WelcomeEvent = {
-    input: WelcomeInput, init_key_after: bool, rotated: bool, replacement_published: bool
-  }
-
-  type SupersededInput = { consumed: bool, confirmed_at: int, not_after: int, now: int }
-  type SupersededEvent = { input: SupersededInput, keep_window: int, retained: bool }
-
-  type RetentionInput = { grace_end: int, not_after: int, policy_extends: bool }
-  type RetentionEvent = { input: RetentionInput, bound: int, effective_deadline: int }
-
-  type EarlyDeleteInput = { still_accepting: bool, deletion_requested: bool }
-  type EarlyDeleteEvent = {
-    input: EarlyDeleteInput, permitted: bool, deleted: bool
-  }
-
-  type SignedOutKeyInput = { choose_delete: bool, present_before: bool }
-  type SignedOutKeyEvent = {
-    input: SignedOutKeyInput, signed_out: bool, accepts_welcomes_after: bool,
-    early_deletion_allowed: bool, deleted_at_once: bool, present_after: bool
-  }
-
-  type MonitorInput = { serves_other: bool, max_other_time: int, slot_suite: int }
-  type MonitorEvent = {
-    input: MonitorInput, published: bool, new_time: int, kp_suite: int
-  }
-
-  type DeleteAheadInput = { own_slot: bool, max_other_time: int }
-  type DeleteAheadEvent = {
-    input: DeleteAheadInput, delete_requested: bool, published: bool, new_time: int
-  }
-
-  type EmptySlotInput = { read_empty: bool, slot_suite: int }
-  type EmptySlotEvent = {
-    input: EmptySlotInput, published: bool, is_latest_again: bool, kp_suite: int
-  }
-
-  type PrimaryRepublishInput = {
-    whole_slot_deleted: bool, primary_republished: bool, delete_time: int,
-    before: int -> int
-  }
-  type PrimaryRepublishEvent = {
-    input: PrimaryRepublishInput, after: int -> int
-  }
-
-  type SignOutSlotsInput = { own_slots: Set[int], foreign_slots: Set[int] }
-  type SignOutSlotsEvent = {
-    input: SignOutSlotsInput, deleted_slots: Set[int], deletion_method: str
-  }
-
-  type StopSuiteInput = {
-    remaining_signed_in: bool, stopped_suite: int, in_device_group: bool
-  }
-  type StopSuiteEvent = {
-    input: StopSuiteInput, secondary_deleted: bool,
-    primary_caps_omit: bool, leaf_updated: bool
-  }
-
-  type Candidate = {
-    id: int, account: int, logical_device: int, suite: int,
-    slot_kind: str, slot_derived_for: int,
-    slot_primary_deleted: bool, transport_deleted: bool,
-    malformed: bool, decoded_valid: bool, credential_valid: bool,
-    v3_capable: bool,
-    proof_v2_present: bool, proof_v2_valid: bool, proof_v2_binds: bool,
-    proof_v3_present: bool, proof_v3_valid: bool, proof_v3_binds: bool,
-    advertised_components: Set[str],
-    transport_author_ok: bool, encoding_valid: bool,
-    ref_hint_present: bool, ref_hint_matches: bool,
-    lifetime_present: bool, not_before: int, not_after: int,
-    publication_time: int, last_resort: bool, outer_last_resort_entry: bool
-  }
-
-  type SelectionScenario = {
-    candidates: int -> Candidate, account: int, founding: bool,
-    group_required: Set[str], creator_required: Set[str],
-    group_suite: int, selection_time: int
-  }
-  type SelectionEvent = {
-    scenario: SelectionScenario, effective_required: Set[str],
-    selected: Set[int], group_state_before: int, group_state_after: int
-  }
-  type AddEvent = {
-    candidate: Candidate, required: Set[str], suite: int,
-    selection_time: int, would_exclude: bool, accepted: bool
-  }
+  type AddSeen = { g: int, kp: int, time: int }
 
   type KPState = {
-    account_devices: int -> Set[int],
-    group_state_count: int,
-    device_events: List[DeviceEvent],
-    publish_events: List[PublishEvent],
-    slot_events: List[SlotOpEvent],
-    cap_events: List[CapChangeEvent],
-    refresh_events: List[RefreshEvent],
-    welcome_events: List[WelcomeEvent],
-    superseded_events: List[SupersededEvent],
-    retention_events: List[RetentionEvent],
-    early_events: List[EarlyDeleteEvent],
-    signout_key_events: List[SignedOutKeyEvent],
-    monitor_events: List[MonitorEvent],
-    delete_ahead_events: List[DeleteAheadEvent],
-    empty_slot_events: List[EmptySlotEvent],
-    primary_republish_events: List[PrimaryRepublishEvent],
-    signout_slot_events: List[SignOutSlotsEvent],
-    stop_suite_events: List[StopSuiteEvent],
-    selection_events: List[SelectionEvent],
-    add_events: List[AddEvent]
+    now: int,
+    // Everything ever published, by publication id. Relays may serve any of it.
+    kps: int -> KP,
+    next_kp: int,
+    dels: Set[Deletion],
+    // Device state. `primary` (0: none yet), `held_keys` and `latest` are durable.
+    up: int -> bool,
+    signed_in: int -> bool,
+    boots: int -> int,
+    primary: int -> int,
+    next_slot: int,
+    slot_creator: int -> int,
+    held_keys: int -> Set[int],
+    latest: (int, int) -> int,
+    repl_time: int -> int,
+    consumed: Set[int],
+    supports: int -> bool,
+    retain: int -> int,
+    // Inviter and group state.
+    groups: int -> Group,
+    commits: Set[Commit],
+    n_commits: int,
+    welcomes: Set[Welcome],
+    joins: Set[Join],
+    attempts: Set[Attempt],
+    // An existing member's view of the leaves added to each group.
+    member_leaves: int -> Set[int],
+    member_seen: Set[AddSeen]
   }
 
   var s: KPState
 
   pure def minInt(a: int, b: int): int = if (a < b) a else b
 
-  pure def ownerAllows(device: int, slotOwner: int, featureAllows: bool): bool =
-    slotOwner == device or featureAllows
-
-  pure def proofRuleOk(v2p: bool, v2v: bool, v2b: bool,
-    v3p: bool, v3v: bool, v3b: bool, v3c: bool): bool =
-    v2p and v2v and v2b and (not(v3c) or (v3p and v3v and v3b))
-
-  pure def pubProofOk(p: Publication): bool =
-    proofRuleOk(p.proof_v2_present, p.proof_v2_valid, p.proof_v2_binds,
-      p.proof_v3_present, p.proof_v3_valid, p.proof_v3_binds, p.v3_capable)
-
-  pure def pubAdvertiseOk(p: Publication): bool =
-    p.advertised_components.contains(ProofV2) and
-    (not(p.v3_capable) or p.advertised_components.contains(ProofV3))
-
-  pure def pubLastResortOk(p: Publication): bool =
-    not(p.outer_last_resort_entry) or p.last_resort
-
-  pure def pubLifetimeOk(p: Publication): bool =
-    p.lifetime_present and p.not_before <= p.validation_time and
-    p.validation_time <= p.not_after and p.not_after - p.not_before <= MaxLifetime
-
-  pure def slotRulesOk(p: Publication): bool =
-    p.slot_kind != "extra_random" and
-    (if (p.slot_kind == "primary")
-      p.kp_suite == classical and p.slot_suite == classical and p.slot_derived_for == classical
-    else if (p.slot_kind == "secondary")
-      p.kp_suite != classical and p.slot_derived_for == p.kp_suite and p.slot_suite == p.kp_suite
-    else false)
-
-  pure def pubRejectOk(p: Publication): bool = all {
-    p.decoded_valid,
-    p.credential_valid,
-    pubProofOk(p),
-    pubAdvertiseOk(p),
-    pubLastResortOk(p),
-    pubLifetimeOk(p),
-    p.transport_author_ok,
-    p.encoding_valid,
-    p.required_caps_ok,
-    not(p.ref_hint_present and not(p.ref_hint_matches))
-  }
-
-  pure def pubAccepts(p: Publication): bool =
-    pubRejectOk(p) and slotRulesOk(p) and ownerAllows(p.device, p.slot_owner, p.feature_allows_foreign)
-
-  pure def candProofOk(c: Candidate): bool =
-    proofRuleOk(c.proof_v2_present, c.proof_v2_valid, c.proof_v2_binds,
-      c.proof_v3_present, c.proof_v3_valid, c.proof_v3_binds, c.v3_capable)
-
-  pure def candAdvertiseOk(c: Candidate): bool =
-    c.advertised_components.contains(ProofV2) and
-    (not(c.v3_capable) or c.advertised_components.contains(ProofV3))
-
-  pure def candLastResortOk(c: Candidate): bool =
-    not(c.outer_last_resort_entry) or c.last_resort
-
-  pure def candLifetimeOk(c: Candidate, t: int): bool =
-    c.lifetime_present and c.not_before <= t and t <= c.not_after and
-    c.not_after - c.not_before <= MaxLifetime
-
-  pure def candCompatible(c: Candidate, req: Set[str], suite: int): bool =
-    c.suite == suite and req.subseteq(c.advertised_components)
-
-  pure def candValidityCore(c: Candidate, t: int): bool = all {
-    not(c.malformed),
-    c.decoded_valid,
-    c.credential_valid,
-    candProofOk(c),
-    candAdvertiseOk(c),
-    candLastResortOk(c),
-    candLifetimeOk(c, t),
-    c.transport_author_ok,
-    c.encoding_valid,
-    not(c.ref_hint_present and not(c.ref_hint_matches))
-  }
-
-  pure def candidateSelectable(c: Candidate, req: Set[str], suite: int, t: int): bool =
-    candValidityCore(c, t) and
-    candCompatible(c, req, suite) and
-    not(c.transport_deleted) and
-    not(c.slot_primary_deleted)
-
-  pure def outranks(a: Candidate, b: Candidate): bool =
-    if (a.last_resort != b.last_resort) not(a.last_resort)
-    else if (a.publication_time != b.publication_time) a.publication_time > b.publication_time
+  // L284-L287: non-last-resort first, then most recently published, then the
+  // transport's deterministic tie-breaker (abstracted as the lower id).
+  pure def outranks(a: KP, b: KP): bool =
+    if (a.lr != b.lr) not(a.lr)
+    else if (a.pub_time != b.pub_time) a.pub_time > b.pub_time
     else a.id < b.id
 
-  pure def freshAt(c: Candidate, t: int): bool =
-    t >= c.publication_time and t - c.publication_time <= FreshWindow
+  // L253-L254: one current publication per slot; the later publication wins.
+  pure def supersedes(a: KP, b: KP): bool =
+    a.slot == b.slot and a.slot_suite == b.slot_suite and a.id != b.id and
+    (a.pub_time > b.pub_time or (a.pub_time == b.pub_time and a.id < b.id))
 
-  pure def topN(ids: Set[int], cands: int -> Candidate, n: int): Set[int] =
-    if (ids.size() <= n) ids
-    else ids.filter(id => ids.filter(other => outranks(cands.get(other), cands.get(id))).size() < n)
+  // transports/nostr.md L779-L788: a request covers every event in its slot
+  // dated at or before it, and a primary-slot request also covers derived
+  // secondary slots.
+  pure def deletionCovers(dl: Deletion, k: KP): bool =
+    dl.slot == k.slot and k.pub_time <= dl.time and
+    (dl.slot_suite == k.slot_suite or
+     (dl.slot_suite == classical and k.slot_suite != classical and k.suite == k.slot_suite))
 
-  pure val basePub: Publication = {
-    account: 1, device: 1, slot: 1,
-    slot_kind: "primary", slot_suite: classical, slot_derived_for: classical,
-    slot_owner: 1, feature_allows_foreign: false,
-    kp_suite: classical,
-    decoded_valid: true, credential_valid: true,
-    v3_capable: false,
-    proof_v2_present: true, proof_v2_valid: true, proof_v2_binds: true,
-    proof_v3_present: false, proof_v3_valid: false, proof_v3_binds: false,
-    advertised_components: Set(ProofV2),
-    last_resort: false, outer_last_resort_entry: false,
-    lifetime_present: true, not_before: 1698000000, not_after: 1703000000,
-    validation_time: 1700000000,
-    transport_author_ok: true, encoding_valid: true, required_caps_ok: true,
-    ref_hint_present: false, ref_hint_matches: true,
-    publication_time: 1699999999
+  // L296-L298.
+  pure def lifetimeValid(k: KP, t: int): bool =
+    k.nb <= t and t <= k.na and k.na - k.nb <= MaxLifetime
+
+  // L237-L239, L293-L294, L338-L346, transports/nostr.md L790-L791.
+  pure def candidateValid(k: KP, t: int, held: Set[Deletion]): bool =
+    k.proof_ok and k.author_ok and lifetimeValid(k, t) and
+    not(held.exists(dl => deletionCovers(dl, k)))
+
+  // L245-L249.
+  pure def compatible(k: KP, suite: int, req: bool): bool =
+    k.suite == suite and (not(req) or k.adv)
+
+  // L253-L255.
+  pure def isFresh(k: KP, t: int): bool = t - k.pub_time <= FreshWindow
+
+  // Key material a device still holds at time t. L304-L310 (MUST delete at the
+  // earlier bound), L160-L162 and L318-L319 (SHOULD keep through the grace
+  // period: `ret` is the local retention preference), L323-L324 (a local
+  // preference never extends either bound).
+  pure def retained(ks: Set[int], pubs: int -> KP, repl: int -> int, ret: int, t: int): Set[int] =
+    ks.filter(x =>
+      t < pubs.get(x).na and
+      (repl.get(x) < 0 or t < repl.get(x) + minInt(ret, ReplacementGrace)))
+
+  pure def honestKp(id: int, d: int, slot: int, suite: int, lr: bool, span: int,
+    t: int, adv: bool, boot: int): KP = {
+    id: id, key: id, dev: d, pub_by: d,
+    slot: slot, slot_suite: suite, suite: suite,
+    lr: lr, nb: t, na: t + span, pub_time: t,
+    adv: adv, proof_ok: true, author_ok: true, boot: boot
   }
 
-  pure val v3Pub = basePub
-    .with("v3_capable", true)
-    .with("proof_v3_present", true)
-    .with("proof_v3_valid", true)
-    .with("proof_v3_binds", true)
-    .with("advertised_components", Set(ProofV2, ProofV3))
-
-  pure val PublicationChoices = List(
-    basePub,
-    v3Pub,
-    basePub.with("proof_v2_present", false),
-    v3Pub.with("proof_v3_present", false),
-    basePub.with("proof_v2_valid", false),
-    basePub.with("proof_v2_binds", false),
-    basePub.with("advertised_components", Set()),
-    v3Pub.with("advertised_components", Set(ProofV2)),
-    basePub.with("outer_last_resort_entry", true),
-    basePub.with("last_resort", true).with("outer_last_resort_entry", true),
-    basePub.with("slot_kind", "secondary").with("slot_suite", pq)
-      .with("slot_derived_for", pq).with("kp_suite", pq).with("slot", 2),
-    basePub.with("slot_kind", "secondary").with("slot_suite", pq)
-      .with("slot_derived_for", 33).with("kp_suite", pq).with("slot", 2),
-    basePub.with("slot_kind", "secondary").with("slot_suite", classical)
-      .with("slot_derived_for", classical).with("kp_suite", classical).with("slot", 2),
-    basePub.with("slot_kind", "extra_random").with("slot_suite", pq)
-      .with("slot_derived_for", pq).with("kp_suite", pq).with("slot", 2),
-    basePub.with("slot_owner", 2),
-    basePub.with("slot_owner", 2).with("feature_allows_foreign", true),
-    basePub.with("lifetime_present", false),
-    basePub.with("not_before", 1700001000),
-    basePub.with("not_after", 1705261201),
-    basePub.with("encoding_valid", false),
-    basePub.with("credential_valid", false),
-    basePub.with("decoded_valid", false),
-    basePub.with("transport_author_ok", false),
-    basePub.with("required_caps_ok", false),
-    basePub.with("ref_hint_present", true).with("ref_hint_matches", false)
-  )
-
-  pure def mkCand(id: int, account: int, logical: int, suite: int, pubTime: int): Candidate = {
-    id: id, account: account, logical_device: logical, suite: suite,
-    slot_kind: "primary", slot_derived_for: classical,
-    slot_primary_deleted: false, transport_deleted: false,
-    malformed: false, decoded_valid: true, credential_valid: true,
-    v3_capable: false,
-    proof_v2_present: true, proof_v2_valid: true, proof_v2_binds: true,
-    proof_v3_present: false, proof_v3_valid: false, proof_v3_binds: false,
-    advertised_components: Set(ProofV2),
-    transport_author_ok: true, encoding_valid: true,
-    ref_hint_present: false, ref_hint_matches: true,
-    lifetime_present: true, not_before: 1695000000, not_after: 1702000000,
-    publication_time: pubTime, last_resort: false, outer_last_resort_entry: false
-  }
-
-  pure def withFeatures(c: Candidate): Candidate = c.with("advertised_components", Set(ProofV2, FeatureDevices))
-
-  pure def manyCandidates(n: int): int -> Candidate =
-    1.to(n).fold(Map(), (acc, id) => acc.put(id,
-      withFeatures(mkCand(id, 1, id, classical, 1700000000 - id))))
-
-  pure val ScenarioMixed = {
-    candidates: Map(
-      1 -> withFeatures(mkCand(1, 1, 10, classical, 1699990000)),
-      2 -> withFeatures(mkCand(2, 1, 11, classical, 1699990001)),
-      3 -> mkCand(3, 1, 12, classical, 1699990000),
-      4 -> (withFeatures(mkCand(4, 1, 13, classical, 1699999997))).with("malformed", true),
-      5 -> (withFeatures(mkCand(5, 1, 14, classical, 1699999998))).with("transport_deleted", true),
-      6 -> (withFeatures(mkCand(6, 1, 15, classical, 1699999999))).with("slot_primary_deleted", true),
-      7 -> withFeatures(mkCand(7, 1, 16, pq, 1699990000)),
-      8 -> (withFeatures(mkCand(8, 1, 17, classical, 1699990000))).with("proof_v2_valid", false),
-      9 -> (withFeatures(mkCand(9, 1, 18, classical, 1699990000))).with("credential_valid", false),
-      10 -> (withFeatures(mkCand(10, 1, 19, classical, 1699990000))).with("transport_author_ok", false),
-      11 -> (withFeatures(mkCand(11, 1, 20, classical, 1699990000))).with("ref_hint_present", true).with("ref_hint_matches", false),
-      12 -> (withFeatures(mkCand(12, 1, 21, classical, 1699990000))).with("lifetime_present", false),
-      13 -> (withFeatures(mkCand(13, 1, 22, classical, 1699990000))).with("outer_last_resort_entry", true),
-      14 -> (withFeatures(mkCand(14, 1, 23, classical, 1699990000))).with("decoded_valid", false)
-    ),
-    account: 1, founding: false,
-    group_required: Set(FeatureDevices), creator_required: Set(FeatureDevices),
-    group_suite: classical, selection_time: 1700000000
-  }
-
-  pure val ScenarioDupDevice = {
-    candidates: Map(
-      1 -> withFeatures(mkCand(1, 1, 10, classical, 1699990000)),
-      2 -> withFeatures(mkCand(2, 1, 10, classical, 1699990001))
-    ),
-    account: 1, founding: false,
-    group_required: Set(FeatureDevices), creator_required: Set(FeatureDevices),
-    group_suite: classical, selection_time: 1700000000
-  }
-
-  pure val ScenarioLimit = {
-    candidates: manyCandidates(21),
-    account: 1, founding: false,
-    group_required: Set(FeatureDevices), creator_required: Set(FeatureDevices),
-    group_suite: classical, selection_time: 1700000000
-  }
-
-  pure val ScenarioStale = {
-    candidates: Map(
-      1 -> withFeatures(mkCand(1, 1, 10, classical, 1697000000)),
-      2 -> withFeatures(mkCand(2, 1, 11, classical, 1697000001)),
-      3 -> withFeatures(mkCand(3, 1, 12, classical, 1697000002))
-    ),
-    account: 1, founding: false,
-    group_required: Set(FeatureDevices), creator_required: Set(FeatureDevices),
-    group_suite: classical, selection_time: 1700000000
-  }
-
-  pure val ScenarioFounding = {
-    candidates: Map(
-      1 -> mkCand(1, 1, 10, classical, 1699990000),
-      2 -> withFeatures(mkCand(2, 1, 11, classical, 1699990001))
-    ),
-    account: 1, founding: true,
-    group_required: Set(), creator_required: Set(FeatureDevices),
-    group_suite: classical, selection_time: 1700000000
-  }
-
-  pure val ScenarioDropRequirement = {
-    candidates: Map(
-      1 -> mkCand(1, 1, 10, classical, 1699990000)
-    ),
-    account: 1, founding: false,
-    group_required: Set(FeatureDevices), creator_required: Set(),
-    group_suite: classical, selection_time: 1700000000
-  }
-
-  pure val SelectionScenarios = List(
-    ScenarioMixed, ScenarioDupDevice, ScenarioLimit, ScenarioStale,
-    ScenarioFounding, ScenarioDropRequirement
-  )
-
-  pure val AddCandidates = List(
-    withFeatures(mkCand(1, 1, 1, classical, 1699990000)),
-    (withFeatures(mkCand(2, 1, 2, classical, 1699990000))).with("proof_v2_valid", false),
-    (withFeatures(mkCand(3, 1, 3, classical, 1699990000))).with("malformed", true),
-    (withFeatures(mkCand(4, 1, 4, classical, 1699990000))).with("credential_valid", false)
-  )
-
-  pure val WelcomeChoices = List(
-    { welcome_success: true, last_resort: false, replacement_confirmed_at: 1000000,
-      not_after: 2000000, now: 1000100, init_key_before: true },
-    { welcome_success: true, last_resort: true, replacement_confirmed_at: 1000000,
-      not_after: 2000000, now: 1000100, init_key_before: true },
-    { welcome_success: true, last_resort: true, replacement_confirmed_at: 1000000,
-      not_after: 2000000, now: 1086400, init_key_before: true },
-    { welcome_success: true, last_resort: true, replacement_confirmed_at: 1000000,
-      not_after: 1050000, now: 1050000, init_key_before: true },
-    { welcome_success: false, last_resort: false, replacement_confirmed_at: 1000000,
-      not_after: 2000000, now: 1000100, init_key_before: true }
-  )
-
-  pure val SupersededChoices = List(
-    { consumed: false, confirmed_at: 1000000, not_after: 2000000, now: 1000100 },
-    { consumed: false, confirmed_at: 1000000, not_after: 2000000, now: 1086400 },
-    { consumed: false, confirmed_at: 1000000, not_after: 1050000, now: 1050000 },
-    { consumed: true, confirmed_at: 1000000, not_after: 2000000, now: 1000100 }
-  )
-
-  pure val RetentionChoices = List(
-    { grace_end: 1086400, not_after: 2000000, policy_extends: false },
-    { grace_end: 1086400, not_after: 2000000, policy_extends: true },
-    { grace_end: 1086400, not_after: 1050000, policy_extends: true }
-  )
-
-  pure val EarlyDeleteChoices = List(
-    { still_accepting: false, deletion_requested: true },
-    { still_accepting: false, deletion_requested: false },
-    { still_accepting: true, deletion_requested: true },
-    { still_accepting: true, deletion_requested: false }
-  )
-
-  pure val SignedOutKeyChoices = List(
-    { choose_delete: true, present_before: true },
-    { choose_delete: false, present_before: true },
-    { choose_delete: true, present_before: false }
-  )
-
-  pure val MonitorChoices = List(
-    { serves_other: true, max_other_time: 100, slot_suite: classical },
-    { serves_other: true, max_other_time: 200, slot_suite: pq },
-    { serves_other: false, max_other_time: 100, slot_suite: classical }
-  )
-
-  pure val DeleteAheadChoices = List(
-    { own_slot: true, max_other_time: 300 },
-    { own_slot: false, max_other_time: 300 }
-  )
-
-  pure val EmptySlotChoices = List(
-    { read_empty: true, slot_suite: classical },
-    { read_empty: true, slot_suite: pq },
-    { read_empty: false, slot_suite: classical }
-  )
-
-  pure val PrimaryRepublishChoices = List(
-    { whole_slot_deleted: true, primary_republished: true, delete_time: 300,
-      before: Map(1 -> 100, 32 -> 200) },
-    { whole_slot_deleted: false, primary_republished: true, delete_time: 300,
-      before: Map(1 -> 100) },
-    { whole_slot_deleted: true, primary_republished: true, delete_time: 300,
-      before: Map(32 -> 200) }
-  )
-
-  pure val SignOutSlotsChoices = List(
-    { own_slots: Set(1, 32), foreign_slots: Set(2) },
-    { own_slots: Set(1), foreign_slots: Set(2, 32) },
-    { own_slots: Set(), foreign_slots: Set(2) }
-  )
-
-  pure val StopSuiteChoices = List(
-    { remaining_signed_in: true, stopped_suite: pq, in_device_group: true },
-    { remaining_signed_in: true, stopped_suite: pq, in_device_group: false },
-    { remaining_signed_in: false, stopped_suite: pq, in_device_group: true }
-  )
-
-  action init = all {
+  action initWith(ret: int -> int, sup: int -> bool): bool = all {
     s' = {
-      account_devices: Map(1 -> Set(), 2 -> Set()),
-      group_state_count: 0,
-      device_events: List(), publish_events: List(), slot_events: List(),
-      cap_events: List(), refresh_events: List(), welcome_events: List(),
-      superseded_events: List(), retention_events: List(), early_events: List(),
-      signout_key_events: List(), monitor_events: List(), delete_ahead_events: List(),
-      empty_slot_events: List(), primary_republish_events: List(),
-      signout_slot_events: List(), stop_suite_events: List(), selection_events: List(),
-      add_events: List()
+      now: 1000000,
+      kps: Map(),
+      next_kp: 1,
+      dels: Set(),
+      up: Devices.mapBy(d => true),
+      signed_in: Devices.mapBy(d => true),
+      boots: Devices.mapBy(d => 0),
+      primary: Devices.mapBy(d => 0),
+      next_slot: 1,
+      slot_creator: Map(AdvSlot -> 0),
+      held_keys: Devices.mapBy(d => Set()),
+      latest: tuples(Devices, Suites).mapBy(x => 0),
+      repl_time: 1.to(MaxKp).mapBy(x => -1),
+      consumed: Set(),
+      supports: sup,
+      retain: ret,
+      groups: Groups.mapBy(g => { founded: false, suite: classical, req: false, leaves: Set() }),
+      commits: Set(),
+      n_commits: 0,
+      welcomes: Set(),
+      joins: Set(),
+      attempts: Set(),
+      member_leaves: Groups.mapBy(g => Set()),
+      member_seen: Set()
     }
   }
 
-  action attemptDeviceSignIn(account: int, device: int): bool = {
-    val prior = s.account_devices.get(account)
-    val accepted = true
-    val ev: DeviceEvent = { account: account, device: device, prior_devices: prior, accepted: accepted }
+  action init = {
+    nondet ret = Devices.setOfMaps(RetainChoices).oneOf()
+    nondet sup = Devices.setOfMaps(Set(true, false)).oneOf()
+    initWith(ret, sup)
+  }
+
+  // A running, signed-in device publishes a newly generated KeyPackage into
+  // its own slot for `suite` (L89-L91, L119-L125). This one action covers the
+  // first publication, every refresh trigger of L148-L157 and the republication
+  // after finding a foreign publication (L172-L178); all of those are SHOULD.
+  action publish(d: int, suite: int, lr: bool, span: int): bool = {
+    val fresh = s.primary.get(d) == 0
+    val slot = if (fresh) s.next_slot else s.primary.get(d)
+    val old = s.latest.get((d, suite))
+    val rec = honestKp(s.next_kp, d, slot, suite, lr, span, s.now, s.supports.get(d), s.boots.get(d))
     all {
-      Set(1, 2).contains(account),
-      s' = s.with("device_events", s.device_events.append(ev))
-        .with("account_devices", s.account_devices.put(account, prior.union(Set(device))))
+      s.up.get(d), s.signed_in.get(d), s.next_kp <= MaxKp,
+      s' = { ...s,
+        kps: s.kps.put(s.next_kp, rec),
+        next_kp: s.next_kp + 1,
+        primary: s.primary.set(d, slot),
+        next_slot: if (fresh) s.next_slot + 1 else s.next_slot,
+        slot_creator: if (fresh) s.slot_creator.put(slot, d) else s.slot_creator,
+        held_keys: s.held_keys.setBy(d, ks => ks.union(Set(s.next_kp))),
+        latest: s.latest.set((d, suite), s.next_kp),
+        // L312-L314: a confirmed replacement supersedes the old publication.
+        repl_time: if (old != 0) s.repl_time.set(old, s.now) else s.repl_time
+      }
     }
   }
 
-  action attemptPublish(p: Publication): bool = {
-    val accepted = pubAccepts(p)
-    val ev: PublishEvent = { publication: p, accepted: accepted }
-    all { s' = s.with("publish_events", s.publish_events.append(ev)) }
-  }
-
-  action attemptSlotOp(op: str, device: int, slotOwner: int, featureAllows: bool): bool = {
-    val accepted = ownerAllows(device, slotOwner, featureAllows)
-    val ev: SlotOpEvent = {
-      op: op, device: device, slot_owner: slotOwner,
-      feature_allows_foreign: featureAllows, accepted: accepted
+  // L172: anyone holding the account's signing key can publish into any of its
+  // slots. The content is arbitrary: a forged or invalid KeyPackage, any
+  // Lifetime, any publication time at or before now.
+  action advPublish(slot: int, slotSuite: int, suite: int, lr: bool, adv: bool,
+    proofOk: bool, authorOk: bool, span: int, when: str, age: int): bool = {
+    val nb =
+      if (when == "future") s.now + 1
+      else if (when == "edge") s.now - span
+      else if (when == "expired") s.now - span - 1
+      else s.now
+    val rec: KP = {
+      id: s.next_kp, key: s.next_kp, dev: 0, pub_by: 0,
+      slot: slot, slot_suite: slotSuite, suite: suite,
+      lr: lr, nb: nb, na: nb + span, pub_time: s.now - age,
+      adv: adv, proof_ok: proofOk, author_ok: authorOk, boot: 0
     }
-    all { s' = s.with("slot_events", s.slot_events.append(ev)) }
-  }
-
-  action applyCapabilityChange(before: Set[str], after: Set[str]): bool = {
-    val changed = before != after
-    val replacementPublished = changed
-    val replacementAdvertised = after
-    val ev: CapChangeEvent = {
-      supported_before: before, supported_after: after,
-      replacement_published: replacementPublished, replacement_advertised: replacementAdvertised
+    all {
+      s.next_kp <= MaxKp, s.slot_creator.keys().contains(slot),
+      s' = { ...s, kps: s.kps.put(s.next_kp, rec), next_kp: s.next_kp + 1 }
     }
-    all { s' = s.with("cap_events", s.cap_events.append(ev)) }
   }
 
-  action recordRefresh(slotActive: bool, slotSuite: int, trigger: str): bool = {
-    val published = slotActive and RefreshTriggers.contains(trigger)
-    val kpSuite = slotSuite
-    val ev: RefreshEvent = {
-      slot_active: slotActive, slot_suite: slotSuite, trigger: trigger,
-      published: published, kp_suite: kpSuite
+  // L177-L178: someone publishes an earlier KeyPackage again. Same bytes and
+  // init_key, same slot, new publication time.
+  action advRepublish(src: int): bool = {
+    val rec = s.kps.get(src).with("id", s.next_kp).with("pub_by", 0).with("pub_time", s.now)
+    all {
+      s.next_kp <= MaxKp, s.kps.keys().contains(src),
+      s' = { ...s, kps: s.kps.put(s.next_kp, rec), next_kp: s.next_kp + 1 }
     }
-    all { s' = s.with("refresh_events", s.refresh_events.append(ev)) }
   }
 
-  action attemptWelcome(w: WelcomeInput): bool = {
-    val minDeadline = minInt(w.replacement_confirmed_at + ReplacementGrace, w.not_after)
-    val keepLastResort = w.last_resort and w.now < minDeadline
-    val initKeyAfter =
-      if (w.welcome_success) (if (w.last_resort) (w.init_key_before and keepLastResort) else false)
-      else w.init_key_before
-    val rotated = w.welcome_success
-    val replacementPublished = w.welcome_success
-    val ev: WelcomeEvent = {
-      input: w, init_key_after: initKeyAfter,
-      rotated: rotated, replacement_published: replacementPublished
+  // L183-L187, L218-L220: a signed-in device asks the transport to delete one
+  // of its own slots (delete-ahead, or stopping a ciphersuite). MAY / SHOULD.
+  action requestDelete(d: int, suite: int): bool = all {
+    s.up.get(d), s.signed_in.get(d), s.primary.get(d) != 0,
+    s' = { ...s, dels: s.dels.union(Set({
+      issuer: d, slot: s.primary.get(d), slot_suite: suite, time: s.now })) }
+  }
+
+  // transports/nostr.md L796-L800: a deletion request is authenticated only to
+  // the account, so the key holder can delete any slot and date it ahead.
+  action advDelete(slot: int, suite: int, ahead: bool): bool = all {
+    s.slot_creator.keys().contains(slot),
+    s' = { ...s, dels: s.dels.union(Set({
+      issuer: 0, slot: slot, slot_suite: suite, time: if (ahead) s.now + 3600 else s.now })) }
+  }
+
+  // L216-L218: on sign-out a device SHOULD delete its own active slots (`del`)
+  // and deletes only its own. L227-L228: it MAY delete key material at once
+  // (`wipe`).
+  action signOut(d: int, wipe: bool, del: bool): bool = {
+    val mine = Devices.filter(x => x == d)
+    val active = tuples(mine, Suites).filter(x => s.latest.get(x) != 0)
+    val requests = active.map(x => {
+      issuer: d, slot: s.primary.get(x._1), slot_suite: x._2, time: s.now })
+    all {
+      s.up.get(d), s.signed_in.get(d),
+      s' = { ...s,
+        signed_in: s.signed_in.set(d, false),
+        held_keys: if (wipe) s.held_keys.set(d, Set()) else s.held_keys,
+        dels: if (del) s.dels.union(requests) else s.dels
+      }
     }
-    all { s' = s.with("welcome_events", s.welcome_events.append(ev)) }
   }
 
-  action attemptSuperseded(x: SupersededInput): bool = {
-    val keepWindow = minInt(x.confirmed_at + ReplacementGrace, x.not_after)
-    val retained = not(x.consumed) and x.now < keepWindow
-    val ev: SupersededEvent = { input: x, keep_window: keepWindow, retained: retained }
-    all { s' = s.with("superseded_events", s.superseded_events.append(ev)) }
+  // L66-L69: the set of components the client supports changes.
+  action capChange(d: int): bool = all {
+    s.up.get(d),
+    s' = { ...s, supports: s.supports.set(d, not(s.supports.get(d))) }
   }
 
-  action attemptRetention(x: RetentionInput): bool = {
-    val bound = minInt(x.grace_end, x.not_after)
-    val effectiveDeadline = bound
-    val ev: RetentionEvent = { input: x, bound: bound, effective_deadline: effectiveDeadline }
-    all { s' = s.with("retention_events", s.retention_events.append(ev)) }
-  }
-
-  action attemptEarlyDelete(x: EarlyDeleteInput): bool = {
-    val permitted = not(x.still_accepting)
-    val deleted = x.deletion_requested and permitted
-    val ev: EarlyDeleteEvent = { input: x, permitted: permitted, deleted: deleted }
-    all { s' = s.with("early_events", s.early_events.append(ev)) }
-  }
-
-  action attemptSignOutKey(x: SignedOutKeyInput): bool = {
-    val signedOut = true
-    val acceptsWelcomesAfter = false
-    val earlyDeletionAllowed = true
-    val deletedAtOnce = x.choose_delete
-    val presentAfter = if (x.choose_delete) false else x.present_before
-    val ev: SignedOutKeyEvent = {
-      input: x, signed_out: signedOut, accepts_welcomes_after: acceptsWelcomesAfter,
-      early_deletion_allowed: earlyDeletionAllowed,
-      deleted_at_once: deletedAtOnce, present_after: presentAfter
+  // The client stops. Durable state survives: key material, the primary slot
+  // id (L123) and the latest publication.
+  action crash(d: int): bool = all {
+    s.up.get(d),
+    s' = { ...s,
+      up: s.up.set(d, false),
+      primary: s.primary // durable: d_primary is kept for the device's lifetime
     }
-    all { s' = s.with("signout_key_events", s.signout_key_events.append(ev)) }
   }
 
-  action attemptMonitor(x: MonitorInput): bool = {
-    val published = x.serves_other
-    val newTime = if (x.serves_other) x.max_other_time + 1 else x.max_other_time
-    val kpSuite = x.slot_suite
-    val ev: MonitorEvent = {
-      input: x, published: published, new_time: newTime, kp_suite: kpSuite
+  // The client starts again and applies the deletion bounds that passed while
+  // it was stopped (L306-L310).
+  action restart(d: int): bool = all {
+    not(s.up.get(d)),
+    s' = { ...s,
+      up: s.up.set(d, true),
+      boots: s.boots.setBy(d, b => b + 1),
+      held_keys: s.held_keys.setBy(d, ks =>
+        retained(ks, s.kps, s.repl_time, s.retain.get(d), s.now))
     }
-    all { s' = s.with("monitor_events", s.monitor_events.append(ev)) }
   }
 
-  action attemptDeleteAhead(x: DeleteAheadInput): bool = {
-    val requested = x.own_slot
-    val published = x.own_slot
-    val newTime = if (x.own_slot) x.max_other_time + 1 else 0
-    val ev: DeleteAheadEvent = {
-      input: x, delete_requested: requested, published: published, new_time: newTime
+  // Time passes. Running devices apply their deletion bounds as it does.
+  action tick(dt: int): bool = all {
+    s' = { ...s,
+      now: s.now + dt,
+      held_keys: Devices.mapBy(d =>
+        if (s.up.get(d))
+          retained(s.held_keys.get(d), s.kps, s.repl_time, s.retain.get(d), s.now + dt)
+        else s.held_keys.get(d))
     }
-    all { s' = s.with("delete_ahead_events", s.delete_ahead_events.append(ev)) }
   }
 
-  action attemptEmptySlot(x: EmptySlotInput): bool = {
-    val published = x.read_empty
-    val isLatestAgain = false
-    val kpSuite = x.slot_suite
-    val ev: EmptySlotEvent = {
-      input: x, published: published, is_latest_again: isLatestAgain, kp_suite: kpSuite
-    }
-    all { s' = s.with("empty_slot_events", s.empty_slot_events.append(ev)) }
-  }
-
-  action attemptPrimaryRepublish(x: PrimaryRepublishInput): bool = {
-    val after =
-      if (x.primary_republished and x.whole_slot_deleted)
-        x.before.keys().fold(Map(), (acc, id) => acc.put(id, x.delete_time + 1))
-      else x.before
-    val ev: PrimaryRepublishEvent = { input: x, after: after }
-    all { s' = s.with("primary_republish_events", s.primary_republish_events.append(ev)) }
-  }
-
-  action attemptSignOutSlots(x: SignOutSlotsInput): bool = {
-    val deletedSlots = x.own_slots
-    val method = "transport_delete"
-    val ev: SignOutSlotsEvent = {
-      input: x, deleted_slots: deletedSlots, deletion_method: method
-    }
-    all { s' = s.with("signout_slot_events", s.signout_slot_events.append(ev)) }
-  }
-
-  action attemptStopSuite(x: StopSuiteInput): bool = {
-    val deleted = x.remaining_signed_in and x.stopped_suite != classical
-    val omit = x.remaining_signed_in and x.stopped_suite != classical
-    val leafUpdated = deleted and x.in_device_group
-    val ev: StopSuiteEvent = {
-      input: x, secondary_deleted: deleted,
-      primary_caps_omit: omit, leaf_updated: leafUpdated
-    }
-    all { s' = s.with("stop_suite_events", s.stop_suite_events.append(ev)) }
-  }
-
-  action attemptSelection(scenario: SelectionScenario): bool = {
-    val reqBase = if (scenario.founding) scenario.creator_required else scenario.group_required
-    val effectiveRequired = reqBase
-    val candidates = scenario.candidates
-    val selectableIds = candidates.keys().filter(id =>
-      candidateSelectable(candidates.get(id), effectiveRequired, scenario.group_suite, scenario.selection_time))
-    val devices = selectableIds.fold(Set(), (acc, id) =>
-      acc.union(Set(candidates.get(id).logical_device)))
-    val bestByDevice = devices.fold(Map(), (acc, dev) => {
-      val idsForDev = selectableIds.filter(id => candidates.get(id).logical_device == dev)
-      val bestId = idsForDev.fold(0, (bid, id) =>
-        if (bid == 0 or outranks(candidates.get(id), candidates.get(bid))) id else bid)
-      acc.put(dev, bestId)
-    })
-    val perDeviceIds = bestByDevice.keys().fold(Set(), (acc, d) => acc.union(Set(bestByDevice.get(d))))
-    val freshIds = perDeviceIds.filter(id => freshAt(candidates.get(id), scenario.selection_time))
-    val freshSelection = topN(freshIds, candidates, MaxSelectedPerAccount)
-    val staleBest = perDeviceIds.fold(0, (bid, id) =>
-      if (bid == 0 or outranks(candidates.get(id), candidates.get(bid))) id else bid)
+  // An inviter adds the account to group g (L232-L291). `fetchedIds` and
+  // `held` are what the relays served it: any part of what was ever published
+  // and requested. For a group not yet founded the creator fixes the
+  // ciphersuite and the required set (L247-L248).
+  action selectAdd(g: int, fetchedIds: Set[int], held: Set[Deletion],
+    fSuite: int, fReq: bool, full: bool, fallback: bool): bool = {
+    val grp = s.groups.get(g)
+    val suite = if (grp.founded) grp.suite else fSuite
+    val req = if (grp.founded) grp.req else fReq
+    val current = fetchedIds.filter(i =>
+      not(fetchedIds.exists(j => supersedes(s.kps.get(j), s.kps.get(i)))))
+    val valid = current.filter(i => candidateValid(s.kps.get(i), s.now, held))
+    val rejected = current.exclude(valid)
+    val usable = valid.filter(i => compatible(s.kps.get(i), suite, req))
+    // L259-L268: with one current publication per slot and one ciphersuite
+    // fixed, each logical device has at most one usable candidate left.
+    val freshOnes = usable.filter(i => isFresh(s.kps.get(i), s.now))
+    val top = freshOnes.filter(i =>
+      freshOnes.filter(j => outranks(s.kps.get(j), s.kps.get(i))).size() < SelectLimit)
+    val bestFresh = freshOnes.filter(i =>
+      not(freshOnes.exists(j => outranks(s.kps.get(j), s.kps.get(i)))))
+    val bestAny = usable.filter(i =>
+      not(usable.exists(j => outranks(s.kps.get(j), s.kps.get(i)))))
+    // L278-L282: SHOULD take every fresh per-device candidate up to the limit
+    // (`full`); taking only one is still valid (L289-L290); with no fresh
+    // candidate MAY take the single highest-ranked one (`fallback`).
     val selected =
-      if (freshIds.size() > 0) freshSelection
-      else if (perDeviceIds.size() > 0) Set(staleBest)
+      if (freshOnes != Set()) (if (full) top else bestFresh)
+      else if (fallback) bestAny
       else Set()
-    val beforeCount = s.group_state_count
-    val afterCount = s.group_state_count
-    val ev: SelectionEvent = {
-      scenario: scenario, effective_required: effectiveRequired,
-      selected: selected, group_state_before: beforeCount, group_state_after: afterCount
+    val rec: Commit = {
+      g: g, time: s.now, founding: not(grp.founded), suite: suite, req: req,
+      fetched: fetchedIds, dels: held, rejected: rejected, selected: selected
     }
-    all { s' = s.with("selection_events", s.selection_events.append(ev)) }
+    all {
+      s.n_commits < MaxCommits, fetchedIds.subseteq(s.kps.keys()), held.subseteq(s.dels),
+      s' = { ...s,
+        groups: s.groups.set(g, {
+          founded: true, suite: suite, req: req, leaves: grp.leaves.union(selected) }),
+        commits: s.commits.union(Set(rec)),
+        n_commits: s.n_commits + 1,
+        welcomes: s.welcomes.union(selected.map(i => { kp: i, g: g }))
+      }
+    }
   }
 
-  action attemptAdd(candidate: Candidate, required: Set[str], suite: int,
-    selectionTime: int, wouldExclude: bool): bool = {
-    val accepted = candidateSelectable(candidate, required, suite, selectionTime)
-    val ev: AddEvent = {
-      candidate: candidate, required: required, suite: suite,
-      selection_time: selectionTime, would_exclude: wouldExclude, accepted: accepted
+  // A Welcome reaches device d. Welcomes stay in transit, so one can arrive
+  // again, late, or never; `garbled` is a Welcome that fails processing.
+  // L301-L305, L335-L336. `rotate`: the device publishes a replacement into
+  // the consumed KeyPackage's slot at once (SHOULD, L301-L302).
+  action processWelcome(d: int, w: Welcome, garbled: bool, rotate: bool): bool = {
+    val k = s.kps.get(w.kp)
+    val hadKey = s.held_keys.get(d).contains(k.key)
+    val already = s.joins.exists(j => j.dev == d and j.g == w.g)
+    val ok = s.signed_in.get(d) and not(garbled) and hadKey and not(already)
+    val dropKey = ok and not(k.lr)
+    val own = s.kps.get(k.key)
+    val old = s.latest.get((d, own.slot_suite))
+    val doRotate = ok and rotate and s.next_kp <= MaxKp
+    val rec = honestKp(s.next_kp, d, s.primary.get(d), own.slot_suite, own.lr, PublishTarget,
+      s.now, s.supports.get(d), s.boots.get(d))
+    val kept = if (dropKey) s.held_keys.get(d).exclude(Set(k.key)) else s.held_keys.get(d)
+    val keysAfter = if (doRotate) kept.union(Set(s.next_kp)) else kept
+    val curAfter = if (doRotate) s.next_kp else old
+    all {
+      s.up.get(d), s.welcomes.contains(w), k.dev == d,
+      s' = { ...s,
+        held_keys: s.held_keys.set(d, keysAfter),
+        kps: if (doRotate) s.kps.put(s.next_kp, rec) else s.kps,
+        next_kp: if (doRotate) s.next_kp + 1 else s.next_kp,
+        latest: s.latest.set((d, own.slot_suite), curAfter),
+        repl_time: if (doRotate and old != 0) s.repl_time.set(old, s.now) else s.repl_time,
+        consumed: if (ok) s.consumed.union(Set(k.key)) else s.consumed,
+        joins: if (ok) s.joins.union(Set({
+          dev: d, kp: w.kp, key: k.key, g: w.g, time: s.now, signed_in: s.signed_in.get(d) }))
+          else s.joins,
+        attempts: if (ok) s.attempts else s.attempts.union(Set({
+          dev: d, kp: w.kp, key: k.key, g: w.g, time: s.now, garbled: garbled,
+          signed_in: s.signed_in.get(d), had_key: hadKey, has_key: keysAfter.contains(k.key),
+          cur_before: old, cur_after: curAfter }))
+      }
     }
-    all { s' = s.with("add_events", s.add_events.append(ev)) }
   }
 
-  action randomPublish = {
-    nondet idx = PublicationChoices.indices().oneOf()
-    attemptPublish(PublicationChoices.nth(idx))
+  // An existing member processes an authenticated Add of publication i sent by
+  // any member, honest or not (L242-L243). It applies the account-identity
+  // proof receiver checks whatever it would itself have selected.
+  action memberApply(g: int, i: int): bool = {
+    val accept = s.kps.get(i).proof_ok
+    all {
+      s.kps.keys().contains(i),
+      not(s.member_seen.exists(a => a.g == g and a.kp == i)),
+      s' = { ...s,
+        member_leaves:
+          if (accept) s.member_leaves.setBy(g, ls => ls.union(Set(i))) else s.member_leaves,
+        member_seen: s.member_seen.union(Set({ g: g, kp: i, time: s.now }))
+      }
+    }
   }
-  action randomDeviceSignIn = {
-    nondet acc = Set(1, 2).oneOf()
-    nondet dev = Set(1, 2).oneOf()
-    attemptDeviceSignIn(acc, dev)
+
+  action stepPublish = {
+    nondet d = Devices.oneOf()
+    nondet suite = Suites.oneOf()
+    nondet lr = Set(true, false).oneOf()
+    nondet span = HonestRanges.oneOf()
+    publish(d, suite, lr, span)
   }
-  action randomSlotOp = {
-    nondet op = Set("publish", "replace", "delete").oneOf()
-    nondet dev = Set(1, 2).oneOf()
-    nondet owner = Set(1, 2).oneOf()
-    nondet feature = Set(true, false).oneOf()
-    attemptSlotOp(op, dev, owner, feature)
+  action stepAdvPublish = {
+    nondet slot = s.slot_creator.keys().oneOf()
+    nondet slotSuite = Suites.oneOf()
+    nondet suite = Suites.oneOf()
+    nondet lr = Set(true, false).oneOf()
+    nondet adv = Set(true, false).oneOf()
+    nondet proofOk = Set(true, false).oneOf()
+    nondet authorOk = Set(true, false).oneOf()
+    nondet span = AdvRanges.oneOf()
+    nondet when = Set("now", "future", "edge", "expired").oneOf()
+    nondet age = Set(0, 2592000, 2592001).oneOf()
+    advPublish(slot, slotSuite, suite, lr, adv, proofOk, authorOk, span, when, age)
   }
-  action randomCapChange = {
-    nondet beforeIdx = Set(0, 1, 2).oneOf()
-    nondet afterIdx = Set(0, 1, 2).oneOf()
-    val sets = List(Set(ProofV2), Set(ProofV2, FeatureDevices), Set(ProofV2, FeatureDevices, ProofV3))
-    applyCapabilityChange(sets.nth(beforeIdx), sets.nth(afterIdx))
+  action stepAdvRepublish = {
+    nondet src = s.kps.keys().oneOf()
+    advRepublish(src)
   }
-  action randomRefresh = {
-    nondet active = Set(true, false).oneOf()
-    nondet suite = AllSuites.oneOf()
-    nondet trig = Set("welcome_consumed", "capabilities_changed", "weekly", "before_not_after", "unrelated").oneOf()
-    recordRefresh(active, suite, trig)
+  action stepRequestDelete = {
+    nondet d = Devices.oneOf()
+    nondet suite = Suites.oneOf()
+    requestDelete(d, suite)
   }
-  action randomWelcome = {
-    nondet idx = WelcomeChoices.indices().oneOf()
-    attemptWelcome(WelcomeChoices.nth(idx))
+  action stepAdvDelete = {
+    nondet slot = s.slot_creator.keys().oneOf()
+    nondet suite = Suites.oneOf()
+    nondet ahead = Set(true, false).oneOf()
+    advDelete(slot, suite, ahead)
   }
-  action randomSuperseded = {
-    nondet idx = SupersededChoices.indices().oneOf()
-    attemptSuperseded(SupersededChoices.nth(idx))
+  action stepSignOut = {
+    nondet d = Devices.oneOf()
+    nondet wipe = Set(true, false).oneOf()
+    nondet del = Set(true, false).oneOf()
+    signOut(d, wipe, del)
   }
-  action randomRetention = {
-    nondet idx = RetentionChoices.indices().oneOf()
-    attemptRetention(RetentionChoices.nth(idx))
+  action stepCapChange = {
+    nondet d = Devices.oneOf()
+    capChange(d)
   }
-  action randomEarlyDelete = {
-    nondet idx = EarlyDeleteChoices.indices().oneOf()
-    attemptEarlyDelete(EarlyDeleteChoices.nth(idx))
+  action stepCrash = {
+    nondet d = Devices.oneOf()
+    crash(d)
   }
-  action randomSignOutKey = {
-    nondet idx = SignedOutKeyChoices.indices().oneOf()
-    attemptSignOutKey(SignedOutKeyChoices.nth(idx))
+  action stepRestart = {
+    nondet d = Devices.oneOf()
+    restart(d)
   }
-  action randomMonitor = {
-    nondet idx = MonitorChoices.indices().oneOf()
-    attemptMonitor(MonitorChoices.nth(idx))
+  action stepTick = {
+    nondet dt = Ticks.oneOf()
+    tick(dt)
   }
-  action randomDeleteAhead = {
-    nondet idx = DeleteAheadChoices.indices().oneOf()
-    attemptDeleteAhead(DeleteAheadChoices.nth(idx))
+  action stepSelect = {
+    nondet g = Groups.oneOf()
+    nondet fetchedIds = s.kps.keys().powerset().oneOf()
+    nondet held = s.dels.powerset().oneOf()
+    nondet fSuite = Suites.oneOf()
+    nondet fReq = Set(true, false).oneOf()
+    nondet full = Set(true, false).oneOf()
+    nondet fallback = Set(true, false).oneOf()
+    selectAdd(g, fetchedIds, held, fSuite, fReq, full, fallback)
   }
-  action randomEmptySlot = {
-    nondet idx = EmptySlotChoices.indices().oneOf()
-    attemptEmptySlot(EmptySlotChoices.nth(idx))
+  action stepProcessWelcome = {
+    nondet d = Devices.oneOf()
+    nondet w = s.welcomes.oneOf()
+    nondet garbled = Set(true, false).oneOf()
+    nondet rotate = Set(true, false).oneOf()
+    processWelcome(d, w, garbled, rotate)
   }
-  action randomPrimaryRepublish = {
-    nondet idx = PrimaryRepublishChoices.indices().oneOf()
-    attemptPrimaryRepublish(PrimaryRepublishChoices.nth(idx))
-  }
-  action randomSignOutSlots = {
-    nondet idx = SignOutSlotsChoices.indices().oneOf()
-    attemptSignOutSlots(SignOutSlotsChoices.nth(idx))
-  }
-  action randomStopSuite = {
-    nondet idx = StopSuiteChoices.indices().oneOf()
-    attemptStopSuite(StopSuiteChoices.nth(idx))
-  }
-  action randomSelection = {
-    nondet idx = SelectionScenarios.indices().oneOf()
-    attemptSelection(SelectionScenarios.nth(idx))
-  }
-  action randomAdd = {
-    nondet idx = AddCandidates.indices().oneOf()
-    nondet wouldExclude = Set(true, false).oneOf()
-    attemptAdd(AddCandidates.nth(idx), Set(FeatureDevices), classical, 1700000000, wouldExclude)
+  action stepMemberApply = {
+    nondet g = Groups.oneOf()
+    nondet i = s.kps.keys().oneOf()
+    memberApply(g, i)
   }
 
   action step = any {
-    randomPublish, randomDeviceSignIn, randomSlotOp, randomCapChange,
-    randomRefresh, randomWelcome, randomSuperseded, randomRetention,
-    randomEarlyDelete, randomSignOutKey, randomMonitor, randomDeleteAhead,
-    randomEmptySlot, randomPrimaryRepublish, randomSignOutSlots,
-    randomStopSuite, randomSelection, randomAdd
+    stepPublish, stepAdvPublish, stepAdvRepublish, stepRequestDelete, stepAdvDelete,
+    stepSignOut, stepCapChange, stepCrash, stepRestart, stepTick,
+    stepSelect, stepProcessWelcome, stepMemberApply
   }
 }

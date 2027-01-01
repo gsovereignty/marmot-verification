@@ -1,3 +1,4 @@
+/* SUPERSEDED (2027-01-01, C7 remediation). Not registered in spec/tamarin.yaml (the registry admits only security/tamarin/ paths) and not active assurance. It is the MDK-pinned legacy pairing theory; the registered draft pairing model is security/tamarin/pairing_security_v1.spthy. Kept for history; see security/security-report.md. */
 /*
   Marmot pairing v1: symbolic authentication, Welcome binding, 0x0020 link
   profile enforcement, and kind 478 account PQ seed handoff.

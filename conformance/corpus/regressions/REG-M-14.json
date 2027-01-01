@@ -24,7 +24,9 @@
   "source_finding": "M-14",
   "specification_obligations": [
     "features/agents-in-chats.md#common-rules@L83-L84/2",
-    "features/agents-in-chats.md#common-rules@L88-L89/4"
+    "features/agents-in-chats.md#common-rules@L88-L89/4",
+    "features/agents-in-chats.md#the-agent-s-words@L481-L481/1",
+    "features/agents-in-chats.md#the-agent-s-words@L482-L482/2"
   ],
   "trace_or_test_path": "conformance/corpus/regressions/traces/REG-M-14.before.json"
 }

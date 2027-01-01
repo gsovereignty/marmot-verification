@@ -11,7 +11,10 @@ The legacy v1 record at the bottom of this file is retained for history only. It
 `verify_all.py` bundle, and its old theories (`security/pairing/device_pairing_v1.spthy`,
 `security/tamarin/distributed_convergence_v0.spthy`,
 `security/tamarin/reinit_keypackage_auth_v1.spthy` and `MUT-TAMARIN-*` mutants) are not active
-Phase 5 evidence.
+Phase 5 evidence. Each now carries a `SUPERSEDED` banner. `agent_delegation_v1` and its mutants
+were retired on 2027-01-01 (C7 remediation): agent rights are a local policy table with no
+adversary-facing protocol, so the agents claims are dispositioned out-of-scope and request-author
+authentication rests on `T-GM-AUTH`.
 
 ## Upstream attacker model and trust boundaries
 
@@ -21,14 +24,14 @@ states what the symbolic theories and Phase 4 executable properties actually cov
 
 | Upstream actor / boundary | Capabilities in the spec | Treatment in active Phase 5 evidence |
 | --- | --- | --- |
-| Network observer or active attacker | Observes traffic and may delay, partition, replay, inject or suppress it; colluding observation points. | Modelled as the Dolev-Yao network attacker in all seven active Tamarin theories (`In`/`Out` with ideal cryptography). Replay/order/deferred-input behavior also checked by Phase 4 transport properties (`P-NOSTR-*`, convergence properties). |
-| Relay or discovery provider | Can serve stale/incomplete/reordered/duplicated/hostile objects, discard accepted bytes, censor, correlate. | Network-level injection/suppression is within the Dolev-Yao attacker; relay availability, equivocation, completeness, dedup and metadata limits are outside the symbolic theories and are reported honestly as out-of-scope or bounded Phase 4 properties. |
+| Network observer or active attacker | Observes traffic and may delay, partition, replay, inject or suppress it; colluding observation points. | Modelled as the Dolev-Yao network attacker in all six active Tamarin theories (`In`/`Out` with ideal cryptography). Replay/order/deferred-input behavior also checked by Phase 4 transport properties (`P-NOSTR-*`, convergence properties). |
+| Relay or discovery provider | Can serve stale/incomplete/reordered/duplicated/hostile objects, discard accepted bytes, censor, correlate. | A malicious relay is the Dolev-Yao network attacker (it sees, drops, replays and injects every message); no theory gives relays any other role; relay availability, equivocation, completeness, dedup and metadata limits are outside the symbolic theories and are reported honestly as out-of-scope or bounded Phase 4 properties. |
 | Outsider | Can discover public coordinates, submit transport objects/invitations, cause validation work. | Treated as the network attacker. Resource exhaustion/rate limits and trial-decryption cost are outside the symbolic models (Phase 4 properties track candidate-set confinement only). |
 | Current member | Knows its group secrets/plaintext, may disclose them, issue permitted operations, withhold or compete with input. | App/agent/content models allow a current member to send and disclose its own view; confidentiality is proved against non-members/network attacker, not against current members. Agent local-policy model permits any member to send arbitrary requests and checks the owner/agent rights rule. Disclosing group secrets is accepted and outside scope. |
-| Active administrator | May exercise harmful but authorized membership/policy changes. | Admin authority and resulting-state invariants are Phase 4 state properties/conformance, not symbolic cryptographic lemmas; no Tamarin claim prevents authorized harmful changes. |
-| Former member | Retains copied plaintext, old keys, files and external credentials. | Removal transition lemma `T-GM-REMOVED` proves a removed member cannot authenticate in the new epoch; retained copies, old plaintext and external service access are outside symbolic scope. |
-| Compromised device | Exposes private state and current protocol authority; continued compromise differs from past compromise plus recovery. | `T-EPOCH-PCS` models compromise of an epoch state followed by an honest update and proves later-epoch secrecy symbolically. Endpoint compromise of arbitrary storage/plaintext and recovery outside the modelled update are outside scope; A2 still requires honest erasure/custody. |
-| Compromised account key | Can authorize new account-to-leaf proofs and published KeyPackages; signature does not prove device user-approval. | `T-AUTHZ-UNFORG`/`T-AUTHZ-ENABLED` assume account signing keys are not compromised; a compromised key can produce valid proofs, which is accepted and outside the unforgeability claim. Device pairing models an attacker holding the account key as able to read/drop/inject pairing messages but not to authenticate a device without the compared SAS code. |
+| Active administrator | May exercise harmful but authorized membership/policy changes. | `T-WELCOME-ADMIN` and `T-REINIT-ADMIN` show a non-admin cannot author an accepted Welcome or ReInit commit unless an admin key is revealed; admin signing keys can be revealed (malicious admin). Any member may attempt a Welcome or ReInit. No Tamarin claim prevents authorized harmful changes. |
+| Former member | Retains copied plaintext, old keys, files and external credentials. | In `group_messages_v1` the removed member keeps its epoch-0 state and signing key and has send rules for the old and new epoch; `T-GM-REMOVED` (no accepted message from it in the new epoch, even with every key revealed) and `T-GM-CONF` (its old state does not expose new-epoch payloads) hold. Retained copies of old plaintext and external service access are outside symbolic scope. |
+| Compromised device | Exposes private state and current protocol authority; continued compromise differs from past compromise plus recovery. | Point-in-time state reveal rules in `epoch_secrecy_v1`, `group_messages_v1`, `welcome_keypackage_v1` and `reinit_psk_v1`, restricted so a reveal only returns what the device holds at that moment (before deletion/erasure). `T-EPOCH-FS` (reveals after deletion expose nothing), `T-EPOCH-PCS` (honest commit with fresh randomness restores secrecy once the attacker is passive), `T-WELCOME-CONF` (post-join reveal does not expose the Welcome) and `T-REINIT-PSK` (post-erasure reveal does not expose the PSK). A2 still requires real erasure/custody. |
+| Compromised account key | Can authorize new account-to-leaf proofs and published KeyPackages; signature does not prove device user-approval. | Account-key reveal rules in `authorization_proof_v1` and `welcome_keypackage_v1`; `T-AUTHZ-UNFORG` and `T-WELCOME-KP-AUTH` hold unless that account key (or the leaf key) was revealed first. Producers sign any context the network asks for (hostile signer front-end, SC-066). Device pairing models an attacker holding the account key as able to read/drop/inject pairing messages but not to authenticate a device without the compared SAS code. |
 | Blob, broker, notification or endpoint service | Controls delivery/storage/dispatch, sees service metadata, may attack clients. | Outside the ML/S/Marmot symbolic models. Media/transport validation and metadata limits are Phase 4 properties and explicit out-of-scope claims; local destination policy is A8/Phase 6. |
 | Local host and application | Controls presentation, key custody, network policy, recovery and effective observation. | Outside the symbolic models (A2/A8). Tamarin assumes honest local state and ideal random generation/erasure only where modelled; no OS, storage, side-channel or implementation proof is claimed. |
 
@@ -64,52 +67,51 @@ proved here.
 
 ## Active Tamarin theories (registered in `spec/tamarin.yaml`)
 
-| Theory | Property lemmas (all-traces, unbounded) | Paired executability witnesses | Killing mutants | Notes / exclusions |
+| Theory | Property lemmas (all-traces, unbounded) | Executability witnesses | Killing mutants | Compromise rules |
 | --- | --- | --- | --- | --- |
-| `security/tamarin/group_messages_v1.spthy` | 3 | 3 (`group_message_executable`, `app_confidentiality_executable`, `removal_transition_executable`) | 3 | Ideal signatures/hash/symmetric encryption; epoch-scoped keys abstract MLS tree mechanics. Proves current-member app auth, non-member confidentiality, removed-member rejection. |
-| `security/tamarin/epoch_secrecy_v1.spthy` | 2 | 2 (`forward_secrecy_executable`, `pcs_executable`) | 2 | Ideal hashing/signing ratchet abstraction; proves forward secrecy after advance and post-compromise secrecy after an honest update. Endpoint compromise/erasure outside update not modelled. |
-| `security/tamarin/welcome_keypackage_v1.spthy` | 4 | 3 (`keypackage_accept_executable`, `welcome_accept_executable`, `welcome_accept_after_publish_executable`) | 4 | Ideal signing/hash/public-key encryption; proves KeyPackage authenticity/non-reuse, Welcome confidentiality and intended joiner/inviter binding. First-contact group continuity not proved. |
-| `security/tamarin/reinit_psk_v1.spthy` | 3 | 2 (`reinit_psk_executable`, `reinit_new_group_key_executable`) | 3 | Draft scope; ideal hash/sign/symmetric encryption over one survivor and honest primary creator. Proves PSK/new Epoch-1 key secrecy and predecessor binding; admin/leaf-proof/anti-downgrade/receiver-state/timers are not in this theory. |
-| `security/tamarin/authorization_proof_v1.spthy` | 2 | 2 (`authorization_proof_accept_executable`, `authorization_proof_enabled_class_executable`) | 2 | Ideal account signatures over v2/v3 classical proof production/acceptance; proves unforgeability and enabled-class requirement. Account-key custody, proof encoding details/external signer/clocks are outside. |
-| `security/tamarin/agent_delegation_v1.spthy` | 3 | 3 (`agent_action_executable`, `listed_agent_action_executable`, `agent_delegation_executable`) | 3 | Symbolic local-policy model assuming MLS request authentication; proves owner-granted right enforcement, owner listing for other agents, and one-hop delegation not exceeding delegator rights. Computational enforcement/UI/other-member verification not claimed. |
-| `security/tamarin/pairing_security_v1.spthy` | 4 | 2 (`pairing_handshake_executable`, `pairing_secret_compared_executable`) with `--bound=20` | 4 | Draft scope; ideal DH/hash/signatures; proves mutual confirmation authentication, shared secret secrecy and neutral-DH rejection. Honest code comparison assumed; 2^42 guessing, timers, cancellation, competing requests, storage erasure and NIP-59 delivery outside. |
+| `security/tamarin/group_messages_v1.spthy` | 3 | 4 | 3 | leaf signing key, epoch state, HPKE key; removed member keeps and uses its old state |
+| `security/tamarin/epoch_secrecy_v1.spthy` | 2 | 2 | 2 | member state while held (before deletion), KeyPackage private key before join |
+| `security/tamarin/welcome_keypackage_v1.spthy` | 5 | 4 | 5 | account key, member leaf key, KeyPackage private material before consumption, joined device state, inviter copy of the joiner secret |
+| `security/tamarin/reinit_psk_v1.spthy` | 5 | 5 | 5 | old leaf keys (incl. admin), old epoch secret, pending ReInit state before erasure, offers before consumption, new-group state, abandoned device |
+| `security/tamarin/authorization_proof_v1.spthy` | 2 | 2 | 2 | account key; producers sign attacker-chosen contexts |
+| `security/tamarin/pairing_security_v1.spthy` | 4 | 2 (`--bound=20`) | 4 | attacker holds the account key and plays either role |
 
-Totals: 21 all-traces property lemmas, 17 executability lemmas (2 shared witnesses), 21 killing
-mutants across 7 theories. `spec/claims.yaml` disposes 108 security claims: 27 `tamarin`,
-13 `inherit-mls`, 68 `out-of-scope` (57 active, 18 draft, 33 proposed by upstream document
-status). Counts are derived from the registry at report generation.
+Totals: 21 all-traces property lemmas and 21 killing mutants across 6 theories. Every mutant is a
+realistic fault (missing check, missing erasure, wrong key, non-fresh randomness); none simply
+outputs the secret. `spec/claims.yaml` disposes 191 security claims: 42 `tamarin`, 11
+`inherit-mls`, 138 `out-of-scope`; 83 of them are the per-scenario claims `SEC-SCN-001`..`088`
+for SC-001..SC-088 of `security-considerations.md`.
 
 ### Per-theory attacker and idealization summary
 
-- **`group_messages_v1`** — Attacker: Dolev-Yao network attacker plus current-member and removed-member roles that may send and observe messages. Idealization: ideal signatures/hashing/symmetric encryption, epoch-scoped keys abstracting MLS tree/ratchet mechanics; no computational crypto, metadata or implementation model.
-- **`epoch_secrecy_v1`** — Attacker: network attacker that may learn an old-epoch state or compromise a current epoch state and observe later traffic. Idealization: ideal hash/signature ratchet derivation; recovery modelled as an honest update rule; endpoint compromise outside the update, storage erasure and timers are excluded.
-- **`welcome_keypackage_v1`** — Attacker: network attacker controlling Welcome/KeyPackage delivery with arbitrary (re)delivery, plus outsider/forger without honest keys. Idealization: ideal signing/hashing/public-key encryption and single-use KeyPackage state; first-contact group continuity, computational HPKE/PQ and status/roster policy are excluded.
-- **`reinit_psk_v1`** — Attacker: draft-scope network attacker observing/suppressing ReInit traffic. Idealization: ideal hash/sign/symmetric encryption with one surviving member and an honest primary creator; admin policy, leaf proofs, anti-downgrade, receiver state machine, timers and offline erasure are excluded.
-- **`authorization_proof_v1`** — Attacker: network/forgery attacker without honest account signing keys, plus requests presenting disabled proof classes. Idealization: ideal account signatures over exact proof bytes; compromised account keys, proof serialization edge cases, external signers and clocks are excluded.
-- **`agent_delegation_v1`** — Attacker: any group member (person or agent) sending arbitrary requests; MLS author authentication is assumed from `T-GM-AUTH`. Idealization: symbolic local policy with fixed person/agent classes, ideal one-hop delegation; computational enforcement, UI, timers and other-member verification are excluded.
-- **`pairing_security_v1`** — Attacker: network attacker and account-key holder able to read/drop/replay/inject and answer as either role, but unable to authenticate a device without the compared SAS code. Idealization: ideal DH/hash/signatures and honest code comparison; 2^42 guessing, careless approval, timers, cancellation, competing requests, rate limits, storage erasure and NIP-59 delivery are excluded.
+- **`group_messages_v1`** — Members A (admin), B, C; A removes C by a signed commit whose commit secret is encrypted to B. Receivers take the sender key from the ratchet tree of the message epoch. The attacker is the network (and relay) and may reveal any signing key, epoch state or HPKE key; C keeps its epoch-0 state and may send from it in either epoch. Abstracted: replay cache, generation counters, committer UpdatePath, multi-level trees.
+- **`epoch_secrecy_v1`** — Two members over epochs e0-e2. Each commit draws a fresh commit secret, encrypts it to the peer HPKE key, replaces the committer HPKE key and derives the next epoch secret from the previous one; old secrets and the KeyPackage init key are deleted. Reveals return a state only while it is held. Commits and the Welcome are recorded by the attacker but delivered authentically: this is the PCS premise that the attacker stops being active (commit authentication is `group_messages_v1`). Abstracted: one-level tree, PSKs, application ratchet.
+- **`welcome_keypackage_v1`** — Accounts with identity proofs binding leaf keys; KeyPackageRef; GroupInfo signed by the inviter leaf; joiner checks signer proof, admin status (step 8) and that the group id is not already held (restriction), and deletes init_key (step 12). Any member may send a Welcome. Abstracted: own-account exception of step 8, tree/component validation, ratchet-tree references.
+- **`reinit_psk_v1`** — Old group with admin C, survivor B and member D; any old member may commit a ReInit. B checks the signer is an admin via old_leaf_keys; the creator checks the offer KeyPackage signature and ReInitLeafProofV1; B verifies the GroupInfo under ReInitInfo.primary_creator_signature_key; the PSK is erased on install, abort or abandonment. Abstracted: anti-downgrade, capability readiness, commit shape, deduplication, deferral horizons, timers.
+- **`authorization_proof_v1`** — Ideal account signatures over exact v2/v3 proof bytes with class gates; account-key reveal; hostile signer front-end. Abstracted: encoding details, clocks.
+- **`pairing_security_v1`** — Unchanged: network and account-key holder; honest SAS comparison; 2^42 guessing, timers and erasure excluded.
 
 ### Registered property lemmas
 
-| Lemma ID | Theory | Lemma | Claim disposition |
+| Lemma ID | Theory | Lemma | Statement (with honesty conditions) |
 | --- | --- | --- | --- |
-| T-GM-AUTH | group_messages_v1 | `app_message_auth_to_current_member` | Symbolic authentication of app sender in current epoch. |
-| T-GM-CONF | group_messages_v1 | `app_message_confidentiality` | Payload not known to network attacker/non-members. |
-| T-GM-REMOVED | group_messages_v1 | `removed_member_cannot_authenticate` | Removed member cannot authenticate after epoch advance. |
-| T-EPOCH-FS | epoch_secrecy_v1 | `forward_secrecy_after_advance` | Old-epoch exposure does not reveal next epoch secret. |
-| T-EPOCH-PCS | epoch_secrecy_v1 | `post_compromise_epoch_secrecy` | Honest update after compromise restores later-epoch secrecy. |
-| T-WELCOME-KP-AUTH | welcome_keypackage_v1 | `keypackage_authenticity` | Accepted KeyPackage authenticates publishing account. |
-| T-WELCOME-BIND | welcome_keypackage_v1 | `welcome_binds_intended_joiner_and_inviter` | Accepted Welcome binds intended joiner and inviter. |
-| T-WELCOME-CONF | welcome_keypackage_v1 | `welcome_confidentiality` | Welcome secrets unknown to network attacker. |
-| T-WELCOME-NONREUSE | welcome_keypackage_v1 | `keypackage_non_reuse` | Consumed KeyPackage cannot accept a second Welcome. |
-| T-REINIT-PSK | reinit_psk_v1 | `reinit_psk_secrecy` | Resumption PSK unknown to network attacker (draft). |
-| T-REINIT-NEWKEY | reinit_psk_v1 | `reinit_new_group_key_secrecy` | New group Epoch-1 key unknown (draft). |
-| T-REINIT-BIND | reinit_psk_v1 | `reinit_binds_new_group_to_predecessor` | New group bound to predecessor and creator commit (draft). |
-| T-AUTHZ-UNFORG | authorization_proof_v1 | `authorization_proof_unforgeable` | Proof acceptance requires account signature over exact proof. |
+| T-GM-AUTH | group_messages_v1 | `app_message_auth_to_current_member` | Accepted message names a member of its epoch and was sent by it, unless that leaf key was revealed. |
+| T-GM-CONF | group_messages_v1 | `app_message_confidentiality` | Payload secret unless a state of that epoch, or (post-removal) B's HPKE key or A's signing key, was revealed. |
+| T-GM-REMOVED | group_messages_v1 | `removed_member_cannot_authenticate` | No accepted message from C in the post-removal epoch, with no honesty condition. |
+| T-EPOCH-FS | epoch_secrecy_v1 | `forward_secrecy_after_advance` | A known epoch secret implies a reveal before both members deleted it. |
+| T-EPOCH-PCS | epoch_secrecy_v1 | `post_compromise_epoch_secrecy` | Honest-commit epoch secret secret unless that state or the target HPKE key was revealed. |
+| T-WELCOME-KP-AUTH | welcome_keypackage_v1 | `keypackage_authenticity` | Accepted KeyPackage published by the named account unless its account or leaf key was revealed first. |
+| T-WELCOME-BIND | welcome_keypackage_v1 | `welcome_binds_intended_joiner_and_inviter` | Accepted Welcome sent by the GroupInfo signer for that joiner/KeyPackageRef/group/secret unless signer or joiner keys were revealed first. |
+| T-WELCOME-ADMIN | welcome_keypackage_v1 | `welcome_author_is_admin` | Accepted Welcome author is an admin unless its keys were revealed. |
+| T-WELCOME-CONF | welcome_keypackage_v1 | `welcome_confidentiality` | Joiner secret secret unless KeyPackage private material before consumption, the inviter copy, or joiner keys before the invite were revealed. |
+| T-WELCOME-NONREUSE | welcome_keypackage_v1 | `keypackage_non_reuse` | A KeyPackage accepts at most one Welcome. |
+| T-REINIT-PSK | reinit_psk_v1 | `reinit_psk_secrecy` | PSK secret unless an old epoch secret or a device still holding the PSK was revealed (draft). |
+| T-REINIT-NEWKEY | reinit_psk_v1 | `reinit_new_group_key_secrecy` | Epoch-1 key secret unless a new-group state, or both joiner-secret and PSK material, were revealed (draft). |
+| T-REINIT-BIND | reinit_psk_v1 | `reinit_binds_new_group_to_predecessor` | B installs only C's new group from C's commit unless C's old leaf or staged key was revealed (draft). |
+| T-REINIT-ADMIN | reinit_psk_v1 | `reinit_commit_requires_admin` | ReInitInfo only for an admin's commit, sent by it unless its old leaf key was revealed (draft). |
+| T-REINIT-LEAF | reinit_psk_v1 | `reinit_leaf_continuity` | Added leaf bound by ReInitLeafProofV1 to the member's own offer unless its old leaf key was revealed (draft). |
+| T-AUTHZ-UNFORG | authorization_proof_v1 | `authorization_proof_unforgeable` | Acceptance requires the account's signature over the exact proof unless the account key was revealed first. |
 | T-AUTHZ-ENABLED | authorization_proof_v1 | `authorization_proof_requires_enabled_class` | Proof class must be enabled for the account. |
-| T-AGENT-ACTS | agent_delegation_v1 | `agent_acts_only_with_owner_granted_right` | Agent actions require owner-granted right. |
-| T-AGENT-LISTED | agent_delegation_v1 | `listed_agent_request_requires_listing_and_right` | Other-agent class requires owner listing plus right. |
-| T-AGENT-DELEG | agent_delegation_v1 | `agent_delegation_cannot_exceed_delegator_rights` | Delegator must hold the exact right delegated. |
 | T-PAIR-NEW-AUTH | pairing_security_v1 | `pairing_new_authenticates_existing` | New device verification implies existing device sent confirmation (draft). |
 | T-PAIR-EXISTING-AUTH | pairing_security_v1 | `pairing_existing_authenticates_new` | Existing device link implies new device sent confirmation (draft). |
 | T-PAIR-SECRECY | pairing_security_v1 | `pairing_shared_secret_secrecy` | SAS shared secret unknown to network/account attacker (draft). |
@@ -120,10 +122,11 @@ status). Counts are derived from the registry at report generation.
 - `tamarin`: symbolic lemma(s) above with paired executability and killing mutant; active claims are
   backed by the active `CHECK-TAMARIN`/`CHECK-TAMARIN-MUTANTS` checks, draft claims by the same
   checks but remain draft status.
-- `inherit-mls`: relies on RFC 9420 MLS/cryptographic security under A1/A2 (for example group
-  CGKA, encrypted-media exporter/AEAD, Nostr outer encryption/degradation boundaries) and lists
-  the Phase 4 properties checking the Marmot-specific derivation/validation/state rules. This is
-  an inherited assumption, not a computational proof.
+- `inherit-mls`: relies on a named RFC 9420 section under A1/A2 and lists the Phase 4
+  properties checking the Marmot-use condition. AEAD (RFC 8439) and HKDF are primitive
+  assumptions, not MLS results. The section numbers were written from memory of RFC 9420 without
+  network access and should be re-checked against the RFC text. Some older inherit-mls claims
+  still list decision-table properties as evidence (see the honest gaps table).
 - `out-of-scope`: accepted design limits (metadata, DoS, 2^42 pairing guessing, agent identity
   limits, PQ/HNDL rationale, probabilistic nonce bounds) or protocol-state/format rules checked by
   named Phase 4 properties. Each claim records a reason and supporting properties where applicable.
@@ -149,7 +152,9 @@ status). Counts are derived from the registry at report generation.
 | No metadata-privacy/anonymity/traffic-analysis proof | `SEC-SC-G7-METADATA`, `SEC-NOSTR-METADATA-*`, `SEC-PAIR-METADATA` out-of-scope; G7 limit | Metadata exposure is documented as accepted residual risk; not verified. |
 | Qualitative symbolic idealizations | Theory headers and scope notes | Ideal crypto, no collisions/timing/side channels/crashes/storage/Rust refinement. |
 | Draft ReInit and device-pairing claims | `SEC-REINIT-*` and `SEC-PAIR-*` status `draft`; `spec-source` status draft | Draft-scope symbolic evidence only; not active normative assurance. |
-| Agent identity and local enforcement limits | `SEC-AGENTS-NO-IDENTITY`, `SEC-AGENTS-DELEGATION`, `SEC-AGENTS-SECRET-ANSWERS` | Only MLS author authentication and local rights policy are modelled; no identity proof or computational enforcement. |
+| Agent identity and local enforcement limits | `SEC-AGENTS-NO-IDENTITY`, `SEC-AGENTS-RIGHTS`, `SEC-AGENTS-DELEGATION`, `SEC-AGENTS-SECRET-ANSWERS` | Only MLS author authentication is modelled (`T-GM-AUTH`); local rights policy is out of scope (agent_delegation_v1 retired). |
+| Epoch PCS assumes an eventually passive attacker | `epoch_secrecy_v1` header, `SEC-SC-PCS` | Commits are delivered authentically in the FS/PCS model; an attacker that keeps injecting with a stolen signing key is not recovered from. |
+| Inherit-mls claims citing decision-table evidence | `SEC-SC-A1-MLS-ASSUMPTION`, `SEC-SC-A2-CONDITIONS`, `SEC-MLS-EXPORTER-DISCIPLINE`, `SEC-KP-BELONGS`, `SEC-ID-CRED`, `SEC-KP-PRIVATE-MATERIAL`, `SEC-KP-LIFECYCLE` | Their `mls_use_evidence` still names decision-table or removed properties; not re-dispositioned in the C7 pass. |
 | 2^42 pairing guessing / careless approval / DoS | `SEC-PAIR-GUESS`, `SEC-PAIR-DOS` out-of-scope | Accepted design limits; not quantified by symbolic proofs. |
 | Real implementation conformance | Phase 6 pending; `conformance` adapters reflect Phase 4 corpus/oracle only | No live MDK/Android/iOS/TypeScript implementation exercised or proved equivalent yet. |
 | Legacy theories and evidence paths | Historical section below | Not active evidence and not counted by `verify_all.py`. |

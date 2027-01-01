@@ -150,37 +150,6 @@ proofs:
         line_range: [57, 59]
       - path: protocol-core/group-state.md
         line_range: [122, 126]
-  - property_id: P-INB-OUTCOME-01
-    theorem: P_INB_OUTCOME_01
-    file: lean/InboundOutcome.lean
-    assumptions: "Reached event histories of the projected inbound transition relation; outcome inputs drawn from the twelve OutcomeChoices of protocol/inbound.qnt; unbounded event histories."
-    upstream_citations:
-      - path: foundation/errors.md
-        line_range: [11, 11]
-      - path: foundation/errors.md
-        line_range: [46, 50]
-      - path: foundation/errors.md
-        line_range: [85, 86]
-      - path: protocol-core/inbound-processing.md
-        line_range: [13, 21]
-  - property_id: P-DEP-REMOVED-01
-    theorem: P_DEP_REMOVED_01
-    file: lean/MemberDepartureRemoved.lean
-    assumptions: "Reached event histories of the projected member-departure slice; removed_events receives deterministic RemovedEvent records from the RemovedEvent constructor; unbounded event histories."
-    upstream_citations:
-      - path: protocol-core/member-departure.md
-        line_range: [221, 222]
-      - path: protocol-core/member-departure.md
-        line_range: [224, 227]
-      - path: protocol-core/member-departure.md
-        line_range: [231, 231]
-  - property_id: P-GS-REINIT-01
-    theorem: P_GS_REINIT_01
-    file: lean/GroupStateReinit.lean
-    assumptions: "Reached states of the projected group-state transition relation; tracked lifecycle, convergence, canonical/terminal epoch, ReInitInfo, PSK presence, G_new installation, history read-only flag, and traffic/event histories; unbounded epochs."
-    upstream_citations:
-      - path: protocol-core/group-state.md
-        line_range: [122, 126]
   - property_id: P-REINIT-ATOMIC-01
     theorem: P_REINIT_ATOMIC_01
     file: lean/ReinitAtomic.lean

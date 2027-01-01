@@ -55,7 +55,7 @@ cases:
     fair_config: tla/cfg/M2/inbound-liveness-fair.cfg
     unfair_config: tla/cfg/M2/inbound-liveness-unfair.cfg
     fairness_premise: >-
-      Weak fairness of Arrive1, Arrive2, Ingest1, Ingest2 and Parent2 for one
+      Weak fairness of Deliver1, Deliver2 and Parent2 for one
       malformed message and one parent-missing message whose authenticated
       parent later arrives; UnfairSpec removes all fairness.
     assumption: A-FAIR-INBOUND

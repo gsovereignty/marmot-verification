@@ -8,7 +8,7 @@ Review status: **UNREVIEWED**. No mapping in this packet is marked
 not yet been made. This packet is generated from the registries and does
 not itself constitute sign-off.
 
-Obligation summary: total 13; out-of-scope: 2, verified: 11.
+Obligation summary: total 15; out-of-scope: 2, uncovered: 2, verified: 11.
 
 ## Obligations
 
@@ -19,11 +19,13 @@ Obligation summary: total 13; out-of-scope: 2, verified: 11.
 | `protocol-core/retained-history.md#app-payload-retention@L86-L87/3` | DECLARATIVE | Applications that require complete long-term history need a separate protocol mechanism; transport retention alone does not extend the MLS decryption window. (`protocol-core/retained-history.md` L86-L87) | out-of-scope (Scope limit on transport retention for long-term history.) |  |  |
 | `protocol-core/retained-history.md#late-commits@L52-L52/1` | MAY | - If the source epoch is at or after the retained anchor, the commit MAY be replayed during convergence. (`protocol-core/retained-history.md` L52-L52) | verified | P-RET-LATE-01 |  |
 | `protocol-core/retained-history.md#late-commits@L53-L54/2` | MUST | - If the source epoch is older than the retained anchor, the commit MUST receive a stale disposition, reported as `BeyondAnchor`. (`protocol-core/retained-history.md` L53-L54) | verified | P-CONV-DISP-01, P-INB-STALE-01, P-RET-ANCHOR-01 |  |
-| `protocol-core/retained-history.md#late-commits@L55-L56/3` | MUST | - If the source epoch is inside the rollback horizon but the required retained state is missing, convergence MUST report `MissingRetainedAnchor`, leave canonical group state unchanged, and move the local group to `Unrecoverable`. (`protocol-core/retained-history.md` L55-L56) | verified | P-RET-ANCHOR-01 |  |
+| `protocol-core/retained-history.md#late-commits@L55-L56/3` | MUST | - If the source epoch is inside the rollback horizon but the required retained state is missing, convergence MUST report `MissingRetainedAnchor`, leave canonical group state unchanged, and move the local group to `Unrecoverable`. (`protocol-core/retained-history.md` L55-L56) | verified | P-RET-ANCHOR-01, P-INB-MISSING-ANCHOR-01 |  |
 | `protocol-core/retained-history.md#pruning@L91-L92/1` | SHOULD | After convergence reaches a settled selected branch, a client SHOULD prune retained states older than the group's rollback horizon. (`protocol-core/retained-history.md` L91-L92) | verified | P-RET-PRUNE-01 |  |
 | `protocol-core/retained-history.md#pruning@L94-L95/2` | MUST NOT | Pruning MUST NOT remove retained state that is still needed to resolve an active `PendingPublish`, `Merging`, `Recovering`, or `Unrecoverable` state. (`protocol-core/retained-history.md` L94-L95) | verified | P-RET-PRUNE-01 |  |
 | `protocol-core/retained-history.md#pruning@L97-L98/3` | MUST | When a retained state or app-payload epoch is pruned, the client MUST also release the cryptographic material whose release condition has been reached in the table above. (`protocol-core/retained-history.md` L97-L98) | verified | P-RET-PRUNE-01 |  |
 | `protocol-core/retained-history.md#retained-anchor@L14-L14/1` | MUST | A client MUST retain enough state to replay candidate branches inside the group's rollback horizon. (`protocol-core/retained-history.md` L14-L14) | verified | P-RET-STORE-01 |  |
+| `protocol-core/retained-history.md#retained-cryptographic-material@L35-L35/4` | STRUCTURAL | \| Candidate authentication and advancement \| The MLS member state needed to verify the retained epoch's member `PublicMessage` membership tags and to process a valid Commit path from that candidate parent, including private ratchet-tree or path material required by the active ciphersuite \| The candidate parent is outside the rollback horizon and is not needed by staged, deferred, or recovery work \| (`protocol-core/retained-history.md` L35-L35) | uncovered |  |  |
+| `protocol-core/retained-history.md#retained-cryptographic-material@L36-L36/5` | STRUCTURAL | \| App-payload decryption and witness counting \| The MLS application secret-tree state needed to decrypt messages for an eligible candidate epoch \| The epoch is outside the retained app-payload window and is not needed by active convergence work \| (`protocol-core/retained-history.md` L36-L36) | uncovered |  |  |
 | `protocol-core/retained-history.md#retained-cryptographic-material@L37-L37/1` | MAY | \| Transport or feature exporters \| A derived exporter value only while its owning transport or feature still has an in-window protocol use for it; clients MAY instead derive it from retained MLS state when needed \| The owning use expires, or the MLS state from which it can be derived is released \| (`protocol-core/retained-history.md` L37-L37) | verified | P-RET-MATERIAL-01 |  |
 | `protocol-core/retained-history.md#retained-cryptographic-material@L39-L41/3` | DECLARATIVE | Marmot's member handshake messages are MLS `PublicMessage` values whose membership tags require the source epoch's `membership_key`, and advancing a branch can require private path material from the candidate parent. (`protocol-core/retained-history.md` L39-L41) | out-of-scope (Explanatory background on MLS PublicMessage membership tags.) |  |  |
 | `protocol-core/retained-history.md#retained-cryptographic-material@L43-L44/2` | MUST NOT | Cryptographic material with no remaining function in this table MUST NOT remain available to protocol processing merely because an implementation stores a whole-state snapshot. (`protocol-core/retained-history.md` L43-L44) | verified | P-RET-MATERIAL-01 |  |
@@ -53,15 +55,27 @@ Obligation summary: total 13; out-of-scope: 2, verified: 11.
   - `protocol-core/inbound-processing.md#delivered-app-payloads@L152-L153/1` (protocol-core/inbound-processing.md L152-L153, disposition `verified`, status `normative`): "A Marmot app payload whose MLS application message decrypts only on a losing branch MUST be reported as invalidated, not delivered as accepted application output."
   - `protocol-core/retained-history.md#late-commits@L53-L54/2` (protocol-core/retained-history.md L53-L54, disposition `verified`, status `normative`): "- If the source epoch is older than the retained anchor, the commit MUST receive a stale disposition, reported as `BeyondAnchor`."
 
+### P-INB-MISSING-ANCHOR-01 — Lost retained state inside the rollback horizon reports MissingRetainedAnchor and moves the group to Unrecoverable
+
+- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
+- Model: `protocol/inbound.qnt`; property module: `properties/inbound_properties.qnt`; predicate: `P_INB_MISSING_ANCHOR_01`.
+- Formal statement: When the retained state that a Commit's source epoch requires inside the rollback horizon was lost from storage, the client reports MissingRetainedAnchor, the Commit stays deferred, canonical group state is unchanged and the group is Unrecoverable; the group is Unrecoverable only for that reason (protocol-core/retained-history.md L55-L56; foundation/errors.md L101-L109).
+- Expected falsification / finding: A deferred Commit whose source-epoch state was lost inside the rollback horizon is not reported MissingRetainedAnchor, the group stays Stable, or canonical state changes once the group is Unrecoverable.
+- Bounds/abstraction: `{"constants":{"MaxId":3,"anchor":3,"tip_epoch":6},"soundness_note":"State machine for one receiving client with a storage-loss fault action over epochs 4 to 6 (anchor 3, tip 6, max_rewind_commits 5), at most 3 message ids. Detection is modelled as immediate when the state is lost or the Commit arrives; repair after Unrecoverable is out of scope, so the client then processes nothing. Bounded symbolic search and bounded simulation only."}`
+- Cited sentences (owning obligations, side by side):
+  - `protocol-core/retained-history.md#late-commits@L55-L56/3` (protocol-core/retained-history.md L55-L56, disposition `verified`, status `normative`): "- If the source epoch is inside the rollback horizon but the required retained state is missing, convergence MUST report `MissingRetainedAnchor`, leave canonical group state unchanged, and move the local group to `Unrecoverable`."
+
 ### P-INB-STALE-01 — Input older than retained anchor is stale and never mutates canonical state
 
 - Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/inbound.qnt`; property module: `properties/inbound_properties.qnt`; predicate: `P_INB_STALE_01`.
-- Formal statement: Input older than the retained anchor is stale; stale input is never accepted or deferred again; the canonical tip moves only for accepted linear Commits or external advances.
-- Expected falsification / finding: A message below the retained anchor is accepted instead of stale.
-- Bounds/abstraction: `{"constants":{"anchor":1,"tip_epoch":6},"soundness_note":"Bounded source epoch boundary classification."}`
+- Formal statement: A Commit older than the retained anchor is stale (BeyondAnchor) even when it is inside the rollback horizon; every stale input is older than the anchor, older than the rollback horizon or app-payload window, or on a permanently ineligible losing branch; stale is permanent, stale input is never canonical and has no application output, and processing inbound input moves the canonical tip only by applying exactly one accepted Commit whose source epoch was the tip (protocol-core/retained-history.md L53-L54; protocol-core/inbound-processing.md L96-L109).
+- Expected falsification / finding: A Commit below the retained anchor is deferred, a fork candidate or applied instead of stale, a stale input later changes disposition, or the canonical tip moves while processing input that was not applied.
+- Bounds/abstraction: `{"constants":{"MaxId":3,"anchor":3,"tip_epoch":6},"soundness_note":"State machine for one receiving client with nondeterministic delivery order, redelivery, parent arrival, tip advances elsewhere, retained-state loss and at most one branch selection, over at most 3 message ids. The retained anchor (3) is closer to the tip (6) than max_rewind_commits (5), so the anchor rule and the horizon rule differ; the anchor does not move. Bounded symbolic search and bounded simulation only."}`
 - Cited sentences (owning obligations, side by side):
+  - `protocol-core/convergence.md#convergence-policy@L67-L67/24` (protocol-core/convergence.md L67-L67, disposition `verified`, status `normative`): "\| `max_rewind_commits`                \| `5`     \|"
   - `protocol-core/inbound-processing.md#stale-input@L109-L109/2` (protocol-core/inbound-processing.md L109-L109, disposition `verified`, status `normative`): "Stale input MUST NOT mutate canonical group state."
   - `protocol-core/inbound-processing.md#stale-input@L96-L96/1` (protocol-core/inbound-processing.md L96-L96, disposition `verified`, status `normative`): "Input that cannot affect the group MUST receive a stale disposition."
   - `protocol-core/retained-history.md#late-commits@L53-L54/2` (protocol-core/retained-history.md L53-L54, disposition `verified`, status `normative`): "- If the source epoch is older than the retained anchor, the commit MUST receive a stale disposition, reported as `BeyondAnchor`."
@@ -77,6 +91,7 @@ Obligation summary: total 13; out-of-scope: 2, verified: 11.
 - Cited sentences (owning obligations, side by side):
   - `protocol-core/convergence.md#applying-the-selected-branch@L441-L442/6` (protocol-core/convergence.md L441-L442, disposition `verified`, status `normative`): "If required retained state is unavailable, the client MUST report the missing retained anchor and MUST NOT mutate canonical group state."
   - `protocol-core/convergence.md#applying-the-selected-branch@L441-L442/6.2` (protocol-core/convergence.md L441-L442, disposition `verified`, status `normative`): "If required retained state is unavailable, the client MUST report the missing retained anchor and MUST NOT mutate canonical group state."
+  - `protocol-core/convergence.md#convergence-policy@L67-L67/24` (protocol-core/convergence.md L67-L67, disposition `verified`, status `normative`): "\| `max_rewind_commits`                \| `5`     \|"
   - `protocol-core/retained-history.md#late-commits@L53-L54/2` (protocol-core/retained-history.md L53-L54, disposition `verified`, status `normative`): "- If the source epoch is older than the retained anchor, the commit MUST receive a stale disposition, reported as `BeyondAnchor`."
   - `protocol-core/retained-history.md#late-commits@L55-L56/3` (protocol-core/retained-history.md L55-L56, disposition `verified`, status `normative`): "- If the source epoch is inside the rollback horizon but the required retained state is missing, convergence MUST report `MissingRetainedAnchor`, leave canonical group state unchanged, and move the local group to `Unrecoverable`."
 
@@ -90,6 +105,7 @@ Obligation summary: total 13; out-of-scope: 2, verified: 11.
 - Bounds/abstraction: `{"constants":{"AppPayloadPastEpochLimit":5},"soundness_note":"Boundary witness where pre-apply and selected tips differ on the verdict."}`
 - Cited sentences (owning obligations, side by side):
   - `protocol-core/convergence.md#convergence-policy@L52-L53/3` (protocol-core/convergence.md L52-L53, disposition `verified`, status `normative`): "- `app_payload_past_epoch_limit`: how many past MLS epochs MAY still produce delivered app payloads or app-payload witnesses (the exact window formula is in [retained-history.md](./retained-history.md), "App-payload retention")."
+  - `protocol-core/convergence.md#convergence-policy@L68-L68/25` (protocol-core/convergence.md L68-L68, disposition `verified`, status `normative`): "\| `app_payload_past_epoch_limit`      \| `5`     \|"
   - `protocol-core/retained-history.md#app-payload-retention@L79-L79/1` (protocol-core/retained-history.md L79-L79, disposition `verified`, status `normative`): "An MLS application message outside the retained app-payload window MUST expire (a stale disposition)."
 
 ### P-RET-FUTURE-01 — A future-epoch application message may remain deferred until a decrypting branch is selected or until expiry, never delivered early
@@ -153,7 +169,7 @@ Obligation summary: total 13; out-of-scope: 2, verified: 11.
 ## Models
 
 - `protocol/convergence.qnt` — properties: P-CONV-CLOCK-01, P-CONV-DISP-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
-- `protocol/inbound.qnt` — properties: P-INB-STALE-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/inbound.qnt` — properties: P-INB-MISSING-ANCHOR-01, P-INB-STALE-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
 - `protocol/retained_history.qnt` — properties: P-RET-ANCHOR-01, P-RET-APPWIN-01, P-RET-FUTURE-01, P-RET-LATE-01, P-RET-MATERIAL-01, P-RET-PRUNE-01, P-RET-STORE-01; evidence classes: proved-over-unlinked-model; model review: UNREVIEWED
 
 ## Claims and security claims

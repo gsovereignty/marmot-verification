@@ -1,3 +1,4 @@
+-- SUPERSEDED: not evidence. protocol/member_departure.qnt was rebuilt as a state machine; P-DEP-REMOVED-01 is a bounded Apalache property and this file models the retired RemovedEvent slice.
 -- Lean 4.33.1 unbounded proof module for core removed-member safety.
 -- Models the removed-group event slice of protocol/member_departure.qnt: the
 -- deterministic RemovedEvent constructor and the reachability list invariant.
