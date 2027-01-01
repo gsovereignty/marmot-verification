@@ -2292,3 +2292,88 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
   prohibited).
 - Independent human review sign-off remains undone: all packets are
   UNREVIEWED and all mappings are `reviewed: false`.
+
+### Work item 34: Gate failure triage — registry drift, search depths and unreached antecedents
+
+**Changes**
+
+- `spec/properties.yaml`: regenerated with `scripts/generate_spec_artifacts.py`
+  to clear registry drift, then marked twelve properties
+  `evidence_qualifier: antecedent-unreached`. Nine in commit `de2cbba`
+  (`P-AUTHZ-PROOF-KEY-01`, `P-AUTHZ-PROOF-TIME-01`, `P-CONV-WITNESS-01`,
+  `P-WIT-DISTINCT-01`, `P-WIT-QUORUM-01`, `P-WIT-WINDOW-01`,
+  `P-GS-ABANDON-01`, `P-GS-OUTBOUND-01`, `P-GS-STAGED-01`) and three in
+  commit `2afeda1` (`P-CONV-CLOCK-01`, `P-CONV-DISP-01`,
+  `P-CONV-LIVE-01`). Each is checked by apalache, carried no other
+  qualifier, and had its non-vacuity predicate measured unreachable at
+  every search depth that fits the time budget. The qualifier demotes the
+  claim to `bounded-antecedent-unreached`; it does not record a pass.
+- `tla/cfg/modelcheck.yaml` (commit `ad6b710`): raised per-model search
+  depths where sizing showed deeper search completes — payload_encoding,
+  agents, lifecycle and reinit to 6, retained_history to 5, group_state to
+  4, components, publication, group_setup and app_witness to 3. authz and
+  convergence stay at 1; sizing measured authz timing out at depth 3 and
+  convergence timing out on all eight inconclusive properties at depth 2
+  with a 900 s per-property budget.
+- `scripts/verify_all.py` (commit `ad6b710`): raised the
+  `CHECK-BOUNDED-MODELCHECK` timeout from 1,800,000 ms to 28,800,000 ms to
+  fit the deeper depths. This raises a ceiling; no floor was lowered.
+- `scripts/invariant_checks.py` and `scripts/validate_bounds.py` (commit
+  `de2cbba`): a model may now declare a simulation budget in
+  `tla/cfg/bounds.yaml` above `invariant_defaults`, and the runner honours
+  it. `validate_bounds.py` changed from requiring equality to requiring a
+  floor, so a figure below the default is still rejected as a silent
+  downgrade. No model declares a raised budget yet, so no executed figure
+  changed.
+
+**Validation state**
+
+- Full gate at commit `ad6b710` (clean tree, offline): `ok: false`,
+  `partial: false`, 375 checks — 367 passed, 4 expected `falsified`, 4
+  failed (`CHECK-BOUNDED-MODELCHECK`, `CHECK-INDUCTIVE`,
+  `CHECK-INVARIANTS`, `CHECK-REGISTRY`); `report_digest`
+  `83e8e2d4f8152121`.
+- `CHECK-REGISTRY` resolved: the drift was line wrapping only (hand edits
+  at width 144 against the generator's 120); content was byte-identical.
+  `generate_spec_artifacts.py --check` now exits 0 with `ok: true`.
+- `CHECK-INDUCTIVE` reran standalone as `passed`, 2 of 2. The gate failure
+  was environmental, not a property defect. Not yet re-confirmed inside a
+  gate run.
+- Model reruns after qualification: authz `{'inconclusive': 3,
+  'passed': 6}`, group_state `{'inconclusive': 1, 'passed': 11}`,
+  convergence `{'falsified': 2, 'inconclusive': 5, 'passed': 3}`,
+  app_witness all 4 `passed` with `nonvacuity: not_reached` recorded.
+  Every property whose qualifier slot was free now passes.
+- `property_checks.py --json`: `ok: true`, zero errors.
+  `validate_bounds.py --json`: `ok: true`. `validate_evidence.py
+  --self-test`: `ok: true`.
+
+**Not done in this work item**
+
+- Twenty-three properties remain unresolved, all for one structural
+  reason: a second checker runs a property beyond its registered checker
+  and applies its own non-vacuity rule, while a property has only one
+  qualifier slot, already used by its real checker's requirement.
+  - Nine are run by bounded model checking beyond their own checker:
+    `P-AUTHZ-AUTH-01`, `P-AUTHZ-DISP-01`, `P-AUTHZ-TERMINAL-01`,
+    `P-CONV-AGREE-01`, `P-CONV-FORK-01`, `P-CONV-ORDER-01`,
+    `P-CONV-PARENT-01`, `P-CONV-SOURCE-EPOCH-01` (all `checker: lean`,
+    qualifier `unlinked-redefinition`) and `P-GS-REINIT-01`
+    (`checker: apalache-inductive`, qualifier `bounded-prestate`).
+  - Fourteen are `checker: apalache` properties also run through random
+    simulation, which reaches none of their antecedents:
+    `P-DUR-CONFIRMED-01`, `P-DUR-DERIVED-01`, `P-DUR-FACTS-01`,
+    `P-DUR-OBSERVE-01`, `P-DUR-REEMIT-01`, `P-DUR-REPAIR-01`,
+    `P-KP-BOUNDS-01`, `P-KP-SELECT-FALLBACK-01`, `P-KP-SELECT-LIMIT-01`,
+    `P-KP-VALIDITY-01`, `P-NOSTR-PUBLISH-FANOUT-01`,
+    `P-NOSTR-PUBLISH-LIFECYCLE-01`, `P-NOSTR-SELECT-0X8014-01`,
+    `P-NOSTR-SELECT-RECEIVER-POLICY-01`. A direct quint probe reached
+    `NV_P_KP_BOUNDS_01` at 200,000 samples but not at 2,000, and did not
+    reach `NV_P_DUR_FACTS_01` even at 200,000, so raising budgets fixes
+    part of this set and not the rest.
+  Resolving it means changing which instrument a check is allowed to
+  enforce non-vacuity for. That narrows the gate, so it is left for the
+  maintainer's decision rather than taken unilaterally.
+- A clean-tree full gate rerun has not been done since these changes.
+- Independent human review sign-off remains undone: all packets are
+  UNREVIEWED and all mappings are `reviewed: false`.
