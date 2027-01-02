@@ -2377,3 +2377,163 @@ Date: 2026-12-31 (UTC). Work item 2 of `formal-spec-completion-instructions.md`.
 - A clean-tree full gate rerun has not been done since these changes.
 - Independent human review sign-off remains undone: all packets are
   UNREVIEWED and all mappings are `reviewed: false`.
+
+### Work item 35: Full gate at `d9fb1bd` on an overloaded host, triage and handoff to another machine
+
+**Changes**
+
+- None to models, properties, registries or scripts. This item records one
+  full gate run, its triage, the measurements taken beside it and the steps to
+  restart on another machine.
+
+**Validation state**
+
+- Full gate at commit `d9fb1bd` (clean tree, offline,
+  `python3 scripts/verify_all.py --mode verify --baseline HEAD --offline --json`):
+  exit 1, `ok: false`, `partial: false`, 375 checks — 348 passed, 4 expected
+  `falsified`, 19 inconclusive, 4 failed; `report_digest`
+  `6da72e49488ffef6a88b5da471802827f595286b211c5b62920f152b5d9d68c8`,
+  `inputs_digest`
+  `aaa3deabed15bfb91c78deb7f685da9a1b1946004fe4e1d3ed2a1d1478496339`,
+  `toolchain_digest`
+  `20231e458e67aaf48b474fb73adc3e246af7e39f0d739fef0276b03bf649312a`. Wall
+  time 10 h 32 min.
+- **This run is not a usable measurement of the protocol models.** The host
+  (Apple M2 Max, 12 cores, 64 GB) was overloaded for the whole run: an
+  unrelated application held about nine cores, and two sets of simulation
+  sizing probes ran beside the gate. Load average was 18–28 on 12 cores when
+  the gate ended. Directly after the gate, with the probes gone but the
+  unrelated application still running, `scripts/model_typecheck.py --json`
+  passed (`ok: true`, zero errors) in 7 min 24 s against the gate's 5 min
+  ceiling for that check. The timeouts below are therefore host load, not
+  property results.
+- Timed out (whole check, no result): `CHECK-MODEL-TYPECHECK`,
+  `CHECK-MUTATION-GATE`, `CHECK-VALIDATOR-SELFTEST`,
+  `CHECK-MDK-ENGINE-ADAPTER`, `CHECK-INVARIANTS`, `CHECK-TAMARIN`,
+  `CHECK-TLA-DRIFT`, and the five standalone checks `P-RET-FUTURE-01`,
+  `P-RET-LATE-01`, `P-RET-MATERIAL-01`, `P-RET-PRUNE-01`, `P-RET-STORE-01`.
+- `CHECK-LIVENESS` inconclusive: 6 of 9 passed; the fair run timed out for
+  `P-CONV-LIVENESS-02/03/04`. `P-INB-LIVENESS-01/02/03` are inconclusive for
+  the same reason (fair run timeout).
+- `CHECK-BOUNDED-MODELCHECK` failed: 338 properties — 26 passed, 2 expected
+  `falsified`, 310 inconclusive. All 27 models recorded a timeout, including
+  models with a 120 s budget at depth 2 that passed in the previous gate.
+  Only four entries are not plain timeouts: `P-AUTHZ-AUTH-01`,
+  `P-AUTHZ-DISP-01`, `P-AUTHZ-TERMINAL-01` (non-vacuity predicate not
+  reachable within `max_steps`, already listed in work item 34) and
+  `P-KP-SIGNEDOUT-KEY-01` (non-vacuity check inconclusive).
+- `CHECK-TAMARIN-MUTANTS` failed: mutant `T-WELCOME-BIND`
+  (`security/tamarin/mutants/welcome_keypackage_v1_welcome_binding.spthy`)
+  "not killed" with `exit 1, summary_missing, wellformedness_missing`. No
+  Tamarin summary was produced, so this is an incomplete run, not a surviving
+  mutant. It passed in the Phase 5 and Phase 9 gates. To be re-confirmed.
+- Two failures are real and deterministic, independent of load:
+  - `CHECK-INDUCTIVE`: `scripts/inductive_checks.py --json` exited 0 with
+    `outcome: passed`, 2 of 2 proved (`P-GS-REINIT-01`, `P-INB-OUTCOME-01`).
+    The gate still records `failed` (`check_failed_or_incomplete`) because
+    `verify_all.py` runs it as a `json-ok` check, which requires a top-level
+    `"ok": true`, and the script's JSON has no `ok` key. Work item 34 put the
+    earlier occurrence down to the environment; that diagnosis was wrong.
+    This check cannot pass inside the gate until the script emits `ok`.
+  - `CHECK-REVIEW-PACKETS`: drift in `INDEX.md`,
+    `foundation__authorization-proofs.md`, `protocol-core__convergence.md`,
+    `protocol-core__group-state.md`, `protocol-core__inbound-processing.md`
+    and `protocol-core__retained-history.md` under `reports/review-packets/`.
+    The packets were not regenerated after work item 34 changed
+    `spec/properties.yaml`.
+- Simulation reachability measurements (direct
+  `quint run --invariant "not(NV)" --backend typescript`, taken under the
+  same load, so timings are upper bounds):
+  - `protocol/durability.qnt`: all six unreached predicates
+    (`NV_P_DUR_CONFIRMED_01`, `NV_P_DUR_DERIVED_01`, `NV_P_DUR_FACTS_01`,
+    `NV_P_DUR_OBSERVE_01`, `NV_P_DUR_REEMIT_01`, `NV_P_DUR_REPAIR_01`) are
+    reached at 4,000 samples × 60 steps, seed 7. `NV_P_DUR_OBSERVE_01` is also
+    reached at 2,000 × 60 on seeds 7 and 11. `NV_P_DUR_FACTS_01` is reached at
+    20,000 × 40.
+  - `protocol/nostr_transport_delivery.qnt`: `NV_P_NOSTR_PUBLISH_FANOUT_01`
+    is reached at 2,000 × 60, seed 7. The other three nostr predicates were
+    not measured.
+  - `protocol/keypackages.qnt`: `NV_P_KP_BOUNDS_01` is not reached at
+    2,000 × 20 and that single run took 712 s. A separate probe through
+    `invariant_checks.run_one` at 20,000, 60,000 and 200,000 samples × 20
+    steps timed out at every tier for all four keypackage properties.
+  - Reading: the step relations are total (a disabled action leaves the state
+    unchanged), so a 20-step random trace makes few real moves. Depth is the
+    lever for durability and nostr delivery; sample count is not. Keypackages
+    is too slow per sample for either lever alone.
+
+**Not done in this work item**
+
+- No clean full gate exists for the tree after work item 34. The run above
+  does not count.
+- The twenty-three properties listed in work item 34 remain unresolved.
+- The maintainer's decision from work item 34 (which instrument may enforce
+  non-vacuity for the nine properties owned by `lean` or
+  `apalache-inductive`) is still open.
+- Independent human review sign-off remains undone.
+
+**Restart on another machine**
+
+Prerequisites:
+
+1. Clone with `git clone --recurse-submodules`; `spec-source` must be at
+   `2f213a42850c67d60b731e7b6a6c2161bdc13956`.
+2. Python 3.15.2 with PyYAML, Node.js v26.5.0.
+3. The offline tool bundle is not in this repository. Copy the `.formal-tools`
+   directory (quint, jdk-21, tlc, apalache-0.62.4, tamarin, maude, lean) from
+   the current host to `../.formal-tools` or point `MARMOT_FORMAL_TOOLS` at
+   it. `python3 scripts/hermetic.py --json` must report every tool `ok` and
+   `toolchain_digest` `20231e45…312a`. The committed manifest covers macOS
+   only; a Linux host needs a Linux bundle and a new manifest, which is still
+   blocked (see work item 33).
+4. A quiet host: at least 12 cores and 64 GB, nothing else running. The gate
+   runs up to four Apalache servers with 12 GB heaps and eight simulations at
+   once. Check `uptime` before starting; do not run probes beside the gate.
+
+Steps, in order:
+
+1. Fix `CHECK-INDUCTIVE` wiring: have `scripts/inductive_checks.py` emit
+   `"ok": <outcome == "passed">` in its JSON result (preferred over loosening
+   the `json-ok` rule in `verify_all.py`). Confirm with
+   `python3 scripts/verify_all.py --mode verify --baseline HEAD --only CHECK-INDUCTIVE --offline --json`.
+2. Regenerate review packets with `python3 scripts/generate_review_packets.py`
+   and confirm `python3 scripts/generate_review_packets.py --check --json`
+   reports `ok: true`.
+3. Raise simulation depth for durability and nostr delivery in
+   `tla/cfg/bounds.yaml` (`models.<name>.bounds.max_steps: 60`; the runner
+   honours raised per-model budgets since commit `de2cbba`). First re-measure
+   on the quiet host: all six durability and all four nostr predicates on all
+   three seeds, and the wall time of a full non-violating run, against the
+   300,000 ms per-run `timeout_ms`. Raise `max_samples` only if a predicate
+   needs it. Keep `bounds_and_abstraction` notes in `spec/properties.yaml` in
+   step if they state the budget.
+4. Keypackages (`P-KP-BOUNDS-01`, `P-KP-VALIDITY-01`, `P-KP-SELECT-LIMIT-01`,
+   `P-KP-SELECT-FALLBACK-01`): time one 2,000 × 20 run unloaded first. If
+   still far over budget, the candidate fix is a stutter-free simulation step:
+   factor each action's guard into a named predicate and register a
+   `simulation_step` that only takes enabled actions. It reaches the same
+   state set as `step`, so it does not narrow the check. It changes the model
+   text, so `tla/generated/` and the mutant patches need regenerating and
+   rechecking. Not started.
+5. After any model, property or bounds change:
+   `python3 scripts/generate_spec_artifacts.py`,
+   `python3 scripts/generate_tla.py --write --json`,
+   `python3 scripts/property_checks.py --json`,
+   `python3 scripts/validate_bounds.py --json`, then regenerate review
+   packets again.
+6. Rerun the load-tainted checks one at a time with
+   `--only <check-id>` to separate host effects from real results before
+   spending a full gate: `CHECK-MODEL-TYPECHECK`, `CHECK-VALIDATOR-SELFTEST`,
+   `CHECK-MUTATION-GATE`, `CHECK-MDK-ENGINE-ADAPTER`, `CHECK-TLA-DRIFT`,
+   `CHECK-TAMARIN`, `CHECK-TAMARIN-MUTANTS` (watch `T-WELCOME-BIND`),
+   `CHECK-LIVENESS`, `CHECK-INVARIANTS`, then `CHECK-BOUNDED-MODELCHECK`
+   (up to 8 h). `--only` results are `partial: true` and are diagnosis, not
+   gate evidence.
+7. Commit, then run one full gate on the clean tree with nothing else on the
+   host. Allow 10 h or more. The gate has no resume: a stopped run restarts
+   from zero, and it prints its JSON only at the end. Pass `--keep-run-dir`
+   so per-check results under the `marmot-verify-*` temp directory survive
+   and can be read while it runs.
+8. Record the result here as the next work item. Expected residue if steps
+   1–4 land: the nine properties awaiting the maintainer's decision, and the
+   twelve already qualified `antecedent-unreached`.
