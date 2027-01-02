@@ -44,7 +44,7 @@ Obligation summary: total 25; verified: 25.
 
 ### P-GS-ABANDON-01 — A frozen batch is abandoned only under the all-input restart exception
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `bounded-antecedent-unreached`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/group_state.qnt`; property module: `properties/group_state_properties.qnt`; predicate: `P_GS_ABANDON_01`.
 - Formal statement: Every abandon event is for a nonempty frozen batch; an abandoned event has the all-input restart exception set, and without the exception the batch is not abandoned (group-state.md L162-L163).
@@ -93,7 +93,7 @@ Obligation summary: total 25; verified: 25.
 
 ### P-GS-OUTBOUND-01 — Unresolved convergence blocks group-state changes and app-payload encryption
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `bounded-antecedent-unreached`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/group_state.qnt`; property module: `properties/group_state_properties.qnt`; predicate: `P_GS_OUTBOUND_01`.
 - Formal statement: No commit or app-payload intent with prepared outcome occurs while convergence status is Syncing, Resolving or Blocked; events at those statuses are queued or rejected, and prepared intents appear only at Settled (group-state.md L34-L35, L212-L214).
@@ -153,7 +153,7 @@ Obligation summary: total 25; verified: 25.
 
 ### P-GS-STAGED-01 — A staged commit is never reused after convergence changes the canonical state
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `bounded-antecedent-unreached`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/group_state.qnt`; property module: `properties/group_state_properties.qnt`; predicate: `P_GS_STAGED_01`.
 - Formal statement: Every recorded staged-commit reuse decision accepts only when its staged epoch equals the current canonical epoch and rejects when they differ; applied branch events advance the epoch by one (group-state.md L220-L221).
@@ -212,7 +212,7 @@ Obligation summary: total 25; verified: 25.
 
 ## Models
 
-- `protocol/group_state.qnt` — properties: P-GS-ABANDON-01, P-GS-CANON-01, P-GS-COMMIT-01, P-GS-CONVSTATUS-01, P-GS-OUTBOUND-01, P-GS-RECOVER-01, P-GS-REINIT-01, P-GS-RETAIN-01, P-GS-STABLE-01, P-GS-STAGED-01, P-GS-TERM-01, P-GS-UNREC-01; evidence classes: inductive-bounded-prestate, model-checked-bounded; model review: UNREVIEWED
+- `protocol/group_state.qnt` — properties: P-GS-ABANDON-01, P-GS-CANON-01, P-GS-COMMIT-01, P-GS-CONVSTATUS-01, P-GS-OUTBOUND-01, P-GS-RECOVER-01, P-GS-REINIT-01, P-GS-RETAIN-01, P-GS-STABLE-01, P-GS-STAGED-01, P-GS-TERM-01, P-GS-UNREC-01; evidence classes: bounded-antecedent-unreached, inductive-bounded-prestate, model-checked-bounded; model review: UNREVIEWED
 - `protocol/lifecycle.qnt` — properties: P-LIFE-TERM-01, P-LIFE-TRANS-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
 
 ## Claims and security claims

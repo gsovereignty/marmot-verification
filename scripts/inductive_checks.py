@@ -349,6 +349,8 @@ def run(root: Path = ROOT, only=None, jobs: int = 1, timeout_s: float = DEFAULT_
     return {"check_id": CHECK_ID, "checker": CHECKER, "tool": TOOL, "evidence_class": ec.INDUCTIVE_EVIDENCE_CLASS,
             "universal_claim": False, "scope": "unbounded trace length and integers at fixed model constants",
             "tools": versions, "property_count": len(results), "outcome": outcome,
+            # verify_all.py runs this as a json-ok check, which requires a top-level ok.
+            "ok": outcome == "passed",
             "outcome_counts": counts, "results": dict(sorted(results.items()))}
 
 

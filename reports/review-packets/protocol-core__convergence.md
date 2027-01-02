@@ -313,7 +313,7 @@ Obligation summary: total 62; out-of-scope: 1, tested: 1, uncovered: 4, verified
 
 ### P-CONV-WITNESS-01 — Branch selection applies the six ordered criteria
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `bounded-antecedent-unreached`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/app_witness.qnt`; property module: `properties/app_witness_properties.qnt`; predicate: `P_CONV_WITNESS_01`.
 - Formal statement: The selected branch is the unique survivor of filtering the eligible candidates successively by higher effective depth, quorum over no quorum, higher witness score, privileged before ordinary tip priority, lower tip committer and lower tip digest; its raw depth is at most max_witness_override_depth below the longest candidate (convergence.md L327-339).
@@ -419,7 +419,7 @@ Obligation summary: total 62; out-of-scope: 1, tested: 1, uncovered: 4, verified
 
 ### P-WIT-QUORUM-01 — Witness quorum and score follow the declared policy
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `bounded-antecedent-unreached`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/app_witness.qnt`; property module: `properties/app_witness_properties.qnt`; predicate: `P_WIT_QUORUM_01`.
 - Formal statement: For every scored candidate: raw depth is tip_epoch - fork_epoch; quorum holds exactly when some countable branch epoch has two distinct sender accounts with valid witnesses; the score is the sum over countable epochs of min(distinct accounts, 2); effective depth is raw depth plus one exactly when quorum holds.
@@ -434,7 +434,7 @@ Obligation summary: total 62; out-of-scope: 1, tested: 1, uncovered: 4, verified
 
 ### P-WIT-WINDOW-01 — Witnesses before fork or outside candidate-tip window do not count
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `bounded-antecedent-unreached`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/app_witness.qnt`; property module: `properties/app_witness_properties.qnt`; predicate: `P_WIT_WINDOW_01`.
 - Formal statement: Only valid witnesses at epochs after fork_epoch, at most tip_epoch and within app_payload_past_epoch_limit of the candidate tip contribute to score or quorum.
@@ -445,7 +445,7 @@ Obligation summary: total 62; out-of-scope: 1, tested: 1, uncovered: 4, verified
 
 ## Models
 
-- `protocol/app_witness.qnt` — properties: P-CONV-WITNESS-01, P-WIT-QUORUM-01, P-WIT-WINDOW-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/app_witness.qnt` — properties: P-CONV-WITNESS-01, P-WIT-QUORUM-01, P-WIT-WINDOW-01; evidence classes: bounded-antecedent-unreached; model review: UNREVIEWED
 - `protocol/convergence.qnt` — properties: P-CONV-AGREE-01, P-CONV-ORDER-01, P-CONV-PARENT-01, P-CONV-PART-01, P-CONV-SOURCE-EPOCH-01; evidence classes: model-checked-bounded, proved-over-unlinked-model; model review: UNREVIEWED
 - `protocol/convergence_policy.qnt` — properties: P-CONV-ABANDON-01, P-CONV-ADMIT-01, P-CONV-APPLY-01, P-CONV-CANDIDATE-01, P-CONV-COMPARE-01, P-CONV-ELIGIBLE-01, P-CONV-LIVENESS-01, P-CONV-NO-TUNING-01, P-CONV-NOTIFY-01, P-CONV-POLICY-01, P-CONV-PREPARE-01, P-CONV-RESOLVE-01, P-CONV-SETTLE-01, P-CONV-SETTLED-VIEW-01; evidence classes: decision-table-check; model review: UNREVIEWED
 - `protocol/inbound.qnt` — properties: P-INB-AUTH-01, P-INB-INVALIDATION-01, P-INB-STALE-01; evidence classes: model-checked-bounded; model review: UNREVIEWED

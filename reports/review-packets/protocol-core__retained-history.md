@@ -34,7 +34,7 @@ Obligation summary: total 15; out-of-scope: 2, uncovered: 2, verified: 11.
 
 ### P-CONV-CLOCK-01 — Delivery uses the canonical tip window and the selected path
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `bounded-antecedent-unreached`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/convergence.qnt`; property module: `properties/convergence_properties.qnt`; predicate: `P_CONV_CLOCK_01`.
 - Formal statement: Every delivered application payload is well-formed, lies within app_payload_past_epoch_limit of the client's canonical tip, and decrypts on the selected canonical path.
@@ -45,7 +45,7 @@ Obligation summary: total 15; out-of-scope: 2, uncovered: 2, verified: 11.
 
 ### P-CONV-DISP-01 — Dispositions follow the selected path; rejection categories are not dispositions
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `bounded-antecedent-unreached`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/convergence.qnt`; property module: `properties/convergence_properties.qnt`; predicate: `P_CONV_DISP_01`.
 - Formal statement: Commits on the selected path are accepted; commits retained only on a non-selected chain are deferred while that chain is inside the rollback horizon and stale after; rejection categories (invalid signature, authorization failure, invalid encoding) are never stored as dispositions and rejected input has no disposition; a payload inside the window that decrypts only on non-selected chains is invalidated and withdrawn from output.
@@ -168,7 +168,7 @@ Obligation summary: total 15; out-of-scope: 2, uncovered: 2, verified: 11.
 
 ## Models
 
-- `protocol/convergence.qnt` — properties: P-CONV-CLOCK-01, P-CONV-DISP-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/convergence.qnt` — properties: P-CONV-CLOCK-01, P-CONV-DISP-01; evidence classes: bounded-antecedent-unreached; model review: UNREVIEWED
 - `protocol/inbound.qnt` — properties: P-INB-MISSING-ANCHOR-01, P-INB-STALE-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
 - `protocol/retained_history.qnt` — properties: P-RET-ANCHOR-01, P-RET-APPWIN-01, P-RET-FUTURE-01, P-RET-LATE-01, P-RET-MATERIAL-01, P-RET-PRUNE-01, P-RET-STORE-01; evidence classes: proved-over-unlinked-model; model review: UNREVIEWED
 

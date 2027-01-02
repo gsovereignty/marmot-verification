@@ -38,7 +38,7 @@ Obligation summary: total 19; verified: 19.
 
 ### P-CONV-DISP-01 — Dispositions follow the selected path; rejection categories are not dispositions
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `bounded-antecedent-unreached`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/convergence.qnt`; property module: `properties/convergence_properties.qnt`; predicate: `P_CONV_DISP_01`.
 - Formal statement: Commits on the selected path are accepted; commits retained only on a non-selected chain are deferred while that chain is inside the rollback horizon and stale after; rejection categories (invalid signature, authorization failure, invalid encoding) are never stored as dispositions and rejected input has no disposition; a payload inside the window that decrypts only on non-selected chains is invalidated and withdrawn from output.
@@ -175,7 +175,7 @@ Obligation summary: total 19; verified: 19.
 
 ## Models
 
-- `protocol/convergence.qnt` — properties: P-CONV-DISP-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/convergence.qnt` — properties: P-CONV-DISP-01; evidence classes: bounded-antecedent-unreached; model review: UNREVIEWED
 - `protocol/inbound.qnt` — properties: P-INB-CLASSIFY-01, P-INB-DEFER-01, P-INB-DUPLICATE-01, P-INB-IDENTITY-01, P-INB-INVALIDATION-01, P-INB-OUTCOME-01, P-INB-PAYLOAD-01, P-INB-RESOURCE-01, P-INB-STALE-01, P-INB-TRANSPORT-01; evidence classes: model-checked-bounded, proved-inductive-bounded-constants; model review: UNREVIEWED
 
 ## Claims and security claims

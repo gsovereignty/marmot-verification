@@ -67,7 +67,7 @@ Obligation summary: total 25; out-of-scope: 5, tested: 6, uncovered: 8, verified
 
 ### P-AUTHZ-PROOF-KEY-01 — Proof validation rejects a signer key that is not a valid x-only secp256k1 public key
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `bounded-antecedent-unreached`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/authz.qnt`; property module: `properties/authz_properties.qnt`; predicate: `P_AUTHZ_PROOF_KEY_01`.
 - Formal statement: A validated authorization proof is accepted only when its signer_pubkey is a valid x-only secp256k1 public key, and an invalid signer key is rejected (foundation/authorization-proofs.md L95).
@@ -90,7 +90,7 @@ Obligation summary: total 25; out-of-scope: 5, tested: 6, uncovered: 8, verified
 
 ### P-AUTHZ-PROOF-TIME-01 — Proof validation rejects created_at zero or greater than 2^53 - 1
 
-- Status: `active`; claimed evidence class: `model-checked-bounded`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
+- Status: `active`; claimed evidence class: `bounded-antecedent-unreached`; checker: `apalache`; scope: `bounded`; expected outcome: `passed`.
 - Owner: `spec-model-author`; reviewer: `assurance-reviewer`; property registration reviewer_approved: `None`; obligation mappings in this packet: reviewed `false`.
 - Model: `protocol/authz.qnt`; property module: `properties/authz_properties.qnt`; predicate: `P_AUTHZ_PROOF_TIME_01`.
 - Formal statement: A validated authorization proof is accepted only when 1 <= created_at <= 9007199254740991; created_at equal to zero or greater than 2^53 - 1 is rejected (foundation/authorization-proofs.md L96).
@@ -101,7 +101,7 @@ Obligation summary: total 25; out-of-scope: 5, tested: 6, uncovered: 8, verified
 
 ## Models
 
-- `protocol/authz.qnt` — properties: P-AUTHZ-PROOF-CLOCK-01, P-AUTHZ-PROOF-EXACT-01, P-AUTHZ-PROOF-KEY-01, P-AUTHZ-PROOF-PRODUCE-01, P-AUTHZ-PROOF-TIME-01; evidence classes: model-checked-bounded; model review: UNREVIEWED
+- `protocol/authz.qnt` — properties: P-AUTHZ-PROOF-CLOCK-01, P-AUTHZ-PROOF-EXACT-01, P-AUTHZ-PROOF-KEY-01, P-AUTHZ-PROOF-PRODUCE-01, P-AUTHZ-PROOF-TIME-01; evidence classes: bounded-antecedent-unreached, model-checked-bounded; model review: UNREVIEWED
 
 ## Claims and security claims
 
