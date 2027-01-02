@@ -2537,3 +2537,46 @@ Steps, in order:
 8. Record the result here as the next work item. Expected residue if steps
    1–4 land: the nine properties awaiting the maintainer's decision, and the
    twelve already qualified `antecedent-unreached`.
+
+### Work item 36: Inductive check wiring, review packets and further depth measurements
+
+**Changes**
+
+- `scripts/inductive_checks.py` (commit `4cfc153`): the JSON result now
+  carries `"ok": <outcome == "passed">`, which the gate's `json-ok` rule
+  requires.
+- `reports/review-packets/` (commit `4cfc153`): six packets regenerated. The
+  diff is the `bounded-antecedent-unreached` evidence class on the twelve
+  properties qualified in work item 34.
+
+**Validation state**
+
+- `verify_all.py --mode verify --baseline HEAD --only CHECK-REVIEW-PACKETS --offline --json`
+  at `4cfc153`: `ok: true`, `partial: true`, `passed`.
+- `verify_all.py --mode verify --baseline HEAD --only CHECK-INDUCTIVE --offline --json`
+  at `4cfc153`: exit 0, `ok: true`, `partial: true`, `passed`. Both are
+  single-check runs and are diagnosis, not gate evidence.
+- Further reachability measurements for `protocol/nostr_transport_delivery.qnt`
+  (direct `quint run`, 2,000 samples, host still loaded):
+  `NV_P_NOSTR_PUBLISH_LIFECYCLE_01` and
+  `NV_P_NOSTR_SELECT_RECEIVER_POLICY_01` are reached at 60 steps, seed 7.
+  `NV_P_NOSTR_SELECT_0X8014_01` is not reached at 60 steps on any of the three
+  seeds and is reached at 100 steps, seed 7.
+- Full non-violating run time on the loaded host: durability 2,000 × 60 took
+  111 s; nostr delivery 2,000 × 60 took about 99 s. Both fit the 300,000 ms
+  per-run timeout.
+
+**Not done in this work item**
+
+- The depth raise is not applied. `tla/cfg/bounds.yaml` was edited to
+  `max_steps: 60` for durability and `max_steps: 100` for nostr delivery and
+  `validate_bounds.py` accepted it, but the confirming run of all 40
+  properties of the two models through `invariant_checks.run_one` was stopped
+  after about seven minutes with no result, and the edit was reverted. Restart
+  step 3 of work item 35 stands, with these figures as the starting point.
+- A per-model depth applies to every property of the model: 21 durability and
+  19 nostr delivery properties, each run on three seeds plus non-vacuity runs.
+  Measure the added wall time against the 2,400,000 ms `CHECK-INVARIANTS`
+  ceiling in `verify_all.py` before the full gate; the ceiling may need
+  raising.
+- Restart steps 1 and 2 of work item 35 are done. Steps 3 to 8 remain.
